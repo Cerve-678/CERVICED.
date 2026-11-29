@@ -7,7 +7,7 @@ what providers receive, when, and what happens when something goes wrong.
 |---|---|
 | **Who this is for** | Everyone who handles money questions: support, operations, finance, engineering |
 | **Status as of** | 1 November 2026, checked against the live database and the code on `main` |
-| **Stripe mode** | **TEST.** No real money has moved yet. Going live is a key switch (Part 6) |
+| **Stripe mode** | **Switching to LIVE.** The app and website builds carry the live publishable key from `chore/stripe-live-publishable-key`; the server goes live when the live `STRIPE_SECRET_KEY` and webhook secrets are set in Supabase. Until both are live, no real money has moved (Part 6, PRE-LAUNCH-TODO §24) |
 | **Owner** | The founder, until a payments owner is hired |
 | **Rule** | Any change to money logic updates this file **in the same pull request**. A PR that changes fees, holds, payouts, refunds, disputes, deposits, tips or debts without updating this handbook isn't done |
 
