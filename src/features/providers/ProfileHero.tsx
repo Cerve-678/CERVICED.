@@ -544,9 +544,15 @@ function ProfileHeroLayoutBody({
       return (
         <View style={layout.echoWrap}>
           <View style={layout.echoBehind} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
-            {/* Seven rows of the name (owner, 2026-11-29: "add one more line"). */}
-            {[0, 1, 2, 3, 4, 5, 6].map(row => (
-              <Text key={row} style={[layout.echoRow, { color: withAlpha(heroText, 0.1) }]} numberOfLines={1}>{`${echo} ${echo} ${echo}`}</Text>
+            {/* Seven rows of the name (owner, 2026-11-29: "add one more line"),
+                each pushed along by a different amount so no two start the
+                same way ("move the name around a bit so it really sells the look"). */}
+            {ECHO_ROW_SHIFTS.map((shift, row) => (
+              <View key={row} style={[layout.echoLine, { transform: [{ translateX: shift }] }]}>
+                <Text style={[layout.echoRow, { color: withAlpha(heroText, 0.1) }]} numberOfLines={1} ellipsizeMode="clip">
+                  {`${echo}  ${echo}  ${echo}  ${echo}`}
+                </Text>
+              </View>
             ))}
           </View>
           <View style={layout.echoTop}>{renderLogo(46)}</View>
@@ -1846,6 +1852,10 @@ export const DETAILS_OWN_LINE = { width: "100%", alignItems: "center" } as const
 export const DETAILS_ON_CARD_INK = { text: "#1F1A1C", sub: "#6A5A60" } as const;
 
 
+/** How far each of Hibiscus's echoed name rows is pushed left, top row
+ *  first, so the rows start at uneven points across the page. */
+const ECHO_ROW_SHIFTS: readonly number[] = [0, -170, -60, -300, -25, -230, -380];
+
 /** Raw's logo, in the first cell of its ruled row. */
 const RAW_LOGO_SIZE = 40;
 
@@ -1874,6 +1884,8 @@ const layout = StyleSheet.create({
   posterFoot: { alignItems: "flex-start", gap: 9, marginTop: 18 },
   echoWrap: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 22, overflow: "hidden" },
   echoBehind: { position: "absolute", top: 0, left: -30, right: -30, bottom: 0, justifyContent: "space-around" },
+  // Wider than the page, so a row pushed left still runs off the right edge.
+  echoLine: { width: 1400 },
   echoRow: { fontFamily: "Oswald-Bold", fontSize: 64, lineHeight: 72, letterSpacing: 1 },
   echoTop: { flexDirection: "row", justifyContent: "flex-start", marginBottom: 12 },
   echoStage: { minHeight: 262 },
