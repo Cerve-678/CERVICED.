@@ -875,8 +875,8 @@ function PageSectionSurface({
     // Puffy: the heading inside a cushion, a soft drop shadow under it and a
     // light catching its top left, as if it were stuffed.
     return (
-      <View style={[surfaceStyles.solid, surfaceStyles.softCard, surfaceStyles.cushion, { backgroundColor: palette.cardBackground }, square && surfaceStyles.square, style]}>
-        <CushionLight dark={isDarkColor(palette.cardBackground)} radius={square ? 0 : CUSHION_RADIUS} />
+      <View style={[surfaceStyles.solid, surfaceStyles.softCard, cushionSurface(palette.cardBackground, palette.accent), { borderRadius: CUSHION_RADIUS }, square && surfaceStyles.square, style]}>
+        <CushionLight dark={isDarkColor(palette.cardBackground)} radius={square ? 0 : CUSHION_RADIUS} gloss={false} />
         <HeadingLine headingRight={headingRight}>
           <PageSectionHeading section={section} palette={palette} title={title} color={palette.text} />
         </HeadingLine>
@@ -1280,34 +1280,56 @@ export function LatteBookBar({
  *  dark card, where a pale one would vanish). */
 export const CUSHION_RADIUS = 28;
 
-export function cushionSurface(card: string): ViewStyle {
+export function cushionSurface(card: string, accent?: string): ViewStyle {
+  // Owner, 2026-11-29: "puffy doesn't look that puffy". A deep, soft shadow
+  // tinted with the accent (black on a dark card, where a tint would vanish)
+  // and a pale rim along the edge, so each cushion sits up off the page.
   const dark = isDarkColor(card);
   return {
     backgroundColor: card,
-    borderWidth: 0,
+    borderWidth: 1,
+    borderColor: dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.9)",
     borderRadius: 24,
-    shadowColor: dark ? "#000000" : "#6B4A52",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: dark ? 0.45 : 0.12,
-    shadowRadius: 18,
-    elevation: 3,
+    shadowColor: dark ? "#000000" : accent ? blend(accent, "#3A2228", 0.35) : "#6B4A52",
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: dark ? 0.6 : 0.24,
+    shadowRadius: 22,
+    elevation: 6,
     overflow: "visible",
   };
 }
 
-/** The light catching a cushion's top left: a soft white sheen fading out
- *  across it, faint on a dark card. Drawn under the content. */
-export function CushionLight({ dark, radius }: { dark: boolean; radius: number }) {
+/**
+ * What makes a cushion look stuffed: light catching its top left, shade
+ * gathering in its bottom right, and (on small things like the logo, a tile
+ * or a button) a soft gloss near the top. Drawn under the content, clipped
+ * to the shape's own corners. Fainter on a dark surface.
+ */
+export function CushionLight({ dark, radius, gloss = true }: { dark: boolean; radius: number; gloss?: boolean }) {
   return (
-    <LinearGradient
-      colors={dark ? ["rgba(255,255,255,0.07)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.75)", "rgba(255,255,255,0)"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0.7, y: 0.7 }}
-      style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
-      pointerEvents="none"
-    />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
+      <LinearGradient
+        colors={dark ? ["rgba(255,255,255,0.12)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.9)", "rgba(255,255,255,0)"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.55, y: 0.55 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={["rgba(0,0,0,0)", dark ? "rgba(0,0,0,0.38)" : "rgba(70,30,40,0.12)"]}
+        start={{ x: 0.45, y: 0.45 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      {gloss ? (
+        <View style={[cushionGloss.oval, { backgroundColor: dark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.6)" }]} />
+      ) : null}
+    </View>
   );
 }
+
+const cushionGloss = StyleSheet.create({
+  oval: { position: "absolute", top: "8%", left: "8%", width: "42%", height: "20%", borderRadius: 999, transform: [{ rotate: "-10deg" }] },
+});
 
 /** Raw's typewriter type: the phone's own monospaced face, so nothing new is bundled. */
 export const RAW_MONO = Platform.select({ ios: "Menlo", default: "monospace" });
@@ -1329,7 +1351,7 @@ export function serviceCardSurface(
       return capsuleServiceSurface(colours.accent, colours.sheet, colours.card, 0);
     case "cushion":
       // Puffy: each service a small cushion of its own.
-      return cushionSurface(colours.card);
+      return cushionSurface(colours.card, colours.accent);
     case "thickRule":
       // Raw: each service a row on the page over a fine ink rule.
       return {
@@ -1693,11 +1715,14 @@ export function StyledPolicyList({
   if (layout === "softTiles") {
     // Soft Focus: round tiles tinted with the accent, inside the section's card.
     const tile = blend(palette.accent, palette.cardBackground, isDarkColor(palette.cardBackground) ? 0.72 : 0.8);
+    // Puffy: each tile a little cushion of its own.
+    const puffy = palette.pageStyle?.cards === "cushion";
     const tileInk = onAccentInk(tile);
     return (
       <View style={policyStyles.grid}>
         {rows.map(row => (
-          <View key={row.label} style={[policyStyles.cell, policyStyles.softTile, { backgroundColor: tile }, square && policyStyles.square]}>
+          <View key={row.label} style={[policyStyles.cell, policyStyles.softTile, { backgroundColor: tile }, square && policyStyles.square, puffy && [cushionSurface(tile, palette.accent), policyStyles.puffyTile]]}>
+            {puffy ? <CushionLight dark={isDarkColor(tile)} radius={square ? 0 : 22} /> : null}
             <Text style={[policyStyles.softLabel, { color: tileInk.text }, tf]}>{row.label}</Text>
             <Text style={[policyStyles.smallValue, { color: tileInk.sub }, tf]}>{row.value}</Text>
             {row.notes?.map(note => (
@@ -2414,14 +2439,6 @@ const surfaceStyles = StyleSheet.create({
   onPage: { marginBottom: 26 },
   onPageRule: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 22 },
   thickRule: { borderTopWidth: 2, paddingTop: 14 },
-  cushion: {
-    borderRadius: CUSHION_RADIUS,
-    shadowColor: "#6B4A52",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 3,
-  },
   block: { marginBottom: 24 },
   solid: { padding: 20, overflow: "hidden" },
   paper: {
@@ -2567,6 +2584,7 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },
+  puffyTile: { borderRadius: 22, shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.12, padding: 14 },
   softLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 18 },
   gentleList: { gap: 18, paddingTop: 2 },
   gentleRow: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
