@@ -502,6 +502,7 @@ export function ProviderPageServices({
               />
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
+            {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
             <View style={styles.serviceCardBlur}>
               <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
                 {serviceContents ? (
