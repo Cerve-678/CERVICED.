@@ -300,7 +300,9 @@ export function ProfileStylePreview({
   const pillowBook = pageStyle.buttonShape === "pillow";
   const spotlight = pageStyle.serviceLayout === "spotlight";
   const pills = pageStyle.serviceLayout === "pillMenu";
-  const menu = pageStyle.serviceLayout === "menu" || pills;
+  // Poster: the name in bold caps, no pill.
+  const capsNames = pageStyle.serviceLayout === "capsMenu";
+  const menu = pageStyle.serviceLayout === "menu" || pills || capsNames;
   const textLink = pageStyle.buttonShape === "textLink";
   const outlineBook = pageStyle.buttonShape === "outline" || pageStyle.buttonShape === "shopBox";
   const arrowBook = pageStyle.buttonShape === "arrowPill";
@@ -657,6 +659,11 @@ export function ProfileStylePreview({
                         </View>
                         <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                       </View>
+                    ) : capsNames ? (
+                      <View style={styles.menuRow}>
+                        <Text style={[styles.pillNameText, styles.capsNameText, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
+                        <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
+                      </View>
                     ) : tagged ? (
                       // Moodboard: the name in a serif, the price in light type.
                       <View style={styles.menuRow}>
@@ -878,6 +885,7 @@ const styles = StyleSheet.create({
   archThumbImage: { flex: 1, width: "100%", borderTopLeftRadius: 999, borderTopRightRadius: 999, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
   pillName: { borderRadius: 30, paddingHorizontal: 12, paddingVertical: 6, flexShrink: 1 },
   pillNameText: { fontFamily: "Manrope-Bold", fontSize: 11, letterSpacing: 0.5 },
+  capsNameText: { fontSize: 12, flexShrink: 1 },
   bookArrow: { flexDirection: "row", alignItems: "center", gap: 7, paddingRight: 6 },
   bookArrowCircle: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.3, alignItems: "center", justifyContent: "center" },
   bookShopBox: { borderWidth: 1, borderRadius: 1 },

@@ -544,7 +544,8 @@ function ProfileHeroLayoutBody({
       return (
         <View style={layout.echoWrap}>
           <View style={layout.echoBehind} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
-            {[0, 1, 2, 3, 4, 5].map(row => (
+            {/* Seven rows of the name (owner, 2026-11-29: "add one more line"). */}
+            {[0, 1, 2, 3, 4, 5, 6].map(row => (
               <Text key={row} style={[layout.echoRow, { color: withAlpha(heroText, 0.1) }]} numberOfLines={1}>{`${echo} ${echo} ${echo}`}</Text>
             ))}
           </View>

@@ -342,7 +342,8 @@ export interface PageStyle {
 export type ServiceLayout =
   | 'tiles'      // two across: the photo on top, then the name, length and price, Book under them (Posy)
   | 'photoCards' // one across: a wide photo on top, then the name and price beside Book (Riviera)
-  | 'pillMenu'   // no photos: each name in a filled accent pill, the price and length beside it (Poster)
+  | 'pillMenu'   // no photos: each name in a filled accent pill, the price and length beside it (Custom's Pills; Poster's until 2026-11-29)
+  | 'capsMenu'   // no photos: each name in bold caps with no pill, the price and length beside it (Poster)
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
@@ -708,11 +709,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     custom: { headingFont: 'Manrope-Bold', headingScale: 1, textFont: 'HankenGrotesk-Medium', headingStyle: 'typed', centred: false },
   },
   {
-    key: 'poster', name: 'Poster', description: 'Bold two-tone capitals, taped prints and your services as pink pills',
+    key: 'poster', name: 'Poster', description: 'Bold two-tone capitals, taped prints and your services in bold capitals',
     heading: 'twoToneCaps', cards: 'open', policies: 'stickers', logo: 'circle',
     hero: 'posterCover', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'pillMenu', photoLayout: 'taped', divider: 'sparkles',
+    // Owner, 2026-11-29: the service names no longer sit in pills.
+    serviceLayout: 'capsMenu', photoLayout: 'taped', divider: 'sparkles',
     nameFontPickable: true,
   },
   {
