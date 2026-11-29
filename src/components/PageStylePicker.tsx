@@ -17,6 +17,7 @@ import { blend, isDarkColor, withAlpha } from '../constants/providerThemes';
 import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
+import { RAW_MONO } from '../features/providers/ProfilePageStyle';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
 import { PagePattern } from '../features/providers/pageParts';
@@ -150,6 +151,10 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   capsule: { text: 'services' },
   moodboard: { text: 'THE SERVICES' },
   latte: { get text() { return tr('shared.newc.services'); } },
+  puffy: { text: 'services' },
+  raw: { lead: '03', text: 'SERVICES' },
+  lookbook: { lead: 'THE LOOKS', text: 'SERVICES' },
+  coverStory: { text: 'Contents' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -287,6 +292,31 @@ function MiniProfile({
   // photo on top), Riviera's wide photo cards, Muse's printed menu line.
   const serviceInside = (() => {
     switch (style.serviceLayout) {
+      case 'specRows':
+        // Raw: bold caps, typewriter price, a square Book.
+        return (
+          <View style={mini.menuLine}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.5) }]} />
+            <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'lookTiles':
+        // Lookbook: the service's photo the full width.
+        return (
+          <>
+            <View style={[mini.photoCardPhoto, mini.lookPhoto, { backgroundColor: photoFill }]} />
+            <View style={[mini.bar, { backgroundColor: line }]} />
+          </>
+        );
+      case 'contents':
+        // Cover Story: the number in a heavy serif, then the name.
+        return (
+          <View style={mini.menuLine}>
+            <Text style={[mini.contentsNumber, { color: accent }]}>01</Text>
+            <View style={[mini.bar, { flex: 1, backgroundColor: line }]} />
+            <View style={[mini.outlineBook, { borderColor: ink }]} />
+          </View>
+        );
       case 'tiles':
         return (
           <>
@@ -393,6 +423,30 @@ function MiniProfile({
 
   const headingNode = (() => {
     switch (style.heading) {
+      case 'puffyTitle':
+        return <Text style={[mini.puffyTitle, { color: ink }]}>{heading.text}</Text>;
+      case 'rawIndex':
+        return (
+          <View style={mini.rawRow}>
+            <Text style={[mini.rawTitle, { color: ink }]}>{heading.text}</Text>
+            <Text style={[mini.rawNumber, { color: accent }]}>{heading.lead}</Text>
+          </View>
+        );
+      case 'lookLabel':
+        return (
+          <View>
+            <Text style={[mini.lookLabel, { color: accent }]}>{heading.lead}</Text>
+            <Text style={[mini.lookTitle, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'mastRule':
+        return (
+          <View style={mini.mastStack}>
+            <Text style={[mini.mastTitle, { color: ink }]}>{heading.text}</Text>
+            <View style={[mini.mastThick, { backgroundColor: ink }]} />
+            <View style={[mini.mastThin, { backgroundColor: ink }]} />
+          </View>
+        );
       case 'bigLower':
         return <Text style={[mini.bigLower, { color: ink }]}>{heading.text}</Text>;
       case 'scriptPair':
@@ -596,6 +650,12 @@ function MiniProfile({
   const card = (key: number) => {
     const base = [mini.card];
     switch (style.cards) {
+      case 'cushion':
+        // Puffy: a cushion with a soft shadow.
+        return <View key={key} style={[mini.card, mini.cushionCard, { backgroundColor: cardColour }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'thickRule':
+        // Raw: straight on the page over a thick ink rule.
+        return <View key={key} style={[mini.card, mini.cardNone, mini.thickRuleCard, { borderTopColor: ink }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'none':
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'flat':
@@ -720,7 +780,40 @@ function MiniProfile({
       ) : null}
       {veilPage ? <VeilBackdrop /> : null}
       <LinearGradient colors={veilPage || backgroundImage ? ['transparent', 'transparent'] : heroColours} style={mini.hero}>
-        {style.hero === 'orbitMark' ? (
+        {style.hero === 'pillowTop' ? (
+          // Puffy: a puffy rounded-square logo, the name round and soft.
+          <View style={mini.monoHero}>
+            <View style={[mini.pillow, { backgroundColor: accent, shadowColor: accent }]}>
+              <LinearGradient colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.7 }} style={[StyleSheet.absoluteFill, mini.pillowLight]} />
+            </View>
+            <Text style={[mini.puffyName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
+          </View>
+        ) : style.hero === 'rawGrid' ? (
+          // Raw: the name massive in heavy caps, a ruled row, a photo.
+          <View style={mini.rawHero}>
+            <Text style={[mini.rawName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={2}>NAME{'\n'}HERE</Text>
+            <View style={[mini.rawPhoto, { backgroundColor: photoFill, borderColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} />
+          </View>
+        ) : style.hero === 'lookGrid' ? (
+          // Lookbook: four photos, the name on a plate in the middle.
+          <View style={mini.lookHero}>
+            {[0.35, 0.5, 0.6, 0.45].map(amount => (
+              <View key={amount} style={[mini.lookCell, { backgroundColor: blend(accent, '#FFFFFF', amount) }]} />
+            ))}
+            <View style={mini.lookPlateWrap}>
+              <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
+                <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
+              </View>
+            </View>
+          </View>
+        ) : style.hero === 'magCover' ? (
+          // Cover Story: a photo with the name as the masthead.
+          <View style={[mini.coverHero, { backgroundColor: blend(accent, '#000000', 0.15) }]}>
+            <Text style={mini.coverMast} numberOfLines={1}>NAME</Text>
+            <View style={mini.coverIssue} />
+            <Text style={mini.coverItalic}>the edit</Text>
+          </View>
+        ) : style.hero === 'orbitMark' ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ width: 70, height: 70, borderRadius: 35, borderWidth: 1, borderColor: line, alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 54, height: 54, borderRadius: 27, borderWidth: 1, borderColor: ink, alignItems: 'center', justifyContent: 'center' }}>{logo}</View>
@@ -1175,6 +1268,39 @@ const styles = StyleSheet.create({
 });
 
 const mini = StyleSheet.create({
+  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  puffyTitle: { fontFamily: 'Fredoka_600SemiBold', fontSize: 11 },
+  rawRow: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' },
+  rawTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9 },
+  rawNumber: { fontFamily: RAW_MONO, fontSize: 8 },
+  lookLabel: { fontFamily: 'HankenGrotesk-Medium', fontSize: 5, letterSpacing: 1.5 },
+  lookTitle: { fontFamily: 'Bellefair-Regular', fontSize: 10, letterSpacing: 1.5 },
+  mastStack: { alignSelf: 'stretch' },
+  mastTitle: { fontFamily: 'Gloock-Regular', fontSize: 12, lineHeight: 15 },
+  mastThick: { height: 1.5, marginTop: 1 },
+  mastThin: { height: StyleSheet.hairlineWidth * 2, marginTop: 1 },
+  cushionCard: { borderRadius: 12, shadowColor: '#6B4A52', shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
+  thickRuleCard: { borderTopWidth: 1.5, borderBottomWidth: 0, borderRadius: 0 },
+  squareBook: { width: 16, height: 7, borderRadius: 1 },
+  outlineBook: { width: 16, height: 7, borderRadius: 1, borderWidth: 1 },
+  lookPhoto: { borderRadius: 0 },
+  contentsNumber: { fontFamily: 'Gloock-Regular', fontSize: 10 },
+  monoHero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  pillow: { width: 34, height: 34, borderRadius: 10, overflow: 'hidden', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 4 } },
+  pillowLight: { borderRadius: 10 },
+  puffyName: { fontFamily: 'Fredoka_600SemiBold', fontSize: 12 },
+  rawHero: { flex: 1, paddingTop: 8 },
+  rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
+  rawPhoto: { flex: 1, borderTopWidth: 1.5 },
+  lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
+  lookCell: { width: '49.5%', height: '49.5%' },
+  lookPlateWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
+  lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
+  coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  coverMast: { fontFamily: 'Gloock-Regular', fontSize: 26, lineHeight: 30, color: '#FFFFFF', textAlign: 'center' },
+  coverIssue: { height: StyleSheet.hairlineWidth * 2, backgroundColor: 'rgba(255,255,255,0.8)' },
+  coverItalic: { fontFamily: 'InstrumentSerif-Italic', fontSize: 12, color: '#FFFFFF', marginTop: 10 },
   // The demure set (2026-11-16).
   roundCard: { borderRadius: 10 },
   loungeCaps: { fontFamily: 'LeagueGothic-Regular', fontSize: 15, lineHeight: 20, letterSpacing: 0.4, textAlign: 'center' },

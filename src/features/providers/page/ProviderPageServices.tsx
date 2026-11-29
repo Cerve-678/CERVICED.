@@ -19,7 +19,7 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, GlossShine } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, GlossShine, RAW_MONO } from "../ProfilePageStyle";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -301,7 +301,15 @@ export function ProviderPageServices({
   // Muse's services read as a printed menu: no photos, the name, a dotted
   // leader and the price on one line, the length under it.
   const serviceMenu = pageStyle.serviceLayout === "menu";
-  const servicePhotoCards = pageStyle.serviceLayout === "photoCards";
+  // Lookbook: Riviera's wide photo on top, "LOOK 01" over its foot, the name in spaced serif caps.
+  const serviceLooks = pageStyle.serviceLayout === "lookTiles";
+  const servicePhotoCards = pageStyle.serviceLayout === "photoCards" || serviceLooks;
+  // Raw: no photos, the name in bold caps, the length and price in typewriter type.
+  const serviceSpecs = pageStyle.serviceLayout === "specRows";
+  // Cover Story: a contents page, the number in a heavy serif instead of a photo.
+  const serviceContents = pageStyle.serviceLayout === "contents";
+  // Puffy: a puffy pill in the accent, catching the light.
+  const pillowButtons = pageStyle.buttonShape === "pillow";
   // Poster: no photos, each name in a filled pill of the accent.
   const servicePills = pageStyle.serviceLayout === "pillMenu";
   // Hibiscus: one row each like the plain list (owner, 2026-11-20: "too big,
@@ -313,7 +321,7 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceTagged;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceTagged || serviceSpecs || serviceContents;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -495,7 +503,10 @@ export function ProviderPageServices({
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
+                {serviceContents ? (
+                  <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
+                ) : null}
                 {serviceNoPhoto ? null : (() => {
                   const isMulti = (service.images?.length ?? 0) > 1;
                   const hasSingle = (service.images?.length ?? 0) === 1;
@@ -574,6 +585,11 @@ export function ProviderPageServices({
                     </TouchableOpacity>
                   );
                 })()}
+                {serviceLooks ? (
+                  <Text style={[styles.lookOverlay, { top: SERVICE_CARD_PADDING + serviceTopImage.height - 26 }]} pointerEvents="none">
+                    LOOK {menuNumber(serviceIndex)}
+                  </Text>
+                ) : null}
 
                 <View style={[styles.serviceInfo, serviceTwoUp && styles.serviceInfoTile]}>
                   {servicePills ? (
@@ -592,8 +608,8 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: SV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: SV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight]}>
-                    {serviceSpotlight ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: SV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -661,11 +677,11 @@ export function ProviderPageServices({
                     </View>
                   )}
                   <View style={styles.serviceDetails}>
-                    <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont]}>
+                    <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
                       {service.duration}
                     </Text>
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont]}>
+                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText]}>
                       £{service.price}
                     </Text>
                     )}
@@ -758,6 +774,7 @@ export function ProviderPageServices({
                           ],
                           darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? SV.border : SV.text }],
+                          pillowButtons && [styles.pillowButton, { shadowColor: adaptiveAccentColor, shadowOpacity: fullyBooked ? 0 : 0.4 }],
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
                         ]}
@@ -782,6 +799,7 @@ export function ProviderPageServices({
                             glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
                             darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: darkPillInk }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
+                            pillowButtons && !fullyBooked && [styles.pillowButtonText, { color: pillInk }],
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
@@ -798,10 +816,11 @@ export function ProviderPageServices({
                               // Boutique says "Add to basket"; it still opens the booking sheet.
                               : arrowPillButtons || shopBoxButtons
                               ? "Book now"
-                              : darkPillButtons
+                              : darkPillButtons || pillowButtons
                               ? "book"
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
+                        {pillowButtons && !fullyBooked ? <CushionLight dark={false} radius={999} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
                             <Ionicons name="chevron-forward" size={11} color={pillInk} />
@@ -1213,6 +1232,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   squareButton: { borderRadius: 2 },
+  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  pillowButton: { borderRadius: 999, paddingHorizontal: 20, overflow: "hidden", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10 },
+  pillowButtonText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400", fontSize: 14 },
+  serviceItemTight: { paddingHorizontal: 2 },
+  serviceNameSpec: { fontFamily: "Archivo-ExtraBold", fontSize: 13, letterSpacing: 0.3 },
+  specText: { fontFamily: RAW_MONO, fontWeight: "400", fontSize: 12 },
+  specPrice: { fontWeight: "700" },
+  serviceNameLook: { fontFamily: "Bellefair-Regular", fontSize: 19, letterSpacing: 2.5, fontWeight: "400" },
+  lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, letterSpacing: 3, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 6 },
+  contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 26, lineHeight: 32, width: 44, alignSelf: "flex-start" },
+  serviceNameContents: { fontFamily: "Figtree-SemiBold", fontSize: 15 },
+  contentsText: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },
   squareButtonText: { textTransform: "uppercase", letterSpacing: 1.4 },
   // Every corner, not just borderRadius: the top highlight strips set their
   // own top-corner radii, which borderRadius: 0 alone doesn't override.

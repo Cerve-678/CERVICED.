@@ -1,4 +1,7 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
+import { COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
+import { cushionSurface } from '../features/providers/ProfilePageStyle';
+import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
   DEFAULT_PAGE_STYLE,
   romanNumeral,
@@ -77,6 +80,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
+      'puffy', 'raw', 'lookbook', 'coverStory',
     ]);
   });
 
@@ -345,7 +349,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -415,6 +419,7 @@ describe('which styles show the picked name font', () => {
       'poster', 'hibiscus', 'storefront',
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
+      'puffy', 'raw', 'lookbook', 'coverStory',
     ].sort());
   });
 
@@ -590,7 +595,7 @@ describe('Ledger', () => {
 });
 
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'puffy', 'raw', 'lookbook', 'coverStory'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -858,5 +863,53 @@ describe('Latte', () => {
     const surface = serviceCardSurface(latte, { card: '#FFFFFF', accent, sheet: '#FBF8F4' });
     expect(surface?.backgroundColor).toBe(latteGlass(latteBand(accent, '#FBF8F4', 'services')));
     expect(surface?.borderRadius).toBe(28);
+  });
+});
+
+describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the concept boards)', () => {
+  const own = {
+    puffy: { hero: 'pillowTop', heading: 'puffyTitle', cards: 'cushion', buttonShape: 'pillow' },
+    raw: { hero: 'rawGrid', heading: 'rawIndex', cards: 'thickRule', serviceLayout: 'specRows' },
+    lookbook: { hero: 'lookGrid', heading: 'lookLabel', serviceLayout: 'lookTiles' },
+    coverStory: { hero: 'magCover', heading: 'mastRule', serviceLayout: 'contents' },
+  } as const;
+
+  it('gives each its own top and its own parts, used by no other fixed style', () => {
+    for (const [key, parts] of Object.entries(own)) {
+      const style = getPageStyle(key);
+      expect(style.key).toBe(key);
+      for (const [part, value] of Object.entries(parts)) {
+        expect(style[part as keyof typeof style]).toBe(value);
+        for (const other of PAGE_STYLES.filter(s => s.key !== key)) {
+          expect(other[part as keyof typeof other]).not.toBe(value);
+        }
+      }
+    }
+  });
+
+  it('lets the provider pick the photos their tops show', () => {
+    expect(heroPhotoPickLimit(getPageStyle('raw'))).toBe(1);
+    expect(heroPhotoPickLimit(getPageStyle('lookbook'))).toBe(4);
+    expect(heroPhotoPickLimit(getPageStyle('coverStory'))).toBe(1);
+    expect(heroPhotoPickLimit(getPageStyle('puffy'))).toBe(0);
+  });
+
+  it('gives every section a Lookbook label and a Cover Story page title', () => {
+    for (const label of Object.values(LOOK_LABELS)) expect(label).toMatch(/^[A-Z ]+$/);
+    for (const title of Object.values(COVER_TITLES)) expect(title.length).toBeGreaterThan(0);
+    expect(COVER_TITLES.services).toBe('Contents');
+    expect(LOOK_LABELS.services).toBe('THE LOOKS');
+  });
+
+  it('starts the photo-edged tops under the header buttons, and keeps Puffy and Raw where they were', () => {
+    expect(heroTopPadding('lookGrid', true, 140)).toBe(156);
+    expect(heroTopPadding('magCover', true, 140)).toBe(156);
+    expect(heroTopPadding('pillowTop', false, 140)).toBe(100);
+    expect(heroTopPadding('rawGrid', true, 90)).toBe(100);
+  });
+
+  it('draws Puffy\'s cushions softer on a pale card than a dark one', () => {
+    expect(cushionSurface('#FFFFFF').shadowOpacity).toBeLessThan(cushionSurface('#1F1A1C').shadowOpacity as number);
+    expect(cushionSurface('#FFFFFF').borderRadius).toBe(24);
   });
 });

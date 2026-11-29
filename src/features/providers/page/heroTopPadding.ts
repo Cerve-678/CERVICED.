@@ -25,6 +25,8 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "hushFan",          // Hush
   "tallCapsule",      // Capsule
   "posterCover",      // Poster
+  "lookGrid",         // Lookbook
+  "magCover",         // Cover Story
 ]);
 
 /**
