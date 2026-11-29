@@ -19,7 +19,7 @@
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
         "EXPO_PUBLIC_BECCA_AI_ENABLED": "true",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51Tbe90K13Cu4xGvlqiHRRLc1mNy6b4MyDIhHlOYyIqvYK6UE8gVUeWj9j3ykup5WoLHwIMUbCa2oCEgMKGIDYhb300F1vA30j2",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_51Tbe90K13Cu4xGvlJLlhMjyg845E0jeT6a4nl9yzpd2SppIheD8oNuLMM5NupBvahvvK3mSIRiacJYx1Dj83lzU700eLZX3Y36",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "357077853920-e1229uat1fjmj56vhd3u75v2ink0t0fo.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "357077853920-ql1jouphva11936c33cmp2u2jbgd0bm3.apps.googleusercontent.com"
       }
@@ -33,7 +33,7 @@
       },
       "env": {
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51Tbe90K13Cu4xGvlqiHRRLc1mNy6b4MyDIhHlOYyIqvYK6UE8gVUeWj9j3ykup5WoLHwIMUbCa2oCEgMKGIDYhb300F1vA30j2",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_51Tbe90K13Cu4xGvlJLlhMjyg845E0jeT6a4nl9yzpd2SppIheD8oNuLMM5NupBvahvvK3mSIRiacJYx1Dj83lzU700eLZX3Y36",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "357077853920-e1229uat1fjmj56vhd3u75v2ink0t0fo.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "357077853920-ql1jouphva11936c33cmp2u2jbgd0bm3.apps.googleusercontent.com"
       }
@@ -46,7 +46,7 @@
         "SENTRY_ORG": "cerviced",
         "SENTRY_PROJECT": "react-native",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true",
-        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_test_51Tbe90K13Cu4xGvlqiHRRLc1mNy6b4MyDIhHlOYyIqvYK6UE8gVUeWj9j3ykup5WoLHwIMUbCa2oCEgMKGIDYhb300F1vA30j2",
+        "EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY": "pk_live_51Tbe90K13Cu4xGvlJLlhMjyg845E0jeT6a4nl9yzpd2SppIheD8oNuLMM5NupBvahvvK3mSIRiacJYx1Dj83lzU700eLZX3Y36",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "357077853920-e1229uat1fjmj56vhd3u75v2ink0t0fo.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "357077853920-ql1jouphva11936c33cmp2u2jbgd0bm3.apps.googleusercontent.com"
       }
