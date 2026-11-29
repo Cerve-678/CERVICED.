@@ -10,11 +10,11 @@ import type { BookingSheetProps, BookingSheetResult } from '../components/Bookin
 import type { ProviderProfileService } from '../features/providers/profileTypes';
 import { formatLongDateNoYear, formatTime12Safe } from '../utils/dateUtils';
 
-/** The Book buttons show only in local development. Payment works now, but
- * Stripe is still in test mode, so switching this on for cerviced.co would
- * let real visitors make real bookings paid with test cards. It goes on with
- * the switch to live mode (docs/PAYMENTS_AND_LOGIC.md). */
-export const WEB_BOOKING_ENABLED = __DEV__;
+/** Book buttons on provider web pages. On since Stripe went live
+ * (29 November 2026, docs/PAYMENTS_AND_LOGIC.md). A provider who hasn't set
+ * up Stripe yet can't be paid for: the checkout says so at the payment step
+ * (provider_payments_unavailable). */
+export const WEB_BOOKING_ENABLED = true;
 
 /** What the client picked in the booking sheet. */
 export interface WebBookingChoice {
