@@ -251,8 +251,9 @@ export function ProfileStylePreview({
 
   // As ProviderProfileScreen works them out.
   // Latte's top is the first band of its pour, so its ink follows that band.
-  const pourTop = pageStyle.hero === "pourTop" ? latteShade(accent, OP.bg, 0) : null;
-  const heroIsDark = pourTop ? isDarkColor(pourTop) : heroIsDarkForStyle(pageStyle) || !!backgroundImage || isDarkColor(gradient[0] ?? OP.hero);
+  // Aura's clouds float on the page colour, so its ink follows that.
+  const ownTopColour = pageStyle.hero === "pourTop" ? latteShade(accent, OP.bg, 0) : pageStyle.hero === "aura" ? OP.bg : null;
+  const heroIsDark = ownTopColour ? isDarkColor(ownTopColour) : heroIsDarkForStyle(pageStyle) || !!backgroundImage || isDarkColor(gradient[0] ?? OP.hero);
   const heroText = heroIsDark ? "#FFFFFF" : "#26201E";
   const heroSub = heroIsDark ? "rgba(255,255,255,0.96)" : "rgba(38,32,30,0.78)";
   const cardBg = withAlpha(OP.card, OP.isDark ? 0.5 : 0.9);
