@@ -7,7 +7,7 @@
 // style sees no change.
 
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,6 +15,8 @@ import Svg, { Path } from "react-native-svg";
 
 import {
   chapterHeading,
+  COVER_TITLES,
+  LOOK_LABELS,
   customHeadingPair,
   headingPair,
   HUSH_TITLES,
@@ -121,7 +123,7 @@ export function customTextStyle(style: PageStyle | undefined): { fontFamily: str
 
 /** True when the style draws a section straight on the page (no card behind it). */
 export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
-  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "sheer" || style?.cards === "ruled"
+  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
     // Latte: straight on its band.
     || style?.cards === "pour"
     // Riviera: content straight on its strip, with no box.
@@ -503,6 +505,39 @@ export function PageSectionHeading({
           <Text style={[headingStyles.appBold, headingStyles.gridTitle, { color: ink }]} numberOfLines={1}>{title}</Text>
         </View>
       );
+    case "puffyTitle":
+      // Puffy: a round, soft title inside its cushion, lower case.
+      return (
+        <Text {...a11y} style={[headingStyles.puffyTitle, { color: ink }]} numberOfLines={2}>
+          {custom ?? PUFFY_TITLES[section]}
+        </Text>
+      );
+    case "rawIndex":
+      // Raw: heavy caps on the left, the section's number in typewriter type on the right.
+      return (
+        <View {...a11y} accessible style={headingStyles.rawRow}>
+          <Text style={[headingStyles.rawTitle, { color: ink }]} numberOfLines={2}>{title.toUpperCase()}</Text>
+          <Text style={[headingStyles.rawNumber, { color: accent }]}>{SECTION_NUMBERS[section]}</Text>
+        </View>
+      );
+    case "lookLabel":
+      // Lookbook: a tiny spaced label in the accent over the title in spaced serif caps.
+      return (
+        <View {...a11y} accessible style={headingStyles.lookStack}>
+          <Text style={[headingStyles.lookLabel, { color: accent }]}>{LOOK_LABELS[section]}</Text>
+          <Text style={[headingStyles.lookTitle, { color: ink }]} numberOfLines={2}>{title.toUpperCase()}</Text>
+        </View>
+      );
+    case "mastRule":
+      // Cover Story: a magazine's section title in a heavy serif over a thick
+      // rule and a thin one. The sections are its pages ("Contents").
+      return (
+        <View {...a11y} accessible style={headingStyles.mastStack}>
+          <Text style={[headingStyles.mastTitle, { color: ink }]} numberOfLines={2}>{custom ?? COVER_TITLES[section]}</Text>
+          <View style={[headingStyles.mastThick, { backgroundColor: ink }]} />
+          <View style={[headingStyles.mastThin, { backgroundColor: ink }]} />
+        </View>
+      );
     case "custom": {
       // Custom: the title in the font the provider picked, drawn the way they
       // chose: as typed, in small spaced caps, after its number, over a short
@@ -836,6 +871,20 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "cushion" && !bare) {
+    // Puffy: the heading inside a cushion, a soft drop shadow under it and a
+    // light catching its top left, as if it were stuffed.
+    return (
+      <View style={[surfaceStyles.solid, surfaceStyles.softCard, surfaceStyles.cushion, { backgroundColor: palette.cardBackground }, square && surfaceStyles.square, style]}>
+        <CushionLight dark={isDarkColor(palette.cardBackground)} radius={square ? 0 : CUSHION_RADIUS} />
+        <HeadingLine headingRight={headingRight}>
+          <PageSectionHeading section={section} palette={palette} title={title} color={palette.text} />
+        </HeadingLine>
+        {children}
+      </View>
+    );
+  }
+
   if (pageStyle.cards === "soft" && !bare) {
     // Soft Focus: the heading sits inside its own soft card, in the card's ink.
     return (
@@ -879,13 +928,15 @@ function PageSectionSurface({
     );
   }
 
-  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "ruled") {
+  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "ruled" || pageStyle.cards === "thickRule") {
     return (
       <View
         style={[
           surfaceStyles.onPage,
           pageStyle.cards === "none" && { borderTopColor: sheetInk(palette.background).separator },
           pageStyle.cards === "none" && surfaceStyles.onPageRule,
+          // Raw: a thick ink rule across the top of each section.
+          pageStyle.cards === "thickRule" && [surfaceStyles.thickRule, { borderTopColor: sheetInk(palette.background).text }],
           style,
         ]}
       >
@@ -1133,6 +1184,25 @@ export function litSurface(card: string, accent: string, sheet: string): ViewSty
   };
 }
 
+/** Puffy's section titles: soft, lower case words. */
+const PUFFY_TITLES: Record<PageSectionKey, string> = {
+  about: "hello!",
+  policies: "good to know",
+  services: "services",
+  reviews: "reviews",
+  hours: "opening hours",
+  contact: "say hi",
+  info: "a little more",
+  portfolio: "my work",
+  specialities: "what I love",
+  policyPages: "before you book",
+  keyInfo: "key information",
+  faq: "questions",
+  aftercare: "aftercare",
+  custom: "more information",
+  disclaimer: "disclaimer",
+};
+
 /** Which of Capsule's two tones each heading's pill mark is in: they take
  *  turns, accent tint then card colour, in the order the profile draws its sections. */
 const CAPSULE_MARK_TONE: Record<PageSectionKey, 0 | 1> = {
@@ -1206,6 +1276,42 @@ export function LatteBookBar({
   );
 }
 
+/** Puffy's cushions: big round corners and a soft drop shadow (stronger on a
+ *  dark card, where a pale one would vanish). */
+export const CUSHION_RADIUS = 28;
+
+export function cushionSurface(card: string): ViewStyle {
+  const dark = isDarkColor(card);
+  return {
+    backgroundColor: card,
+    borderWidth: 0,
+    borderRadius: 24,
+    shadowColor: dark ? "#000000" : "#6B4A52",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: dark ? 0.45 : 0.12,
+    shadowRadius: 18,
+    elevation: 3,
+    overflow: "visible",
+  };
+}
+
+/** The light catching a cushion's top left: a soft white sheen fading out
+ *  across it, faint on a dark card. Drawn under the content. */
+export function CushionLight({ dark, radius }: { dark: boolean; radius: number }) {
+  return (
+    <LinearGradient
+      colors={dark ? ["rgba(255,255,255,0.07)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.75)", "rgba(255,255,255,0)"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 0.7, y: 0.7 }}
+      style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+      pointerEvents="none"
+    />
+  );
+}
+
+/** Raw's typewriter type: the phone's own monospaced face, so nothing new is bundled. */
+export const RAW_MONO = Platform.select({ ios: "Menlo", default: "monospace" });
+
 export function serviceCardSurface(
   style: PageStyle,
   colours: { card: string; accent: string; sheet: string },
@@ -1221,6 +1327,20 @@ export function serviceCardSurface(
     }
     case "capsule":
       return capsuleServiceSurface(colours.accent, colours.sheet, colours.card, 0);
+    case "cushion":
+      // Puffy: each service a small cushion of its own.
+      return cushionSurface(colours.card);
+    case "thickRule":
+      // Raw: each service a row on the page over a fine ink rule.
+      return {
+        ...flat,
+        backgroundColor: "transparent",
+        borderRadius: 0,
+        borderTopWidth: 1,
+        borderTopColor: sheetInk(colours.sheet).text,
+        marginBottom: 0,
+        elevation: 0,
+      };
     case "print":
       // Moodboard: each service a row on the page, a hairline under it.
       return {
@@ -2132,6 +2252,18 @@ function AccordionPolicies({
 }
 
 const headingStyles = StyleSheet.create({
+  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  puffyTitle: { fontFamily: "Fredoka_600SemiBold", fontSize: 20, lineHeight: 26, marginBottom: 10 },
+  rawRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12, alignSelf: "stretch" },
+  rawTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, flexShrink: 1 },
+  rawNumber: { fontFamily: RAW_MONO, fontSize: 12, lineHeight: 19 },
+  lookStack: { marginBottom: 14 },
+  lookLabel: { fontFamily: "HankenGrotesk-Medium", fontSize: 9, lineHeight: 12, letterSpacing: 4 },
+  lookTitle: { fontFamily: "Bellefair-Regular", fontSize: 26, lineHeight: 32, letterSpacing: 4, marginTop: 2 },
+  mastStack: { alignSelf: "stretch", marginBottom: 14 },
+  mastTitle: { fontFamily: "Gloock-Regular", fontSize: 30, lineHeight: 38 },
+  mastThick: { height: 3, marginTop: 4 },
+  mastThin: { height: 1, marginTop: 2 },
   twoToneWrap: { marginBottom: 14 },
   twoTone: { fontFamily: "LeagueSpartan-ExtraBold", fontSize: 40, lineHeight: 42, letterSpacing: -1, paddingTop: 4 },
   enjoyWrap: { alignItems: "center", marginBottom: 16 },
@@ -2281,6 +2413,15 @@ const surfaceStyles = StyleSheet.create({
   },
   onPage: { marginBottom: 26 },
   onPageRule: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 22 },
+  thickRule: { borderTopWidth: 2, paddingTop: 14 },
+  cushion: {
+    borderRadius: CUSHION_RADIUS,
+    shadowColor: "#6B4A52",
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    elevation: 3,
+  },
   block: { marginBottom: 24 },
   solid: { padding: 20, overflow: "hidden" },
   paper: {

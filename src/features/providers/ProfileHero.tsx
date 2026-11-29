@@ -17,7 +17,7 @@ import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
-import { outlineInk } from "./ProfilePageStyle";
+import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
@@ -566,6 +566,183 @@ function ProfileHeroLayoutBody({
         </View>
       );
     }
+    case "pillowTop": {
+      // Puffy: the logo as a puffy rounded square catching the light, the
+      // name in a round, soft face, what they do and where in lower case.
+      const area = location.split(",")[0]?.trim();
+      const phrase = [kickerPhrase(kicker).toLowerCase(), area ? `in ${area}` : ""].filter(Boolean).join(" ");
+      return (
+        <View style={layout.puffyWrap}>
+          <View style={[layout.pillowBox, { shadowColor: accent }]}>
+            <View style={layout.logoNoGap}>{renderLogo(PILLOW_SIZE)}</View>
+            <View style={layout.pillowLight} pointerEvents="none">
+              <CushionLight dark={false} radius={Math.round(PILLOW_SIZE * 0.26)} />
+            </View>
+          </View>
+          <View style={[layout.tickRow, layout.puffyNameRow]} accessible accessibilityRole="header" accessibilityLabel={name}>
+            <Text style={[layout.puffyName, { color: heroText }, pickedName(30), shadow]} numberOfLines={2}>{name}</Text>
+            {tick}
+          </View>
+          {phrase ? <Text style={[layout.puffyPhrase, { color: heroSub }, shadow]} numberOfLines={2}>{phrase}</Text> : null}
+          <View style={layout.haloDetails}>{details}</View>
+        </View>
+      );
+    }
+
+    case "rawGrid": {
+      // Raw: what they do and where in typewriter type, the name massive in
+      // heavy caps, a ruled row (logo, rating, Book), then a chosen photo
+      // edge to edge, captioned like a figure.
+      const photo = photoUris?.[0];
+      const area = location.split(",")[0]?.trim() ?? "";
+      return (
+        <View style={layout.rawWrap}>
+          <View style={layout.rawPad}>
+            <View style={layout.rawMeta}>
+              <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{kicker.replace(/ · /g, " / ")}</Text>
+              <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+            </View>
+            <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
+              <Text style={[layout.rawName, { color: heroText }, pickedName(58), shadow]} numberOfLines={4}>{name.toUpperCase()}</Text>
+              {tick}
+            </View>
+          </View>
+          <View style={[layout.rawCells, { borderColor: heroText }]}>
+            <View style={[layout.rawCellLogo, { borderColor: heroText }]}>
+              <View style={layout.rawLogo}>{renderLogo(RAW_LOGO_SIZE)}</View>
+            </View>
+            <View style={[layout.rawCell, { borderColor: heroText }]}>
+              <Text style={[layout.rawBig, { color: heroText }]}>{rating ? rating : "NEW"}</Text>
+              <Text style={[layout.rawMono, { color: heroSub }]}>{rating ? "RATING" : "ON CERVICED"}</Text>
+            </View>
+            {onBookNow ? (
+              <TouchableOpacity
+                style={[layout.rawCell, layout.rawCellLast, { backgroundColor: accent }]}
+                onPress={onBookNow}
+                accessibilityRole="button"
+                accessibilityLabel={tr('maintenance.countdown.bookNow')}
+                activeOpacity={0.85}
+              >
+                <Text style={[layout.rawBig, { color: isDarkColor(accent) ? "#FFFFFF" : "#141113" }]}>BOOK</Text>
+                <Text style={[layout.rawMono, { color: isDarkColor(accent) ? "rgba(255,255,255,0.8)" : "rgba(20,17,19,0.7)" }]}>SERVICES ↓</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <TouchableOpacity
+            style={[layout.rawPhoto, { backgroundColor: blend(accent, "#FFFFFF", 0.5), borderColor: heroText }]}
+            disabled={!photo || !onOpenHeroPhoto}
+            onPress={() => onOpenHeroPhoto?.(0)}
+            accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+            accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+            activeOpacity={0.9}
+          >
+            {photo ? <HeroPhoto uri={photo} /> : null}
+            <Text style={[layout.rawMono, layout.rawFig]}>FIG. 01</Text>
+          </TouchableOpacity>
+          <View style={layout.storeFoot}>{details}</View>
+        </View>
+      );
+    }
+
+    case "lookGrid": {
+      // Lookbook: four chosen photos edge to edge, two by two, with the name
+      // in spaced serif caps on a plate of the page's colour in the middle.
+      const plate = sheetColour ?? cardColour;
+      const plateInk = isDarkColor(plate) ? "#F4EEEF" : "#271F21";
+      const tints = [0.35, 0.5, 0.6, 0.45].map(amount => blend(accent, "#FFFFFF", amount));
+      return (
+        <View style={layout.lookWrap}>
+          <View style={layout.lookGrid}>
+            {[0, 1, 2, 3].map(index => {
+              const photo = photoUris?.[index];
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={[layout.lookCell, { backgroundColor: tints[index] }]}
+                  disabled={!photo || !onOpenHeroPhoto}
+                  onPress={() => onOpenHeroPhoto?.(index)}
+                  accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+                  accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+                  activeOpacity={0.9}
+                >
+                  {photo ? <HeroPhoto uri={photo} /> : null}
+                </TouchableOpacity>
+              );
+            })}
+            <View style={layout.lookPlateWrap} pointerEvents="none">
+              <View style={[layout.lookPlate, { backgroundColor: plate }]} accessible accessibilityRole="header" accessibilityLabel={name}>
+                <Text style={[layout.lookName, { color: plateInk }, pickedName(26)]} numberOfLines={3}>{name.toUpperCase()}</Text>
+                {location ? <Text style={[layout.lookArea, { color: withAlpha(plateInk, 0.6) }]} numberOfLines={1}>{location.toUpperCase()}</Text> : null}
+              </View>
+            </View>
+          </View>
+          <View style={layout.storeFoot}>
+            <View style={layout.tickRow}>{renderLogo(44)}{tick}</View>
+            {details}
+          </View>
+        </View>
+      );
+    }
+
+    case "magCover": {
+      // Cover Story: a magazine cover. A chosen photo, the name as the
+      // masthead, an issue line (what they do; where and this month), a cover
+      // line from what they do, their rating if they have one, and a barcode.
+      const photo = photoUris?.[0];
+      const area = location.split(",")[0]?.trim() ?? "";
+      const month = new Date().toLocaleString("en-GB", { month: "short" }).toUpperCase();
+      const mastSize = name.length <= 6 ? 74 : name.length <= 10 ? 58 : name.length <= 16 ? 44 : 36;
+      const phrase = kickerPhrase(kicker).toLowerCase();
+      return (
+        <View style={layout.coverWrap}>
+          <TouchableOpacity
+            style={[layout.coverPhoto, { backgroundColor: blend(accent, "#000000", 0.25) }]}
+            disabled={!photo || !onOpenHeroPhoto}
+            onPress={() => onOpenHeroPhoto?.(0)}
+            accessibilityRole={photo && onOpenHeroPhoto ? "imagebutton" : undefined}
+            accessibilityLabel={photo ? tr('discover.page.featuredWork', { name }) : undefined}
+            activeOpacity={0.95}
+          >
+            {photo ? <HeroPhoto uri={photo} /> : null}
+            <LinearGradient colors={["rgba(0,0,0,0.38)", "rgba(0,0,0,0)"]} style={layout.coverShadeTop} pointerEvents="none" />
+            <LinearGradient colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.45)"]} style={layout.coverShadeFoot} pointerEvents="none" />
+            <View style={layout.coverInner} pointerEvents="box-none">
+              <View accessible accessibilityRole="header" accessibilityLabel={name}>
+                <Text style={[layout.coverMast, { fontSize: mastSize, lineHeight: Math.round(mastSize * 1.08) }, pickedName(mastSize)]} numberOfLines={2}>{name}</Text>
+              </View>
+              <View style={layout.coverIssue}>
+                <Text style={layout.coverIssueText} numberOfLines={1}>{kicker}</Text>
+                <Text style={layout.coverIssueText} numberOfLines={1}>{[area.toUpperCase(), month].filter(Boolean).join(" · ")}</Text>
+              </View>
+              {phrase ? (
+                <View style={layout.coverLine}>
+                  <Text style={[layout.coverTag, { color: accent }]}>THE EDIT</Text>
+                  <Text style={layout.coverItalic} numberOfLines={2}>{phrase}</Text>
+                </View>
+              ) : null}
+              <View style={layout.coverFoot}>
+                {rating ? (
+                  <View>
+                    <Text style={layout.coverRating}>{rating}★</Text>
+                    <Text style={layout.coverRatingSub}>rated on CERVICED</Text>
+                  </View>
+                ) : <View />}
+                <View style={layout.coverBarcode} accessible={false}>
+                  {BARCODE.map((width, index) => (
+                    <View key={index} style={[layout.coverBar, { flex: width }]} />
+                  ))}
+                </View>
+              </View>
+            </View>
+          </TouchableOpacity>
+          <View style={layout.storeFoot}>
+            <View style={layout.tickRow}>{renderLogo(48)}{tick}</View>
+            {details}
+          </View>
+        </View>
+      );
+    }
+
     case "storefrontBanner": {
       // Storefront (owner's Shopify board, 2026-11-19): one chosen photo the
       // full width of the page with the logo over its top, then a soft band
@@ -1668,6 +1845,15 @@ export const DETAILS_OWN_LINE = { width: "100%", alignItems: "center" } as const
 export const DETAILS_ON_CARD_INK = { text: "#1F1A1C", sub: "#6A5A60" } as const;
 
 
+/** Raw's logo, in the first cell of its ruled row. */
+const RAW_LOGO_SIZE = 40;
+
+/** Puffy's pillow logo. */
+const PILLOW_SIZE = 112;
+
+/** Cover Story's barcode: the width of each bar in turn. */
+const BARCODE = [1, 0.5, 1.6, 0.6, 1, 2, 0.5, 1, 0.6, 1.8, 0.5, 1.2, 0.6, 1, 2.2, 0.5] as const;
+
 /** How much lower a hero that opens on text starts than one that opens on the logo. */
 const TEXT_FIRST_DROP = 48;
 
@@ -1699,6 +1885,52 @@ const layout = StyleSheet.create({
   echoTagText: { fontFamily: "LibreBaskerville-Italic", fontSize: 12 },
   echoFoot: { alignItems: "center", gap: 9, marginTop: 18 },
   storeWrap: { paddingBottom: 22 },
+  // Puffy's top.
+  puffyWrap: { alignItems: "center", paddingHorizontal: 20, marginTop: 20, marginBottom: 26 },
+  pillowBox: { width: PILLOW_SIZE, height: PILLOW_SIZE, shadowOffset: { width: 0, height: 14 }, shadowOpacity: 0.35, shadowRadius: 18, elevation: 6 },
+  pillowLight: { position: "absolute", top: 0, left: 0, width: PILLOW_SIZE, height: PILLOW_SIZE, borderRadius: Math.round(PILLOW_SIZE * 0.26), overflow: "hidden" },
+  puffyNameRow: { marginTop: 18, justifyContent: "center" },
+  puffyName: { fontFamily: "Fredoka_600SemiBold", fontSize: 30, lineHeight: 36, textAlign: "center", flexShrink: 1 },
+  puffyPhrase: { fontFamily: "Fredoka_600SemiBold", fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 4 },
+  // Raw's top.
+  rawWrap: { paddingBottom: 22 },
+  rawPad: { paddingHorizontal: 16, paddingTop: 8 },
+  rawMeta: { flexDirection: "row", justifyContent: "space-between", gap: 12, marginBottom: 10 },
+  rawMono: { fontFamily: RAW_MONO, fontSize: 10, lineHeight: 14, letterSpacing: 0.5 },
+  rawName: { fontFamily: "Archivo-ExtraBold", fontSize: 58, lineHeight: 56, letterSpacing: -2.5, flexShrink: 1, paddingTop: 4, marginBottom: 14 },
+  rawCells: { flexDirection: "row", borderTopWidth: 2 },
+  rawCell: { flex: 1, paddingHorizontal: 12, paddingVertical: 9, borderRightWidth: 2, justifyContent: "center" },
+  rawCellLogo: { width: RAW_LOGO_SIZE + 24, paddingVertical: 9, borderRightWidth: 2, alignItems: "center", justifyContent: "center" },
+  rawLogo: { width: RAW_LOGO_SIZE, height: RAW_LOGO_SIZE, overflow: "visible" },
+  rawCellLast: { borderRightWidth: 0 },
+  rawBig: { fontFamily: RAW_MONO, fontSize: 17, lineHeight: 22, fontWeight: "700" },
+  rawPhoto: { height: 230, overflow: "hidden", borderTopWidth: 2, borderBottomWidth: 2 },
+  rawFig: { position: "absolute", left: 12, bottom: 9, color: "#FFFFFF", fontWeight: "700" },
+  // Lookbook's top.
+  lookWrap: { paddingBottom: 22 },
+  lookGrid: { flexDirection: "row", flexWrap: "wrap", gap: 3, height: 423 },
+  lookCell: { width: "49.6%", height: 210, overflow: "hidden" },
+  lookPlateWrap: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  lookPlate: { paddingHorizontal: 22, paddingVertical: 16, alignItems: "center", maxWidth: "72%" },
+  lookName: { fontFamily: "Bellefair-Regular", fontSize: 26, lineHeight: 31, letterSpacing: 4, textAlign: "center" },
+  lookArea: { fontFamily: "HankenGrotesk-Medium", fontSize: 9, lineHeight: 12, letterSpacing: 3, marginTop: 7, textAlign: "center" },
+  // Cover Story's top.
+  coverWrap: { paddingBottom: 22 },
+  coverPhoto: { height: 500, overflow: "hidden" },
+  coverShadeTop: { position: "absolute", top: 0, left: 0, right: 0, height: 180 },
+  coverShadeFoot: { position: "absolute", left: 0, right: 0, bottom: 0, height: 160 },
+  coverInner: { flex: 1, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 18 },
+  coverMast: { fontFamily: "Gloock-Regular", color: "#FFFFFF", textAlign: "center", letterSpacing: -1 },
+  coverIssue: { flexDirection: "row", justifyContent: "space-between", gap: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.75)", paddingTop: 5, marginTop: 4 },
+  coverIssueText: { fontFamily: "Manrope-Bold", fontSize: 8, letterSpacing: 2, color: "#FFFFFF", flexShrink: 1 },
+  coverLine: { marginTop: 40, maxWidth: "60%", alignItems: "flex-start" },
+  coverTag: { fontFamily: "Manrope-Bold", fontSize: 9, letterSpacing: 2, backgroundColor: "#FFFFFF", paddingHorizontal: 5, paddingVertical: 2, marginBottom: 6, overflow: "hidden" },
+  coverItalic: { fontFamily: "InstrumentSerif-Italic", fontSize: 28, lineHeight: 30, color: "#FFFFFF" },
+  coverFoot: { marginTop: "auto", flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  coverRating: { fontFamily: "Gloock-Regular", fontSize: 44, lineHeight: 50, color: "#FFFFFF" },
+  coverRatingSub: { fontFamily: "Manrope-Bold", fontSize: 10, color: "#FFFFFF" },
+  coverBarcode: { width: 58, height: 32, padding: 4, backgroundColor: "#FFFFFF", flexDirection: "row", gap: 1.5 },
+  coverBar: { backgroundColor: "#111111" },
   storePhoto: { height: 300, overflow: "hidden" },
   storeShade: { position: "absolute", top: 0, left: 0, right: 0, height: 96 },
   storeLogo: { position: "absolute", top: 14, left: 0, right: 0, alignItems: "center" },

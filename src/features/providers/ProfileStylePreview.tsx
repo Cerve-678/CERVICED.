@@ -49,6 +49,8 @@ import {
   StyledPolicyList,
   type PageStylePalette,
   capsuleServiceSurface,
+  CushionLight,
+  RAW_MONO,
   LatteBookBar,
   pourBandStyle,
   pourPalette,
@@ -290,7 +292,12 @@ export function ProfileStylePreview({
   const surface = serviceCardSurface(pageStyle, { card: OP.card, accent, sheet: OP.bg });
   const arches = pageStyle.serviceLayout === "archTiles";
   const tiles = pageStyle.serviceLayout === "tiles" || arches;
-  const photoCards = pageStyle.serviceLayout === "photoCards";
+  // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
+  const looks = pageStyle.serviceLayout === "lookTiles";
+  const photoCards = pageStyle.serviceLayout === "photoCards" || looks;
+  const specs = pageStyle.serviceLayout === "specRows";
+  const contents = pageStyle.serviceLayout === "contents";
+  const pillowBook = pageStyle.buttonShape === "pillow";
   const spotlight = pageStyle.serviceLayout === "spotlight";
   const pills = pageStyle.serviceLayout === "pillMenu";
   const menu = pageStyle.serviceLayout === "menu" || pills;
@@ -628,7 +635,8 @@ export function ProfileStylePreview({
               {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
               {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
               <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
-                {menu || tagged ? null : (
+                {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
+                {menu || tagged || specs || contents ? null : (
                 <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
                   {services[index]?.imageUri && !pageStyle.numberedServices ? (
                     <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -662,9 +670,9 @@ export function ProfileStylePreview({
                         <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                       </View>
                     ) : (
-                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName]} numberOfLines={1}>{spotlight ? services[index].name.toUpperCase() : services[index].name}</Text>
+                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName]} numberOfLines={1}>{spotlight || specs || looks ? services[index].name.toUpperCase() : services[index].name}</Text>
                     )}
-                    <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>
+                    <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                       {menu || tagged
                         ? formatDurationMinutes(services[index].minutes)
                         : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
@@ -676,8 +684,9 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow]}>
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : "Book"}</Text>
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }]]}>
+                  {pillowBook ? <CushionLight dark={false} radius={100} /> : null}
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -871,6 +880,14 @@ const styles = StyleSheet.create({
   bookArrow: { flexDirection: "row", alignItems: "center", gap: 7, paddingRight: 6 },
   bookArrowCircle: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.3, alignItems: "center", justifyContent: "center" },
   bookShopBox: { borderWidth: 1, borderRadius: 1 },
+  bookPillow: { overflow: "hidden", shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 5 } },
+  bookPillowText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400" },
+  specName: { fontFamily: "Archivo-ExtraBold", letterSpacing: 0.3 },
+  specMeta: { fontFamily: RAW_MONO },
+  lookName: { fontFamily: "Bellefair-Regular", fontWeight: "400", letterSpacing: 2 },
+  contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 22, width: 36 },
+  contentsName: { fontFamily: "Figtree-SemiBold" },
+  contentsMeta: { fontFamily: "InstrumentSerif-Italic", fontSize: 14 },
   bookDarkPillText: { fontFamily: "Figtree-SemiBold" },
   bookCaptionText: { fontFamily: "Jost-Light", fontSize: 10, letterSpacing: 2.5, textTransform: "uppercase" },
   taggedName: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 15 },

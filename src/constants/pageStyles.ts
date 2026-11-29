@@ -61,6 +61,12 @@ export type PageStyleKey =
   | 'capsule'
   | 'moodboard'
   | 'latte'
+  // 2026-11-29, the owner's picks from the two concept boards: Puffy and Raw
+  // from the second, Lookbook and Cover Story from the first.
+  | 'puffy'
+  | 'raw'
+  | 'lookbook'
+  | 'coverStory'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -101,6 +107,10 @@ export type PageHeading =
   | 'neonScript' // a lowercase handwritten word in the accent, glowing like a lit tube on a dark page (Neon)
   | 'pillMark' // a small pill in a quiet tone, then a soft lowercase title (Capsule)
   | 'pourSerif' // a plain serif title on the section's band, in the band's own ink (Latte)
+  | 'puffyTitle' // a round, soft title in Fredoka inside its cushion, "hi, I'm …" for the About (Puffy)
+  | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
+  | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
+  | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -134,6 +144,8 @@ export type PageCards =
   | 'lit'  // a rounded card outlined in the accent, glowing on a dark page (Neon)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
+  | 'cushion' // a puffy card: big round corners, a soft drop shadow and a light catching its top, the heading inside (Puffy)
+  | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
   | 'pour'; // each section on a full-width band a shade deeper than the one above (milk to espresso, the other way on a dark page), its rounded top lapping over the band above, the ink light on the deep ones (Latte)
 
 /** How the policy rows are drawn. */
@@ -223,6 +235,10 @@ export type PageHero =
   | 'tallCapsule' // their chosen photo in a tall capsule; beside it the logo with the name in light lowercase to its right, area and pill chips of what they do; no Book button (Capsule)
   | 'collage' // up to four chosen photos layered at angles as captioned white prints, one round, the name in huge thin lowercase across their foot, an italic line and an outline Book pill under it (Moodboard)
   | 'pourTop' // the palest band of the pour: their logo, the name huge in an italic serif, what they do and where in spaced caps (Latte)
+  | 'pillowTop' // the logo as a puffy rounded square that catches the light, the name in a round, soft face under it (Puffy)
+  | 'rawGrid'   // what they do and where in typewriter type, the name massive in heavy caps, a ruled row of facts, then a chosen photo edge to edge (Raw)
+  | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
+  | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -330,6 +346,9 @@ export type ServiceLayout =
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
+  | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
+  | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
+  | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -358,6 +377,7 @@ export type ButtonShape =
   | 'shopBox'   // a small square outline, the word in spaced capitals, like "Shop now" (Storefront)
   | 'glowPill'  // a round outline in the accent, the word in spaced capitals, glowing on a dark page (Neon)
   | 'darkPill' // a full pill in the page's ink (dark on a pale page, pale on a dark one), the word in lowercase (Capsule)
+  | 'pillow'   // a puffy pill in the accent that catches the light, the word in a round soft face (Puffy)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
 
 export interface HeroNameFont {
@@ -782,6 +802,35 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true,
   },
+  // 2026-11-29: the owner's picks from the concept boards.
+  {
+    key: 'puffy', name: 'Puffy', description: 'Soft and squishy: your logo and buttons like little pillows, cushiony cards, a round friendly font',
+    heading: 'puffyTitle', cards: 'cushion', policies: 'softTiles', logo: 'rounded',
+    hero: 'pillowTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    roundedPhotos: true, buttonShape: 'pillow', nameFontPickable: true,
+  },
+  {
+    key: 'raw', name: 'Raw', description: 'Bold and stripped back: your name massive in heavy capitals, thick black lines, typewriter text',
+    heading: 'rawIndex', cards: 'thickRule', policies: 'definition', logo: 'sharp',
+    hero: 'rawGrid', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'specRows', buttonShape: 'square', nameFontPickable: true,
+  },
+  {
+    key: 'lookbook', name: 'Lookbook', description: 'Work first: four big photos with your name on a plate, each service a full-width photo, LOOK 01, LOOK 02',
+    heading: 'lookLabel', cards: 'open', policies: 'settingsRows', logo: 'circle',
+    hero: 'lookGrid', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'lookTiles', buttonShape: 'square', nameFontPickable: true,
+  },
+  {
+    key: 'coverStory', name: 'Cover Story', description: 'Your page as a magazine cover: your name as the masthead over your photo, your services as the contents',
+    heading: 'mastRule', cards: 'open', policies: 'hairline', logo: 'circle',
+    hero: 'magCover', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'contents', buttonShape: 'square', nameFontPickable: true,
+  },
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -807,6 +856,9 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'filmstripMark': return 2;
     case 'tallCapsule': return 1;  // Capsule's tall capsule
     case 'collage': return 4;  // Moodboard's four prints
+    case 'rawGrid': return 1;  // Raw's photo under the name
+    case 'lookGrid': return 4; // Lookbook's grid
+    case 'magCover': return 1; // Cover Story's cover photo
     default: return 0;
   }
 }
@@ -829,6 +881,9 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'storefrontBanner': return 390 / 300; // Storefront's full-width photo
     case 'filmstripMark': return 158 / 190;
     case 'tallCapsule': return 142 / 232;  // Capsule's tall capsule
+    case 'rawGrid': return 390 / 230;      // Raw's photo, edge to edge
+    case 'lookGrid': return 194 / 210;     // a quarter of Lookbook's grid
+    case 'magCover': return 390 / 520;     // Cover Story's cover
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
     case 'pinboardHeader': {
@@ -898,6 +953,45 @@ const HEADING_PAIRS: Record<PageSectionKey, [string, string]> = {
   aftercare: ['Your', 'Aftercare'],
   custom: ['More', 'Information'],
   disclaimer: ['The', 'Disclaimer'],
+};
+
+/** Lookbook's small labels over each section's title, like a lookbook's
+ *  running heads. */
+export const LOOK_LABELS: Record<PageSectionKey, string> = {
+  about: 'THE STUDIO',
+  policies: 'THE DETAILS',
+  services: 'THE LOOKS',
+  reviews: 'THE WORD',
+  hours: 'THE HOURS',
+  contact: 'FIND ME',
+  info: 'GOOD TO KNOW',
+  portfolio: 'THE WORK',
+  specialities: 'THE SPECIALITIES',
+  policyPages: 'THE FULL POLICY',
+  keyInfo: 'KEY INFORMATION',
+  faq: 'QUESTIONS',
+  aftercare: 'AFTERCARE',
+  custom: 'MORE',
+  disclaimer: 'THE SMALL PRINT',
+};
+
+/** Cover Story's section titles, as the pages of a magazine. */
+export const COVER_TITLES: Record<PageSectionKey, string> = {
+  about: "Editor's letter",
+  policies: 'The fine print',
+  services: 'Contents',
+  reviews: 'Letters',
+  hours: 'Opening hours',
+  contact: 'Get in touch',
+  info: 'Good to know',
+  portfolio: 'The shoot',
+  specialities: 'Specialities',
+  policyPages: 'The full policy',
+  keyInfo: 'Key information',
+  faq: 'Questions',
+  aftercare: 'Aftercare',
+  custom: 'More',
+  disclaimer: 'Disclaimer',
 };
 
 /** Styles whose About heading isn't "Meet the Artist" (owner, 2026-11-19).
