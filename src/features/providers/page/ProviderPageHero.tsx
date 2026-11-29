@@ -280,9 +280,10 @@ export function ProviderPageHero({
               {/* Rating inline — not for a link-only provider: their
                   bookings happen elsewhere, so there are no CERVICED
                   reviews to rate them from. */}
-              {/* On Duet's card they lead the line, left of the years. */}
-              {!isLinkOnly && (
-              <View style={[styles.ratingRow, (detailsOnCard || detailsInOneRow(pageStyle)) && styles.detailsInline]}>
+              {/* On Duet's card they lead the line, left of the years. Cover
+                  Story leaves them off: its cover prints the rating. */}
+              {!isLinkOnly && !detailsInOneRow(pageStyle) && (
+              <View style={[styles.ratingRow, detailsOnCard && styles.detailsInline]}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <StarIcon key={star} size={12} color="#FFD700" />
                 ))}

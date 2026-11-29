@@ -1833,15 +1833,16 @@ export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: 
  * surface rather than straight on the hero, so the profile uses that
  * surface's ink.
  */
-/** Whether the stars and the slots pill sit on one line beside the logo,
- *  leaving out the years of experience to fit (Cover Story, owner 2026-11-29). */
-export function detailsInOneRow(pageStyle: PageStyle): boolean {
-  return pageStyle.hero === "magCover";
-}
-
 export function detailsSitOnCard(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "duet" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
     || pageStyle.hero === "lounge" || pageStyle.hero === "stripes";
+}
+
+/** Whether the slots pill sits on one line beside the logo, leaving out the
+ *  years of experience to fit and the stars because the cover already prints
+ *  the rating (Cover Story, owner 2026-11-29). */
+export function detailsInOneRow(pageStyle: PageStyle): boolean {
+  return pageStyle.hero === "magCover";
 }
 
 /**
