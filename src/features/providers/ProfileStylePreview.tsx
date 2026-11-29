@@ -457,7 +457,9 @@ export function ProfileStylePreview({
             details={
               <>
                 {/* On Duet's card they lead the line, as on the profile. */}
-                <View style={[styles.ratingRow, (detailsSitOnCard(pageStyle) || detailsInOneRow(pageStyle)) && styles.ratingRowInline]}>
+                {/* Cover Story leaves them off: its cover prints the rating. */}
+                {detailsInOneRow(pageStyle) ? null : (
+                <View style={[styles.ratingRow, detailsSitOnCard(pageStyle) && styles.ratingRowInline]}>
                   {[1, 2, 3, 4, 5].map(star => (
                     <Ionicons key={star} name="star" size={12} color="#FFD700" />
                   ))}
@@ -469,6 +471,7 @@ export function ProfileStylePreview({
                     ]}>{rating}</Text>
                   ) : null}
                 </View>
+                )}
                 <View style={detailsSitOnCard(pageStyle) ? DETAILS_OWN_LINE : undefined}>
                   <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.slots, { backgroundColor: cardBg, borderColor: OP.border }]}>
                     <Text style={[styles.slotsText, { color: OP.sub }]}>{tr('discover.page.stayUpdated')}</Text>
