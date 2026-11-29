@@ -742,8 +742,10 @@ function ProfileHeroLayoutBody({
               </View>
             </View>
           </TouchableOpacity>
-          <View style={layout.storeFoot}>
-            <View style={layout.tickRow}>{renderLogo(48)}{tick}</View>
+          {/* The logo, the stars and Stay updated on one line under the
+              cover (owner, 2026-11-29); a long slots line wraps under. */}
+          <View style={[layout.storeFoot, layout.coverFootRow]}>
+            <View style={layout.tickRow}><View style={layout.logoNoGap}>{renderLogo(40)}</View>{tick}</View>
             {details}
           </View>
         </View>
@@ -1831,6 +1833,12 @@ export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: 
  * surface rather than straight on the hero, so the profile uses that
  * surface's ink.
  */
+/** Whether the stars and the slots pill sit on one line beside the logo,
+ *  leaving out the years of experience to fit (Cover Story, owner 2026-11-29). */
+export function detailsInOneRow(pageStyle: PageStyle): boolean {
+  return pageStyle.hero === "magCover";
+}
+
 export function detailsSitOnCard(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "duet" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
     || pageStyle.hero === "lounge" || pageStyle.hero === "stripes";
@@ -1951,6 +1959,7 @@ const layout = StyleSheet.create({
   storeOver: { fontFamily: "Manrope-Bold", fontSize: 9, letterSpacing: 3.5, marginBottom: 6 },
   storeName: { fontFamily: "Archivo-ExtraBold", fontSize: 30, lineHeight: 38, textAlign: "center", transform: [{ skewX: "-10deg" }], flexShrink: 1 },
   storeFoot: { alignItems: "center", gap: 9, paddingHorizontal: 20, marginTop: 16 },
+  coverFootRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10 },
   roseWrap: { paddingHorizontal: 18, paddingTop: 17, paddingBottom: 24 },
   roseHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 52 },
   roseOverline: { fontFamily: "Manrope-Bold", fontSize: 9, letterSpacing: 1.4, flexShrink: 1 },

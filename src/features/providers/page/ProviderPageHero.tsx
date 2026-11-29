@@ -26,6 +26,7 @@ import { RecommendBadge, type useProviderRecommend } from "../../social/Provider
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   DETAILS_OWN_LINE,
+  detailsInOneRow,
   HERO_NAME_LINE_HEIGHT,
   HERO_NAME_SIZE,
   HeroLogo,
@@ -281,7 +282,7 @@ export function ProviderPageHero({
                   reviews to rate them from. */}
               {/* On Duet's card they lead the line, left of the years. */}
               {!isLinkOnly && (
-              <View style={[styles.ratingRow, detailsOnCard && styles.detailsInline]}>
+              <View style={[styles.ratingRow, (detailsOnCard || detailsInOneRow(pageStyle)) && styles.detailsInline]}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <StarIcon key={star} size={12} color="#FFD700" />
                 ))}
@@ -298,7 +299,7 @@ export function ProviderPageHero({
               )}
 
               {/* Years experience (optional) */}
-              {provider.yearsExperience ? (
+              {provider.yearsExperience && !detailsInOneRow(pageStyle) ? (
                 <Text
                   style={[
                     styles.yearsExp,
@@ -393,7 +394,7 @@ export function ProviderPageHero({
                 // can book" — when it's really a link off to another app.
                 // The bell stays in: it acts on this provider's
                 // availability, which is exactly what the pill is about.
-                <View style={styles.slotsRowOuter}>
+                <View style={[styles.slotsRowOuter, detailsInOneRow(pageStyle) && styles.detailsInline]}>
                   <BlurView
                     intensity={cardBlurIntensity}
                     tint={cardBlurTint}
