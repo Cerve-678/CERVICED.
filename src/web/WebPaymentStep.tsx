@@ -16,8 +16,13 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import type { StripeElementsOptions } from '@stripe/stripe-js';
+import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import type {
+  StripeElementsOptions,
+  StripeExpressCheckoutElementClickEvent,
+  StripeExpressCheckoutElementConfirmEvent,
+  StripeExpressCheckoutElementOptions,
+} from '@stripe/stripe-js';
 
 import { WaitlistHoldCountdown } from '../components/WaitlistHoldCountdown';
 import type { ProviderThemeTokens } from '../constants/providerThemes';
@@ -487,6 +492,7 @@ function PayPhase({
         <Elements key={checkout.checkoutBatchId} stripe={stripePromise} options={elementsOptions}>
           <PayForm
             tokens={tokens}
+            dark={isDarkColor(tokens.bg)}
             accentColor={accentColor}
             onAccent={onAccent}
             checkout={checkout}
@@ -508,6 +514,8 @@ function PayPhase({
 
 interface PayFormProps {
   tokens: ProviderThemeTokens;
+  /** The page is dark, so the wallet button is white rather than black. */
+  dark: boolean;
   accentColor: string;
   onAccent: string;
   checkout: PreparedCheckout;
@@ -523,7 +531,7 @@ interface PayFormProps {
 const GENERIC_FAILURE = 'Payment could not be completed. Please check your booking and try again.';
 
 function PayForm({
-  tokens, accentColor, onAccent, checkout, plan, hasFees, canPay, onIntent, onInFlight, onFailed, onSettled,
+  tokens, dark, accentColor, onAccent, checkout, plan, hasFees, canPay, onIntent, onInFlight, onFailed, onSettled,
 }: PayFormProps) {
   const stripe = useStripe();
   const elements = useElements();
@@ -531,7 +539,20 @@ function PayForm({
   const [paying, setPaying] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  // Apple Pay / Google Pay get their own full-width button above the card
+  // form; "or pay by card" shows only when this device offers one.
+  const [walletShown, setWalletShown] = useState(false);
   const payingRef = useRef(false);
+
+  // Apple's and Google's own button styles: black (white on a dark page),
+  // the plain logo, as tall as the Pay button.
+  const expressOptions = useMemo<StripeExpressCheckoutElementOptions>(() => ({
+    buttonHeight: 50,
+    buttonTheme: { applePay: dark ? 'white' : 'black', googlePay: dark ? 'white' : 'black' },
+    buttonType: { applePay: 'plain', googlePay: 'plain' },
+    layout: { maxColumns: 1, maxRows: 2, overflow: 'never' },
+    paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
+  }), [dark]);
 
   // Stripe's React wrapper swallows an error thrown while it sets the form up
   // (a rejected option left it on "Loading" for good, with no load error), so
@@ -545,8 +566,14 @@ function PayForm({
     return () => clearTimeout(timer);
   }, [ready]);
 
-  const pay = async () => {
-    if (!stripe || !elements || payingRef.current || !canPay) return;
+  // `express` is set when Apple Pay / Google Pay's own button was used: its
+  // sheet is already open and approved, so a failure before the card is
+  // charged has to close it as failed.
+  const pay = async (express?: StripeExpressCheckoutElementConfirmEvent) => {
+    if (!stripe || !elements || payingRef.current || !canPay) {
+      express?.paymentFailed({ reason: 'fail' });
+      return;
+    }
     payingRef.current = true;
     setPaying(true);
     setPayError(null);
@@ -562,6 +589,7 @@ function PayForm({
       // client's own.
       const { error: submitError } = await elements.submit();
       if (submitError) {
+        express?.paymentFailed({ reason: 'fail' });
         setPayError(submitError.message ?? 'Check your card details and try again.');
         return;
       }
@@ -618,6 +646,7 @@ function PayForm({
         onSettled('unknown', plan, checkout.amountDue);
         return;
       }
+      express?.paymentFailed({ reason: 'fail' });
       // Not paying any more, so going back can let the time and payment go.
       onInFlight(false);
       onFailed(err instanceof PaymentRequestError ? err.message : GENERIC_FAILURE);
@@ -629,12 +658,44 @@ function PayForm({
     }
   };
 
+  // Tapping the wallet button: open its sheet only once the boxes are ticked.
+  // Not resolving the click keeps the sheet shut. While it's open the time is
+  // in flight, so the timer running out can't let it go mid-payment.
+  const onWalletClick = (event: StripeExpressCheckoutElementClickEvent) => {
+    if (!canPay || paying) {
+      if (!canPay) setPayError('Tick the boxes above to pay.');
+      return;
+    }
+    setPayError(null);
+    onInFlight(true);
+    event.resolve();
+  };
+
   const disabled = !stripe || !ready || !canPay || paying;
   return (
     <View style={styles.section}>
+      <ExpressCheckoutElement
+        options={expressOptions}
+        onReady={({ availablePaymentMethods }) => setWalletShown(Boolean(availablePaymentMethods))}
+        onClick={onWalletClick}
+        onCancel={() => { if (!payingRef.current) onInFlight(false); }}
+        onConfirm={event => void pay(event)}
+        onLoadError={({ error }) => {
+          // The card form below still works; only the wallet button is missing.
+          logger.error('[WebPaymentStep] Stripe’s Apple Pay / Google Pay button failed to load:', error);
+          setWalletShown(false);
+        }}
+      />
+      {walletShown ? (
+        <View style={styles.orRow}>
+          <View style={[styles.orLine, { backgroundColor: tokens.border }]} />
+          <Text style={[styles.small, { color: tokens.sub }]}>or pay by card</Text>
+          <View style={[styles.orLine, { backgroundColor: tokens.border }]} />
+        </View>
+      ) : null}
       <View style={styles.stripeForm}>
         <PaymentElement
-          options={{ layout: 'tabs', wallets: { applePay: 'auto', googlePay: 'auto', link: 'never' } }}
+          options={{ layout: 'tabs', wallets: { applePay: 'never', googlePay: 'never', link: 'never' } }}
           onReady={() => { setReady(true); setPayError(null); }}
           onLoadError={({ error }) => {
             // Without this the form just never appears and Pay stays grey.
@@ -690,6 +751,8 @@ const styles = StyleSheet.create({
   tickMark: { fontSize: 14, fontWeight: '700' },
   inlineLink: { fontWeight: '700', textDecorationLine: 'underline' },
   stripeForm: { paddingVertical: 4 },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
+  orLine: { flex: 1, height: StyleSheet.hairlineWidth },
   button: { borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 4 },
   buttonDim: { opacity: 0.55 },
   buttonText: { fontFamily: 'BakbakOne-Regular', fontSize: 15, lineHeight: 20 },
