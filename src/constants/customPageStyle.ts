@@ -83,7 +83,7 @@ export const CUSTOM_TEXT_FONTS: readonly CustomFont[] = [
 ];
 
 export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script';
-export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory' | 'aura';
+export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
 export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu';
@@ -115,9 +115,8 @@ export const CUSTOM_TOPS: readonly CustomPartOption<CustomTop>[] = [
   // Owner, 2026-11-20: "add hibiscus and film strip heros to custom".
   { key: 'hibiscus', name: 'Hibiscus', description: 'Your name echoing behind two of your photos' },
   { key: 'filmstrip', name: 'Filmstrip', description: 'Two of your photos as numbered frames' },
-  // Owner, 2026-11-29, from the hero ideas board: "2, 8 … keep separate, i want both".
+  // Owner, 2026-11-29, from the hero ideas board (Aura was added beside it and removed the same day).
   { key: 'coverStory', name: 'Cover Story', description: 'Your name as a magazine masthead over one of your photos' },
-  { key: 'aura', name: 'Aura', description: 'Soft clouds of your colours round your logo, no photo' },
 ];
 
 export const CUSTOM_SURFACES: readonly CustomPartOption<CustomSurface>[] = [
@@ -353,7 +352,6 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   filmstrip: { hero: 'filmstripMark', logo: 'sharp', nameFontPickable: true },
   // Cover Story's own cover (the page style's), so there's one magazine top, not two.
   coverStory: { hero: 'magCover', logo: 'circle', nameFontPickable: true },
-  aura: { hero: 'aura', logo: 'circle', nameFontPickable: true },
 };
 
 const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
@@ -387,7 +385,7 @@ const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
 };
 
 /** Tops that sit in the middle of the page, so the headings sit there with them on an open page. */
-const CENTRED_TOPS: readonly CustomTop[] = ['centred', 'ringed', 'polaroid', 'calm', 'aura'];
+const CENTRED_TOPS: readonly CustomTop[] = ['centred', 'ringed', 'polaroid', 'calm'];
 
 /** The Custom page style for these picks. */
 export function customPageStyle(choices: CustomChoices): PageStyle {

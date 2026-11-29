@@ -239,7 +239,6 @@ export type PageHero =
   | 'rawGrid'   // what they do and where in typewriter type, the name massive in heavy caps, a ruled row of facts, then a chosen photo edge to edge (Raw)
   | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
-  | 'aura'      // no photo: soft clouds of their colours drifting behind a floating logo, the name in thin lowercase, the details on glass (Custom's Aura top)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */

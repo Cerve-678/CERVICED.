@@ -29,7 +29,6 @@ import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { LatteHero } from "./heroes/LatteHero";
-import { AuraHero } from "./heroes/AuraHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -327,21 +326,6 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           sheetColour={sheetColour ?? cardColour}
-          renderLogo={renderLogo}
-          tick={tick}
-          details={details}
-        />
-      );
-    case "aura":
-      return (
-        <AuraHero
-          name={name}
-          kicker={kicker}
-          location={location}
-          accent={accent}
-          heroColour={heroColour}
-          sheetColour={sheetColour ?? cardColour}
-          pickedNameStyle={pickedName(44)}
           renderLogo={renderLogo}
           tick={tick}
           details={details}

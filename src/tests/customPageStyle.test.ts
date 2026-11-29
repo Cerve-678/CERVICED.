@@ -196,7 +196,7 @@ describe('the Hibiscus and Filmstrip tops in Custom (owner, 2026-11-20: "add hib
   });
 });
 
-describe('the Cover Story and Aura tops in Custom (owner, 2026-11-29: "2, 8 … keep separate, i want both")', () => {
+describe('the Cover Story top in Custom (owner, 2026-11-29, from the hero ideas board)', () => {
   it('Cover Story draws the Cover Story page style\'s own magazine cover, with its one photo to pick', () => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'coverStory');
     const style = customPageStyle(choices);
@@ -205,14 +205,8 @@ describe('the Cover Story and Aura tops in Custom (owner, 2026-11-29: "2, 8 … 
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
 
-  it('Aura needs no photo, centres the headings on an open page, and is Custom only', () => {
-    const choices = { ...withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'aura'), surface: 'open' as const };
-    const style = customPageStyle(choices);
-    expect(style).toMatchObject({ hero: 'aura', logo: 'circle', nameFontPickable: true });
-    expect(heroPhotoPickLimit(style)).toBe(0);
-    expect(style.custom?.centred).toBe(true);
-    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
-    expect(PAGE_STYLES.some(s => s.hero === 'aura')).toBe(false);
+  it('reads a saved Aura top, since removed, back as the look\'s own top', () => {
+    expect(parseCustomChoices('plain~prata~jura~0~aura~open~rows~list~plain').top).toBe(DEFAULT_CUSTOM_CHOICES.top);
   });
 });
 
