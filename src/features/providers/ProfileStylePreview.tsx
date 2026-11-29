@@ -62,16 +62,10 @@ import { useTranslation } from '../../i18n';
 
 const noop = () => {};
 
-/** Two blank pages, so Branding shows how a Policy Pictures layout sits on
- *  the page before any policy picture has been uploaded. */
-const PLACEHOLDER_POLICY_PAGES = [
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAIAAABmcd1FAAAALElEQVR42u3MMQ0AAAgDsPm3yMeFDFRwkDTp3UzXkajVarVarVar1Wq1+n+9naJmJUz8VlkAAAAASUVORK5CYII=",
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAoCAIAAABmcd1FAAAALElEQVR42u3MMQ0AAAgDsPm3xsuJGFRwkDTp3UzXkajVarVarVar1Wq1+n+9tdqhNg89zK8AAAAASUVORK5CYII=",
-];
 const NO_EDGES: Record<string, PolicyImageEdge> = {};
 
 /** A see-through grey square: Branding draws the portfolio's shapes in it
- *  before any work photo has been uploaded, as it does the policy pages. */
+ *  before any work photo has been uploaded. */
 const PLACEHOLDER_PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOor693AAAEvAG+rzf9wwAAAABJRU5ErkJggg==";
 const PLACEHOLDER_PORTFOLIO: DbPortfolioItem[] = [0.8, 1.1, 1, 0.75, 1.2, 0.9].map((aspect_ratio, index) => ({
   id: `preview-photo-${index}`,
@@ -128,8 +122,8 @@ export interface ProfileStylePreviewProps {
    *  preview more accurate"). Anything missing falls back to the bars. */
   content?: PreviewContent | undefined;
   /** Their policy pictures (booking_policies). Shown in the Policy Pictures
-   *  layout the theme picks; with none, Branding shows blank pages so the
-   *  layout can still be seen, and a full preview shows none, as the profile. */
+   *  layout the theme picks; with none there is no section, as on the profile
+   *  (blank sample pages drew a screen and a half of plain beige, 2026-11-29). */
   policyPages?: readonly string[] | undefined;
   policyEdges?: Record<string, PolicyImageEdge> | undefined;
   /** Their rating as the profile prints it ("4.8", "0"). */
@@ -351,9 +345,8 @@ export function ProfileStylePreview({
   // keeps them behind the About card's Policy tab, as on the profile.
   const { policyLook } = parseThemeKey(themeKey);
   const policyPlacement = policyPicturePlacement(policyLook);
-  const realPages = policyPages ?? [];
-  const pages = realPages.length > 0 ? realPages : full ? [] : PLACEHOLDER_POLICY_PAGES;
-  const edges = usePolicyEdgeColours(realPages.length > 0 ? realPages : [], policyEdges ?? NO_EDGES);
+  const pages = policyPages ?? [];
+  const edges = usePolicyEdgeColours(pages, policyEdges ?? NO_EDGES);
   const showPolicyPages = pageStyle.key !== "classic" && pages.length > 0;
 
   // The portfolio, in the style's own photo layout and heading.
