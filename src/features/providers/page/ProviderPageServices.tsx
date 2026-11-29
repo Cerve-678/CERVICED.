@@ -310,8 +310,10 @@ export function ProviderPageServices({
   const serviceContents = pageStyle.serviceLayout === "contents";
   // Puffy: a puffy pill in the accent, catching the light.
   const pillowButtons = pageStyle.buttonShape === "pillow";
-  // Poster: no photos, each name in a filled pill of the accent.
+  // Custom's Pills: no photos, each name in a filled pill of the accent.
   const servicePills = pageStyle.serviceLayout === "pillMenu";
+  // Poster: the same, the name in bold caps with no pill (owner, 2026-11-29).
+  const serviceCapsNames = pageStyle.serviceLayout === "capsMenu";
   // Hibiscus: one row each like the plain list (owner, 2026-11-20: "too big,
   // needs to fit in a row"), with the name in condensed caps and "Book now".
   const serviceSpotlight = pageStyle.serviceLayout === "spotlight";
@@ -321,7 +323,7 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceTagged || serviceSpecs || serviceContents;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -596,6 +598,8 @@ export function ProviderPageServices({
                     <View style={[styles.servicePill, { backgroundColor: adaptiveAccentColor }]}>
                       <Text style={[styles.servicePillText, { color: pillInk }]}>{service.name.toUpperCase()}</Text>
                     </View>
+                  ) : serviceCapsNames ? (
+                    <Text style={[styles.servicePillText, styles.serviceCapsName, { color: SV.text }]}>{service.name.toUpperCase()}</Text>
                   ) : serviceTagged ? (
                     <View style={styles.taggedRow}>
                       <Text style={[styles.taggedName, { color: SV.text }]}>{service.name}</Text>
@@ -1170,6 +1174,7 @@ const styles = StyleSheet.create({
   serviceNameSpotlight: { fontFamily: "Oswald-Bold", fontSize: 16, lineHeight: 21, letterSpacing: 0.4 },
   servicePill: { alignSelf: "flex-start", borderRadius: 30, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 4 },
   servicePillText: { fontFamily: "Manrope-Bold", fontSize: 12, letterSpacing: 0.6 },
+  serviceCapsName: { fontSize: 14, marginBottom: 4 },
   arrowPillButton: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 16, paddingRight: 6 },
   arrowPillCircle: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.4, alignItems: "center", justifyContent: "center" },
   shopBoxButton: { backgroundColor: "transparent", borderWidth: 1, borderRadius: 1, shadowOpacity: 0, elevation: 0, paddingHorizontal: 12 },

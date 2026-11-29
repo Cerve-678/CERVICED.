@@ -217,12 +217,17 @@ describe('the Cover Story and Aura tops in Custom (owner, 2026-11-29: "2, 8 … 
 });
 
 describe('the service layouts in Custom (owner, 2026-11-20: the page styles\' ways of laying services out)', () => {
+  it('keeps Pills as names in pills of the accent, now that Poster has dropped them (owner, 2026-11-29)', () => {
+    const style = customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'pills'));
+    expect(style.serviceLayout).toBe('pillMenu');
+    expect(getPageStyle('poster').serviceLayout).toBe('capsMenu');
+  });
+
   it.each([
     ['twoAcross', 'tiles', 'pinboard'],
     ['wide', 'photoCards', 'riviera'],
     ['spotlight', 'spotlight', 'hibiscus'],
     ['arches', 'archTiles', 'storefront'],
-    ['pills', 'pillMenu', 'poster'],
     ['menu', 'menu', 'typeblock'],
   ] as const)('%s lays services out as %s, like %s', (services, layout, from) => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', services);

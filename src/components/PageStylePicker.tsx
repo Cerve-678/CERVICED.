@@ -338,6 +338,13 @@ function MiniProfile({
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: line }]} />
           </View>
         );
+      case 'capsMenu':
+        return (
+          <View style={mini.menuLine}>
+            <View style={[mini.capsName, { backgroundColor: ink }]} />
+            <View style={[mini.bar, mini.menuPrice, { backgroundColor: line }]} />
+          </View>
+        );
       case 'spotlight':
         return (
           <View style={mini.menuLine}>
@@ -1358,6 +1365,7 @@ const mini = StyleSheet.create({
   // The 2026-11-19 reference-board styles: Poster, Hibiscus, Storefront.
   tape: { position: 'absolute', top: -3, alignSelf: 'center', width: 14, height: 5, backgroundColor: 'rgba(238,232,220,0.9)' },
   pillName: { width: '45%', height: 8, borderRadius: 4 },
+  capsName: { width: '40%', height: 5, borderRadius: 1 },
   plate: { width: 12, height: 12, borderRadius: 6 },
   arrowPill: { width: 16, height: 7, borderRadius: 4 },
   archFrame: { padding: 2, borderTopLeftRadius: 99, borderTopRightRadius: 99, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
