@@ -4,7 +4,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation, type TranslationKey } from '../../i18n';
 
 // `service` is the stored category id; only what's drawn is translated.
-const SERVICE_LABEL_KEYS: Record<string, TranslationKey> = {
+export const SERVICE_LABEL_KEYS: Record<string, TranslationKey> = {
   HAIR: 'discover.category.hair',
   NAILS: 'discover.category.nails',
   LASHES: 'discover.category.lashes',
