@@ -215,6 +215,7 @@ export default function UserProfileScreen({ navigation }: any) {
               todoLabel={activityNeedsYou > 0 ? t('profile.forYou.activity.todo') : undefined}
             />
             <SettingsOption icon="chat-dots" title={t('profile.forYou.messages.title')} subtitle={t('profile.forYou.messages.sub')} onPress={() => navigation.navigate('Messages')} palette={P} />
+            <SettingsOption icon="star" title={t('profile.forYou.wrapped.title')} subtitle={t('profile.forYou.wrapped.sub')} onPress={() => navigation.navigate('Wrapped', { side: 'client' })} palette={P} />
           </View>
 
           {/* Account Management */}

@@ -506,6 +506,12 @@ export default function ProviderAccountScreen({ navigation }: any) {
                 locked={isLinkOnly}
                 P={P}
               />
+              {/* Wrapped counts CERVICED bookings, which link-only pros don't
+                  take here, so they don't get the row at all. */}
+              {!isLinkOnly && (<>
+                <View style={[styles.sep, { backgroundColor: P.sep }]} />
+                <SettingsOption icon="bar-chart" title={t('providerAccount.account.wrapped.title')} subtitle={t('providerAccount.account.wrapped.sub')} onPress={() => navigation.navigate('Wrapped', { side: 'provider' })} P={P} />
+              </>)}
             </View>
 
             {/* ── Accessibility & Support ─────────────────────────────────── */}

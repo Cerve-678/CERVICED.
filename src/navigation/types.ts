@@ -211,6 +211,8 @@ export type ProfileStackParamList = {
   /** Admin accounts only: "Not on CERVICED yet" listings clients nudged to join. */
   AdminListingNudges: undefined;
   Points: undefined;
+  /** CERVICED Wrapped: the client's year of completed appointments. */
+  Wrapped: { side: 'client' };
   ProviderProfile: { providerId: string; source?: string; openServiceId?: string; bookIntent?: boolean; openWaitlistHoldId?: string };
   ProviderChat: {
     providerId: string;
@@ -373,6 +375,8 @@ export type ProviderAccountStackParamList = {
   EditProfile: { transferProviderId?: string } | undefined;
   NotificationSettings: undefined;
   Achievements: undefined;
+  /** CERVICED Wrapped: the provider's year of completed appointments. */
+  Wrapped: { side: 'provider' };
   BookingHistory: { initialTab?: 'history' | 'todo' } | undefined;
   Analytics: undefined;
   Promotions: undefined;
