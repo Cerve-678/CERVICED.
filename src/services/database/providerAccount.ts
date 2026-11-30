@@ -262,6 +262,9 @@ export async function searchUnclaimedProviders(
       "id, display_name, service_category, location_text, logo_url, scraped_fields, instagram",
     )
     .eq("is_claimed", false)
+    // A taken-down listing (is_active = false) mustn't be claimable either:
+    // Search already hides it, and an old test row once showed up here.
+    .eq("is_active", true)
     .or(
       `display_name.ilike.%${safeQuery}%,location_text.ilike.%${safeQuery}%,instagram.ilike.%${safeQuery}%`,
     )
@@ -292,6 +295,7 @@ export async function getUnclaimedProviderDetail(
     )
     .eq("id", id)
     .eq("is_claimed", false)
+    .eq("is_active", true)
     .maybeSingle();
 
   if (error) throw error;
