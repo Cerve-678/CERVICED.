@@ -326,3 +326,15 @@ export function previewProviderRefund(
   if (pence > held) return { refundPence: 0, keepPence: held, error: `You can refund at most £${(held / 100).toFixed(2)}.`, isFull: false };
   return { refundPence: pence, keepPence: held - pence, error: null, isFull: pence === held && !policySettled };
 }
+
+/**
+ * The fixed deposit as the booking sheets print it on the deposit button:
+ * never more than what's being booked. A £30 deposit on a £20 service is
+ * charged as £20 (BookingService.calculateDeposit and prepare_checkout both
+ * take the lower of the two), so the button says £20 too, rather than the
+ * provider's £30 (owner, 2026-11-30). Whole pounds print without pence.
+ */
+export function fixedDepositButtonAmount(subtotal: number, depositAmount: number): string {
+  const amount = Math.round(Math.max(0, Math.min(depositAmount, subtotal)) * 100) / 100;
+  return `£${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+}
