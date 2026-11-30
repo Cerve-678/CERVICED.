@@ -16,6 +16,11 @@ verify_jwt = true
 [functions.send-website-contact]
 verify_jwt = true
 
+# Called only by the waitlist_signups AFTER INSERT trigger with the vault
+# service key; the function checks for that key itself (_shared/serviceAuth.ts).
+[functions.send-waitlist-signup-email]
+verify_jwt = true
+
 [functions.revoke-apple-sign-in]
 verify_jwt = true
 

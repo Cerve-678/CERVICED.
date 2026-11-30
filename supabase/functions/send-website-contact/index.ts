@@ -194,6 +194,7 @@ serve(async (req) => {
       reporter: `${name} — ${email}`,
       description: message,
       rows,
+      source: 'website',
     });
 
     const emailRes = await fetch('https://api.resend.com/emails', {
