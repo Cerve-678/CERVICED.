@@ -4,23 +4,28 @@ const complete = { name: 'Amara Lee', phone: '07700 900123', dob: '1994-03-08', 
 
 describe('webAccountState', () => {
   it('is ready when the account has a name, mobile and date of birth', () => {
-    expect(webAccountState(complete)).toEqual({ kind: 'ready' });
+    expect(webAccountState(complete, false)).toEqual({ kind: 'ready' });
   });
 
   it('asks for whatever a new email-code account is missing', () => {
-    expect(webAccountState({ ...complete, name: '', phone: null, dob: null })).toEqual({
+    expect(webAccountState({ ...complete, name: '', phone: null, dob: null }, false)).toEqual({
       kind: 'details',
       missing: ['name', 'phone', 'dob'],
     });
-    expect(webAccountState({ ...complete, phone: '  ' })).toEqual({ kind: 'details', missing: ['phone'] });
+    expect(webAccountState({ ...complete, phone: '  ' }, false)).toEqual({ kind: 'details', missing: ['phone'] });
   });
 
-  it("stops a provider account with no client profile, as the app does", () => {
-    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: false })).toEqual({ kind: 'providerOnly' });
+  it("asks a provider account with no client profile to add one first, as the app does", () => {
+    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: false }, false)).toEqual({ kind: 'providerOnly' });
   });
 
   it('lets a provider who also has a client profile book', () => {
-    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: true })).toEqual({ kind: 'ready' });
+    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: true }, false)).toEqual({ kind: 'ready' });
+  });
+
+  it("never lets a provider book their own page, with or without a client profile", () => {
+    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: true }, true)).toEqual({ kind: 'ownPage' });
+    expect(webAccountState({ ...complete, role: 'provider', has_client_profile: false }, true)).toEqual({ kind: 'ownPage' });
   });
 });
 
