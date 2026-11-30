@@ -18,7 +18,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { bookingConfirmationEmail, requestNotAcceptedEmail } from '../_shared/emailTemplates.ts';
-import { formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
@@ -35,14 +35,6 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
-}
-
-/** Same shape as the app's formatBookingRef: "CRV-" + the stored ref, else
- *  the first 8 hex characters of the id. */
-function formatBookingRef(b: { booking_ref?: string | null; id: string }): string {
-  const stored = b.booking_ref?.trim();
-  if (stored) return `CRV-${stored.toUpperCase()}`;
-  return b.id.replace(/-/g, '').slice(0, 8).toUpperCase();
 }
 
 serve(async (req) => {

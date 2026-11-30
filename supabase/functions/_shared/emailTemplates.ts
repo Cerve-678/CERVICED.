@@ -1235,6 +1235,144 @@ export function addressSharedEmail(params: {
   };
 }
 
+// ---------------------------------------------------------------------------
+// What else happens to a booking: cancelled, a fee, a refund, an Info Pack
+// ---------------------------------------------------------------------------
+// The app tells the client each of these with a notification. A client who
+// booked on the website has only email (user decision 2026-11-30). Every
+// figure and word here comes from the booking's own records, read by
+// send-booking-update-email, never from the notification row: clients and
+// providers can write notification rows, and an email can't be unsent.
+
+/** Provider-written plain text (an Info Pack), escaped, line breaks kept. */
+function plainTextHtml(text: string): string {
+  return esc(text.trim()).replace(/\r\n?/g, '\n').replace(/\n/g, '<br />');
+}
+
+export function bookingCancelledEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  time: string;
+  /** More than one service in the same group booking, all cancelled together. */
+  groupCount?: number;
+}) {
+  const P = CLIENT;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+  };
+  const group = (params.groupCount ?? 1) > 1;
+  return {
+    subject: `Cancelled: your ${params.service} with ${params.providerName}`,
+    html: letter(P, {
+      preview: `Your booking on ${e.date} has been cancelled.`,
+      content:
+        eyebrow(P, 'Booking cancelled') +
+        headline(P, 'Your booking was cancelled') +
+        lede(
+          P,
+          group
+            ? `Your ${params.groupCount} services with ${e.providerName}, starting with ${e.service} on ${e.date} at ${e.time}, have been cancelled.`
+            : `Your ${e.service} with ${e.providerName} on ${e.date} at ${e.time} has been cancelled.`,
+        ) +
+        note(P, 'Any refund you’re due goes back to the card you paid with, and we’ll email you when it’s on its way.') +
+        lede(P, `You can book another time with ${e.providerName} on their CERVICED page.`),
+    }),
+  };
+}
+
+export function feeChargedEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  /** "late cancellation fee", "no-show fee" or "late arrival fee". */
+  feeLabel: string;
+  amount: number;
+  reference: string;
+}) {
+  const P = CLIENT;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    feeLabel: esc(params.feeLabel),
+    reference: esc(params.reference),
+  };
+  const amount = gbp(params.amount);
+  return {
+    subject: `${amount} ${params.feeLabel} from ${params.providerName}`,
+    html: letter(P, {
+      preview: `${e.providerName} charged the ${e.feeLabel} you agreed to when booking.`,
+      content:
+        eyebrow(P, 'Fee charged') +
+        headline(P, `${amount} ${e.feeLabel}`) +
+        lede(P, `${e.providerName} charged the ${e.feeLabel} you agreed to when you booked your ${e.service} on ${e.date}. It was taken from the card you paid with.`) +
+        panel(P, 'Details', detailRow(P, 'Amount', amount, true) + detailRow(P, 'Reference', e.reference)) +
+        note(P, `If you think it’s wrong, you can dispute it within 7 days. Until the CERVICED app is available, email <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a> with your reference.`),
+    }),
+  };
+}
+
+export function refundEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  amount: number;
+}) {
+  const P = CLIENT;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+  };
+  const amount = gbp(params.amount);
+  return {
+    subject: `Your ${amount} refund is on its way`,
+    html: letter(P, {
+      preview: `${amount} is going back to the card you paid with.`,
+      content:
+        eyebrow(P, 'Refund') +
+        headline(P, 'Your refund is on its way') +
+        lede(P, `${amount} for your ${e.service} with ${e.providerName} on ${e.date} is going back to the card you paid with.`) +
+        note(P, 'It can take 5–10 working days to show on your statement.'),
+    }),
+  };
+}
+
+export function infoPackEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  time: string;
+  title: string;
+  content: string;
+}) {
+  const P = CLIENT;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+    title: esc(params.title.trim() || 'Info Pack'),
+  };
+  return {
+    subject: `${params.title.trim() || 'Info Pack'} from ${params.providerName}`,
+    html: letter(P, {
+      preview: `For your ${e.service} on ${e.date}.`,
+      content:
+        eyebrow(P, 'Info Pack') +
+        headline(P, e.title) +
+        lede(P, `${e.providerName} sent you this for your ${e.service} on ${e.date} at ${e.time}.`) +
+        panel(P, 'From ' + e.providerName, `
+        <p style="font-family:${BODY};color:${P.text};font-size:14px;line-height:1.7;">${plainTextHtml(params.content)}</p>`) +
+        manageInAppLine(P, e.providerName),
+    }),
+  };
+}
+
 export function appointmentReminderEmail(params: {
   providerName: string;
   service: string;
