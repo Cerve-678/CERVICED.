@@ -5,9 +5,9 @@ import { AnimatedEllipsis } from '../components/AnimatedEllipsis';
 
 /** How many of the three dots are drawn (not transparent). */
 function litDots(root: ReturnType<typeof render>): number {
-  const dots = root.UNSAFE_getAllByType(Text).filter((n) => n.props.children === '.');
+  const dots = root.UNSAFE_getAllByType(Text).filter((n) => n.props['children'] === '.');
   expect(dots).toHaveLength(3);
-  return dots.filter((n) => !(n.props.style && n.props.style.color === 'transparent')).length;
+  return dots.filter((n) => (n.props['style'] as { color?: string } | undefined)?.color !== 'transparent').length;
 }
 
 describe('AnimatedEllipsis', () => {
