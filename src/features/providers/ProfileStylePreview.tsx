@@ -407,6 +407,7 @@ export function ProfileStylePreview({
             // The preview has no Services to jump to, but Studio's Book now
             // still shows, so the provider sees the hero as clients will.
             onBookNow={noop}
+            hasLogo={!!logoUri}
             renderLogo={size => (
               <HeroLogo
                 size={size}

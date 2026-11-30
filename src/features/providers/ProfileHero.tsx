@@ -17,7 +17,7 @@ import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
-import { MonogramHero } from "./heroes/MonogramHero";
+import { MONOGRAM_LOGO_SIZE, MonogramHero } from "./heroes/MonogramHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
@@ -187,6 +187,9 @@ export interface ProfileHeroLayoutProps {
   heroIsDark: boolean;
   /** The logo at a given size. */
   renderLogo: (size: number) => React.ReactNode;
+  /** They have uploaded a logo (renderLogo otherwise draws their initials):
+   *  Monogram shows the logo big, and only draws a monogram without one. */
+  hasLogo?: boolean;
   /** The name row (name + verified tick) at a multiple of the standard size. */
   renderName: (options: { scale: number; letterSpacing?: number }) => React.ReactNode;
   /** The small-caps line under the name, or Cover's pills. */
@@ -269,6 +272,7 @@ function ProfileHeroLayoutBody({
   heroSub,
   heroIsDark,
   renderLogo,
+  hasLogo = false,
   renderName,
   meta,
   details,
@@ -1602,6 +1606,7 @@ function ProfileHeroLayoutBody({
           shadow={shadow}
           details={details}
           tick={tick}
+          logo={hasLogo ? renderLogo(MONOGRAM_LOGO_SIZE) : null}
         />
       );
 

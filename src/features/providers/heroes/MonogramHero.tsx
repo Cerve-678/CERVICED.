@@ -2,12 +2,17 @@
 //
 // The Monogram page style's hero (pageStyles hero 'monogram'), from the
 // owner's reference on 2026-11-30: a hair stylist's booking page in black ink
-// that opens on a calligraphic "AB" monogram over "HAIR UK". Here the
-// provider's own initials make the monogram: the first as a tall thin capital,
-// the second in a script crossing its right side. The full name follows in
-// spaced caps, then what they do and where, then the usual details.
+// that opens on a calligraphic "AB" monogram over "HAIR UK". That monogram is
+// the stylist's own logo, so a provider with a logo gets it here, big
+// (owner, 2026-11-30). Without one, their initials make the monogram: the
+// first as a tall thin capital, the second in a script crossing its right
+// side. The full name follows in spaced caps, then what they do and where,
+// then the usual details.
 
 import React from "react";
+
+/** The logo's size on Monogram's top: as wide as the drawn monogram and then some. */
+export const MONOGRAM_LOGO_SIZE = 230;
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 
 /** Words that never give the monogram a letter. */
@@ -54,6 +59,7 @@ export function MonogramHero({
   shadow,
   details,
   tick,
+  logo,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -65,12 +71,16 @@ export function MonogramHero({
   shadow: TextStyle | null;
   details: React.ReactNode;
   tick: React.ReactNode;
+  /** Their logo at MONOGRAM_LOGO_SIZE, in place of the drawn monogram; null without one. */
+  logo: React.ReactNode;
 }) {
   const [first, second] = monogramInitials(name);
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
     <View style={styles.wrap}>
-      {first ? (
+      {logo ? (
+        <View style={styles.logo}>{logo}</View>
+      ) : first ? (
         // Decoration: the name is read out by the line under it.
         <View style={[styles.mark, !second && styles.markSingle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={[styles.capital, { color: heroText }, shadow]}>{first}</Text>
@@ -94,6 +104,8 @@ const styles = StyleSheet.create({
   // Two letters: the capital sits left of centre and the script crosses its
   // right side, so the pair reads as one mark.
   mark: { width: 210, height: 176, alignItems: "flex-start", paddingLeft: 34 },
+  // HeroLogo keeps 20pt under itself; the name sits closer to a big logo.
+  logo: { marginBottom: -6 },
   markSingle: { alignItems: "center", paddingLeft: 0 },
   // Italiana's capitals sit low in their line; the taller line keeps the
   // serifs of a tall capital from being cropped.

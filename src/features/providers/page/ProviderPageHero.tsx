@@ -159,6 +159,7 @@ export function ProviderPageHero({
         isVerified={provider.isVerified}
         // Link-only providers have no Services section to jump to.
         onBookNow={isLinkOnly ? undefined : onBookNow}
+        hasLogo={!!provider.providerLogo?.uri}
         renderLogo={(size) => (
           <HeroLogo
             size={size}

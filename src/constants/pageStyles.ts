@@ -243,7 +243,7 @@ export type PageHero =
   | 'rawGrid'   // what they do and where in typewriter type, the name massive in heavy caps, a ruled row of facts, then a chosen photo edge to edge (Raw)
   | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
-  | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
+  | 'monogram' // their logo big, or without one their initials as a monogram (a tall thin capital crossed by a script one), the name in spaced caps under it (Monogram)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -842,7 +842,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'contents', buttonShape: 'square', nameFontPickable: true,
   },
   {
-    key: 'monogram', name: 'Monogram', description: 'Stationery: your initials as a monogram, script titles set into fine boxes, your About signed "yours truly"',
+    key: 'monogram', name: 'Monogram', description: 'Stationery: your logo big at the top (or your initials as a monogram), script titles set into fine boxes, your About signed "yours truly"',
     heading: 'scriptLegend', cards: 'outline', policies: 'circles', logo: 'circle',
     hero: 'monogram', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
