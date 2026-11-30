@@ -3,6 +3,10 @@
 // (a client's own bookings, or everything a provider completed) and which
 // figures are shown. The numbers come from features/wrapped/wrappedSummary.ts.
 //
+// PARKED (owner, 2026-11-30): no row opens this yet. Until it's designed,
+// clients see a "Building…" row in Notification settings that opens a pop-up.
+// To bring it back, navigate to 'Wrapped' with { side } from an entry row.
+//
 // Deliberately plain for now: a hero line and a grid of cards. The look is
 // to be designed properly later; the counting underneath is meant to stay.
 import React, { useCallback, useMemo, useRef, useState } from 'react';

@@ -39,6 +39,7 @@ _Screens nothing else navigates to (roots / tab mains / deep-link targets):_
 - [[ChangeCredentialsScreen]]
 - [[DevSettingsScreen]]
 - [[InfoScreen]]
+- [[WrappedScreen]]
 
 ## All screens
 **Provider:** [[ProviderChatScreen]] · [[ProviderProfileScreen]] · [[AboutYouScreen]] · [[AddBookingScreen]] · [[BrandingScreen]] · [[BusinessDetailsScreen]] · [[BusinessInfoScreen]] · [[BusinessProfileScreen]] · [[FullCervicedFeaturesScreen]] · [[InfoRegScreen]] · [[LinkOnlyAnalyticsScreen]] · [[LinkOnlyHomeScreen]] · [[LinkOnlyPortfolioScreen]] · [[PaymentsScreen]] · [[PoliciesScreen]] · [[ProviderAccountInfoScreen]] · [[ProviderAccountScreen]] · [[ProviderAchievementsScreen]] · [[ProviderAnalyticsScreen]] · [[ProviderAutomationsScreen]] · [[ProviderBookingDetailScreen]] · [[ProviderBookingHistoryScreen]] · [[ProviderClienteleScreen]] · [[ProviderCommunicationsScreen]] · [[ProviderConversationScreen]] · [[ProviderHomeScreen]] · [[ProviderInboxScreen]] · [[ProviderInfoPackScreen]] · [[ProviderIntakeFormScreen]] · [[ProviderMyProfileScreen]] · [[ProviderNotificationSettingsScreen]] · [[ProviderPromotionsScreen]] · [[ProviderScheduleScreen]] · [[SchedulingScreen]] · [[ServicesPricingScreen]]

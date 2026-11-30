@@ -21,7 +21,6 @@ import type { AppTheme } from '../../constants/theme';
 import { useRegistration } from '../../contexts/RegistrationContext';
 import { useTranslation } from '../../i18n';
 import { ThemedBackground } from '../../components/ThemedBackground';
-import { AnimatedEllipsis } from '../../components/AnimatedEllipsis';
 import {
   isBiometricAvailable,
   isBiometricEnabled,
@@ -56,11 +55,9 @@ interface SettingsOptionProps {
   badge?: string | undefined;
   /** Red "!" after the title, with what it means for screen readers. */
   todoLabel?: string | undefined;
-  /** Something still filling in: the subtitle gets a stepping "…". */
-  inProgress?: boolean;
 }
 
-const SettingsOption = React.memo(({ icon, title, subtitle, onPress, palette: P, danger, badge, todoLabel, inProgress }: SettingsOptionProps) => (
+const SettingsOption = React.memo(({ icon, title, subtitle, onPress, palette: P, danger, badge, todoLabel }: SettingsOptionProps) => (
   <TouchableOpacity
     style={[styles.option, { backgroundColor: P.card, borderColor: P.border }]}
     onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
@@ -75,7 +72,7 @@ const SettingsOption = React.memo(({ icon, title, subtitle, onPress, palette: P,
           <Text style={[styles.optionText, styles.optionTitleText, { color: danger ? P.accentText : P.text }]}>{title}</Text>
           {todoLabel ? <TodoMark /> : null}
         </View>
-        <Text style={[styles.optionSubText, { color: P.sub }]}>{subtitle}{inProgress ? <AnimatedEllipsis /> : null}</Text>
+        <Text style={[styles.optionSubText, { color: P.sub }]}>{subtitle}</Text>
       </View>
     </View>
     {badge ? (
@@ -218,7 +215,6 @@ export default function UserProfileScreen({ navigation }: any) {
               todoLabel={activityNeedsYou > 0 ? t('profile.forYou.activity.todo') : undefined}
             />
             <SettingsOption icon="chat-dots" title={t('profile.forYou.messages.title')} subtitle={t('profile.forYou.messages.sub')} onPress={() => navigation.navigate('Messages')} palette={P} />
-            <SettingsOption icon="star" title={t('profile.forYou.wrapped.title')} subtitle={t('profile.forYou.wrapped.sub')} inProgress onPress={() => navigation.navigate('Wrapped', { side: 'client' })} palette={P} />
           </View>
 
           {/* Account Management */}
