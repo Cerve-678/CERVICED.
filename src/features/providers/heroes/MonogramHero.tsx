@@ -3,9 +3,11 @@
 // The Monogram page style's hero (pageStyles hero 'monogram'), from the
 // owner's reference on 2026-11-30: a hair stylist's booking page in black ink
 // that opens on a calligraphic "AB" monogram over "HAIR UK". The provider
-// types their own one or two letters in Branding → Name (owner, 2026-11-30);
-// until they do, the initials of their name make it. The first letter is a
-// tall thin capital, the second a script crossing its right side. The full name follows in
+// types their own one to three letters in Branding → Name (owner, 2026-11-30);
+// until they do, the initials of their name make it. One letter is a tall thin
+// capital. Two: the capital, and a script one crossing its right side. Three,
+// like a classic monogram: the first and last as tall capitals, the middle in
+// script crossing between them. The full name follows in
 // spaced caps, then what they do and where, then the usual details.
 
 import React from "react";
@@ -70,11 +72,18 @@ export function MonogramHero({
   /** The letters they typed for their monogram; empty takes their initials. */
   letters?: string | undefined;
 }) {
-  const [first, second] = letters ? Array.from(letters) : monogramInitials(name);
+  const [first, second, third] = letters ? Array.from(letters) : monogramInitials(name);
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
     <View style={styles.wrap}>
-      {first ? (
+      {first && second && third ? (
+        // Decoration: the name is read out by the line under it.
+        <View style={styles.markThree} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={[styles.capitalThree, { color: heroText }, shadow]}>{first}</Text>
+          <Text style={[styles.capitalThree, { color: heroText }, shadow]}>{third}</Text>
+          <Text style={[styles.scriptThree, { color: heroText }, shadow]}>{second}</Text>
+        </View>
+      ) : first ? (
         // Decoration: the name is read out by the line under it.
         <View style={[styles.mark, !second && styles.markSingle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={[styles.capital, { color: heroText }, shadow]}>{first}</Text>
@@ -103,6 +112,11 @@ const styles = StyleSheet.create({
   // serifs of a tall capital from being cropped.
   capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 224, includeFontPadding: false },
   script: { position: "absolute", left: 130, top: 42, fontFamily: "PinyonScript_400Regular", fontSize: 148, lineHeight: 188, includeFontPadding: false },
+  // Three letters: two capitals a little smaller so the pair fits the
+  // screen, a gap between them, and the script centred across the gap.
+  markThree: { width: 310, height: 196, flexDirection: "row", justifyContent: "center", gap: 54 },
+  capitalThree: { fontFamily: "Italiana_400Regular", fontSize: 170, lineHeight: 188, includeFontPadding: false },
+  scriptThree: { position: "absolute", left: 0, right: 0, top: 34, textAlign: "center", fontFamily: "PinyonScript_400Regular", fontSize: 128, lineHeight: 164, includeFontPadding: false },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, maxWidth: "100%" },
   name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 6, textAlign: "center", flexShrink: 1 },
   facts: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 16, letterSpacing: 2.4, marginTop: 8, textAlign: "center" },

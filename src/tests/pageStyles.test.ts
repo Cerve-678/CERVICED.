@@ -952,11 +952,12 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
 });
 
 describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
-  it('keeps only letters, at most two, in capitals', () => {
+  it('keeps only letters, at most three, in capitals', () => {
     expect(cleanMonogramLetters('ab')).toBe('AB');
-    expect(cleanMonogramLetters('a b|c')).toBe('AB');
+    expect(cleanMonogramLetters('a b|c')).toBe('ABC');
+    expect(cleanMonogramLetters('abcd')).toBe('ABC');
     expect(cleanMonogramLetters('9z')).toBe('Z');
-    expect(cleanMonogramLetters('zoë')).toBe('ZO');
+    expect(cleanMonogramLetters('zoë')).toBe('ZOË');
     expect(cleanMonogramLetters(undefined)).toBe('');
   });
 

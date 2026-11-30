@@ -989,12 +989,12 @@ export default function BrandingScreen({ navigation }: any) {
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>Your monogram</Text>
               <Text style={[styles.sectionSub, { color: P.sub }]}>
-                One or two letters for the top of your page. The first is drawn tall, the second in script across it. Leave it empty to use the first letters of your business name.
+                Up to three letters for the top of your page. With two, the second is in script across the first. With three, the middle one is in script between two tall capitals. Leave it empty to use the first letters of your business name.
               </Text>
               <TextInput
                 value={monogramLetters}
                 onChangeText={text => setMonogramLetters(cleanMonogramLetters(text))}
-                placeholder="AB"
+                placeholder="ABC"
                 placeholderTextColor={P.sub}
                 maxLength={MONOGRAM_MAX_LETTERS}
                 autoCapitalize="characters"

@@ -327,7 +327,7 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
-  /** Monogram: the one or two letters the provider typed for their monogram
+  /** Monogram: the one to three letters the provider typed for their monogram
    *  (Branding → Name); without them the hero takes the initials of their name. */
   monogramLetters?: string;
   /** The shape of the Book buttons, when not the usual round pill. */
@@ -930,11 +930,12 @@ export function getPageStyle(key: string | null | undefined, custom?: CustomChoi
   return letters ? { ...style, monogramLetters: letters } : style;
 }
 
-/** The most letters a monogram takes: a capital, and a script one crossing it. */
-export const MONOGRAM_MAX_LETTERS = 2;
+/** The most letters a monogram takes: two tall capitals with a script one
+ *  crossing between them (owner, 2026-11-30: "could be 1, 2 or 3"). */
+export const MONOGRAM_MAX_LETTERS = 3;
 
 /** What a provider typed for their monogram, kept to letters (no spaces,
- *  numbers or the | the theme key is split on), at most two, in capitals. */
+ *  numbers or the | the theme key is split on), at most three, in capitals. */
 export function cleanMonogramLetters(raw: string | null | undefined): string {
   return Array.from(raw ?? '')
     .filter(ch => /\p{L}/u.test(ch))
