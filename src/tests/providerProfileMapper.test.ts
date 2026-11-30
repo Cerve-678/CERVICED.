@@ -61,4 +61,12 @@ describe('mapProviderProfileData', () => {
     const none = mapProviderProfileData({ slug: 's', display_name: 'S', service_category: 'Hair', services: [] } as any);
     expect(none.publicDirections).toBe('');
   });
+
+  it('takes online payment only once Stripe payouts are switched on', () => {
+    const base = { slug: 'studio-c', display_name: 'Studio C', service_category: 'Nails', services: [] };
+    expect(mapProviderProfileData({ ...base, stripe_payouts_enabled: true } as any).takesOnlinePayment).toBe(true);
+    expect(mapProviderProfileData({ ...base, stripe_payouts_enabled: false } as any).takesOnlinePayment).toBe(false);
+    // An older cached row without the field is treated as not set up yet.
+    expect(mapProviderProfileData(base as any).takesOnlinePayment).toBe(false);
+  });
 });

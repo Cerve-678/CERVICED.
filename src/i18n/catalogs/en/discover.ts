@@ -272,6 +272,7 @@ export const discover = {
   "discover.profile.seeLess": "See less",
   "discover.profile.seeMore": "See more",
   "discover.profile.addExtras": "Add extras",
+  "discover.profile.onlineBookingSoon": "Online booking opens soon.",
   "discover.profile.noOpenings": "No openings next 2 wks",
   "discover.profile.allServices": "All Services",
   "discover.profile.joinWaitlist": "Join Waitlist",

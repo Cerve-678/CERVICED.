@@ -248,6 +248,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.profile.seeLess": "Voir moins",
   "discover.profile.seeMore": "Voir plus",
   "discover.profile.addExtras": "Ajouter des options",
+  "discover.profile.onlineBookingSoon": "La réservation en ligne ouvre bientôt.",
   "discover.profile.noOpenings": "Aucun créneau sous 2 sem.",
   "discover.profile.allServices": "Toutes les prestations",
   "discover.profile.joinWaitlist": "Rejoindre la liste d'attente",
