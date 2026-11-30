@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-11-30 (waitlist sign-ups emailed to support)
+
+| Recorded version | Name | Verified live |
+|---|---|---|
+| 20261130220000 | `waitlist_signup_emails_support` | **APPLIED 2026-11-30** on the user's "do all", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before was `20261130210000`, re-checked at apply time; lock free; no other open PR above it. New function only (`queue_waitlist_signup_email`), nothing redefined. Forced-rollback dry run first, as `anon`: one sign-up queued one request with body `{"signupId": …}`; no row or request left after. Verified live: version recorded (live max), trigger `waitlist_signup_email` enabled, function SECURITY DEFINER, anon can't execute it. `send-waitlist-signup-email` deployed (anon key gets 403); a real test sign-up was emailed (`{"sent":true}`), then that one test row was deleted (waitlist back to 0). PR #871. |
+
 ### Applied 2026-11-30 (website contact form)
 
 | Recorded version | Name | Verified live |
