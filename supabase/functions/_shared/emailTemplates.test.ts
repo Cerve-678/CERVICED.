@@ -465,11 +465,15 @@ describe('a request’s email', () => {
 });
 
 describe('the app box in a booking email', () => {
-  it('says how to manage the booking and lists the app’s benefits', () => {
+  it('says the app is coming soon, how to change or cancel until then, and lists the app’s benefits', () => {
     const { html } = bookingConfirmationEmail({ ...BOOKING, clientEmail: 'sam@example.com' });
-    expect(html).toContain('Manage your booking');
+    expect(html).toContain('The CERVICED app is coming soon');
     expect(html).toContain('Sign in with sam@example.com to see this booking, reschedule or cancel it, and message Amara Lash Studio.');
-    expect(html).toContain('Enjoy the benefits of the CERVICED app');
+    expect(html).toContain('Until then, to change or cancel, email');
+    expect(html).not.toContain('App Store');
+    // The app isn't out yet, so no button that only opens it.
+    expect(html).not.toContain('cerviced://home');
+    expect(html).toContain('What you’ll get in the app');
     for (const benefit of BOOKING_EMAIL_APP_BENEFITS) expect(html).toContain(benefit);
   });
 
@@ -494,7 +498,8 @@ describe('a request that wasn’t accepted', () => {
     expect(subject).toBe('Request declined — Classic lash full set with Amara Lash Studio');
     expect(html).toContain('Amara Lash Studio couldn’t accept your request for Classic lash full set on Wednesday, 14 October 2026 at 2:30pm.');
     expect(html).toContain('The £68.65 held on your card has been released. Nothing was taken.');
-    expect(html).toContain('find another time');
+    expect(html).toContain('book another time with Amara Lash Studio on their CERVICED page');
+    expect(html).not.toContain('App Store');
   });
 
   it('says an older, charged request is refunded, and says nothing about money on a free one', () => {

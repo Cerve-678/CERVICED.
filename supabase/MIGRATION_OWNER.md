@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-11-30 (email cancellations, fees, refunds, Info Packs)
+
+| Recorded version | Name | Verified live |
+|---|---|---|
+| 20261130200000 | `email_cancel_fee_refund_info_pack` | **APPLIED 2026-11-30** on the user's "apply it merge", via `supabase db query --linked -f` from a worktree, in one transaction with its `schema_migrations` row. Live max before was `20261130100000`; no open PR has an unapplied migration above it. Guard: the live `queue_booking_update_email_trigger` definition matched exactly. Forced-rollback dry run first (trigger right, 48 packs, 0 unsent); live unchanged after it. Widens the trigger's WHEN to `booking_cancelled`, `fee_charged`, `payment_refunded`, `info_pack_received`; adds `booking_info_packs.emailed_at`, stamped with `created_at` on every existing pack. Verified live: version recorded (live max), column present, trigger has all six types. `send-booking-update-email` deployed by the user after merge. PR #865. |
+
 ### Applied 2026-11-30 (booking card brand and last four)
 
 | Recorded version | Name | Verified live |

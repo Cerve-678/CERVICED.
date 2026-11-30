@@ -21,3 +21,11 @@ export function formatTime12(value: string): string {
   const displayHour = h >= 12 ? String(hour12) : String(hour12).padStart(2, '0');
   return `${displayHour}:${minRaw ?? '00'}${suffix}`;
 }
+
+/** Same shape as the app's formatBookingRef: "CRV-" + the stored ref, else
+ *  the first 8 hex characters of the id. */
+export function formatBookingRef(b: { booking_ref?: string | null; id: string }): string {
+  const stored = b.booking_ref?.trim();
+  if (stored) return `CRV-${stored.toUpperCase()}`;
+  return b.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+}

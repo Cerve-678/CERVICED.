@@ -1,7 +1,14 @@
 // supabase/functions/send-booking-update-email/index.ts
-// Emails a client the two things the app tells them before an appointment:
-// the address once it's shared, and the reminder. Called by the DATABASE
+// Emails a client what the app tells them about a booking after it's made:
+// the address once it's shared, the reminder, a cancellation, a fee charged,
+// a refund, and an Info Pack. Called by the DATABASE
 // (queue_booking_update_email, on the notification row), not the app.
+//
+// Everything in these emails is read from the booking's own records (the
+// booking, booking_fee_charges, booking_refunds, booking_info_packs), never
+// from the notification's title or message: clients and providers can insert
+// notification rows, and a CERVICED email must not carry their words about
+// money. The row only says "look at this booking".
 //
 // The app sends both as notifications. A client who booked on the website, or
 // who turned notifications off, would never see them, so every client gets
@@ -13,14 +20,43 @@
 // CALLER: the service role only, as send-booking-confirmation.
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { addressSharedEmail, appointmentReminderEmail } from '../_shared/emailTemplates.ts';
-import { formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import {
+  addressSharedEmail,
+  appointmentReminderEmail,
+  bookingCancelledEmail,
+  feeChargedEmail,
+  infoPackEmail,
+  refundEmail,
+} from '../_shared/emailTemplates.ts';
+import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const FROM_EMAIL = 'CERVICED <noreply@cerviced.co>';
+
+const EMAILED_TYPES = [
+  'address_released',
+  'booking_reminder',
+  'booking_cancelled',
+  'fee_charged',
+  'payment_refunded',
+  'info_pack_received',
+] as const;
+type EmailedType = typeof EMAILED_TYPES[number];
+
+/** The booking statuses each email still makes sense for. Fees and refunds
+ *  are about money already moved, so any status. */
+const STATUSES_FOR: Partial<Record<EmailedType, readonly string[]>> = {
+  address_released: ['confirmed', 'in_progress'],
+  booking_reminder: ['confirmed', 'in_progress'],
+  booking_cancelled: ['cancelled'],
+  info_pack_received: ['pending', 'confirmed', 'in_progress'],
+};
+
+type Mail = { subject: string; html: string; idempotencyKey: string };
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -43,16 +79,17 @@ serve(async (req) => {
       .maybeSingle();
     if (notificationError) throw notificationError;
     if (!notification?.booking_id) return json({ skipped: 'no booking' });
-    if (notification.type !== 'address_released' && notification.type !== 'booking_reminder') {
+    if (!(EMAILED_TYPES as readonly string[]).includes(notification.type)) {
       return json({ skipped: `not an emailed type: ${notification.type}` });
     }
+    const type = notification.type as EmailedType;
 
     const { data: booking, error: bookingError } = await supabase
       .from('bookings')
       .select(
         'id, user_id, status, customer_email, provider_id, provider_name_snapshot, service_name_snapshot, ' +
         'booking_date, booking_time, client_address, booking_instructions, group_booking_count, ' +
-        'base_price, service_charge, amount_paid, payment_status',
+        'base_price, service_charge, amount_paid, payment_status, booking_ref',
       )
       .eq('id', notification.booking_id)
       .maybeSingle();
@@ -61,8 +98,11 @@ serve(async (req) => {
     if (!booking.customer_email) return json({ skipped: 'no customer email' });
     // The notification was for the client who booked, not someone else on it.
     if (notification.user_id !== booking.user_id) return json({ skipped: 'not the booking client' });
-    // Cancelled since the notification was written: nothing to go to.
-    if (!['confirmed', 'in_progress'].includes(booking.status)) return json({ skipped: `status ${booking.status}` });
+    // The booking must still be in the state the email describes: an address
+    // or reminder for a cancelled booking has nothing to go to, and a
+    // "cancelled" email for a live booking would be false.
+    const statuses = STATUSES_FOR[type];
+    if (statuses && !statuses.includes(booking.status)) return json({ skipped: `status ${booking.status}` });
 
     // The server tags every reminder it writes with its timing. A client can
     // insert their own notification rows, and a provider can send one about
@@ -70,20 +110,101 @@ serve(async (req) => {
     const timing = notification.metadata?.reminder_timing as ReminderTiming | undefined;
     if (notification.type === 'booking_reminder' && !timing) return json({ skipped: 'untagged reminder' });
 
-    // One email per booking for each kind (and each reminder timing): only
-    // the first such row is emailed, so writing the row again by hand never
-    // sends a second one.
-    let earlier = supabase
-      .from('notifications')
-      .select('id', { count: 'exact', head: true })
-      .eq('booking_id', booking.id)
-      .eq('user_id', booking.user_id)
-      .eq('type', notification.type)
-      .lt('created_at', notification.created_at);
-    if (timing) earlier = earlier.eq('metadata->>reminder_timing', timing);
-    const { count: earlierCount, error: earlierError } = await earlier;
-    if (earlierError) throw earlierError;
-    if ((earlierCount ?? 0) > 0) return json({ skipped: 'already emailed for an earlier notification' });
+    // One email per booking for each kind (and each reminder timing, fee or
+    // refund): only the first such row is emailed, so writing the row again
+    // by hand never sends a second one. Info Packs are claimed one by one
+    // below instead, since a booking can have several.
+    if (type !== 'info_pack_received') {
+      const feeChargeId = notification.metadata?.fee_charge_id as string | undefined;
+      const stripeRefundId = notification.metadata?.stripe_refund_id as string | undefined;
+      if (type === 'fee_charged' && !feeChargeId) return json({ skipped: 'fee notification without a fee' });
+      if (type === 'payment_refunded' && !stripeRefundId) return json({ skipped: 'refund notification without a refund' });
+      let earlier = supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('booking_id', booking.id)
+        .eq('user_id', booking.user_id)
+        .eq('type', type)
+        .lt('created_at', notification.created_at);
+      if (timing) earlier = earlier.eq('metadata->>reminder_timing', timing);
+      if (type === 'fee_charged') earlier = earlier.eq('metadata->>fee_charge_id', feeChargeId!);
+      if (type === 'payment_refunded') earlier = earlier.eq('metadata->>stripe_refund_id', stripeRefundId!);
+      const { count: earlierCount, error: earlierError } = await earlier;
+      if (earlierError) throw earlierError;
+      if ((earlierCount ?? 0) > 0) return json({ skipped: 'already emailed for an earlier notification' });
+    }
+
+    const common = {
+      providerName: booking.provider_name_snapshot?.trim() || 'your provider',
+      service: booking.service_name_snapshot || 'your appointment',
+      date: formatLongDate(booking.booking_date),
+      time: formatTime12(booking.booking_time),
+    };
+
+    if (type === 'booking_cancelled') {
+      const mail = bookingCancelledEmail({ ...common, groupCount: Number(booking.group_booking_count) || 1 });
+      return await send(booking.customer_email, { ...mail, idempotencyKey: `booking-update-${notification.id}` }, type);
+    }
+
+    if (type === 'fee_charged') {
+      const { data: fee, error: feeError } = await supabase
+        .from('booking_fee_charges')
+        .select('id, booking_id, client_user_id, kind, amount_pence, charged_at')
+        .eq('id', notification.metadata.fee_charge_id)
+        .maybeSingle();
+      if (feeError) throw feeError;
+      // Only a fee that was really taken, on this booking, from this client.
+      if (!fee || fee.booking_id !== booking.id || fee.client_user_id !== booking.user_id || !fee.charged_at) {
+        return json({ skipped: 'no charged fee matches' });
+      }
+      const mail = feeChargedEmail({
+        ...common,
+        feeLabel: feeKindLabel(fee.kind as FeeKind),
+        amount: (Number(fee.amount_pence) || 0) / 100,
+        reference: formatBookingRef(booking),
+      });
+      return await send(booking.customer_email, { ...mail, idempotencyKey: `fee-charged-${fee.id}` }, type);
+    }
+
+    if (type === 'payment_refunded') {
+      const { data: refund, error: refundError } = await supabase
+        .from('booking_refunds')
+        .select('stripe_refund_id, booking_id, amount_pence')
+        .eq('stripe_refund_id', notification.metadata.stripe_refund_id)
+        .maybeSingle();
+      if (refundError) throw refundError;
+      if (!refund || refund.booking_id !== booking.id || !(Number(refund.amount_pence) > 0)) {
+        return json({ skipped: 'no refund matches' });
+      }
+      const mail = refundEmail({ ...common, amount: Number(refund.amount_pence) / 100 });
+      return await send(booking.customer_email, { ...mail, idempotencyKey: `refund-${refund.stripe_refund_id}` }, type);
+    }
+
+    if (type === 'info_pack_received') {
+      // Claim the packs on this booking that haven't been emailed. The UPDATE
+      // is the lock: two notifications for two packs written together can't
+      // both send the same one.
+      const { data: packs, error: claimError } = await supabase
+        .from('booking_info_packs')
+        .update({ emailed_at: new Date().toISOString() })
+        .eq('booking_id', booking.id)
+        .eq('client_user_id', booking.user_id)
+        .is('emailed_at', null)
+        .select('id, title, content');
+      if (claimError) throw claimError;
+      if (!packs || packs.length === 0) return json({ skipped: 'no unsent info pack' });
+      let sent = 0;
+      for (const pack of packs) {
+        const mail = infoPackEmail({ ...common, title: pack.title ?? '', content: pack.content ?? '' });
+        const res = await send(booking.customer_email, { ...mail, idempotencyKey: `info-pack-${pack.id}` }, type);
+        if (res.status === 200) { sent += 1; continue; }
+        // Not sent: release it so the next notification can try again.
+        const { error: releaseError } = await supabase
+          .from('booking_info_packs').update({ emailed_at: null }).eq('id', pack.id);
+        if (releaseError) console.error(`[booking-update-email] releasing info pack ${pack.id} failed: ${releaseError.message}`);
+      }
+      return json({ sent, type });
+    }
 
     const [
       { data: provider, error: providerError },
@@ -107,15 +228,8 @@ serve(async (req) => {
     const venue = Array.isArray(venueRows) ? venueRows[0] : null;
     const venueAddress: string | null = venue?.address?.trim() || null;
 
-    const common = {
-      providerName: booking.provider_name_snapshot?.trim() || 'your provider',
-      service: booking.service_name_snapshot || 'your appointment',
-      date: formatLongDate(booking.booking_date),
-      time: formatTime12(booking.booking_time),
-    };
-
     let mail: { subject: string; html: string };
-    if (notification.type === 'address_released') {
+    if (type === 'address_released') {
       // A mobile provider comes to the client, so there's no address of
       // theirs to share; and never send one that isn't released.
       if (isMobile) return json({ skipped: 'mobile provider' });
@@ -156,23 +270,27 @@ serve(async (req) => {
       });
     }
 
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-        // One email per notification row, however often this is called.
-        'Idempotency-Key': `booking-update-${notification.id}`,
-      },
-      body: JSON.stringify({ from: FROM_EMAIL, to: booking.customer_email, subject: mail.subject, html: mail.html }),
-    });
-    if (!res.ok) {
-      console.error(`[booking-update-email] ${notification.type} ${booking.id} failed: ${await res.text()}`);
-      return json({ error: 'Send failed.' }, 502);
-    }
-    return json({ sent: true, type: notification.type });
+    // One email per notification row, however often this is called.
+    return await send(booking.customer_email, { ...mail, idempotencyKey: `booking-update-${notification.id}` }, type);
   } catch (error) {
     console.error(`[booking-update-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
+
+async function send(to: string, mail: Mail, type: EmailedType): Promise<Response> {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': mail.idempotencyKey,
+    },
+    body: JSON.stringify({ from: FROM_EMAIL, to, subject: mail.subject, html: mail.html }),
+  });
+  if (!res.ok) {
+    console.error(`[booking-update-email] ${type} ${mail.idempotencyKey} failed: ${await res.text()}`);
+    return json({ error: 'Send failed.' }, 502);
+  }
+  return json({ sent: true, type });
+}
