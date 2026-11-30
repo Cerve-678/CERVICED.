@@ -1377,7 +1377,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // The owner's logo preview shows the Book buttons as clients see them
   // (user, 2026-11-22), for looking at only: they don't respond to a tap
   // (user, 2026-11-23).
-  const showBookButtons = canBookProvider || (asOwnPreview && viewerChecked && providerDbId !== null);
+  // Booking needs the provider's Stripe setup finished: a booking can't be
+  // paid for before then. Link-only providers take bookings on their own
+  // site, so their Book stays.
+  const onlineBookingOpen = provider ? provider.isLinkOnly || provider.takesOnlinePayment : false;
+  const canBookNow = canBookProvider && onlineBookingOpen;
+  const showBookButtons =
+    (canBookProvider || (asOwnPreview && viewerChecked && providerDbId !== null)) && onlineBookingOpen;
 
   // A provider-only account reaches this screen by scanning someone's QR code.
   // It sees what clients see, but Bookings, Cart and Chat don't exist in the
@@ -3620,6 +3626,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       onToggleExpanded={toggleServiceExpanded}
       onOpenImages={openImageViewer}
       canBook={showBookButtons}
+      onlineBookingPending={provider ? !onlineBookingOpen : false}
       bookDisplayOnly={asOwnPreview}
       takingBookings={takingBookings}
       serviceFullyBooked={serviceFullyBooked}
@@ -3872,7 +3879,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           providerName={provider?.providerName ?? ""}
           adaptiveAccentColor={adaptiveAccentColor}
           themeTokens={OP}
-          canBookProvider={canBookProvider}
+          canBookProvider={canBookNow}
           onBookOffer={handleBookOffer}
         />
 
@@ -3977,7 +3984,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     setTimeout(action, 350);
                   })}
                 </ScrollView>
-                {canBookProvider && selectMode && selectedServicesFlat.length > 0 && renderSelectionBar(16)}
+                {canBookNow && selectMode && selectedServicesFlat.length > 0 && renderSelectionBar(16)}
               </SafeAreaView>
 
               {/* Image viewer as an internal overlay, not a second <Modal> —
@@ -4480,7 +4487,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             it), and this screen sits under IslandPillTabBar's floating pill
             — needs FLOATING_TAB_BAR_CLEARANCE or the pill covers it and
             "Book" becomes untappable. */}
-        {canBookProvider && selectMode && selectedServicesFlat.length > 0 && renderSelectionBar(FLOATING_TAB_BAR_CLEARANCE)}
+        {canBookNow && selectMode && selectedServicesFlat.length > 0 && renderSelectionBar(FLOATING_TAB_BAR_CLEARANCE)}
 
         {/* Riviera's pinned bar: the name, the lowest price and Book, which
             jumps to Services and then goes. Not while selecting several (that

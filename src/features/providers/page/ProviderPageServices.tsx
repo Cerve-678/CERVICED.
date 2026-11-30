@@ -208,6 +208,9 @@ export interface ProviderPageServicesProps {
   onOpenImages: (images: any[], index: number) => void;
   /** False on the provider's own page and while ownership loads: no booking controls at all. */
   canBook: boolean;
+  /** The provider hasn't finished setting up payments, so there's no Book
+   *  yet: says booking opens soon in its place. */
+  onlineBookingPending?: boolean;
   /** The owner's logo preview: the Book and waitlist buttons show, but the
    *  page is only for looking at, so they don't respond (user, 2026-11-23). */
   bookDisplayOnly?: boolean;
@@ -256,6 +259,7 @@ export function ProviderPageServices({
   onToggleExpanded,
   onOpenImages,
   canBook,
+  onlineBookingPending = false,
   bookDisplayOnly = false,
   takingBookings,
   serviceFullyBooked,
@@ -473,6 +477,12 @@ export function ProviderPageServices({
           </Text>
         </TouchableOpacity>
       )}
+
+      {onlineBookingPending && !provider.isLinkOnly ? (
+        <Text style={[styles.bookingPendingNote, { color: SV.sub }]}>
+          {tr('discover.profile.onlineBookingSoon')}
+        </Text>
+      ) : null}
 
       {/* Services List */}
       <View
@@ -1046,6 +1056,11 @@ const styles = StyleSheet.create({
   },
   // Plain small text link, right-aligned under the category tabs — not a
   // pill or icon, and deliberately away from the "Services" title.
+  bookingPendingNote: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
+  },
   selectModeLinkRow: {
     alignItems: "flex-end",
     paddingHorizontal: 20,

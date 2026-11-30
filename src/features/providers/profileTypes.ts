@@ -87,6 +87,10 @@ export interface ProviderProfileData {
   /** True for a link-only provider (booking_mode 'external'): Book opens
    *  externalBookingUrl, and there's no price list, rating or reviews. */
   isLinkOnly: boolean;
+  /** Their Stripe setup is finished, so a booking can be paid for
+   *  (create-payment-intent refuses one otherwise). Until then the page
+   *  shows no Book buttons. */
+  takesOnlinePayment: boolean;
   yearsExperience: string;
   specialties: string[];
   customServiceType: string;

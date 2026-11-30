@@ -1066,6 +1066,7 @@ export type ProviderWithServices = Pick<
   | "whatsapp_number"
   | "external_booking_url"
   | "booking_mode"
+  | "stripe_payouts_enabled"
   | "rating"
   | "years_experience"
   | "is_verified"
