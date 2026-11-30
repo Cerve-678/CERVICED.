@@ -304,8 +304,8 @@ Curated: [[Contexts]] · **281 files**
 - `src/screens/auth/WelcomeScreen.tsx` _(29)_
 - `src/services/biometricService.ts` _(29)_
 - `src/services/appleSignInRevocation.ts` _(27)_
+- `src/web/WebAccountStep.tsx` _(24)_
 - `src/services/database/adminMoney.ts` _(23)_
-- `src/web/WebAccountStep.tsx` _(23)_
 - `src/services/databaseService.ts` _(21)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
