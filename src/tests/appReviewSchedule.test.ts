@@ -8,23 +8,23 @@ const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 10, 30, 12);
 
 describe('isReviewPromptDue', () => {
-  it('uses a three-week interval', () => {
-    expect(REVIEW_PROMPT_INTERVAL_DAYS).toBe(21);
+  it('uses a six-week interval', () => {
+    expect(REVIEW_PROMPT_INTERVAL_DAYS).toBe(42);
   });
 
   it('never asks before the app has recorded a first visit', () => {
     expect(isReviewPromptDue({ firstSeenAt: null, lastAskedAt: null }, NOW)).toBe(false);
   });
 
-  it('waits three weeks after the first visit before the first ask', () => {
-    expect(isReviewPromptDue({ firstSeenAt: NOW - 20 * DAY, lastAskedAt: null }, NOW)).toBe(false);
-    expect(isReviewPromptDue({ firstSeenAt: NOW - 21 * DAY, lastAskedAt: null }, NOW)).toBe(true);
+  it('waits six weeks after the first visit before the first ask', () => {
+    expect(isReviewPromptDue({ firstSeenAt: NOW - 41 * DAY, lastAskedAt: null }, NOW)).toBe(false);
+    expect(isReviewPromptDue({ firstSeenAt: NOW - 42 * DAY, lastAskedAt: null }, NOW)).toBe(true);
   });
 
-  it('asks again only three weeks after the last ask', () => {
+  it('asks again only six weeks after the last ask', () => {
     const firstSeenAt = NOW - 200 * DAY;
-    expect(isReviewPromptDue({ firstSeenAt, lastAskedAt: NOW - 20 * DAY }, NOW)).toBe(false);
-    expect(isReviewPromptDue({ firstSeenAt, lastAskedAt: NOW - 21 * DAY }, NOW)).toBe(true);
+    expect(isReviewPromptDue({ firstSeenAt, lastAskedAt: NOW - 41 * DAY }, NOW)).toBe(false);
+    expect(isReviewPromptDue({ firstSeenAt, lastAskedAt: NOW - 42 * DAY }, NOW)).toBe(true);
   });
 });
 

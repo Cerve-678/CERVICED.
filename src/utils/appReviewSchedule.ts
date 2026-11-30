@@ -6,7 +6,7 @@
 // per person and may skip any request without saying so, and Android applies
 // its own quota. So this only decides when the app is allowed to ask.
 
-export const REVIEW_PROMPT_INTERVAL_DAYS = 21;
+export const REVIEW_PROMPT_INTERVAL_DAYS = 42;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
