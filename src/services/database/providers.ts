@@ -781,6 +781,13 @@ export async function getDirectoryListingDetail(
   return data as DirectoryListingDetailRow | null;
 }
 
+/** Listings per request. PostgREST returns at most 1000 rows per call. */
+const DIRECTORY_LISTING_PAGE = 1000;
+/** Hard ceiling across all pages, so a runaway import can't pull a table.
+ *  Search shows every match (and counts them all), so this must stay well
+ *  above the real number of listings. 696 on 2026-11-30. */
+const DIRECTORY_LISTING_CEILING = 5000;
+
 /**
  * Directory listings for client Search: businesses imported from public
  * directories that haven't joined CERVICED (see
@@ -798,21 +805,31 @@ export async function getDirectoryListingDetail(
 export async function getDirectoryListings(
   query: string,
   category?: string,
-  limit = DEFAULT_PROVIDER_QUERY_LIMIT,
 ): Promise<DirectoryListingRow[]> {
-  let listingQuery = supabase
-    .from("providers")
-    .select(DIRECTORY_LISTING_SELECT)
-    .eq("is_claimed", false)
-    .eq("source", "scraped")
-    .eq("is_active", true)
-    .order("display_name", { ascending: true })
-    .limit(limit);
+  // Every match, a page at a time. Search used to take the first 200 by name
+  // and stop, so once there were more than 200 listings the rest (everything
+  // late in the alphabet) never showed and the result count stopped at 200.
+  // Search filters listings by city on the phone, so it needs them all for
+  // its count to be right; the screen still draws them a batch at a time.
+  const build = () => {
+    let listingQuery = supabase
+      .from("providers")
+      .select(DIRECTORY_LISTING_SELECT)
+      .eq("is_claimed", false)
+      .eq("source", "scraped")
+      .eq("is_active", true)
+      // id breaks name ties, so pages never repeat or skip a listing.
+      .order("display_name", { ascending: true })
+      .order("id", { ascending: true });
 
-  if (category && category !== "ALL") {
-    listingQuery = listingQuery.eq("service_category", category);
-  }
+    if (category && category !== "ALL") {
+      listingQuery = listingQuery.eq("service_category", category);
+    }
+    return listingQuery;
+  };
 
+  let textOr: string | null = null;
+  let locationOr: string | null = null;
   const q = query.trim();
   if (q) {
     const parsed = parseSearchQuery(q);
@@ -824,7 +841,7 @@ export async function getDirectoryListings(
     const locationTerms = parsed.locationTerms.map(clean).filter(Boolean);
     if (!textTerms.length) return [];
 
-    const textOr = textTerms.flatMap((t) => [
+    const terms = textTerms.flatMap((t) => [
       `display_name.ilike.%${t}%`,
       `instagram.ilike.%${t}%`,
       `custom_service_type.ilike.%${t}%`,
@@ -833,19 +850,28 @@ export async function getDirectoryListings(
     // Same category broadening as searchProviders: "lash tech" finds every
     // LASHES listing, not only ones with the words in their name.
     if (parsed.categoryHint && (!category || category === "ALL")) {
-      textOr.push(`service_category.eq.${parsed.categoryHint}`);
+      terms.push(`service_category.eq.${parsed.categoryHint}`);
     }
-    listingQuery = listingQuery.or(textOr.join(","));
+    textOr = terms.join(",");
     if (locationTerms.length) {
-      listingQuery = listingQuery.or(
-        locationTerms.map((t) => `location_text.ilike.%${t}%`).join(","),
-      );
+      locationOr = locationTerms.map((t) => `location_text.ilike.%${t}%`).join(",");
     }
   }
 
-  const { data, error } = await listingQuery;
-  if (error) throw error;
-  return (data ?? []) as DirectoryListingRow[];
+  const rows: DirectoryListingRow[] = [];
+  while (rows.length < DIRECTORY_LISTING_CEILING) {
+    let page = build();
+    if (textOr) page = page.or(textOr);
+    if (locationOr) page = page.or(locationOr);
+    const from = rows.length;
+    const to = Math.min(from + DIRECTORY_LISTING_PAGE, DIRECTORY_LISTING_CEILING) - 1;
+    const { data, error } = await page.range(from, to);
+    if (error) throw error;
+    const batch = (data ?? []) as DirectoryListingRow[];
+    rows.push(...batch);
+    if (batch.length < to - from + 1) break;
+  }
+  return rows;
 }
 
 /**
