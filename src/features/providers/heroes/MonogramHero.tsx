@@ -2,9 +2,10 @@
 //
 // The Monogram page style's hero (pageStyles hero 'monogram'), from the
 // owner's reference on 2026-11-30: a hair stylist's booking page in black ink
-// that opens on a calligraphic "AB" monogram over "HAIR UK". Here the
-// provider's own initials make the monogram: the first as a tall thin capital,
-// the second in a script crossing its right side. The full name follows in
+// that opens on a calligraphic "AB" monogram over "HAIR UK". The provider
+// types their own one or two letters in Branding → Name (owner, 2026-11-30);
+// until they do, the initials of their name make it. The first letter is a
+// tall thin capital, the second a script crossing its right side. The full name follows in
 // spaced caps, then what they do and where, then the usual details.
 
 import React from "react";
@@ -54,6 +55,7 @@ export function MonogramHero({
   shadow,
   details,
   tick,
+  letters,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -65,8 +67,10 @@ export function MonogramHero({
   shadow: TextStyle | null;
   details: React.ReactNode;
   tick: React.ReactNode;
+  /** The letters they typed for their monogram; empty takes their initials. */
+  letters?: string | undefined;
 }) {
-  const [first, second] = monogramInitials(name);
+  const [first, second] = letters ? Array.from(letters) : monogramInitials(name);
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
     <View style={styles.wrap}>
@@ -93,12 +97,12 @@ const styles = StyleSheet.create({
   wrap: { alignItems: "center", marginTop: 4, marginBottom: 30, paddingHorizontal: 24 },
   // Two letters: the capital sits left of centre and the script crosses its
   // right side, so the pair reads as one mark.
-  mark: { width: 210, height: 176, alignItems: "flex-start", paddingLeft: 34 },
+  mark: { width: 262, height: 220, alignItems: "flex-start", paddingLeft: 42 },
   markSingle: { alignItems: "center", paddingLeft: 0 },
   // Italiana's capitals sit low in their line; the taller line keeps the
   // serifs of a tall capital from being cropped.
-  capital: { fontFamily: "Italiana_400Regular", fontSize: 164, lineHeight: 180, includeFontPadding: false },
-  script: { position: "absolute", left: 104, top: 34, fontFamily: "PinyonScript_400Regular", fontSize: 118, lineHeight: 150, includeFontPadding: false },
+  capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 224, includeFontPadding: false },
+  script: { position: "absolute", left: 130, top: 42, fontFamily: "PinyonScript_400Regular", fontSize: 148, lineHeight: 188, includeFontPadding: false },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, maxWidth: "100%" },
   name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 6, textAlign: "center", flexShrink: 1 },
   facts: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 16, letterSpacing: 2.4, marginTop: 8, textAlign: "center" },

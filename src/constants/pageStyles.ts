@@ -327,6 +327,9 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
+  /** Monogram: the one or two letters the provider typed for their monogram
+   *  (Branding → Name); without them the hero takes the initials of their name. */
+  monogramLetters?: string;
   /** The shape of the Book buttons, when not the usual round pill. */
   buttonShape?: ButtonShape;
   /** The heading and text fonts and the heading treatment. Custom fills it
@@ -920,9 +923,24 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
-  return PAGE_STYLES.find(style => style.key === key) ?? PAGE_STYLES[0]!;
+  const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
+  const letters = style.key === 'monogram' ? cleanMonogramLetters(monogram) : '';
+  return letters ? { ...style, monogramLetters: letters } : style;
+}
+
+/** The most letters a monogram takes: a capital, and a script one crossing it. */
+export const MONOGRAM_MAX_LETTERS = 2;
+
+/** What a provider typed for their monogram, kept to letters (no spaces,
+ *  numbers or the | the theme key is split on), at most two, in capitals. */
+export function cleanMonogramLetters(raw: string | null | undefined): string {
+  return Array.from(raw ?? '')
+    .filter(ch => /\p{L}/u.test(ch))
+    .slice(0, MONOGRAM_MAX_LETTERS)
+    .join('')
+    .toUpperCase();
 }
 
 /** Which section a heading belongs to, so a two-part heading can say something better than the bare title. */

@@ -1,5 +1,5 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
-import { COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
+import { cleanMonogramLetters, COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface } from '../features/providers/ProfilePageStyle';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -51,7 +51,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES,
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '',
     });
   });
 
@@ -948,5 +948,37 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(signOffName('The Lash Room')).toBe('Lash');
     expect(signOffName('Nails, by Bea')).toBe('Nails');
     expect(signOffName('  ')).toBe('');
+  });
+});
+
+describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
+  it('keeps only letters, at most two, in capitals', () => {
+    expect(cleanMonogramLetters('ab')).toBe('AB');
+    expect(cleanMonogramLetters('a b|c')).toBe('AB');
+    expect(cleanMonogramLetters('9z')).toBe('Z');
+    expect(cleanMonogramLetters('zoë')).toBe('ZO');
+    expect(cleanMonogramLetters(undefined)).toBe('');
+  });
+
+  it('saves them in the theme key on Monogram and reads them back', () => {
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'monogram', undefined, undefined, 'ab');
+    expect(key.split('|')).toHaveLength(7);
+    const parts = parseThemeKey(key);
+    expect(parts.pageStyle).toBe('monogram');
+    expect(parts.monogram).toBe('AB');
+    expect(getPageStyle(parts.pageStyle, parts.custom, parts.monogram).monogramLetters).toBe('AB');
+  });
+
+  it('writes nothing extra without letters, or on any other style', () => {
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'monogram').split('|')).toHaveLength(5);
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'noir', undefined, undefined, 'AB').split('|')).toHaveLength(5);
+    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'monogram')).monogram).toBe('');
+    expect(getPageStyle('monogram').monogramLetters).toBeUndefined();
+    expect(getPageStyle('noir', undefined, 'AB').monogramLetters).toBeUndefined();
+  });
+
+  it('never reads Custom\'s picks as letters', () => {
+    const custom = encodeThemeKey('app', undefined, undefined, undefined, 'custom');
+    expect(parseThemeKey(custom).monogram).toBe('');
   });
 });

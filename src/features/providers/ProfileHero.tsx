@@ -1602,6 +1602,7 @@ function ProfileHeroLayoutBody({
           shadow={shadow}
           details={details}
           tick={tick}
+          letters={pageStyle.monogramLetters}
         />
       );
 
