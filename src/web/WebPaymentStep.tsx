@@ -27,6 +27,7 @@ import type {
 import { WaitlistHoldCountdown } from '../components/WaitlistHoldCountdown';
 import type { ProviderThemeTokens } from '../constants/providerThemes';
 import { isDarkColor } from '../constants/providerThemes';
+import { SUPPORT_EMAIL, supportMailtoUrl } from '../constants/support';
 import {
   FEE_CONSENT_LINE,
   FEE_TERMS_BODY,
@@ -222,11 +223,12 @@ export function WebPaymentStep({
           {request ? `${providerName} reviews every booking and will accept or decline it. ` : ''}We’ve emailed the details to {account.email}.
         </Text>
         <View style={[styles.appBox, { borderColor: tokens.border }]}>
-          <Text style={[styles.strong, { color: tokens.text }]}>Manage your booking</Text>
+          <Text style={[styles.strong, { color: tokens.text }]}>The CERVICED app is coming soon</Text>
           <Text style={[styles.body, { color: tokens.sub }]}>
-            Sign in with {account.email} to see this booking, reschedule or cancel it, and message {providerName}. Available on the App Store and Google Play.
+            We’ll email you when it’s ready. Sign in with {account.email} to see this booking, reschedule or cancel it, and message {providerName}. Until then, to change or cancel, email{' '}
+            <Text style={[styles.supportLink, { color: accentColor }]} onPress={() => void Linking.openURL(supportMailtoUrl())} accessibilityRole="link">{SUPPORT_EMAIL}</Text>.
           </Text>
-          <Text style={[styles.strong, styles.benefitsTitle, { color: tokens.text }]}>Enjoy the benefits of the CERVICED app</Text>
+          <Text style={[styles.strong, styles.benefitsTitle, { color: tokens.text }]}>What you’ll get in the app</Text>
           {APP_BENEFITS.map(benefit => (
             <View key={benefit} style={styles.benefitRow}>
               <Text style={[styles.benefitMark, { color: accentColor }]}>✓</Text>
@@ -744,6 +746,7 @@ const styles = StyleSheet.create({
   notice: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 12, gap: 6 },
   appBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginTop: 4, gap: 6 },
   benefitsTitle: { marginTop: 8 },
+  supportLink: { fontWeight: '700', textDecorationLine: 'underline' },
   benefitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   benefitMark: { fontSize: 13, fontWeight: '700', lineHeight: 19 },
   tickRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },

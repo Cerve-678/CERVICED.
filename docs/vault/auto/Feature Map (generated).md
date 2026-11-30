@@ -132,7 +132,7 @@ Curated: [[Booking Flow]] · **492 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
-- `src/web/WebPaymentStep.tsx` _(118)_
+- `src/web/WebPaymentStep.tsx` _(117)_
 - `src/services/database/registration.ts` _(116)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_

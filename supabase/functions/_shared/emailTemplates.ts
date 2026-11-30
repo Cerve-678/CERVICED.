@@ -1080,22 +1080,13 @@ ${requestNote ? `
               </table>
             </td></tr>
 
-            <!-- One action -->
-            <tr><td align="center" style="padding-top:30px;">
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                <tr><td align="center" bgcolor="${P.accent}" style="background:${P.accent};border-radius:14px;">
-                  <a href="cerviced://home" style="display:inline-block;color:${P.onAccent};font-family:${DISPLAY};font-size:14px;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;padding:15px 64px;">View booking</a>
-                </td></tr>
-              </table>
-            </td></tr>
-
             <!-- The app: the same box as the website's Booked screen -->
             <tr><td style="padding-top:30px;">
               <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="border:1px solid ${hair};border-radius:14px;">
                 <tr><td style="padding:18px 20px 20px;">
-                  <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};">Manage your booking</p>
-                  ${para(`${signIn} to see this booking, reschedule or cancel it, and message ${e.providerName}. Available on the App Store and Google Play.`)}
-                  <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};padding-top:16px;">Enjoy the benefits of the CERVICED app</p>
+                  <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};">The CERVICED app is coming soon</p>
+                  ${para(`We’ll email you when it’s ready. ${signIn} to see this booking, reschedule or cancel it, and message ${e.providerName}. Until then, to change or cancel, email <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>.`)}
+                  <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};padding-top:16px;">What you’ll get in the app</p>
                   <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">${benefitRows}
                   </table>
                 </td></tr>
@@ -1172,7 +1163,7 @@ export function requestNotAcceptedEmail(params: {
         headline(P, 'Your request wasn’t accepted') +
         lede(P, `${e.providerName} couldn’t accept your request for ${e.service} on ${e.date} at ${e.time}.`) +
         (moneyLine ? note(P, moneyLine) : '') +
-        lede(P, `You can find another time with ${e.providerName}, or another provider, in the CERVICED app. Available on the App Store and Google Play.`),
+        lede(P, `You can book another time with ${e.providerName} on their CERVICED page. The CERVICED app, where you can find other providers too, is coming soon.`),
     }),
   };
 }
@@ -1201,7 +1192,7 @@ export function mapsUrl(address: string): string {
 
 function manageInAppLine(P: EmailPalette, providerName: string) {
   return `
-      <p style="font-family:${BODY};color:${P.sub};font-size:13px;line-height:1.7;text-align:center;padding-top:24px;">See this booking, reschedule or cancel it, or message ${providerName} in the CERVICED app. Available on the App Store and Google Play.</p>`;
+      <p style="font-family:${BODY};color:${P.sub};font-size:13px;line-height:1.7;text-align:center;padding-top:24px;">The CERVICED app is coming soon. You’ll see this booking, reschedule or cancel it, and message ${providerName} there. Until then, to change or cancel, email <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>.</p>`;
 }
 
 export function addressSharedEmail(params: {
