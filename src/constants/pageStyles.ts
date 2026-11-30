@@ -67,6 +67,9 @@ export type PageStyleKey =
   | 'raw'
   | 'lookbook'
   | 'coverStory'
+  // 2026-11-30, from the owner's reference: a hair stylist's booking page
+  // in black ink, a calligraphic monogram and script titles in fine boxes.
+  | 'monogram'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -111,6 +114,7 @@ export type PageHeading =
   | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
   | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
+  | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -239,6 +243,7 @@ export type PageHero =
   | 'rawGrid'   // what they do and where in typewriter type, the name massive in heavy caps, a ruled row of facts, then a chosen photo edge to edge (Raw)
   | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
+  | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -319,6 +324,9 @@ export interface PageStyle {
    *  Business Name Font other than Classic; then it's in that font, keeping
    *  the style's size, capitals and spacing (owner, 2026-11-19). */
   nameFontPickable?: boolean;
+  /** Their About ends signed in script, "yours truly, Halo", with the first
+   *  word of their name (Monogram). */
+  signOff?: boolean;
   /** The shape of the Book buttons, when not the usual round pill. */
   buttonShape?: ButtonShape;
   /** The heading and text fonts and the heading treatment. Custom fills it
@@ -832,6 +840,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'magCover', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'contents', buttonShape: 'square', nameFontPickable: true,
+  },
+  {
+    key: 'monogram', name: 'Monogram', description: 'Stationery: your initials as a monogram, script titles set into fine boxes, your About signed "yours truly"',
+    heading: 'scriptLegend', cards: 'outline', policies: 'circles', logo: 'circle',
+    hero: 'monogram', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'menu', buttonShape: 'square', signOff: true,
   },
 ];
 

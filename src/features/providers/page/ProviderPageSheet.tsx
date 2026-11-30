@@ -33,6 +33,7 @@ import {
   sectionInk,
   sheetInk,
   usePourPalette,
+  AboutSignOff,
 } from "../ProfilePageStyle";
 import {
   ProviderAdditionalInfoSection,
@@ -505,6 +506,9 @@ export function ProviderPageSheet({
                   linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
                   onCollapse={onAboutCollapse}
                 />
+                {pageStyle.signOff && provider.aboutText?.trim() ? (
+                  <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                ) : null}
               </PageSection>
             </View>
           ) : null}
@@ -574,6 +578,8 @@ export function ProviderPageSheet({
               styles.styledServicesHeading,
               pageStyle.cards === "none" && [styles.styledServicesRule, { borderTopColor: pageInk.separator }],
               pageStyle.cards === "stripes" && styles.stripesServicesHeading,
+              // Monogram: the script title centred, as it is in every other section's box.
+              pageStyle.heading === "scriptLegend" && styles.centredServicesHeading,
             ]}
           >
             <PageSectionHeading section="services" palette={servicesPalette} />
@@ -703,6 +709,7 @@ const styles = StyleSheet.create({
   aboutCardWithPolicyFab: {
     paddingBottom: 10 + 44,
   },
+  centredServicesHeading: { alignItems: "center" },
   aboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",

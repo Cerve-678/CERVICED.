@@ -17,6 +17,7 @@ import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
+import { MonogramHero } from "./heroes/MonogramHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
@@ -1584,6 +1585,21 @@ function ProfileHeroLayoutBody({
           accent={accent}
           photoUri={photoUris?.[0]}
           renderLogo={renderLogo}
+          details={details}
+          tick={tick}
+        />
+      );
+
+    case "monogram":
+      // Monogram: their initials as a monogram, the name in spaced caps (heroes/MonogramHero).
+      return (
+        <MonogramHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          shadow={shadow}
           details={details}
           tick={tick}
         />

@@ -155,6 +155,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   raw: { lead: '03', text: 'SERVICES' },
   lookbook: { lead: 'THE LOOKS', text: 'SERVICES' },
   coverStory: { text: 'Contents' },
+  monogram: { get text() { return tr('shared.newc.services'); } },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -813,6 +814,15 @@ function MiniProfile({
               </View>
             </View>
           </View>
+        ) : style.hero === 'monogram' ? (
+          // Monogram: a tall thin capital crossed by a script one.
+          <View style={mini.monoHero}>
+            <View style={mini.monogramMark}>
+              <Text style={[mini.monogramCapital, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>N</Text>
+              <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
+            </View>
+            <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+          </View>
         ) : style.hero === 'magCover' ? (
           // Cover Story: a photo with the name as the masthead.
           <View style={[mini.coverHero, { backgroundColor: blend(accent, '#000000', 0.15) }]}>
@@ -1224,9 +1234,9 @@ function MiniProfile({
         {style.policies === 'band' ? (
           <View style={[mini.band, { backgroundColor: accent }]} />
         ) : null}
-        {style.heading === 'legend' ? (
+        {style.heading === 'legend' || style.heading === 'scriptLegend' ? (
           <View style={[mini.legendBox, { borderColor: withAlpha(accent, 0.6) }]}>
-            <Text style={[mini.legend, { color: accent, backgroundColor: sheet }]}>{tr('shared.newc.services')}</Text>
+            <Text style={[mini.legend, style.heading === 'scriptLegend' && [mini.scriptLegend, { color: ink }], style.heading === 'legend' && { color: accent }, { backgroundColor: sheet }]}>{tr('shared.newc.services')}</Text>
             <View style={[mini.bar, { backgroundColor: line, marginTop: 6 }]} />
             <View style={[mini.bar, mini.barShort, { backgroundColor: line }]} />
           </View>
@@ -1305,6 +1315,10 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  monogramMark: { width: 58, height: 50 },
+  monogramCapital: { fontFamily: 'Italiana_400Regular', fontSize: 50, lineHeight: 56, position: 'absolute', left: 6, top: -4 },
+  monogramScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 38, lineHeight: 50, position: 'absolute', left: 26, top: 4 },
+  monogramName: { fontFamily: 'TenorSans_400Regular', fontSize: 8, letterSpacing: 1.5 },
   coverMast: { fontFamily: 'Gloock-Regular', fontSize: 26, lineHeight: 30, color: '#FFFFFF', textAlign: 'center' },
   coverIssue: { height: StyleSheet.hairlineWidth * 2, backgroundColor: 'rgba(255,255,255,0.8)' },
   coverItalic: { fontFamily: 'InstrumentSerif-Italic', fontSize: 12, color: '#FFFFFF', marginTop: 10 },
@@ -1495,6 +1509,7 @@ const mini = StyleSheet.create({
     position: 'absolute', top: -8, alignSelf: 'center', fontFamily: 'Limelight_400Regular',
     fontSize: 10, paddingHorizontal: 4,
   },
+  scriptLegend: { fontFamily: 'GreatVibes_400Regular', fontSize: 15, lineHeight: 18, top: -10 },
   card: { height: 22, borderRadius: 8, justifyContent: 'center', paddingHorizontal: 6, overflow: 'hidden' },
   frosted: { backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(60,40,40,0.14)' },
   cardNone: { borderRadius: 0, borderBottomWidth: 1, height: 18 },
