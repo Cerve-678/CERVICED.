@@ -21,6 +21,7 @@ import {
 import { encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
+import { monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
 import {
   policiesBringOwnSurface,
   sectionsSitOnPage,
@@ -80,7 +81,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram',
     ]);
   });
 
@@ -911,5 +912,41 @@ describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the conc
   it('draws Puffy\'s cushions softer on a pale card than a dark one', () => {
     expect(cushionSurface('#FFFFFF').shadowOpacity).toBeLessThan(cushionSurface('#1F1A1C').shadowOpacity as number);
     expect(cushionSurface('#FFFFFF').borderRadius).toBe(24);
+  });
+});
+
+describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', () => {
+  it('has its own top and script titles in fine boxes, used by no other fixed style', () => {
+    const monogram = getPageStyle('monogram');
+    expect(monogram.hero).toBe('monogram');
+    expect(monogram.heading).toBe('scriptLegend');
+    expect(monogram.cards).toBe('outline');
+    expect(monogram.signOff).toBe(true);
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram')) {
+      expect(other.hero).not.toBe('monogram');
+      expect(other.heading).not.toBe('scriptLegend');
+      expect(other.signOff).toBeFalsy();
+    }
+  });
+
+  it('draws the monogram itself, so it has no photos to pick and keeps its own lettering', () => {
+    const monogram = getPageStyle('monogram');
+    expect(heroPhotoPickLimit(monogram)).toBe(0);
+    expect(heroUsesBrandFont(monogram)).toBe(false);
+  });
+
+  it('makes the monogram from the first two words that count', () => {
+    expect(monogramInitials('Halo Lash & Brow')).toEqual(['H', 'L']);
+    expect(monogramInitials('The Lash Room')).toEqual(['L', 'R']);
+    expect(monogramInitials('Abhairuk')).toEqual(['A']);
+    expect(monogramInitials('  3D brows by Zoë ')).toEqual(['D', 'B']);
+    expect(monogramInitials('')).toEqual([]);
+  });
+
+  it('signs the About with the first word of the name that counts', () => {
+    expect(signOffName('Halo Lash & Brow')).toBe('Halo');
+    expect(signOffName('The Lash Room')).toBe('Lash');
+    expect(signOffName('Nails, by Bea')).toBe('Nails');
+    expect(signOffName('  ')).toBe('');
   });
 });

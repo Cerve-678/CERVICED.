@@ -35,6 +35,7 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { GlowText } from "./heroes/NeonHero";
+import { signOffName } from "./heroes/MonogramHero";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -273,6 +274,14 @@ export function PageSectionHeading({
     case "legend":
       return (
         <Text {...a11y} style={[headingStyles.legend, { color: accent, backgroundColor: palette.background }]}>
+          {title}
+        </Text>
+      );
+    case "scriptLegend":
+      // Monogram: a handwritten title in the ink, set into the box's top line
+      // with the page colour behind it to break the line.
+      return (
+        <Text {...a11y} style={[headingStyles.scriptLegend, { color: ink, backgroundColor: palette.background }]} numberOfLines={1}>
           {title}
         </Text>
       );
@@ -1096,6 +1105,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
+    || style.heading === "scriptLegend"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1628,6 +1638,20 @@ const bandStyles = StyleSheet.create({
   wrap: { marginHorizontal: -20, marginBottom: 24 },
   band: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 14, marginVertical: -1 },
   straight: { paddingTop: 22, paddingBottom: 22, marginVertical: 0 },
+});
+
+// ── About sign-off ───────────────────────────────────────────────────────────
+
+/** Monogram: their About signed in script, "yours truly, Halo", like the
+ *  close of a note. Nothing when the name gives nothing to sign with. */
+export function AboutSignOff({ name, palette }: { name: string; palette: PageStylePalette }) {
+  const signer = signOffName(name);
+  if (!signer) return null;
+  return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
+}
+
+const signOffStyles = StyleSheet.create({
+  text: { fontFamily: "PinyonScript_400Regular", fontSize: 24, lineHeight: 34, textAlign: "right", marginTop: 2 },
 });
 
 // ── Policies ─────────────────────────────────────────────────────────────────
@@ -2322,6 +2346,9 @@ const headingStyles = StyleSheet.create({
   spaced: { fontFamily: "TenorSans_400Regular", fontSize: 11, letterSpacing: 4, textAlign: "center", marginBottom: 16 },
   bubbly: { fontFamily: "Shrikhand_400Regular", fontSize: 26, lineHeight: 34, textAlign: "center", marginBottom: 12 },
   legend: { fontFamily: "Limelight_400Regular", fontSize: 20, lineHeight: 28, paddingHorizontal: 12 },
+  // Great Vibes needs the taller line for its loops; pulled up so the line
+  // runs through the middle of the word, not over its head.
+  scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 46, marginTop: -8, paddingHorizontal: 12 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),
   // Instrument Serif (Gallery), Marcellus (Apothecary): no two styles share a face.

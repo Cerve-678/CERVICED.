@@ -571,6 +571,7 @@ export function ProfileStylePreview({
                   pageStyle.cards === "none" && [styles.servicesRule, { borderTopColor: page.separator }],
                   // Stripes: the title sits lower on its strip, as on the profile.
                   pageStyle.cards === "stripes" && styles.stripesServicesHeading,
+                  pageStyle.heading === "scriptLegend" && styles.centredServicesHeading,
                 ]}
               >
                 <PageSectionHeading section="services" palette={servicesPalette} />
@@ -829,6 +830,7 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   stripesServicesHeading: { paddingTop: 18 },
+  centredServicesHeading: { alignItems: "center" },
   // Riviera's pinned bar, as ProviderProfileScreen's pinnedBookBar.
   pinnedBar: {
     position: "absolute",
