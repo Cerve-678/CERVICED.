@@ -82,12 +82,12 @@ Curated: [[Payments]] · **257 files**
 - `src/components/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `src/web/WebPaymentStep.tsx` _(112)_
-- `src/screens/client/BookingDetailScreen.tsx` _(110)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
-- `src/features/bookings/receipt.ts` _(102)_
+- `src/screens/client/BookingDetailScreen.tsx` _(108)_
+- `src/features/bookings/receipt.ts` _(103)_
 - `src/components/MultiBookingSheet.tsx` _(99)_
+- `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
-- `src/features/bookings/paymentPresentation.ts` _(85)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/es/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_
@@ -95,7 +95,7 @@ Curated: [[Payments]] · **257 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(74)_
 - `src/services/bookingService.ts` _(73)_
 - `src/services/database/edgeFunctions.ts` _(61)_
-- `src/types/database.ts` _(60)_
+- `src/types/database.ts` _(61)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
 - `src/services/becca/capabilities/client.ts` _(55)_
 - `src/features/providers/goLiveStatus.ts` _(53)_
@@ -114,7 +114,7 @@ Curated: [[Booking Flow]] · **492 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(585)_
 - `src/screens/client/CartScreen.tsx` _(576)_
 - `src/contexts/BookingContext.tsx` _(541)_
-- `src/screens/client/BookingDetailScreen.tsx` _(525)_
+- `src/screens/client/BookingDetailScreen.tsx` _(524)_
 - `src/screens/client/BookingsScreen.tsx` _(429)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(251)_

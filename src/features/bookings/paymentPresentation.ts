@@ -1,5 +1,6 @@
 import type { ConfirmedBooking } from '../../contexts/BookingContext';
 import { PaymentStatus } from '../../types/booking';
+import { savedCardBrandName } from '../payments/savedCards';
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   card: 'Credit/Debit Card',
@@ -7,6 +8,21 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   apple: 'Apple Pay',
   google: 'Google Pay',
 };
+
+/**
+ * How a booking was paid, as its receipt says it: "Visa •••• 4242",
+ * "Apple Pay · Visa •••• 4242" for a wallet, "PayPal", or the plain method
+ * name when the card isn't known (paid before card details were recorded,
+ * 2026-11-30). "Card" when nothing at all was recorded.
+ */
+export function paymentMethodLabel(booking: Pick<ConfirmedBooking, 'paymentMethod' | 'cardBrand' | 'cardLast4'>): string {
+  const method = booking.paymentMethod ? PAYMENT_METHOD_LABELS[booking.paymentMethod] : undefined;
+  const last4 = booking.cardLast4 && /^[0-9]{4}$/.test(booking.cardLast4) ? booking.cardLast4 : null;
+  if (!last4 || booking.paymentMethod === 'paypal') return method ?? 'Card';
+  const card = `${savedCardBrandName(booking.cardBrand ?? '')} •••• ${last4}`;
+  const wallet = booking.paymentMethod === 'apple' || booking.paymentMethod === 'google' ? method : undefined;
+  return wallet ? `${wallet} · ${card}` : card;
+}
 
 export function calculateBookingPaymentBreakdown(booking: ConfirmedBooking) {
   const servicePrice = booking.price || 0;

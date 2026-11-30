@@ -66,7 +66,7 @@ import {
   calculateBookingPaymentBreakdown,
   describeCancelRefund,
   describeRefundOutcome,
-  PAYMENT_METHOD_LABELS,
+  paymentMethodLabel,
 } from '../../features/bookings/paymentPresentation';
 import {
   formatNoticeWindow,
@@ -1283,7 +1283,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <View style={st.rcptRow}>
                     <Text style={{ color: C.sub, fontSize: 13 }}>{tr('clientBooking.detail.receipt.paymentMethod')}</Text>
                     <Text style={{ color: C.text, fontSize: 13, fontWeight: '600' }}>
-                      {(booking.paymentMethod && PAYMENT_METHOD_LABELS[booking.paymentMethod]) || 'Card'}
+                      {paymentMethodLabel(booking)}
                     </Text>
                   </View>
 
