@@ -7,6 +7,52 @@ standing gaps.
 
 ---
 
+## 0. IMMEDIATE — finish going live on Stripe (2026-11-30)
+
+Stripe went live on 2026-11-29 (#851, #852, #853; `docs/PAYMENTS_AND_LOGIC.md`).
+The server and cerviced.co take real payments. The first live booking was
+£2.29 with Nails by Ellie on 2026-11-30. What's left, in order:
+
+- [ ] **New app build.** Builds people have installed carry the test key, so
+      paying in the app fails until the new one is out:
+      `npx eas build --profile production --platform all`, then
+      `npx eas submit --profile production --platform ios`. Apple needs
+      working reviewer logins first (they were deleted on 2026-11-25).
+- [ ] **The 7 bookings paid with test money.** No real money was taken, and
+      their payouts were cancelled at the switch. Decide: cancel them quietly
+      (no refund attempt, which would fail and retry), or keep them and tell
+      the providers the client pays in person. Dates: 30 Nov Tiago Hairs;
+      2 Dec styleedbymel; 3 Dec BEATBYLIZ and Rose Haus; 4 Dec Glam suit;
+      11 Dec Rose Haus; 24 Dec Glo Installs.
+- [ ] **Tell clients, once the new build is out.** Not sent yet: the owner
+      isn't ready (2026-11-30). Providers were told on 2026-11-29 (21
+      notifications). Run once in the Supabase SQL editor; about 12 clients:
+
+      ```sql
+      INSERT INTO public.notifications
+        (user_id, type, title, message, priority, target_role, recipient_role, metadata)
+      SELECT u.id, 'announcement', 'CERVICED is now live',
+             'You can now book your providers, pay securely in the app and attend your appointments.',
+             'high', 'user', 'client', '{"kind": "stripe_live_launch"}'::jsonb
+        FROM public.users u
+       WHERE u.has_client_profile AND u.deletion_requested_at IS NULL;
+      ```
+- [ ] **Providers finishing Stripe.** Ready on 2026-11-30: Glo Installs, Nails
+      by Ellie. Started, not finished: Rose Haus, Aestheticsby N. Nobody else
+      can be paid for until they set up Stripe in Payments.
+- [ ] **Apple Pay on the website:** add `www.cerviced.co` (the site runs on
+      www) under Stripe → Payment method domains, in live mode.
+- [ ] **Stripe branding:** upload the CERVICED icon and logo under Stripe →
+      Settings → Branding, so Stripe's setup screens stop showing a placeholder.
+- [ ] **Decide:** hide Book (website and app) for a provider who hasn't
+      finished Stripe? Today a client only learns at the payment step.
+- [ ] **Legal:** no solicitor has checked the money terms (late-cancel and
+      no-show charges, non-refundable deposits), and the website's
+      LEGAL-COMPLIANCE-NOTES §30 gaps are open. Booking was switched on
+      before they were resolved: the owner's call.
+
+---
+
 ## 1. BLOCKING — enable and test secure Stripe checkout before launch
 
 The secure checkout route is deployed: `prepare_checkout → create-payment-intent
