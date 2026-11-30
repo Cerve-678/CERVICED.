@@ -164,6 +164,13 @@ Read it in the Supabase dashboard (Table Editor → waitlist_signups). A repeat
 email on the same side is a 409, shown as "You're already on the list".
 Nothing was captured before 2026-11-10.
 
+Each new sign-up is also emailed to support@cerviced.co (since 2026-11-30):
+the `waitlist_signup_email` AFTER INSERT trigger posts the row's id to the
+`send-waitlist-signup-email` edge function with the vault service key, and the
+function reads the row and emails it, with the person's address as reply-to.
+The page itself is unchanged. A failed email never affects the sign-up, and
+past 30 sign-ups in an hour the emails stop (the sign-ups are still saved).
+
 Provider and client answers are already stored as separate columns, not one
 blob — `business_name`/`services`/`current_tool` are provider-only,
 `books_most` is client-only, and `role` filters between them.
