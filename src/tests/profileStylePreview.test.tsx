@@ -421,3 +421,38 @@ describe('Poster, Hibiscus and Storefront in the full preview (owner, 2026-11-19
     expect(screen.getAllByText(/classic full set/i).length).toBeGreaterThan(0);
   });
 });
+
+describe('policy pictures in the Branding preview', () => {
+  const renderWithPolicyPages = (policyPages?: readonly string[]) => render(
+    <ProfileStylePreview
+      // Bow on the default Melt in look: full-size pages after the services.
+      themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', 'bow')}
+      gradient={['#4A2C20', '#F5F1EC']}
+      accent="#4A2C1E"
+      backgroundImage={null}
+      brandFont="default"
+      name="Amara Lashes"
+      logoUri={null}
+      logoFraming={null}
+      metaLabels={['LASHES']}
+      pillLabels={['LASHES']}
+      kicker="LASHES"
+      location="Peckham"
+      rating="5.0"
+      policyPages={policyPages}
+    />,
+  );
+
+  // Two blank sample pages drew a screen and a half of plain beige between
+  // the services and the portfolio (owner, TestFlight 2026-11-29). The profile
+  // shows no section without pictures, so the preview doesn't either.
+  it('leaves the section out when they have no policy pictures, as the profile does', () => {
+    renderWithPolicyPages([]);
+    expect(screen.queryAllByLabelText(/^Policy page/).length).toBe(0);
+  });
+
+  it('shows their own policy pictures when they have some', () => {
+    renderWithPolicyPages(['https://example.com/policy.jpg']);
+    expect(screen.getAllByLabelText(/^Policy page/).length).toBe(1);
+  });
+});
