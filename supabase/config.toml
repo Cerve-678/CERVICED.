@@ -10,6 +10,12 @@ verify_jwt = true
 [functions.send-support-request]
 verify_jwt = true
 
+# The website's contact form. Visitors aren't signed in: the page sends the
+# app's public anon key, which passes this check. The function trusts nothing
+# in the request (fixed recipient, spam trap, rate limits).
+[functions.send-website-contact]
+verify_jwt = true
+
 [functions.revoke-apple-sign-in]
 verify_jwt = true
 

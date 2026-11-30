@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Cerviced</title>
+<meta name="description" content="Send Cerviced a message: a question about a booking, payments, joining as a provider, your account or your data. We reply by email.">
+<script>
+/* Theme: a visitor's own choice (the header switch) wins over the device
+   setting. Applied before first paint so the page never flashes the other
+   theme. Motion: the "motion" class turns on scroll and cart animations only
+   when the device allows motion; without it everything simply shows. */
+(function(){
+  var d=document.documentElement;
+  try{var t=localStorage.getItem('cerviced-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}
+  if('IntersectionObserver' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bakbak+One&family=Jura:wght@400;500;600;700&display=swap">
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Values are the app's provider-hat palette (DESIGN_SYSTEM.md → L / D).
+   Do not drift these by hand.       */
+:root{
+  --bg:#F5F1EC;
+  --surface:#EDE8E2;
+  --card:#FFFFFF;
+  --accent:#5C4033;
+  --accent-text:#5C4033;
+  --on-accent:#FFFFFF;
+  --accent-dim:rgba(92,64,51,0.12);
+  --secondary:rgba(92,64,51,0.12);
+  --secondary-text:#5C4033;
+  --text:#000000;
+  --sub:#7E6667;
+  --border:rgba(126,102,103,0.14);
+  --sep:rgba(126,102,103,0.08);
+  --shadow:0 1px 2px rgba(92,64,51,0.05), 0 12px 32px -12px rgba(92,64,51,0.18);
+  --ring:rgba(92,64,51,0.55);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1815;
+    --surface:#201D1A;
+    --card:#252220;
+    --accent:#AF9197;
+    --accent-text:#AF9197;
+    --on-accent:#FFFFFF;
+    --accent-dim:rgba(175,145,151,0.10);
+    --secondary:rgba(175,145,151,0.10);
+    --secondary-text:#AF9197;
+    --text:#F0ECE7;
+    --sub:#7E6667;
+    --border:rgba(126,102,103,0.18);
+    --sep:rgba(126,102,103,0.10);
+    --shadow:0 1px 2px rgba(0,0,0,0.4), 0 16px 40px -16px rgba(0,0,0,0.6);
+    --ring:rgba(175,145,151,0.6);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1815;
+  --surface:#201D1A;
+  --card:#252220;
+  --accent:#AF9197;
+  --accent-text:#AF9197;
+  --on-accent:#FFFFFF;
+  --accent-dim:rgba(175,145,151,0.10);
+  --secondary:rgba(175,145,151,0.10);
+  --secondary-text:#AF9197;
+  --text:#F0ECE7;
+  --sub:#7E6667;
+  --border:rgba(126,102,103,0.18);
+  --sep:rgba(126,102,103,0.10);
+  --shadow:0 1px 2px rgba(0,0,0,0.4), 0 16px 40px -16px rgba(0,0,0,0.6);
+  --ring:rgba(175,145,151,0.6);
+}
+
+*{box-sizing:border-box;}
+/* An author `display` rule beats the UA stylesheet's [hidden]{display:none},
+   so .field{display:flex} would keep hidden fields visible without this. */
+[hidden]{display:none !important;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Jura','Avenir Next',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display,.label,button,.btn{
+  font-family:'Bakbak One','Haettenschweiler','Arial Narrow',Impact,sans-serif;
+  font-weight:400;
+}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-0.005em;line-height:1.05;}
+p{margin:0;}
+a{color:var(--accent-text);}
+
+.wrap{width:min(1080px,100% - 44px);margin-inline:auto;}
+.label{
+  font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--sub);
+}
+:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:4px;}
+
+/* ── Masthead ─────────────────────────────────────────────────────── */
+.masthead{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:26px 0 0;
+}
+.wordmark{
+  font-family:'Bakbak One',sans-serif;
+  font-size:20px;letter-spacing:0.26em;text-transform:uppercase;
+  color:var(--text);text-decoration:none;
+}
+
+
+.btn{
+  display:inline-block;border:0;cursor:pointer;
+  padding:15px 30px;border-radius:999px;
+  background:var(--accent);color:var(--on-accent);
+  font-size:14px;letter-spacing:0.11em;text-transform:uppercase;
+  text-decoration:none;
+  transition:transform .18s ease, opacity .18s ease;
+}
+.btn:hover{transform:translateY(-2px);opacity:.92;}
+.btn:active{transform:translateY(0);}
+
+
+
+/* ── Header menu ──────────────────────────────────────────────────── */
+.sitenav{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;justify-content:flex-end;}
+.sitenav a{
+  font-size:14px;font-weight:600;color:var(--text);text-decoration:none;
+  padding:6px 0;
+}
+.sitenav a:hover{color:var(--accent-text);}
+.sitenav a.join{
+  padding:8px 16px;border-radius:999px;
+  background:var(--accent);color:var(--on-accent);
+  font-family:'Bakbak One',sans-serif;font-weight:400;
+  font-size:12px;letter-spacing:0.12em;text-transform:uppercase;
+}
+.sitenav a.join:hover{color:var(--on-accent);opacity:0.9;}
+section[id]{scroll-margin-top:24px;}
+
+/* ── Footer ───────────────────────────────────────────────────────── */
+.site-foot{border-top:1px solid var(--sep);padding:48px 0 40px;font-size:14px;color:var(--sub);}
+.foot-cols{
+  display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:36px 32px;
+}
+.foot-brand{display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
+.foot-brand p{max-width:30ch;}
+.site-foot h2{
+  font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--text);margin:0 0 14px;line-height:1.3;
+}
+.site-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+.site-foot a{color:var(--sub);text-decoration:none;}
+.site-foot a:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;}
+.site-foot .wordmark{color:var(--text);}
+.foot-base{
+  margin-top:40px;padding-top:20px;border-top:1px solid var(--sep);
+  display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:13px;
+}
+
+
+.sitenav a[aria-current="page"]{color:var(--accent-text);}
+
+/* ── Theme switch ─────────────────────────────────────────────────── */
+.theme-toggle{
+  width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;
+  border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;padding:0;
+  transition:background .2s ease,color .2s ease,transform .3s ease;
+}
+.theme-toggle:hover{background:var(--accent-dim);color:var(--accent-text);}
+.theme-toggle:active{transform:rotate(-20deg) scale(.94);}
+.theme-toggle svg{width:17px;height:17px;}
+.theme-toggle .moon{display:none;}
+:root[data-theme="light"] .theme-toggle .sun,
+:root:not([data-theme]) .theme-toggle .sun{display:none;}
+:root[data-theme="light"] .theme-toggle .moon,
+:root:not([data-theme]) .theme-toggle .moon{display:block;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme]) .theme-toggle .sun{display:block;}
+  :root:not([data-theme]) .theme-toggle .moon{display:none;}
+}
+body{transition:background-color .35s ease,color .35s ease;}
+
+
+/* ── Contact ──────────────────────────────────────────────────────────
+   The support form. It posts to the send-website-contact edge function,
+   which saves the message as a support ticket and emails support@cerviced.co.
+   Form fields share the home page's waitlist form styles. */
+.contact{
+  display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:64px;align-items:start;
+  padding:72px 0 96px;
+}
+.contact-copy{display:flex;flex-direction:column;gap:22px;min-width:0;}
+.contact-copy h1{font-size:clamp(36px,5vw,60px);text-transform:uppercase;letter-spacing:-0.015em;}
+.contact-copy h1 .quiet{color:var(--sub);}
+.lede{font-size:18px;color:var(--sub);max-width:42ch;}
+.tips{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:42ch;}
+.tips li{font-size:15px;color:var(--sub);padding-left:20px;position:relative;}
+.tips li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:2px;background:var(--accent);opacity:.7;}
+.tips li strong{color:var(--text);font-weight:600;}
+
+.signup{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:clamp(24px,4vw,40px);min-width:0;
+}
+.fields{display:flex;flex-direction:column;gap:18px;}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+.field label{
+  font-family:'Bakbak One',sans-serif;
+  font-size:11px;letter-spacing:0.13em;text-transform:uppercase;color:var(--sub);
+}
+input[type="text"],input[type="email"],select,textarea{
+  width:100%;font-family:inherit;font-size:16px;color:var(--text);
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:14px 15px;
+  transition:border-color .18s ease;
+}
+textarea{min-height:170px;resize:vertical;line-height:1.5;}
+input::placeholder,textarea::placeholder{color:var(--sub);opacity:.75;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+select{
+  appearance:none;cursor:pointer;padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%237E6667' stroke-width='1.6'%3E%3Cpath d='M1.5 3.5 5 7l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;background-size:11px;
+}
+.count{font-size:12px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;}
+/* The spam trap: off screen for people, still in the form for bots. */
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+.submit{width:100%;margin-top:4px;}
+.submit:disabled{opacity:.6;cursor:default;transform:none;}
+.formnote{margin-top:16px;font-size:12.5px;color:var(--sub);text-align:center;}
+.status{
+  margin-top:16px;padding:14px 16px;border-radius:12px;
+  background:var(--accent-dim);color:var(--accent-text);
+  font-size:14.5px;text-align:center;display:none;
+}
+.status[data-shown="true"]{display:block;}
+.sent{display:flex;flex-direction:column;gap:14px;align-items:flex-start;}
+.sent h2{font-size:clamp(24px,3vw,32px);text-transform:uppercase;}
+.sent p{color:var(--sub);}
+.sent .ticket{
+  font-family:'Bakbak One',sans-serif;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+  padding:7px 13px;border-radius:999px;background:var(--accent-dim);color:var(--accent-text);
+}
+.sent button{background:none;border:0;padding:0;cursor:pointer;color:var(--accent-text);font-family:'Jura',sans-serif;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;}
+
+@media (max-width:880px){
+  .contact{grid-template-columns:1fr;gap:40px;padding:48px 0 72px;}
+  .foot-cols{grid-template-columns:1fr 1fr;}
+  .foot-brand{grid-column:1 / -1;}
+}
+@media (max-width:640px){
+  .masthead{flex-direction:column;align-items:flex-start;gap:14px;}
+  .sitenav{justify-content:flex-start;gap:4px 18px;}
+  .pair{grid-template-columns:1fr;}
+}
+@media (max-width:420px){ .foot-cols{grid-template-columns:1fr;} }
+@media (prefers-reduced-motion: reduce){ .btn:hover{transform:none;} body{transition:none;} }
+:root{--nd-card:var(--card);--nd-line:var(--border);--nd-ink:var(--text);--nd-sub:var(--sub);--nd-tint:var(--accent-dim);--nd-accent:var(--accent-text);--nd-shadow:var(--shadow);}
+
+/* ── Header dropdowns ─────────────────────────────────────────────────
+   Every top menu item opens a panel of its pages on hover (or keyboard
+   focus); on touch screens the first tap opens it and the second follows
+   the link. */
+.nav-item{position:relative;}
+.nav-top{display:inline-flex;align-items:center;gap:6px;}
+.nav-top .chev{width:10px;height:10px;transition:transform .2s ease;opacity:.7;}
+.nav-item.open .chev{transform:rotate(180deg);}
+.drop{
+  position:absolute;top:100%;left:50%;z-index:30;width:320px;margin-top:10px;
+  transform:translate(-50%,6px);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;
+  background:var(--nd-card);border:1px solid var(--nd-line);border-radius:18px;box-shadow:var(--nd-shadow);
+  padding:8px;display:grid;gap:2px;text-transform:none;letter-spacing:normal;text-align:left;
+}
+.drop.two{width:560px;grid-template-columns:1fr 1fr;}
+.drop::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;}
+.nav-item.open .drop{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .18s ease,transform .18s ease;}
+.sitenav .drop a{
+  display:grid;grid-template-columns:34px 1fr;gap:1px 12px;align-items:start;padding:10px;border-radius:12px;
+  color:var(--nd-ink);text-decoration:none;font-weight:400;font-size:14px;line-height:1.3;
+}
+.sitenav .drop a:hover,.sitenav .drop a:focus-visible{background:var(--nd-tint);color:var(--nd-ink);}
+.drop .di{grid-row:span 2;width:34px;height:34px;border-radius:10px;background:var(--nd-tint);color:var(--nd-accent);display:grid;place-items:center;}
+.drop .di svg{width:18px;height:18px;}
+.drop b{font-weight:700;font-size:14px;}
+.drop small{color:var(--nd-sub);font-size:12.5px;}
+@media (max-width:640px){
+  .masthead,.topbar{position:relative;}
+  .nav-item{position:static;}
+  .drop,.drop.two{left:0;right:0;width:auto;transform:translateY(6px);grid-template-columns:1fr;top:100%;}
+  .nav-item.open .drop{transform:none;}
+}
+@media (prefers-reduced-motion: reduce){ .drop,.nav-top .chev{transition:none;} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="wrap">
+  <header class="masthead">
+    <a class="wordmark" href="/">Cerviced</a>
+    <nav class="sitenav" aria-label="Main">
+      <div class="nav-item">
+        <a class="nav-top" href="/#for-clients" aria-haspopup="true" aria-expanded="false">For clients<svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></a>
+        <div class="drop two">
+          <a href="/#from-the-feed"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Book from your feed</b><small>Found them on Instagram? Book them here.</small></a>
+          <a href="/about#one-cart"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></span><b>One cart, one checkout</b><small>Several providers, paid for once.</small></a>
+          <a href="/#for-clients"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 7 2 7 5"/></svg></span><b>See who's been to who</b><small>Friends' faces on the providers they love.</small></a>
+          <a href="/#for-clients"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><b>Your beauty profile</b><small>Mapped once. Shared only when you book.</small></a>
+          <a href="/#for-clients"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><b>Maintenance reminders</b><small>Reminded on the day you're due again.</small></a>
+          <a href="/#for-clients"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span><b>Becca, waitlists and rescheduling</b><small>Ask in your own words. Freed-up times held for you.</small></a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-top" href="/#for-providers" aria-haspopup="true" aria-expanded="false">For providers<svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></a>
+        <div class="drop two">
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></span><b>Your rules, applied for you</b><small>Deposits, cancellations, late and no-show fees.</small></a>
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></span><b>Your brand, not a template</b><small>Colour collections and business-name fonts.</small></a>
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>Your diary, your release day</b><small>Book ahead, or open a month at a time.</small></a>
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span><b>Clients who arrive ready</b><small>Info packs and forms before each appointment.</small></a>
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg></span><b>Paid properly</b><small>Card, Apple Pay, Google Pay, PayPal. Tips in full.</small></a>
+          <a href="/#for-providers"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span><b>Found by the right people</b><small>By service, area and what matters to them.</small></a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-top" href="/about" aria-haspopup="true" aria-expanded="false">About us<svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></a>
+        <div class="drop">
+          <a href="/about"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><b>About Cerviced</b><small>Beauty has changed. Booking hasn't.</small></a>
+          <a href="/about#top"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2"/></svg></span><b>One client's month</b><small>One routine across four providers.</small></a>
+          <a href="/about#one-cart"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></span><b>How it works</b><small>One cart. Multiple providers. Multiple services.</small></a>
+          <a href="/about#why"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg></span><b>Why we exist</b><small>Booking was built for the salon front desk.</small></a>
+          <a href="/about#future"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></span><b>Where this goes</b><small>The future of beauty is independent.</small></a>
+        </div>
+      </div>
+      <div class="nav-item">
+        <a class="nav-top" href="/legal" aria-haspopup="true" aria-expanded="false">Terms &amp; safety<svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg></a>
+        <div class="drop">
+          <a href="/legal#terms"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span><b>Terms &amp; Conditions</b><small>The terms for booking on Cerviced.</small></a>
+          <a href="/legal#provider-terms"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span><b>Provider Terms of Business</b><small>The terms for taking bookings.</small></a>
+          <a href="/legal#privacy"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Privacy Policy</b><small>How your details are handled.</small></a>
+          <a href="/legal#fees"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span><b>Fees, cancellations &amp; refunds</b><small>How fees and refunds work.</small></a>
+          <a href="/legal#safety"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></span><b>Health &amp; Safety</b><small>Health and safety guidance.</small></a>
+          <a href="/legal#complaints"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>Complaints &amp; reporting</b><small>Raise a problem with a booking or account.</small></a>
+        </div>
+      </div>
+      <a class="join" href="/#join">Join the waitlist</a>
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Switch between light and dark">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="contact" id="top">
+    <div class="contact-copy">
+      <span class="label">Contact &amp; support</span>
+      <h1>Send us<br><span class="quiet">a message.</span></h1>
+      <p class="lede">A question, a problem with a booking, or something you want us to know. It comes straight to our support team, and we reply to the email address you give us.</p>
+      <ul class="tips">
+        <li><strong>About a booking?</strong> Add the booking reference from your confirmation so we can find it straight away.</li>
+        <li><strong>A treatment problem?</strong> Tell the provider first. They're best placed to put it right.</li>
+        <li><strong>In danger?</strong> Call 999. This form isn't watched around the clock.</li>
+      </ul>
+    </div>
+
+    <form class="signup" id="contact" novalidate>
+      <div class="fields" id="fields">
+        <div class="pair">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input type="text" id="name" name="name" autocomplete="name" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="email">Your email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="topic">What it's about</label>
+            <select id="topic" name="topic" required>
+              <option value="">Choose one</option>
+              <option>A booking</option>
+              <option>Payments or refunds</option>
+              <option>Joining as a provider</option>
+              <option>My account</option>
+              <option>Privacy or my data</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reference">Booking reference</label>
+            <input type="text" id="reference" name="reference" placeholder="If you have one" maxlength="40" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message">Your message</label>
+          <textarea id="message" name="message" maxlength="4000" required></textarea>
+          <span class="count" id="count" aria-hidden="true">0 / 4000</span>
+        </div>
+
+        <div class="trap" aria-hidden="true">
+          <label for="website">Leave this empty</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn submit">Send message</button>
+        <p class="formnote">See how we handle your details in the <a href="/legal#privacy">Privacy Policy</a>.</p>
+      </div>
+
+      <div class="sent" id="sent" hidden>
+        <span class="ticket" id="ticket"></span>
+        <h2>Message sent</h2>
+        <p id="sent-line">Thanks. We'll reply to you by email.</p>
+        <button type="button" id="again">Send another message</button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</div>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <a class="wordmark" href="/">Cerviced</a>
+        <p>Booking for independent beauty &amp; wellness providers across the UK. Pre-launch.</p>
+        <a href="/contact">Contact support</a>
+      </div>
+      <nav aria-labelledby="foot-cerviced">
+        <h2 id="foot-cerviced">Cerviced</h2>
+        <ul>
+          <li><a href="/about">About us</a></li>
+          <li><a href="/#for-you">For providers &amp; clients</a></li>
+          <li><a href="/#join">Join the waitlist</a></li>
+          <li><a href="/contact" aria-current="page">Contact us</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="foot-legal">
+        <h2 id="foot-legal">Legal</h2>
+        <ul>
+          <li><a href="/legal#terms">Terms &amp; Conditions</a></li>
+          <li><a href="/legal#provider-terms">Provider Terms of Business</a></li>
+          <li><a href="/legal#privacy">Privacy Policy</a></li>
+          <li><a href="/legal#cookies">Cookies</a></li>
+          <li><a href="/legal#fees">Fees, cancellations &amp; refunds</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="foot-safety">
+        <h2 id="foot-safety">Safety &amp; community</h2>
+        <ul>
+          <li><a href="/legal#safety">Health &amp; Safety</a></li>
+          <li><a href="/legal#providers">Provider Standards</a></li>
+          <li><a href="/legal#community">Community Guidelines</a></li>
+          <li><a href="/legal#reviews">Reviews Policy</a></li>
+          <li><a href="/legal#complaints">Complaints &amp; reporting</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Cerviced Ltd, registered in England and Wales.</span>
+      <span>United Kingdom</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Theme switch: flips light/dark and remembers it on this device. */
+(function(){
+  var d=document.documentElement, tg=document.getElementById('theme-toggle');
+  if(!tg)return;
+  tg.addEventListener('click',function(){
+    var cur=d.getAttribute('data-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    d.setAttribute('data-theme',next);
+    try{localStorage.setItem('cerviced-theme',next);}catch(e){}
+  });
+})();
+</script>
+<script>
+/* The contact form. It goes to the send-website-contact edge function with
+   the app's public anon key (the same one the waitlist form on the home page
+   uses), which saves it as a support ticket and emails support@cerviced.co. */
+var CONTACT = {
+  url:     'https://ztrfpfvvejzaysrelmfm.supabase.co/functions/v1/send-website-contact',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0cmZwZnZ2ZWp6YXlzcmVsbWZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQzNDkwNzYsImV4cCI6MjA4OTkyNTA3Nn0.ZTBga3-C1dZ-WQIw2rniyqv29So7L9y6rxk2omn4SjI'
+};
+(function () {
+  var form = document.getElementById('contact');
+  if (!form) return;
+  var fields = document.getElementById('fields');
+  var sent = document.getElementById('sent');
+  var status = document.getElementById('status');
+  var message = document.getElementById('message');
+  var count = document.getElementById('count');
+  var button = form.querySelector('.submit');
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function say(text) {
+    status.textContent = text;
+    status.setAttribute('data-shown', text ? 'true' : 'false');
+  }
+
+  message.addEventListener('input', function () {
+    count.textContent = message.value.length + ' / 4000';
+  });
+
+  /* A link like /contact?topic=Joining%20as%20a%20provider picks the topic. */
+  try {
+    var t = new URLSearchParams(location.search).get('topic');
+    if (t) {
+      var sel = document.getElementById('topic');
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === t) sel.value = t;
+    }
+  } catch (e) {}
+
+  document.getElementById('again').addEventListener('click', function () {
+    form.reset();
+    count.textContent = '0 / 4000';
+    sent.hidden = true;
+    fields.hidden = false;
+    button.disabled = false;
+    say('');
+    document.getElementById('name').focus();
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    var payload = {
+      name: val('name'),
+      email: val('email'),
+      topic: val('topic'),
+      reference: val('reference'),
+      message: val('message'),
+      website: val('website')
+    };
+
+    if (!payload.name) { say('Add your name.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) { say('That email address doesn’t look right. Check it and try again.'); return; }
+    if (!payload.topic) { say('Choose what your message is about.'); return; }
+    if (!payload.message) { say('Write your message.'); return; }
+
+    button.disabled = true;
+    say('Sending…');
+
+    fetch(CONTACT.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': CONTACT.anonKey,
+        'Authorization': 'Bearer ' + CONTACT.anonKey
+      },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (response.ok && data.saved) {
+          fields.hidden = true;
+          sent.hidden = false;
+          var ticket = document.getElementById('ticket');
+          ticket.hidden = !data.ticketNumber;
+          ticket.textContent = data.ticketNumber ? 'Ticket #' + data.ticketNumber : '';
+          document.getElementById('sent-line').textContent =
+            'Thanks. We’ll reply to ' + payload.email + '.' +
+            (data.ticketNumber ? ' If you write to us again about this, mention ticket #' + data.ticketNumber + '.' : '');
+          say('');
+          return;
+        }
+        if (response.status === 400 || response.status === 429) {
+          say(data.error || 'That didn’t go through. Check the form and try again.');
+          button.disabled = false;
+          return;
+        }
+        throw new Error('HTTP ' + response.status);
+      });
+    }).catch(function (error) {
+      console.error('[contact] send failed', error);
+      say('That didn’t go through. Try again in a moment, or email support@cerviced.co.');
+      button.disabled = false;
+    });
+  });
+})();
+</script>
+
+<script>
+/* Header dropdowns: hover opens on a mouse; a tap opens on touch (second tap
+   follows the link); Escape or a tap elsewhere closes. */
+(function(){
+  var items=[].slice.call(document.querySelectorAll('.nav-item'));
+  if(!items.length)return;
+  var hover=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function close(except){items.forEach(function(it){if(it!==except){it.classList.remove('open');it.querySelector('.nav-top').setAttribute('aria-expanded','false');}});}
+  function open(it){close(it);it.classList.add('open');it.querySelector('.nav-top').setAttribute('aria-expanded','true');}
+  items.forEach(function(it){
+    var top=it.querySelector('.nav-top'), t=null;
+    if(hover){
+      it.addEventListener('mouseenter',function(){clearTimeout(t);open(it);});
+      it.addEventListener('mouseleave',function(){t=setTimeout(function(){it.classList.remove('open');top.setAttribute('aria-expanded','false');},120);});
+    }
+    top.addEventListener('click',function(e){ if(!hover&&!it.classList.contains('open')){e.preventDefault();open(it);} });
+    it.addEventListener('focusin',function(){open(it);});
+    it.addEventListener('focusout',function(e){if(!it.contains(e.relatedTarget)){it.classList.remove('open');top.setAttribute('aria-expanded','false');}});
+    it.querySelectorAll('.drop a').forEach(function(a){a.addEventListener('click',function(){close(null);});});
+  });
+  document.addEventListener('click',function(e){if(!e.target.closest('.nav-item'))close(null);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close(null);});
+})();
+</script>
+</body>
+</html>

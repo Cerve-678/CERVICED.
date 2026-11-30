@@ -134,8 +134,23 @@ the one-cart demo, scroll reveals) run only under `html.motion`, which that
 same script sets when the device allows motion; otherwise everything is simply
 shown. The one-cart markup is the finished cart, and the script empties it and
 plays it in, so a visitor without script still sees the whole thing.
-The footer contact is support@cerviced.co, the address the legal page
-uses (the old footer said hello@cerviced.com).
+The footer's "Contact us" and "Contact support" links open `/contact`
+(`contact/index.html`, since 2026-11-30), a form rather than a `mailto:`.
+The legal page's own support@cerviced.co mentions are policy text and stay as
+they are.
+
+**Contact form (`/contact`).** It posts to the `send-website-contact` edge
+function with the same public anon key as the waitlist form. The function
+saves the message as a `support_requests` row (`source = 'website'`, no
+`user_id`, so it gets a ticket number like in-app reports), then emails
+support@cerviced.co with the visitor's address as reply-to, so replying in
+the inbox answers them. The visitor gets no confirmation email: the form can
+never send cerviced.co mail to an address someone typed. A hidden spam-trap
+field, a per-visitor limit (a salted hash of the IP, never the raw IP), a
+per-email limit (4 an hour each) and an overall limit of 60 an hour keep
+scripts out. `/contact?topic=Joining%20as%20a%20provider` preselects a topic;
+the topics are listed in both the page's `<select>` and the function's
+`TOPICS`, so change them together.
 
 **2. Where sign-ups go (since 2026-11-10).** The form posts to
 `public.waitlist_signups` in the app's live Supabase project, created by
