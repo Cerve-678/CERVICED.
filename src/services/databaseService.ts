@@ -243,6 +243,8 @@ export {
   removeMyExternalBooking,
   getBookingWithAddOnsById,
   getBookingUserId,
+  getMyWrappedBookings,
+  getMyProviderWrappedBookings,
 } from "./database/bookings";
 export type {
   RawBooking,
@@ -252,6 +254,7 @@ export type {
   ProviderEnquirySummary,
   UserConversationWithProvider,
   ClientExternalBookingWithProvider,
+  WrappedBookingRow,
 } from "./database/bookings";
 export {
   updateBookingStatus,

@@ -5,12 +5,13 @@
 
 #generated
 
-**4487 functions** across **719 files**.
+**4499 functions** across **722 files**.
 
-### `src/components/` (70)
+### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
 - `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
+- `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppBackground.tsx` — AppBackground
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
@@ -394,6 +395,9 @@
 - `useCircleMoment.ts` — clear · finishIntro · recommend · **useCircleMoment**
 - `WhereIGoIntroSheet.tsx` — **WhereIGoIntroSheet**
 
+### `src/features/wrapped/` (1)
+- `wrappedSummary.ts` — **buildWrapped** · bump · toMinutes · topIndex · topOf · **wrappedHours**
+
 ### `src/i18n/` (5)
 - `languageStore.ts` — **getLanguage** · **localeForLanguage** · **setLanguage**
 - `plural.ts` — **pluralCategory**
@@ -510,7 +514,7 @@
 - `SchedulingScreen.tsx` — chooseHorizonMode · flash · handleSave · releaseStatus · saveReleaseChanges · SchedulingScreen · toggleChip
 - `ServicesPricingScreen.tsx` — flash · handleSave · ServicesPricingScreen · toggleChip
 
-### `src/screens/shared/` (15)
+### `src/screens/shared/` (16)
 - `AdminCreateAccountScreen.tsx` — AdminCreateAccountScreen · back · Field · handleCreate · resetForm · shareLogin · signInAsThem · startBlankProvider
 - `AdminCreatedAccountsScreen.tsx` — AccountCard · addDetails · AdminCreatedAccountsScreen · header · load · onRefresh · openProviderSide
 - `AdminDashboardScreen.tsx` — AdminDashboardScreen · deltaColor · go · load · onRefresh · problems · Row · StatTile · statusColors · ToolRow · WeeklyChart
@@ -526,6 +530,7 @@
 - `NotificationsScreen.tsx` — actionLabelFor · closeMessagePopup · dayHeadings · defer · deleteNotification · DeleteSwipeAction · dismissOnly · dismissThenNavigate · filteredNotifications · formatTimestamp · getActionButtonText · getBellColor · handleNotificationAction · hapticLight · hapticMedium · hapticSelection · loadMore · loadNotifications · maintenanceItemIdOf · markAllAsRead · markAsRead · navigateProviderHome · NotificationsScreen · onRefresh · renderNotification · showFullMessage · SkeletonNotifRow
 - `ReportProblemScreen.tsx` — chipActive · handleSubmit · ReportProblemScreen
 - `TextSizingScreen.tsx` — TextSizingScreen
+- `WrappedScreen.tsx` — load · soFar · WrappedScreen
 
 ### `src/services/` (20)
 - `acuityTransferService.ts` — invoke · **transferFromAcuity**
@@ -577,7 +582,7 @@
 - `availability.ts` — **addProviderAvailabilityOverride** · **addProviderBlockedDate** · availabilityHorizonRange · **clearMyCalendarBusyBlocks** · **closeMySchedule** · fetchAvailabilityDateExceptionsRange · fetchAvailabilityProviderCore · fetchProviderBusySpansRange · **getAvailabilityDateBundle** · **getAvailabilityDateExceptions** · **getAvailabilityEmergencyPolicyRow** · getAvailabilityExceptionsHorizon · **getAvailabilityNoticeSettings** · **getAvailabilityProviderCore** · **getAvailabilityServiceBufferRows** · **getAvailabilityWeeklyScheduleRows** · **getBookableServiceIds** · **getMyCalendarSyncStatus** · **getMyProviderRelease** · **getMyScheduleClosure** · **getProviderAvailability** · **getProviderAvailabilityOverrides** · **getProviderAvailabilityWindows** · **getProviderBlockedDates** · **getProviderBookingHorizon** · **getProviderBusySpans** · getProviderBusySpansHorizon · **getProviderCancellationPolicy** · **getProviderCancellationPolicyById** · **getProviderClosureReason** · **getProviderSchedulingConstraints** · **getServicesOpenWithin** · **invalidateAvailabilityProviderCore** · **invalidateProviderAvailabilityRanges** · **isProviderTakingBookings** · **mapCancellationPolicyRow** · **mergeProviderAutomationSettings** · not · rangeWithinAvailabilityHorizon · **removeProviderAvailabilityOverride** · **removeProviderBlockedDate** · **reopenMySchedule** · **replaceProviderAvailabilityWindows** · request · **resolveActiveProviderIdByDisplayName** · **saveProviderWeeklySchedule** · selectProviderColumns · **syncMyCalendarBusyBlocks** · **updateProviderAutoAccept** · **updateProviderCancellationPolicy** · **updateProviderProfileSections** · **updateProviderRequestSettings** · **updateProviderScheduleSettings** · **upsertProviderAvailability** · was
 - `beautyProfile.ts` — **getClientBeautyProfileForBooking** · **getClientBeautyProfileForProvider** · **getMyClientNote** · **saveMyClientNote** · toClientBeautyProfile
 - `becca.ts` — **clearBeccaSessions** · **createBeccaSession** · **deleteBeccaSession** · **getBeccaMessages** · **getBeccaSessions** · **recordBeccaMiss** · **setPushTokenIfChanged** · **updateBeccaSession** · **upsertBeccaMessage**
-- `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyUpcomingBookedSpans** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · mapExternalBookingRow · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
+- `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyProviderWrappedBookings** · **getMyUpcomingBookedSpans** · **getMyWrappedBookings** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · mapExternalBookingRow · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
 - `checkout.ts` — **cancelOwnBooking** · **disputeNoShow** · **getProviderCheckoutMetadata** · **getProviderDepositPoliciesByDisplayNames** · **markProviderNoShow** · **providerCancelGroupBooking** · **providerCancelOwnBooking** · **updateBookingStatus** · **updateGroupBookingStatus**
 - `edgeFunctions.ts` — **acceptCheckoutFees** · bookingFeeAction · calls · **cancelBookingFeeRequest** · **chargeBookingFee** · **confirmBookingFeePayment** · **createCheckoutPaymentIntent** · day · **disputeBookingFee** · **extractProviderProfileFromUrl** · **finalizeCheckoutPaymentIntent** · **getBookingFeeCharges** · **getBookingFeeTerms** · **getCheckoutFees** · **getCheckoutHoldPlan** · **getCheckoutOutcome** · **getFeeChargeCandidates** · **getMyBookingLateCancelFee** · **getMyRequestCardHolds** · **invokeBeccaAi** · **invokeSendAccountEmail** · **invokeSendSupportRequest** · **keepDisputedBookingFee** · **lookupPostcodeAddress** · **lookupPostcodeAddresses** · mapBookingFeeTerms · **refundBookingFee** · **reportContent** · **requestCardHoldStep** · **revokeAppleSignIn** · **startBookingFeePayment**
 - `eventPlans.ts` — **getEventPlanDetails** · **getMyEventPlans**

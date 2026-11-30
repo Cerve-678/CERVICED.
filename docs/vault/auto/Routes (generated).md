@@ -69,6 +69,7 @@ Curated overview: [[Screens & Navigation]].
 - `AdminCreatedAccounts`
 - `AdminListingNudges`
 - `Points`
+- `Wrapped`
 - `Messages`
 - `DevSettings`
 - `InfoReg`

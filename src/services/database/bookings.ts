@@ -946,3 +946,68 @@ export async function getBookingUserId(
     .single();
   return (data as any)?.user_id ?? null;
 }
+
+// ─────────────────────────────────────────────────────────
+// CERVICED Wrapped — one year of completed appointments
+// ─────────────────────────────────────────────────────────
+
+/** Only what features/wrapped/wrappedSummary.ts counts: no money, no
+ *  addresses, no client contact details. */
+export interface WrappedBookingRow {
+  user_id: string;
+  provider_id: string;
+  booking_date: string;
+  booking_time: string;
+  end_time: string | null;
+  provider_name_snapshot: string | null;
+  service_name_snapshot: string | null;
+  service_category_snapshot: string | null;
+}
+
+const WRAPPED_COLUMNS =
+  "user_id, provider_id, booking_date, booking_time, end_time, provider_name_snapshot, service_name_snapshot, service_category_snapshot";
+
+/** A year's worth is far more than any client or independent provider
+ *  completes; the cap is there so a runaway account can't pull a whole table. */
+const WRAPPED_QUERY_LIMIT = DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT;
+
+/** The signed-in client's completed appointments in `year`, for Wrapped. */
+export async function getMyWrappedBookings(year: number): Promise<WrappedBookingRow[]> {
+  const {
+    data: { user },
+  } = await getSessionUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("client_bookings") // gated view, client-side only — see getMyBookings
+    .select(WRAPPED_COLUMNS)
+    // A dual-hat account's read returns both sides; this is the client's year.
+    .eq("user_id", user.id)
+    .eq("status", "completed")
+    .gte("booking_date", `${year}-01-01`)
+    .lte("booking_date", `${year}-12-31`)
+    .order("booking_date", { ascending: true })
+    .limit(WRAPPED_QUERY_LIMIT);
+
+  if (error) throw error;
+  return (data ?? []) as WrappedBookingRow[];
+}
+
+/** Every appointment the signed-in provider completed in `year`, for Wrapped. */
+export async function getMyProviderWrappedBookings(year: number): Promise<WrappedBookingRow[]> {
+  const providerId = (await getMyProviderProfile())?.id;
+  if (!providerId) return [];
+
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(WRAPPED_COLUMNS)
+    .eq("provider_id", providerId)
+    .eq("status", "completed")
+    .gte("booking_date", `${year}-01-01`)
+    .lte("booking_date", `${year}-12-31`)
+    .order("booking_date", { ascending: true })
+    .limit(WRAPPED_QUERY_LIMIT);
+
+  if (error) throw error;
+  return (data ?? []) as WrappedBookingRow[];
+}
