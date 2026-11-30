@@ -17,6 +17,7 @@
 
 
 import {
+  cleanMonogramLetters,
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
   isPageStyleKey,
@@ -418,10 +419,14 @@ export function encodeThemeKey(
   policyLook: PolicyPictureLook = DEFAULT_POLICY_PICTURE_LOOK,
   /** Branding → Custom's picks, written only while the page style is Custom. */
   custom: CustomChoices = DEFAULT_CUSTOM_CHOICES,
+  /** Branding → Name's monogram letters, written only while the page style is Monogram. */
+  monogram = '',
 ): string {
   if (pageStyle === 'custom') {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${encodeCustomChoices(custom)}`;
   }
+  const letters = pageStyle === 'monogram' ? cleanMonogramLetters(monogram) : '';
+  if (letters) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${letters}`;
   if (policyLook !== DEFAULT_POLICY_PICTURE_LOOK) {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}`;
   }
@@ -441,15 +446,19 @@ export function parseThemeKey(key: string | null | undefined): {
   pageStyle: PageStyleKey;
   policyLook: PolicyPictureLook;
   custom: CustomChoices;
+  /** Monogram's letters, '' when none were typed (or the style isn't Monogram). */
+  monogram: string;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
+      monogram: '',
     };
   }
   const [base, sheet, finish, shape, pageStyle, policyLook, custom] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
+  const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
     base: base ?? null,
     sheet: validSheet,
@@ -458,6 +467,8 @@ export function parseThemeKey(key: string | null | undefined): {
     pageStyle: isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE,
     policyLook: isPolicyPictureLook(policyLook) ? policyLook : DEFAULT_POLICY_PICTURE_LOOK,
     custom: parseCustomChoices(custom),
+    // The seventh part is Custom's picks on Custom and the letters on Monogram.
+    monogram: validPageStyle === 'monogram' ? cleanMonogramLetters(custom) : '',
   };
 }
 

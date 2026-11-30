@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
   Modal,
+  TextInput,
   useWindowDimensions,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -52,6 +53,8 @@ import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
   getPageStyle,
+  cleanMonogramLetters,
+  MONOGRAM_MAX_LETTERS,
   heroPhotoPickLimit,
   PAGE_STYLES,
   POLICY_PICTURE_LOOKS,
@@ -152,6 +155,8 @@ export default function BrandingScreen({ navigation }: any) {
   const [policyLook, setPolicyLook]           = useState<PolicyPictureLook>(DEFAULT_POLICY_PICTURE_LOOK);
   // Branding → Custom's picks; they only show while the page style is Custom.
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
+  // Monogram's letters (Name tab); '' takes the initials of their name.
+  const [monogramLetters, setMonogramLetters] = useState('');
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -223,11 +228,12 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
+        setMonogramLetters(cachedMonogram);
         setSheetColor(sheet);
         setHeroFinish(finish);
         const custom = decodeCustomTheme(base);
@@ -254,11 +260,12 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.background_image_url) setBackgroundImage(data.background_image_url);
           if (data.logo_url) setLogoUrl(data.logo_url);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
+          setMonogramLetters(savedMonogram);
           setSheetColor(sheet);
           setHeroFinish(finish);
           const custom = decodeCustomTheme(base);
@@ -441,7 +448,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters);
 
       await updateProviderBranding(providerId, {
         gradient: resolvedGradient,
@@ -487,7 +494,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, brandFont, heroPicked, heroFrames, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, brandFont, heroPicked, heroFrames, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -498,6 +505,7 @@ export default function BrandingScreen({ navigation }: any) {
     pageStyle,
     policyLook,
     customChoices,
+    monogramLetters,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -975,6 +983,30 @@ export default function BrandingScreen({ navigation }: any) {
             />
           )}
 
+          {part === 'name' && pageStyle === 'monogram' && (
+            // Monogram's top draws these letters: the first as a tall capital,
+            // the second in script across it. Empty takes their initials.
+            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+              <Text style={[styles.sectionTitle, { color: P.text }]}>Your monogram</Text>
+              <Text style={[styles.sectionSub, { color: P.sub }]}>
+                One or two letters for the top of your page. The first is drawn tall, the second in script across it. Leave it empty to use the first letters of your business name.
+              </Text>
+              <TextInput
+                value={monogramLetters}
+                onChangeText={text => setMonogramLetters(cleanMonogramLetters(text))}
+                placeholder="AB"
+                placeholderTextColor={P.sub}
+                maxLength={MONOGRAM_MAX_LETTERS}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                spellCheck={false}
+                autoComplete="off"
+                accessibilityLabel="Your monogram letters"
+                style={[styles.monogramInput, { color: P.text, borderColor: P.border, backgroundColor: P.surface }]}
+              />
+            </View>
+          )}
+
           {part === 'name' && (
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.branding.font')}</Text>
@@ -1210,6 +1242,18 @@ const styles = StyleSheet.create({
     fontFamily: 'BakbakOne-Regular',
     fontSize: 14,
     marginBottom: 4,
+  },
+  monogramInput: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontFamily: 'Italiana_400Regular',
+    fontSize: 28,
+    letterSpacing: 6,
+    alignSelf: 'flex-start',
+    minWidth: 120,
+    textAlign: 'center',
   },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
