@@ -362,11 +362,11 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.lateFees.q': 'Et les annulations tardives et absences ?',
   'helpCentre.providerFaq.fee.q': 'Dois-je payer des frais à CERVICED ?',
   'helpCentre.providerFaq.tips.q': 'Les clients peuvent-ils me donner un pourboire ?',
-  // CERVICED Wrapped (WrappedScreen + its two entry rows)
-  "profile.forYou.wrapped.title": "CERVICED Wrapped",
-  "profile.forYou.wrapped.sub": "En construction",
-  "providerAccount.account.wrapped.title": "CERVICED Wrapped",
-  "providerAccount.account.wrapped.sub": "En construction",
+  // CERVICED Wrapped: the "Building…" row in client Notifications + the parked WrappedScreen
+  "wrapped.comingUp": "À VENIR",
+  "wrapped.row.sub": "Votre année beauté, en un seul récap",
+  "wrapped.building": "En construction",
+  "wrapped.popup.message": "Encore en construction. Votre année beauté, en un seul récap, arrive bientôt.",
   "wrapped.title": "CERVICED Wrapped",
   "wrapped.back": "Retour",
   "wrapped.year": "Votre {year}",

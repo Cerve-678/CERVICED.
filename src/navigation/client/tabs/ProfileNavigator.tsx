@@ -142,6 +142,8 @@ export default function ProfileNavigator() {
         component={PointsScreen}
         options={{ headerShown: false }}
       />
+      {/* CERVICED Wrapped is PARKED (owner, 2026-11-30): nothing navigates here
+          until it's designed. Clients see a "Building…" row in Notifications. */}
       <ProfileStack.Screen
         name="Wrapped"
         component={WrappedScreen}

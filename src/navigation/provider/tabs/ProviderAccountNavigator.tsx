@@ -110,6 +110,8 @@ export default function ProviderAccountNavigator() {
         options={{ headerShown: false }}
       />
 
+      {/* CERVICED Wrapped is PARKED (owner, 2026-11-30): nothing navigates here
+          until it's designed. Clients see a "Building…" row in Notifications. */}
       <ProviderAccountStack.Screen
         name="Wrapped"
         component={WrappedScreen}

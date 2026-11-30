@@ -403,11 +403,11 @@ export const settings = {
   'achievements.how.live': 'Earned when your profile goes live.',
   'achievements.how.photos': 'Counts the photos in your portfolio.',
   'achievements.how.monthsOn': 'Counts from the day you joined CERVICED.',
-  // CERVICED Wrapped (WrappedScreen + its two entry rows)
-  "profile.forYou.wrapped.title": "CERVICED Wrapped",
-  "profile.forYou.wrapped.sub": "Building",
-  "providerAccount.account.wrapped.title": "CERVICED Wrapped",
-  "providerAccount.account.wrapped.sub": "Building",
+  // CERVICED Wrapped: the "Building…" row in client Notifications + the parked WrappedScreen
+  "wrapped.comingUp": "COMING UP",
+  "wrapped.row.sub": "Your year in beauty, all in one recap",
+  "wrapped.building": "Building",
+  "wrapped.popup.message": "Still building. Your year in beauty, all in one recap, is on its way.",
   "wrapped.title": "CERVICED Wrapped",
   "wrapped.back": "Go back",
   "wrapped.year": "Your {year}",

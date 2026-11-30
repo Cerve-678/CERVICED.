@@ -19,6 +19,8 @@ import { toUserMessage } from '../utils/userFacingError';
 import { reportError } from '../utils/logger';
 import { tr } from '../i18n';
 import { useTranslation } from '../i18n';
+import { AnimatedEllipsis } from './AnimatedEllipsis';
+import { useAppDialog } from './AppDialog';
 
 export interface NotificationPreferenceRow<T> {
   key: keyof T & string;
@@ -40,6 +42,13 @@ export interface AlwaysOnRow {
   subtitle: string;
 }
 
+/** Something on its way: no switch, a stepping "Building…", and a tap
+ *  that opens a pop-up saying so. */
+export interface ComingUpRow extends AlwaysOnRow {
+  popupTitle: string;
+  popupMessage: string;
+}
+
 interface Props<T extends { [K in keyof T]: boolean }> {
   navigation: { goBack: () => void };
   /** Where this screen's switch positions start before the load resolves.
@@ -49,6 +58,8 @@ interface Props<T extends { [K in keyof T]: boolean }> {
   save: (prefs: T) => Promise<void>;
   sections: NotificationPreferenceSection<T>[];
   alwaysOn?: { title: string; note: string; rows: AlwaysOnRow[] } | undefined;
+  /** Shown under the switches: things on their way, with no switch yet. */
+  comingUp?: { title: string; rows: ComingUpRow[] } | undefined;
   /** Prefix for dev logs, e.g. '[NotificationsSettings]'. */
   logTag: string;
 }
@@ -75,6 +86,25 @@ const StaticRow = ({ row, label, palette: P }: { row: AlwaysOnRow; label: string
   </View>
 );
 
+const BuildingRow = ({ row, label, onPress, palette: P }: { row: ComingUpRow; label: string; onPress: () => void; palette: AppTheme }) => (
+  <TouchableOpacity
+    style={[styles.row, { backgroundColor: P.card, borderColor: P.border }]}
+    onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
+    activeOpacity={0.7}
+    accessibilityRole="button"
+    accessibilityLabel={`${row.title}, ${label}`}
+  >
+    <View style={styles.rowLeft}>
+      <Icon name={row.icon} size={20} color={P.accentText} style={{ marginRight: 12 }} />
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.rowTitle, { color: P.text }]}>{row.title}</Text>
+        <Text style={[styles.rowSub, { color: P.sub }]}>{row.subtitle}</Text>
+      </View>
+    </View>
+    <Text style={[styles.alwaysOn, { color: P.sub }]}>{label}<AnimatedEllipsis /></Text>
+  </TouchableOpacity>
+);
+
 const ToggleRow = ({ icon, title, subtitle, value, onToggle, palette: P }: ToggleRowProps) => (
   <View style={[styles.row, { backgroundColor: P.card, borderColor: P.border }]}>
     <View style={styles.rowLeft}>
@@ -98,12 +128,13 @@ const ToggleRow = ({ icon, title, subtitle, value, onToggle, palette: P }: Toggl
  * its own rows and its own load/save, since each writes only its own keys.
  */
 export default function NotificationPreferencesView<T extends { [K in keyof T]: boolean }>({
-  navigation, initial, load: loadPrefs, save, sections, alwaysOn, logTag,
+  navigation, initial, load: loadPrefs, save, sections, alwaysOn, comingUp, logTag,
 }: Props<T>) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const { theme, palette: P } = useTheme();
   const insets = useSafeAreaInsets();
+  const { showAlert, DialogHost } = useAppDialog();
 
   // These preferences are read live by the send-push-notification edge
   // function, so the screen lying in either direction has real consequences:
@@ -277,6 +308,21 @@ export default function NotificationPreferencesView<T extends { [K in keyof T]: 
               </React.Fragment>
             ))}
 
+            {comingUp && (
+              <>
+                <Text style={[styles.section, { color: P.accentText }]}>{comingUp.title}</Text>
+                {comingUp.rows.map(row => (
+                  <BuildingRow
+                    key={row.title}
+                    row={row}
+                    label={tr('wrapped.building')}
+                    onPress={() => showAlert(row.popupTitle, row.popupMessage, 'center')}
+                    palette={P}
+                  />
+                ))}
+              </>
+            )}
+
             {saveError ? (
               <View style={styles.saveFailed}>
                 <Text style={[styles.saveFailedText, { color: P.text }]}>
@@ -294,6 +340,7 @@ export default function NotificationPreferencesView<T extends { [K in keyof T]: 
           </>
         )}
       </ScrollView>
+      <DialogHost />
     </ThemedBackground>
   );
 }

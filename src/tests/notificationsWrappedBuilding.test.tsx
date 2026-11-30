@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('../contexts/ThemeContext', () => ({
   useTheme: () => ({
@@ -30,20 +30,28 @@ jest.mock('../services/databaseService', () => ({
 import NotificationsSettingsScreen from '../screens/client/NotificationsSettingsScreen';
 import { DEFAULT_NOTIF_PREFS, getNotificationPreferences } from '../services/databaseService';
 
-// App Review (guideline 2.1) treats a visible "Coming soon" feature as an
-// unfinished app, so settings list only what's built. When CERVICED Wrapped
-// ships it arrives as a real switch in DISCOVER, not as a placeholder row.
-describe('client Notifications: nothing unbuilt', () => {
-  it('shows no Coming soon placeholder, and one switch per real preference', async () => {
+// CERVICED Wrapped isn't a screen yet (owner's call, 2026-11-30, accepting the
+// App Review 2.1 risk): client Notifications shows it under COMING UP with no
+// switch, saying "Building…", and a tap opens a pop-up rather than a screen.
+describe('client Notifications: CERVICED Wrapped is building', () => {
+  it('lists Wrapped as building, with no switch of its own', async () => {
     (getNotificationPreferences as jest.Mock).mockResolvedValue(DEFAULT_NOTIF_PREFS);
     render(<NotificationsSettingsScreen navigation={{ goBack: () => {} }} />);
 
-    expect(await screen.findByText('DISCOVER')).toBeTruthy();
-    expect(screen.queryByText('COMING UP')).toBeNull();
+    expect(await screen.findByText('COMING UP')).toBeTruthy();
+    expect(screen.getByText('CERVICED Wrapped')).toBeTruthy();
+    expect(screen.getByText(/Building/)).toBeTruthy();
     expect(screen.queryByText('Coming soon')).toBeNull();
-    expect(screen.queryByText('CERVICED Wrapped')).toBeNull();
     expect(screen.UNSAFE_getAllByType(require('react-native').Switch)).toHaveLength(
       Object.keys(DEFAULT_NOTIF_PREFS).length,
     );
+  });
+
+  it('opens a pop-up saying it is still building, not a screen', async () => {
+    (getNotificationPreferences as jest.Mock).mockResolvedValue(DEFAULT_NOTIF_PREFS);
+    render(<NotificationsSettingsScreen navigation={{ goBack: () => {} }} />);
+
+    fireEvent.press(await screen.findByLabelText('CERVICED Wrapped, Building'));
+    expect(await screen.findByText(/Still building/)).toBeTruthy();
   });
 });

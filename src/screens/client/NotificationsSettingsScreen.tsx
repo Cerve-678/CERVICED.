@@ -1,5 +1,6 @@
 import React from 'react';
 import NotificationPreferencesView, {
+  type ComingUpRow,
   type NotificationPreferenceSection,
 } from '../../components/NotificationPreferencesView';
 import {
@@ -38,6 +39,22 @@ const SECTIONS: NotificationPreferenceSection<NotificationPreferences>[] = [
   },
 ];
 
+// CERVICED Wrapped is on its way (owner's call, 2026-11-30): a row that says
+// "Building…" and opens a pop-up, not a screen yet. The counted Wrapped screen
+// (src/screens/shared/WrappedScreen.tsx) is parked until it's designed.
+const COMING_UP: { readonly title: string; readonly rows: ComingUpRow[] } = {
+  get title() { return tr('wrapped.comingUp'); },
+  get rows() {
+    return [{
+      icon: 'auto-awesome',
+      title: tr('wrapped.title'),
+      subtitle: tr('wrapped.row.sub'),
+      popupTitle: tr('wrapped.title'),
+      popupMessage: tr('wrapped.popup.message'),
+    }];
+  },
+};
+
 export default function NotificationsSettingsScreen({ navigation }: { navigation: { goBack: () => void } }) {
   return (
     <NotificationPreferencesView
@@ -46,6 +63,7 @@ export default function NotificationsSettingsScreen({ navigation }: { navigation
       load={getNotificationPreferences}
       save={saveNotificationPreferences}
       sections={SECTIONS}
+      comingUp={COMING_UP}
       logTag="[NotificationsSettings]"
     />
   );
