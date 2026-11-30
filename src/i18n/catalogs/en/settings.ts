@@ -405,9 +405,9 @@ export const settings = {
   'achievements.how.monthsOn': 'Counts from the day you joined CERVICED.',
   // CERVICED Wrapped (WrappedScreen + its two entry rows)
   "profile.forYou.wrapped.title": "CERVICED Wrapped",
-  "profile.forYou.wrapped.sub": "Your year in beauty",
+  "profile.forYou.wrapped.sub": "Building",
   "providerAccount.account.wrapped.title": "CERVICED Wrapped",
-  "providerAccount.account.wrapped.sub": "Your year in appointments",
+  "providerAccount.account.wrapped.sub": "Building",
   "wrapped.title": "CERVICED Wrapped",
   "wrapped.back": "Go back",
   "wrapped.year": "Your {year}",

@@ -364,9 +364,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.tips.q': 'Les clients peuvent-ils me donner un pourboire ?',
   // CERVICED Wrapped (WrappedScreen + its two entry rows)
   "profile.forYou.wrapped.title": "CERVICED Wrapped",
-  "profile.forYou.wrapped.sub": "Votre année beauté",
+  "profile.forYou.wrapped.sub": "En construction",
   "providerAccount.account.wrapped.title": "CERVICED Wrapped",
-  "providerAccount.account.wrapped.sub": "Votre année en rendez-vous",
+  "providerAccount.account.wrapped.sub": "En construction",
   "wrapped.title": "CERVICED Wrapped",
   "wrapped.back": "Retour",
   "wrapped.year": "Votre {year}",

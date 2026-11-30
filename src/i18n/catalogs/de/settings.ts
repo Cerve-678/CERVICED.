@@ -359,9 +359,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.tips.q': 'Kann mir die Kundschaft Trinkgeld geben?',
   // CERVICED Wrapped (WrappedScreen + its two entry rows)
   "profile.forYou.wrapped.title": "CERVICED Wrapped",
-  "profile.forYou.wrapped.sub": "Dein Beauty-Jahr",
+  "profile.forYou.wrapped.sub": "Im Aufbau",
   "providerAccount.account.wrapped.title": "CERVICED Wrapped",
-  "providerAccount.account.wrapped.sub": "Dein Jahr in Terminen",
+  "providerAccount.account.wrapped.sub": "Im Aufbau",
   "wrapped.title": "CERVICED Wrapped",
   "wrapped.back": "Zurück",
   "wrapped.year": "Dein {year}",

@@ -5,12 +5,13 @@
 
 #generated
 
-**4498 functions** across **721 files**.
+**4499 functions** across **722 files**.
 
-### `src/components/` (70)
+### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
 - `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
+- `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppBackground.tsx` — AppBackground
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
