@@ -228,7 +228,9 @@ function ProviderWebPageContent({
 
   // ── Booking: the app's own sheet, then the web's checkout in place of the Cart ──
   // A link-only provider takes bookings on their own site, as in the app.
-  const canBook = WEB_BOOKING_ENABLED && !isLinkOnly;
+  // A provider is bookable here once their Stripe setup is finished: a
+  // booking can't be paid for before then.
+  const canBook = WEB_BOOKING_ENABLED && !isLinkOnly && provider.takesOnlinePayment;
   const [sheetService, setSheetService] = useState<ProviderProfileService | null>(null);
   const [sheetInitial, setSheetInitial] = useState<BookingSheetProps['initial']>(undefined);
   const [choice, setChoice] = useState<WebBookingChoice | null>(null);
@@ -281,6 +283,7 @@ function ProviderWebPageContent({
       })}
       onOpenImages={openImages}
       canBook={canBook}
+      onlineBookingPending={WEB_BOOKING_ENABLED && !provider.takesOnlinePayment}
       takingBookings={data.takingBookings}
       serviceFullyBooked={{}}
       serviceNearTermAvailability={{}}
@@ -428,7 +431,7 @@ function ProviderWebPageContent({
               <>
                 {/* Not while paying: signing out would drop the payment's result. */}
                 <View pointerEvents={checkoutLocked ? 'none' : 'auto'}>
-                  <WebAccountStep tokens={tokens} accentColor={adaptiveAccentColor} onReadyChange={setBookingAccount} />
+                  <WebAccountStep tokens={tokens} providerId={providerDbId} accentColor={adaptiveAccentColor} onReadyChange={setBookingAccount} />
                 </View>
                 {bookingAccount && choice ? (
                   <WebPaymentStep

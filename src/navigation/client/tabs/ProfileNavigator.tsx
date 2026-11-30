@@ -20,6 +20,7 @@ import AdminCreateAccountScreen from '../../../screens/shared/AdminCreateAccount
 import AdminCreatedAccountsScreen from '../../../screens/shared/AdminCreatedAccountsScreen';
 import AdminListingNudgesScreen from '../../../screens/shared/AdminListingNudgesScreen';
 import PointsScreen from '../../../screens/client/PointsScreen';
+import WrappedScreen from '../../../screens/shared/WrappedScreen';
 import BookingsScreen from '../../../screens/client/BookingsScreen';
 import ActivityCentreScreen from '../../../screens/client/ActivityCentreScreen';
 import BookingDetailScreen from '../../../screens/client/BookingDetailScreen';
@@ -139,6 +140,11 @@ export default function ProfileNavigator() {
       <ProfileStack.Screen
         name="Points"
         component={PointsScreen}
+        options={{ headerShown: false }}
+      />
+      <ProfileStack.Screen
+        name="Wrapped"
+        component={WrappedScreen}
         options={{ headerShown: false }}
       />
 

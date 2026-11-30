@@ -10,6 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
+import { AnimatedEllipsis } from '../../components/AnimatedEllipsis';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from '../../components/SafeArea';
@@ -88,9 +89,11 @@ interface SettingsOptionProps {
   danger?: boolean;
   /** Shown, but part of the full CERVICED experience: a lock replaces the chevron. */
   locked?: boolean;
+  /** Something still filling in: the subtitle gets a stepping "…". */
+  inProgress?: boolean;
 }
 
-const SettingsOption = React.memo(({ icon, title, subtitle, onPress, P, danger, locked }: SettingsOptionProps) => {
+const SettingsOption = React.memo(({ icon, title, subtitle, onPress, P, danger, locked, inProgress }: SettingsOptionProps) => {
   const { t } = useTranslation();
   return (
     <TouchableOpacity
@@ -106,7 +109,7 @@ const SettingsOption = React.memo(({ icon, title, subtitle, onPress, P, danger, 
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.rowTitle, { color: danger ? P.accentText : P.text }]}>{title}</Text>
-          <Text style={[styles.rowSub, { color: P.sub }]}>{subtitle}</Text>
+          <Text style={[styles.rowSub, { color: P.sub }]}>{subtitle}{inProgress ? <AnimatedEllipsis /> : null}</Text>
         </View>
       </View>
       {locked
@@ -506,6 +509,12 @@ export default function ProviderAccountScreen({ navigation }: any) {
                 locked={isLinkOnly}
                 P={P}
               />
+              {/* Wrapped counts CERVICED bookings, which link-only pros don't
+                  take here, so they don't get the row at all. */}
+              {!isLinkOnly && (<>
+                <View style={[styles.sep, { backgroundColor: P.sep }]} />
+                <SettingsOption icon="bar-chart" title={t('providerAccount.account.wrapped.title')} subtitle={t('providerAccount.account.wrapped.sub')} inProgress onPress={() => navigation.navigate('Wrapped', { side: 'provider' })} P={P} />
+              </>)}
             </View>
 
             {/* ── Accessibility & Support ─────────────────────────────────── */}

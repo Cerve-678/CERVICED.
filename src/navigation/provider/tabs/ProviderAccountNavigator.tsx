@@ -4,6 +4,7 @@ import ProviderAccountScreen from '../../../screens/provider/ProviderAccountScre
 import InfoRegScreen from '../../../screens/provider/InfoRegScreen';
 import ProviderNotificationSettingsScreen from '../../../screens/provider/ProviderNotificationSettingsScreen';
 import ProviderAchievementsScreen from '../../../screens/provider/ProviderAchievementsScreen';
+import WrappedScreen from '../../../screens/shared/WrappedScreen';
 import ProviderBookingHistoryScreen from '../../../screens/provider/ProviderBookingHistoryScreen';
 import ProviderBookingDetailScreen from '../../../screens/provider/ProviderBookingDetailScreen';
 import ProviderIntakeFormScreen from '../../../screens/provider/ProviderIntakeFormScreen';
@@ -106,6 +107,12 @@ export default function ProviderAccountNavigator() {
       <ProviderAccountStack.Screen
         name="Achievements"
         component={ProviderAchievementsScreen}
+        options={{ headerShown: false }}
+      />
+
+      <ProviderAccountStack.Screen
+        name="Wrapped"
+        component={WrappedScreen}
         options={{ headerShown: false }}
       />
 
