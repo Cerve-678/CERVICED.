@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-11-30 (booking card brand and last four)
+
+| Recorded version | Name | Verified live |
+|---|---|---|
+| 20261130100000 | `booking_card_brand_last4` | **APPLIED 2026-11-30** on the user's "apply the migration then deploy", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before was `20261129120000`; no open PR has an unapplied migration above it. md5 guard on the live `client_bookings` (`9a78b14f…`) matched. Forced-rollback dry run first; live max unchanged after it. Adds `bookings.card_brand`, `bookings.card_last4` (+ `bookings_card_last4_digits` CHECK) and appends both to `client_bookings`. Verified live: version recorded (live max); view 58 → 60 columns, `security_invoker=true` kept, `authenticated` can select, 236 rows. Then deployed `finalize-payment-intent`, `create-payment-intent`, `reconcile-checkouts` from the branch (each verified byte-identical after). **`stripe-webhook` NOT deployed:** live was older than main by five merged shared files (11-22 to 11-26), so deploying it would have shipped more than this change; left for the user's call. PR #856. |
+
 ### Applied 2026-11-27 (Beauty Profile porosity, eye shape, lash map)
 
 | Recorded version | Name | Verified live |
