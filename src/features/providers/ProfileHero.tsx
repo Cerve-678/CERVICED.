@@ -544,9 +544,9 @@ function ProfileHeroLayoutBody({
       return (
         <View style={layout.echoWrap}>
           <View style={layout.echoBehind} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
-            {/* Seven rows of the name (owner, 2026-11-29: "add one more line"),
-                each pushed along by a different amount so no two start the
-                same way ("move the name around a bit so it really sells the look"). */}
+            {/* Six rows of the name, reaching up behind the buttons, each
+                pushed along by a different amount so no two start the same
+                way ("move the name around a bit so it really sells the look"). */}
             {ECHO_ROW_SHIFTS.map((shift, row) => (
               <View key={row} style={[layout.echoLine, { transform: [{ translateX: shift }] }]}>
                 <Text style={[layout.echoRow, { color: withAlpha(heroText, 0.1) }]} numberOfLines={1} ellipsizeMode="clip">
@@ -1862,8 +1862,16 @@ export const DETAILS_ON_CARD_INK = { text: "#1F1A1C", sub: "#6A5A60" } as const;
 
 
 /** How far each of Hibiscus's echoed name rows is pushed left, top row
- *  first, so the rows start at uneven points across the page. */
-const ECHO_ROW_SHIFTS: readonly number[] = [0, -170, -60, -300, -25, -230, -380];
+ *  first, so the rows start at uneven points across the page. Six rows: the
+ *  seventh (#847) came back out on 2026-11-30, when the rows were lifted up
+ *  to the buttons instead (ECHO_LIFT). */
+const ECHO_ROW_SHIFTS: readonly number[] = [0, -170, -60, -300, -25, -230];
+
+/** How far Hibiscus's echoed name reaches up above the top's own start, so
+ *  the faint rows begin level with the back, bookmark and share buttons
+ *  (owner, 2026-11-30: "lift it up so it's close to header"). Only the
+ *  backdrop moves: the logo stays under the buttons. */
+const ECHO_LIFT = 60;
 
 /** Raw's logo, in the first cell of its ruled row. */
 const RAW_LOGO_SIZE = 40;
@@ -1891,7 +1899,9 @@ const layout = StyleSheet.create({
   posterPrintPhoto: { width: "100%", height: 156, overflow: "hidden", backgroundColor: "#EEE" },
   posterTape: { position: "absolute", top: -9, left: 40, width: 58, height: 18, backgroundColor: "rgba(238,232,220,0.82)", transform: [{ rotate: "-6deg" }] },
   posterFoot: { alignItems: "flex-start", gap: 9, marginTop: 18 },
-  echoWrap: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 22, overflow: "hidden" },
+  // Starts ECHO_LIFT higher and pads it back, so the echoed name behind
+  // reaches up to the buttons while the logo stays where it was.
+  echoWrap: { paddingHorizontal: 18, marginTop: -ECHO_LIFT, paddingTop: 14 + ECHO_LIFT, paddingBottom: 22, overflow: "hidden" },
   echoBehind: { position: "absolute", top: 0, left: -30, right: -30, bottom: 0, justifyContent: "space-around" },
   // Wider than the page, so a row pushed left still runs off the right edge.
   echoLine: { width: 1400 },
