@@ -70,7 +70,10 @@ least £1.99 and at most £24.99.**
 
 "What the card is charged" means the in-app amount before the fee: the full
 price for a service paid in full, and the **deposit** for a deposit service.
-What the client later pays the provider in person never counts.
+What the client later pays the provider in person never counts. A deposit is
+never more than what's being booked: a £30 fixed deposit on a £20 service
+charges £20 (`prepare_checkout` takes the lower of the two), and the booking
+sheets' deposit button prints that £20, not £30.
 
 | Booking | Charged in the app | Fee | Client pays |
 |---|---|---|---|

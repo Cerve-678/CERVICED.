@@ -29,6 +29,7 @@ import { AvailabilityService } from '../services/AvailabilityService';
 import type { EmergencyReason } from '../services/AvailabilityService';
 import type { EmergencyRequest } from '../contexts/CartContext';
 import { BookingService, DepositPolicy } from '../services/bookingService';
+import { fixedDepositButtonAmount } from '../features/bookings/paymentPresentation';
 import {
   getProviderBookingPoliciesById,
   getProviderDepositPoliciesByDisplayNames,
@@ -994,7 +995,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
                       <Text style={[styles.paymentOptionText, { color: tokens.sub }, isDepositOnly && { color: adaptiveAccentColor, fontWeight: '700' }]}>
                         {depositPolicy
                           ? depositPolicy.depositType === 'fixed'
-                            ? t('clientBooking.sheet.payDepositAmount', { amount: `£${depositPolicy.depositAmount}` })
+                            ? t('clientBooking.sheet.payDepositAmount', { amount: fixedDepositButtonAmount(subtotal, depositPolicy.depositAmount) })
                             : t('clientBooking.sheet.payDepositPercent', { percent: depositPolicy.depositAmount })
                           : t('clientBooking.sheet.payDepositPercent', { percent: 20 })}
                       </Text>
