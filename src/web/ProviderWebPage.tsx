@@ -428,7 +428,7 @@ function ProviderWebPageContent({
               <>
                 {/* Not while paying: signing out would drop the payment's result. */}
                 <View pointerEvents={checkoutLocked ? 'none' : 'auto'}>
-                  <WebAccountStep tokens={tokens} accentColor={adaptiveAccentColor} onReadyChange={setBookingAccount} />
+                  <WebAccountStep tokens={tokens} providerId={providerDbId} accentColor={adaptiveAccentColor} onReadyChange={setBookingAccount} />
                 </View>
                 {bookingAccount && choice ? (
                   <WebPaymentStep

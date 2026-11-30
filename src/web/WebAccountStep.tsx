@@ -14,6 +14,7 @@ import { isDarkColor } from '../constants/providerThemes';
 import type { BookingDetail } from '../features/bookings/beforeYouBook';
 import {
   createSocialProfileIfMissing,
+  getProviderProfileViewerContext,
   getSignedInAccount,
   getUserProfileById,
   sendEmailSignInCode,
@@ -38,7 +39,8 @@ type Step =
   | { kind: 'email' }
   | { kind: 'code'; email: string }
   | { kind: 'details'; account: { id: string; email: string }; missing: BookingDetail[] }
-  | { kind: 'providerOnly'; email: string }
+  | { kind: 'providerOnly'; account: { id: string; email: string } }
+  | { kind: 'ownPage'; email: string }
   | { kind: 'ready'; account: WebBookingAccount };
 
 function authErrorMessage(error: unknown, during: 'send' | 'verify'): string {
@@ -50,12 +52,14 @@ function authErrorMessage(error: unknown, during: 'send' | 'verify'): string {
 
 interface WebAccountStepProps {
   tokens: ProviderThemeTokens;
+  /** The page's provider, so its owner isn't offered a booking with themselves. */
+  providerId: string;
   accentColor: string;
   /** Called with the account once it can book, and with null when it can't (signed out, or details still missing). */
   onReadyChange: (account: WebBookingAccount | null) => void;
 }
 
-export function WebAccountStep({ tokens, accentColor, onReadyChange }: WebAccountStepProps) {
+export function WebAccountStep({ tokens, providerId, accentColor, onReadyChange }: WebAccountStepProps) {
   const [step, setStep] = useState<Step>({ kind: 'checking' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,15 +73,21 @@ export function WebAccountStep({ tokens, accentColor, onReadyChange }: WebAccoun
 
   /** Where a signed-in account goes next, reading its row (and making one for a new email). */
   const continueSignedIn = useCallback(async (account: { id: string; email: string }) => {
-    let profile: WebAccountProfile | null = await getUserProfileById(account.id);
+    const [found, viewer] = await Promise.all([
+      getUserProfileById(account.id),
+      getProviderProfileViewerContext(providerId),
+    ]);
+    let profile: WebAccountProfile | null = found;
     if (!profile) {
       await createSocialProfileIfMissing({ id: account.id, email: account.email, loginMethod: 'email' });
       profile = await getUserProfileById(account.id);
     }
     if (!profile) throw new Error('The account has no users row after creating one');
-    const state = webAccountState(profile);
-    if (state.kind === 'providerOnly') {
-      setStep({ kind: 'providerOnly', email: account.email });
+    const state = webAccountState(profile, viewer?.isOwnProvider === true);
+    if (state.kind === 'ownPage') {
+      setStep({ kind: 'ownPage', email: account.email });
+    } else if (state.kind === 'providerOnly') {
+      setStep({ kind: 'providerOnly', account });
     } else if (state.kind === 'details') {
       setName(profile.name ?? '');
       setPhone(profile.phone ?? '');
@@ -85,7 +95,7 @@ export function WebAccountStep({ tokens, accentColor, onReadyChange }: WebAccoun
     } else {
       setStep({ kind: 'ready', account: { ...account, name: profile.name } });
     }
-  }, []);
+  }, [providerId]);
 
   // Someone already signed in on this browser goes straight past the code.
   useEffect(() => {
@@ -179,6 +189,24 @@ export function WebAccountStep({ tokens, accentColor, onReadyChange }: WebAccoun
     }
   };
 
+  /** The email code already proved the address is theirs, so a provider-only
+   *  account can add its client profile here, the same switch the app's
+   *  addClientProfile turns on. Their provider profile isn't touched. */
+  const addClientProfile = async () => {
+    if (step.kind !== 'providerOnly') return;
+    setBusy(true);
+    setError(null);
+    try {
+      await updateClientProfileFields(step.account.id, { has_client_profile: true });
+      await continueSignedIn(step.account);
+    } catch (err) {
+      logger.error('[WebAccountStep] adding a client profile failed:', err);
+      setError('We couldn’t add your client profile. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const signOut = async () => {
     setBusy(true);
     setError(null);
@@ -236,15 +264,29 @@ export function WebAccountStep({ tokens, accentColor, onReadyChange }: WebAccoun
     );
   }
 
-  if (step.kind === 'providerOnly') {
+  if (step.kind === 'ownPage') {
     return (
       <View style={styles.section}>
-        <Text style={[styles.title, { color: tokens.text }]}>This is a provider account</Text>
+        <Text style={[styles.title, { color: tokens.text }]}>This is your page</Text>
         <Text style={[styles.body, { color: tokens.sub }]}>
-          {step.email} can’t book yet. Add a client profile in the CERVICED app, or use a different email.
+          {step.email} owns this page, so it can’t book here. To see what clients see, use a different email.
         </Text>
         {link('Use a different email', () => void signOut())}
         {errorLine}
+      </View>
+    );
+  }
+
+  if (step.kind === 'providerOnly') {
+    return (
+      <View style={styles.section}>
+        <Text style={[styles.title, { color: tokens.text }]}>Add a client profile to book</Text>
+        <Text style={[styles.body, { color: tokens.sub }]}>
+          {step.account.email} is a provider account. Add a client profile to book with it. Your provider profile stays exactly as it is.
+        </Text>
+        {errorLine}
+        {button('Add a client profile', () => void addClientProfile())}
+        {link('Use a different email', () => void signOut())}
       </View>
     );
   }

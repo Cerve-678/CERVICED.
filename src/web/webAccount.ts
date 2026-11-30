@@ -14,12 +14,15 @@ import type { DbUser } from '../types/database';
 export type WebAccountProfile = Pick<DbUser, 'name' | 'phone' | 'dob' | 'role' | 'has_client_profile'>;
 
 export type WebAccountState =
-  /** A provider account with no client profile: the app doesn't let it book either. */
+  /** The provider whose page this is. The app never offers them Book on their own profile. */
+  | { kind: 'ownPage' }
+  /** A provider account with no client profile: it adds one before it can book, as in the app. */
   | { kind: 'providerOnly' }
   | { kind: 'details'; missing: BookingDetail[] }
   | { kind: 'ready' };
 
-export function webAccountState(profile: WebAccountProfile): WebAccountState {
+export function webAccountState(profile: WebAccountProfile, ownsThisPage: boolean): WebAccountState {
+  if (ownsThisPage) return { kind: 'ownPage' };
   if (profile.role === 'provider' && !profile.has_client_profile) return { kind: 'providerOnly' };
   const missing = missingBookingDetails({
     name: profile.name,
