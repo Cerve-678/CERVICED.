@@ -9,6 +9,7 @@ import { RootStackParamList } from './types';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { navigationRef } from './navigationRef';
+import { useAppReviewPrompt } from './useAppReviewPrompt';
 import { requestMode, resolveModeChange } from './modeController';
 import { openProviderProfileLink, type ProviderProfileLinkOutcome } from './openProviderProfileLink';
 import { handleNotificationTap } from '../services/notificationTapHandler';
@@ -158,6 +159,9 @@ export default function RootNavigation() {
       } as never);
     });
   }, [connectReturn, isNavReady, isLoggedIn, isLoading, pendingReactivation]);
+
+  // Rating prompt every few weeks, signed in and on Home only.
+  useAppReviewPrompt(isNavReady && isLoggedIn && !isLoading && !pendingReactivation && !isSwitching);
 
   // Dedup guard — prevents the same notification firing both hooks
   const handledNotifRef = useRef<string | null>(null);

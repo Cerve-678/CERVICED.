@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **300 files**
 - … +270 more
 
 ## Payments
-Curated: [[Payments]] · **258 files**
+Curated: [[Payments]] · **259 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,10 +105,10 @@ Curated: [[Payments]] · **258 files**
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +228 more
+- … +229 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **494 files**
+Curated: [[Booking Flow]] · **495 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(628)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(585)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **494 files**
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
 - `src/types/booking.ts` _(108)_
-- … +464 more
+- … +465 more
 
 ## Notifications
 Curated: [[Notifications]] · **261 files**
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **308 files**
 - … +278 more
 
 ## Auth
-Curated: [[Contexts]] · **281 files**
+Curated: [[Contexts]] · **283 files**
 - `src/contexts/AuthContext.tsx` _(216)_
 - `src/services/database/account.ts` _(158)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **281 files**
 - `src/services/databaseService.ts` _(21)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
-- … +251 more
+- … +253 more
 
 ## Becca / AI
 Curated: [[Services]] · **96 files**
@@ -346,7 +346,7 @@ Curated: [[Services]] · **96 files**
 - … +66 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **138 files**
+Curated: [[Payments]] · **139 files**
 - `src/screens/client/CartScreen.tsx` _(571)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
@@ -377,4 +377,4 @@ Curated: [[Payments]] · **138 files**
 - `src/web/ProviderWebPage.tsx` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
 - `src/features/cart/requestHolds.ts` _(9)_
-- … +108 more
+- … +109 more

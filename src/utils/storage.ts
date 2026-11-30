@@ -56,4 +56,7 @@ MANUAL_LOCATION: '@manual_location',
 // Set by Home's "Use my location": GPS on purpose, ahead of Your area.
 NEAR_YOU_USE_DEVICE: '@near_you_use_device',
 NEAR_YOU_RADIUS: '@near_you_radius_miles',
+// App Store rating prompt schedule (see utils/appReviewSchedule.ts).
+REVIEW_PROMPT_FIRST_SEEN_AT: '@review_prompt_first_seen_at',
+REVIEW_PROMPT_LAST_ASKED_AT: '@review_prompt_last_asked_at',
 } as const;
