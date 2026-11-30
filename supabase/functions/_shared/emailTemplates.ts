@@ -172,6 +172,8 @@ function letter(
      * address that is the recipient, is nonsense.
      */
     audience?: 'user' | 'internal' | 'alert';
+    /** The internal footer's last line: where this came from. Plain text. */
+    footnote?: string;
   },
 ) {
   const footer = opts.audience === 'internal' || opts.audience === 'alert'
@@ -179,7 +181,7 @@ function letter(
           <p style="font-family:${BODY};color:${P.sub};font-size:11px;letter-spacing:2.5px;text-transform:uppercase;">Support inbox</p>
           <p style="font-family:${BODY};color:${P.sub};font-size:11px;line-height:1.7;padding-top:12px;">${opts.audience === 'alert'
             ? 'Sent automatically when money in CERVICED needs a person.'
-            : 'Filed from Report a Problem in the CERVICED app. Reply to reach the reporter.'}</p>`
+            : esc(opts.footnote ?? 'Filed from Report a Problem in the CERVICED app. Reply to reach the reporter.')}</p>`
     : `
           <p style="font-family:${BODY};color:${P.sub};font-size:11px;letter-spacing:2.5px;text-transform:uppercase;">Beauty at your fingertips</p>
           <p style="font-family:${BODY};color:${P.sub};font-size:12px;line-height:1.7;padding-top:14px;">Questions? <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a></p>
@@ -1501,6 +1503,8 @@ export function supportRequestEmail(params: {
   reporter: string;
   description: string;
   rows: Array<[string, string]>;
+  /** Where it was filed. Defaults to the app's Report a Problem. */
+  source?: 'app' | 'website';
 }) {
   const P = PROVIDER;
   const meta = params.rows
@@ -1516,6 +1520,9 @@ export function supportRequestEmail(params: {
     subject: `${params.ticketRef} [${params.category}] ${params.reporter}`,
     html: letter(P, {
       audience: 'internal',
+      footnote: params.source === 'website'
+        ? 'Sent from the contact form on cerviced.co. Reply to reach the sender.'
+        : undefined,
       preview: `${esc(params.category)} — ${esc(params.reporter)}`,
       content:
         eyebrow(P, `${esc(params.ticketRef)} &middot; ${esc(params.category)}`) +
@@ -1527,6 +1534,63 @@ export function supportRequestEmail(params: {
         panel(
           P,
           'Report details',
+          `
+        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">${meta}
+        </table>`,
+          18,
+        ),
+    }),
+  };
+}
+
+/**
+ * One website waitlist sign-up, to the support inbox (send-waitlist-signup-email).
+ * Reply goes to the person who joined.
+ */
+export function waitlistSignupEmail(params: {
+  role: 'provider' | 'client';
+  email: string;
+  postcodeArea: string;
+  businessName?: string | null;
+  services?: string | null;
+  currentTool?: string | null;
+  booksMost?: string | null;
+  joinedAt: string;
+}) {
+  const P = PROVIDER;
+  const who = params.role === 'provider' ? 'provider' : 'client';
+  const rows: Array<[string, string]> = [
+    ['Joined as', params.role === 'provider' ? 'A provider' : 'A client'],
+    ['Email', params.email],
+    ['Postcode area', params.postcodeArea],
+  ];
+  if (params.businessName) rows.push(['Business', params.businessName]);
+  if (params.services) rows.push(['Services', params.services]);
+  if (params.currentTool) rows.push(['Books with now', params.currentTool]);
+  if (params.booksMost) rows.push(['Books most', params.booksMost]);
+  rows.push(['Joined', params.joinedAt]);
+  const meta = rows
+    .map(
+      ([label, value]) => `
+          <tr>
+            <td valign="top" style="padding:7px 14px 7px 0;font-family:${DISPLAY};color:${P.sub};font-size:10px;letter-spacing:1.6px;text-transform:uppercase;line-height:1.6;white-space:nowrap;">${esc(label)}</td>
+            <td valign="top" style="padding:7px 0;font-family:${BODY};color:${P.text};font-size:13px;line-height:1.6;word-break:break-word;">${esc(value)}</td>
+          </tr>`,
+    )
+    .join('');
+  const name = params.role === 'provider' && params.businessName ? params.businessName : params.email;
+  return {
+    subject: `Waitlist: new ${who} in ${params.postcodeArea} — ${name}`,
+    html: letter(P, {
+      audience: 'internal',
+      footnote: 'Sent when someone joins the waitlist on cerviced.co. Reply to reach them.',
+      preview: `New ${who} on the waitlist in ${esc(params.postcodeArea)}`,
+      content:
+        eyebrow(P, `Waitlist &middot; ${who}`) +
+        headline(P, esc(name)) +
+        panel(
+          P,
+          'Sign-up',
           `
         <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">${meta}
         </table>`,

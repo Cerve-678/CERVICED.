@@ -41,6 +41,7 @@ import {
   signupCodeEmail,
   mapsUrl,
   supportRequestEmail,
+  waitlistSignupEmail,
 } from './emailTemplates.ts';
 import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue } from './reminderEmailTiming.ts';
 
@@ -119,6 +120,18 @@ const every = () => [
       reporter: HOSTILE,
       description: HOSTILE,
       rows: [[HOSTILE, HOSTILE]],
+    }),
+  ],
+  [
+    'waitlistSignupEmail',
+    waitlistSignupEmail({
+      role: 'provider',
+      email: HOSTILE,
+      postcodeArea: HOSTILE,
+      businessName: HOSTILE,
+      services: HOSTILE,
+      currentTool: HOSTILE,
+      joinedAt: HOSTILE,
     }),
   ],
   ['generalWelcomeEmail', generalWelcomeEmail({ name: HOSTILE })],
@@ -589,5 +602,26 @@ describe('a reminder’s window', () => {
     // 23:30 UTC on 30 June is already 1 July in London (BST).
     expect(londonToday(new Date('2026-06-30T23:30:00Z'))).toBe('2026-07-01');
     expect(londonToday(new Date('2026-12-31T23:30:00Z'))).toBe('2026-12-31');
+  });
+});
+
+describe('internal email footers', () => {
+  it('says where each one came from', () => {
+    const app = supportRequestEmail({ ticketRef: '#1', category: 'Other', reporter: 'x', description: 'x', rows: [] });
+    const site = supportRequestEmail({ ticketRef: '#2', category: 'Website · A booking', reporter: 'x', description: 'x', rows: [], source: 'website' });
+    const waitlist = waitlistSignupEmail({ role: 'client', email: 'a@b.co', postcodeArea: 'SE15', booksMost: 'nails', joinedAt: 'now' });
+    expect(app.html).toContain('Filed from Report a Problem in the CERVICED app.');
+    expect(site.html).toContain('Sent from the contact form on cerviced.co.');
+    expect(site.html).not.toContain('Report a Problem');
+    expect(waitlist.html).toContain('Sent when someone joins the waitlist on cerviced.co.');
+  });
+
+  it('names a provider sign-up by their business and a client by their email', () => {
+    expect(
+      waitlistSignupEmail({ role: 'provider', email: 'a@b.co', postcodeArea: 'SE15', businessName: 'Curls&Co', joinedAt: 'now' }).subject,
+    ).toBe('Waitlist: new provider in SE15 — Curls&Co');
+    expect(
+      waitlistSignupEmail({ role: 'client', email: 'a@b.co', postcodeArea: 'E8', joinedAt: 'now' }).subject,
+    ).toBe('Waitlist: new client in E8 — a@b.co');
   });
 });
