@@ -544,7 +544,7 @@ function ProfileHeroLayoutBody({
       return (
         <View style={layout.echoWrap}>
           <View style={layout.echoBehind} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
-            {/* Six rows of the name, reaching up behind the buttons, each
+            {/* Seven rows of the name, reaching up behind the buttons, each
                 pushed along by a different amount so no two start the same
                 way ("move the name around a bit so it really sells the look"). */}
             {ECHO_ROW_SHIFTS.map((shift, row) => (
@@ -1862,10 +1862,10 @@ export const DETAILS_ON_CARD_INK = { text: "#1F1A1C", sub: "#6A5A60" } as const;
 
 
 /** How far each of Hibiscus's echoed name rows is pushed left, top row
- *  first, so the rows start at uneven points across the page. Six rows: the
- *  seventh (#847) came back out on 2026-11-30, when the rows were lifted up
- *  to the buttons instead (ECHO_LIFT). */
-const ECHO_ROW_SHIFTS: readonly number[] = [0, -170, -60, -300, -25, -230];
+ *  first, so the rows start at uneven points across the page. Seven rows,
+ *  reaching up to the buttons (ECHO_LIFT): owner, 2026-11-30, "maybe add
+ *  one more line" once the rows were lifted. */
+const ECHO_ROW_SHIFTS: readonly number[] = [0, -170, -60, -300, -25, -230, -380];
 
 /** How far Hibiscus's echoed name reaches up above the top's own start, so
  *  the faint rows begin level with the back, bookmark and share buttons
