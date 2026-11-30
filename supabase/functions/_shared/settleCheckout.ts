@@ -5,8 +5,10 @@ import { placeRequestHolds } from './requestCardHolds.ts';
 
 // What the client paid with, in the app's own vocabulary
 // (paymentPresentation.ts PAYMENT_METHOD_LABELS), so receipts and booking
-// details stop defaulting to "Card" for PayPal or a wallet. Best-effort: the
-// booking is already paid and confirmed, so a failure here is only logged.
+// details stop defaulting to "Card" for PayPal or a wallet, plus the card's
+// brand and last four digits for the receipt ("Visa •••• 4242"; never the
+// full number). Best-effort: the booking is already paid and confirmed, so a
+// failure here is only logged.
 async function recordPaymentMethod(admin: SupabaseClient, stripe: Stripe, intent: Stripe.PaymentIntent) {
   try {
     const pm = typeof intent.payment_method === 'string'
@@ -20,7 +22,11 @@ async function recordPaymentMethod(admin: SupabaseClient, stripe: Stripe, intent
       : pm.type === 'card' ? 'card'
       : null;
     if (!method) return;
-    const { error } = await admin.from('bookings').update({ payment_method: method })
+    const last4 = pm.type === 'card' ? pm.card?.last4 : undefined;
+    const card = pm.type === 'card' && pm.card
+      ? { card_brand: pm.card.brand ?? null, card_last4: last4 && /^[0-9]{4}$/.test(last4) ? last4 : null }
+      : {};
+    const { error } = await admin.from('bookings').update({ payment_method: method, ...card })
       .eq('payment_intent_id', intent.id).is('payment_method', null);
     if (error) throw error;
   } catch (err) {

@@ -5,7 +5,7 @@
 
 #generated
 
-**4485 functions** across **719 files**.
+**4487 functions** across **719 files**.
 
 ### `src/components/` (70)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -170,10 +170,10 @@
 - `ExternalBookingCard.tsx` — createStyles · styles
 - `externalBookings.ts` — **bookedOnLabel** · **bookingSiteName** · **externalBookingStart** · knownBookingSite · **splitExternalBookings**
 - `noShowDispute.ts` — **fileNoShowDispute**
-- `paymentPresentation.ts` — **calculateBookingPaymentBreakdown** · **cancelsWithRefund** · **describeCancelRefund** · **describeRefundOutcome** · **describeSettlementTiming** · **fixedDepositButtonAmount** · money · **previewProviderRefund**
+- `paymentPresentation.ts` — **calculateBookingPaymentBreakdown** · **cancelsWithRefund** · **describeCancelRefund** · **describeRefundOutcome** · **describeSettlementTiming** · **fixedDepositButtonAmount** · money · **paymentMethodLabel** · **previewProviderRefund**
 - `presentation.ts` — **formatBookingDate** · **formatBookingRef** · **resolveServiceCategory**
 - `rebook.ts` — **buildRebookCartItem** · durationLabel · **rebookAddOns**
-- `receipt.ts` — appointmentWhen · **buildClientReceiptHTML** · **buildProviderInvoiceHTML** · escapeHtml · methodLabel · money · renderDocument
+- `receipt.ts` — appointmentWhen · **buildClientReceiptHTML** · **buildProviderInvoiceHTML** · escapeHtml · invoiceMethodLabel · methodLabel · money · renderDocument
 - `refundRequestTimeline.ts` — day · **describeRefundRequestTimeline** · **isRefundRequestOpen** · **refundReplyDeadline**
 - `requestWindow.ts` — **clientRequestNote** · day · **formatAnswerBy** · **providerRequestNote** · **requestAnswerDeadline**
 - `reviewState.ts` — **mergeBookingReviewStates**

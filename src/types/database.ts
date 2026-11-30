@@ -738,6 +738,9 @@ export interface DbBooking {
   remaining_balance: number;
   payment_status: PaymentStatus;
   payment_method: string | null;
+  /** The card that paid: Stripe brand and last four digits (never the full number). */
+  card_brand?: string | null;
+  card_last4?: string | null;
   payment_intent_id: string | null;
   is_group_booking: boolean;
   group_booking_id: string | null;

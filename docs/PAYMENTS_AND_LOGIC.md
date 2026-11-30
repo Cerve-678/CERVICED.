@@ -186,6 +186,14 @@ included, so it matches the bank statement; and **Due at Appointment**, what's
 still to pay. They always add up to Total. Each booking has its own receipt, so a checkout covering several bookings has
 several receipts whose Paid figures add up to the one bank payment.
 
+The client's receipt (booking details and the PDF) names what paid: **Visa
+•••• 4242**, **Apple Pay · Visa •••• 4242** for a wallet, or **PayPal**.
+`settleCheckout` records the method with the card's brand and last four digits
+(`bookings.card_brand`, `card_last4`; never the full number) when a checkout is
+finalised. Bookings paid before 30 November 2026 show only the method (Card,
+Apple Pay), as nothing recorded their card. The provider's
+invoice shows the method only, never the client's card digits.
+
 ### 1.4 The life of one booking's money (worked example)
 
 Amy books a £60 gel manicure with Jo and pays in full. Jo's bank payout
