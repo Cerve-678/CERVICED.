@@ -287,6 +287,8 @@ export const mapDbBookingToConfirmed = (db: BookingWithAddOns): ConfirmedBooking
     serviceCharge: db.service_charge ?? 2.99,
     paymentStatus: mapPay(db.payment_status),
     paymentMethod: (db as any).payment_method ?? undefined,
+    cardBrand: db.card_brand ?? undefined,
+    cardLast4: db.card_last4 ?? undefined,
     groupBookingId: db.group_booking_id ?? undefined,
     isGroupBooking: db.is_group_booking ?? undefined,
     groupBookingCount: db.group_booking_count ?? undefined,

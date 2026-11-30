@@ -309,6 +309,9 @@ export interface ConfirmedBooking {
   paymentStatus: PaymentStatus;
   paymentBreakdown?: PaymentBreakdown | undefined;
   paymentMethod?: string | undefined;
+  /** The card that paid (Stripe brand, e.g. 'visa', and last four digits), for the receipt. */
+  cardBrand?: string | undefined;
+  cardLast4?: string | undefined;
   paymentConfirmedAt?: string | undefined;
   transactionId?: string | undefined;
 

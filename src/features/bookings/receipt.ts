@@ -1,6 +1,6 @@
 import type { ConfirmedBooking } from '../../contexts/BookingContext';
 import { formatLongDate, formatShortDate } from '../../utils/dateUtils';
-import { PAYMENT_METHOD_LABELS, calculateBookingPaymentBreakdown } from './paymentPresentation';
+import { PAYMENT_METHOD_LABELS, calculateBookingPaymentBreakdown, paymentMethodLabel } from './paymentPresentation';
 import { formatBookingRef } from './presentation';
 import {
   CVD_MARK_CHOCOLATE,
@@ -171,12 +171,17 @@ const serviceLines = (booking: ConfirmedBooking, payment: { listPrice: number; p
 const appointmentWhen = (booking: ConfirmedBooking) =>
   [booking.bookingDate ? formatLongDate(booking.bookingDate) : null, booking.bookingTime].filter(Boolean).join(' · ') || '—';
 
-// No card brand or last four is stored for a payment yet, so the method is
-// the generic label; "—" when nothing has been paid through the app at all.
-const methodLabel = (booking: ConfirmedBooking, isUnpaid: boolean) => {
+// The client's receipt names the card that paid ("Visa •••• 4242", or
+// "Apple Pay · Visa •••• 4242"); "—" when nothing has been paid through the
+// app at all.
+const methodLabel = (booking: ConfirmedBooking, isUnpaid: boolean) =>
+  isUnpaid ? '—' : paymentMethodLabel(booking);
+
+// The provider's invoice says only how the client paid (Card, Apple Pay,
+// PayPal), never which card: the client's card digits aren't the provider's.
+const invoiceMethodLabel = (booking: ConfirmedBooking, isUnpaid: boolean) => {
   if (isUnpaid) return '—';
-  const method = (booking as { paymentMethod?: string }).paymentMethod;
-  return method ? PAYMENT_METHOD_LABELS[method] ?? 'Card' : 'Card';
+  return booking.paymentMethod ? PAYMENT_METHOD_LABELS[booking.paymentMethod] ?? 'Card' : 'Card';
 };
 
 /** The client's shareable receipt, on the plum client letterhead. Deposits are
@@ -273,7 +278,7 @@ export function buildProviderInvoiceHTML(booking: ConfirmedBooking): string {
     when: endTime ? `${appointmentWhen(booking)} – ${endTime}` : appointmentWhen(booking),
     reference: formatBookingRef(booking),
     issued: formatShortDate(new Date()),
-    method: methodLabel(booking, payment.isUnpaid),
+    method: invoiceMethodLabel(booking, payment.isUnpaid),
     lines: serviceLines(booking, payment),
     total: providerTotal,
     state,
