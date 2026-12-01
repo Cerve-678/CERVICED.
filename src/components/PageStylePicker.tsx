@@ -5,6 +5,7 @@
 // changes — the logo frame, the heading voice and the card surface — rather
 // than a screenshot, so it stays right for every colour set.
 
+import { velvetNameStops } from "../features/providers/heroes/VelvetHero";
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -174,6 +175,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
   collage: { text: 'BOOK A SERVICE' },
+  velvet: { lead: 'THE', text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -487,6 +489,15 @@ function MiniProfile({
       case 'osBar':
         // Desktop: the title is in the window's bar round the services (below).
         return null;
+      case 'velvetTab':
+        // Velvet: the title in an outlined pill, light then bold caps.
+        return (
+          <View style={[mini.velvetPill, { borderColor: withAlpha(ink, 0.7) }]}>
+            <Text style={[mini.velvetText, { color: ink }]} numberOfLines={1}>
+              <Text style={mini.velvetLead}>{heading.lead} </Text>{heading.text}
+            </Text>
+          </View>
+        );
       case 'rawIndex':
         return (
           <View style={mini.rawRow}>
@@ -791,6 +802,9 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'flat':
         return <View key={key} style={[mini.card, { backgroundColor: '#FFFFFF', borderRadius: 2 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'velvetTab':
+        // Velvet: a rounded outline.
+        return <View key={key} style={[mini.card, { borderWidth: 1, borderColor: withAlpha(ink, 0.6), borderRadius: 8, backgroundColor: 'transparent' }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'outline':
         return <View key={key} style={[mini.card, { borderWidth: 1, borderColor: withAlpha(accent, 0.6), borderRadius: 0 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'paper':
@@ -981,6 +995,11 @@ function MiniProfile({
           // Torn Paper: the name as a chunky sticker in the accent.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'velvetCurtain' ? (
+          // Velvet: the name in brushed metal, lowercase, over the curtain's folds.
+          <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
+            <ChromeText text="name" fontFamily="BodoniModa-Regular" fontSize={30} advance={0.5} stops={velvetNameStops(accent, isDarkColor(heroColours[0]))} depth={0} letterSpacing={-0.5} />
           </View>
         ) : style.hero === 'desktopWindow' ? (
           // Desktop: the name in silver bubble chrome inside a chrome window.
@@ -1551,6 +1570,9 @@ const mini = StyleSheet.create({
   osBubble: { width: 4, height: 4, borderRadius: 2 },
   osTitle: { marginLeft: 2, fontFamily: 'Montserrat-ExtraBold', fontSize: 5, color: '#1B1E22' },
   osInner: { paddingHorizontal: 4 },
+  velvetPill: { alignSelf: 'center', borderWidth: 1, borderRadius: 999, paddingHorizontal: 5, paddingVertical: 1 },
+  velvetText: { fontFamily: 'Montserrat-Medium', fontSize: 7, letterSpacing: 0.6 },
+  velvetLead: { fontFamily: 'Jost-Light' },
   osPill: { width: 14, height: 6, borderRadius: 3, borderWidth: 1, borderColor: '#2B2F36', backgroundColor: '#D6DCE2' },
   railRow: { flexDirection: 'row', gap: 4, minHeight: 50 },
   rail: { width: 11, borderRadius: 2, overflow: 'hidden' },

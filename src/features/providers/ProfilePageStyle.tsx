@@ -876,6 +876,20 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "velvetTab": {
+      // Velvet: an outlined pill, the lead-in in light caps and the name in
+      // bold caps ("STUDIO HOURS"), filled with the page colour so it breaks
+      // its box's top line.
+      const [lead, rest] = pair;
+      return (
+        <View {...a11y} accessible style={[headingStyles.velvetPill, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
+          <Text style={[headingStyles.velvetText, { color: color ?? ink }]} numberOfLines={1}>
+            {lead ? <Text style={headingStyles.velvetLead}>{lead.toUpperCase()} </Text> : null}
+            <Text style={headingStyles.velvetName}>{rest.toUpperCase()}</Text>
+          </Text>
+        </View>
+      );
+    }
     case "twoToneCaps": {
       // Poster: huge heavy caps on the left, the lead word in the ink and the
       // rest in the accent, lifted on a dark page so the pink still reads.
@@ -1037,6 +1051,19 @@ export function showsDividerAbove(pageStyle: PageStyle | undefined, section: Pag
   return true;
 }
 
+/** Velvet: which side of its box each section's pill sits on, so they swap down the page. */
+const VELVET_TAB_SIDE: Partial<Record<PageSectionKey, "left" | "right">> = {
+  about: "left",
+  services: "right",
+  portfolio: "left",
+  policies: "right",
+  reviews: "left",
+  info: "right",
+  policyPages: "left",
+  faq: "right",
+  aftercare: "left",
+};
+
 export function PageSection(props: PageSectionProps) {
   const pageStyle = props.palette.pageStyle;
   if (!pageStyle?.divider || !showsDividerAbove(pageStyle, props.section)) return <PageSectionSurface {...props} />;
@@ -1117,6 +1144,33 @@ function PageSectionSurface({
         <HeadingLine headingRight={headingRight}>
           <PageSectionHeading section={section} palette={band} title={title} />
         </HeadingLine>
+        {children}
+      </View>
+    );
+  }
+
+  if (pageStyle.cards === "velvetTab") {
+    // Velvet: hours and contact are rows of metal pills with no box, so
+    // their pill sits centred over them; every other section is a rounded
+    // box with its pill set into the top line, swapping sides as you go.
+    if (bare || (pageStyle.metalRows && (section === "hours" || section === "contact"))) {
+      return (
+        <View style={[surfaceStyles.onPage, style]}>
+          <View style={surfaceStyles.velvetOnPageTitle}>
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </View>
+          {headingRight ? <View style={surfaceStyles.velvetOnPageRight}>{headingRight}</View> : null}
+          {children}
+        </View>
+      );
+    }
+    const side = VELVET_TAB_SIDE[section] ?? "left";
+    return (
+      <View style={[surfaceStyles.velvetBox, { borderColor: withAlpha(sheetInk(palette.background).text, 0.6) }, style]}>
+        <View style={[surfaceStyles.velvetTab, side === "right" ? surfaceStyles.velvetTabRight : surfaceStyles.velvetTabLeft]} pointerEvents="box-none">
+          <PageSectionHeading section={section} palette={palette} title={title} />
+        </View>
+        {headingRight ? <View style={side === "right" ? surfaceStyles.velvetRightLow : surfaceStyles.legendRight}>{headingRight}</View> : null}
         {children}
       </View>
     );
@@ -2767,6 +2821,11 @@ function AccordionPolicies({
 }
 
 const headingStyles = StyleSheet.create({
+  // Velvet: the pill and its two weights of caps.
+  velvetPill: { alignSelf: "center", borderWidth: 1.2, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
+  velvetText: { fontSize: 13, lineHeight: 18, letterSpacing: 1.2 },
+  velvetLead: { fontFamily: "Jost-Light" },
+  velvetName: { fontFamily: "Montserrat-Medium" },
   // Raw, Lookbook and Cover Story (2026-11-29).
   rawRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12, alignSelf: "stretch" },
   rawTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, flexShrink: 1 },
@@ -2998,6 +3057,14 @@ const surfaceStyles = StyleSheet.create({
     marginBottom: 30,
   },
   outlineBare: { paddingHorizontal: 10 },
+  // Velvet: a rounded box, its pill set into the top line on one side.
+  velvetBox: { borderWidth: 1.2, borderRadius: 28, paddingHorizontal: 16, paddingTop: 30, paddingBottom: 16, marginTop: 16, marginBottom: 30 },
+  velvetTab: { position: "absolute", top: -15 },
+  velvetTabLeft: { left: 18 },
+  velvetTabRight: { right: 18 },
+  velvetRightLow: { position: "absolute", top: 6, left: 14 },
+  velvetOnPageTitle: { alignItems: "center", marginBottom: 14 },
+  velvetOnPageRight: { alignSelf: "flex-end", marginBottom: 6 },
   legendWrap: { position: "absolute", top: -16, left: 0, right: 0, alignItems: "center" },
   legendRight: { position: "absolute", top: 6, right: 10 },
   centred: { alignItems: "center" },

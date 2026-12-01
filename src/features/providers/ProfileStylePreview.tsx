@@ -31,6 +31,7 @@ import { ProviderPortfolioSection } from "./ProviderProfileSections";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { formatDurationMinutes } from "../../utils/dateUtils";
 import { formatAddOnExtraTime } from "../bookings/addOnTime";
+import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
@@ -321,6 +322,8 @@ export function ProfileStylePreview({
   // Desktop: rows in a window, a small chrome pill.
   const osRows = pageStyle.serviceLayout === "osRows";
   const osBook = pageStyle.buttonShape === "osPill";
+  // Velvet: brushed metal from the accent.
+  const metalBook = pageStyle.buttonShape === "metalPill";
   const visitBook = pageStyle.buttonShape === "visit";
   const chromeBook = pageStyle.buttonShape === "chrome";
   const dollBook = pageStyle.buttonShape === "dollPill";
@@ -741,11 +744,12 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
                   {chromeBook ? <ChromeSheen radius={100} /> : null}
                   {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
                   {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
+                  {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -1000,6 +1004,8 @@ const styles = StyleSheet.create({
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
   worksName: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 17 },
+  bookMetal: { backgroundColor: "transparent", borderWidth: 1.2, overflow: "hidden" },
+  bookMetalText: { fontFamily: "Montserrat-Medium", fontWeight: "400", letterSpacing: 1.4, textTransform: "uppercase", zIndex: 1 },
   bookOs: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden" },
   bookOsText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.2, zIndex: 1 },
   bookBlockText: { fontFamily: "Anton-Regular", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.4 },

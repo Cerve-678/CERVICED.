@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
+import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
 import {
   FlatList,
   ScrollView,
@@ -368,6 +369,8 @@ export function ProviderPageServices({
   const blockButtons = pageStyle.buttonShape === "block";
   // Desktop: a small chrome pill with a dark outline.
   const osButtons = pageStyle.buttonShape === "osPill";
+  // Velvet: a pill of brushed metal from the accent.
+  const metalButtons = pageStyle.buttonShape === "metalPill";
   // Custom's The Works: no fill, the word in an italic serif between two rules.
   const visitButtons = pageStyle.buttonShape === "visit";
   // Stepped and Desktop: the list sits in its rail's column or its window,
@@ -837,6 +840,7 @@ export function ProviderPageServices({
                           dollButtons && !fullyBooked && styles.dollButton,
                           blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
                           osButtons && !fullyBooked && styles.osButton,
+                          metalButtons && !fullyBooked && [styles.metalButton, { borderColor: withAlpha(SV.text, 0.6) }],
                           visitButtons && [styles.visitButton, { borderColor: fullyBooked ? SV.border : SV.text }],
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
@@ -866,6 +870,7 @@ export function ProviderPageServices({
                             dollButtons && !fullyBooked && styles.dollButtonText,
                             blockButtons && !fullyBooked && [styles.blockButtonText, { color: OP.bg }],
                             osButtons && !fullyBooked && styles.osButtonText,
+                            metalButtons && !fullyBooked && [styles.metalButtonText, { color: velvetMetalInk(adaptiveAccentColor) }],
                             visitButtons && [styles.visitButtonText, { color: fullyBooked ? SV.sub : SV.text }],
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
@@ -890,6 +895,7 @@ export function ProviderPageServices({
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
+                        {metalButtons && !fullyBooked ? <VelvetSheen accent={adaptiveAccentColor} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
                             <Ionicons name="chevron-forward" size={11} color={pillInk} />
@@ -1335,6 +1341,8 @@ const styles = StyleSheet.create({
   // Desktop (2026-12-01).
   serviceNameOs: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 14 },
   osPrice: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14 },
+  metalButton: { backgroundColor: "transparent", borderRadius: 999, borderWidth: 1.2, overflow: "hidden", shadowOpacity: 0, elevation: 0 },
+  metalButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10.5, letterSpacing: 1.6, textTransform: "uppercase", zIndex: 1 },
   osButton: { backgroundColor: "transparent", borderRadius: 999, borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden", shadowOpacity: 0, elevation: 0 },
   osButtonText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", zIndex: 1 },
   railFlushMargin: { marginHorizontal: 0 },
