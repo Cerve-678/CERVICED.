@@ -5,7 +5,7 @@
 
 #generated
 
-**4622 functions** across **743 files**.
+**4623 functions** across **743 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -380,7 +380,7 @@
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
-- `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero**
+- `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 
 ### `src/features/providers/page/` (8)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
