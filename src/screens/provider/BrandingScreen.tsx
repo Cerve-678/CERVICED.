@@ -151,6 +151,9 @@ export default function BrandingScreen({ navigation }: any) {
   const [customAccent, setCustomAccent]       = useState('#D98BA6');
   const [sheetColor, setSheetColor]           = useState(SHEET_BG);
   const [heroFinish, setHeroFinish]           = useState<HeroFinish>(DEFAULT_HERO_FINISH);
+  // True once the provider has chosen a finish (or saved one other than the
+  // default), so picking another background no longer switches it to Sheen.
+  const finishPickedRef = useRef(false);
   const [cardShape, setCardShape]             = useState<CardShape>(DEFAULT_CARD_SHAPE);
   const [pageStyle, setPageStyle]             = useState<PageStyleKey>(DEFAULT_PAGE_STYLE);
   const [policyLook, setPolicyLook]           = useState<PolicyPictureLook>(DEFAULT_POLICY_PICTURE_LOOK);
@@ -240,6 +243,7 @@ export default function BrandingScreen({ navigation }: any) {
         setMonogramLetters(cachedMonogram);
         setSheetColor(sheet);
         setHeroFinish(finish);
+        finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
         const custom = decodeCustomTheme(base);
         if (custom) {
           setThemeChoice('custom');
@@ -273,6 +277,7 @@ export default function BrandingScreen({ navigation }: any) {
           setMonogramLetters(savedMonogram);
           setSheetColor(sheet);
           setHeroFinish(finish);
+          finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
           const custom = decodeCustomTheme(base);
           if (custom) {
             setThemeChoice('custom');
@@ -565,7 +570,7 @@ export default function BrandingScreen({ navigation }: any) {
       : preset?.tokens.gradient ?? [preset?.tokens.hero ?? next.customBackdrop, next.sheetColor];
     setAccentColor(accent);
     setGradient(resolvedGradient);
-    setHeroFinish(current => heroFinishAfterBackgroundChange(current, limited));
+    setHeroFinish(current => heroFinishAfterBackgroundChange(current, limited, finishPickedRef.current));
   }, [limited]);
 
   // The preview's words follow the backdrop's lead colour, so pale sets like
@@ -970,7 +975,10 @@ export default function BrandingScreen({ navigation }: any) {
                         onPress={() => {
                           Haptics.selectionAsync().catch(() => {});
                           if (locked) showLocked();
-                          else setHeroFinish(f.key);
+                          else {
+                            finishPickedRef.current = true;
+                            setHeroFinish(f.key);
+                          }
                         }}
                         activeOpacity={0.8}
                         accessibilityRole="button"

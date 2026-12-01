@@ -739,6 +739,9 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.labelCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'sheer':
         return <View key={key} style={[mini.card, mini.sheerCard, { borderColor: withAlpha(ink, 0.42) }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'archGlass':
+        // Artist: an arch of glass, outlined in the accent.
+        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: accent }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'raised':
         return <View key={key} style={[mini.card, mini.raisedCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'clipped':
@@ -896,9 +899,8 @@ function MiniProfile({
             <Text style={[mini.estName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>name</Text>
           </View>
         ) : style.hero === 'artistSpotlight' ? (
-          // Artist: a photo fading into the page, the name in caps with script across it.
-          <View style={[mini.coverHero, { backgroundColor: blend(accent, '#000000', 0.3) }]}>
-            <View style={mini.artistFade} />
+          // Artist: on the veil, the name in caps with script across it.
+          <View style={mini.coverHero}>
             <Text style={mini.artistName} numberOfLines={1}>NAME</Text>
             <Text style={[mini.artistScript, { color: blend(accent, '#FFFFFF', 0.6) }]} numberOfLines={1}>script</Text>
           </View>
@@ -1400,8 +1402,8 @@ const mini = StyleSheet.create({
   estStack: { alignItems: 'center' },
   estScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 15, lineHeight: 23, paddingHorizontal: 4 },
   estLabel: { fontFamily: 'TenorSans_400Regular', fontSize: 5, letterSpacing: 1.5, marginTop: -3 },
-  artistFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, backgroundColor: 'rgba(0,0,0,0.25)' },
-  artistName: { fontFamily: 'CormorantGaramond-Light', fontSize: 24, lineHeight: 28, letterSpacing: 2, color: '#FFFFFF', textAlign: 'center', marginTop: 30 },
+  archCard: { borderTopLeftRadius: 40, borderTopRightRadius: 40, paddingTop: 12 },
+  artistName: { fontFamily: 'CormorantGaramond-Light', fontSize: 24, lineHeight: 28, letterSpacing: 2, color: '#FFFFFF', textAlign: 'center', marginTop: 14 },
   artistScript: { fontFamily: 'Allura-Regular', fontSize: 18, lineHeight: 27, textAlign: 'center', marginTop: -10, marginLeft: 26, paddingHorizontal: 4 },
   artistRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   artistLead: { fontFamily: 'Allura-Regular', fontSize: 15, lineHeight: 22, paddingHorizontal: 3 },

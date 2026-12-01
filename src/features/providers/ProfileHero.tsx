@@ -1632,15 +1632,13 @@ function ProfileHeroLayoutBody({
       );
 
     case "artistSpotlight":
-      // Artist: a photo across the top, the name in caps and glowing script,
-      // then "Meet your artist" in an arch (heroes/ArtistHero).
+      // Artist: on the veil, the name in caps and glowing script, then
+      // "Meet your artist" in an arch (heroes/ArtistHero).
       return (
         <ArtistHero
           name={name}
           kicker={kicker}
           heroText={heroText}
-          heroSub={heroSub}
-          heroColour={heroColour}
           heroIsDark={heroIsDark}
           accent={heroAccent}
           shadow={shadow}
@@ -1648,8 +1646,6 @@ function ProfileHeroLayoutBody({
           about={about}
           details={details}
           tick={tick}
-          photo={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           pickedNameStyle={pickedName(70)}
         />
       );
@@ -1953,7 +1949,8 @@ export function detailsInOneRow(pageStyle: PageStyle): boolean {
  */
 export function heroIsDarkForStyle(pageStyle: PageStyle): boolean {
   // Neon's sign hangs on a dark wall that fills the whole top (NeonHero).
-  return pageStyle.hero === "veil" || pageStyle.hero === "neonSign";
+  // Artist's name sits on the same veil as Sheer.
+  return pageStyle.hero === "veil" || pageStyle.hero === "neonSign" || pageStyle.hero === "artistSpotlight";
 }
 
 /** The ink for details on that card. */

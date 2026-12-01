@@ -156,6 +156,7 @@ export type PageCards =
   | 'grouped' // a solid card with round corners and no shadow, like a phone's grouped settings rows (Pure)
   | 'gridBox' // a square card in a fine ink outline, its heading inside (Grid)
   | 'lit'  // a rounded card outlined in the accent, glowing on a dark page (Neon)
+  | 'archGlass' // each section in an arch of see-through glass outlined in the accent with a soft glow, its heading inside at the top (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
   | 'cushion' // a puffy card: big round corners, a soft drop shadow and a light catching its top, the heading inside (Puffy)
@@ -258,7 +259,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
-  | 'artistSpotlight' // a chosen photo the full width of the top fading into the page, the first word of the name in thin spaced caps with the rest glowing in script over its foot, then an arch holding "Meet your artist", the logo in a lit ring and their About (Artist)
+  | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, then an arch holding "Meet your artist", the logo in a lit ring and their About (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
@@ -887,9 +888,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the first: "LASHED by Medea").
   {
-    key: 'artist', name: 'Artist', description: 'Your photo across the top with your name in thin capitals and glowing script, then "Meet your artist" in an arch, soft lit outlines',
-    heading: 'artistCaps', cards: 'lit', policies: 'circles', logo: 'circle',
-    hero: 'artistSpotlight', aboutInHero: true,
+    // Owner, 2026-12-01: "it should kind of be like Sheer" and "arches for
+    // content area": the photo under a veil down the whole page, every
+    // section in an arch of glass.
+    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, every section in an arch of glass',
+    heading: 'artistCaps', cards: 'archGlass', policies: 'circles', logo: 'circle',
+    hero: 'artistSpotlight', aboutInHero: true, veilPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill',
   },
@@ -930,7 +934,6 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'rawGrid': return 1;  // Raw's photo under the name
     case 'lookGrid': return 4; // Lookbook's grid
     case 'magCover': return 1; // Cover Story's cover photo
-    case 'artistSpotlight': return 1; // Artist's photo across the top
     case 'estStrip': return 3; // Established's strip
     default: return 0;
   }
@@ -957,7 +960,6 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'rawGrid': return 390 / 230;      // Raw's photo, edge to edge
     case 'lookGrid': return 194 / 210;     // a quarter of Lookbook's grid
     case 'magCover': return 390 / 520;     // Cover Story's cover
-    case 'artistSpotlight': return 390 / 380; // Artist's photo across the top
     // Established's strip: three across with the middle one taller, or fewer, wider.
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.

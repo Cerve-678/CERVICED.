@@ -91,24 +91,25 @@ function revenueOf(b: BookingWithAddOns): number {
 }
 
 // What one chart bar represents, so the heading names the unit rather than
-// leaving the reader to guess ("Revenue by month" vs "…by day"/"…by quarter").
-type Bucket = 'day' | 'month' | 'quarter';
+// leaving the reader to guess ("Revenue by day" vs "…by week"/"…by month").
+type Bucket = 'day' | 'week' | 'month';
 function bucketOf(range: Range): Bucket {
   switch (range) {
-    case '7d': return 'day';
-    case '90d': return 'quarter';
-    default: return 'month'; // 6mo and All are both monthly buckets
+    case '7d':
+    case '30d': return 'day';
+    case '90d': return 'week';
+    default: return 'month'; // All is monthly
   }
 }
 const REVENUE_BY_KEYS: Record<Bucket, TranslationKey> = {
   day: 'providerBusiness.analytics.revenueBy.day',
+  week: 'providerBusiness.analytics.revenueBy.week',
   month: 'providerBusiness.analytics.revenueBy.month',
-  quarter: 'providerBusiness.analytics.revenueBy.quarter',
 };
 const STRONGEST_KEYS: Record<Bucket, TranslationKey> = {
   day: 'providerBusiness.analytics.insight.strongestDay',
+  week: 'providerBusiness.analytics.insight.strongestWeek',
   month: 'providerBusiness.analytics.insight.strongestMonth',
-  quarter: 'providerBusiness.analytics.insight.strongestQuarter',
 };
 
 /** One plain-English sentence about the selected period, built from the real
@@ -982,10 +983,11 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
 
   const fetchBookingsForRange = useCallback(async () => {
     try {
-      // The default dashboard and six-month chart need only a bounded recent
-      // window. Fetch lifetime history only when the provider explicitly
-      // selects All; long-tenured accounts should not pay that cost on entry.
-      const sinceDays = range === 'all' ? Infinity : 210;
+      // The longest bounded range is 90 days, compared with the 90 before it,
+      // so 180 days (plus a couple of spare) covers every figure. Fetch
+      // lifetime history only when the provider explicitly selects All;
+      // long-tenured accounts should not pay that cost on entry.
+      const sinceDays = range === 'all' ? Infinity : 182;
       const since = range === 'all' ? null : dateToYMD(new Date(Date.now() - sinceDays * 86_400_000));
       const [nextBookings, nextTips] = await Promise.all([
         getProviderBookings(sinceDays),

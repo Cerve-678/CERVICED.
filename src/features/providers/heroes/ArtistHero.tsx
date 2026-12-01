@@ -2,17 +2,17 @@
 //
 // The Artist page style's hero (pageStyles hero 'artistSpotlight'), from the
 // first of the Acuity booking-page templates the owner sent on 2026-12-01
-// ("LASHED by Medea"). One chosen photo runs the full width of the top and
-// fades into the page. Over its foot sits the first word of the name in thin,
-// widely spaced Cormorant capitals, with the rest of the name glowing in an
-// Allura script across it. Then what they do in spaced accent caps, the usual
-// details, and an arch outlined in the accent that holds "Meet your artist",
-// the logo in a lit ring and their About.
+// ("LASHED by Medea"). Like Sheer (owner, 2026-12-01), the page is a veil:
+// their background photo stays behind the whole profile under a dark veil
+// (VeilBackdrop, drawn by the profile and the preview), so this top has no
+// photo of its own. The first word of the name sits in thin, widely spaced
+// Cormorant capitals with the rest glowing in an Allura script across it.
+// Then what they do in spaced accent caps, the usual details, and an arch
+// outlined in the accent holding "Meet your artist", the logo in a lit ring
+// and their About.
 
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { HeroPhoto } from "../HeroPhoto";
+import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
@@ -27,8 +27,6 @@ export function ArtistHero({
   name,
   kicker,
   heroText,
-  heroSub,
-  heroColour,
   heroIsDark,
   accent,
   shadow,
@@ -36,17 +34,12 @@ export function ArtistHero({
   about,
   details,
   tick,
-  photo,
-  onOpenPhoto,
   pickedNameStyle,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
   heroText: string;
-  heroSub: string;
-  /** The colour behind the top, which the photo fades into. */
-  heroColour: string;
   heroIsDark: boolean;
   accent: string;
   /** The hero's text shadow over a dark photo, or null. */
@@ -56,10 +49,6 @@ export function ArtistHero({
   about: React.ReactNode;
   details: React.ReactNode;
   tick: React.ReactNode;
-  /** The chosen photo, if there is one. */
-  photo?: string | undefined;
-  /** Opens the photo full size. Left out in the preview. */
-  onOpenPhoto?: (() => void) | undefined;
   /** Their Business Name Font for the capitals, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
@@ -69,22 +58,7 @@ export function ArtistHero({
   const core = heroIsDark ? blend(accent, "#FFFFFF", 0.7) : accent;
   const ring = { shadowColor: accent, shadowOpacity: heroIsDark ? 0.8 : 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 0 } };
   return (
-    // The top sits on one solid colour, the one the photo fades into, so the
-    // fade never meets a different shade of the backdrop gradient behind it.
-    <View style={[styles.wrap, { backgroundColor: heroColour }]}>
-      <TouchableOpacity
-        style={[styles.photo, { backgroundColor: blend(accent, "#000000", 0.35) }]}
-        disabled={!photo || !onOpenPhoto}
-        onPress={onOpenPhoto}
-        accessibilityRole={photo && onOpenPhoto ? "imagebutton" : undefined}
-        accessibilityLabel={photo ? tr("discover.page.featuredWork", { name }) : undefined}
-        activeOpacity={0.95}
-      >
-        {photo ? <HeroPhoto uri={photo} /> : null}
-        <LinearGradient colors={["rgba(0,0,0,0.3)", "rgba(0,0,0,0)"]} style={styles.shadeTop} pointerEvents="none" />
-        <LinearGradient colors={[withAlpha(heroColour, 0), heroColour]} style={styles.fade} pointerEvents="none" />
-      </TouchableOpacity>
-
+    <View style={styles.wrap}>
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
         <View style={styles.leadRow}>
           <Text
@@ -127,12 +101,8 @@ export function ArtistHero({
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: "100%", paddingBottom: 26 },
-  photo: { height: 380, overflow: "hidden" },
-  shadeTop: { position: "absolute", top: 0, left: 0, right: 0, height: 150 },
-  fade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 210 },
-  // Lifted over the foot of the photo, where it has faded into the page.
-  nameBlock: { marginTop: -118, alignItems: "center", paddingHorizontal: 16 },
+  wrap: { width: "100%", paddingTop: 36, paddingBottom: 26 },
+  nameBlock: { alignItems: "center", paddingHorizontal: 16 },
   leadRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, maxWidth: "100%" },
   lead: { fontFamily: "CormorantGaramond-Light", letterSpacing: 6, textAlign: "center", flexShrink: 1 },
   // Allura's loops reach past its letters and RN clips outside the text box:

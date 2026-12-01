@@ -25,25 +25,25 @@ describe('analytics period windows', () => {
     expect(prev).toEqual({ start: '2026-09-14', end: '2026-09-20' });
   });
 
-  it('the 30d range is the last 6 calendar months, the current one partial', () => {
-    expect(currentWindow('30d', TODAY)).toEqual({ start: '2026-04-01', end: TODAY });
+  it('30d is today plus the 29 days before it', () => {
+    expect(currentWindow('30d', TODAY)).toEqual({ start: '2026-08-29', end: TODAY });
   });
 
-  it('the previous 30d window is the 6 calendar months before that, with no gap or overlap', () => {
+  it('the previous 30d window is the 30 days before that, with no gap or overlap', () => {
     const cur = currentWindow('30d', TODAY)!;
     const prev = previousWindow('30d', TODAY)!;
-    expect(prev).toEqual({ start: '2025-10-01', end: '2026-03-31' });
+    expect(prev).toEqual({ start: '2026-07-30', end: '2026-08-28' });
     expect(addDays(prev.end, 1)).toBe(cur.start);
   });
 
-  it('90 days is the last 5 quarters (15 months), the current one partial', () => {
-    expect(currentWindow('90d', TODAY)).toEqual({ start: '2025-07-01', end: TODAY });
+  it('90d is today plus the 89 days before it, about three months', () => {
+    expect(currentWindow('90d', TODAY)).toEqual({ start: '2026-06-30', end: TODAY });
   });
 
-  it('the previous 90-day window is the 5 quarters before that, with no gap or overlap', () => {
+  it('the previous 90d window is the 90 days before that, with no gap or overlap', () => {
     const cur = currentWindow('90d', TODAY)!;
     const prev = previousWindow('90d', TODAY)!;
-    expect(prev).toEqual({ start: '2024-04-01', end: '2025-06-30' });
+    expect(prev).toEqual({ start: '2026-04-01', end: '2026-06-29' });
     expect(addDays(prev.end, 1)).toBe(cur.start);
   });
 
@@ -53,8 +53,8 @@ describe('analytics period windows', () => {
     expect(previousPeriodLabel('all')).toBeNull();
     expect(inWindow('1999-01-01', null)).toBe(true);
     expect(previousPeriodLabel('7d')).toBe('previous 7 days');
-    expect(previousPeriodLabel('30d')).toBe('previous 6 months');
-    expect(previousPeriodLabel('90d')).toBe('previous 5 quarters');
+    expect(previousPeriodLabel('30d')).toBe('previous 30 days');
+    expect(previousPeriodLabel('90d')).toBe('previous 90 days');
   });
 
   it('month arithmetic survives a short month', () => {
@@ -74,27 +74,24 @@ describe('chart buckets tile the range exactly', () => {
     }
   });
 
-  it('30d: 6 single-month bars, April through the partial September', () => {
+  it('30d: one bar per day, contiguous, ends today', () => {
     const buckets = chartBuckets('30d', TODAY);
-    expect(buckets.map(({ label: _label, ...rest }) => rest)).toEqual([
-      { start: '2026-04-01', end: '2026-04-30' },
-      { start: '2026-05-01', end: '2026-05-31' },
-      { start: '2026-06-01', end: '2026-06-30' },
-      { start: '2026-07-01', end: '2026-07-31' },
-      { start: '2026-08-01', end: '2026-08-31' },
-      { start: '2026-09-01', end: TODAY },
-    ]);
+    expect(buckets).toHaveLength(30);
+    expect(buckets[0]).toEqual({ label: '29 Aug', start: '2026-08-29', end: '2026-08-29' });
+    expect(buckets[29]!.end).toBe(TODAY);
+    for (let i = 1; i < buckets.length; i++) {
+      expect(addDays(buckets[i - 1]!.end, 1)).toBe(buckets[i]!.start);
+    }
   });
 
-  it('90d: 5 quarter bars, contiguous back to last September, one genuinely starting in April', () => {
+  it('90d: weekly bars back from today, the oldest the 6 days left over, covering exactly 90 days', () => {
     const buckets = chartBuckets('90d', TODAY);
-    expect(buckets.map(({ label: _label, ...rest }) => rest)).toEqual([
-      { start: '2025-07-01', end: '2025-09-30' },
-      { start: '2025-10-01', end: '2025-12-31' },
-      { start: '2026-01-01', end: '2026-03-31' },
-      { start: '2026-04-01', end: '2026-06-30' },
-      { start: '2026-07-01', end: TODAY },
-    ]);
+    const window = currentWindow('90d', TODAY)!;
+    expect(buckets).toHaveLength(13);
+    expect(buckets[0]).toEqual({ label: '30 Jun', start: '2026-06-30', end: '2026-07-05' });
+    expect(buckets[1]).toMatchObject({ start: '2026-07-06', end: '2026-07-12' });
+    expect(buckets[12]).toMatchObject({ start: '2026-09-21', end: TODAY });
+    expect(buckets[0]!.start).toBe(window.start);
     for (let i = 1; i < buckets.length; i++) {
       expect(addDays(buckets[i - 1]!.end, 1)).toBe(buckets[i]!.start);
     }

@@ -1040,6 +1040,19 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "archGlass") {
+    // Artist: the section in an arch of see-through glass, outlined in the
+    // accent with a soft glow, its heading inside at the top of the arch.
+    return (
+      <View style={[surfaceStyles.block, style]}>
+        <View style={[surfaceStyles.archGlass, archGlassSurface(palette.accent, palette.background)]}>
+          {heading}
+          {children}
+        </View>
+      </View>
+    );
+  }
+
   if (pageStyle.cards === "sheer") {
     // Sheer: the heading on the page, the content in a see-through hairline box.
     return (
@@ -1293,6 +1306,19 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  glowing round its edge like a tube. On a pale page the glow would only
  *  read as a smudge, so it's the outline alone there. iOS draws the glow;
  *  Android draws the outline. */
+/** Artist's arch of glass: see-through, a fine accent outline and a soft glow on a dark page. */
+export function archGlassSurface(accent: string, sheet: string): ViewStyle {
+  const dark = isDarkColor(sheet);
+  return {
+    backgroundColor: dark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.4)",
+    borderColor: withAlpha(dark ? blend(accent, "#FFFFFF", 0.25) : accent, 0.6),
+    shadowColor: accent,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: dark ? 0.55 : 0,
+    shadowRadius: 16,
+  };
+}
+
 export function litSurface(card: string, accent: string, sheet: string): ViewStyle {
   const dark = isDarkColor(sheet);
   return {
@@ -1495,6 +1521,9 @@ export function serviceCardSurface(
   switch (style.cards) {
     case "lit":
       return litSurface(colours.card, colours.accent, colours.sheet);
+    case "archGlass":
+      // Artist: each service in a lit outline on the glass, see-through.
+      return { ...litSurface(colours.card, colours.accent, colours.sheet), backgroundColor: isDarkColor(colours.sheet) ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.5)", shadowOpacity: 0 };
     case "pour": {
       // Latte: each service in a soft see-through pill on the services band.
       const band = latteBand(colours.accent, colours.sheet, "services");
@@ -2626,6 +2655,8 @@ const headingStyles = StyleSheet.create({
 });
 
 const surfaceStyles = StyleSheet.create({
+  // Artist: the arch's round top, gently squared at the foot; room at the top for the heading.
+  archGlass: { borderWidth: 1, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingTop: 44, paddingHorizontal: 18, paddingBottom: 20 },
   frosted: {
     padding: 22,
     borderRadius: 26,
