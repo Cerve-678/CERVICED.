@@ -81,10 +81,12 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
 ];
 
 /** Picking a background in Branding switches the finish to Sheen (owner's
- *  call, 2026-12-01); the provider can still pick another finish after. A
- *  link-only pro keeps their finish: Blend is the only one open to them. */
-export function heroFinishAfterBackgroundChange(current: HeroFinish, limited: boolean): HeroFinish {
-  return limited ? current : 'sheen';
+ *  call, 2026-12-01); the provider can still pick another finish after. Once
+ *  they have picked one themselves, a later background keeps it rather than
+ *  going back to Sheen (owner, 2026-12-01). A link-only pro keeps their
+ *  finish: Blend is the only one open to them. */
+export function heroFinishAfterBackgroundChange(current: HeroFinish, limited: boolean, pickedByHand = false): HeroFinish {
+  return limited || pickedByHand ? current : 'sheen';
 }
 
 function isHeroFinish(value: string | undefined): value is HeroFinish {
