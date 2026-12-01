@@ -33,6 +33,7 @@ import { formatDurationMinutes } from "../../utils/dateUtils";
 import { formatAddOnExtraTime } from "../bookings/addOnTime";
 import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
+import { VelvetCurtain } from "./heroes/VelvetHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
 import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
@@ -426,6 +427,7 @@ export function ProfileStylePreview({
           <ProfileHeroBackdrop colors={gradient} finish={finish} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
+        {pageStyle.curtainPage ? <VelvetCurtain heroColour={gradient[0] ?? OP.hero} /> : null}
       </View>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>

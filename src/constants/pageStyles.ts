@@ -355,6 +355,8 @@ export interface PageStyle {
   bareVeil?: boolean;
   /** Opening hours and Get in touch as rows of brushed-metal pills, with no box (Velvet). */
   metalRows?: boolean;
+  /** A curtain of soft light behind the whole page, the top included (Velvet). */
+  curtainPage?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -483,7 +485,8 @@ export type PagePattern =
   | 'glow'    // a soft wash of the accent from the top left corner (Retreat)
   | 'lined'  // ruled lines across the page, like a ledger (Ledger)
   | 'dotGrid' // a faint dot grid, like planner paper (Planner)
-  | 'osGrid'; // a fine square grid of lines, like a computer desktop (Desktop)
+  | 'osGrid' // a fine square grid of lines, like a computer desktop (Desktop)
+  | 'curtain'; // soft folds of a curtain, dark and lit stripes down the page (Velvet)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -1046,9 +1049,11 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // pill titles in two weights set into rounded boxes, brushed-metal hours,
   // contact and Book buttons.
   {
-    key: 'velvet', name: 'Velvet', description: 'A curtain of soft light behind your name in brushed metal, titles in pills set into rounded boxes, your hours and Book buttons in brushed metal',
+    key: 'velvet', name: 'Velvet', description: 'A curtain of soft light down the whole page, your whole name in a script of brushed metal, titles in pills set into rounded boxes, your hours and Book buttons in brushed metal',
     heading: 'velvetTab', cards: 'velvetTab', policies: 'hairline', logo: 'circle',
     hero: 'velvetCurtain', aboutInHero: false, metalRows: true, buttonShape: 'metalPill',
+    // Owner, 2026-12-01: the curtain "all the way down", not just the top.
+    curtainPage: true, pagePattern: 'curtain',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 

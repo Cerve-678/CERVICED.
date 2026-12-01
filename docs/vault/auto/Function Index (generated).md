@@ -383,7 +383,7 @@
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
-- `VelvetHero.tsx` — curtainColours · metalBase · **VelvetHero** · **velvetMetal** · **velvetMetalInk** · **velvetNameParts** · **velvetNameStops** · **VelvetSheen**
+- `VelvetHero.tsx` — curtainColours · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
 ### `src/features/providers/page/` (9)
 - `AboutPortrait.tsx` — **AboutWithPortrait**

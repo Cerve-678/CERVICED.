@@ -25,6 +25,7 @@ import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features
 import { heroPhotoFramesOf } from '../features/providers/HeroPhoto';
 import { heroPhotosForPage } from '../features/providers/heroPhotos';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
+import { VelvetCurtain } from '../features/providers/heroes/VelvetHero';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
@@ -364,6 +365,7 @@ function ProviderWebPageContent({
             />
           )}
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
+          {pageStyle.curtainPage ? <VelvetCurtain heroColour={provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView
             ref={scrollRef}
             style={styles.flex}
