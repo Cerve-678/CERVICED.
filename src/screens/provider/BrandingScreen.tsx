@@ -171,6 +171,9 @@ export default function BrandingScreen({ navigation }: any) {
   const [heroLocation, setHeroLocation]       = useState('');
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage]   = useState(false);
+  // Branding → A photo of you (providers.portrait_url), beside their About.
+  const [portraitUrl, setPortraitUrl]         = useState<string | null>(null);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
   const [brandFont, setBrandFont]             = useState<string>(DEFAULT_PROVIDER_FONT);
   const [lockedOpen, setLockedOpen]           = useState(false);
   const [imageToCrop, setImageToCrop]         = useState<string | null>(null);
@@ -259,6 +262,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.accent_color) setAccentColor(data.accent_color);
           if (data.background_image_url) setBackgroundImage(data.background_image_url);
           if (data.logo_url) setLogoUrl(data.logo_url);
+          setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
           const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
@@ -373,6 +377,38 @@ export default function BrandingScreen({ navigation }: any) {
     }
   }, [userId, backgroundImage]);
 
+  // A photo of you: picked square from the library, uploaded straight away
+  // to their own folder (like the logo), saved with the rest on Save.
+  const choosePortrait = useCallback(async () => {
+    if (!userId) return;
+    let permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    if (!permission.granted) permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(tr('providerProfile.portfolio.permissionTitle'), tr('providerProfile.ui.allowAccessToYourPhotoLibrary'));
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    if (result.canceled || !result.assets[0]) return;
+    const previous = portraitUrl;
+    const localUri = result.assets[0].uri;
+    setPortraitUrl(localUri);
+    setUploadingPortrait(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    try {
+      setPortraitUrl(await uploadToStorage('provider-logos', `${userId}/portrait-${Date.now()}.jpg`, localUri));
+    } catch (e: any) {
+      setPortraitUrl(previous);
+      Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not upload that photo. Please try again.', 'BrandingScreen.portrait'));
+    } finally {
+      setUploadingPortrait(false);
+    }
+  }, [userId, portraitUrl]);
+
+  const removePortrait = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setPortraitUrl(null);
+  }, []);
+
   const removeImage = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setBackgroundImage(null);
@@ -454,6 +490,7 @@ export default function BrandingScreen({ navigation }: any) {
         gradient: resolvedGradient,
         accent_color: resolvedAccent,
         background_image_url: backgroundImage,
+        portrait_url: portraitUrl,
         profile_theme: resolvedProfileTheme,
         brand_font: brandFont,
       });
@@ -494,7 +531,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, brandFont, heroPicked, heroFrames, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -594,6 +631,7 @@ export default function BrandingScreen({ navigation }: any) {
               name={profileName}
               logoUri={logoUrl}
               logoFraming={logoFraming}
+              portraitUri={portraitUrl}
               metaLabels={metaLabels}
               pillLabels={pillLabels}
               kicker={heroKicker}
@@ -722,6 +760,36 @@ export default function BrandingScreen({ navigation }: any) {
                   subColor={P.sub}
                   borderColor={P.border}
                 />
+              </View>
+
+              {/* A photo of you: beside their About on every page style. */}
+              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+                <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
+                <Text style={[styles.sectionSub, { color: P.sub }]}>
+                  Optional. Clients see it in a circle beside your About, so they know who they're booking with.
+                </Text>
+                <View style={styles.portraitRow}>
+                  <TouchableOpacity onPress={choosePortrait} activeOpacity={0.8} disabled={uploadingPortrait} accessibilityRole="button" accessibilityLabel={portraitUrl ? 'Change your photo' : 'Add a photo of you'}>
+                    {portraitUrl ? (
+                      <Image source={{ uri: portraitUrl }} style={[styles.portrait, { borderColor: P.border }]} fadeDuration={0} />
+                    ) : (
+                      <View style={[styles.portrait, styles.portraitEmpty, { borderColor: P.border, backgroundColor: P.surface }]}>
+                        <Text style={[styles.portraitPlus, { color: P.sub }]}>+</Text>
+                      </View>
+                    )}
+                    {uploadingPortrait ? <ActivityIndicator style={StyleSheet.absoluteFill} color={P.text} /> : null}
+                  </TouchableOpacity>
+                  <View style={styles.portraitActions}>
+                    <TouchableOpacity onPress={choosePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
+                      <Text style={[styles.portraitAction, { color: P.text }]}>{portraitUrl ? 'Change photo' : 'Add a photo'}</Text>
+                    </TouchableOpacity>
+                    {portraitUrl ? (
+                      <TouchableOpacity onPress={removePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
+                        <Text style={[styles.portraitAction, { color: P.sub }]}>Remove</Text>
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </View>
               </View>
 
               {/* Your Photos (Editorial, Bow, Snapshot, Hush): the photos their hero opens on. */}
@@ -1243,6 +1311,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 4,
   },
+  portraitRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  portrait: { width: 84, height: 84, borderRadius: 42, borderWidth: 1.5 },
+  portraitEmpty: { alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed' },
+  portraitPlus: { fontSize: 30, lineHeight: 34 },
+  portraitActions: { gap: 12 },
+  portraitAction: { fontFamily: 'BakbakOne-Regular', fontSize: 14 },
   monogramInput: {
     borderWidth: 1,
     borderRadius: 12,

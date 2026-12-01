@@ -296,6 +296,8 @@ export interface DbProvider {
   /** Per-card framing for the small and large Home cards. Null = every card
    *  fills and centres the logo. */
   logo_framing: LogoFraming | null;
+  /** Branding → A photo of you: an optional photo of the provider themselves. */
+  portrait_url?: string | null;
   gradient: string[] | null;
   accent_color: string | null;
   background_image_url: string | null;
@@ -1052,6 +1054,7 @@ export type ProviderWithServices = Pick<
   | "about_text"
   | "logo_url"
   | "logo_framing"
+  | "portrait_url"
   | "gradient"
   | "accent_color"
   | "background_image_url"

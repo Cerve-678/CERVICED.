@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  cerviced-71 (this session), 2026-12-01: 20261201100000_provider_portrait_photo (PR feat/provider-meet-me-photo), waiting on the user's OK to apply
 ```
 
 ### Applied 2026-11-30 (waitlist sign-ups emailed to support)

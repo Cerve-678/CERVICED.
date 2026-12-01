@@ -24,6 +24,7 @@ import type { ProviderStatKind } from "../../../types/database";
 import { slotsPillText } from "../../../utils/slotsRowText";
 import { RecommendBadge, type useProviderRecommend } from "../../social/ProviderRecommend";
 import { ExpandableAboutText } from "../ExpandableAboutText";
+import { AboutWithPortrait } from "./AboutPortrait";
 import type { PageJumpTarget } from "./jumpTargets";
 import {
   DETAILS_OWN_LINE,
@@ -496,14 +497,16 @@ export function ProviderPageHero({
             // Arch and Framed carry their About up here, so the page
             // doesn't repeat it as a section.
             <View ref={aboutCardRef} collapsable={false}>
-              <ExpandableAboutText
-                text={provider.aboutText}
-                translate
-                textStyle={[styles.heroAboutText, { color: heroText }, heroIsDark && styles.heroTextShadow, bodyFont]}
-                linkStyle={styles.moreButton}
-                linkTextStyle={[styles.moreButtonText, { color: heroText }]}
-                onCollapse={onAboutCollapse}
-              />
+              <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={heroText}>
+                <ExpandableAboutText
+                  text={provider.aboutText}
+                  translate
+                  textStyle={[styles.heroAboutText, { color: heroText }, heroIsDark && styles.heroTextShadow, bodyFont]}
+                  linkStyle={styles.moreButton}
+                  linkTextStyle={[styles.moreButtonText, { color: heroText }]}
+                  onCollapse={onAboutCollapse}
+                />
+              </AboutWithPortrait>
             </View>
           ) : null
         }

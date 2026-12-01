@@ -937,6 +937,7 @@ const PROVIDER_PROFILE_PUBLIC_FIELDS = `
   about_text,
   logo_url,
   logo_framing,
+  portrait_url,
   gradient,
   accent_color,
   background_image_url,
@@ -1532,13 +1533,14 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
   profile_theme: string | null;
   brand_font: string | null;
   logo_url: string | null;
+  portrait_url: string | null;
 } | null> {
   // The provider's own row, read by their own user id — Branding edits it, so
   // there's no has_gone_live filter. logo_url is read only so Custom can offer
   // colours from the logo.
   const { data, error } = await supabase
     .from("providers")
-    .select("id, gradient, accent_color, background_image_url, profile_theme, brand_font, logo_url")
+    .select("id, gradient, accent_color, background_image_url, profile_theme, brand_font, logo_url, portrait_url")
     .eq("user_id", userId)
     .order("is_active", { ascending: false })
     .order("created_at", { ascending: true })
@@ -1553,6 +1555,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
     profile_theme: string | null;
     brand_font: string | null;
     logo_url: string | null;
+    portrait_url: string | null;
   };
 }
 
