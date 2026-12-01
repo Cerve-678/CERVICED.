@@ -437,7 +437,7 @@ export type ServiceLayout =
   | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
-  | 'inkRows'  // no photos: each a rounded box in the page's ink, the name in heavy caps, a square Book in the page's colour (Collage)
+  | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */

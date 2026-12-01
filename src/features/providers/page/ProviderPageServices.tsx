@@ -341,15 +341,16 @@ export function ProviderPageServices({
   // Storefront: two across, each photo standing in a soft arched frame.
   const serviceArches = pageStyle.serviceLayout === "archTiles";
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks;
-  // Collage: no photos, each service a rounded box in the page's ink like its
-  // contact and hours boxes, the name in heavy caps, a square Book in the page colour.
+  // Collage: no photos, each service a rounded box in their accent (owner,
+  // 12-01: "should match them, not just stay black"), the name in heavy caps,
+  // a square Book in the ink that reads on the box.
   const serviceInkRows = pageStyle.serviceLayout === "inkRows";
-  // What's drawn on a service's own box: the page's ink turned round on Collage's ink boxes.
+  // What's drawn on a service's own box: the ink that reads on their accent.
   const TV = useMemo(() => {
     if (!serviceInkRows) return SV;
-    const onInk = sheetInk(SV.text);
-    return { ...SV, text: onInk.text, sub: onInk.sub, border: onInk.border, sep: onInk.separator };
-  }, [serviceInkRows, SV]);
+    const onBox = sheetInk(adaptiveAccentColor);
+    return { ...SV, text: onBox.text, sub: onBox.sub, border: onBox.border, sep: onBox.separator };
+  }, [serviceInkRows, SV, adaptiveAccentColor]);
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
@@ -851,7 +852,7 @@ export function ProviderPageServices({
                           osButtons && !fullyBooked && styles.osButton,
                           metalButtons && !fullyBooked && [styles.metalButton, { borderColor: withAlpha(TV.text, 0.6) }],
                           visitButtons && [styles.visitButton, { borderColor: fullyBooked ? TV.border : TV.text }],
-                          // Collage: the square Book in the page's colour on its ink box.
+                          // Collage: the square Book in the box's ink, its word in the accent.
                           serviceInkRows && !fullyBooked && { backgroundColor: TV.text },
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
@@ -883,7 +884,7 @@ export function ProviderPageServices({
                             osButtons && !fullyBooked && styles.osButtonText,
                             metalButtons && !fullyBooked && [styles.metalButtonText, { color: velvetMetalInk(adaptiveAccentColor) }],
                             visitButtons && [styles.visitButtonText, { color: fullyBooked ? TV.sub : TV.text }],
-                            serviceInkRows && !fullyBooked && { color: SV.text },
+                            serviceInkRows && !fullyBooked && { color: adaptiveAccentColor },
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).

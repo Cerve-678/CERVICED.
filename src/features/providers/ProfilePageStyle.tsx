@@ -1732,8 +1732,8 @@ export function serviceCardSurface(
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
   if (style.serviceLayout === "inkRows") {
-    // Collage: each service a rounded box in the page's ink, like its contact and hours boxes.
-    return { ...flat, backgroundColor: sheetInk(colours.sheet).text, borderRadius: 12, elevation: 0 };
+    // Collage: each service a rounded box in their accent.
+    return { ...flat, backgroundColor: colours.accent, borderRadius: 12, elevation: 0 };
   }
   if (style.serviceLayout === "insertCards") {
     // Custom's Cards: each service on a small card in their card colour,
