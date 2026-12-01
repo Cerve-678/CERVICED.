@@ -132,7 +132,7 @@ export function CollageHero({
       </View>
       <View style={styles.foot}>
         <View style={styles.footDetails}>{details}</View>
-        <View style={styles.tickRow}>{tick}{renderLogo(52)}</View>
+        <View style={[styles.tickRow, styles.logoRaised]}>{tick}{renderLogo(52)}</View>
       </View>
     </View>
   );
@@ -152,4 +152,6 @@ const styles = StyleSheet.create({
   foot: { flexDirection: "row", alignItems: "center", marginTop: 16, paddingHorizontal: 16, gap: 12 },
   footDetails: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
   tickRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  // The logo sits level with the top of the stars rather than the middle of the details (owner, 12-01: "slightly up").
+  logoRaised: { alignSelf: "flex-start", marginTop: -6 },
 });
