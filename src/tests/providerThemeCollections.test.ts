@@ -291,3 +291,14 @@ describe('finish after picking a background', () => {
     }
   });
 });
+
+describe('the Brown content area (owner, 2026-12-01)', () => {
+  it('is a deep espresso offered beside Black, dark enough that the page inks itself light', () => {
+    const keys = SHEET_OPTIONS.map(o => o.key);
+    const brown = SHEET_OPTIONS.find(o => o.key === 'brown');
+    expect(brown?.name).toBe('Brown');
+    expect(keys.indexOf('brown')).toBe(keys.indexOf('black') + 1);
+    expect(isDarkColor(brown!.color)).toBe(true);
+    expect(contrast('#FFFFFF', brown!.color)).toBeGreaterThanOrEqual(4.5);
+  });
+});
