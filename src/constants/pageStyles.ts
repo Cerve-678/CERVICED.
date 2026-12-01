@@ -264,7 +264,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
-  | 'chromeFrames' // two chosen photos in lit neon frames, the first word of the name in glowing bold caps, the rest in script, the About on a tilted lit card and the area on a lit bar (Chrome)
+  | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script, what they do and where in glowing handwriting (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
@@ -915,9 +915,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Neon-lit: two of your photos in glowing frames, your name in lit capitals, your About on a tilted glowing card, neon lines between sections',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit: two of your photos as tilted polaroids, your name in lit capitals, what you do and where in glowing handwriting, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
-    hero: 'chromeFrames', aboutInHero: true,
+    hero: 'chromeFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', photoLayout: 'polaroids',
   },
@@ -984,7 +984,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'rawGrid': return 390 / 230;      // Raw's photo, edge to edge
     case 'lookGrid': return 194 / 210;     // a quarter of Lookbook's grid
     case 'magCover': return 390 / 520;     // Cover Story's cover
-    case 'chromeFrames': return count >= 2 ? 166 / 220 : 342 / 220; // Chrome's frames
+    case 'chromeFrames': return 0.9; // Chrome's polaroid prints
     // Established's strip: three across with the middle one taller, or fewer, wider.
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
