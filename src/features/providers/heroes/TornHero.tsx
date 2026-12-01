@@ -5,8 +5,9 @@
 // 2026-12-01 ("LASHED by Amarah"). The top: "Hello, welcome to my booking
 // page" in tiny caps, the first word of the name huge in a chunky Bricolage
 // in the accent with a hard sticker shadow, the rest in caps under it, their
-// area on an outlined pill, then "MEET YOUR" and what they are ("LASH TECH")
-// either side of the logo in a ring. Below, each section sits on a band that
+// area on an outlined pill. Their logo sits small just right of the
+// big word (owner, 12-01: the "MEET YOUR [logo] LASH TECH" line under it was
+// taken out). Below, each section sits on a band that
 // takes turns between the page colour, near black and a tint of the accent
 // (tornBand), its top edge torn like paper (TornEdge).
 
@@ -71,20 +72,11 @@ export function TornEdge({ colour }: { colour: string }) {
   );
 }
 
-/** What they are, from what they do first: "LASHES · BROWS" is a lash tech. */
-export function tornRole(kicker: string): string {
-  const first = (kicker.split("·")[0] ?? "").trim().toUpperCase();
-  if (first.startsWith("LASH")) return "LASH TECH";
-  if (first.startsWith("BROW")) return "BROW ARTIST";
-  if (first.startsWith("NAIL")) return "NAIL TECH";
-  if (first.startsWith("HAIR") || first.startsWith("BRAID") || first.startsWith("WIG")) return "STYLIST";
-  if (first.startsWith("MAKE")) return "MUA";
-  return "ARTIST";
-}
+/** The logo beside the name. */
+const LOGO_SIZE = 46;
 
 export function TornHero({
   name,
-  kicker,
   location,
   heroText,
   accent,
@@ -94,8 +86,6 @@ export function TornHero({
   pickedNameStyle,
 }: {
   name: string;
-  /** What they do ("LASHES · BROWS"). */
-  kicker: string;
   location: string;
   heroText: string;
   accent: string;
@@ -134,6 +124,7 @@ export function TornHero({
           </Text>
         </View>
         {rest ? null : tick}
+        <View style={styles.logo}>{renderLogo(LOGO_SIZE)}</View>
       </View>
       {rest ? (
         <View style={styles.restRow}>
@@ -146,12 +137,6 @@ export function TornHero({
           <Text style={[styles.pillText, { color: accent }]} numberOfLines={1}>{area.toUpperCase()}</Text>
         </View>
       ) : null}
-      {/* "MEET YOUR [logo] LASH TECH", as in the template; English like Planner's labels. */}
-      <View style={styles.meet}>
-        <Text style={[styles.meetWords, styles.meetLeft, { color: accent }]}>{"MEET\nYOUR"}</Text>
-        <View style={[styles.ring, { borderColor: accent }]}>{renderLogo(84)}</View>
-        <Text style={[styles.meetWords, { color: heroText }]}>{tornRole(kicker).replace(" ", "\n")}</Text>
-      </View>
       <View style={styles.details}>{details}</View>
     </View>
   );
@@ -169,10 +154,8 @@ const styles = StyleSheet.create({
   rest: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 22, lineHeight: 28, letterSpacing: 1, textAlign: "center" },
   pill: { marginTop: 12, borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
   pillText: { fontFamily: "JosefinSans_600SemiBold", fontSize: 9.5, letterSpacing: 2.4 },
-  meet: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 22 },
-  meetWords: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 21, width: 96 },
-  meetLeft: { textAlign: "right" },
-  ring: { width: 96, height: 96, borderRadius: 48, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  // Small, just right of the big word.
+  logo: { width: LOGO_SIZE, height: LOGO_SIZE, marginLeft: 8, flexShrink: 0 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 18 },
   // Just above the band's top, overlapping the band before it.
   edge: { position: "absolute", left: 0, right: 0, top: -13, height: 14 },
