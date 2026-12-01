@@ -124,7 +124,7 @@ import { revealIfScrolledPast } from "../../features/providers/ExpandableAboutTe
 import { heroPhotoPickLimit } from "../../constants/pageStyles";
 import { heroPhotoFramesOf } from "../../features/providers/HeroPhoto";
 import { heroPhotosForPage } from "../../features/providers/heroPhotos";
-import { pageJumpTargets } from "../../features/providers/page/jumpTargets";
+import { pageJumpTargets, wantsSectionLinks } from "../../features/providers/page/jumpTargets";
 import { shouldShowBookingCta } from "../../features/providers/bookingCtaVisibility";
 import { openExternalBookingPage, waitUntilBackFromBrowser } from "../../features/providers/externalBookingLink";
 import {
@@ -2098,7 +2098,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // Cover's section links, only for sections this profile actually shows.
   const jumpTargets = useMemo(
     () => provider
-      ? pageJumpTargets(provider, pageStyle.jumpBar, policyPages.length, {
+      ? pageJumpTargets(provider, wantsSectionLinks(pageStyle), policyPages.length, {
           about: aboutCardRef,
           services: servicesSectionRef,
           policies: policiesSectionRef,
@@ -2106,7 +2106,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           reviews: reviewsSectionRef,
         })
       : [],
-    [provider, pageStyle.jumpBar, policyPages.length],
+    [provider, pageStyle, policyPages.length],
   );
 
   const [showFullLogo, setShowFullLogo] = useState(false);
@@ -4571,6 +4571,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onOpenHeroPhoto={openHeroPhoto}
               onOpenLogo={openFullLogo}
               onBookNow={jumpToServices}
+              jumpTargets={jumpTargets}
+              onScrollToSection={scrollToSection}
               onToggleBell={handleNotificationToggle}
               onAboutCollapse={handleAboutCollapse}
               onGetInTouch={handleGetInTouch}

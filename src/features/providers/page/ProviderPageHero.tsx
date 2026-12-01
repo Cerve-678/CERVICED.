@@ -24,6 +24,7 @@ import type { ProviderStatKind } from "../../../types/database";
 import { slotsPillText } from "../../../utils/slotsRowText";
 import { RecommendBadge, type useProviderRecommend } from "../../social/ProviderRecommend";
 import { ExpandableAboutText } from "../ExpandableAboutText";
+import type { PageJumpTarget } from "./jumpTargets";
 import {
   DETAILS_OWN_LINE,
   detailsInOneRow,
@@ -80,6 +81,10 @@ export interface ProviderPageHeroProps {
   onGetInTouch: () => void;
   onOpenLinkOnlyBooking: () => void;
   onRecordStat: (kind: ProviderStatKind) => void;
+  /** The sections this page links to (jumpTargets.ts): Planner's diary tabs. */
+  jumpTargets?: readonly PageJumpTarget[];
+  /** Scrolls the page to a section's view. */
+  onScrollToSection?: (target: ViewInstance | null) => void;
 }
 
 /**
@@ -107,6 +112,8 @@ export function ProviderPageHero({
   onGetInTouch,
   onOpenLinkOnlyBooking,
   onRecordStat,
+  jumpTargets,
+  onScrollToSection,
 }: ProviderPageHeroProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -159,6 +166,16 @@ export function ProviderPageHero({
         isVerified={provider.isVerified}
         // Link-only providers have no Services section to jump to.
         onBookNow={isLinkOnly ? undefined : onBookNow}
+        // Planner: its diary tabs jump to the sections, all but the About it carries on the cover.
+        sectionTabs={jumpTargets && onScrollToSection
+          ? jumpTargets.filter(({ key }) => key !== "about").map(({ key, ref }) => ({
+              key,
+              onPress: () => {
+                Haptics.selectionAsync().catch(() => {});
+                onScrollToSection(ref.current);
+              },
+            }))
+          : undefined}
         renderLogo={(size) => (
           <HeroLogo
             size={size}
