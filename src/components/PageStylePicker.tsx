@@ -167,6 +167,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   tornPaper: { lead: 'THE', text: 'MENU' },
   mercury: { text: 'services' },
   chromeDoll: { text: 'Services' },
+  object: { text: 'Services' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -574,6 +575,14 @@ function MiniProfile({
             {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
           </Text>
         );
+      case 'objectTitle':
+        // Object: a big condensed title, a drop of chrome and a number on the right.
+        return (
+          <View style={mini.objectRow}>
+            <Text style={[mini.objectTitle, { color: ink }]}>{heading.text}</Text>
+            <ChromeDrop size={6} />
+          </View>
+        );
       case 'dollScript':
         // Chrome Doll: a script title in chrome of the accent, rimmed in silver.
         return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outlineMetal="silver" depth={1} />;
@@ -930,6 +939,11 @@ function MiniProfile({
           // Torn Paper: the name as a chunky sticker in the accent.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'objectTop' ? (
+          // Object: the name enormous in condensed caps.
+          <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 6 }}>
+            <Text style={[mini.objectName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214' }]} numberOfLines={1} adjustsFontSizeToFit>NAME</Text>
           </View>
         ) : style.hero === 'dollTop' ? (
           // Chrome Doll: a spiky star beside the name in a script of chrome in the accent.
@@ -1468,6 +1482,9 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  objectRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  objectTitle: { fontFamily: 'Anton-Regular', fontSize: 12 },
+  objectName: { fontFamily: 'Anton-Regular', fontSize: 44, lineHeight: 52, textAlign: 'center' },
   mercuryDrop: { position: 'absolute', left: 6, top: 4 },
   stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },

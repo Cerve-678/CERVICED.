@@ -36,7 +36,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
-import { ChromeText } from "./heroes/ChromeText";
+import { ChromeDrop, ChromeText } from "./heroes/ChromeText";
 import { dollStops } from "./heroes/DollHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
@@ -498,6 +498,18 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "objectTitle":
+      // Object: a big condensed title on the left; a small drop of chrome and
+      // the section's number on the right; a hairline under.
+      return (
+        <View {...a11y} accessible style={[headingStyles.objectRow, { borderBottomColor: sheetInk(palette.background).border }]}>
+          <Text style={[headingStyles.objectTitle, { color: ink }]} numberOfLines={2}>{title}</Text>
+          <View style={headingStyles.objectMark}>
+            <ChromeDrop size={12} />
+            <Text style={[headingStyles.objectNumber, { color: ink }]}>{SECTION_NUMBERS[section]}</Text>
+          </View>
+        </View>
+      );
     case "dollScript":
       // Chrome Doll: the title in a script of chrome in the accent, rimmed in silver, centred.
       return (
@@ -2752,6 +2764,10 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  objectTitle: { flex: 1, fontFamily: "Anton-Regular", fontSize: 34, lineHeight: 42 },
+  objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },
+  objectNumber: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 11, letterSpacing: 1.6, opacity: 0.7 },
   dollTitle: { alignSelf: "stretch", marginBottom: 6 },
   mercuryTitle: { alignSelf: "stretch", marginLeft: -4, marginBottom: 8 },
   stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
