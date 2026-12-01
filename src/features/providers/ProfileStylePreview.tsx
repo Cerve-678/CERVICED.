@@ -344,7 +344,10 @@ export function ProfileStylePreview({
   // rows of a serif name and a light price.
   const captionBook = pageStyle.buttonShape === "captionPill";
   const tagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceInk = surface && servicesSitOnPage(pageStyle) ? (banded ? sheetInk(servicesPalette.background) : page) : { text: OP.text, sub: OP.sub };
+  const pageServiceInk = surface && servicesSitOnPage(pageStyle) ? (banded ? sheetInk(servicesPalette.background) : page) : { text: OP.text, sub: OP.sub };
+  // Collage: each service on a box in the page's ink, so what's on it is turned round.
+  const inkRows = pageStyle.serviceLayout === "inkRows";
+  const serviceInk = inkRows ? sheetInk(pageServiceInk.text) : pageServiceInk;
   const fontScale = resolveProviderFontScale(brandFont);
 
   const lines = (colour: string, widths: number[] = [100, 92, 64]) => (
@@ -689,7 +692,7 @@ export function ProfileStylePreview({
                 {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
                 {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
                 {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-                {menu || tagged || specs || contents || slots || steps || osRows || works ? null : (
+                {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows ? null : (
                 <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
                   {services[index]?.imageUri && !pageStyle.numberedServices ? (
                     <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -728,7 +731,7 @@ export function ProfileStylePreview({
                         <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                       </View>
                     ) : (
-                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName]} numberOfLines={1}>{spotlight || specs || looks ? services[index].name.toUpperCase() : services[index].name}</Text>
+                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName]} numberOfLines={1}>{spotlight || specs || looks || inkRows ? services[index].name.toUpperCase() : services[index].name}</Text>
                     )}
                     <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                       {slots
@@ -744,12 +747,12 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
                   {chromeBook ? <ChromeSheen radius={100} /> : null}
                   {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
                   {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
                   {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: pageServiceInk.text }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -1002,6 +1005,7 @@ const styles = StyleSheet.create({
   // Custom's The Works (from Exhibition, 2026-12-01).
   bookVisit: { backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 1.5, borderBottomWidth: 1.5 },
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
+  inkName: { fontFamily: "Archivo-ExtraBold", fontSize: 12, letterSpacing: 0.2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
   worksName: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 17 },
   bookMetal: { backgroundColor: "transparent", borderWidth: 1.2, overflow: "hidden" },

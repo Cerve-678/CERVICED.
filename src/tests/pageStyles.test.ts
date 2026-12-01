@@ -1432,6 +1432,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
       }
     }
     expect(collage.pairedHoursContact).toBe(true);
+    expect(collage.serviceLayout).toBe('inkRows');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) expect(other.serviceLayout).not.toBe('inkRows');
     expect(collage.tallPortrait).toBe(true);
   });
 
@@ -1452,8 +1454,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(collageTiles(1)).toEqual([{ left: 0, top: 0, width: 1, height: 1 }]);
   });
 
-  it('writes what they do in their area under the name', () => {
-    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows in Hackney');
+  it('writes what they do and their area under the name, without "in" (owner, 12-01)', () => {
+    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney');
     expect(collageTagline('Lashes & brows', '')).toBe('Lashes & brows');
     expect(collageTagline('', 'Hackney')).toBe('Hackney');
   });
