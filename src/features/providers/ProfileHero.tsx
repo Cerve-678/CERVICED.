@@ -1634,8 +1634,8 @@ function ProfileHeroLayoutBody({
       );
 
     case "artistSpotlight":
-      // Artist: on the veil, the name in caps and glowing script, then
-      // "Meet your artist" in an arch (heroes/ArtistHero).
+      // Artist: on the veil, the name in caps and glowing script; the oval of
+      // glass under it opens with "Meet your artist" (heroes/ArtistHero).
       return (
         <ArtistHero
           name={name}
@@ -1644,8 +1644,6 @@ function ProfileHeroLayoutBody({
           heroIsDark={heroIsDark}
           accent={heroAccent}
           shadow={shadow}
-          renderLogo={renderLogo}
-          about={about}
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(70)}
