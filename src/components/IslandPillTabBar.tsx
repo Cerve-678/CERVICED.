@@ -120,10 +120,12 @@ export default function IslandPillTabBar({ state, descriptors, navigation }: Bot
   useEffect(() => {
     Animated.timing(forceHideProgress, {
       toValue: forceHidden ? 1 : 0,
-      duration: 220,
+      // Bring the bar back sooner on regular screens. Explore keeps its own
+      // scroll-driven reveal timing, and its stack transitions stay as they are.
+      duration: !forceHidden && focusedTab?.name !== 'Explore' ? 150 : 220,
       useNativeDriver: true,
     }).start();
-  }, [forceHidden, forceHideProgress]);
+  }, [forceHidden, forceHideProgress, focusedTab?.name]);
   const forceHideTranslateY = forceHideProgress.interpolate({
     inputRange: [0, 1],
     outputRange: [0, hideDistance + 20],
