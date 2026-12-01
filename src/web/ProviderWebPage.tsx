@@ -57,7 +57,35 @@ const TOP_BAR_HEIGHT = 54;
 const SERVICES_COLLAPSED_LIMIT = 6;
 const noop = () => {};
 
+/** The app isn't in the App Store or Google Play yet, so the website offers
+ *  no way into it: a cerviced:// link on a phone without the app opened a
+ *  blank tab, or threw the visitor out of Instagram's browser into Safari.
+ *  Turn this on at launch to bring back "Open in app" and "Message in the
+ *  CERVICED app". */
+const APP_IN_STORES = false;
+
+/** Web addresses a phone hands to an installed app (Instagram, WhatsApp,
+ *  TikTok), but only when the page itself goes there: from a new tab it stays
+ *  in the browser and shows the website instead. */
+const APP_LINK_HOSTS = /^(www\.)?(instagram\.com|wa\.me|api\.whatsapp\.com|tiktok\.com)$/i;
+
+function opensInApp(url: string): boolean {
+  if (!/^https?:/i.test(url)) return true;
+  try {
+    return APP_LINK_HOSTS.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function openUrl(url: string) {
+  // Messages, Mail, the phone, Instagram, WhatsApp and TikTok are handed to
+  // the device from this tab, so it opens the app (a new tab is left blank,
+  // or stays on the website). Any other web page opens in a new tab.
+  if (opensInApp(url)) {
+    window.location.href = url;
+    return;
+  }
   void Linking.openURL(url).catch(() => {});
 }
 
@@ -197,13 +225,13 @@ function ProviderWebPageContent({
   const [contactNote, setContactNote] = useState<string | null>(null);
   const contactOptions = useMemo<ProviderContactOption[]>(() => [
     ...providerContactOptions(provider),
-    {
+    ...(APP_IN_STORES ? [{
       key: 'app',
       icon: 'chatbubbles-outline',
       label: 'Message in the CERVICED app',
       detail: 'Opens their page in the app',
       url: `cerviced://provider/${provider.id}`,
-    },
+    } satisfies ProviderContactOption] : []),
   ], [provider]);
   const openContact = useCallback(() => {
     setContactNote(null);
@@ -308,9 +336,11 @@ function ProviderWebPageContent({
           <TouchableOpacity onPress={() => window.location.assign('/')} accessibilityRole="link">
             <Text style={styles.wordmark}>CERVICED</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openUrl(`cerviced://provider/${provider.id}`)} accessibilityRole="link">
-            <Text style={styles.openApp}>Open in app</Text>
-          </TouchableOpacity>
+          {APP_IN_STORES ? (
+            <TouchableOpacity onPress={() => openUrl(`cerviced://provider/${provider.id}`)} accessibilityRole="link">
+              <Text style={styles.openApp}>Open in app</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View style={styles.page}>
           {/* The app's backdrop: their photo dimmed under a darker top, or the theme's gradient. */}
@@ -479,7 +509,7 @@ function ProviderWebPageContent({
         onClose={() => setContactSheetVisible(false)}
         title="Get in touch"
         subtitle={`Choose how you’d like to reach ${provider.displayName}.`}
-        emptyText=""
+        emptyText={`${provider.displayName} hasn’t added a way to contact them yet.`}
         options={contactOptions}
         onPick={pickContact}
         note={contactNote}
