@@ -1046,22 +1046,23 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
 });
 
 describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
-  it('has its own top, glowing script headings and arches of glass, used by no other fixed style', () => {
+  it('has its own top, glowing script headings and its one oval of glass, used by no other fixed style', () => {
     const artist = getPageStyle('artist');
     expect(artist.hero).toBe('artistSpotlight');
     expect(artist.heading).toBe('artistCaps');
-    expect(artist.cards).toBe('archGlass');
+    expect(artist.cards).toBe('oval');
     for (const other of PAGE_STYLES.filter(s => s.key !== 'artist')) {
       expect(other.hero).not.toBe('artistSpotlight');
       expect(other.heading).not.toBe('artistCaps');
-      expect(other.cards).not.toBe('archGlass');
+      expect(other.cards).not.toBe('oval');
     }
   });
 
-  it('is a veil page like Sheer, with the About in its arch and no photo of its own at the top', () => {
+  it('is a veil page like Sheer, its oval opening with the About, and no photo of its own at the top', () => {
     const artist = getPageStyle('artist');
     expect(artist.veilPage).toBe(true);
-    expect(artist.aboutInHero).toBe(true);
+    expect(artist.aboutInHero).toBe(false);
+    expect(headingPair('about', 'artist')).toEqual(['Meet', 'your Artist']);
     expect(heroPhotoPickLimit(artist)).toBe(0);
     expect(heroIsDarkForStyle(artist)).toBe(true);
   });

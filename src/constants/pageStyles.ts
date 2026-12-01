@@ -161,7 +161,7 @@ export type PageCards =
   | 'gridBox' // a square card in a fine ink outline, its heading inside (Grid)
   | 'lit'  // a rounded card outlined in the accent, glowing on a dark page (Neon)
   | 'torn' // each section on a full-width band taking turns between the page colour, near black and a tint of the accent, its top edge torn like paper (Torn Paper)
-  | 'archGlass' // each section in an arch of see-through glass outlined in the accent with a soft glow, its heading inside at the top (Artist)
+  | 'oval' // the whole content area is one tall oval of glass outlined in the accent with a soft glow, the sections straight on it (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
   | 'cushion' // a puffy card: big round corners, a soft drop shadow and a light catching its top, the heading inside (Puffy)
@@ -266,7 +266,7 @@ export type PageHero =
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the area on a pill, "MEET YOUR [logo] LASH TECH" (Torn Paper)
   | 'chromeFrames' // two chosen photos in chrome frames, the first word of the name in bold caps filled with chrome, the rest in script, the About on a tilted chrome card and the area on a chrome bar (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
-  | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, then an arch holding "Meet your artist", the logo in a lit ring and their About (Artist)
+  | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
@@ -895,12 +895,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the first: "LASHED by Medea").
   {
-    // Owner, 2026-12-01: "it should kind of be like Sheer" and "arches for
-    // content area": the photo under a veil down the whole page, every
-    // section in an arch of glass.
-    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, every section in an arch of glass',
-    heading: 'artistCaps', cards: 'archGlass', policies: 'circles', logo: 'circle',
-    hero: 'artistSpotlight', aboutInHero: true, veilPage: true,
+    // Owner, 2026-12-01: "it should kind of be like Sheer", then "the arch
+    // need to connect all the way … the ring or oval": the photo under a
+    // veil down the whole page, and the content one tall oval of glass from
+    // "Meet your artist" to the foot, as in the template.
+    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else in one tall oval of glass',
+    heading: 'artistCaps', cards: 'oval', policies: 'circles', logo: 'circle',
+    hero: 'artistSpotlight', aboutInHero: false, veilPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill',
   },
@@ -1096,6 +1097,8 @@ export const LOOK_LABELS: Record<PageSectionKey, string> = {
 /** Styles whose About heading isn't "Meet the Artist" (owner, 2026-11-19).
  *  A one-word heading has no lead-in. */
 const ABOUT_HEADING_BY_STYLE: Partial<Record<PageStyleKey, [string, string]>> = {
+  // The top of Artist's oval, as in the template's "Meet your Stylist".
+  artist: ['Meet', 'your Artist'],
   sheer: ['', 'About'],
   signature: ['', 'About'],
   snapshot: ['', 'About'],

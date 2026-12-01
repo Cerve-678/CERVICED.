@@ -6,16 +6,15 @@
 // their background photo stays behind the whole profile under a dark veil
 // (VeilBackdrop, drawn by the profile and the preview), so this top has no
 // photo of its own. The first word of the name sits in thin, widely spaced
-// Cormorant capitals with the rest glowing in an Allura script across it.
-// Then what they do in spaced accent caps, the usual details, and an arch
-// outlined in the accent holding "Meet your artist", the logo in a lit ring
-// and their About.
+// Cormorant capitals with the rest glowing in an Allura script across it,
+// then what they do in spaced accent caps and the usual details. "Meet your
+// artist" opens the tall oval of glass under it (cards 'oval'), as in the
+// template, rather than sitting up here.
 
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
-import { tr } from "../../../i18n";
 
 /** The name split for the top: the first word in capitals, the rest in script ("" for a one-word name). */
 export function artistNameParts(name: string): { lead: string; script: string } {
@@ -30,8 +29,6 @@ export function ArtistHero({
   heroIsDark,
   accent,
   shadow,
-  renderLogo,
-  about,
   details,
   tick,
   pickedNameStyle,
@@ -44,9 +41,6 @@ export function ArtistHero({
   accent: string;
   /** The hero's text shadow over a dark photo, or null. */
   shadow: TextStyle | null;
-  renderLogo: (size: number) => React.ReactNode;
-  /** Their About: Artist carries it in the arch. */
-  about: React.ReactNode;
   details: React.ReactNode;
   tick: React.ReactNode;
   /** Their Business Name Font for the capitals, once they pick one. */
@@ -56,7 +50,6 @@ export function ArtistHero({
   const leadSize = lead.length <= 5 ? 74 : lead.length <= 8 ? 58 : 44;
   // The glow: a lit tube on a dark top, a soft accent haze on a pale one.
   const core = heroIsDark ? blend(accent, "#FFFFFF", 0.7) : accent;
-  const ring = { shadowColor: accent, shadowOpacity: heroIsDark ? 0.8 : 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 0 } };
   return (
     <View style={styles.wrap}>
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
@@ -89,13 +82,6 @@ export function ArtistHero({
       {kicker ? <Text style={[styles.kicker, { color: heroIsDark ? core : accent }]} numberOfLines={2}>{kicker}</Text> : null}
       <View style={styles.details}>{details}</View>
 
-      <View style={[styles.arch, { borderColor: withAlpha(accent, 0.5), backgroundColor: withAlpha(heroText, heroIsDark ? 0.03 : 0.0) }]}>
-        <Text style={[styles.meet, { color: heroText }]}>{tr("discover.page.meetYourArtist")}</Text>
-        <View style={styles.me}>
-          <View style={[styles.ring, { borderColor: accent }, ring]}>{renderLogo(92)}</View>
-          <View style={styles.about}>{about}</View>
-        </View>
-      </View>
     </View>
   );
 }
@@ -112,20 +98,4 @@ const styles = StyleSheet.create({
   script: { fontFamily: "Allura-Regular", fontSize: 46, lineHeight: 70, paddingHorizontal: 16, flexShrink: 1 },
   kicker: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10.5, lineHeight: 15, letterSpacing: 4, textAlign: "center", marginTop: 6, paddingHorizontal: 20 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 16, paddingHorizontal: 16 },
-  arch: {
-    marginTop: 26,
-    marginHorizontal: 14,
-    paddingTop: 38,
-    paddingHorizontal: 18,
-    paddingBottom: 8,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderTopLeftRadius: 170,
-    borderTopRightRadius: 170,
-    alignItems: "center",
-  },
-  meet: { fontFamily: "Allura-Regular", fontSize: 40, lineHeight: 60, paddingHorizontal: 16, textAlign: "center" },
-  me: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: 6, alignSelf: "stretch" },
-  ring: { width: 104, height: 104, borderRadius: 52, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  about: { flex: 1, minWidth: 0 },
 });

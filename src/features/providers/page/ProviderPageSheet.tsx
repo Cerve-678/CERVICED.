@@ -31,6 +31,7 @@ import {
   onAccentInk,
   policiesBringOwnSurface,
   pourBandStyle,
+  ovalSheetStyle,
   bandEdge,
   isBanded,
   sectionInk,
@@ -210,6 +211,8 @@ export function ProviderPageSheet({
         // always floats: its sheet is a see-through glass card.
         provider.backgroundImage || veilTheme ? styles.contentSheetFloating : null,
         veilTheme ? styles.contentSheetGlass : null,
+        // Artist: the whole content one tall oval of glass.
+        pageStyle.cards === "oval" ? ovalSheetStyle(adaptiveAccentColor) : null,
         // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
         pageStyle.pinnedBookBar ? styles.contentSheetPinnedBar : null,
       ]}

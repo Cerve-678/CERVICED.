@@ -56,6 +56,7 @@ import {
   LatteBookBar,
   pourBandStyle,
   pourPalette,
+  ovalSheetStyle,
   bandEdge,
   isBanded,
 } from "./ProfilePageStyle";
@@ -504,6 +505,8 @@ export function ProfileStylePreview({
             // in so the photo shows down its sides.
             backgroundImage || veilTheme ? styles.sheetFloating : null,
             veilTheme && styles.sheetGlass,
+            // Artist: the whole content one tall oval of glass.
+            pageStyle.cards === "oval" ? ovalSheetStyle(accent) : null,
             pageStyle.pinnedBookBar && styles.sheetPinnedBar,
           ]}
         >

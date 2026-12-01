@@ -757,8 +757,8 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.labelCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'sheer':
         return <View key={key} style={[mini.card, mini.sheerCard, { borderColor: withAlpha(ink, 0.42) }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
-      case 'archGlass':
-        // Artist: an arch of glass, outlined in the accent.
+      case 'oval':
+        // Artist: the content in one tall oval of glass, outlined in the accent.
         return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: accent }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'raised':
         return <View key={key} style={[mini.card, mini.raisedCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;

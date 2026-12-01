@@ -145,7 +145,7 @@ export function customTextStyle(style: PageStyle | undefined): { fontFamily: str
 
 /** True when the style draws a section straight on the page (no card behind it). */
 export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
-  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
+  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "oval" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
@@ -1102,19 +1102,6 @@ function PageSectionSurface({
     );
   }
 
-  if (pageStyle.cards === "archGlass") {
-    // Artist: the section in an arch of see-through glass, outlined in the
-    // accent with a soft glow, its heading inside at the top of the arch.
-    return (
-      <View style={[surfaceStyles.block, style]}>
-        <View style={[surfaceStyles.archGlass, archGlassSurface(palette.accent, palette.background)]}>
-          {heading}
-          {children}
-        </View>
-      </View>
-    );
-  }
-
   if (pageStyle.cards === "sheer") {
     // Sheer: the heading on the page, the content in a see-through hairline box.
     return (
@@ -1127,7 +1114,7 @@ function PageSectionSurface({
     );
   }
 
-  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "ruled" || pageStyle.cards === "thickRule") {
+  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "oval" || pageStyle.cards === "ruled" || pageStyle.cards === "thickRule") {
     return (
       <View
         style={[
@@ -1368,15 +1355,24 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  glowing round its edge like a tube. On a pale page the glow would only
  *  read as a smudge, so it's the outline alone there. iOS draws the glow;
  *  Android draws the outline. */
-/** Artist's arch of glass: see-through, a fine accent outline and a soft glow on a dark page. */
-export function archGlassSurface(accent: string, sheet: string): ViewStyle {
-  const dark = isDarkColor(sheet);
+/** Artist: the content sheet as one tall oval of glass, outlined in the
+ *  accent with a soft glow, round at the top and the foot. Laid over the
+ *  sheet's own style (ProviderPageSheet, ProfileStylePreview); the padding
+ *  keeps the sections clear of the curves, and the margin lifts the foot of
+ *  the oval above the bottom nav. */
+export function ovalSheetStyle(accent: string): ViewStyle {
   return {
-    backgroundColor: dark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.4)",
-    borderColor: withAlpha(dark ? blend(accent, "#FFFFFF", 0.25) : accent, 0.6),
+    borderWidth: 1.2,
+    borderBottomWidth: 1.2,
+    borderColor: withAlpha(blend(accent, "#FFFFFF", 0.25), 0.7),
+    borderRadius: 190,
+    paddingTop: 72,
+    paddingHorizontal: 26,
+    paddingBottom: 96,
+    marginBottom: 120,
     shadowColor: accent,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: dark ? 0.55 : 0,
+    shadowOpacity: 0.55,
     shadowRadius: 16,
   };
 }
@@ -1583,7 +1579,7 @@ export function serviceCardSurface(
   switch (style.cards) {
     case "lit":
       return litSurface(colours.card, colours.accent, colours.sheet);
-    case "archGlass":
+    case "oval":
       // Artist: each service in a lit outline on the glass, see-through.
       return { ...litSurface(colours.card, colours.accent, colours.sheet), backgroundColor: isDarkColor(colours.sheet) ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.5)", shadowOpacity: 0 };
     case "pour": {
@@ -2727,8 +2723,6 @@ const headingStyles = StyleSheet.create({
 });
 
 const surfaceStyles = StyleSheet.create({
-  // Artist: the arch's round top, gently squared at the foot; room at the top for the heading.
-  archGlass: { borderWidth: 1, borderTopLeftRadius: 160, borderTopRightRadius: 160, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingTop: 44, paddingHorizontal: 18, paddingBottom: 20 },
   frosted: {
     padding: 22,
     borderRadius: 26,
