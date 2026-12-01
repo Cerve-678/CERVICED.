@@ -27,6 +27,7 @@ import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
+import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
@@ -1317,6 +1318,7 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+          ring={!pageStyle.bareVeil}
         />
       );
 
@@ -1634,6 +1636,21 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(70)}
+        />
+      );
+
+    case "velvetCurtain":
+      // Velvet: a curtain of light, the name in brushed metal (heroes/VelvetHero).
+      return (
+        <VelvetHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={heroAccent}
+          details={details}
+          tick={tick}
         />
       );
 

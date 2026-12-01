@@ -5,7 +5,7 @@
 // sent on 2026-12-01, made into the whole page: a grid of rounded tiles of
 // different sizes in the page's ink, a paper tone and the accent. The top
 // is a photo standing two tiles tall beside the name, their area on the
-// accent, their rating, a second photo, and the usual details in a wide tile.
+// accent, their rating, a second photo, and the usual details under them.
 // The sections below are tiles too (BENTO_TILES), the services and portfolio
 // sitting straight on the page as tiles of their own.
 

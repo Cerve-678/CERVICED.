@@ -5,7 +5,7 @@
 
 #generated
 
-**4646 functions** across **747 files**.
+**4654 functions** across **748 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (29)
+### `src/features/providers/heroes/` (30)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BentoHero.tsx` — **bentoBand** · **bentoContrast** · **BentoHero** · **bentoPaper** · **bentoTileColour** · photo · tileInk
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
@@ -384,6 +384,7 @@
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
+- `VelvetHero.tsx` — curtainColours · metalBase · **VelvetHero** · **velvetMetal** · **velvetMetalInk** · **velvetNameParts** · **velvetNameStops** · **VelvetSheen**
 
 ### `src/features/providers/page/` (9)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
