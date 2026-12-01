@@ -208,7 +208,7 @@ export type PagePolicies =
   | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
   | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
-  | 'steps'      // outlined boxes stepping in from the left, a condensed caps label over each policy (Stepped)
+  | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
