@@ -204,6 +204,14 @@ describe('Split and Sheen placement', () => {
 });
 
 describe('content areas', () => {
+  it('offers black and preserves it in the saved theme', () => {
+    const black = SHEET_OPTIONS.find(o => o.key === 'black')!.color;
+    expect(black).toBe('#000000');
+    const saved = encodeThemeKey('app', black);
+    expect(parseThemeKey(saved).sheet).toBe(black);
+    expect(resolveProviderTheme(saved).bg).toBe(black);
+  });
+
   it('keeps even the darkest grey readable for the grey text on it', () => {
     const smoke = SHEET_OPTIONS.find(o => o.key === 'smoke')!.color;
     expect(contrast('#655A57', smoke)).toBeGreaterThanOrEqual(4);

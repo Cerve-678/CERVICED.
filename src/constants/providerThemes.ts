@@ -1,8 +1,8 @@
 // ── Provider profile themes ──────────────────────────────────────────────────
 // Each theme is a curated 3-colour set: accent + card colour + backdrop colour.
 // The backdrop colour drives the hero gradient behind the profile top; the
-// content sheet itself is ALWAYS the permanent beige (SHEET_BG) — it never
-// changes with the theme. Cards and accents adapt per theme.
+// content sheet defaults to beige (SHEET_BG) and can be changed in Branding.
+// Cards and accents adapt per theme.
 //
 // The provider picks a set (or builds a custom one) in Branding & Style; the
 // key is stored in providers.profile_theme.
@@ -38,9 +38,7 @@ export const SHEET_BG = '#F5F1EC';
 export const NEUTRAL_CARD = '#FCFBFA';
 
 // Content-area (sheet) choices. Stored as a `|#RRGGBB` suffix on the theme key
-// when not the default beige. Kept pale/neutral regardless of hue so the
-// content sheet's dark text always stays readable — pick whichever tone
-// best complements the chosen theme's palette (see SUGGESTED_SHEET_BY_THEME).
+// when not the default beige. Page text adapts to the sheet's brightness.
 export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
   { key: 'beige',    name: 'Beige',     color: SHEET_BG },
   { key: 'blush',    name: 'Blush',     color: '#F8ECF0' },
@@ -54,9 +52,10 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
   { key: 'champagne', name: 'Champagne', color: '#F7EFE0' },
   // A true neutral grey (Mist leans blue) for the black and ink sets.
   { key: 'dove',      name: 'Dove',      color: '#EBEBEA' },
-  // A deeper grey beside Dove, the darkest content area: the cards' grey
-  // text still reads at about 4.3:1 on it.
+  // A deeper grey beside Dove: the cards' grey text still reads at about
+  // 4.3:1 on it.
   { key: 'smoke',     name: 'Smoke',     color: '#CFCFCE' },
+  { key: 'black',     name: 'Black',     color: '#000000' },
   // 2026-11-19, for Poster, Hibiscus and Storefront (the owner's pink
   // reference boards): two pinks deeper than Blush, still pale enough for
   // the dark text.
@@ -136,7 +135,7 @@ export const LINK_ONLY_THEMES: readonly string[] = ['app', 'blush', 'grey', 'cha
 export const LINK_ONLY_HERO_FINISHES: readonly HeroFinish[] = ['blend'];
 
 export interface ProviderThemeTokens {
-  bg: string;      // content sheet — always SHEET_BG
+  bg: string;      // chosen content sheet, defaulting to SHEET_BG
   hero: string;    // backdrop colour behind the profile top (gradient start)
   surface: string;
   card: string;
