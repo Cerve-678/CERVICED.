@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import type { RecommendBadgeTheme } from "../../social/ProviderRecommend";
 import {
-  DETAILS_ON_CARD_INK,
   detailsSitOnCard,
   heroIsDarkForStyle,
 } from "../ProfileHero";
@@ -150,18 +149,16 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // Duet and Calling Card draw the stars, years and link-only caption on a
   // card, so they take that card's ink whatever is behind the hero.
   const detailsOnCard = detailsSitOnCard(pageStyle);
-  // Boutique's panel and Duet's welcome card are their card
-  // colour, so their ink follows that colour. Calling Card's cream card is dark ink.
+  // Boutique's panel, Duet's welcome card and Calling Card's card are their
+  // card colour, so their ink follows that colour.
   // Lounge's sit on a strip of the page colour under its panel, Stripes' on
   // its strip of the accent.
   const sheetColour = veilTheme ? veilTheme.sheetFill : OP.bg;
-  const cardDetailsInk = pageStyle.hero === "productPage" || pageStyle.hero === "duet"
-    ? cardInk(OP.card)
-    : pageStyle.hero === "stripes"
-      ? cardInk(stripesHeroColour(adaptiveAccentColor))
+  const cardDetailsInk = pageStyle.hero === "stripes"
+    ? cardInk(stripesHeroColour(adaptiveAccentColor))
     : pageStyle.hero === "lounge"
       ? cardInk(sheetColour)
-      : DETAILS_ON_CARD_INK;
+      : cardInk(OP.card);
   const detailsText = detailsOnCard ? cardDetailsInk.text : heroText;
   const detailsSub = detailsOnCard ? cardDetailsInk.sub : heroSub;
   const detailsShadow = heroIsDark && !detailsOnCard;

@@ -2,10 +2,12 @@
 //
 // The Calling Card page style (round 4, board 23 on
 // https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS): satin folds behind the
-// hero, and a cream calling card held by a bulldog clip carrying the logo, the
+// hero, and a calling card held by a bulldog clip carrying the logo, the
 // name in a copperplate script, and the stars, years and slots pill. The satin
 // is the theme's own backdrop colour and the clip is the theme accent, so both
-// change with the theme (owner, 2026-11-15). The clip and the satin are drawn
+// change with the theme (owner, 2026-11-15). The card is the theme's card
+// colour, like every other card on the page (owner, 2026-12-01: it was a fixed
+// cream). The clip and the satin are drawn
 // from Views and gradients, not SVG, so they render the same on every platform.
 
 import React from "react";
@@ -14,12 +16,13 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 
-/** The card is a physical object, so its paper is fixed; its ink follows the brand. */
+/** The cream paper of the portfolio's clipped prints. */
 export const CALLING_CARD_PAPER = "#F4EBDD";
-const CARD_RULE = "#E1D2BD";
 
-/** Deep enough to read on the cream card: the accent, or a darker press of it. */
-export function callingCardInk(accent: string): string {
+/** The name's ink on the card: the accent, pressed darker on a pale card and
+ *  lifted lighter on a dark one, so it always reads. */
+export function callingCardInk(accent: string, paper: string): string {
+  if (isDarkColor(paper)) return isDarkColor(accent) ? blend(accent, "#FFFFFF", 0.6) : accent;
   return isDarkColor(accent) ? accent : blend(accent, "#000000", 0.62);
 }
 
@@ -97,6 +100,7 @@ export function CallingCardHero({
   location,
   accent,
   heroColour,
+  cardColour,
   logo,
   details,
   tick,
@@ -107,19 +111,22 @@ export function CallingCardHero({
   accent: string;
   /** The theme's backdrop colour: the satin is drawn in it. */
   heroColour: string;
+  /** The theme's card colour: the calling card is drawn in it. */
+  cardColour: string;
   /** The logo, already sized (renderLogo). */
   logo: React.ReactNode;
   /** Stars, years and the slots pill: inked dark by the profile (detailsSitOnCard). */
   details: React.ReactNode;
   tick: React.ReactNode;
 }) {
-  const ink = callingCardInk(accent);
-  const sub = blend(ink, CALLING_CARD_PAPER, 0.35);
+  const ink = callingCardInk(accent, cardColour);
+  const sub = blend(ink, cardColour, 0.35);
+  const rule = blend(ink, cardColour, 0.8);
   return (
     <View style={hero.wrap}>
       <SatinBackdrop colour={heroColour} style={hero.satin} />
       <View style={hero.cardWrap}>
-        <View style={[hero.card, { backgroundColor: CALLING_CARD_PAPER }]}>
+        <View style={[hero.card, { backgroundColor: cardColour }]}>
           <View style={hero.cardRow}>
             <View style={hero.logo}>{logo}</View>
             <View style={hero.text} accessible accessibilityRole="header" accessibilityLabel={name}>
@@ -131,7 +138,7 @@ export function CallingCardHero({
               {tick}
             </View>
           </View>
-          <View style={[hero.rule, { backgroundColor: CARD_RULE }]} />
+          <View style={[hero.rule, { backgroundColor: rule }]} />
           <View style={hero.details}>{details}</View>
         </View>
         <BulldogClip width={124} colour={accent} style={hero.clip} />

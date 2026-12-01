@@ -583,7 +583,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS,
   // board 23): satin and a calling card held by a clip, both in the theme colours.
   {
-    key: 'callingCard', name: 'Calling Card', description: 'Your name on a cream card held by a clip, over satin in your colours',
+    key: 'callingCard', name: 'Calling Card', description: 'Your name on a card held by a clip, over satin in your colours',
     heading: 'engravedCaps', cards: 'clipped', policies: 'ribbon', logo: 'circle',
     hero: 'callingCard', aboutInHero: false, clippedPhotos: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
