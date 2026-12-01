@@ -284,4 +284,10 @@ describe('finish after picking a background', () => {
   it("leaves a link-only pro's finish alone, since Sheen is locked for them", () => {
     expect(heroFinishAfterBackgroundChange('blend', true)).toBe('blend');
   });
+
+  it('keeps a finish the provider picked themselves instead of going back to Sheen', () => {
+    for (const finish of ['blend', 'solid', 'glow', 'split'] as const) {
+      expect(heroFinishAfterBackgroundChange(finish, false, true)).toBe(finish);
+    }
+  });
 });
