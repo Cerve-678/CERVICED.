@@ -85,6 +85,7 @@ export type PageStyleKey =
   | 'desktop'
   // 2026-12-01, from the nikahairlab booking page the owner sent.
   | 'collage'
+  | 'bento'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -141,6 +142,7 @@ export type PageHeading =
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
+  | 'tileCaps'  // small heavy caps at the top left of its tile (Bento)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -179,6 +181,7 @@ export type PageCards =
   | 'window' // each section a computer window: a silver ring, a dark frame, a chrome title bar named like a file, the content on their card colour (Desktop)
   | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
+  | 'bento' // each section a rounded tile, taking turns between the page's ink, a paper tone and the accent; the services and portfolio straight on the page as tiles of their own (Bento)
   | 'pour'; // each section on a full-width band a shade deeper than the one above (milk to espresso, the other way on a dark page), its rounded top lapping over the band above, the ink light on the deep ones (Latte)
 
 /** How the policy rows are drawn. */
@@ -213,6 +216,7 @@ export type PagePolicies =
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
+  | 'numberedRows' // rows numbered 01, 02… in a faded heavy face, a heavy caps label over each policy, a fine line between (Bento)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -288,6 +292,7 @@ export type PageHero =
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
+  | 'bentoTop' // a grid of rounded tiles: a chosen photo two tiles tall beside the name in heavy caps on the ink, their area on the accent, their rating, a second photo, the details on a wide tile (Bento)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -416,6 +421,7 @@ export type ServiceLayout =
   | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
+  | 'priceTiles' // two across, no photos: each a rounded paper tile, the name, its length in spaced caps, the price big in heavy type (Bento)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -1011,6 +1017,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
   },
+  // 2026-12-01, nikahairlab's black info boxes made into the whole page.
+  {
+    key: 'bento', name: 'Bento', description: 'Your page as a grid of rounded tiles in black, white and your colour: your name, area and rating on tiles, each service a tile with a big price',
+    heading: 'tileCaps', cards: 'bento', policies: 'numberedRows', logo: 'circle',
+    hero: 'bentoTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'priceTiles', photoLayout: 'feature', roundedPhotos: true,
+  },
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -1042,6 +1056,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'magCover': return 1; // Cover Story's cover photo
     case 'estStrip': return 3; // Established's strip
     case 'mosaicTop': return 4; // Collage's mosaic
+    case 'bentoTop': return 2; // Bento's two photo tiles
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1072,6 +1087,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Established's strip: three across with the middle one taller, or fewer, wider.
     // Collage's mosaic: two small on the left and two tall, or fewer side by side.
     case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
+    // Bento: the tall tile beside the name, then the half (or wide) tile under it.
+    case 'bentoTop': return index === 0 ? 170 / 264 : count >= 2 ? 170 / 116 : 1;
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
