@@ -1417,6 +1417,9 @@ describe('Sheer Floating and Sheer Boxed (owner, 2026-12-01)', () => {
   it('floats with no boxes, or puts each section in Sheer\'s fine box', () => {
     expect(getPageStyle('sheerFloating').cards).toBe('open');
     expect(getPageStyle('sheerFloating').divider).toBe('dots');
+    // Its policies float too: no outlined boxes (owner, 12-01).
+    expect(getPageStyle('sheerFloating').policies).toBe('gentleNotes');
+    expect(getPageStyle('sheerBoxed').policies).toBe('outlined');
     expect(getPageStyle('sheerBoxed').cards).toBe('sheer');
   });
 });
