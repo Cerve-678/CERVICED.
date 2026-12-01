@@ -49,7 +49,7 @@ import {
   type PageStylePalette,
 } from '../features/providers/ProfilePageStyle';
 import { LATTE_POUR, latteBand, latteGlass, latteInk, latteShade, latteStops } from '../features/providers/heroes/LatteHero';
-import { moodboardName, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
+import { moodboardNameLines, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
 import { heroPhotoSlotAspect } from '../constants/pageStyles';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
 import { heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
@@ -780,10 +780,11 @@ describe('Moodboard', () => {
     expect(heroPhotoSlotAspect('collage', 3, 4)).toBe(1);
   });
 
-  it('sets the first word of the name huge and the rest in the italic line, never a lone article', () => {
-    expect(moodboardName('Halo Lash & Brow')).toEqual(['Halo', 'Lash & Brow']);
-    expect(moodboardName('The Lash Lounge')).toEqual(['The Lash', 'Lounge']);
-    expect(moodboardName('Glow')).toEqual(['Glow', '']);
+  it('sets the whole name big, on two even lines when it\'s long, never wider than the board', () => {
+    expect(moodboardNameLines('Glow', 380)).toEqual({ lines: ['glow'], size: 76 });
+    const long = moodboardNameLines('Halo Lash & Brow', 380);
+    expect(long.lines).toEqual(['halo lash', '& brow']);
+    for (const line of long.lines) expect(line.length * 0.48 * long.size).toBeLessThanOrEqual(380 - 30);
   });
 
   it('tags a service with its type in the singular', () => {

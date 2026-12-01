@@ -2,15 +2,18 @@
 // the "range of branding templates" canvas): a soft Pinterest board. Up to
 // four of their chosen photos are layered at easy angles, each in a white
 // print border with a tiny spaced-caps caption, the fourth one round. Their
-// name runs in huge thin lowercase across the foot of the collage; under it,
-// what they do and where in an italic serif line, beside an outline Book pill.
+// whole name runs in huge thin lowercase across the foot of the collage (on
+// two lines when it's long; owner, 2026-12-01: the first word big with the
+// rest in the italic line read as two names); under it, what they do and
+// where in an italic serif line, beside an outline Book pill.
 
-import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import type { TextStyle } from "react-native";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { HeroPhoto } from "../HeroPhoto";
+import { balancedLines } from "./ChromeText";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 
@@ -44,15 +47,24 @@ export function moodboardPrint(sheet: string): { paper: string; shadow: string }
     : { paper: "#FFFFFF", shadow: "rgba(60,40,25,0.16)" };
 }
 
-/** The name split as the board sets it: the first word huge across the
- *  collage ("halo"), the rest in the italic line under it ("lash & brow").
- *  A short first word ("the", "j") takes the next one with it, so the big
- *  line is never a lone article or initial. */
-export function moodboardName(name: string): [string, string] {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  let take = 1;
-  while (take < words.length && words.slice(0, take).join(" ").length < 4) take += 1;
-  return [words.slice(0, take).join(" "), words.slice(take).join(" ")];
+/** The biggest the name is drawn. */
+const NAME_MAX = 76;
+/** About how wide one thin Jost lowercase letter is under the tight spacing,
+ *  as a share of the size (a little over, so nothing runs off). */
+const JOST_ADVANCE = 0.48;
+/** Room kept beside the last line for the verified tick. */
+const TICK_ROOM = 30;
+
+/** The whole name in lowercase as the board sets it, for a board `width`
+ *  wide: on one line while that keeps it big, otherwise split evenly onto
+ *  two, both at the size the longer one fits. */
+export function moodboardNameLines(name: string, width: number): { lines: string[]; size: number } {
+  const text = name.trim().toLowerCase();
+  const room = Math.max(1, width - TICK_ROOM);
+  const fit = (line: string) => Math.min(NAME_MAX, room / Math.max(1, line.length * JOST_ADVANCE));
+  let lines = [text];
+  if (fit(text) < NAME_MAX * 0.7) lines = balancedLines(text, 2);
+  return { lines, size: Math.floor(Math.min(...lines.map(fit))) };
 }
 
 /** "LASHES" → "LASH", "BROWS" → "BROW": the tag on a service and a print's caption. */
@@ -110,13 +122,18 @@ export function MoodboardHero({
     if (own) return own.toUpperCase();
     return types.length ? moodboardTag(types[index % types.length]!) : "";
   };
-  const [big, rest] = moodboardName(name);
-  // The rest of the name, or what they do when the name is one word, then where.
-  const line = [rest || types.map(type => type.toLowerCase()).join(" & "), location].filter(Boolean).join(", ").toLowerCase();
+  const [boardWidth, setBoardWidth] = useState(0);
+  const onBoardLayout = (e: LayoutChangeEvent) => setBoardWidth(Math.round(e.nativeEvent.layout.width));
+  const { lines: nameLines, size: nameSize } = moodboardNameLines(name, boardWidth);
+  // A second line hangs lower still, so the first stays where a one-line
+  // name sits and doesn't climb onto the white of the prints.
+  const extraDrop = nameLines.length > 1 ? Math.round(nameSize * (1.32 - 0.3)) : 0;
+  // What they do, then where.
+  const line = [types.map(type => type.toLowerCase()).join(" & "), location].filter(Boolean).join(", ").toLowerCase();
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.board}>
+      <View style={[styles.board, extraDrop ? { marginBottom: NAME_DROP - 6 + extraDrop } : null]} onLayout={onBoardLayout}>
         {PRINTS.map((print, index) => {
           const photo = photos[index];
           const round = index === 3;
@@ -150,11 +167,23 @@ export function MoodboardHero({
             </TouchableOpacity>
           );
         })}
-        <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow} pointerEvents="none">
-          <Text style={[styles.name, pickedNameStyle, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4}>
-            {big.toLowerCase()}
-          </Text>
-          {tick}
+        <View accessible accessibilityRole="header" accessibilityLabel={name} style={[styles.nameBlock, extraDrop ? { bottom: -NAME_DROP - extraDrop } : null]} pointerEvents="none">
+          {boardWidth > 0
+            ? nameLines.map((text, index) => (
+                // Each line pulled up into the empty room above the next one's letters.
+                <View key={`${index}-${text}`} style={[styles.nameRow, index > 0 && { marginTop: -Math.round(nameSize * 0.3) }]}>
+                  <Text
+                    style={[styles.name, pickedNameStyle, { color: heroText, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.32) }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
+                  >
+                    {text}
+                  </Text>
+                  {index === nameLines.length - 1 ? tick : null}
+                </View>
+              ))
+            : null}
         </View>
       </View>
       <View style={styles.under}>
@@ -213,11 +242,12 @@ const styles = StyleSheet.create({
   roundLogo: { flex: 1, alignItems: "center", justifyContent: "center" },
   caption: { position: "absolute", left: PRINT_EDGE, right: PRINT_EDGE, bottom: 5, fontFamily: "Jost-Light", fontSize: 8, letterSpacing: 2 },
   // Over the prints: zIndex on iOS, and above their elevation on Android.
-  nameRow: { position: "absolute", zIndex: 2, elevation: 6, left: 0, right: 0, bottom: -NAME_DROP, flexDirection: "row", alignItems: "flex-end", gap: 6 },
+  nameBlock: { position: "absolute", zIndex: 2, elevation: 6, left: 0, right: 0, bottom: -NAME_DROP },
+  nameRow: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
   // A line tall enough for the whole letter, top and tail: at 80 the thin
   // Jost's ascenders were clipped off on iOS. The small right pad keeps the
   // last letter whole under the tight spacing.
-  name: { flexShrink: 1, fontFamily: "Jost-Light", fontSize: 76, lineHeight: 100, letterSpacing: -2, paddingRight: 4 },
+  name: { flexShrink: 1, fontFamily: "Jost-Light", fontSize: NAME_MAX, lineHeight: 100, letterSpacing: -2, paddingRight: 4 },
   under: { flexDirection: "row", alignItems: "center", gap: 10 },
   underText: { flex: 1 },
   line: { fontFamily: "InstrumentSerif-Italic", fontSize: 19, lineHeight: 24 },
