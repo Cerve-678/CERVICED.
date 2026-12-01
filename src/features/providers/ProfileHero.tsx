@@ -18,6 +18,7 @@ import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
 import { MonogramHero } from "./heroes/MonogramHero";
+import { FlourishHero } from "./heroes/FlourishHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
@@ -1603,6 +1604,23 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           letters={pageStyle.monogramLetters}
+        />
+      );
+
+    case "flourishFrames":
+      // Flourish: the name in script over a pen swash, then their chosen photos (heroes/FlourishHero).
+      return (
+        <FlourishHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          shadow={shadow}
+          details={details}
+          tick={tick}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
         />
       );
 

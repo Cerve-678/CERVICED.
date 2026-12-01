@@ -81,7 +81,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish',
     ]);
   });
 
@@ -350,7 +350,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -981,5 +981,24 @@ describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
   it('never reads Custom\'s picks as letters', () => {
     const custom = encodeThemeKey('app', undefined, undefined, undefined, 'custom');
     expect(parseThemeKey(custom).monogram).toBe('');
+  });
+});
+
+describe('Flourish (owner, 2026-12-01, from the stationery mockups)', () => {
+  it('has its own top and swash headings, used by no other fixed style', () => {
+    const flourish = getPageStyle('flourish');
+    expect(flourish.hero).toBe('flourishFrames');
+    expect(flourish.heading).toBe('swashScript');
+    expect(flourish.cards).toBe('open');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'flourish')) {
+      expect(other.hero).not.toBe('flourishFrames');
+      expect(other.heading).not.toBe('swashScript');
+    }
+  });
+
+  it('lets the provider pick the three photos in its frames, and keeps its own script name', () => {
+    const flourish = getPageStyle('flourish');
+    expect(heroPhotoPickLimit(flourish)).toBe(3);
+    expect(heroUsesBrandFont(flourish)).toBe(false);
   });
 });

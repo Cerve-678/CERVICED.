@@ -36,6 +36,7 @@ import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { GlowText } from "./heroes/NeonHero";
 import { signOffName } from "./heroes/MonogramHero";
+import { FlourishSwash } from "./heroes/FlourishHero";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -276,6 +277,14 @@ export function PageSectionHeading({
         <Text {...a11y} style={[headingStyles.legend, { color: accent, backgroundColor: palette.background }]}>
           {title}
         </Text>
+      );
+    case "swashScript":
+      // Flourish: a big handwritten title, centred, with a pen swash under it.
+      return (
+        <View {...a11y} accessible style={headingStyles.swashStack}>
+          <Text style={[headingStyles.swashTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
+          <View style={headingStyles.swashLine}><FlourishSwash width={150} color={ink} strokeWidth={1.1} /></View>
+        </View>
       );
     case "scriptLegend":
       // Monogram: a handwritten title in the ink, set into the box's top line
@@ -1105,7 +1114,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend"
+    || style.heading === "scriptLegend" || style.heading === "swashScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2348,6 +2357,10 @@ const headingStyles = StyleSheet.create({
   spaced: { fontFamily: "TenorSans_400Regular", fontSize: 11, letterSpacing: 4, textAlign: "center", marginBottom: 16 },
   bubbly: { fontFamily: "Shrikhand_400Regular", fontSize: 26, lineHeight: 34, textAlign: "center", marginBottom: 12 },
   legend: { fontFamily: "Limelight_400Regular", fontSize: 20, lineHeight: 28, paddingHorizontal: 12 },
+  swashStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 10 },
+  // Loops past the letters: a 1.5x line and room either side (RN clips outside the box).
+  swashTitle: { fontFamily: "GreatVibes_400Regular", fontSize: 44, lineHeight: 66, paddingHorizontal: 18, textAlign: "center" },
+  swashLine: { marginTop: -12 },
   // Great Vibes needs the taller line for its loops; pulled up so the line
   // runs through the middle of the word, not over its head.
   // A taller line again for its loops (half the extra taken back off the top).
