@@ -17,8 +17,8 @@ import { blend, isDarkColor, withAlpha } from '../constants/providerThemes';
 import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
-import { CHROME_LILAC_DEEP, chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
-import { OS_BUBBLES } from '../features/providers/heroes/DesktopHero';
+import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
+import { OS_BUBBLES, OS_INK } from '../features/providers/heroes/DesktopHero';
 import { callingCardInk } from '../features/providers/heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
 import { dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
@@ -966,13 +966,13 @@ function MiniProfile({
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'desktopWindow' ? (
-          // Desktop: the name in lilac bubble chrome inside a chrome window.
+          // Desktop: the name in silver bubble chrome inside a chrome window.
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
             <View style={[mini.osWindow, { backgroundColor: isDarkColor(heroColours[0]) ? '#14111C' : '#FFFFFF' }]}>
               <View style={mini.osBar}>
                 {OS_BUBBLES.map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
               </View>
-              <Text style={[mini.osName, { color: CHROME_LILAC_DEEP }]} numberOfLines={1}>name</Text>
+              <ChromeText text="name" fontFamily="LilitaOne-Regular" fontSize={24} advance={0.5} metal="silver" outline={OS_INK} puff={1} depth={1} />
             </View>
           </View>
         ) : style.hero === 'objectTop' ? (
@@ -1530,7 +1530,6 @@ const mini = StyleSheet.create({
   osBubble: { width: 4, height: 4, borderRadius: 2 },
   osTitle: { marginLeft: 2, fontFamily: 'Montserrat-ExtraBold', fontSize: 5, color: '#1B1E22' },
   osInner: { paddingHorizontal: 4 },
-  osName: { fontFamily: 'LilitaOne-Regular', fontSize: 24, lineHeight: 32, textAlign: 'center', textShadowColor: '#C9CFD6', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
   osPill: { width: 14, height: 6, borderRadius: 3, borderWidth: 1, borderColor: '#2B2F36', backgroundColor: '#D6DCE2' },
   railRow: { flexDirection: 'row', gap: 4, minHeight: 50 },
   rail: { width: 11, borderRadius: 2, overflow: 'hidden' },

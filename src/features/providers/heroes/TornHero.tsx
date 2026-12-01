@@ -3,18 +3,19 @@
 // The Torn Paper page style (pageStyles hero 'stickerTop', cards 'torn'),
 // from the fifth of the Acuity booking-page templates the owner sent on
 // 2026-12-01 ("LASHED by Amarah"). The top: "Hello, welcome to my booking
-// page" in tiny caps, the first word of the name huge in a chunky Bricolage
-// in the accent with a hard sticker shadow, the rest in caps under it, their
-// area on an outlined pill. Their logo sits small just right of the
-// big word (owner, 12-01: the "MEET YOUR [logo] LASH TECH" line under it was
-// taken out). Below, each section sits on a band that
+// page" in tiny caps, the whole name huge in a chunky Bricolage in the
+// accent with a hard sticker shadow, on two lines when it's long (owner,
+// 12-01: the first word as a sticker over the rest in plain caps looked
+// disconnected), and their area on an outlined pill. Their logo sits small
+// just right of the name (owner, 12-01: the "MEET YOUR [logo] LASH TECH" line
+// under it was taken out). Below, each section sits on a band that
 // takes turns between the page colour, near black and a tint of the accent
 // (tornBand), its top edge torn like paper (TornEdge).
 
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import Svg, { Polygon } from "react-native-svg";
-import { artistNameParts } from "./ArtistHero";
+import { balancedLines } from "./ChromeText";
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
@@ -75,6 +76,16 @@ export function TornEdge({ colour }: { colour: string }) {
 /** The logo beside the name. */
 const LOGO_SIZE = 46;
 
+/** The name's lines and the one size they share: one line when it fits big,
+ *  else two balanced lines, sized so the longest fits beside the logo. */
+export function tornNameLines(name: string): { lines: string[]; size: number } {
+  const whole = name.trim().replace(/\s+/g, " ").toUpperCase();
+  const lines = whole.length <= 8 ? [whole] : balancedLines(whole, 2);
+  const longest = Math.max(1, ...lines.map(l => l.length));
+  // About 330pt beside the logo, at roughly 0.66 of the size per letter.
+  return { lines, size: Math.max(32, Math.min(86, Math.floor(330 / (longest * 0.66)))) };
+}
+
 export function TornHero({
   name,
   location,
@@ -95,43 +106,39 @@ export function TornHero({
   /** Their Business Name Font for the big word, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
-  const { lead, script: rest } = artistNameParts(name);
-  const big = lead.toUpperCase();
-  const bigSize = big.length <= 5 ? 86 : big.length <= 8 ? 62 : 44;
+  const { lines, size } = tornNameLines(name);
   // The sticker's hard shadow in the top's own ink: dark on a pale top, white on a dark one.
   const sticker = heroText;
-  const bigStyle: TextStyle = { fontSize: bigSize, lineHeight: Math.round(bigSize * 1.1), ...(pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null) };
+  const bigStyle: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.05), ...(pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null) };
   const area = location.split(",")[0]?.trim() ?? "";
   return (
     <View style={styles.wrap}>
       <Text style={[styles.welcome, { color: heroText }]}>{tr("discover.page.welcomeToMyBookingPage").toUpperCase()}</Text>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        {/* The word twice: a copy in the top's ink set 4pt down and right,
+        {/* Each line twice: a copy in the top's ink set 4pt down and right,
             then the accent over it, like a sticker with a hard shadow. */}
         <View style={styles.stickerWrap}>
-          <Text
-            style={[styles.big, styles.stickerBack, bigStyle, { color: sticker }]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.45}
-            accessible={false}
-            importantForAccessibility="no"
-          >
-            {big}
-          </Text>
-          <Text style={[styles.big, bigStyle, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.45}>
-            {big}
-          </Text>
+          {lines.map((text, i) => (
+            <View key={i}>
+              <Text
+                style={[styles.big, styles.stickerBack, bigStyle, { color: sticker }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.45}
+                accessible={false}
+                importantForAccessibility="no"
+              >
+                {text}
+              </Text>
+              <Text style={[styles.big, bigStyle, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.45} accessible={false}>
+                {text}
+              </Text>
+            </View>
+          ))}
         </View>
-        {rest ? null : tick}
+        {tick}
         <View style={styles.logo}>{renderLogo(LOGO_SIZE)}</View>
       </View>
-      {rest ? (
-        <View style={styles.restRow}>
-          <Text style={[styles.rest, { color: heroText }]} numberOfLines={2}>{rest.toUpperCase()}</Text>
-          {tick}
-        </View>
-      ) : null}
       {area ? (
         <View style={[styles.pill, { borderColor: accent }]}>
           <Text style={[styles.pillText, { color: accent }]} numberOfLines={1}>{area.toUpperCase()}</Text>
@@ -150,11 +157,9 @@ const styles = StyleSheet.create({
   stickerWrap: { flexShrink: 1 },
   big: { fontFamily: "BricolageGrotesque-ExtraBold", letterSpacing: -1, textAlign: "center", paddingRight: 6 },
   stickerBack: { position: "absolute", left: 4, top: 4, right: -4 },
-  restRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 4 },
-  rest: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 22, lineHeight: 28, letterSpacing: 1, textAlign: "center" },
   pill: { marginTop: 12, borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
   pillText: { fontFamily: "JosefinSans_600SemiBold", fontSize: 9.5, letterSpacing: 2.4 },
-  // Small, just right of the big word.
+  // Small, just right of the name.
   logo: { width: LOGO_SIZE, height: LOGO_SIZE, marginLeft: 8, flexShrink: 0 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 18 },
   // Just above the band's top, overlapping the band before it.
