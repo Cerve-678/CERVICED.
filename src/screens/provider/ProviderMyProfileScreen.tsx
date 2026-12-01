@@ -92,7 +92,7 @@ import {
 import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
 import type { ProviderServicesStackParamList } from '../../navigation/types';
-import { parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
+import { accentOnSheet, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, sheetInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
@@ -1591,6 +1591,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   );
   const rawAccentColor = providerData?.accentColor || PP.accent;
   const accentColor = readableProfileAccent(rawAccentColor, PP.bg, PP.card);
+  const pageAccent = isDarkColor(PP.bg) ? accentOnSheet(accentColor, PP.bg, 7) : accentColor;
   // The reference's black pill, flipped on dark themes so it stays the
   // highest-contrast thing on the card instead of sinking into it.
   const inkBg = PP.isDark ? '#F2F0F0' : '#101010';
@@ -1628,8 +1629,8 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   );
 
   const todayPalette = useMemo<TodayCardsPalette>(
-    () => ({ card: cardSolid, text: PP.text, sub: PP.sub, border: PP.border, accent: accentColor }),
-    [cardSolid, PP.text, PP.sub, PP.border, accentColor],
+    () => ({ card: cardSolid, text: PP.text, sub: PP.sub, border: PP.border, accent: pageAccent }),
+    [cardSolid, PP.text, PP.sub, PP.border, pageAccent],
   );
 
   const editorPalette = useMemo<ServiceEditorPalette>(
@@ -1657,35 +1658,30 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   // actually rendering: the loading and empty states below fall back to the
   // pale ThemedBackground, and heroIsDark defaults to true with no data, which
   // would otherwise flash a dark strip over them.
-  useDarkTopArea(!isLoading && !!providerData && heroIsDark);
   const heroSub = heroIsDark ? 'rgba(255,255,255,0.96)' : 'rgba(38,32,30,0.78)';
 
   // Threshold, not per-frame state: this flips at most once per direction, so
   // scrolling never re-renders the screen on every event. The value is where
   // the scrolling cards first cover the status bar — worth confirming on a
   // device, since it depends on the identity header's rendered height.
-  const [paleContentUnderStatusBar, setPaleContentUnderStatusBar] =
+  const [contentUnderStatusBar, setContentUnderStatusBar] =
     useState(false);
   const pastHeroRef = useRef(false);
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const past = e.nativeEvent.contentOffset.y > 100;
     if (past === pastHeroRef.current) return;
     pastHeroRef.current = past;
-    setPaleContentUnderStatusBar(past);
+    setContentUnderStatusBar(past);
   }, []);
 
   // The hero runs under the safe area, so the status bar has to follow it
   // rather than the theme's isDark token — Black pairs a true-black hero with
   // a pale card, so isDark is false there.
   //
-  // Only while the hero is what's actually behind the clock, though. The hero
-  // is a fixed full-screen backdrop, but the content scrolling over it is pale
-  // cards, so once they reach the top the clock needs to go back to dark or it
-  // disappears into them. Gated on the profile rendering too: the loading and
-  // empty states fall back to the pale ThemedBackground, and heroIsDark
-  // defaults to true with no data.
+  // Once the content sheet scrolls beneath the clock, follow that sheet's
+  // brightness. It may be black even when the card and hero are pale.
   useDarkTopArea(
-    !isLoading && !!providerData && heroIsDark && !paleContentUnderStatusBar,
+    !isLoading && !!providerData && (contentUnderStatusBar ? isDarkColor(PP.bg) : heroIsDark),
   );
 
 
@@ -2415,7 +2411,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                           accessibilityRole="button"
                           accessibilityLabel={tr('providerProfile.ui.seeAllRecentBookings')}
                         >
-                          <Text style={[styles.rowHeaderLink, { color: accentColor }]}>{tr('common.seeAll')}</Text>
+                          <Text style={[styles.rowHeaderLink, { color: pageAccent }]}>{tr('common.seeAll')}</Text>
                         </TouchableOpacity>
                       </View>
                       <View style={styles.dashCardShadow}>
@@ -2450,7 +2446,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   <View style={styles.rowHeader}>
                     <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.manage')}</Text>
                     <TouchableOpacity onPress={handleEditProfile} activeOpacity={0.7}>
-                      <Text style={[styles.rowHeaderLink, { color: accentColor }]}>{tr('providerProfile.myProfile.editProfile')}</Text>
+                      <Text style={[styles.rowHeaderLink, { color: pageAccent }]}>{tr('providerProfile.myProfile.editProfile')}</Text>
                     </TouchableOpacity>
                   </View>
 
