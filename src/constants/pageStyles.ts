@@ -916,8 +916,10 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // Owner, 2026-12-01: "it should kind of be like Sheer", then "the arch
     // need to connect all the way … the ring or oval": the photo under a
     // veil down the whole page, and the content one tall oval of glass from
-    // "Meet your artist" to the foot, as in the template.
-    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else in one tall oval of glass',
+    // "Meet your artist" to the foot, as in the template. Later the same day
+    // the owner swapped the glass oval for the "Sheer Ring" mockup's ring:
+    // a fine double line, no glass.
+    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else inside one tall ring of fine lines',
     heading: 'artistCaps', cards: 'oval', policies: 'circles', logo: 'circle',
     hero: 'artistSpotlight', aboutInHero: false, veilPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
