@@ -15,6 +15,7 @@ import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { parseThemeKey } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
+import { VelvetCurtain } from '../../features/providers/heroes/VelvetHero';
 import { ProviderPageHero } from '../../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../../features/providers/page/ProviderPageSheet';
@@ -114,6 +115,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
             style={StyleSheet.absoluteFill}
           />
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
+          {palette.pageStyle.curtainPage ? <VelvetCurtain heroColour={provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView style={styles.flex}>
             <ProviderPageHero
               provider={provider}
