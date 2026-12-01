@@ -1316,6 +1316,7 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+          ring={!pageStyle.bareVeil}
         />
       );
 

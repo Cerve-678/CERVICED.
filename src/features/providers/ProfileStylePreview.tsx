@@ -521,7 +521,7 @@ export function ProfileStylePreview({
             // As on the profile: over a background photo the sheet is pulled
             // in so the photo shows down its sides.
             backgroundImage || veilTheme ? styles.sheetFloating : null,
-            veilTheme && styles.sheetGlass,
+            veilTheme && (pageStyle.bareVeil ? styles.sheetBare : styles.sheetGlass),
             // Artist: the whole content inside one tall double-lined ring.
             pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
@@ -888,6 +888,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     elevation: 0,
   },
+  // Sheer Floating/Boxed: nothing under the content but the veil.
+  sheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   stripesServicesHeading: { paddingTop: 18 },
   centredServicesHeading: { alignItems: "center" },
   // Riviera's pinned bar, as ProviderProfileScreen's pinnedBookBar.
