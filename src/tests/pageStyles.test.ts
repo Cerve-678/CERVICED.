@@ -6,6 +6,8 @@ import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength, stepIndent } from '../features/providers/heroes/SteppedRail';
+import { desktopProgramName, desktopWindowTitle } from '../features/providers/heroes/DesktopHero';
+import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
@@ -91,7 +93,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped', 'desktop',
     ]);
   });
 
@@ -1298,5 +1300,39 @@ describe('Stepped (owner, 2026-12-01, the chrome layouts, without the stepped-le
   it('keeps a rail tall enough for its title, and a long title within its run', () => {
     expect(railTitleLength('SERVICES')).toBeGreaterThan(railTitleLength('ABOUT'));
     expect(railTitleLength('BEFORE YOUR APPOINTMENT WITH ME')).toBe(300);
+  });
+});
+
+describe('Desktop (owner, 2026-12-01, the chrome layouts, as mocked)', () => {
+  it('has its own window top, windows, file rows, chrome pills, files, dialog and grid, used by no other fixed style', () => {
+    const desktop = getPageStyle('desktop');
+    const own = {
+      hero: 'desktopWindow', heading: 'osBar', cards: 'window', policies: 'dialog',
+      serviceLayout: 'osRows', photoLayout: 'files', buttonShape: 'osPill', pagePattern: 'osGrid',
+    } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(desktop[part as keyof typeof desktop]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'desktop')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('frames its sections in windows, as Stepped frames them on rails, and no other style does', () => {
+    expect(PAGE_STYLES.filter(framesOwnSections).map(s => s.key).sort()).toEqual(['desktop', 'stepped']);
+    // In a window, the content sits on their card colour, not the page.
+    expect(sectionsSitOnPage(getPageStyle('desktop'))).toBe(false);
+  });
+
+  it('names its top like a program and each window like a file', () => {
+    expect(desktopProgramName('Halo Lash & Brow')).toBe('halo.exe');
+    expect(desktopProgramName('  ')).toBe('hello.exe');
+    expect(desktopWindowTitle('services')).toBe('services.txt');
+    expect(desktopWindowTitle('policies')).toBe('before you book');
+    expect(desktopWindowTitle('custom', 'Aftercare Tips')).toBe('aftercare tips');
+  });
+
+  it('says Add on its service buttons, which still open the booking sheet', () => {
+    expect(getPageStyle('desktop').bookLabel).toBe('Add');
   });
 });

@@ -21,8 +21,9 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
+import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -323,6 +324,8 @@ export function ProviderPageServices({
   const serviceSlots = pageStyle.serviceLayout === "slots";
   // Stepped: a big outlined number, the price in condensed type.
   const serviceSteps = pageStyle.serviceLayout === "stepRows";
+  // Desktop: rows in a window, the price in heavy caps.
+  const serviceOsRows = pageStyle.serviceLayout === "osRows";
   // Custom's Cards: each service on a tilted card with a fine inner frame.
   const serviceInsertCards = pageStyle.serviceLayout === "insertCards";
   // Puffy: a puffy pill in the accent, catching the light.
@@ -340,7 +343,7 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -363,9 +366,11 @@ export function ProviderPageServices({
   const dollButtons = pageStyle.buttonShape === "dollPill";
   // Stepped: a solid block in the page's ink, the word in the page's colour.
   const blockButtons = pageStyle.buttonShape === "block";
-  // Stepped: the list sits in the column beside its rail, which already
-  // keeps it off the page's edge, so its own side padding goes.
-  const flush = pageStyle.cards === "rail" ? styles.railFlush : null;
+  // Desktop: a small chrome pill with a dark outline.
+  const osButtons = pageStyle.buttonShape === "osPill";
+  // Stepped and Desktop: the list sits in its rail's column or its window,
+  // which already keeps it off the page's edge, so its own side padding goes.
+  const flush = framesOwnSections(pageStyle) ? styles.railFlush : null;
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
@@ -656,7 +661,7 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: SV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: SV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep]}>
+                  <Text style={[styles.serviceName, { color: SV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
@@ -731,7 +736,7 @@ export function ProviderPageServices({
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice]}>
+                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice]}>
                       £{service.price}
                     </Text>
                     )}
@@ -828,6 +833,7 @@ export function ProviderPageServices({
                           chromeButtons && !fullyBooked && styles.chromeButton,
                           dollButtons && !fullyBooked && styles.dollButton,
                           blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
+                          osButtons && !fullyBooked && styles.osButton,
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
                         ]}
@@ -856,6 +862,7 @@ export function ProviderPageServices({
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
                             blockButtons && !fullyBooked && [styles.blockButtonText, { color: OP.bg }],
+                            osButtons && !fullyBooked && styles.osButtonText,
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
@@ -878,6 +885,7 @@ export function ProviderPageServices({
                         </Text>
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
+                        {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
                         {pillowButtons && !fullyBooked ? <CushionLight dark={false} radius={999} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
@@ -1316,6 +1324,11 @@ const styles = StyleSheet.create({
   squareButtonText: { textTransform: "uppercase", letterSpacing: 1.4 },
   // Stepped (2026-12-01).
   railFlush: { paddingHorizontal: 0 },
+  // Desktop (2026-12-01).
+  serviceNameOs: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 14 },
+  osPrice: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14 },
+  osButton: { backgroundColor: "transparent", borderRadius: 999, borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden", shadowOpacity: 0, elevation: 0 },
+  osButtonText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", zIndex: 1 },
   railFlushMargin: { marginHorizontal: 0 },
   stepNumber: { alignSelf: "flex-start", marginRight: 10 },
   serviceNameStep: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 15 },

@@ -11,7 +11,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, typ
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, Stop } from "react-native-svg";
 
 import {
   chapterHeading,
@@ -36,12 +36,13 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
-import { ChromeDrop, ChromeText } from "./heroes/ChromeText";
+import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
 import { dollStops } from "./heroes/DollHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { StepRail, stepIndent } from "./heroes/SteppedRail";
+import { OS_CHROME, OS_FRAME, OS_INK, OsWindow, desktopWindowTitle } from "./heroes/DesktopHero";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -508,6 +509,14 @@ export function PageSectionHeading({
         <View {...a11y} style={headingStyles.skyTitle}>
           <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
         </View>
+      );
+    case "osBar":
+      // Desktop: the title bar is drawn by the window (SectionFrame); anywhere
+      // a section has no window, its file name in heavy caps.
+      return (
+        <Text {...a11y} style={[headingStyles.osTitle, { color: ink }]} numberOfLines={1}>
+          {desktopWindowTitle(section, custom)}
+        </Text>
       );
     case "railCaps":
       // Stepped: the title is turned on its rail (SectionRail); anywhere a
@@ -1046,12 +1055,13 @@ function PageSectionSurface({
     );
   }
 
-  if (pageStyle.cards === "rail") {
-    // Stepped: the section straight on the page beside its rail.
+  if (framesOwnSections(pageStyle)) {
+    // Stepped: the section straight on the page beside its rail. Desktop:
+    // the section in a window with a chrome title bar.
     return (
-      <SectionRail section={section} palette={palette} title={title} headingRight={headingRight} style={style}>
+      <SectionFrame section={section} palette={palette} title={title} headingRight={headingRight} style={style}>
         {children}
-      </SectionRail>
+      </SectionFrame>
     );
   }
 
@@ -1353,13 +1363,21 @@ function PageSectionSurface({
   );
 }
 
+/** Whether the style draws each section inside a frame that carries its
+ *  title (Stepped's rail, Desktop's window), so the price list and the
+ *  portfolio, which draw their own headings elsewhere, wrap themselves in
+ *  SectionFrame instead. */
+export function framesOwnSections(style: PageStyle | undefined): boolean {
+  return style?.cards === "rail" || style?.cards === "window";
+}
+
 /**
- * Stepped: a section beside a solid rail in the page's ink, its title turned
- * on its side up the rail. Every section's surface uses it, and the price
- * list and the portfolio (which draw their own headings) wrap themselves in
- * it too.
+ * The frame round a section on a style that framesOwnSections:
+ *   - Stepped: beside a solid rail in the page's ink, its title turned on its
+ *     side up the rail.
+ *   - Desktop: inside a window, its name as a file in the chrome title bar.
  */
-export function SectionRail({
+export function SectionFrame({
   section,
   palette,
   title,
@@ -1375,6 +1393,16 @@ export function SectionRail({
   children: React.ReactNode;
 }) {
   useTranslation();
+  if (palette.pageStyle?.cards === "window") {
+    return (
+      <View style={[surfaceStyles.window, style]}>
+        <OsWindow title={desktopWindowTitle(section, title)} label={title?.trim() || PAGE_SECTION_TITLES[section]} accent={palette.accent} card={palette.cardBackground}>
+          {headingRight ? <View style={surfaceStyles.windowRight}>{headingRight}</View> : null}
+          {children}
+        </OsWindow>
+      </View>
+    );
+  }
   const ink = sheetInk(palette.background).text;
   return (
     <View style={style}>
@@ -1742,6 +1770,16 @@ export function serviceCardSurface(
         borderBottomColor: sheetInk(colours.sheet).border,
         marginBottom: 0,
         elevation: 0,
+      };
+    case "window":
+      // Desktop: each service a row in its window, a fine lilac line under it.
+      return {
+        ...flat,
+        backgroundColor: "transparent",
+        borderRadius: 0,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: "rgba(128,110,160,0.45)",
+        marginBottom: 0,
       };
     case "none":
     case "open":
@@ -2298,6 +2336,45 @@ export function StyledPolicyList({
     );
   }
 
+  if (layout === "dialog") {
+    // Desktop: a warning dialog, a yellow warning sign beside the policies
+    // and a chrome OK under them. The OK is only the dialog's look: the
+    // policies are there to read, so it isn't a button.
+    return (
+      <View style={policyStyles.dialog}>
+        <View style={policyStyles.warnSign} accessible={false} importantForAccessibility="no-hide-descendants">
+          <Svg width={34} height={30} viewBox="0 0 34 30">
+            <Defs>
+              <SvgLinearGradient id="osWarn" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#FFE27A" />
+                <Stop offset="1" stopColor="#E0A400" />
+              </SvgLinearGradient>
+            </Defs>
+            <Path d="M17 1L33 29H1Z" fill="url(#osWarn)" stroke={OS_FRAME} strokeWidth={1.2} strokeLinejoin="round" />
+          </Svg>
+          <Text style={policyStyles.warnMark}>!</Text>
+        </View>
+        <View style={policyStyles.dialogBody}>
+          {rows.map(row => (
+            <View key={row.label} style={policyStyles.dialogRow}>
+              <Text style={[policyStyles.value, { color: ink.text }]}>
+                <Text style={policyStyles.dialogLabel}>{row.label}: </Text>
+                {row.value}
+              </Text>
+              {row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+              ))}
+            </View>
+          ))}
+          <View style={policyStyles.okButton} accessible={false} importantForAccessibility="no-hide-descendants">
+            <ChromeSheen radius={6} colours={OS_CHROME} />
+            <Text style={policyStyles.okText}>OK</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   if (layout === "steps") {
     // Stepped: each policy in an outlined box, a condensed caps label over
     // it, every box a step further in from the left than the one above.
@@ -2850,6 +2927,7 @@ const headingStyles = StyleSheet.create({
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
   skyTitle: { alignSelf: "stretch", marginBottom: 6 },
+  osTitle: { fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 22, letterSpacing: 0.6, marginBottom: 12 },
   railCaps: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 1.6, marginBottom: 12 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   objectTitle: { flex: 1, fontFamily: "Anton-Regular", fontSize: 34, lineHeight: 42 },
@@ -2922,6 +3000,9 @@ const surfaceStyles = StyleSheet.create({
     elevation: 3,
   },
   onPage: { marginBottom: 26 },
+  // Desktop: a window on the page; See all at the top right inside it.
+  window: { marginBottom: 18 },
+  windowRight: { alignSelf: "flex-end", marginBottom: 6 },
   onPageRule: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 22 },
   thickRule: { borderTopWidth: 2, paddingTop: 14 },
   block: { marginBottom: 24 },
@@ -2994,6 +3075,15 @@ const policyStyles = StyleSheet.create({
   value: { fontSize: 13, lineHeight: 18 },
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   checklist: { gap: 12 },
+  // Desktop: a warning dialog.
+  dialog: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
+  warnSign: { width: 34, height: 30, alignItems: "center", justifyContent: "flex-end" },
+  warnMark: { position: "absolute", bottom: 2, fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 18, color: OS_INK },
+  dialogBody: { flex: 1, minWidth: 0, gap: 8 },
+  dialogRow: {},
+  dialogLabel: { fontWeight: "700" },
+  okButton: { alignSelf: "flex-start", marginTop: 4, paddingHorizontal: 26, paddingVertical: 6, borderRadius: 6, borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden" },
+  okText: { fontFamily: "Montserrat-ExtraBold", fontSize: 12, lineHeight: 16, color: OS_INK },
   // Stepped: outlined boxes stepping in from the left.
   steps: { gap: 8 },
   stepBox: { borderWidth: 1.5, borderRadius: 4, paddingVertical: 11, paddingHorizontal: 13 },

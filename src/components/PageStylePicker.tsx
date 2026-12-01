@@ -170,6 +170,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   object: { text: 'Services' },
   skyBadge: { text: 'SERVICES' },
   stepped: { text: 'SERVICES' },
+  desktop: { text: 'services.txt' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -307,6 +308,14 @@ function MiniProfile({
   // photo on top), Riviera's wide photo cards, Muse's printed menu line.
   const serviceInside = (() => {
     switch (style.serviceLayout) {
+      case 'osRows':
+        // Desktop: a row in a window, a small chrome pill.
+        return (
+          <View style={mini.menuLine}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.5) }]} />
+            <View style={mini.osPill} />
+          </View>
+        );
       case 'stepRows':
         // Stepped: a big outlined number, the name, a solid block Book.
         return (
@@ -464,6 +473,8 @@ function MiniProfile({
     switch (style.heading) {
       case 'railCaps':
         // Stepped: the title is on the rail beside the services (below).
+      case 'osBar':
+        // Desktop: the title is in the window's bar round the services (below).
         return null;
       case 'puffyTitle':
         return <Text style={[mini.puffyTitle, { color: ink }]}>{heading.text}</Text>;
@@ -767,6 +778,7 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.cardNone, mini.thickRuleCard, { borderTopColor: ink }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'none':
       case 'rail':
+      case 'window':
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'flat':
         return <View key={key} style={[mini.card, { backgroundColor: '#FFFFFF', borderRadius: 2 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
@@ -965,6 +977,16 @@ function MiniProfile({
               <View style={mini.skyOval}>
                 <ChromeText text="Name" fontFamily="UnifrakturMaguntia-Book" fontSize={24} advance={0.5} metal="silver" outline="#1B1E22" depth={1} />
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'desktopWindow' ? (
+          // Desktop: the name in bubble chrome of the accent inside a chrome window.
+          <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
+            <View style={[mini.osWindow, { backgroundColor: isDarkColor(heroColours[0]) ? '#14111C' : '#FFFFFF' }]}>
+              <View style={mini.osBar}>
+                {[accent, '#9FD3FF', '#C9CFD6'].map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
+              </View>
+              <Text style={[mini.osName, { color: accent }]} numberOfLines={1}>name</Text>
             </View>
           </View>
         ) : style.hero === 'objectTop' ? (
@@ -1439,7 +1461,19 @@ function MiniProfile({
             {style.portfolioFirst ? photoRow : null}
             {dividerNode}
             {headingNode}
-            {style.cards === 'rail' ? (
+            {style.cards === 'window' ? (
+              // Desktop: the services in a window with a chrome title bar.
+              <View style={[mini.osWindow, { backgroundColor: cardColour }]}>
+                <View style={mini.osBar}>
+                  {[accent, '#9FD3FF', '#C9CFD6'].map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
+                  <Text style={mini.osTitle} numberOfLines={1}>{heading.text}</Text>
+                </View>
+                <View style={mini.osInner}>
+                  {serviceCard(0)}
+                  {serviceCard(1)}
+                </View>
+              </View>
+            ) : style.cards === 'rail' ? (
               // Stepped: the services beside a solid rail in the ink, its title turned up it.
               <View style={mini.railRow}>
                 <View style={[mini.rail, { backgroundColor: ink }]}>
@@ -1507,6 +1541,13 @@ const mini = StyleSheet.create({
   thickRuleCard: { borderTopWidth: 1.5, borderBottomWidth: 0, borderRadius: 0 },
   squareBook: { width: 16, height: 7, borderRadius: 1 },
   stepNumber: { width: 10, height: 11, borderWidth: 1, borderRadius: 1 },
+  osWindow: { borderRadius: 4, borderWidth: 1, borderColor: '#2B2F36', overflow: 'hidden' },
+  osBar: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: '#D6DCE2', borderBottomWidth: 1, borderBottomColor: '#2B2F36' },
+  osBubble: { width: 4, height: 4, borderRadius: 2 },
+  osTitle: { marginLeft: 2, fontFamily: 'Montserrat-ExtraBold', fontSize: 5, color: '#1B1E22' },
+  osInner: { paddingHorizontal: 4 },
+  osName: { fontFamily: 'LilitaOne-Regular', fontSize: 24, lineHeight: 32, textAlign: 'center', textShadowColor: '#C9CFD6', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 },
+  osPill: { width: 14, height: 6, borderRadius: 3, borderWidth: 1, borderColor: '#2B2F36', backgroundColor: '#D6DCE2' },
   railRow: { flexDirection: 'row', gap: 4, minHeight: 50 },
   rail: { width: 11, borderRadius: 2, overflow: 'hidden' },
   // Turned a quarter left about its middle, so the title reads up from the rail's foot.
