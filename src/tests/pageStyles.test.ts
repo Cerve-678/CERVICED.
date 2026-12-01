@@ -5,6 +5,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
+import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
@@ -89,7 +90,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll',
     ]);
   });
 
@@ -1198,5 +1199,30 @@ describe('Mercury (owner, 2026-12-01, the chrome mockups)', () => {
       const offsets = stops.map(([o]) => o);
       expect([...offsets].sort((a, b) => a - b)).toEqual(offsets);
     }
+  });
+});
+
+describe('Chrome Doll (owner, 2026-12-01, the chrome mockups)', () => {
+  it('has its own script top, titles and Book pills, used by no other fixed style', () => {
+    const doll = getPageStyle('chromeDoll');
+    const own = { hero: 'dollTop', heading: 'dollScript', buttonShape: 'dollPill' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(doll[part as keyof typeof doll]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'chromeDoll')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('makes its chrome from the accent, so two accents make two chromes, and a white highlight sits in each', () => {
+    const plum = dollStops('#7E3F6B');
+    const brown = dollStops('#5C4033');
+    expect(plum).not.toEqual(brown);
+    for (const stops of [plum, brown]) {
+      expect(stops.map(([o]) => o)).toEqual([0, 0.2, 0.4, 0.5, 0.56, 0.72, 0.9, 1]);
+      expect(stops.some(([, c]) => c === '#FFFFFF')).toBe(true);
+      for (const [, c] of stops) expect(c).toMatch(/^#[0-9A-F]{6}$/i);
+    }
+    expect(dollSheen('#7E3F6B')).toHaveLength(6);
   });
 });

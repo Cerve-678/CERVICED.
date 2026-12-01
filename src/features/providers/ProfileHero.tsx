@@ -24,6 +24,7 @@ import { EstablishedHero } from "./heroes/EstablishedHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
+import { DollHero } from "./heroes/DollHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1663,6 +1664,20 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "dollTop":
+      // Chrome Doll: the name in a script of chrome in the accent, spiky stars round it (heroes/DollHero).
+      return (
+        <DollHero
+          name={name}
+          kicker={kicker}
+          heroText={heroText}
+          accent={heroAccent}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
         />
       );
 

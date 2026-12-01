@@ -80,6 +80,7 @@ export type PageStyleKey =
   | 'tornPaper'
   // 2026-12-01, the owner's picks from the chrome mockups (Pinterest-led).
   | 'mercury'
+  | 'chromeDoll'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -127,6 +128,7 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
+  | 'dollScript' // the title in a script of chrome in the accent rimmed in silver, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
   | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in the accent (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
@@ -267,6 +269,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
+  | 'dollTop' // long spiky stars round the name in a big script of chrome in the accent rimmed in silver, what they do in silver chrome italic caps (Chrome Doll)
   | 'mercuryTop' // drops of mercury round the first word of the name swelling in lowercase liquid chrome, the rest of the name, what they do and where in spaced caps (Mercury)
   | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script, what they do and where in glowing handwriting (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
@@ -420,6 +423,7 @@ export type ButtonShape =
   | 'shopBox'   // a small square outline, the word in spaced capitals, like "Shop now" (Storefront)
   | 'glowPill'  // a round outline in the accent, the word in spaced capitals, glowing on a dark page (Neon)
   | 'darkPill' // a full pill in the page's ink (dark on a pale page, pale on a dark one), the word in lowercase (Capsule)
+  | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
   | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'pillow'   // a puffy pill in the accent that catches the light, the word in a round soft face (Puffy)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
@@ -941,6 +945,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'mercuryTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'chrome',
+  },
+  {
+    key: 'chromeDoll', name: 'Chrome Doll', description: 'Y2K pop: your name in a script of chrome in your colour rimmed in silver, spiky stars, chrome Book buttons',
+    heading: 'dollScript', cards: 'outlineRound', policies: 'bubbles', logo: 'circle',
+    hero: 'dollTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    roundedPhotos: true, buttonShape: 'dollPill',
   },
 ];
 

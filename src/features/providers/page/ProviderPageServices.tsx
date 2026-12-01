@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
+import { dollSheen } from "../heroes/DollHero";
 import {
   FlatList,
   ScrollView,
@@ -355,6 +356,8 @@ export function ProviderPageServices({
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
   // Mercury: a polished chrome pill, the word in dark caps.
   const chromeButtons = pageStyle.buttonShape === "chrome";
+  // Chrome Doll: a chrome pill in the accent, rimmed in silver.
+  const dollButtons = pageStyle.buttonShape === "dollPill";
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
@@ -810,6 +813,7 @@ export function ProviderPageServices({
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? SV.border : SV.text }],
                           pillowButtons && [styles.pillowButton, { shadowColor: adaptiveAccentColor, shadowOpacity: fullyBooked ? 0 : 0.4 }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
+                          dollButtons && !fullyBooked && styles.dollButton,
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
                         ]}
@@ -836,6 +840,7 @@ export function ProviderPageServices({
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
                             pillowButtons && !fullyBooked && [styles.pillowButtonText, { color: pillInk }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
+                            dollButtons && !fullyBooked && styles.dollButtonText,
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
@@ -857,6 +862,7 @@ export function ProviderPageServices({
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
+                        {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {pillowButtons && !fullyBooked ? <CushionLight dark={false} radius={999} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
@@ -1276,6 +1282,8 @@ const styles = StyleSheet.create({
   },
   squareButton: { borderRadius: 2 },
   // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  dollButton: { overflow: "hidden", borderWidth: 2, borderColor: "#C9CFD6" },
+  dollButtonText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontStyle: "italic", letterSpacing: 1.6, textShadowColor: "rgba(0,0,0,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2, zIndex: 1 },
   chromeButton: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
   chromeButtonText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular", fontWeight: "400", letterSpacing: 0.6, zIndex: 1 },
   pillowButton: { borderRadius: 999, paddingHorizontal: 20, overflow: "hidden", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10 },
