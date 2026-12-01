@@ -1,6 +1,7 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
-import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -83,7 +84,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established',
     ]);
   });
 
@@ -352,7 +353,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'artist']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'artist', 'established']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1063,5 +1064,32 @@ describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
   it('puts the first word of the name in capitals and the rest in script', () => {
     expect(artistNameParts('Halo Lash & Brow')).toEqual({ lead: 'Halo', script: 'Lash & Brow' });
     expect(artistNameParts('  Medea ')).toEqual({ lead: 'Medea', script: '' });
+  });
+});
+
+describe('Established (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top, script titles and checker tiles, used by no other fixed style', () => {
+    const established = getPageStyle('established');
+    const own = { hero: 'estStrip', heading: 'scriptLabel', policies: 'checker' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(established[part as keyof typeof established]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'established')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('lets the provider pick the three photos in its strip', () => {
+    expect(heroPhotoPickLimit(getPageStyle('established'))).toBe(3);
+  });
+
+  it('gives every section a script word and a caps label', () => {
+    expect(Object.keys(ESTABLISHED_WORDS).sort()).toEqual(Object.keys(ESTABLISHED_LABELS).sort());
+    for (const label of Object.values(ESTABLISHED_LABELS)) expect(label).toMatch(/^[A-Z'&\s]+$/);
+  });
+
+  it('puts what they do first and their area in the pills', () => {
+    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY']);
+    expect(establishedPills('', '')).toEqual(['', '']);
   });
 });

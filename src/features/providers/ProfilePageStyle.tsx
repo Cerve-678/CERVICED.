@@ -194,6 +194,44 @@ const insertFrameStyles = StyleSheet.create({
   frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
 });
 
+/** Established's script word for each section, drawn over its small caps label. */
+export const ESTABLISHED_WORDS: Record<PageSectionKey, string> = {
+  about: "Hello",
+  policies: "Important",
+  services: "Treatments",
+  reviews: "Kind Words",
+  hours: "Hours",
+  contact: "Find Me",
+  info: "Good to Know",
+  portfolio: "My Work",
+  specialities: "Favourites",
+  policyPages: "In Full",
+  keyInfo: "Key Info",
+  faq: "Questions",
+  aftercare: "Aftercare",
+  custom: "More",
+  disclaimer: "Please Note",
+};
+
+/** Established's small caps under each script word. */
+export const ESTABLISHED_LABELS: Record<PageSectionKey, string> = {
+  about: "ABOUT ME",
+  policies: "KEY DETAILS",
+  services: "THE MENU",
+  reviews: "FROM MY CLIENTS",
+  hours: "WHEN I'M IN",
+  contact: "GET IN TOUCH",
+  info: "BEFORE YOU BOOK",
+  portfolio: "RECENT SETS",
+  specialities: "WHAT I LOVE",
+  policyPages: "THE FULL POLICY",
+  keyInfo: "WORTH KNOWING",
+  faq: "ASKED OFTEN",
+  aftercare: "AFTER YOUR APPOINTMENT",
+  custom: "AND ALSO",
+  disclaimer: "THE SMALL PRINT",
+};
+
 /** Planner's labels on the right of each title, like a diary page's heading. */
 export const PLANNER_LABELS: Record<PageSectionKey, string> = {
   about: "NOTES",
@@ -424,6 +462,17 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "scriptLabel":
+      // Established: a big formal script word over tiny, very widely spaced
+      // caps, centred. A Custom section's own name stands in for the word.
+      return (
+        <View {...a11y} accessible style={headingStyles.estStack}>
+          <Text style={[headingStyles.estScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {custom ?? ESTABLISHED_WORDS[section]}
+          </Text>
+          <Text style={[headingStyles.estLabel, { color: ink }]}>{ESTABLISHED_LABELS[section]}</Text>
+        </View>
+      );
     case "artistCaps": {
       // Artist: the lead-in in a glowing script in the accent ("Booking"),
       // the rest in thin, widely spaced Cormorant caps, centred.
@@ -1171,7 +1220,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1759,7 +1808,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand"
+    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2196,7 +2245,7 @@ export function StyledPolicyList({
 
   return (
     <View style={policyStyles.grid}>
-      {rows.map(row => {
+      {rows.map((row, index) => {
         const tag = row.tag ? (
           <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
             <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
@@ -2218,6 +2267,23 @@ export function StyledPolicyList({
               </View>
               <Text style={[policyStyles.value, { color: ink.text }, tf]}>{row.value}</Text>
               {notes}
+            </View>
+          );
+        }
+
+        if (layout === "checker") {
+          // Established: square tiles in the ink, filled and outlined in a
+          // checkerboard (filled, outlined / outlined, filled), spaced caps over each.
+          const filled = index % 4 === 0 || index % 4 === 3;
+          const text = filled ? palette.background : ink.text;
+          return (
+            <View key={row.label} style={[policyStyles.cell, policyStyles.checker, { borderColor: ink.text }, filled && { backgroundColor: ink.text }]}>
+              <Text style={[policyStyles.checkerLabel, { color: text }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: text }]}>{row.value}</Text>
+              {row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: text }]}>{note}</Text>
+              ))}
+              {tag}
             </View>
           );
         }
@@ -2548,6 +2614,10 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  estStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
+  // Pinyon's loops need a 1.5× line and room either side (RN clips outside the box).
+  estScript: { fontFamily: "PinyonScript_400Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 18, textAlign: "center" },
+  estLabel: { fontFamily: "TenorSans_400Regular", fontSize: 9.5, lineHeight: 13, letterSpacing: 4, textAlign: "center", marginTop: -6 },
   artistRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", alignSelf: "stretch", columnGap: 2, marginBottom: 14 },
   // Allura's loops need a 1.5× line and room either side (RN clips outside the box).
   artistLead: { fontFamily: "Allura-Regular", fontSize: 36, lineHeight: 54, paddingHorizontal: 10 },
@@ -2661,6 +2731,8 @@ const policyStyles = StyleSheet.create({
   cell: { flexBasis: "46%", flexGrow: 1 },
   square: { borderRadius: 0 },
   box: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 4 },
+  checker: { borderWidth: 1, paddingVertical: 14, paddingHorizontal: 10, gap: 5, alignItems: "center" },
+  checkerLabel: { fontFamily: "TenorSans_400Regular", fontSize: 10.5, lineHeight: 14, letterSpacing: 2.4, textAlign: "center" },
   boxLabelRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
   capsLabel: { fontFamily: "BakbakOne-Regular", fontSize: 10, letterSpacing: 1.3 },
   value: { fontSize: 13, lineHeight: 18 },

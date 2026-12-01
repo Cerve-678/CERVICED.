@@ -159,6 +159,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
   artist: { lead: 'The', text: 'SERVICES' },
+  established: { lead: 'Treatments', text: 'THE MENU' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -559,6 +560,14 @@ function MiniProfile({
         );
       case 'engravedCaps':
         return <Text style={[mini.engravedCaps, { color: ink }]}>{heading.text}</Text>;
+      case 'scriptLabel':
+        // Established: a formal script word over tiny spaced caps.
+        return (
+          <View style={mini.estStack}>
+            <Text style={[mini.estScript, { color: ink }]}>{heading.lead}</Text>
+            <Text style={[mini.estLabel, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'artistCaps':
         // Artist: a glowing script lead-in, then thin spaced caps.
         return (
@@ -875,6 +884,16 @@ function MiniProfile({
               <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
             </View>
             <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+          </View>
+        ) : style.hero === 'estStrip' ? (
+          // Established: three photos on a dark band, the name huge and thin under it.
+          <View style={{ flex: 1 }}>
+            <View style={mini.estStrip}>
+              {[16, 22, 16].map((height, i) => (
+                <View key={i} style={[mini.estFrame, { height, backgroundColor: photoFill }]} />
+              ))}
+            </View>
+            <Text style={[mini.estName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>name</Text>
           </View>
         ) : style.hero === 'artistSpotlight' ? (
           // Artist: a photo fading into the page, the name in caps with script across it.
@@ -1375,6 +1394,12 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  estStrip: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, backgroundColor: '#141112', paddingTop: 4, paddingHorizontal: 6 },
+  estFrame: { flex: 1, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  estName: { fontFamily: 'BodoniModa-Regular', fontSize: 30, lineHeight: 36, textAlign: 'center', marginTop: 2 },
+  estStack: { alignItems: 'center' },
+  estScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 15, lineHeight: 23, paddingHorizontal: 4 },
+  estLabel: { fontFamily: 'TenorSans_400Regular', fontSize: 5, letterSpacing: 1.5, marginTop: -3 },
   artistFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, backgroundColor: 'rgba(0,0,0,0.25)' },
   artistName: { fontFamily: 'CormorantGaramond-Light', fontSize: 24, lineHeight: 28, letterSpacing: 2, color: '#FFFFFF', textAlign: 'center', marginTop: 30 },
   artistScript: { fontFamily: 'Allura-Regular', fontSize: 18, lineHeight: 27, textAlign: 'center', marginTop: -10, marginLeft: 26, paddingHorizontal: 4 },

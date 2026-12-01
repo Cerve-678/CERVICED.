@@ -20,6 +20,7 @@ import { NovelHero } from "./heroes/NovelHero";
 import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
+import { EstablishedHero } from "./heroes/EstablishedHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1650,6 +1651,25 @@ function ProfileHeroLayoutBody({
           photo={photoUris?.[0]}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           pickedNameStyle={pickedName(70)}
+        />
+      );
+
+    case "estStrip":
+      // Established: a strip of photos, the name huge in thin lowercase
+      // between two pills, the rest in script (heroes/EstablishedHero).
+      return (
+        <EstablishedHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          shadow={shadow}
+          details={details}
+          tick={tick}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(80)}
         />
       );
 
