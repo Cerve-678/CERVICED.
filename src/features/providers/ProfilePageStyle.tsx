@@ -222,6 +222,33 @@ const insertFrameStyles = StyleSheet.create({
   frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
 });
 
+/** Collage's titles, in heavy caps: nikahairlab's own wording where it had one. */
+export const COLLAGE_TITLES: Record<PageSectionKey, string> = {
+  about: "MEET YOUR ARTIST",
+  policies: "BOOKING POLICIES",
+  services: "BOOK A SERVICE",
+  reviews: "REVIEWS",
+  hours: "OPEN HOURS",
+  contact: "STAY IN TOUCH",
+  info: "EXTRA INFO",
+  portfolio: "OUR WORK",
+  specialities: "SPECIALITIES",
+  policyPages: "THE FULL POLICY",
+  keyInfo: "KEY INFO",
+  faq: "QUESTIONS",
+  aftercare: "AFTERCARE",
+  custom: "MORE",
+  disclaimer: "DISCLAIMER",
+};
+
+/** Collage's thin spaced overline, over the titles that had one ("ALL ABOUT OUR"). */
+export const COLLAGE_OVERLINES: Partial<Record<PageSectionKey, string>> = {
+  policies: "ALL ABOUT OUR",
+  reviews: "KIND WORDS",
+  faq: "FREQUENTLY ASKED",
+  aftercare: "LOOKING AFTER IT",
+};
+
 /** Established's script word for each section, drawn over its small caps label. */
 export const ESTABLISHED_WORDS: Record<PageSectionKey, string> = {
   about: "Hello",
@@ -569,6 +596,19 @@ export function PageSectionHeading({
             {`${words.toLowerCase()}.`}
           </Text>
           <View style={line} />
+        </View>
+      );
+    }
+    case "heavyCaps": {
+      // Collage: the title in heavy wide caps, centred, a thin spaced
+      // overline over some. A Custom section's own name stands in for the title.
+      const overline = custom ? null : COLLAGE_OVERLINES[section];
+      return (
+        <View {...a11y} accessible style={headingStyles.collageStack}>
+          {overline ? <Text style={[headingStyles.collageOverline, { color: ink }]}>{overline}</Text> : null}
+          <Text style={[headingStyles.collageTitle, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {(custom ?? COLLAGE_TITLES[section]).toUpperCase()}
+          </Text>
         </View>
       );
     }
@@ -1394,7 +1434,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1992,7 +2032,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2043,13 +2083,15 @@ export function StyledPolicyList({
     );
   }
 
-  if (layout === "loungeGrid") {
-    // Lounge: two-up columns straight on the page, a condensed caps label over each.
+  if (layout === "loungeGrid" || layout === "heavyColumns") {
+    // Lounge: two-up columns straight on the page, a condensed caps label over
+    // each. Collage: the same columns under a heavy wide caps label.
+    const labelStyle = layout === "heavyColumns" ? policyStyles.heavyLabel : policyStyles.loungeLabel;
     return (
       <View style={policyStyles.grid}>
         {rows.map(row => (
           <View key={row.label} style={[policyStyles.cell, policyStyles.loungeCell]}>
-            <Text style={[policyStyles.loungeLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[labelStyle, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
             <Text style={[policyStyles.smallValue, { color: ink.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
               <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
@@ -2867,6 +2909,9 @@ const headingStyles = StyleSheet.create({
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
   chromeLine: { flex: 1, height: 2, borderRadius: 1, minWidth: 18 },
   chromeTitle: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 30, lineHeight: 40, paddingHorizontal: 4, flexShrink: 1 },
+  collageStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
+  collageOverline: { fontFamily: "Jost-Light", fontSize: 11, lineHeight: 15, letterSpacing: 1, textAlign: "center" },
+  collageTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 24, lineHeight: 28, letterSpacing: -0.2, textAlign: "center", marginTop: 1 },
   estStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
   // Pinyon's loops need a 1.5× line and room either side (RN clips outside the box).
   estScript: { fontFamily: "PinyonScript_400Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 18, textAlign: "center" },
@@ -3095,6 +3140,7 @@ const policyStyles = StyleSheet.create({
   tagLeft: { alignSelf: "flex-start" },
   // The demure set (2026-11-16).
   loungeCell: { gap: 2, paddingVertical: 4 },
+  heavyLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 11, lineHeight: 15, letterSpacing: 0.2 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },
   softLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 18 },

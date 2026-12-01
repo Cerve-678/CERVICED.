@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **173 files**
 - … +143 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **302 files**
+Curated: [[Availability & Slots]] · **303 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(182)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **302 files**
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(28)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
-- … +272 more
+- … +273 more
 
 ## Payments
 Curated: [[Payments]] · **266 files**
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **266 files**
 - … +236 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **508 files**
+Curated: [[Booking Flow]] · **509 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(628)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(585)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **508 files**
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
 - `src/types/booking.ts` _(108)_
-- … +478 more
+- … +479 more
 
 ## Notifications
 Curated: [[Notifications]] · **261 files**
