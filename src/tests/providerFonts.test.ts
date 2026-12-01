@@ -28,8 +28,11 @@ describe('provider fonts', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('carries the owner’s fifteen picks alongside the original nine', () => {
-    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(15);
+  it('carries the owner’s fifteen picks and the six from the Acuity templates alongside the original nine', () => {
+    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(21);
+    expect(PROVIDER_FONTS.map(f => f.key)).toEqual(expect.arrayContaining([
+      'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage',
+    ]));
     expect(PROVIDER_FONTS.filter(f => f.collection === 'classics')).toHaveLength(9);
   });
 
@@ -42,6 +45,7 @@ describe('provider fonts', () => {
   it('only draws the thin scripts larger', () => {
     expect(resolveProviderFontScale('sacramento')).toBeGreaterThan(1);
     expect(resolveProviderFontScale('great-vibes')).toBeGreaterThan(1);
+    expect(resolveProviderFontScale('allura')).toBeGreaterThan(1);
     expect(resolveProviderFontScale('playfair-display')).toBe(1);
     expect(resolveProviderFontScale(null)).toBe(1);
   });
@@ -54,5 +58,6 @@ describe('the business name line height', () => {
     expect(resolveProviderNameLineHeight('great-vibes', 36)).toBeGreaterThanOrEqual(36 * 1.7);
     expect(resolveProviderNameLineHeight('sacramento', 39)).toBeGreaterThanOrEqual(39 * 1.7);
     expect(resolveProviderNameLineHeight('lobster', 30)).toBeGreaterThanOrEqual(30 * 1.55);
+    expect(resolveProviderNameLineHeight('allura', 36)).toBeGreaterThanOrEqual(36 * 1.7);
   });
 });
