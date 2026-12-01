@@ -1,5 +1,5 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
-import { cleanMonogramLetters, COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
+import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -896,10 +896,8 @@ describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the conc
     expect(heroPhotoPickLimit(getPageStyle('puffy'))).toBe(0);
   });
 
-  it('gives every section a Lookbook label and a Cover Story page title', () => {
+  it('gives every section a Lookbook label', () => {
     for (const label of Object.values(LOOK_LABELS)) expect(label).toMatch(/^[A-Z ]+$/);
-    for (const title of Object.values(COVER_TITLES)) expect(title.length).toBeGreaterThan(0);
-    expect(COVER_TITLES.services).toBe('Contents');
     expect(LOOK_LABELS.services).toBe('THE LOOKS');
   });
 
@@ -1038,5 +1036,13 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
     expect(wantsSectionLinks(getPageStyle('planner'))).toBe(true);
     expect(wantsSectionLinks(getPageStyle('cover'))).toBe(getPageStyle('cover').jumpBar);
     expect(wantsSectionLinks(getPageStyle('classic'))).toBe(false);
+  });
+});
+
+describe('the newer styles show policy icons; Cover Story uses plain titles (owner, 2026-12-01)', () => {
+  it('turns policy icons on for exactly the newer styles that drew none', () => {
+    expect(PAGE_STYLES.filter(s => s.policyIcons).map(s => s.key).sort()).toEqual(
+      ['capsule', 'coverStory', 'latte', 'lookbook', 'moodboard', 'puffy', 'raw'].sort(),
+    );
   });
 });
