@@ -97,6 +97,21 @@ describe('Branding preview', () => {
     expect(StyleSheet.flatten(tile?.props['style']).backgroundColor).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
+  it.each([
+    { style: 'studio' as const, label: 'CANCELLATION' },
+    { style: 'groovy' as const, label: 'late arrival' },
+    { style: 'puffy' as const, label: 'Deposit' },
+  ])('keeps the $style policy tile readable on a translucent black card', ({ style, label }) => {
+    renderAllBlackPreview(style);
+    expect(StyleSheet.flatten(screen.getByText(label).props['style']).color).toBe('#FFFFFF');
+  });
+
+  it.each(PAGE_STYLES.map(style => style.key))('renders %s without invalid colours when every branding colour is black', key => {
+    const preview = renderAllBlackPreview(key);
+    expect(JSON.stringify(preview.toJSON())).not.toMatch(/#(?:NaN|undefined)|rgba?\(NaN/i);
+    preview.unmount();
+  });
+
   it('shows their own About and categories, with outline cards instead of their services', () => {
     renderPreview('stripes', 'default', {
       about: 'Soft lash sets from a quiet studio.',
