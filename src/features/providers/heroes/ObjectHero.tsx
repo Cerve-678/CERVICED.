@@ -11,12 +11,16 @@
 //
 // Owner, 2026-12-01: the first word alone big, with the rest small under it,
 // read as two names, and the big word was cut off at the top on a phone.
-// So the whole name is drawn, broken evenly onto up to three lines, each
-// line its own Text sized from the page's width (adjustsFontSizeToFit does
-// nothing on the web). Anton is tall: its ascent is 1.18 of the size and
-// its descent 0.33, and iOS clips the tops of the letters when the line
-// height is less than that, so each line gets the full height and is pulled
-// up against the next with negative margins instead.
+// So the whole name is drawn, each line its own Text sized from the page's
+// width (adjustsFontSizeToFit does nothing on the web). Anton is tall: its
+// ascent is 1.18 of the size and its descent 0.33, and iOS clips the tops of
+// the letters when the line height is less than that, so each line gets the
+// full height and is pulled up against the next with negative margins instead.
+//
+// Owner, 2026-12-01 (later): the second word in script. It gets a line of its
+// own in Great Vibes, between the first word and the rest in capitals, so the
+// two fonts never have to share a baseline ("HALO" / "Lash" / "& BROW"). A
+// one-word name is unchanged.
 
 import React, { useState } from "react";
 import { StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle } from "react-native";
@@ -24,22 +28,61 @@ import { balancedLines } from "./ChromeText";
 
 /** The biggest the name is drawn. */
 const MAX_SIZE = 168;
-/** About how wide one Anton capital is, as a share of the size (a little over, so nothing runs off). */
-const ANTON_ADVANCE = 0.47;
+/** How wide Anton's characters are, as a share of the size, measured from
+ *  the font. Most capitals are about 0.49; these are the ones that aren't. */
+const ANTON_WIDE: Record<string, number> = { M: 0.75, W: 0.71, "&": 0.52, I: 0.23, " ": 0.23, ".": 0.23, "'": 0.21, ",": 0.23, "-": 0.31, "1": 0.33, E: 0.41, F: 0.4, L: 0.4, T: 0.4, Z: 0.41 };
+/** How wide a line of capitals is at size 1, with a little to spare so nothing runs off. */
+export function antonWidth(line: string): number {
+  return [...line].reduce((sum, ch) => sum + (ANTON_WIDE[ch] ?? 0.5), 0) * 1.04;
+}
 /** Anton's own line height (its ascent plus descent), as a share of the size. */
 const ANTON_LINE = 1.51;
+/** The script word's size against the capitals', so its capital stands about as tall as theirs. */
+const SCRIPT_SCALE = 1.15;
+/** The biggest the script word is drawn. */
+const SCRIPT_MAX = 150;
+/** How wide a word in Great Vibes is at size 1, measured from the font: its
+ *  capitals are swashes about a whole size wide, its small letters about a third. */
+export function scriptWidth(word: string): number {
+  return [...word].reduce((sum, ch) => sum + (/[A-Z]/.test(ch) ? 1.1 : /[mw]/.test(ch) ? 0.52 : 0.38), 0) * 1.04;
+}
+/** Great Vibes' swashes reach well past its line, so it gets this much room each way. */
+const SCRIPT_LINE = 1.7;
 
-/** The name's lines and the size they share, for a box `width` wide. */
-export function objectNameLayout(name: string, width: number): { lines: string[]; size: number } {
-  const text = name.trim().toUpperCase();
-  const fit = (line: string) => Math.min(MAX_SIZE, width / Math.max(1, line.length * ANTON_ADVANCE));
-  // The fewest lines that keep the letters big; a short name stays on one.
-  let lines = [text];
-  for (const count of [2, 3]) {
-    if (Math.min(...lines.map(fit)) >= MAX_SIZE * 0.55) break;
-    lines = balancedLines(text, count);
+/** One line of the name: capitals, or the second word in script. */
+export type ObjectNameLine = { text: string; script: boolean };
+
+/** The name's lines and the sizes they're drawn at, for a box `width` wide. */
+export function objectNameLayout(name: string, width: number): { lines: ObjectNameLine[]; size: number; scriptSize: number } {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const fit = (line: string) => Math.min(MAX_SIZE, width / Math.max(0.01, antonWidth(line)));
+  // The fewest lines (up to `most`) that keep the capitals big; a short run stays on one.
+  const capsLines = (text: string, most: number) => {
+    let lines = [text];
+    for (let count = 2; count <= most; count++) {
+      if (Math.min(...lines.map(fit)) >= MAX_SIZE * 0.55) break;
+      lines = balancedLines(text, count);
+    }
+    return lines;
+  };
+  if (words.length < 2) {
+    const lines = capsLines(words.join(" ").toUpperCase(), 3);
+    return { lines: lines.map(text => ({ text, script: false })), size: Math.floor(Math.min(...lines.map(fit))), scriptSize: 0 };
   }
-  return { lines, size: Math.floor(Math.min(...lines.map(fit))) };
+  // The first word, the second in script, then the rest in capitals on up to two lines.
+  const first = words[0]!.toUpperCase();
+  const second = words[1]!;
+  const rest = words.slice(2).join(" ").toUpperCase();
+  const after = rest ? capsLines(rest, 2) : [];
+  const caps = [first, ...after];
+  const size = Math.floor(Math.min(...caps.map(fit)));
+  const scriptFit = (width - 24) / Math.max(0.01, scriptWidth(second));
+  const scriptSize = Math.floor(Math.min(SCRIPT_MAX, size * SCRIPT_SCALE, scriptFit));
+  return {
+    lines: [{ text: first, script: false }, { text: second, script: true }, ...after.map(text => ({ text, script: false }))],
+    size,
+    scriptSize,
+  };
 }
 
 export function ObjectHero({
@@ -65,11 +108,15 @@ export function ObjectHero({
   const area = location.split(",")[0]?.trim() ?? "";
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { lines, size } = objectNameLayout(name, width);
+  const { lines, size, scriptSize } = objectNameLayout(name, width);
   const lineHeight = Math.ceil(size * ANTON_LINE);
   // Pull the lines together: the empty room above the capitals and the
   // descent under them, so the block sits tight like a poster.
   const lineStyle = { fontSize: size, lineHeight, marginTop: -Math.round(size * 0.4), marginBottom: -Math.round(size * 0.27) };
+  // The script word's room is taken back the same way, so it tucks in
+  // between the capitals with its swashes reaching over them.
+  const scriptLine = Math.ceil(scriptSize * SCRIPT_LINE);
+  const scriptStyle = { fontSize: scriptSize, lineHeight: scriptLine, marginTop: -Math.round(scriptSize * 0.42), marginBottom: -Math.round(scriptSize * 0.36) };
   return (
     <View style={styles.wrap}>
       <View style={styles.topRow}>
@@ -80,11 +127,15 @@ export function ObjectHero({
         {width > 0
           ? lines.map((line, i) => (
               <Text
-                key={`${i}-${line}`}
-                style={[styles.big, lineStyle, { color: heroText }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
+                key={`${i}-${line.text}`}
+                style={
+                  line.script
+                    ? [styles.script, scriptStyle, { color: heroText }]
+                    : [styles.big, lineStyle, { color: heroText }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]
+                }
                 numberOfLines={1}
               >
-                {line}
+                {line.text}
               </Text>
             ))
           : null}
@@ -109,6 +160,8 @@ const styles = StyleSheet.create({
   // here, so the letters clear the logo row and the line under them.
   name: { alignSelf: "stretch", paddingTop: 30, paddingBottom: 10 },
   big: { fontFamily: "Anton-Regular", letterSpacing: -1, textAlign: "center" },
+  // Its own position: in front of the capitals either side, which it overlaps.
+  script: { fontFamily: "GreatVibes_400Regular", textAlign: "center", paddingHorizontal: 12, zIndex: 1, includeFontPadding: false },
   metaRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginTop: 2 },
   metaLeft: { flex: 1 },
   meta: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 13, lineHeight: 19, opacity: 0.8 },

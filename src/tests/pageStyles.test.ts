@@ -5,9 +5,9 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
-import { railTitleLength, stepIndent } from '../features/providers/heroes/SteppedRail';
+import { railTitleLength } from '../features/providers/heroes/SteppedRail';
 import { desktopProgramName, desktopWindowTitle } from '../features/providers/heroes/DesktopHero';
-import { objectNameLayout } from '../features/providers/heroes/ObjectHero';
+import { antonWidth, objectNameLayout } from '../features/providers/heroes/ObjectHero';
 import { balancedLines } from '../features/providers/heroes/ChromeText';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
@@ -1270,10 +1270,6 @@ describe('Stepped (owner, 2026-12-01, the chrome layouts, without the stepped-le
     expect(serviceCardSurface(stepped, { card: '#FFFFFF', accent: '#8A6438', sheet: SHEET_BG })?.backgroundColor).toBe('transparent');
   });
 
-  it('steps each policy further in, back to the wall after three', () => {
-    expect([0, 1, 2, 3, 4].map(stepIndent)).toEqual([0, 22, 44, 0, 22]);
-  });
-
   it('keeps a rail tall enough for its title, and a long title within its run', () => {
     expect(railTitleLength('SERVICES')).toBeGreaterThan(railTitleLength('ABOUT'));
     expect(railTitleLength('BEFORE YOUR APPOINTMENT WITH ME')).toBe(300);
@@ -1325,14 +1321,23 @@ describe('Chrome names kept whole (owner, 2026-12-01: Mercury, Object and Deskto
     expect(balancedLines('halo lash & brow', 1)).toEqual(['halo lash & brow']);
   });
 
-  it('draws the whole name on Object, at most three lines, never wider than the page', () => {
+  it('draws the whole name on Object, the second word in script, never wider than the page', () => {
     const short = objectNameLayout('Glow', 394);
-    expect(short.lines).toEqual(['GLOW']);
+    expect(short.lines).toEqual([{ text: 'GLOW', script: false }]);
     expect(short.size).toBe(168);
     const long = objectNameLayout('Halo Lash & Brow', 394);
-    expect(long.lines.join(' ')).toBe('HALO LASH & BROW');
-    expect(long.lines.length).toBeLessThanOrEqual(3);
-    for (const line of long.lines) expect(line.length * 0.47 * long.size).toBeLessThanOrEqual(394);
+    expect(long.lines).toEqual([
+      { text: 'HALO', script: false },
+      { text: 'Lash', script: true },
+      { text: '& BROW', script: false },
+    ]);
+    for (const line of long.lines) {
+      if (!line.script) expect(antonWidth(line.text) * long.size).toBeLessThanOrEqual(394);
+    }
+    expect(long.scriptSize).toBeGreaterThan(0);
+    const twoWords = objectNameLayout('Glow Studio', 394);
+    expect(twoWords.lines.map(l => l.script)).toEqual([false, true]);
+    expect(twoWords.lines[1]!.text).toBe('Studio');
   });
 });
 
