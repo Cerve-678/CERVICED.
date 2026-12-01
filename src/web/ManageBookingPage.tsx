@@ -6,9 +6,13 @@
  * (describeCancelRefund, describeCancelConfirm) and the app's own rules: the
  * server (manage-booking) decides what's offered and cancels as the client.
  * Moving a booking is by email until rescheduling comes to the website.
+ *
+ * A cancel that would cost the client money needs a 6-digit code sent to their
+ * account email first (the link alone can be forwarded); the server says when
+ * (cancel.needsCode) and checks the code itself.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { SUPPORT_EMAIL, supportMailtoUrl } from '../constants/support';
 import { describeCancelConfirm } from '../features/bookings/cancelConfirm';
@@ -16,9 +20,10 @@ import { formatNoticeWindow } from '../features/bookings/clientBookingPresentati
 import { describeCancelRefund } from '../features/bookings/paymentPresentation';
 import { mapDbPaymentStatus } from '../features/bookings/paymentStatus';
 import { tr } from '../i18n/translate';
-import { cancelManagedBooking, getManagedBooking, ManageBookingError } from '../services/databaseService';
+import { cancelManagedBooking, getManagedBooking, ManageBookingError, sendManagedBookingCode } from '../services/databaseService';
 import type { ManagedBooking } from '../services/databaseService';
 import { formatLongDate, formatTime12Safe } from '../utils/dateUtils';
+import { legalPageUrl } from '../utils/legalPage';
 import { logger } from '../utils/logger';
 import { useSiteColours } from './siteTheme';
 import type { SiteColours } from './siteTheme';
@@ -92,6 +97,10 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [doneMessage, setDoneMessage] = useState<string | null>(null);
+  // The emailed code, for a cancel that would cost money.
+  const [codeAskedByServer, setCodeAskedByServer] = useState(false);
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
 
   const read = useCallback(async () => {
     try {
@@ -140,16 +149,47 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
     });
   }, [data, cancelRefund]);
 
-  const cancel = useCallback(async () => {
+  const needsCode = !!data && (data.cancel.needsCode || codeAskedByServer);
+
+  const sendCode = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
-      await cancelManagedBooking(bookingId, linkKey);
+      const { emailHint } = await sendManagedBookingCode(bookingId, linkKey);
+      setCode('');
+      setCodeSentTo(emailHint);
+    } catch (err) {
+      if (err instanceof ManageBookingError && err.problem === 'code_rate_limited') {
+        setError('Too many tries. Please wait a minute and try again.');
+      } else {
+        logger.error('[ManageBookingPage] sending the code failed:', err);
+        setError('We couldn’t send the code. Please try again.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }, [bookingId, linkKey]);
+
+  const cancel = useCallback(async () => {
+    if (needsCode && code.length !== 6) {
+      setError('Enter the 6-digit code from the email.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await cancelManagedBooking(bookingId, linkKey, needsCode ? code : undefined);
       setConfirming(false);
       setDoneMessage(cancelRefund?.doneMessage ?? 'Your appointment has been cancelled successfully.');
       await read();
     } catch (err) {
-      if (err instanceof ManageBookingError && err.problem === 'cannot_cancel') {
+      if (err instanceof ManageBookingError && err.problem === 'code_required') {
+        // It became a late cancel since the page loaded: check it's them first.
+        setCodeAskedByServer(true);
+        setError('Cancelling now costs you money, so we need to check it’s you. Send a code to your email.');
+      } else if (err instanceof ManageBookingError && err.problem === 'code_invalid') {
+        setError('That code didn’t work. Check it, or send a new one.');
+      } else if (err instanceof ManageBookingError && err.problem === 'cannot_cancel') {
         // cancel_own_booking's own guard, written for clients, or the page was stale.
         setError(err.message !== 'cannot_cancel' ? err.message : 'This booking can’t be cancelled now.');
         await read();
@@ -160,7 +200,7 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
     } finally {
       setBusy(false);
     }
-  }, [bookingId, linkKey, cancelRefund, read]);
+  }, [bookingId, linkKey, cancelRefund, read, needsCode, code]);
 
   return (
     <ScrollView style={{ backgroundColor: colours.bg }} contentContainerStyle={styles.scroll}>
@@ -238,6 +278,45 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
               <Text style={[styles.body, { color: confirmCopy.emphasiseBody ? colours.text : colours.sub }, confirmCopy.emphasiseBody && styles.bold]}>
                 {confirmCopy.body}
               </Text>
+              <Text style={[styles.small, { color: colours.sub }]}>
+                {data.providerHandle ? (
+                  <>
+                    <Text style={[styles.link, { color: colours.text }]} onPress={() => void Linking.openURL(`/@${data.providerHandle}`)} accessibilityRole="link">
+                      {data.booking.providerName}’s cancellation policy
+                    </Text>
+                    {' · '}
+                  </>
+                ) : null}
+                <Text style={[styles.link, { color: colours.text }]} onPress={() => void Linking.openURL(legalPageUrl('terms'))} accessibilityRole="link">
+                  Terms of Service
+                </Text>
+              </Text>
+              {needsCode ? (
+                codeSentTo ? (
+                  <View style={styles.codeBlock}>
+                    <Text style={[styles.small, { color: colours.sub }]}>Enter the 6-digit code we sent to {codeSentTo}.</Text>
+                    <TextInput
+                      style={[styles.codeInput, { color: colours.text, borderColor: colours.border, backgroundColor: colours.bg }]}
+                      value={code}
+                      onChangeText={typed => setCode(typed.replace(/\D/g, '').slice(0, 6))}
+                      keyboardType="number-pad"
+                      autoComplete="one-time-code"
+                      textContentType="oneTimeCode"
+                      placeholder="000000"
+                      placeholderTextColor={colours.sub}
+                      accessibilityLabel="6-digit code"
+                      autoFocus
+                    />
+                    <Text style={[styles.link, styles.small, { color: colours.text }]} onPress={() => { if (!busy) void sendCode(); }} accessibilityRole="button">
+                      Send a new code
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.small, { color: colours.sub }]}>
+                    Cancelling now costs you money, so we’ll email you a code to check it’s you.
+                  </Text>
+                )
+              ) : null}
               <View style={styles.confirmButtons}>
                 <TouchableOpacity
                   onPress={() => setConfirming(false)}
@@ -249,13 +328,17 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
                   <Text style={[styles.confirmButtonText, { color: colours.text }]}>{confirmCopy.keepLabel}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => void cancel()}
+                  onPress={() => void (needsCode && !codeSentTo ? sendCode() : cancel())}
                   disabled={busy}
                   style={[styles.confirmButton, styles.dangerButton]}
                   accessibilityRole="button"
                   activeOpacity={0.7}
                 >
-                  {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={[styles.confirmButtonText, { color: '#FFFFFF' }]}>{confirmCopy.confirmLabel}</Text>}
+                  {busy ? <ActivityIndicator color="#FFFFFF" /> : (
+                    <Text style={[styles.confirmButtonText, { color: '#FFFFFF' }]}>
+                      {needsCode && !codeSentTo ? 'Send code' : confirmCopy.confirmLabel}
+                    </Text>
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
@@ -319,4 +402,6 @@ const styles = StyleSheet.create({
   dangerButton: { backgroundColor: '#F44336', borderColor: '#F44336' },
   confirmButtonText: { fontFamily: 'BakbakOne-Regular', fontSize: 15 },
   error: { fontFamily: 'Jura-VariableFont_wght', fontSize: 14 },
+  codeBlock: { gap: 8, paddingTop: 4 },
+  codeInput: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 22, letterSpacing: 8, textAlign: 'center' },
 });

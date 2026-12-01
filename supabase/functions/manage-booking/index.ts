@@ -12,6 +12,13 @@
 // A wrong key, a booking that doesn't exist and someone else's booking all get
 // the same answer, so the endpoint can't be used to find bookings.
 //
+// A cancel that would cost the client money (inside the provider's notice
+// window, or after moving it late) needs more than the link, which can be
+// forwarded: a 6-digit code sent to the client's own account email
+// (user decision 2026-12-01). 'send_code' sends it; 'cancel' checks it here,
+// on the server, so the client's email address never reaches the page. A
+// signed-in client, and a free cancel or withdrawn request, need no code.
+//
 // Cancelling runs cancel_own_booking() AS THE CLIENT
 // (cancel_own_booking_as_client), so the booking is stamped cancelled_by
 // 'client' exactly as in the app: the notice window, the late-cancel record
@@ -30,6 +37,7 @@ import { londonToday } from '../_shared/reminderEmailTiming.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const LINK_SECRET = Deno.env.get('MANAGE_BOOKING_LINK_SECRET');
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -80,6 +88,24 @@ type BookingRow = {
   client_address: string | null;
 };
 
+/** "a•••@gmail.com": enough for the client to know where the code went. */
+function emailHint(email: string): string {
+  const [name, domain] = email.split('@');
+  return domain ? `${name.slice(0, 1)}•••@${domain}` : '•••';
+}
+
+/** A throwaway client for the email code: the code's session never leaves this call. */
+function codeClient() {
+  return createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/** The client's account email, which is where a sign-in code goes. */
+async function accountEmail(userId: string): Promise<string | null> {
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error) throw error;
+  return data.user?.email ?? null;
+}
+
 /** The caller's signed-in user id, or null for a visitor (the anon key). */
 async function sessionUserId(authHeader: string | null): Promise<string | null> {
   const token = authHeader?.replace(/^Bearer\s+/i, '').trim();
@@ -94,14 +120,14 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ code: 'bad_request' }, 405);
 
   try {
-    let body: { bookingId?: unknown; key?: unknown; action?: unknown };
+    let body: { bookingId?: unknown; key?: unknown; action?: unknown; code?: unknown };
     try {
       body = await req.json();
     } catch {
       return json({ code: 'bad_request' }, 400);
     }
     const bookingId = typeof body.bookingId === 'string' ? body.bookingId.toLowerCase() : '';
-    const action = body.action === 'cancel' ? 'cancel' : body.action === 'view' ? 'view' : null;
+    const action = body.action === 'cancel' || body.action === 'view' || body.action === 'send_code' ? body.action : null;
     if (!UUID.test(bookingId) || !action) return json({ code: 'bad_request' }, 400);
 
     // Who may see it: the link's key, else the signed-in client.
@@ -127,7 +153,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: provider, error: providerError } = await admin
       .from('providers')
-      .select('cancellation_notice_hours, booking_policies, business_type')
+      .select('cancellation_notice_hours, booking_policies, business_type, slug, has_gone_live')
       .eq('id', booking.provider_id)
       .maybeSingle();
     if (providerError) throw providerError;
@@ -142,9 +168,34 @@ Deno.serve(async (req: Request) => {
       appointmentMs: londonWallTimeToUtcMs(booking.booking_date, booking.booking_time),
       nowMs: Date.now(),
     });
+    // Money at stake and only the link to go on: ask for the email code.
+    const needsCode = keyOk && cancel.action === 'cancel' && cancel.policyApplies;
+
+    if (action === 'send_code') {
+      if (!needsCode) return json({ code: 'code_not_needed' }, 409);
+      const email = await accountEmail(booking.user_id);
+      if (!email) return json({ code: 'cannot_cancel' }, 409);
+      const { error: sendError } = await codeClient().auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      if (sendError) {
+        if ((sendError as { status?: number }).status === 429) return json({ code: 'code_rate_limited' }, 429);
+        throw sendError;
+      }
+      return json({ sent: true, emailHint: emailHint(email) });
+    }
 
     if (action === 'cancel') {
       if (!cancel.action) return json({ code: 'cannot_cancel' }, 409);
+      if (needsCode) {
+        const code = typeof body.code === 'string' ? body.code.replace(/\D/g, '') : '';
+        if (code.length !== 6) return json({ code: 'code_required' }, 409);
+        const email = await accountEmail(booking.user_id);
+        if (!email) return json({ code: 'cannot_cancel' }, 409);
+        const client = codeClient();
+        const { data: verified, error: verifyError } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
+        if (verifyError || verified.user?.id !== booking.user_id) return json({ code: 'code_invalid' }, 401);
+        // The code was only ever proof for this cancel: end the session it opened.
+        await client.auth.signOut().catch(() => {});
+      }
       const { error: cancelError } = await admin.rpc('cancel_own_booking_as_client', {
         p_booking_id: booking.id,
         p_user_id: booking.user_id,
@@ -215,7 +266,10 @@ Deno.serve(async (req: Request) => {
         depositAmount: Number(booking.deposit_amount) || 0,
         paymentStatus: booking.payment_status,
       },
-      cancel,
+      cancel: { ...cancel, needsCode },
+      // Their page, where the provider's cancellation policy is, for a live
+      // provider only (client-facing provider reads are has_gone_live only).
+      providerHandle: provider?.has_gone_live === true && provider.slug ? provider.slug : null,
     });
   } catch (error) {
     console.error(`[manage-booking] unhandled: ${error instanceof Error ? error.message : String(error)}`);

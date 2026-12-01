@@ -621,6 +621,7 @@ export {
   getMyBookingLateCancelFee,
   getManagedBooking,
   cancelManagedBooking,
+  sendManagedBookingCode,
   ManageBookingError,
   chargeBookingFee,
   cancelBookingFeeRequest,

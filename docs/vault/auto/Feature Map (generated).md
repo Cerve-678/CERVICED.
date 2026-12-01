@@ -27,8 +27,8 @@ Curated: [[Address Release]] · **173 files**
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
 - `src/services/database/bookings.ts` _(31)_
+- `src/services/database/edgeFunctions.ts` _(29)_
 - `src/screens/client/BookingDetailScreen.tsx` _(28)_
-- `src/services/database/edgeFunctions.ts` _(28)_
 - `src/services/bookingService.ts` _(27)_
 - `supabase/address_release_enforcement.sql` _(27)_
 - `src/contexts/BookingContext.tsx` _(26)_
@@ -123,7 +123,7 @@ Curated: [[Booking Flow]] · **503 files**
 - `src/screens/client/RescheduleScreen.tsx` _(192)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
-- `src/services/database/edgeFunctions.ts` _(162)_
+- `src/services/database/edgeFunctions.ts` _(165)_
 - `src/services/becca/engine.ts` _(148)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(142)_
@@ -261,7 +261,7 @@ Curated: [[Booking Flow]] · **310 files**
 - `src/i18n/catalogs/fr/clientBooking.ts` _(105)_
 - `src/screens/provider/PoliciesScreen.tsx` _(90)_
 - `supabase/fix_reschedule_requests_orphaned_on_cancellation.sql` _(81)_
-- `src/services/database/edgeFunctions.ts` _(75)_
+- `src/services/database/edgeFunctions.ts` _(79)_
 - `supabase/fix_group_reschedule_notification_dedup.sql` _(72)_
 - `src/utils/policyDisplay.ts` _(71)_
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
