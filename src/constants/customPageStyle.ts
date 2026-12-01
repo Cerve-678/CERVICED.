@@ -88,7 +88,8 @@ export const CUSTOM_TEXT_FONTS: readonly CustomFont[] = [
 ];
 
 export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver';
-export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory';
+export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory'
+  | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
 export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works';
@@ -122,6 +123,17 @@ export const CUSTOM_TOPS: readonly CustomPartOption<CustomTop>[] = [
   { key: 'filmstrip', name: 'Filmstrip', description: 'Two of your photos as numbered frames' },
   // Owner, 2026-11-29, from the hero ideas board (Aura was added beside it and removed the same day).
   { key: 'coverStory', name: 'Cover Story', description: 'Your name as a magazine masthead over one of your photos' },
+  // Owner, 2026-12-01: "add object, chrome, flourish, monogram, lookbook,
+  // poster, posy, pure, slate heros to custom". Each is that page style's own top.
+  { key: 'object', name: 'Object', description: 'Your name enormous in condensed capitals' },
+  { key: 'chrome', name: 'Chrome', description: 'Two of your photos as tilted polaroids, your name lit up under them' },
+  { key: 'flourish', name: 'Flourish', description: 'Your name in a big script over a pen swash, three of your photos' },
+  { key: 'monogram', name: 'Monogram', description: 'Your initials as a monogram, your name under it' },
+  { key: 'lookbook', name: 'Lookbook', description: 'Four of your photos with your name on a plate' },
+  { key: 'poster', name: 'Poster', description: 'Your name in bold two-tone capitals and a taped photo' },
+  { key: 'posy', name: 'Posy', description: 'One of your photos beside your name' },
+  { key: 'pure', name: 'Pure', description: 'Your logo beside your name, like an app' },
+  { key: 'slate', name: 'Slate', description: 'A bold name over a fine accent line' },
 ];
 
 export const CUSTOM_SURFACES: readonly CustomPartOption<CustomSurface>[] = [
@@ -365,6 +377,18 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   filmstrip: { hero: 'filmstripMark', logo: 'sharp', nameFontPickable: true },
   // Cover Story's own cover (the page style's), so there's one magazine top, not two.
   coverStory: { hero: 'magCover', logo: 'circle', nameFontPickable: true },
+  // The page styles' own tops and logo frames. Like every Custom top they
+  // draw the name in the Business Name Font once one is picked, and in the
+  // style's own lettering until then (Slate's already takes it).
+  object: { hero: 'objectTop', logo: 'circle', nameFontPickable: true },
+  chrome: { hero: 'chromeFrames', logo: 'circle', nameFontPickable: true },
+  flourish: { hero: 'flourishFrames', logo: 'circle', nameFontPickable: true },
+  monogram: { hero: 'monogram', logo: 'circle', nameFontPickable: true },
+  lookbook: { hero: 'lookGrid', logo: 'circle', nameFontPickable: true },
+  poster: { hero: 'posterCover', logo: 'circle', nameFontPickable: true },
+  posy: { hero: 'split', logo: 'circle', nameFontPickable: true },
+  pure: { hero: 'appHeader', logo: 'rounded', nameFontPickable: true },
+  slate: { hero: 'slateHeader', logo: 'rounded' },
 };
 
 const SURFACE_CARDS: Record<CustomSurface, PageCards> = {

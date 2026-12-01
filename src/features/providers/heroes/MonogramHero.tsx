@@ -58,6 +58,7 @@ export function MonogramHero({
   details,
   tick,
   letters,
+  pickedNameStyle = null,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -71,6 +72,8 @@ export function MonogramHero({
   tick: React.ReactNode;
   /** The letters they typed for their monogram; empty takes their initials. */
   letters?: string | undefined;
+  /** Their Business Name Font for the name line, on Custom's Monogram top once they pick one. */
+  pickedNameStyle?: TextStyle | null;
 }) {
   const [first, second, third] = letters ? Array.from(letters) : monogramInitials(name);
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
@@ -91,7 +94,7 @@ export function MonogramHero({
         </View>
       ) : null}
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={[styles.name, pickedNameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name.toUpperCase()}
         </Text>
         {tick}

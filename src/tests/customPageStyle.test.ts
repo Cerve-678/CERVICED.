@@ -292,3 +292,17 @@ describe('Sky Badge titles and Exhibition services in Custom (owner, 2026-12-01,
     }
   });
 });
+
+describe('the page styles\' own tops in Custom (owner, 2026-12-01: "add object, chrome, flourish, monogram, lookbook, poster, posy, pure, slate heros to custom")', () => {
+  it.each(['object', 'chrome', 'flourish', 'monogram', 'lookbook', 'poster', 'posy', 'pure', 'slate'] as const)(
+    '%s draws that page style\'s own top and logo frame, and saves',
+    (key) => {
+      const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', key);
+      const style = customPageStyle(choices);
+      const own = getPageStyle(key);
+      expect(style.hero).toBe(own.hero);
+      expect(style.logo).toBe(own.logo);
+      expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+    },
+  );
+});
