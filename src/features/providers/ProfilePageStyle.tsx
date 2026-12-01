@@ -1361,11 +1361,20 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  sheet's own style (ProviderPageSheet, ProfileStylePreview); the padding
  *  keeps the sections clear of the curves, and the margin lifts the foot of
  *  the oval above the bottom nav. */
+/** How round Artist's oval is at the top and the foot. */
+export const OVAL_RADIUS = 190;
+
 export function ovalSheetStyle(accent: string): ViewStyle {
   return {
     ...artistOvalOutline(accent),
     borderBottomWidth: 1.2,
-    borderRadius: 190,
+    // Every corner spelt out: the sheet sets its own top corners (26–36pt),
+    // and on a phone a longhand corner beats a borderRadius whatever the
+    // order, which left the oval's top nearly flat (owner, 2026-12-01).
+    borderTopLeftRadius: OVAL_RADIUS,
+    borderTopRightRadius: OVAL_RADIUS,
+    borderBottomLeftRadius: OVAL_RADIUS,
+    borderBottomRightRadius: OVAL_RADIUS,
     paddingTop: 72,
     paddingHorizontal: 26,
     paddingBottom: 96,

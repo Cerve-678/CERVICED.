@@ -16,8 +16,8 @@ import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
 
-/** The glowing outline of Artist's ovals, the top and the content
- *  (ovalSheetStyle): the accent lifted a little, with a soft glow round it. */
+/** The glowing outline of Artist's content oval (ovalSheetStyle): the
+ *  accent lifted a little, with a soft glow round it. */
 export function artistOvalOutline(accent: string) {
   return {
     borderWidth: 1.2,
@@ -64,9 +64,7 @@ export function ArtistHero({
   // The glow: a lit tube on a dark top, a soft accent haze on a pale one.
   const core = heroIsDark ? blend(accent, "#FFFFFF", 0.7) : accent;
   return (
-    // Owner, 2026-12-01: "make top oval as well". The name, what they do and
-    // the details sit in an oval of their own, outlined like the content's.
-    <View style={[styles.wrap, styles.oval, artistOvalOutline(accent)]}>
+    <View style={styles.wrap}>
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
         <View style={styles.leadRow}>
           <Text
@@ -102,10 +100,7 @@ export function ArtistHero({
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingTop: 36, paddingBottom: 26 },
-  // As round as the content's oval, inset to line up with it; room top and
-  // foot so the curves clear the name and the buttons.
-  oval: { marginHorizontal: 10, marginTop: 8, marginBottom: 24, borderRadius: 190, paddingTop: 56, paddingBottom: 44, paddingHorizontal: 8 },
+  wrap: { width: "100%", paddingTop: 36, paddingBottom: 26 },
   nameBlock: { alignItems: "center", paddingHorizontal: 16 },
   leadRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, maxWidth: "100%" },
   lead: { fontFamily: "CormorantGaramond-Light", letterSpacing: 6, textAlign: "center", flexShrink: 1 },
