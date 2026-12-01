@@ -23,6 +23,8 @@ export type PageStyleKey =
   | 'editorial' | 'heritage' | 'duet' | 'groovy' | 'gallery' | 'apothecary'
   | 'snapshot' | 'signature' | 'quiet'
   | 'sheer'
+  | 'sheerFloating'
+  | 'sheerBoxed'
   | 'embossed'
   | 'callingCard'
   | 'boutique'
@@ -338,6 +340,10 @@ export interface PageStyle {
    *  whole profile, and the content sits on a see-through dark glass sheet in
    *  white ink (Sheer, owner 2026-11-15). */
   veilPage?: boolean;
+  /** On a veil page: no glass sheet under the content and no ring round the
+   *  logo, so everything sits straight on the veiled photo (Sheer Floating,
+   *  Sheer Boxed, owner 2026-12-01). */
+  bareVeil?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -569,6 +575,22 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     key: 'sheer', name: 'Sheer', description: 'Your photo under a black veil down the whole page, content on see-through glass',
     heading: 'sheerCaps', cards: 'sheer', policies: 'outlined', logo: 'circle',
     hero: 'veil', aboutInHero: false, veilPage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+  // Owner, 2026-12-01 ("Sheer Floating" mockup): Sheer with no ring round the
+  // logo and no glass or boxes, everything floating on the veil, a dot between sections.
+  {
+    key: 'sheerFloating', name: 'Sheer Floating', description: 'Your photo under a black veil down the whole page, everything floating on it with no boxes',
+    heading: 'sheerCaps', cards: 'open', policies: 'outlined', logo: 'circle',
+    hero: 'veil', aboutInHero: false, veilPage: true, bareVeil: true, divider: 'dots',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+  // Owner, 2026-12-01: "sheer floating but with boxes around the sections":
+  // no ring round the logo and no glass sheet, each section in Sheer's fine box.
+  {
+    key: 'sheerBoxed', name: 'Sheer Boxed', description: 'Your photo under a black veil down the whole page, each section floating in a fine box',
+    heading: 'sheerCaps', cards: 'sheer', policies: 'outlined', logo: 'circle',
+    hero: 'veil', aboutInHero: false, veilPage: true, bareVeil: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS):
@@ -1164,6 +1186,8 @@ const ABOUT_HEADING_BY_STYLE: Partial<Record<PageStyleKey, [string, string]>> = 
   // The top of Artist's oval, as in the template's "Meet your Stylist".
   artist: ['Meet', 'your Artist'],
   sheer: ['', 'About'],
+  sheerFloating: ['', 'About'],
+  sheerBoxed: ['', 'About'],
   signature: ['', 'About'],
   snapshot: ['', 'About'],
   softFocus: ['', 'About'],

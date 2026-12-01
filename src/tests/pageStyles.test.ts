@@ -91,7 +91,7 @@ describe('page styles', () => {
     expect(PAGE_STYLES.map(s => s.key)).toEqual([
       'classic', 'cover', 'arch', 'framed', 'scrapbook', 'spa', 'glossy',
       'editorial', 'heritage', 'duet', 'groovy', 'gallery', 'apothecary',
-      'snapshot', 'signature', 'quiet', 'sheer', 'embossed', 'callingCard', 'boutique', 'gazette', 'novel',
+      'snapshot', 'signature', 'quiet', 'sheer', 'sheerFloating', 'sheerBoxed', 'embossed', 'callingCard', 'boutique', 'gazette', 'novel',
       'studio', 'lounge', 'softFocus', 'hush', 'stripes', 'bow',
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
@@ -136,7 +136,9 @@ describe('page styles', () => {
   it('gives every style but Classic and Glossy a hero of its own', () => {
     // A style built from Custom's parts may reuse a top, but only lettered in
     // its own face (heroNameFont), so no two tops look the same.
-    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy')
+    // Sheer Floating and Sheer Boxed are Sheer's own top without the logo's
+    // ring, on purpose (owner, 2026-12-01): they differ in what's under it.
+    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil)
       .map(s => `${s.hero}:${s.heroNameFont?.fontFamily ?? ''}`);
     expect(new Set(heroes).size).toBe(heroes.length);
   });
@@ -1393,5 +1395,25 @@ describe('Chrome names kept whole (owner, 2026-12-01: Mercury, Object and Deskto
 describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy)', () => {
   it('reads a saved removed style as an unknown key, so the page falls back', () => {
     for (const key of ['skyBadge', 'exhibition', 'puffy']) expect(isPageStyleKey(key)).toBe(false);
+  });
+});
+
+describe('Sheer Floating and Sheer Boxed (owner, 2026-12-01)', () => {
+  it('are Sheer on the veil with no glass and no ring round the logo', () => {
+    for (const key of ['sheerFloating', 'sheerBoxed'] as const) {
+      const style = getPageStyle(key);
+      expect(style.hero).toBe('veil');
+      expect(style.heading).toBe('sheerCaps');
+      expect(style.veilPage).toBe(true);
+      expect(style.bareVeil).toBe(true);
+      expect(headingPair('about', key)).toEqual(['', 'About']);
+    }
+    expect(getPageStyle('sheer').bareVeil).toBeUndefined();
+  });
+
+  it('floats with no boxes, or puts each section in Sheer\'s fine box', () => {
+    expect(getPageStyle('sheerFloating').cards).toBe('open');
+    expect(getPageStyle('sheerFloating').divider).toBe('dots');
+    expect(getPageStyle('sheerBoxed').cards).toBe('sheer');
   });
 });

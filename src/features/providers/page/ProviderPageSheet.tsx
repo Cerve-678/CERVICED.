@@ -214,7 +214,8 @@ export function ProviderPageSheet({
         // the image rather than covering it edge to edge. A veil page
         // always floats: its sheet is a see-through glass card.
         provider.backgroundImage || veilTheme ? styles.contentSheetFloating : null,
-        veilTheme ? styles.contentSheetGlass : null,
+        // Sheer Floating/Boxed: no glass, the content straight on the veil.
+        veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
         // Artist: the whole content inside one tall double-lined ring.
         pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
@@ -804,6 +805,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     elevation: 0,
   },
+  // Sheer Floating/Boxed: nothing under the content but the veil.
+  contentSheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   infoTab: {
     flex: 1,
     alignItems: "center",

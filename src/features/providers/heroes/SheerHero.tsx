@@ -60,6 +60,7 @@ export function SheerHero({
   renderLogo,
   details,
   tick,
+  ring = true,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -70,14 +71,18 @@ export function SheerHero({
   details: React.ReactNode;
   /** The verified tick, when they have one. */
   tick: React.ReactNode;
+  /** The double-lined ring round the logo (Sheer). Sheer Floating and Sheer Boxed drop it. */
+  ring?: boolean;
 }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.center}>
-        <View style={styles.oval}>
-          <View style={styles.ovalInner} pointerEvents="none" />
-          {renderLogo(70)}
-        </View>
+        {ring ? (
+          <View style={styles.oval}>
+            <View style={styles.ovalInner} pointerEvents="none" />
+            {renderLogo(70)}
+          </View>
+        ) : renderLogo(74)}
         {kicker ? <Text style={styles.kicker} numberOfLines={2}>{kicker}</Text> : null}
 
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>

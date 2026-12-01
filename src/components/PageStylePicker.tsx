@@ -120,6 +120,8 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   signature: { lead: '03', get text() { return tr('shared.newc.theServices'); } },
   quiet: { text: 'THE SERVICES' },
   sheer: { text: 'THE SERVICES' },
+  sheerFloating: { text: 'THE SERVICES' },
+  sheerBoxed: { text: 'THE SERVICES' },
   embossed: { text: 'THE SERVICES' },
   callingCard: { text: 'THE SERVICES' },
   boutique: { get text() { return tr('shared.newc.theServices'); } },
@@ -1326,9 +1328,13 @@ function MiniProfile({
         ) : style.hero === 'veil' ? (
           // Sheer: an oval round the logo and spaced caps, on the page's veil.
           <View style={mini.veil}>
-            <View style={mini.veilOval}>
+            {style.bareVeil ? (
               <View style={[mini.veilLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
-            </View>
+            ) : (
+              <View style={mini.veilOval}>
+                <View style={[mini.veilLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
+              </View>
+            )}
             <Text style={mini.veilName} numberOfLines={1}>N A M E</Text>
           </View>
         ) : style.hero === 'pressed' ? (
@@ -1431,7 +1437,7 @@ function MiniProfile({
           </>
         ) : logo}
       </LinearGradient>
-      <View style={[mini.body, veilPage ? mini.veilGlass : backgroundImage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
+      <View style={[mini.body, veilPage ? (style.bareVeil ? mini.veilBare : mini.veilGlass) : backgroundImage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
         {style.pagePattern ? <PagePattern pattern={style.pagePattern} accent={accent} onDark={isDarkColor(sheet)} /> : null}
         {style.policies === 'band' ? (
           <View style={[mini.band, { backgroundColor: accent }]} />
@@ -1847,6 +1853,8 @@ const mini = StyleSheet.create({
   veil: { alignSelf: 'stretch', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   // The profile's see-through glass (veilPageTheme's sheetFill), inset so the
   // veiled photo shows down its sides, edged in a hairline.
+  // Sheer Floating/Boxed: no glass, just the veil.
+  veilBare: { marginHorizontal: 5 },
   veilGlass: {
     marginHorizontal: 5, backgroundColor: 'rgba(18,14,14,0.42)',
     borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, borderColor: 'rgba(255,255,255,0.3)',
