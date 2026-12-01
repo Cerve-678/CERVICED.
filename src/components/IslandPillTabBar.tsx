@@ -122,7 +122,7 @@ export default function IslandPillTabBar({ state, descriptors, navigation }: Bot
       toValue: forceHidden ? 1 : 0,
       // Bring the bar back sooner on regular screens. Explore keeps its own
       // scroll-driven reveal timing, and its stack transitions stay as they are.
-      duration: !forceHidden && focusedTab?.name !== 'Explore' ? 150 : 220,
+      duration: !forceHidden && focusedTab?.name !== 'Explore' ? 100 : 220,
       useNativeDriver: true,
     }).start();
   }, [forceHidden, forceHideProgress, focusedTab?.name]);
