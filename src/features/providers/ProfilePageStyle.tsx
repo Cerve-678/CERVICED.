@@ -1768,15 +1768,6 @@ export function StyledPolicyList({
   const page = sheetInk(palette.background);
   // Custom's text font, on the policy layouts Custom uses.
   const tf = customTextStyle(palette.pageStyle);
-  // The newer styles show each policy's icon beside its label on the layouts
-  // that otherwise draw none (owner, 2026-12-01).
-  const icons = !!palette.pageStyle?.policyIcons;
-  const withIcon = (row: PolicyDisplayRow, color: string, label: React.ReactNode) => (icons ? (
-    <View style={policyStyles.iconLabel}>
-      <Ionicons name={row.icon} size={16} color={color} />
-      {label}
-    </View>
-  ) : label);
 
   if (layout === "numerals") {
     // Heritage's House Rules (I, II…) and Apothecary's "Before your visit" (i., ii.).
@@ -1837,7 +1828,6 @@ export function StyledPolicyList({
         {rows.map(row => (
           <View key={row.label} style={[policyStyles.cell, policyStyles.softTile, { backgroundColor: tile }, square && policyStyles.square, puffy && [cushionSurface(tile, palette.accent), policyStyles.puffyTile]]}>
             {puffy ? <CushionLight dark={isDarkColor(tile)} radius={square ? 0 : 22} /> : null}
-            {icons ? <Ionicons name={row.icon} size={18} color={tileInk.text} style={policyStyles.tileIcon} /> : null}
             <Text style={[policyStyles.softLabel, { color: tileInk.text }, tf]}>{row.label}</Text>
             <Text style={[policyStyles.smallValue, { color: tileInk.sub }, tf]}>{row.value}</Text>
             {row.notes?.map(note => (
@@ -1860,7 +1850,6 @@ export function StyledPolicyList({
       <View style={policyStyles.gentleList}>
         {rows.map(row => (
           <View key={row.label} style={policyStyles.gentleRow}>
-            {icons ? <Ionicons name={row.icon} size={18} color={ink.text} style={policyStyles.tileIcon} /> : null}
             <Text style={[policyStyles.gentleLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
             <Text style={[policyStyles.gentleValue, { color: ink.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
@@ -1993,7 +1982,7 @@ export function StyledPolicyList({
             key={row.label}
             style={[policyStyles.defRow, { borderTopColor: page.separator }, index === 0 && policyStyles.hairFirst]}
           >
-            {withIcon(row, ink.sub, <Text style={[policyStyles.defLabel, { color: ink.sub }, tf]}>{row.label.toUpperCase()}</Text>)}
+            <Text style={[policyStyles.defLabel, { color: ink.sub }, tf]}>{row.label.toUpperCase()}</Text>
             <View style={policyStyles.hairValueCol}>
               <Text style={[policyStyles.defValue, { color: ink.text }, tf]}>{row.value}</Text>
               {row.notes?.map(note => (
@@ -2128,7 +2117,7 @@ export function StyledPolicyList({
             key={row.label}
             style={[policyStyles.settingsRow, index > 0 && [policyStyles.settingsRule, { borderTopColor: line }]]}
           >
-            {withIcon(row, ink.sub, <Text style={[policyStyles.settingsLabel, icons && policyStyles.labelBesideIcon, { color: ink.sub }]}>{row.label}</Text>)}
+            <Text style={[policyStyles.settingsLabel, { color: ink.sub }]}>{row.label}</Text>
             <View style={[policyStyles.hairValueCol, policyStyles.settingsValueCol]}>
               <Text style={[policyStyles.settingsValue, { color: ink.text }]}>{row.value}</Text>
               {row.notes?.map(note => (
@@ -2177,7 +2166,7 @@ export function StyledPolicyList({
             key={row.label}
             style={[policyStyles.hairRow, { borderTopColor: page.separator }, index === 0 && policyStyles.hairFirst]}
           >
-            {withIcon(row, ink.text, <Text style={[policyStyles.hairLabel, icons && policyStyles.labelBesideIcon, { color: ink.text }, tf]}>{row.label}</Text>)}
+            <Text style={[policyStyles.hairLabel, { color: ink.text }, tf]}>{row.label}</Text>
             <View style={policyStyles.hairValueCol}>
               <Text style={[policyStyles.hairValue, { color: ink.sub }, tf]}>{row.value}</Text>
               {row.notes?.map(note => (
@@ -2701,14 +2690,6 @@ const policyStyles = StyleSheet.create({
   hairFirst: { borderTopWidth: 0 },
   recessed: { borderWidth: 1.5, borderRadius: 4, paddingHorizontal: 16, paddingVertical: 6 },
   recessedLabel: { fontFamily: "LibreCaslonDisplay-Regular", fontSize: 11, lineHeight: 15, letterSpacing: 1.8, width: 104, paddingTop: 2 },
-  // An icon then its label; the pair takes the label's place in the row.
-  // The label keeps its own width beside the icon: left to shrink, it broke
-  // mid-word ("Dep / osit") on the web.
-  iconLabel: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 0, maxWidth: "55%" },
-  // "undefined" doesn't undo hairLabel's 45% cap in a style array, and 45% of
-  // this small group is a few letters: the label takes the group's full width.
-  labelBesideIcon: { maxWidth: "100%", flexShrink: 0 },
-  tileIcon: { marginBottom: 6 },
   hairLabel: { fontFamily: "TenorSans_400Regular", fontSize: 14, flexShrink: 0, maxWidth: "45%" },
   hairValueCol: { flex: 1 },
   settingsRow: { flexDirection: "row", gap: 16, paddingVertical: 13 },

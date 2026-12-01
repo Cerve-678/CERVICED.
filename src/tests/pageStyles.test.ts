@@ -1038,11 +1038,3 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
     expect(wantsSectionLinks(getPageStyle('classic'))).toBe(false);
   });
 });
-
-describe('the newer styles show policy icons; Cover Story uses plain titles (owner, 2026-12-01)', () => {
-  it('turns policy icons on for exactly the newer styles that drew none', () => {
-    expect(PAGE_STYLES.filter(s => s.policyIcons).map(s => s.key).sort()).toEqual(
-      ['capsule', 'coverStory', 'latte', 'lookbook', 'moodboard', 'puffy', 'raw'].sort(),
-    );
-  });
-});

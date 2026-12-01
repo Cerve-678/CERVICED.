@@ -335,9 +335,6 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
-  /** Each policy shows its icon (card, clock…) beside its label, on the
-   *  layouts that otherwise draw none (owner, 2026-12-01: the newer styles). */
-  policyIcons?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
    *  (Branding → Name); without them the hero takes the initials of their name. */
   monogramLetters?: string;
@@ -815,7 +812,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'tallCapsule', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     photoLayout: 'capsules', buttonShape: 'darkPill',
-    policyIcons: true,
   },
   {
     key: 'moodboard', name: 'Moodboard', description: 'A soft Pinterest board: your photos layered as captioned prints, your name huge and thin across them',
@@ -823,7 +819,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'collage', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'taggedRows', photoLayout: 'polaroids', buttonShape: 'captionPill', nameFontPickable: true,
-    policyIcons: true,
   },
   {
     key: 'latte', name: 'Latte', description: 'A tonal pour: each section a shade deeper than the last, milk to espresso, soft pill services',
@@ -831,7 +826,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'pourTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true,
-    policyIcons: true,
   },
   // 2026-11-29: the owner's picks from the concept boards.
   {
@@ -840,7 +834,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'pillowTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'pillow', nameFontPickable: true,
-    policyIcons: true,
   },
   {
     key: 'raw', name: 'Raw', description: 'Bold and stripped back: your name massive in heavy capitals, thick black lines, typewriter text',
@@ -848,7 +841,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'rawGrid', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'specRows', buttonShape: 'square', nameFontPickable: true,
-    policyIcons: true,
   },
   {
     key: 'lookbook', name: 'Lookbook', description: 'Work first: four big photos with your name on a plate, each service a full-width photo, LOOK 01, LOOK 02',
@@ -856,7 +848,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'lookGrid', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'lookTiles', buttonShape: 'square', nameFontPickable: true,
-    policyIcons: true,
   },
   {
     key: 'coverStory', name: 'Cover Story', description: 'Your page as a magazine cover: your name as the masthead over your photo, your services as the contents',
@@ -864,7 +855,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'magCover', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'contents', buttonShape: 'square', nameFontPickable: true,
-    policyIcons: true,
   },
   {
     key: 'monogram', name: 'Monogram', description: 'Stationery: your initials as a monogram, script titles set into fine boxes, your About signed "yours truly"',
