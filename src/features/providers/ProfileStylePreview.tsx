@@ -9,6 +9,7 @@
 // layout numbers that aren't shared (hero spacing, the content sheet, the
 // service card) copy ProviderProfileScreen's.
 
+import { CHROME_INK, ChromeSheen } from "./heroes/ChromeText";
 import React, { useEffect, useMemo, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BlurView } from "expo-blur";
@@ -308,6 +309,7 @@ export function ProfileStylePreview({
   // Planner: the length on the left like a diary's time.
   const slots = pageStyle.serviceLayout === "slots";
   const pillowBook = pageStyle.buttonShape === "pillow";
+  const chromeBook = pageStyle.buttonShape === "chrome";
   const spotlight = pageStyle.serviceLayout === "spotlight";
   const pills = pageStyle.serviceLayout === "pillMenu";
   // Poster: the name in bold caps, no pill.
@@ -720,9 +722,10 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }]]}>
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }], chromeBook && styles.bookChrome]}>
                   {pillowBook ? <CushionLight dark={false} radius={100} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : "Book"}</Text>
+                  {chromeBook ? <ChromeSheen radius={100} /> : null}
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText, chromeBook && styles.bookChromeText]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -919,6 +922,8 @@ const styles = StyleSheet.create({
   bookArrow: { flexDirection: "row", alignItems: "center", gap: 7, paddingRight: 6 },
   bookArrowCircle: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.3, alignItems: "center", justifyContent: "center" },
   bookShopBox: { borderWidth: 1, borderRadius: 1 },
+  bookChrome: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
+  bookChromeText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular" },
   bookPillow: { overflow: "hidden", shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 5 } },
   bookPillowText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400" },
   specName: { fontFamily: "Archivo-ExtraBold", letterSpacing: 0.3 },

@@ -23,6 +23,7 @@ import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
+import { MercuryHero } from "./heroes/MercuryHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1662,6 +1663,20 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "mercuryTop":
+      // Mercury: the first word of the name in swelling liquid chrome, drops of mercury round it (heroes/MercuryHero).
+      return (
+        <MercuryHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
         />
       );
 

@@ -36,6 +36,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
+import { ChromeText } from "./heroes/ChromeText";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -496,6 +497,15 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "mercuryTitle":
+      // Mercury: the title in lowercase liquid chrome, swelling a little, on the left.
+      return (
+        <View {...a11y} style={headingStyles.mercuryTitle}>
+          <ChromeText text={words.toLowerCase()} fontFamily="LilitaOne-Regular" fontSize={38} advance={0.5} align="left" metal="mercury" depth={1}
+            // A fine dark outline on a pale card, or the pale bands melt into it.
+            outline={isDarkColor(palette.background) ? null : "#1C1E22"} />
+        </View>
+      );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
       // between two lit neon tubes in the accent (owner, 12-01: "the lines
@@ -2723,6 +2733,7 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  mercuryTitle: { alignSelf: "stretch", marginLeft: -4, marginBottom: 8 },
   stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
   stickerUnderline: { textDecorationLine: "underline" },
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },

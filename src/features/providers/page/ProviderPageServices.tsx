@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import {
   FlatList,
   ScrollView,
@@ -352,6 +353,8 @@ export function ProviderPageServices({
   const capsuleServices = pageStyle.cards === "capsule";
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
+  // Mercury: a polished chrome pill, the word in dark caps.
+  const chromeButtons = pageStyle.buttonShape === "chrome";
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
@@ -806,6 +809,7 @@ export function ProviderPageServices({
                           darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? SV.border : SV.text }],
                           pillowButtons && [styles.pillowButton, { shadowColor: adaptiveAccentColor, shadowOpacity: fullyBooked ? 0 : 0.4 }],
+                          chromeButtons && !fullyBooked && styles.chromeButton,
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
                         ]}
@@ -831,6 +835,7 @@ export function ProviderPageServices({
                             darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: darkPillInk }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
                             pillowButtons && !fullyBooked && [styles.pillowButtonText, { color: pillInk }],
+                            chromeButtons && !fullyBooked && styles.chromeButtonText,
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
@@ -851,6 +856,7 @@ export function ProviderPageServices({
                               ? "book"
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
+                        {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {pillowButtons && !fullyBooked ? <CushionLight dark={false} radius={999} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
@@ -1270,6 +1276,8 @@ const styles = StyleSheet.create({
   },
   squareButton: { borderRadius: 2 },
   // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  chromeButton: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
+  chromeButtonText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular", fontWeight: "400", letterSpacing: 0.6, zIndex: 1 },
   pillowButton: { borderRadius: 999, paddingHorizontal: 20, overflow: "hidden", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10 },
   pillowButtonText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400", fontSize: 14 },
   serviceItemTight: { paddingHorizontal: 2 },
