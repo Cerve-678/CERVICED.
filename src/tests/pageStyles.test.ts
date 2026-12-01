@@ -28,7 +28,7 @@ import {
 import { encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
-import { monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
+import { monogramInitials, monogramScriptSize, signOffName } from '../features/providers/heroes/MonogramHero';
 import {
   policiesBringOwnSurface,
   sectionsSitOnPage,
@@ -947,6 +947,18 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(monogramInitials('Abhairuk')).toEqual(['A']);
     expect(monogramInitials('  3D brows by Zoë ')).toEqual(['D', 'B']);
     expect(monogramInitials('')).toEqual([]);
+  });
+
+  it('draws a wide script letter smaller so its swing stays on a narrow phone', () => {
+    // L fits at full size; W swings furthest and comes down most.
+    expect(monogramScriptSize('L')).toBe(148);
+    expect(monogramScriptSize('W')).toBeLessThan(monogramScriptSize('N'));
+    expect(monogramScriptSize('N')).toBeLessThan(148);
+    // None comes down so far that it stops reading as the big letter.
+    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') expect(monogramScriptSize(letter)).toBeGreaterThanOrEqual(119);
+    // An accented letter is measured by its plain one; anything else as the widest.
+    expect(monogramScriptSize('É')).toBe(monogramScriptSize('E'));
+    expect(monogramScriptSize('Ж')).toBe(monogramScriptSize('W'));
   });
 
   it('signs the About with the first word of the name that counts', () => {
