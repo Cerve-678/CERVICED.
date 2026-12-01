@@ -4,7 +4,16 @@
   "installCommand": "npm ci --no-audit --no-fund",
   "buildCommand": "npm run build:site",
   "outputDirectory": "dist",
-  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "*site*": true,
+      "**/*site*": true,
+      "*web*": true,
+      "**/*web*": true
+    }
+  },
   "rewrites": [
     { "source": "/@:handle", "destination": "/app.html" },
     { "source": "/@:handle/", "destination": "/app.html" },
