@@ -101,9 +101,10 @@ export function applyFontScaleClamp(): void {
         getTextAppearance,
       );
 
-      // Default state (no size change, system font): behave EXACTLY as the
+      // Text at the size the screens were drawn at (scale 1, which is the
+      // Large step since 2026-12-01) in the system font: behave EXACTLY as the
       // plain clamp did — inject nothing else, add no `style` prop, do no
-      // flatten. Keeps the overwhelmingly common case free of extra work.
+      // flatten.
       if (appearance.scale === 1 && appearance.fontFamily == null) {
         return React.createElement(original, {
           maxFontSizeMultiplier: MAX_FONT_SCALE,

@@ -9,23 +9,32 @@
 // ── Text size ────────────────────────────────────────────────────────────────
 
 /** Discrete text-size steps. The scale is a plain multiplier on a base size. */
+export type TextSizeKey = 'small' | 'default' | 'large' | 'larger';
+
 export interface TextScaleStep {
+  readonly key: TextSizeKey;
   readonly value: number;
   readonly label: string;
 }
 
 // Kept deliberately close together: each step is roughly one point on body
-// text. The layouts are drawn for the default size, and the old 1.15/1.3 steps
-// made Large and Larger break them (2026-11-13). Saved values snap to the
-// nearest step on load, so anyone on the old sizes lands on Larger.
+// text, because the old 1.15/1.3 steps broke the layouts (2026-11-13).
+// On 2026-12-01 all four moved one step smaller, Default included, so the app
+// reads smaller for everyone. Large is now the size the screens were drawn at.
+// The choice is saved by key, not by number, so moving the numbers again never
+// moves anyone to a different size name.
 export const TEXT_SCALE_STEPS: readonly TextScaleStep[] = [
-  { value: 0.92, label: 'Small' },
-  { value: 1.0, label: 'Default' },
-  { value: 1.06, label: 'Large' },
-  { value: 1.12, label: 'Larger' },
+  { key: 'small', value: 0.85, label: 'Small' },
+  { key: 'default', value: 0.94, label: 'Default' },
+  { key: 'large', value: 1.0, label: 'Large' },
+  { key: 'larger', value: 1.06, label: 'Larger' },
 ] as const;
 
-export const DEFAULT_TEXT_SCALE = 1.0;
+export const DEFAULT_TEXT_SCALE = 0.94;
+
+// What the four sizes were before 2026-12-01, when the choice was saved as its
+// number. A saved number is matched against these to find which size it was.
+const PRE_KEY_TEXT_SCALE_VALUES: readonly number[] = [0.92, 1.0, 1.06, 1.12];
 
 const MIN_TEXT_SCALE = TEXT_SCALE_STEPS[0]!.value;
 const MAX_TEXT_SCALE = TEXT_SCALE_STEPS[TEXT_SCALE_STEPS.length - 1]!.value;
@@ -52,6 +61,30 @@ export function snapTextScaleToStep(scale: number): number {
     }
   }
   return nearest.value;
+}
+
+/** The saved key for a scale value (nearest step). */
+export function textSizeKeyForScale(scale: number): TextSizeKey {
+  const snapped = snapTextScaleToStep(scale);
+  return TEXT_SCALE_STEPS.find((s) => s.value === snapped)?.key ?? 'default';
+}
+
+/**
+ * The scale for a saved text-size value. Saved keys read directly. An older
+ * saved number (anything before 2026-12-01, including the original 1.15/1.3
+ * steps) keeps its size name: it is matched to the nearest old step and read
+ * as that same size today. Anything else is the default.
+ */
+export function textScaleFromStored(raw: string): number {
+  const byKey = TEXT_SCALE_STEPS.find((s) => s.key === raw);
+  if (byKey) return byKey.value;
+  const n = Number(raw);
+  if (raw.trim() === '' || !Number.isFinite(n)) return DEFAULT_TEXT_SCALE;
+  let nearest = 0;
+  PRE_KEY_TEXT_SCALE_VALUES.forEach((v, i) => {
+    if (Math.abs(v - n) < Math.abs(PRE_KEY_TEXT_SCALE_VALUES[nearest]! - n)) nearest = i;
+  });
+  return TEXT_SCALE_STEPS[nearest]!.value;
 }
 
 /** Human label for a scale value (nearest step). */
@@ -193,7 +226,7 @@ export function resolveStoredDisplaySettings(
   const language = raw.language;
   const region = raw.region;
   return {
-    textScale: raw.textScale !== null ? snapTextScaleToStep(Number(raw.textScale)) : DEFAULT_TEXT_SCALE,
+    textScale: raw.textScale !== null ? textScaleFromStored(raw.textScale) : DEFAULT_TEXT_SCALE,
     fontChoice: font !== null && isFontChoiceKey(font) ? font : DEFAULT_FONT_CHOICE,
     language: language !== null && isLanguageCode(language) ? language : DEFAULT_LANGUAGE,
     region: region !== null && isRegionCode(region) ? region : DEFAULT_REGION,
