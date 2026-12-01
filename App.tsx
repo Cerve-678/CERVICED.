@@ -37,7 +37,8 @@ import { StatusBar } from 'expo-status-bar';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import AppLoadingScreen from './src/components/AppLoadingScreen';
 import { storage, STORAGE_KEYS } from './src/utils/storage';
-import { initSentry } from './src/lib/sentry';
+import { initSentry, navigationIntegration } from './src/lib/sentry';
+import { scrubBreadcrumb, scrubSpan, scrubTransaction } from './src/utils/telemetryScrub';
 import { installAuthErrorFilter } from './src/utils/logger';
 import { applyFontScaleClamp } from './src/utils/fontScaleClamp';
 import * as Sentry from '@sentry/react-native';
@@ -102,13 +103,28 @@ Sentry.init({
   enabled: !__DEV__,
   environment: __DEV__ ? 'development' : 'production',
 
-  // Errors only — no performance tracing.
-  tracesSampleRate: 0,
+  // Performance monitoring on 1 in 5 sessions: screen load times, app start,
+  // and slow requests. Enough to see problems without using up the plan.
+  // App Store Connect declares this as Performance Data, NOT linked to the
+  // person — which only holds because of the scrubbing below.
+  tracesSampleRate: 0.2,
+
+  // Request addresses carry ids (`bookings?client_id=eq.<uuid>`); strip them
+  // from spans, transactions and the breadcrumbs on error reports before
+  // anything leaves the phone. See src/utils/telemetryScrub.ts.
+  beforeSendSpan: span => scrubSpan(span),
+  beforeSendTransaction: event => scrubTransaction(event),
+  beforeBreadcrumb: breadcrumb => scrubBreadcrumb(breadcrumb),
+
+  // Don't add Sentry's tracing headers to requests to Supabase or Stripe:
+  // nothing on the server reads them, and it keeps third parties' requests
+  // exactly as they were.
+  tracePropagationTargets: [],
 
   // Session Replay intentionally OFF: it records screen sessions, which for this
   // app would capture sensitive personal/health data. Re-enable only with full
   // masking if ever needed.
-  integrations: [Sentry.feedbackIntegration()],
+  integrations: [Sentry.feedbackIntegration(), navigationIntegration],
 
   // uncomment the line below to enable Spotlight (https://spotlightjs.com)
   // spotlight: __DEV__,

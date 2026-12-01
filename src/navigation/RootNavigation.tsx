@@ -9,6 +9,7 @@ import { RootStackParamList } from './types';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { navigationRef } from './navigationRef';
+import { navigationIntegration } from '../lib/sentry';
 import { useAppReviewPrompt } from './useAppReviewPrompt';
 import { requestMode, resolveModeChange } from './modeController';
 import { openProviderProfileLink, type ProviderProfileLinkOutcome } from './openProviderProfileLink';
@@ -217,7 +218,13 @@ export default function RootNavigation() {
         </View>
       </View>
     </Modal>
-    <NavigationContainer ref={navigationRef} onReady={() => setIsNavReady(true)}>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={() => {
+        navigationIntegration.registerNavigationContainer(navigationRef);
+        setIsNavReady(true);
+      }}
+    >
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
