@@ -428,6 +428,7 @@ export type ServiceLayout =
   | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
+  | 'inkRows'  // no photos: each a rounded box in the page's ink, the name in heavy caps, a square Book in the page's colour (Collage)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -1038,7 +1039,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'heavyCaps', cards: 'open', policies: 'heavyColumns', logo: 'circle',
     hero: 'mosaicTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
+    serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
   },
   // Owner, 2026-12-01: "let me get velvet", after the bylaideldn booking
   // page (mockup Velvet.html): a curtain-lit top with the name in metal,

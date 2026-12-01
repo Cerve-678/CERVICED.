@@ -5,7 +5,9 @@
 // photos tiled edge to edge (two small ones stacked on the left, two tall ones
 // beside them), darkened towards the foot, with the whole name in thin,
 // very widely spaced capitals over them and what they do and where in small
-// heavy capitals under it. The logo, stars and the rest sit under the photos.
+// heavy capitals under it ("LASHES & BROWS · HACKNEY"; owner, 12-01: no "in").
+// Under the photos the stars and the rest sit on one line with the logo on
+// the right (owner, 12-01).
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
@@ -42,11 +44,10 @@ export function collageTiles(count: number): MosaicTile[] {
   return Array.from({ length: n }, (_, index) => ({ left: index / n, top: 0, width: 1 / n, height: 1 }));
 }
 
-/** "Lash & brow studio in Hackney": what they do, then their area, for the line under the name. */
+/** "Lashes & brows · Hackney": what they do, then their area, for the line under the name. */
 export function collageTagline(phrase: string, location: string): string {
   const area = location.split(",")[0]?.trim() ?? "";
-  if (phrase && area) return tr("discover.page.whatInWhere", { what: phrase, where: area });
-  return phrase || area;
+  return [phrase, area].filter(Boolean).join("  ·  ");
 }
 
 export function CollageHero({
@@ -130,8 +131,8 @@ export function CollageHero({
         </View>
       </View>
       <View style={styles.foot}>
-        <View style={styles.tickRow}>{renderLogo(48)}{tick}</View>
-        {details}
+        <View style={styles.footDetails}>{details}</View>
+        <View style={styles.tickRow}>{tick}{renderLogo(52)}</View>
       </View>
     </View>
   );
@@ -147,6 +148,8 @@ const styles = StyleSheet.create({
   // The spacing also trails the last letter, so it's padded back on the left to stay centred.
   name: { fontFamily: "Jost-Light", color: "#FFFFFF", textAlign: "center", paddingLeft: 8 },
   tagline: { fontFamily: "Archivo-ExtraBold", fontSize: 10, lineHeight: 14, letterSpacing: 0.3, color: "#FFFFFF", textAlign: "center", marginTop: 4 },
-  foot: { alignItems: "center", marginTop: 16, paddingHorizontal: 16, gap: 8 },
+  // The details on the left, the logo on the right, on one line.
+  foot: { flexDirection: "row", alignItems: "center", marginTop: 16, paddingHorizontal: 16, gap: 12 },
+  footDetails: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
   tickRow: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

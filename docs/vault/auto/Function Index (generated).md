@@ -5,7 +5,7 @@
 
 #generated
 
-**4646 functions** across **747 files**.
+**4647 functions** across **747 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -393,7 +393,7 @@
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — **ProviderPageHero** · socialButton · StarIcon
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — dotWindow · **ProviderPageServices** · ServiceDescription
+- `ProviderPageServices.tsx` — dotWindow · **ProviderPageServices** · ServiceDescription · TV
 - `ProviderPageSheet.tsx` — cheapest · footer · **ProviderPageSheet**
 
 ### `src/features/safety/` (3)

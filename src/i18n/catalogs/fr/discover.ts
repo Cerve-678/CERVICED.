@@ -594,7 +594,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.openHours': 'Horaires',
   'discover.page.messageLabel': 'Message',
   'discover.page.hereInTheApp': "Ici dans l'app",
-  'discover.page.whatInWhere': '{what} à {where}',
   'discover.page.meetYourArtist': "Rencontrez votre artiste",
   'discover.page.welcomeToMyBookingPage': "Bonjour, bienvenue sur ma page de réservation",
   'discover.page.featuredWork': 'Réalisation phare de {name}',
