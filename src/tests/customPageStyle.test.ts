@@ -306,3 +306,19 @@ describe('the page styles\' own tops in Custom (owner, 2026-12-01: "add object, 
     },
   );
 });
+
+describe("Velvet's sections in Custom (owner, 2026-12-01)", () => {
+  it('offers Tabbed boxes, Pill Titles and Metal Buttons, and reads each back', () => {
+    const choices: CustomChoices = { ...DEFAULT_CUSTOM_CHOICES, surface: 'tabbed', headingStyle: 'pill', services: 'metal' };
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+    const style = customPageStyle(choices);
+    expect(style.cards).toBe('velvetTab');
+    expect(style.heading).toBe('velvetTab');
+    expect(style.buttonShape).toBe('metalPill');
+  });
+
+  it('keeps the picked heading font on Tabbed boxes unless Pill Titles is chosen', () => {
+    expect(customPageStyle({ ...DEFAULT_CUSTOM_CHOICES, surface: 'tabbed' }).heading).toBe('custom');
+  });
+});
+

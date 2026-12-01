@@ -3,29 +3,19 @@
 // The Velvet page style (pageStyles hero 'velvetCurtain', heading 'velvetTab',
 // cards 'velvetTab', buttonShape 'metalPill', metalRows), after the owner's
 // bylaideldn booking page (2026-12-01, mockup Velvet.html): a curtain of soft
-// light behind the name, the name huge in a thin lowercase serif filled with
-// brushed metal, a short first word ("the", "by") stacked small beside it,
-// and the hours, contact and Book buttons as brushed-metal pills. The metal
+// light down the whole page (VelvetCurtain behind everything, and the
+// 'curtain' page pattern over the content area), the whole name together in
+// a big script filled with brushed metal (owner, 2026-12-01: "the business
+// name should be together", in cursive), and the hours, contact and Book
+// buttons as brushed-metal pills. The metal
 // is worked out from the accent, so a rose accent gives rose gold and a grey
 // one silver.
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { ChromeText } from "./ChromeText";
-
-/** A first word this short is stacked small beside the rest of the name. */
-const STACK_MAX_LETTERS = 3;
-
-/** The name split for the top: a short first word stacked small ("THE"), and the rest. */
-export function velvetNameParts(name: string): { stack: string; rest: string } {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0] ?? "";
-  if (words.length > 1 && /^[a-z]+$/i.test(first) && first.length <= STACK_MAX_LETTERS) {
-    return { stack: first.toUpperCase(), rest: words.slice(1).join(" ") };
-  }
-  return { stack: "", rest: words.join(" ") };
-}
+import { scriptWidth } from "./ObjectHero";
 
 /** The middle tone of the metal: the accent, lifted when it's too dark to shine. */
 function metalBase(accent: string): string {
@@ -66,13 +56,30 @@ export function VelvetSheen({ accent, radius = 999 }: { accent: string; radius?:
   );
 }
 
-/** The curtain's folds: dark and lit stripes, repeated across the top. */
-function curtainColours(onDark: boolean): string[] {
+/** The curtain's folds: dark and lit stripes, repeated across the page. */
+function curtainColours(onDark: boolean): [string, string, ...string[]] {
   const fold = onDark ? "rgba(0,0,0,0.22)" : "rgba(90,60,40,0.08)";
   const lit = onDark ? "rgba(255,226,190,0.07)" : "rgba(255,255,255,0.5)";
   const clear = "rgba(0,0,0,0)";
   const one = [clear, fold, clear, lit];
-  return Array.from({ length: 9 }, () => one).flat().concat(clear);
+  return [clear, clear, ...Array.from({ length: 9 }, () => one).flat()];
+}
+
+/** Velvet's curtain of soft light behind the whole page, over the theme's
+ *  backdrop and under everything else (drawn where Sheer draws its veil). */
+export function VelvetCurtain({ heroColour, style }: { heroColour: string; style?: StyleProp<ViewStyle> }) {
+  const onDark = isDarkColor(heroColour);
+  return (
+    <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
+      <LinearGradient colors={curtainColours(onDark)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      {/* A soft light from above. */}
+      <LinearGradient
+        colors={onDark ? ["rgba(214,170,120,0.18)", "rgba(0,0,0,0)"] : ["rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]}
+        locations={[0, 0.5]}
+        style={StyleSheet.absoluteFill}
+      />
+    </View>
+  );
 }
 
 export function VelvetHero({
@@ -97,43 +104,24 @@ export function VelvetHero({
   /** The verified tick, when they have one. */
   tick: React.ReactNode;
 }) {
-  const { stack, rest } = velvetNameParts(name);
-  const colours = curtainColours(heroIsDark);
   const stops = velvetNameStops(accent, heroIsDark);
-  const stackInk = heroIsDark ? blend(metalBase(accent), "#FFFFFF", 0.45) : blend(metalBase(accent), "#000000", 0.4);
+  // Great Vibes' capitals are swashes about a size wide and its small letters
+  // a third, so the fit works from this name's own measured width (Object's
+  // table), with room for the swashes at each end.
+  const text = name.trim();
+  const advance = text.length > 0 ? (scriptWidth(text) / text.length) * 1.12 : 0.4;
   return (
     <View style={styles.wrap}>
-      <LinearGradient
-        colors={colours as unknown as [string, string, ...string[]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      {/* A soft light from above, fading into the page. */}
-      <LinearGradient
-        colors={heroIsDark ? ["rgba(214,170,120,0.18)", "rgba(0,0,0,0)"] : ["rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        {stack ? (
-          <View style={styles.stack} importantForAccessibility="no-hide-descendants">
-            {[...stack].map((letter, i) => (
-              <Text key={`${i}-${letter}`} style={[styles.stackLetter, { color: stackInk }]}>{letter}</Text>
-            ))}
-          </View>
-        ) : null}
         <View style={styles.name}>
           <ChromeText
-            text={rest.toLowerCase()}
-            fontFamily="BodoniModa-Regular"
-            fontSize={72}
-            advance={0.5}
+            text={text}
+            fontFamily="GreatVibes_400Regular"
+            fontSize={70}
+            advance={advance}
             stops={stops}
             depth={0}
-            letterSpacing={-1.5}
-            lineRatio={1.25}
+            lineRatio={1.7}
             maxLines={2}
           />
         </View>
@@ -149,10 +137,8 @@ export function VelvetHero({
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: "100%", alignItems: "center", paddingTop: 22, paddingBottom: 28, paddingHorizontal: 16, marginBottom: 14, overflow: "hidden" },
-  nameRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "center", alignSelf: "stretch", gap: 4 },
-  stack: { alignItems: "center", marginBottom: 22 },
-  stackLetter: { fontFamily: "BodoniModa-Regular", fontSize: 13, lineHeight: 14 },
+  wrap: { width: "100%", alignItems: "center", paddingTop: 16, paddingBottom: 28, paddingHorizontal: 12, marginBottom: 14 },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", alignSelf: "stretch", gap: 4 },
   name: { flexShrink: 1, flexGrow: 1 },
   where: { fontFamily: "Montserrat-Medium", fontSize: 12, lineHeight: 17, marginTop: 10, textAlign: "center" },
   kicker: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 15, letterSpacing: 2.2, marginTop: 4, textAlign: "center" },

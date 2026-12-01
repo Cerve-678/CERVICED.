@@ -820,7 +820,8 @@ export function PageSectionHeading({
       const caps = picks.headingStyle === "caps";
       const size = caps ? 13 : Math.round((picks.headingStyle === "script" ? 18 : 22) * picks.headingScale);
       const centred = picks.centred || align === "center";
-      const legend = style.cards === "outline" && [headingStyles.customLegend, { backgroundColor: palette.background }];
+      // Custom's Tabbed boxes set the title into their top line the same way.
+      const legend = (style.cards === "outline" || style.cards === "velvetTab") && [headingStyles.customLegend, { backgroundColor: palette.background }];
       const fontStyle = {
         color: ink,
         fontFamily: picks.headingFont,
