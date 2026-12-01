@@ -72,6 +72,7 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   glow: { pale: 0.16, dark: 0.22 },
   lined: { pale: 0.12, dark: 0.14 },
   dotGrid: { pale: 0.3, dark: 0.24 },
+  osGrid: { pale: 0.12, dark: 0.08 },
 };
 
 /**
@@ -112,6 +113,12 @@ export function PagePattern({
             // A dot every 16pt each way, like planner paper.
             <Pattern id={id} patternUnits="userSpaceOnUse" width={16} height={16}>
               <Circle cx={8} cy={8} r={0.9} fill={ink} />
+            </Pattern>
+          ) : pattern === "osGrid" ? (
+            // A fine line every 26pt each way, like a computer desktop.
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={26} height={26}>
+              <Rect x={0} y={25} width={26} height={1} fill={ink} />
+              <Rect x={25} y={0} width={1} height={26} fill={ink} />
             </Pattern>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized

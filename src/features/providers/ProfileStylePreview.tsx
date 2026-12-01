@@ -62,9 +62,11 @@ import {
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
-  SectionRail,
+  SectionFrame,
+  framesOwnSections,
 } from "./ProfilePageStyle";
 import { OutlineNumber } from "./heroes/SteppedRail";
+import { OS_CHROME, OS_FRAME, OS_INK } from "./heroes/DesktopHero";
 import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
 import { AboutWithPortrait } from "./page/AboutPortrait";
@@ -314,6 +316,9 @@ export function ProfileStylePreview({
   // Stepped: a big outlined number, a solid block Book in the page's ink.
   const steps = pageStyle.serviceLayout === "stepRows";
   const blockBook = pageStyle.buttonShape === "block";
+  // Desktop: rows in a window, a small chrome pill.
+  const osRows = pageStyle.serviceLayout === "osRows";
+  const osBook = pageStyle.buttonShape === "osPill";
   const pillowBook = pageStyle.buttonShape === "pillow";
   const chromeBook = pageStyle.buttonShape === "chrome";
   const dollBook = pageStyle.buttonShape === "dollPill";
@@ -597,7 +602,7 @@ export function ProfileStylePreview({
           {/* Services (on Latte, all of it on the services band) */}
           <View style={pourBandStyle(servicesPalette)}>
             {bandEdge(servicesPalette)}
-          {pageStyle.cards === "rail" ? null : pageStyle.heading === "plain" ? (
+          {framesOwnSections(pageStyle) ? null : pageStyle.heading === "plain" ? (
             <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
           ) : zone("headingStyle", "Headings", (
             <View>
@@ -677,7 +682,7 @@ export function ProfileStylePreview({
                 {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
                 {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
                 {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
-                {menu || tagged || specs || contents || slots || steps ? null : (
+                {menu || tagged || specs || contents || slots || steps || osRows ? null : (
                 <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
                   {services[index]?.imageUri && !pageStyle.numberedServices ? (
                     <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -716,7 +721,7 @@ export function ProfileStylePreview({
                         <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                       </View>
                     ) : (
-                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName]} numberOfLines={1}>{spotlight || specs || looks ? services[index].name.toUpperCase() : services[index].name}</Text>
+                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName]} numberOfLines={1}>{spotlight || specs || looks ? services[index].name.toUpperCase() : services[index].name}</Text>
                     )}
                     <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                       {slots
@@ -732,11 +737,12 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }], chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }]]}>
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }], chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs]}>
                   {pillowBook ? <CushionLight dark={false} radius={100} /> : null}
                   {chromeBook ? <ChromeSheen radius={100} /> : null}
                   {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText, chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : "Book"}</Text>
+                  {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText, chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -760,8 +766,8 @@ export function ProfileStylePreview({
             </BlurView>
           ))}</View>)}
           </>);
-          // Stepped: the price list beside its rail, the title turned up it.
-          return pageStyle.cards === "rail" ? <SectionRail section="services" palette={servicesPalette}>{list}</SectionRail> : list;
+          // Stepped's rail and Desktop's window round the price list.
+          return framesOwnSections(pageStyle) ? <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame> : list;
           })()}
           </View>
 
@@ -986,6 +992,8 @@ const styles = StyleSheet.create({
   bookSquare: { borderRadius: 2 },
   // Stepped (2026-12-01).
   bookBlock: { borderRadius: 4 },
+  bookOs: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden" },
+  bookOsText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.2, zIndex: 1 },
   bookBlockText: { fontFamily: "Anton-Regular", fontWeight: "400", textTransform: "uppercase", letterSpacing: 1.4 },
   stepNumber: { alignSelf: "flex-start" },
   stepName: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600" },

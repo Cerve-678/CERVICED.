@@ -26,6 +26,7 @@ import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { ObjectHero } from "./heroes/ObjectHero";
+import { DesktopHero } from "./heroes/DesktopHero";
 import { SkyHero } from "./heroes/SkyHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
@@ -1680,6 +1681,22 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+        />
+      );
+
+    case "desktopWindow":
+      // Desktop: the name in bubble chrome inside a chrome window, a ticker and a chrome Book button (heroes/DesktopHero).
+      return (
+        <DesktopHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroIsDark={heroIsDark}
+          accent={accent}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
+          onBookNow={onBookNow}
         />
       );
 

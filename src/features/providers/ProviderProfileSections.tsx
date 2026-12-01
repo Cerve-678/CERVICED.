@@ -30,7 +30,8 @@ import {
   showsDividerAbove,
   usePourPalette,
   type PageStylePalette,
-  SectionRail,
+  SectionFrame,
+  framesOwnSections,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -107,6 +108,8 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
   // Latte: the section's band of the pour, and the ink that reads on it.
   const palette = usePourPalette(rawPalette, "reviews");
   const ink = sectionInk(palette);
+  // Desktop: the reviews read like a chat, each name lowercase in the accent.
+  const chat = palette.pageStyle?.cards === "window";
   return (
     <PageSection section="reviews" palette={palette}>
       {loading && reviews.length === 0 ? (
@@ -118,7 +121,7 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
       {reviews.slice(0, 5).map(review => (
         <View key={review.id} style={[styles.review, { borderBottomColor: ink.separator }]}>
           <View style={styles.reviewHeader}>
-            <Text style={[styles.reviewer, { color: ink.text }]}>{review.name}</Text>
+            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: palette.accent }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map(star => (
                 <TabIcon
@@ -528,8 +531,10 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const capsules = palette.pageStyle?.photoLayout === "capsules";
   // Stepped: the first three photos stepping down to the right like a staircase.
   const stairs = palette.pageStyle?.photoLayout === "stairs";
-  // Stepped: the section beside its rail, the title turned up it.
-  const rail = palette.pageStyle?.cards === "rail";
+  // Desktop: three across as square files, a file name under each.
+  const files = palette.pageStyle?.photoLayout === "files";
+  // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
+  const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
     <TouchableOpacity
       key={item.id}
@@ -559,7 +564,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   return (
     <View style={[styles.portfolioSection, pourBandStyle(palette)]}>
       {divider ? <SectionDivider divider={divider} accent={palette.accent} /> : null}
-      {rail ? null : (
+      {framed ? null : (
       <View style={styles.portfolioHeading}>
         {/* Classic's Portfolio title has always sat on the page in Bakbak, not
             inside a card, so it keeps its own Text; a page style draws its
@@ -588,6 +593,27 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               style={[styles.portfolioWallTile, index === 1 && styles.portfolioWallMiddle, { backgroundColor: palette.cardBackground }]}
             >
               <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : files ? (
+        <View style={styles.fileGrid}>
+          {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={styles.fileCell}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
+            >
+              <View style={styles.fileRing}>
+                <View style={[styles.filePhoto, { backgroundColor: palette.separator }]}>
+                  <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+                </View>
+              </View>
+              <Text style={[styles.fileName, { color: palette.sub }]} numberOfLines={1}>{`work_${index + 1 < 10 ? "0" : ""}${index + 1}.jpg`}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -803,8 +829,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         ))}
       </View>
       );
-      return rail ? (
-        <SectionRail section="portfolio" palette={palette} headingRight={seeAll}>{body}</SectionRail>
+      return framed ? (
+        <SectionFrame section="portfolio" palette={palette} headingRight={seeAll}>{body}</SectionFrame>
       ) : body;
       })()}
 
@@ -879,6 +905,7 @@ const styles = StyleSheet.create({
   review: { marginBottom: 15, paddingBottom: 15, borderBottomWidth: StyleSheet.hairlineWidth },
   reviewHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   reviewer: { fontFamily: "BakbakOne-Regular", fontSize: 12 },
+  chatName: { fontFamily: "Montserrat-ExtraBold", fontSize: 12 },
   stars: { flexDirection: "row", gap: 1 },
   reviewDate: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 10, marginLeft: "auto" },
   textButton: { alignItems: "center", paddingTop: 4, paddingBottom: 2 },
@@ -916,6 +943,12 @@ const styles = StyleSheet.create({
   venueTile: { width: 150, height: 105, borderRadius: 14, overflow: "hidden" },
   venueImage: { width: "100%", height: "100%" },
   portfolioSection: { marginTop: 20, marginBottom: 20 },
+  // Desktop: square files in a white ring and a dark one, a file name under each.
+  fileGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 14 },
+  fileCell: { width: "29%", flexGrow: 1, maxWidth: "31%", alignItems: "center" },
+  fileRing: { alignSelf: "stretch", borderRadius: 7, borderWidth: 1.5, borderColor: "#2B2F36", padding: 2, backgroundColor: "#FFFFFF" },
+  filePhoto: { width: "100%", aspectRatio: 1, borderRadius: 5, overflow: "hidden" },
+  fileName: { marginTop: 6, fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 10 },
   // Stepped: each photo a step down and to the right of the one before.
   stairs: { position: "relative" },
   stairTile: { position: "absolute", width: STAIR_PHOTO_WIDTH, height: STAIR_PHOTO_HEIGHT, borderRadius: 4, overflow: "hidden", shadowColor: "#000000", shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
