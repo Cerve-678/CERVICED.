@@ -32,6 +32,7 @@ import {
   policiesBringOwnSurface,
   pourBandStyle,
   ovalSheetStyle,
+  TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
   sectionInk,
@@ -213,10 +214,14 @@ export function ProviderPageSheet({
         veilTheme ? styles.contentSheetGlass : null,
         // Artist: the whole content one tall oval of glass.
         pageStyle.cards === "oval" ? ovalSheetStyle(adaptiveAccentColor) : null,
+        // Torn Paper: a torn top, not rounded corners.
+        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
         // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
         pageStyle.pinnedBookBar ? styles.contentSheetPinnedBar : null,
       ]}
     >
+      {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+      {bandEdge(aboutPalette)}
       {/* Posy's gingham and the other printed pages: under everything on the sheet. */}
       {pageStyle.pagePattern ? (
         <PagePattern pattern={pageStyle.pagePattern} accent={adaptiveAccentColor} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
