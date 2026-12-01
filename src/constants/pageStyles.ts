@@ -132,9 +132,9 @@ export type PageHeading =
   | 'osBar' // the section's name as a file name in a chrome window's title bar beside three glass bubbles (Desktop)
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
-  | 'dollScript' // the title in a script of chrome in the accent rimmed in silver, centred (Chrome Doll)
+  | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
-  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in the accent (Chrome)
+  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing silver and lilac (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
@@ -274,12 +274,12 @@ export type PageHero =
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
-  | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
-  | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in bubble chrome of the accent, a starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
+  | 'stickerTop' // "welcome" caps, the whole name huge in a chunky face in the accent with a hard sticker shadow (two lines when long), the logo small beside it, the area on a pill (Torn Paper)
+  | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in silver bubble chrome, a lilac starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
   | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
-  | 'dollTop' // long spiky stars round the name in a big script of chrome in the accent rimmed in silver, what they do in silver chrome italic caps (Chrome Doll)
+  | 'dollTop' // long spiky stars round the whole name in a big script of the same chrome as the titles, what they do in silver chrome italic caps (Chrome Doll)
   | 'mercuryTop' // drops of mercury round the name swelling in lowercase liquid chrome, what they do and where in spaced caps (Mercury)
-  | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script, what they do and where in glowing handwriting (Chrome)
+  | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
@@ -583,7 +583,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS,
   // board 23): satin and a calling card held by a clip, both in the theme colours.
   {
-    key: 'callingCard', name: 'Calling Card', description: 'Your name on a cream card held by a clip, over satin in your colours',
+    key: 'callingCard', name: 'Calling Card', description: 'Your name on a card held by a clip, over satin in your colours',
     heading: 'engravedCaps', cards: 'clipped', policies: 'ribbon', logo: 'circle',
     hero: 'callingCard', aboutInHero: false, clippedPhotos: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -933,7 +933,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Neon-lit: two of your photos as tilted polaroids, your name in lit capitals, what you do and where in glowing handwriting, neon lines between sections',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit in silver and lilac: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
     hero: 'chromeFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -956,7 +956,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     roundedPhotos: true, buttonShape: 'chrome',
   },
   {
-    key: 'chromeDoll', name: 'Chrome Doll', description: 'Y2K pop: your name in a script of chrome in your colour rimmed in silver, spiky stars, chrome Book buttons',
+    key: 'chromeDoll', name: 'Chrome Doll', description: 'Y2K pop: your name and titles in a script of pale chrome tinted with your colour, spiky stars, chrome Book buttons',
     heading: 'dollScript', cards: 'outlineRound', policies: 'bubbles', logo: 'circle',
     hero: 'dollTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -984,7 +984,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   {
     // As mocked: the page is a Y2K computer screen (heroes/DesktopHero).
-    key: 'desktop', name: 'Desktop', description: 'A Y2K computer screen: your name in bubble chrome in a window, every section a window, a folder of your work',
+    key: 'desktop', name: 'Desktop', description: 'A Y2K computer screen: your name in silver bubble chrome in a window, every section a window, a folder of your work',
     heading: 'osBar', cards: 'window', policies: 'dialog', logo: 'rounded',
     hero: 'desktopWindow', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

@@ -1336,7 +1336,7 @@ function ProfileHeroLayoutBody({
       );
 
     case "callingCard":
-      // Calling Card: satin folds in the theme colour, and a cream card held by an accent clip with
+      // Calling Card: satin folds in the theme colour, and a card in the card colour held by an accent clip with
       // the logo, the name and the details on it (heroes/CallingCardHero).
       return (
         <CallingCardHero
@@ -1345,6 +1345,7 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           heroColour={heroColour}
+          cardColour={cardColour}
           logo={renderLogo(76)}
           details={details}
           tick={tick}
@@ -1655,7 +1656,6 @@ function ProfileHeroLayoutBody({
           kicker={kicker}
           location={location}
           heroIsDark={heroIsDark}
-          accent={accent}
           renderLogo={renderLogo}
           details={details}
           tick={tick}
@@ -1707,16 +1707,12 @@ function ProfileHeroLayoutBody({
       );
 
     case "chromeFrames":
-      // Chrome: two tilted polaroids, the name in glowing caps and script,
-      // what they do and where in glowing handwriting (heroes/ChromeHero).
+      // Chrome: two tilted polaroids, the name in glowing caps and script (heroes/ChromeHero).
       return (
         <ChromeHero
           name={name}
-          category={kickerPhrase(kicker)}
-          location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
-          accent={accent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
@@ -2028,11 +2024,8 @@ export function heroIsDarkForStyle(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "veil" || pageStyle.hero === "neonSign" || pageStyle.hero === "artistSpotlight";
 }
 
-/** The ink for details on that card. */
 /** On that card the slots pill takes a line of its own under the pills and years. */
 export const DETAILS_OWN_LINE = { width: "100%", alignItems: "center" } as const;
-
-export const DETAILS_ON_CARD_INK = { text: "#1F1A1C", sub: "#6A5A60" } as const;
 
 
 /** How far each of Hibiscus's echoed name rows is pushed left, top row

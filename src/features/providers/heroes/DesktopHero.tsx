@@ -8,9 +8,10 @@
 // the name in bubble chrome inside a chrome window called "<name>.exe", a
 // starburst sticker, a chrome ticker, every section a window with a chrome
 // title bar named like a file ("services.txt"), the work as a folder of files,
-// the policies as a warning dialog and the reviews as a chat. The chrome of
-// the name and the left bubble take the provider's accent (Chrome Doll's
-// dollStops), so a brown accent makes its own chrome rather than pink.
+// the policies as a warning dialog and the reviews as a chat. The name is in
+// polished silver chrome, and the left bubble and the sticker are a fixed
+// lilac (owner, 2026-12-01: they took the provider's accent at first, then
+// the name was lilac chrome, and the owner wanted it metallic silver).
 
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
@@ -18,8 +19,7 @@ import Svg, { Circle, Defs, Polygon, RadialGradient, Stop } from "react-native-s
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { blend } from "../../../constants/providerThemes";
 import { ChromeSheen, ChromeText } from "./ChromeText";
-import { dollStops } from "./DollHero";
-import { neonHue } from "./ChromeHero";
+import { CHROME_LILAC, CHROME_LILAC_DEEP } from "./ChromeHero";
 import { artistNameParts } from "./ArtistHero";
 import { tr } from "../../../i18n";
 
@@ -60,10 +60,8 @@ export function desktopProgramName(name: string): string {
   return `${lead || "hello"}.exe`;
 }
 
-/** The three bubbles in a title bar: the accent's hue, blue and grey glass. */
-export function osBubbleColours(accent: string): [string, string, string] {
-  return [neonHue(accent, 0.62), "#9FD3FF", "#C9CFD6"];
-}
+/** The three bubbles in a title bar: lilac, blue and grey glass. */
+export const OS_BUBBLES: readonly [string, string, string] = [CHROME_LILAC, "#9FD3FF", "#C9CFD6"];
 
 const TICKER_HEIGHT = 34;
 
@@ -72,8 +70,8 @@ const BUBBLE_DEEP = (colour: string) => blend(colour, "#000000", 0.55);
 /** A window's chrome title bar: three glass bubbles and its name. With a
  *  `label` the bar is the section's header and screen readers hear that
  *  plain title ("Services"), not the file name; without one it's decoration. */
-export function OsBar({ title, accent, label }: { title: string; accent: string; label?: string | undefined }) {
-  const bubbles = osBubbleColours(accent);
+export function OsBar({ title, label }: { title: string; label?: string | undefined }) {
+  const bubbles = OS_BUBBLES;
   return (
     <View
       style={styles.bar}
@@ -110,14 +108,12 @@ export function OsBar({ title, accent, label }: { title: string; accent: string;
  */
 export function OsWindow({
   title,
-  accent,
   card,
   children,
   padded = true,
   label,
 }: {
   title: string;
-  accent: string;
   card: string;
   children: React.ReactNode;
   padded?: boolean;
@@ -127,7 +123,7 @@ export function OsWindow({
   return (
     <View style={styles.ring}>
       <View style={[styles.frame, { backgroundColor: card }]}>
-        <OsBar title={title} accent={accent} label={label} />
+        <OsBar title={title} label={label} />
         <View style={padded ? styles.inner : null}>{children}</View>
       </View>
     </View>
@@ -184,7 +180,6 @@ export function DesktopHero({
   kicker,
   location,
   heroIsDark,
-  accent,
   renderLogo,
   details,
   tick,
@@ -194,7 +189,6 @@ export function DesktopHero({
   kicker: string;
   location: string;
   heroIsDark: boolean;
-  accent: string;
   renderLogo: (size: number) => React.ReactNode;
   details: React.ReactNode;
   tick: React.ReactNode;
@@ -207,7 +201,7 @@ export function DesktopHero({
   const tickerWords = [name, kicker, area].filter(Boolean).join(" ★ ").toUpperCase();
   return (
     <View style={styles.wrap}>
-      <OsWindow title={desktopProgramName(name)} accent={accent} card={windowCard} padded={false}>
+      <OsWindow title={desktopProgramName(name)} card={windowCard} padded={false}>
         <View style={styles.top}>
           <View style={styles.logo}>{renderLogo(40)}</View>
           <ChromeText
@@ -220,8 +214,9 @@ export function DesktopHero({
             // Owner, 2026-12-01: smaller than the page's width allows.
             fontSize={60}
             advance={0.5}
-            stops={dollStops(accent)}
-            outlineMetal="silver"
+            // Polished silver, rimmed in the window's dark ink so it reads on a white window.
+            metal="silver"
+            outline={OS_INK}
             puff={1}
             depth={3}
             glints={[[0.22, 0.22, 24], [0.84, 0.74, 14]]}
@@ -233,7 +228,7 @@ export function DesktopHero({
           <View style={styles.details}>{details}</View>
         </View>
         <View style={styles.stickerSpot}>
-          <StarburstSticker colour={neonHue(accent, 0.5)} label={"HELLO!"} size={64} />
+          <StarburstSticker colour={CHROME_LILAC_DEEP} label={"HELLO!"} size={64} />
         </View>
       </OsWindow>
       <View style={styles.tickerWrap}>

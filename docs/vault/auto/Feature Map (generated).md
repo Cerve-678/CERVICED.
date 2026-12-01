@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **302 files**
 - … +272 more
 
 ## Payments
-Curated: [[Payments]] · **265 files**
+Curated: [[Payments]] · **266 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **265 files**
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +235 more
+- … +236 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **508 files**

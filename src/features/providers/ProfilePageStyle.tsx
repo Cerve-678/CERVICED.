@@ -531,7 +531,7 @@ export function PageSectionHeading({
         </View>
       );
     case "dollScript":
-      // Chrome Doll: the title in a script of chrome in the accent, rimmed in silver, centred.
+      // Chrome Doll: the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred.
       return (
         <View {...a11y} style={headingStyles.dollTitle}>
           <ChromeText
@@ -541,9 +541,8 @@ export function PageSectionHeading({
             advance={0.42}
             lineRatio={1.55}
             stops={dollStops(accent)}
-            // Rimmed in silver on a dark page; on a pale one the silver melts in, so a dark ink rim.
-            outlineMetal={isDarkColor(palette.background) ? "silver" : undefined}
-            outline={isDarkColor(palette.background) ? null : "#1C1E22"}
+            // A dark ink rim, as the name in the top has.
+            outline="#1C1E22"
             depth={1}
           />
         </View>
@@ -559,9 +558,9 @@ export function PageSectionHeading({
       );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
-      // between two lit neon tubes in the accent (owner, 12-01: "the lines
-      // in section as well").
-      const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
+      // between two lit neon tubes in silver and lilac (owner, 12-01: "the
+      // lines in section as well").
+      const { tube, glow } = chromeGlow(isDarkColor(palette.background));
       const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
         <View {...a11y} accessible style={headingStyles.chromeRow}>
@@ -1371,7 +1370,7 @@ export function SectionFrame({
   if (palette.pageStyle?.cards === "window") {
     return (
       <View style={[surfaceStyles.window, style]}>
-        <OsWindow title={desktopWindowTitle(section, title)} label={title?.trim() || PAGE_SECTION_TITLES[section]} accent={palette.accent} card={palette.cardBackground}>
+        <OsWindow title={desktopWindowTitle(section, title)} label={title?.trim() || PAGE_SECTION_TITLES[section]} card={palette.cardBackground}>
           {headingRight ? <View style={surfaceStyles.windowRight}>{headingRight}</View> : null}
           {children}
         </OsWindow>
