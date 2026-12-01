@@ -6,6 +6,7 @@ import { chromeStops } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand, tornRole } from '../features/providers/heroes/TornHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
+import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -1065,6 +1066,13 @@ describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(headingPair('about', 'artist')).toEqual(['Meet', 'your Artist']);
     expect(heroPhotoPickLimit(artist)).toBe(0);
     expect(heroIsDarkForStyle(artist)).toBe(true);
+  });
+
+  it('rounds every corner of the oval itself, so the sheet top corners cannot flatten it', () => {
+    const oval = ovalSheetStyle('#B76E79');
+    for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) {
+      expect(oval[corner]).toBe(OVAL_RADIUS);
+    }
   });
 
   it('puts the first word of the name in capitals and the rest in script', () => {
