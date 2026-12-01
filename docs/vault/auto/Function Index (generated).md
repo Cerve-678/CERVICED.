@@ -5,7 +5,7 @@
 
 #generated
 
-**4524 functions** across **728 files**.
+**4529 functions** across **728 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -623,7 +623,7 @@
 - `booking.ts` — **canDisputeNoShow** · **hasDirectionsDestination** · **hasMapDestination** · is · **isAddressPending** · **isMobileBooking** · **isTerminalBookingStatus** · **mapDbBookingStatus** · **pendingRescheduleStatusOverride**
 - `database.ts` — and
 
-### `src/utils/` (71)
+### `src/utils/` (72)
 - `aboutPage.ts` — **openAboutPage**
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
@@ -689,6 +689,7 @@
 - `spreadApart.ts` — **spreadApart**
 - `stripeConnectReturn.ts` — **parseStripeConnectReturn**
 - `tabBarGeometry.ts` — **tabBarClearance** · **tabBarContentHeight** · **tabBarIndicatorFrame** · **tabBarOccupiedHeight** · **tabBarPillWidth** · **tabBarRect**
+- `telemetryScrub.ts` — **scrubBreadcrumb** · scrubData · **scrubSpan** · **scrubTransaction** · **scrubUrl**
 - `textAppearanceStore.ts` — **getTextAppearance** · **setTextAppearance** · **subscribeTextAppearance**
 - `textInputSuggestions.ts` — **suggestionProps**
 - `useMeasuredAspectRatios.ts` — **getCachedAspectRatio** · resolveRatio · settle · **useMeasuredAspectRatios**

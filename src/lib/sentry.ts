@@ -8,6 +8,16 @@
 import * as Sentry from '@sentry/react-native';
 import { setErrorReporter } from '../utils/logger';
 
+/**
+ * Screen load times for performance monitoring: added to Sentry.init's
+ * integrations in App.tsx, and handed the NavigationContainer in
+ * RootNavigation's onReady. Each screen change becomes one measured
+ * transaction named after the screen (Explore, Cart, ProviderProfile…).
+ */
+export const navigationIntegration = Sentry.reactNavigationIntegration({
+  enableTimeToInitialDisplay: true,
+});
+
 let wired = false;
 
 export function initSentry(): void {
