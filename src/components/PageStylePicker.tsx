@@ -158,6 +158,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   monogram: { get text() { return tr('shared.newc.services'); } },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
+  artist: { lead: 'The', text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -558,6 +559,14 @@ function MiniProfile({
         );
       case 'engravedCaps':
         return <Text style={[mini.engravedCaps, { color: ink }]}>{heading.text}</Text>;
+      case 'artistCaps':
+        // Artist: a glowing script lead-in, then thin spaced caps.
+        return (
+          <View style={mini.artistRow}>
+            <Text style={[mini.artistLead, { color: accent }]}>{heading.lead}</Text>
+            <Text style={[mini.artistCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'neonScript':
         return <Text style={[mini.neonScript, { color: isDarkColor(sheet) ? blend(accent, '#FFFFFF', 0.35) : blend(accent, '#000000', 0.25) }]}>{heading.text}</Text>;
       case 'captionCaps':
@@ -866,6 +875,13 @@ function MiniProfile({
               <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
             </View>
             <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+          </View>
+        ) : style.hero === 'artistSpotlight' ? (
+          // Artist: a photo fading into the page, the name in caps with script across it.
+          <View style={[mini.coverHero, { backgroundColor: blend(accent, '#000000', 0.3) }]}>
+            <View style={mini.artistFade} />
+            <Text style={mini.artistName} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.artistScript, { color: blend(accent, '#FFFFFF', 0.6) }]} numberOfLines={1}>script</Text>
           </View>
         ) : style.hero === 'magCover' ? (
           // Cover Story: a photo with the name as the masthead.
@@ -1359,6 +1375,12 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  artistFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, backgroundColor: 'rgba(0,0,0,0.25)' },
+  artistName: { fontFamily: 'CormorantGaramond-Light', fontSize: 24, lineHeight: 28, letterSpacing: 2, color: '#FFFFFF', textAlign: 'center', marginTop: 30 },
+  artistScript: { fontFamily: 'Allura-Regular', fontSize: 18, lineHeight: 27, textAlign: 'center', marginTop: -10, marginLeft: 26, paddingHorizontal: 4 },
+  artistRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  artistLead: { fontFamily: 'Allura-Regular', fontSize: 15, lineHeight: 22, paddingHorizontal: 3 },
+  artistCaps: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, letterSpacing: 1.5 },
   plannerHero: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 10 },
   plannerName: { flex: 1, fontFamily: 'GreatVibes_400Regular', fontSize: 26, lineHeight: 38, paddingHorizontal: 4 },
   plannerTabs: { gap: 3, alignSelf: 'center' },

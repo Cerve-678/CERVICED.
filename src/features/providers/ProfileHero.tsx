@@ -19,6 +19,7 @@ import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
 import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
+import { ArtistHero } from "./heroes/ArtistHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1626,6 +1627,29 @@ function ProfileHeroLayoutBody({
           tick={tick}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
+        />
+      );
+
+    case "artistSpotlight":
+      // Artist: a photo across the top, the name in caps and glowing script,
+      // then "Meet your artist" in an arch (heroes/ArtistHero).
+      return (
+        <ArtistHero
+          name={name}
+          kicker={kicker}
+          heroText={heroText}
+          heroSub={heroSub}
+          heroColour={heroColour}
+          heroIsDark={heroIsDark}
+          accent={heroAccent}
+          shadow={shadow}
+          renderLogo={renderLogo}
+          about={about}
+          details={details}
+          tick={tick}
+          photo={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          pickedNameStyle={pickedName(70)}
         />
       );
 

@@ -1,6 +1,7 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -82,7 +83,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist',
     ]);
   });
 
@@ -351,7 +352,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'artist']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -664,6 +665,8 @@ describe('Neon', () => {
     for (const other of PAGE_STYLES.filter(s => s.key !== 'neon')) {
       expect(other.hero).not.toBe('neonSign');
       expect(other.heading).not.toBe('neonScript');
+      // Artist (2026-12-01) borrows the lit cards and glowing Book button on purpose.
+      if (other.key === 'artist') continue;
       expect(other.cards).not.toBe('lit');
       expect(other.buttonShape).not.toBe('glowPill');
     }
@@ -1036,5 +1039,29 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
     expect(wantsSectionLinks(getPageStyle('planner'))).toBe(true);
     expect(wantsSectionLinks(getPageStyle('cover'))).toBe(getPageStyle('cover').jumpBar);
     expect(wantsSectionLinks(getPageStyle('classic'))).toBe(false);
+  });
+});
+
+describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top and glowing script headings, used by no other fixed style', () => {
+    const artist = getPageStyle('artist');
+    expect(artist.hero).toBe('artistSpotlight');
+    expect(artist.heading).toBe('artistCaps');
+    expect(artist.cards).toBe('lit');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'artist')) {
+      expect(other.hero).not.toBe('artistSpotlight');
+      expect(other.heading).not.toBe('artistCaps');
+    }
+  });
+
+  it('carries the About in its arch and lets the provider pick the photo across the top', () => {
+    const artist = getPageStyle('artist');
+    expect(artist.aboutInHero).toBe(true);
+    expect(heroPhotoPickLimit(artist)).toBe(1);
+  });
+
+  it('puts the first word of the name in capitals and the rest in script', () => {
+    expect(artistNameParts('Halo Lash & Brow')).toEqual({ lead: 'Halo', script: 'Lash & Brow' });
+    expect(artistNameParts('  Medea ')).toEqual({ lead: 'Medea', script: '' });
   });
 });

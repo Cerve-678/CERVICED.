@@ -424,6 +424,21 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "artistCaps": {
+      // Artist: the lead-in in a glowing script in the accent ("Booking"),
+      // the rest in thin, widely spaced Cormorant caps, centred.
+      const dark = isDarkColor(palette.background);
+      return (
+        <View {...a11y} accessible style={headingStyles.artistRow}>
+          {pair[0] ? (
+            <Text style={[headingStyles.artistLead, { color: accent, textShadowColor: withAlpha(accent, dark ? 0.7 : 0.3), textShadowRadius: dark ? 10 : 6 }]}>
+              {pair[0]}
+            </Text>
+          ) : null}
+          <Text style={[headingStyles.artistCaps, { color: ink }]}>{pair[1].toUpperCase()}</Text>
+        </View>
+      );
+    }
     case "sheerCaps":
       // Sheer: thin Bellefair caps, widely spaced, centred.
       return (
@@ -1156,7 +1171,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2533,6 +2548,10 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  artistRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", alignSelf: "stretch", columnGap: 2, marginBottom: 14 },
+  // Allura's loops need a 1.5× line and room either side (RN clips outside the box).
+  artistLead: { fontFamily: "Allura-Regular", fontSize: 36, lineHeight: 54, paddingHorizontal: 10 },
+  artistCaps: { fontFamily: "CormorantGaramond-Light", fontSize: 25, lineHeight: 32, letterSpacing: 4.5, textAlign: "center" },
   sheerCaps: { fontFamily: "Bellefair-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 3.2, textAlign: "center", marginBottom: 16 },
 });
 
