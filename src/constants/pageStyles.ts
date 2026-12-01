@@ -369,6 +369,7 @@ export type ServiceLayout =
   | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
   | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
+  | 'insertCards' // each service on a small card with an inner frame, tilted a little, like a parcel's thank-you card (Custom's Cards)
   | 'slots'     // no photos: the length in small caps on the left like a diary's time, the name and price on a card with an accent edge (Planner)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
@@ -381,6 +382,7 @@ export type PhotoLayout =
   | 'feature'    // one big photo beside two small, then two more under them (Ledger)
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
+  | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'taped';    // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
 
 export type SectionDivider =

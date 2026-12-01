@@ -45,6 +45,8 @@ import {
   customTextStyle,
   servicesSitOnPage,
   serviceCardSurface,
+  insertCardTilt,
+  InsertCardFrame,
   sheetInk,
   StyledPolicyList,
   type PageStylePalette,
@@ -639,11 +641,12 @@ export function ProfileStylePreview({
               key={index}
               intensity={surface ? 0 : blurIntensity}
               tint={blurTint}
-              style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), squareCards && styles.square, tiles && styles.tile]}
+              style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), pageStyle.serviceLayout === "insertCards" && insertCardTilt(index), squareCards && styles.square, tiles && styles.tile]}
             >
               {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
               {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
               {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
+              {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
               <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
                 {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
                 {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}

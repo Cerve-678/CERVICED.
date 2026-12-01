@@ -19,7 +19,7 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, GlossShine, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, RAW_MONO } from "../ProfilePageStyle";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -314,6 +314,8 @@ export function ProviderPageServices({
   const serviceContents = pageStyle.serviceLayout === "contents";
   // Planner: the length on the left like a diary's time, the card with an accent edge.
   const serviceSlots = pageStyle.serviceLayout === "slots";
+  // Custom's Cards: each service on a tilted card with a fine inner frame.
+  const serviceInsertCards = pageStyle.serviceLayout === "insertCards";
   // Puffy: a puffy pill in the accent, catching the light.
   const pillowButtons = pageStyle.buttonShape === "pillow";
   // Custom's Pills: no photos, each name in a filled pill of the accent.
@@ -503,6 +505,7 @@ export function ProviderPageServices({
               { backgroundColor: cardBg, borderColor: SV.border },
               serviceSurfaceStyle,
               capsuleServices && capsuleServiceSurface(adaptiveAccentColor, OP.bg, OP.card, serviceIndex),
+              serviceInsertCards && insertCardTilt(serviceIndex),
               squareCards && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
             ]}
@@ -517,6 +520,7 @@ export function ProviderPageServices({
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
+            {serviceInsertCards ? <InsertCardFrame ink={SV.text} /> : null}
             <View style={styles.serviceCardBlur}>
               <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
                 {serviceContents ? (

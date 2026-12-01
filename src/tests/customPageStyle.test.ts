@@ -4,6 +4,8 @@ import {
   CUSTOM_HEADING_FONTS,
   CUSTOM_LAYOUTS,
   CUSTOM_PARTS,
+  CUSTOM_PHOTO_LAYOUTS,
+  CUSTOM_SERVICE_LAYOUTS,
   CUSTOM_TEXT_FONTS,
   DEFAULT_CUSTOM_CHOICES,
   LAYOUT_PARTS,
@@ -242,5 +244,27 @@ describe('the service layouts in Custom (owner, 2026-11-20: the page styles\' wa
     expect(customPageStyle(DEFAULT_CUSTOM_CHOICES)).toMatchObject({ numberedServices: false });
     expect(customPageStyle(DEFAULT_CUSTOM_CHOICES).serviceLayout).toBeUndefined();
     expect(customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'numbered'))).toMatchObject({ numberedServices: true });
+  });
+});
+
+describe('Insert Cards parts in Custom only (owner, 2026-12-01)', () => {
+  it('offers Cards for services and Prints for the portfolio', () => {
+    expect(CUSTOM_SERVICE_LAYOUTS.map(o => o.key)).toContain('cards');
+    expect(CUSTOM_PHOTO_LAYOUTS.map(o => o.key)).toContain('prints');
+    const style = customPageStyle({ ...DEFAULT_CUSTOM_CHOICES, services: 'cards', photos: 'prints' });
+    expect(style.serviceLayout).toBe('insertCards');
+    expect(style.photoLayout).toBe('cardPrints');
+  });
+
+  it('keeps them on Custom: no fixed style uses either', () => {
+    for (const fixed of PAGE_STYLES) {
+      expect(fixed.serviceLayout).not.toBe('insertCards');
+      expect(fixed.photoLayout).not.toBe('cardPrints');
+    }
+  });
+
+  it('saves and reads them back', () => {
+    const choices = { ...DEFAULT_CUSTOM_CHOICES, services: 'cards' as const, photos: 'prints' as const };
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toMatchObject({ services: 'cards', photos: 'prints' });
   });
 });

@@ -86,8 +86,8 @@ export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu';
-export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards';
+export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
 export interface CustomPartOption<K extends string> {
@@ -157,6 +157,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'arches', name: 'Arches', description: 'Two across, each photo in an arch' },
   { key: 'pills', name: 'Pills', description: 'Each name in a pill of your colour' },
   { key: 'menu', name: 'Menu', description: 'A printed price list, no photos' },
+  // Owner, 2026-12-01: the Insert Cards mockup's services, in Custom only.
+  { key: 'cards', name: 'Cards', description: 'Each on a little thank-you card, tilted by hand' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -166,6 +168,8 @@ export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
   { key: 'pinned', name: 'Pinned', description: 'Prints held by a clip' },
   { key: 'pressed', name: 'Pressed', description: 'Pressed into the page like a print' },
   { key: 'newsprint', name: 'Newsprint', description: 'A fine frame and a dot screen' },
+  // Owner, 2026-12-01: the Insert Cards mockup's prints, in Custom only.
+  { key: 'prints', name: 'Prints', description: 'Small white-bordered prints, tilted by hand' },
 ];
 
 export type CustomPartKey = 'top' | 'surface' | 'headingStyle' | 'services' | 'photos' | 'policies';
@@ -373,6 +377,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   arches: { serviceLayout: 'archTiles', buttonShape: 'shopBox' },      // Storefront
   pills: { serviceLayout: 'pillMenu' },           // Poster
   menu: { serviceLayout: 'menu' },                // Muse, Typeblock
+  cards: { serviceLayout: 'insertCards' },        // the Insert Cards mockup
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
@@ -382,6 +387,7 @@ const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
   pinned: { clippedPhotos: true },
   pressed: { plateMarkPhotos: true },
   newsprint: { halftonePhotos: true },
+  prints: { photoLayout: 'cardPrints' },  // the Insert Cards mockup
 };
 
 /** Tops that sit in the middle of the page, so the headings sit there with them on an open page. */
