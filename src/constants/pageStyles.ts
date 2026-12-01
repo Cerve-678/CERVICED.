@@ -70,6 +70,8 @@ export type PageStyleKey =
   // 2026-11-30, from the owner's reference: a hair stylist's booking page
   // in black ink, a calligraphic monogram and script titles in fine boxes.
   | 'monogram'
+  // 2026-12-01, the owner's next pick from the same stationery mockups.
+  | 'flourish'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -114,6 +116,7 @@ export type PageHeading =
   | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
   | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
+  | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
@@ -244,6 +247,7 @@ export type PageHero =
   | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
+  | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -851,6 +855,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', buttonShape: 'square', signOff: true,
   },
+  {
+    key: 'flourish', name: 'Flourish', description: 'Pen and ink: your name in a big script over a pen swash, three of your photos in fine frames, no boxes',
+    heading: 'swashScript', cards: 'open', policies: 'divided', logo: 'circle',
+    hero: 'flourishFrames', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'menu', buttonShape: 'outline',
+  },
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -876,6 +887,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'filmstripMark': return 2;
     case 'tallCapsule': return 1;  // Capsule's tall capsule
     case 'collage': return 4;  // Moodboard's four prints
+    case 'flourishFrames': return 3; // Flourish's three frames
     case 'rawGrid': return 1;  // Raw's photo under the name
     case 'lookGrid': return 4; // Lookbook's grid
     case 'magCover': return 1; // Cover Story's cover photo

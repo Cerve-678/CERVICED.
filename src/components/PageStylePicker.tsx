@@ -156,6 +156,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   lookbook: { lead: 'THE LOOKS', text: 'SERVICES' },
   coverStory: { text: 'Contents' },
   monogram: { get text() { return tr('shared.newc.services'); } },
+  flourish: { get text() { return tr('shared.newc.services'); } },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -445,6 +446,13 @@ function MiniProfile({
           <View>
             <Text style={[mini.lookLabel, { color: accent }]}>{heading.lead}</Text>
             <Text style={[mini.lookTitle, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'swashScript':
+        return (
+          <View style={mini.swashStack}>
+            <Text style={[mini.swashTitle, { color: ink }]}>{heading.text}</Text>
+            <View style={[mini.swashBar, { backgroundColor: withAlpha(ink, 0.6) }]} />
           </View>
         );
       case 'mastRule':
@@ -812,6 +820,16 @@ function MiniProfile({
               <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'flourishFrames' ? (
+          // Flourish: the name in script over a swash, three fine frames.
+          <View style={mini.monoHero}>
+            <Text style={[mini.flourishName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>Name</Text>
+            <View style={mini.flourishFrames}>
+              {[16, 22, 16].map((height, i) => (
+                <View key={i} style={[mini.flourishFrame, { height, borderColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C', backgroundColor: photoFill }]} />
+              ))}
             </View>
           </View>
         ) : style.hero === 'monogram' ? (
@@ -1315,6 +1333,12 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  flourishName: { fontFamily: 'GreatVibes_400Regular', fontSize: 26, lineHeight: 38, paddingHorizontal: 6 },
+  flourishFrames: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  flourishFrame: { width: 12, borderWidth: 0.5 },
+  swashStack: { alignItems: 'center' },
+  swashTitle: { fontFamily: 'GreatVibes_400Regular', fontSize: 17, lineHeight: 24, paddingHorizontal: 4 },
+  swashBar: { width: 34, height: 1, borderRadius: 1, marginTop: -3 },
   monogramMark: { width: 58, height: 50 },
   monogramCapital: { fontFamily: 'Italiana_400Regular', fontSize: 50, lineHeight: 56, position: 'absolute', left: 6, top: -4 },
   monogramScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 38, lineHeight: 50, position: 'absolute', left: 26, top: 4 },
