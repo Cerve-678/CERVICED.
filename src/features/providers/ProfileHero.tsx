@@ -1655,7 +1655,6 @@ function ProfileHeroLayoutBody({
           kicker={kicker}
           location={location}
           heroIsDark={heroIsDark}
-          accent={accent}
           renderLogo={renderLogo}
           details={details}
           tick={tick}
@@ -1707,16 +1706,12 @@ function ProfileHeroLayoutBody({
       );
 
     case "chromeFrames":
-      // Chrome: two tilted polaroids, the name in glowing caps and script,
-      // what they do and where in glowing handwriting (heroes/ChromeHero).
+      // Chrome: two tilted polaroids, the name in glowing caps and script (heroes/ChromeHero).
       return (
         <ChromeHero
           name={name}
-          category={kickerPhrase(kicker)}
-          location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
-          accent={accent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}

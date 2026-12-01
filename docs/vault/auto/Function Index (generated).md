@@ -5,7 +5,7 @@
 
 #generated
 
-**4619 functions** across **743 files**.
+**4620 functions** across **743 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -363,7 +363,7 @@
 - `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
-- `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **osBubbleColours** · **OsTicker** · **OsWindow** · **StarburstSticker**
+- `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**
 - `DollHero.tsx` — **DollHero** · **dollSheen** · **dollStops** · **SpikeStar**
 - `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
@@ -372,7 +372,7 @@
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
 - `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **monogramScriptSize** · **signOffName**
-- `MoodboardHero.tsx` — heroSubOn · **MoodboardHero** · **moodboardName** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag**
+- `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · **scriptWidth**

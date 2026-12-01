@@ -4,13 +4,16 @@
 // third of the Acuity booking-page templates the owner sent on 2026-12-01
 // ("THE hair BAR"). Two chosen photos as tilted, overlapping polaroids, the
 // first word of the name in bold Playfair capitals, the rest in an Allura
-// script across it, and what they do and where in glowing handwriting. The
-// About sits on the page, not in the top (owner, 12-01).
+// script across it. The About sits on the page, not in the top (owner,
+// 12-01), and a glowing "Hair in Hackney" line that sat under the name was
+// taken out (owner, 2026-12-01).
 //
 // It was a metallic chrome sheen at first; the owner didn't like it
 // (2026-12-01: "more neon, the lines in section as well"), so every edge,
-// the name and the section lines are lit tubes that glow in the
-// provider's accent (chromeGlow), like Neon's sign.
+// the name and the section lines are lit tubes, like Neon's sign. They glowed
+// in the provider's accent at first; the owner didn't like the colours that
+// made (2026-12-01), so they're a fixed silver and lilac (chromeGlow), the
+// lilac chrome of the template, whatever the accent.
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewStyle } from "react-native";
@@ -52,14 +55,21 @@ export function neonHue(accent: string, lightness: number): string {
   return `#${[r1, g1, b1].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
+/** The lilac of Chrome's and Desktop's chrome (owner, 2026-12-01: fixed
+ *  silver and lilac rather than the provider's accent). */
+export const CHROME_LILAC = "#B7A2EE";
+/** The lilac deep enough to read on a pale page, and under white type. */
+export const CHROME_LILAC_DEEP = "#7E62CC";
+
 /**
- * The lit tube and its glow, from the accent's hue. On a dark ground the tube
- * is nearly white with the colour glowing round it, like Neon's sign; on a
- * pale one a near-white tube would vanish, so the tube is the colour itself.
+ * Chrome's lit tube and its glow, in silver and lilac. On a dark ground the
+ * tube is silvery white with lilac glowing round it, like Neon's sign; on a
+ * pale one a near-white tube would vanish, so the tube is the deep lilac.
  */
-export function chromeGlow(accent: string, dark: boolean): { tube: string; glow: string } {
-  const lit = neonHue(accent, dark ? 0.6 : 0.5);
-  return dark ? { tube: blend(lit, "#FFFFFF", 0.6), glow: lit } : { tube: lit, glow: withAlpha(lit, 0.6) };
+export function chromeGlow(dark: boolean): { tube: string; glow: string } {
+  return dark
+    ? { tube: blend(CHROME_LILAC, "#FFFFFF", 0.7), glow: CHROME_LILAC }
+    : { tube: CHROME_LILAC_DEEP, glow: withAlpha(CHROME_LILAC, 0.7) };
 }
 
 /** A glow round a lit tube or edge, as a box shadow. */
@@ -73,11 +83,8 @@ const POLAROID_TILTS = [-6, 5] as const;
 
 export function ChromeHero({
   name,
-  category,
-  location,
   heroText,
   heroIsDark,
-  accent,
   details,
   tick,
   photoUris,
@@ -86,11 +93,8 @@ export function ChromeHero({
 }: {
   name: string;
   /** What they do as a phrase ("Lashes & brows"), or "". */
-  category: string;
-  location: string;
   heroText: string;
   heroIsDark: boolean;
-  accent: string;
   details: React.ReactNode;
   tick: React.ReactNode;
   /** Up to two of their chosen photos. */
@@ -104,10 +108,7 @@ export function ChromeHero({
   const { lead, script } = artistNameParts(name);
   const caps = lead.toUpperCase();
   const capsSize = caps.length <= 5 ? 72 : caps.length <= 8 ? 54 : 40;
-  const { tube, glow } = chromeGlow(accent, heroIsDark);
-  const area = location.split(",")[0]?.trim() ?? "";
-  // What they do and where, in the same glowing handwriting: "Lashes & brows in Hackney".
-  const whereLine = [category, area ? (category ? `in ${area}` : area) : ""].filter(Boolean).join(" ");
+  const { tube, glow } = chromeGlow(heroIsDark);
   const scriptGlow = heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
   return (
     <View style={styles.wrap}>
@@ -164,13 +165,6 @@ export function ChromeHero({
         )}
       </View>
 
-      {whereLine ? (
-        <View style={styles.whereRow}>
-          <Text style={[styles.where, { color: tube, textShadowColor: glow, textShadowRadius: heroIsDark ? 12 : 6, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={2}>
-            {whereLine}
-          </Text>
-        </View>
-      ) : null}
       <View style={styles.details}>{details}</View>
     </View>
   );
@@ -194,8 +188,6 @@ const styles = StyleSheet.create({
   scriptRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: -26, marginLeft: 60, paddingHorizontal: 12 },
   script: { fontFamily: "Allura-Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 16, flexShrink: 1 },
   tickOnly: { alignItems: "center" },
-  whereRow: { alignSelf: "stretch", marginTop: 4, paddingHorizontal: 20 },
   // Room either side for the glow and Allura's loops.
-  where: { fontFamily: "Allura-Regular", fontSize: 30, lineHeight: 44, textAlign: "center", alignSelf: "stretch", paddingHorizontal: 12, paddingVertical: 4 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 16, paddingHorizontal: 16 },
 });

@@ -2,7 +2,7 @@ import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
-import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
+import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength } from '../features/providers/heroes/SteppedRail';
@@ -1143,11 +1143,15 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(neonHue('#4A2A20', 0.5)).toBe('#F94006');
     // A grey stays grey.
     expect(neonHue('#808080', 0.5)).toBe('#808080');
-    const dark = chromeGlow('#7E64B0', true);
-    const pale = chromeGlow('#7E64B0', false);
+  });
+
+  it('lights Chrome in a fixed silver and lilac, whatever the accent (owner, 2026-12-01)', () => {
+    const dark = chromeGlow(true);
+    const pale = chromeGlow(false);
     expect(dark.tube).toMatch(/^#[0-9A-F]{6}$/i);
     expect(dark.tube).not.toBe(pale.tube);
-    expect(pale.tube).toBe(neonHue('#7E64B0', 0.5));
+    expect(dark.glow).toBe(CHROME_LILAC);
+    expect(pale.tube).toBe(CHROME_LILAC_DEEP);
   });
 });
 
@@ -1218,7 +1222,7 @@ describe('Chrome Doll (owner, 2026-12-01, the chrome mockups)', () => {
     const brown = dollStops('#5C4033');
     expect(plum).not.toEqual(brown);
     for (const stops of [plum, brown]) {
-      expect(stops.map(([o]) => o)).toEqual([0, 0.2, 0.4, 0.5, 0.56, 0.72, 0.9, 1]);
+      expect(stops.map(([o]) => o)).toEqual([0, 0.3, 0.55, 0.75, 0.9, 1]);
       expect(stops.some(([, c]) => c === '#FFFFFF')).toBe(true);
       for (const [, c] of stops) expect(c).toMatch(/^#[0-9A-F]{6}$/i);
     }

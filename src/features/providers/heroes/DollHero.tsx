@@ -7,6 +7,11 @@
 // silver, long spiky Y2K stars, what they do in silver chrome italic caps.
 // The pink is the provider's own accent made vivid (neonHue), so a brown or
 // plum accent makes its own chrome rather than everyone getting pink.
+//
+// Owner, 2026-12-01: the name now matches the section titles (dollScript):
+// the same pale chrome rimmed in dark ink (dollStops), and the whole name in
+// the script, on two lines when it's long, rather than
+// a third word dropping into the caps under it.
 
 import React from "react";
 import { StyleSheet, View } from "react-native";
@@ -15,32 +20,20 @@ import { ChromeText } from "./ChromeText";
 import { neonHue } from "./ChromeHero";
 import { blend } from "../../../constants/providerThemes";
 
-/** The accent as chrome: its hue made vivid, then banded light and dark like
- *  polished metal, top to foot. Without the horizon (owner, 2026-12-01:
- *  "remove the dark strip in chrome doll hero"), the dark band across the
- *  middle of the letters goes and the white fades straight into the colour. */
-export function dollStops(accent: string, horizon = true): readonly (readonly [number, string])[] {
+/** The accent as chrome, for the name and the section titles alike: mostly
+ *  white with a soft tint of the accent's hue (made vivid, then washed pale),
+ *  banded top to foot like polished metal, with no dark horizon. Owner,
+ *  2026-12-01: the name was a strong colour with a dark band across it and the
+ *  titles read pale, so both now use this pale chrome and match at any size. */
+export function dollStops(accent: string): readonly (readonly [number, string])[] {
   const hue = neonHue(accent, 0.55);
-  if (!horizon) {
-    return [
-      [0, blend(hue, "#FFFFFF", 0.8)],
-      [0.2, blend(hue, "#FFFFFF", 0.4)],
-      [0.4, "#FFFFFF"],
-      [0.54, blend(hue, "#FFFFFF", 0.5)],
-      [0.72, hue],
-      [0.9, blend(hue, "#FFFFFF", 0.7)],
-      [1, blend(hue, "#FFFFFF", 0.35)],
-    ];
-  }
   return [
-    [0, blend(hue, "#FFFFFF", 0.8)],
-    [0.2, blend(hue, "#FFFFFF", 0.4)],
-    [0.4, "#FFFFFF"],
-    [0.5, blend(hue, "#000000", 0.2)],
-    [0.56, blend(hue, "#000000", 0.62)],
-    [0.72, hue],
-    [0.9, blend(hue, "#FFFFFF", 0.7)],
-    [1, blend(hue, "#FFFFFF", 0.35)],
+    [0, blend(hue, "#FFFFFF", 0.85)],
+    [0.3, "#FFFFFF"],
+    [0.55, blend(hue, "#FFFFFF", 0.72)],
+    [0.75, blend(hue, "#FFFFFF", 0.5)],
+    [0.9, blend(hue, "#FFFFFF", 0.8)],
+    [1, "#FFFFFF"],
   ];
 }
 
@@ -82,11 +75,8 @@ export function DollHero({
   tick: React.ReactNode;
 }) {
   const hue = neonHue(accent, 0.55);
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  // The script carries one or two words; anything longer goes under it in caps.
-  const script = words.slice(0, 2).join(" ");
-  const rest = words.slice(2).join(" ");
-  const caps = [rest, kicker].filter(Boolean).join(" · ").toUpperCase();
+  const script = name.trim();
+  const caps = kicker.toUpperCase();
   return (
     <View style={styles.wrap}>
       <View style={[styles.star, styles.starLeft]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -100,11 +90,13 @@ export function DollHero({
         text={script}
         accessibilityLabel={name}
         fontFamily="Parisienne-Regular"
+        maxLines={2}
         fontSize={script.length <= 6 ? 108 : 84}
         advance={0.42}
         lineRatio={1.55}
-        stops={dollStops(accent, false)}
-        outlineStops={DOLL_SILVER}
+        stops={dollStops(accent)}
+        // A dark ink rim, as the section titles have on the page.
+        outline="#1C1E22"
         puff={1}
         depth={2}
         glints={[[0.7, 0.22, 24], [0.3, 0.8, 14]]}

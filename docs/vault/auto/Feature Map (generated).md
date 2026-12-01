@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **302 files**
 - … +272 more
 
 ## Payments
-Curated: [[Payments]] · **264 files**
+Curated: [[Payments]] · **265 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **264 files**
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +234 more
+- … +235 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **508 files**
@@ -176,7 +176,7 @@ Curated: [[Notifications]] · **261 files**
 - … +231 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **128 files**
+Curated: [[Provider Onboarding & Go-Live]] · **129 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(72)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
@@ -207,7 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **128 files**
 - `src/services/database/bookings.ts` _(6)_
 - `src/services/database/notifications.ts` _(6)_
 - `supabase/require_services_for_go_live.sql` _(6)_
-- … +98 more
+- … +99 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **129 files**
