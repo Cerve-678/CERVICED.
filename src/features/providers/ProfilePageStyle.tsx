@@ -17,6 +17,7 @@ import {
   chapterHeading,
   LOOK_LABELS,
   customHeadingPair,
+  EXHIBITION_TITLES,
   headingPair,
   HUSH_TITLES,
   PAGE_SECTION_TITLES,
@@ -510,6 +511,16 @@ export function PageSectionHeading({
           <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
         </View>
       );
+    case "exhibitTitle": {
+      // Exhibition: a room title, a thin serif word then an italic one.
+      const [plain, italic] = custom ? customHeadingPair(custom) : EXHIBITION_TITLES[section];
+      return (
+        <Text {...a11y} style={[headingStyles.exhibitPlain, { color: ink }]}>
+          {plain ? `${plain} ` : ""}
+          <Text style={headingStyles.exhibitItalic}>{italic}</Text>
+        </Text>
+      );
+    }
     case "osBar":
       // Desktop: the title bar is drawn by the window (SectionFrame); anywhere
       // a section has no window, its file name in heavy caps.
@@ -2336,6 +2347,29 @@ export function StyledPolicyList({
     );
   }
 
+  if (layout === "visitorInfo") {
+    // Exhibition: two columns straight on the page, tiny spaced caps over each
+    // policy, like a gallery's visitor information.
+    return (
+      <View style={policyStyles.visitorGrid}>
+        {rows.map(row => (
+          <View key={row.label} style={policyStyles.visitorCell}>
+            <Text style={[policyStyles.visitorLabel, { color: ink.sub }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.visitorValue, { color: ink.text }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   if (layout === "dialog") {
     // Desktop: a warning dialog, a yellow warning sign beside the policies
     // and a chrome OK under them. The OK is only the dialog's look: the
@@ -2927,6 +2961,9 @@ const headingStyles = StyleSheet.create({
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
   skyTitle: { alignSelf: "stretch", marginBottom: 6 },
+  // Bodoni has no italic here, so the italic word is Cormorant's.
+  exhibitPlain: { fontFamily: "CormorantGaramond-Light", fontSize: 40, lineHeight: 46, letterSpacing: -0.3, marginBottom: 14 },
+  exhibitItalic: { fontFamily: "CormorantGaramond-MediumItalic" },
   osTitle: { fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 22, letterSpacing: 0.6, marginBottom: 12 },
   railCaps: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 1.6, marginBottom: 12 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
@@ -3075,6 +3112,11 @@ const policyStyles = StyleSheet.create({
   value: { fontSize: 13, lineHeight: 18 },
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   checklist: { gap: 12 },
+  // Exhibition: visitor information in two columns.
+  visitorGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 18, rowGap: 14 },
+  visitorCell: { flexBasis: "44%", flexGrow: 1 },
+  visitorLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 10, lineHeight: 14, letterSpacing: 2 },
+  visitorValue: { fontFamily: "Jura-VariableFont_wght", fontSize: 12.5, lineHeight: 19, marginTop: 2 },
   // Desktop: a warning dialog.
   dialog: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   warnSign: { width: 34, height: 30, alignItems: "center", justifyContent: "flex-end" },
