@@ -984,7 +984,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   {
     // As mocked: the page is a Y2K computer screen (heroes/DesktopHero).
-    key: 'desktop', name: 'Desktop', description: 'A Y2K computer screen: your name in lilac bubble chrome in a window, every section a window, a folder of your work',
+    key: 'desktop', name: 'Desktop', description: 'A Y2K computer screen: your name in silver bubble chrome in a window, every section a window, a folder of your work',
     heading: 'osBar', cards: 'window', policies: 'dialog', logo: 'rounded',
     hero: 'desktopWindow', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
