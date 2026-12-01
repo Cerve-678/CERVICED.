@@ -5,7 +5,7 @@
 
 #generated
 
-**4624 functions** across **743 files**.
+**4632 functions** across **744 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (26)
+### `src/features/providers/heroes/` (27)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -371,7 +371,8 @@
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
-- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **monogramScriptSize** · **signOffName**
+- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **signOffName**
+- `monogramLayout.ts` — arrange · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · metricsFor · **monogramLayout** · placed
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
