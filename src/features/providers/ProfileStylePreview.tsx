@@ -23,7 +23,7 @@ import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";
 import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
-import { isDarkColor, parseThemeKey, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
@@ -246,7 +246,8 @@ export function ProfileStylePreview({
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
   const veilTheme = pageStyle.veilPage ? veilPageTheme(baseTheme) : null;
   const OP = veilTheme ?? baseTheme;
-  const accent = veilTheme ? veilAccent(rawAccent) : rawAccent;
+  const accentForStyle = veilTheme ? veilAccent(rawAccent) : rawAccent;
+  const accent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   const squareCards = shape === "square";
 
   // As ProviderProfileScreen works them out.
@@ -278,6 +279,7 @@ export function ProfileStylePreview({
   }), [OP.text, OP.sub, OP.border, OP.sep, OP.bg, cardBg, accent, blurTint, blurIntensity, highlight[0], squareCards, pageStyle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const page = sheetInk(OP.bg);
+  const sheetAccent = accentOnSheet(accent, OP.bg);
   const cardInk = sectionInk(palette);
   // Latte: each section on its own band of the pour (the same palette on every other style).
   const pour = pageStyle.cards === "pour";
@@ -574,7 +576,7 @@ export function ProfileStylePreview({
           {/* Services (on Latte, all of it on the services band) */}
           <View style={pourBandStyle(servicesPalette)}>
           {pageStyle.heading === "plain" ? (
-            <Text style={[styles.servicesTitle, { color: OP.text }]}>{tr('discover.profile.services')}</Text>
+            <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
           ) : zone("headingStyle", "Headings", (
             <View>
               {pageStyle.divider ? <SectionDivider divider={pageStyle.divider} accent={accent} /> : null}
@@ -607,11 +609,11 @@ export function ProfileStylePreview({
                     category={category}
                     isSelected={on}
                     onPress={() => setSelectedCategory(category)}
-                    cardBg={on ? accent : cardBg}
+                    cardBg={on ? sheetAccent : cardBg}
                     blurIntensity={blurIntensity}
                     blurTint={blurTint}
                     borderColor={on ? "transparent" : OP.border}
-                    textColor={on ? "#FFFFFF" : OP.text}
+                    textColor={on ? onAccentInk(sheetAccent).text : OP.text}
                     square={squareCards}
                   />
                 );
@@ -624,17 +626,17 @@ export function ProfileStylePreview({
                   key={index}
                   style={[
                     styles.categoryPill,
-                    index === 0 ? { backgroundColor: accent } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
+                    index === 0 ? { backgroundColor: sheetAccent } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
                     squareCards && styles.square,
                   ]}
                 >
-                  <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(accent).text, 0.6) : OP.sep }]} />
+                  <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(sheetAccent).text, 0.6) : OP.sep }]} />
                 </View>
               ))}
             </View>
           )}
           {categoryDescription ? (
-            <Text style={[styles.categoryDescription, { color: OP.sub }]}>{categoryDescription}</Text>
+            <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
           ) : null}
           {zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
             <BlurView
@@ -776,7 +778,7 @@ export function ProfileStylePreview({
             )}
           </View>
           <View style={[styles.pinnedButton, squareButtons && styles.bookSquare, { backgroundColor: accent }]}>
-            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText]}>{tr('beautyProfile.hello.book')}</Text>
+            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText, { color: onAccentInk(accent).text }]}>{tr('beautyProfile.hello.book')}</Text>
           </View>
           <View style={styles.pinnedClose}>
             <Ionicons name="close" size={18} color={OP.sub} />

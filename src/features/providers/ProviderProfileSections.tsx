@@ -26,6 +26,7 @@ import {
   pourBandStyle,
   pourPalette,
   sectionInk,
+  sheetInk,
   showsDividerAbove,
   usePourPalette,
   type PageStylePalette,
@@ -35,6 +36,7 @@ import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
+import { accentOnSheet } from '../../constants/providerThemes';
 
 const INLINE_PORTFOLIO_LIMIT = 6;
 /** The feature grid (Ledger) holds five: one big, four small. */
@@ -441,6 +443,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   useTranslation();
   // Latte: the section's band of the pour, and the ink that reads on it.
   const palette = usePourPalette(rawPalette, "portfolio");
+  const pageInk = sheetInk(palette.background);
+  const pageLinkColor = accentOnSheet(palette.accent, palette.background);
   const [showAll, setShowAll] = useState(false);
   // Measured per render rather than captured at module load, so the two-column
   // maths stays right after a rotation or in split-screen.
@@ -469,7 +473,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   if (loading && items.length === 0) {
     return (
       <View style={styles.portfolioSection}>
-        <Text style={[styles.plainTitle, { color: palette.text }]}>{tr('discover.profile.portfolio')}</Text>
+        <Text style={[styles.plainTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
         <View style={styles.columns}>
           {[0, 1].map(column => (
             <View key={column} style={[styles.loadingPortfolioTile, { backgroundColor: palette.separator }]} />
@@ -482,11 +486,11 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   if (items.length === 0 && loadError) {
     return (
       <View style={styles.portfolioSection}>
-        <Text style={[styles.plainTitle, { color: palette.text }]}>{tr('discover.profile.portfolio')}</Text>
-        <Text style={[styles.portfolioLoadError, { color: palette.sub }]}>{tr('discover.profile.portfolioFailed')}</Text>
+        <Text style={[styles.plainTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
+        <Text style={[styles.portfolioLoadError, { color: pageInk.sub }]}>{tr('discover.profile.portfolioFailed')}</Text>
         {onRetry ? (
           <TouchableOpacity onPress={onRetry} accessibilityRole="button" accessibilityLabel={tr('discover.profile.portfolioRetryA11y')}>
-            <Text style={[styles.portfolioSeeAll, { color: palette.accent }]}>{tr('common.tryAgain')}</Text>
+            <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.tryAgain')}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -552,11 +556,11 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
         ) : (
-          <Text style={[styles.plainTitle, { color: palette.text }]}>{tr('discover.profile.portfolio')}</Text>
+          <Text style={[styles.plainTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
         )}
         {!swipe && items.length > (portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : INLINE_PORTFOLIO_LIMIT) ? (
           <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
-            <Text style={[styles.portfolioSeeAll, { color: palette.accent }]}>{tr('common.seeAll')} {items.length}</Text>
+            <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -639,7 +643,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               </TouchableOpacity>
             )}
           />
-          {items.length > 2 ? <Text style={[styles.swipeHint, { color: palette.sub }]}>{tr('discover.profile.swipeForMore')}</Text> : null}
+          {items.length > 2 ? <Text style={[styles.swipeHint, { color: pageInk.sub }]}>{tr('discover.profile.swipeForMore')}</Text> : null}
         </>
       ) : feature ? (
         <View style={styles.featureGrid}>
@@ -730,7 +734,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
                     : plate
                       ? [styles.plateTile, plate]
                       : halftone
-                        ? [styles.halftoneTile, { borderColor: palette.text }]
+                        ? [styles.halftoneTile, { borderColor: pageInk.text }]
                       : plates
                         ? [styles.bookPlateTile, { backgroundColor: palette.cardBackground }]
                       : clipped
@@ -780,8 +784,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         <SafeAreaView style={[styles.modal, { backgroundColor: palette.background }]}>
           <View style={styles.modalHeader}>
             <View>
-              <Text style={[styles.modalTitle, { color: palette.text }]}>{tr('discover.profile.portfolio')}</Text>
-              <Text style={[styles.modalSubtitle, { color: palette.sub }]}>{items.length} photos</Text>
+              <Text style={[styles.modalTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
+              <Text style={[styles.modalSubtitle, { color: pageInk.sub }]}>{items.length} photos</Text>
             </View>
             <TouchableOpacity
               style={[styles.closeButton, { backgroundColor: palette.cardBackground }]}
