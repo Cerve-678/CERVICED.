@@ -57,8 +57,22 @@ const TOP_BAR_HEIGHT = 54;
 const SERVICES_COLLAPSED_LIMIT = 6;
 const noop = () => {};
 
+/** The app isn't in the App Store or Google Play yet, so the website offers
+ *  no way into it: a cerviced:// link on a phone without the app opened a
+ *  blank tab, or threw the visitor out of Instagram's browser into Safari.
+ *  Turn this on at launch to bring back "Open in app" and "Message in the
+ *  CERVICED app". */
+const APP_IN_STORES = false;
+
 function openUrl(url: string) {
-  void Linking.openURL(url).catch(() => {});
+  // A web link opens in a new tab. Anything else (the app, mailto:, tel:) is
+  // handed to the device from this tab: a new tab for one of those is left
+  // blank, or nothing happens and the visitor is taken away from the page.
+  if (/^https?:/i.test(url)) {
+    void Linking.openURL(url).catch(() => {});
+    return;
+  }
+  window.location.href = url;
 }
 
 export function ProviderWebPage({ handle }: { handle: string }) {
@@ -197,13 +211,13 @@ function ProviderWebPageContent({
   const [contactNote, setContactNote] = useState<string | null>(null);
   const contactOptions = useMemo<ProviderContactOption[]>(() => [
     ...providerContactOptions(provider),
-    {
+    ...(APP_IN_STORES ? [{
       key: 'app',
       icon: 'chatbubbles-outline',
       label: 'Message in the CERVICED app',
       detail: 'Opens their page in the app',
       url: `cerviced://provider/${provider.id}`,
-    },
+    } satisfies ProviderContactOption] : []),
   ], [provider]);
   const openContact = useCallback(() => {
     setContactNote(null);
@@ -308,9 +322,11 @@ function ProviderWebPageContent({
           <TouchableOpacity onPress={() => window.location.assign('/')} accessibilityRole="link">
             <Text style={styles.wordmark}>CERVICED</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openUrl(`cerviced://provider/${provider.id}`)} accessibilityRole="link">
-            <Text style={styles.openApp}>Open in app</Text>
-          </TouchableOpacity>
+          {APP_IN_STORES ? (
+            <TouchableOpacity onPress={() => openUrl(`cerviced://provider/${provider.id}`)} accessibilityRole="link">
+              <Text style={styles.openApp}>Open in app</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View style={styles.page}>
           {/* The app's backdrop: their photo dimmed under a darker top, or the theme's gradient. */}
@@ -479,7 +495,7 @@ function ProviderWebPageContent({
         onClose={() => setContactSheetVisible(false)}
         title="Get in touch"
         subtitle={`Choose how you’d like to reach ${provider.displayName}.`}
-        emptyText=""
+        emptyText={`${provider.displayName} hasn’t added a way to contact them yet.`}
         options={contactOptions}
         onPick={pickContact}
         note={contactNote}
