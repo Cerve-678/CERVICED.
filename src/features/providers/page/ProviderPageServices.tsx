@@ -19,7 +19,7 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -297,6 +297,9 @@ export function ProviderPageServices({
   // width, so the photo's size comes from the list's measured width rather
   // than a percentage.
   const serviceTiles = pageStyle.serviceLayout === "tiles";
+  // On a dark band (Torn Paper's services), an unpicked category chip is
+  // see-through rather than the pale card, so its light ink still reads.
+  const chipBg = isBanded(pageStyle) && !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
   // Noir's Book buttons are barely rounded, the word in spaced capitals.
   const squareButtons = pageStyle.buttonShape === "square";
   // Muse: no button, just "Book" underlined in the accent.
@@ -432,7 +435,7 @@ export function ProviderPageServices({
               isSelected={selectedCategory === category}
               onPress={() => onSelectCategory(category)}
               cardBg={
-                selectedCategory === category ? sheetAccent : cardBg
+                selectedCategory === category ? sheetAccent : chipBg
               }
               blurIntensity={cardBlurIntensity}
               blurTint={cardBlurTint}

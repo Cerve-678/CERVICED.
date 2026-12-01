@@ -77,6 +77,7 @@ export type PageStyleKey =
   | 'artist'
   | 'established'
   | 'chrome'
+  | 'tornPaper'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -123,6 +124,7 @@ export type PageHeading =
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
+  | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
   | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two chrome lines worked out from the accent (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
@@ -158,6 +160,7 @@ export type PageCards =
   | 'grouped' // a solid card with round corners and no shadow, like a phone's grouped settings rows (Pure)
   | 'gridBox' // a square card in a fine ink outline, its heading inside (Grid)
   | 'lit'  // a rounded card outlined in the accent, glowing on a dark page (Neon)
+  | 'torn' // each section on a full-width band taking turns between the page colour, near black and a tint of the accent, its top edge torn like paper (Torn Paper)
   | 'archGlass' // each section in an arch of see-through glass outlined in the accent with a soft glow, its heading inside at the top (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
@@ -260,6 +263,7 @@ export type PageHero =
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
+  | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the area on a pill, "MEET YOUR [logo] LASH TECH" (Torn Paper)
   | 'chromeFrames' // two chosen photos in chrome frames, the first word of the name in bold caps filled with chrome, the rest in script, the About on a tilted chrome card and the area on a chrome bar (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, then an arch holding "Meet your artist", the logo in a lit ring and their About (Artist)
@@ -915,6 +919,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'chromeFrames', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', photoLayout: 'polaroids',
+  },
+  // 2026-12-01, the owner's Acuity templates (the fifth: "LASHED by Amarah").
+  {
+    key: 'tornPaper', name: 'Torn Paper', description: 'Bold and fun: your name as a chunky sticker, "Meet your lash tech", sections on white, black and colour bands with torn paper edges',
+    heading: 'stickerCaps', cards: 'torn', policies: 'discTiles', logo: 'circle',
+    hero: 'stickerTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 ];
 

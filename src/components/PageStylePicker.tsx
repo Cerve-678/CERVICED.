@@ -161,6 +161,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   artist: { lead: 'The', text: 'SERVICES' },
   established: { lead: 'Treatments', text: 'THE MENU' },
   chrome: { text: 'the menu.' },
+  tornPaper: { lead: 'THE', text: 'MENU' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -561,6 +562,13 @@ function MiniProfile({
         );
       case 'engravedCaps':
         return <Text style={[mini.engravedCaps, { color: ink }]}>{heading.text}</Text>;
+      case 'stickerCaps':
+        // Torn Paper: chunky caps, the rest in the accent.
+        return (
+          <Text style={[mini.stickerCaps, { color: ink }]}>
+            {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
+          </Text>
+        );
       case 'chromeRule':
         // Chrome: an italic title between two chrome lines.
         return (
@@ -789,6 +797,11 @@ function MiniProfile({
       case 'print':
         // Moodboard: the services are hairline rows on the page.
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'torn': {
+        // Torn Paper: bands in black and a tint of the accent, a jagged top on each.
+        const band = key % 2 ? blend(accent, sheet, 0.5) : '#141012';
+        return <View key={key} style={[mini.card, mini.tornBand, { backgroundColor: band }]}><View style={[mini.bar, { backgroundColor: withAlpha(isDarkColor(band) ? '#FFFFFF' : '#1F1A1C', 0.3) }]} /></View>;
+      }
       case 'pour': {
         // Latte: each a band a shade deeper than the last, its rounded top over the one above.
         const band = latteShade(accent, sheet, 0.4 + key * 0.3);
@@ -897,6 +910,11 @@ function MiniProfile({
               <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
             </View>
             <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+          </View>
+        ) : style.hero === 'stickerTop' ? (
+          // Torn Paper: the name as a chunky sticker in the accent.
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two chrome-framed photos, the name in chrome caps under them.
@@ -1416,6 +1434,9 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
+  stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },
+  tornBand: { borderRadius: 0, marginHorizontal: -6 },
   chromeFrames: { flexDirection: 'row', gap: 4, paddingHorizontal: 10 },
   chromeFrame: { flex: 1, height: 26, borderWidth: 1.5, borderRadius: 2 },
   chromeName: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 20, lineHeight: 26, textAlign: 'center', marginTop: 2 },

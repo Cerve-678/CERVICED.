@@ -22,6 +22,7 @@ import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { ChromeHero } from "./heroes/ChromeHero";
+import { TornHero } from "./heroes/TornHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1648,6 +1649,22 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(70)}
+        />
+      );
+
+    case "stickerTop":
+      // Torn Paper: the name as a chunky sticker, "MEET YOUR [logo] LASH TECH" (heroes/TornHero).
+      return (
+        <TornHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          accent={heroAccent}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
+          pickedNameStyle={pickedName(80)}
         />
       );
 
