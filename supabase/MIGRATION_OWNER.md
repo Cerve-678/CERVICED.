@@ -53,8 +53,14 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  cerviced-71 (this session), 2026-12-01: 20261201100000_provider_portrait_photo (PR feat/provider-meet-me-photo), waiting on the user's OK to apply
+OWNER:  (none)
 ```
+
+### Applied 2026-12-01 (a photo of the provider)
+
+| Recorded version | Name | Verified live |
+|---|---|---|
+| 20261201100000 | `provider_portrait_photo` | **APPLIED 2026-12-01** on the user's "Yes, apply and merge", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before was `20261130220000`, re-checked at apply time; lock free; no open PR has an unapplied migration above it. Additive only (one nullable column, no functions or policies touched), so no md5 guard. Forced-rollback dry run first: column `text`, 717 providers all null; live unchanged after it. Verified live: version recorded (live max), `providers.portrait_url` text, 0 with a photo of 717, policies unchanged (`providers_owner_all`, `providers_public_read`, `providers_unclaimed_read`), anon and authenticated can select it. App change merged right after. |
 
 ### Applied 2026-11-30 (waitlist sign-ups emailed to support)
 
