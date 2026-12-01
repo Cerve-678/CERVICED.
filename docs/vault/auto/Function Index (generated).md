@@ -5,7 +5,7 @@
 
 #generated
 
-**4617 functions** across **743 files**.
+**4619 functions** across **743 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -375,10 +375,10 @@
 - `MoodboardHero.tsx` — heroSubOn · **MoodboardHero** · **moodboardName** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
-- `ObjectHero.tsx` — fit · **ObjectHero** · **objectNameLayout** · onLayout
+- `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · **scriptWidth**
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
-- `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **stepIndent** · **StepRail**
+- `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero**
 

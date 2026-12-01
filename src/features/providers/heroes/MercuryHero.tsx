@@ -49,7 +49,8 @@ export function MercuryHero({
         accessibilityLabel={name}
         maxLines={2}
         fontFamily="LilitaOne-Regular"
-        fontSize={104}
+        // Owner, 2026-12-01: smaller than the page's width allows.
+        fontSize={60}
         advance={0.5}
         metal="mercury"
         puff={2}
