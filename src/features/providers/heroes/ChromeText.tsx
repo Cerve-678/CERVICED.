@@ -55,7 +55,7 @@ export interface ChromeTextProps {
   /** A dark ink outline round the letters, or none for liquid metal. */
   outline?: string | null;
   /** An outline in a metal instead of an ink (Chrome Doll: pink chrome rimmed in silver). */
-  outlineMetal?: ChromeMetal;
+  outlineMetal?: ChromeMetal | undefined;
   /** How deep the extruded side is, in points. */
   depth?: number;
   letterSpacing?: number;
