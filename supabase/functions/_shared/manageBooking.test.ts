@@ -75,6 +75,10 @@ describe('what the booking page offers', () => {
     expect(manageBookingCancel({ ...base, status: 'cancelled' }, { noticeHours: 24, appointmentMs: now + 48 * HOUR, nowMs: now }).action).toBeNull();
   });
 
+  it('does not withdraw a request once its time has passed', () => {
+    expect(manageBookingCancel({ ...base, status: 'pending' }, { noticeHours: 24, appointmentMs: now - HOUR, nowMs: now }).action).toBeNull();
+  });
+
   it('withdraws a request, which no policy applies to', () => {
     const state = manageBookingCancel({ ...base, status: 'pending', payment_status: 'authorised' }, { noticeHours: 24, appointmentMs: now + HOUR, nowMs: now });
     expect(state.action).toBe('withdraw');

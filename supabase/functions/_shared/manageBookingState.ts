@@ -1,7 +1,7 @@
 // What the website's booking page may do with a booking, worked out on the
 // server by manage-booking. Mirrors the app's BookingDetailScreen, so a client
 // gets the same buttons and the same warnings on either:
-//  • a request the provider hasn't answered can be withdrawn;
+//  • a request the provider hasn't answered can be withdrawn before its time;
 //  • a confirmed booking can be cancelled until it starts;
 //  • inside the provider's notice window, or after moving the booking once the
 //    window had started, the provider's cancellation policy applies.
@@ -55,9 +55,10 @@ export function manageBookingCancel(
   opts: { noticeHours: number; appointmentMs: number; nowMs: number },
 ): ManageBookingCancel {
   const notice = opts.noticeHours > 0 ? opts.noticeHours : 0;
-  const action = row.status === 'pending'
-    ? 'withdraw'
-    : row.status === 'confirmed' && opts.appointmentMs > opts.nowMs ? 'cancel' : null;
+  // Nothing once the appointment time has come, request or not: the app
+  // shows no Cancel then, and a withdrawn request after its time is no answer.
+  const ahead = opts.appointmentMs > opts.nowMs;
+  const action = !ahead ? null : row.status === 'pending' ? 'withdraw' : row.status === 'confirmed' ? 'cancel' : null;
   const isPastWindow = row.status === 'confirmed' && notice > 0
     && Number.isFinite(opts.appointmentMs)
     && (opts.appointmentMs - opts.nowMs) / 3_600_000 < notice;

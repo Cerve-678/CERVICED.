@@ -53,12 +53,40 @@ function problemFor(error: unknown): { title: string; body: string } {
   return { title: 'We couldn’t load your booking', body: 'Please refresh the page and try again.' };
 }
 
+const KEY_STORE = 'cerviced-booking-key:';
+
+/** The link's key, taken out of the address bar as soon as the page opens so
+ *  it doesn't sit in history, bookmarks or a shared screenshot. It's kept in
+ *  this tab's sessionStorage (gone when the tab closes) so a refresh still
+ *  opens the booking. */
+function useLinkKey(bookingId: string, fromUrl: string | null): string | null {
+  const [key] = useState<string | null>(() => {
+    try {
+      if (fromUrl) {
+        window.sessionStorage.setItem(KEY_STORE + bookingId, fromUrl);
+        return fromUrl;
+      }
+      return window.sessionStorage.getItem(KEY_STORE + bookingId);
+    } catch {
+      return fromUrl;
+    }
+  });
+  useEffect(() => {
+    if (!fromUrl) return;
+    try {
+      window.history.replaceState(window.history.state, '', `/booking/${bookingId}`);
+    } catch { /* The address stays as it was; the page still works. */ }
+  }, [bookingId, fromUrl]);
+  return key;
+}
+
 function gbp(amount: number): string {
   return `£${Math.max(0, amount).toFixed(2)}`;
 }
 
-export function ManageBookingPage({ bookingId, linkKey }: { bookingId: string; linkKey: string | null }) {
+export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingId: string; linkKey: string | null }) {
   const colours = useSiteColours();
+  const linkKey = useLinkKey(bookingId, keyFromUrl);
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);

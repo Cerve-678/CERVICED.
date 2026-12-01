@@ -137,7 +137,10 @@ serve(async (req) => {
 
     // The booking's private link for the address, reminder and Info Pack
     // emails. The notification is for the booking's client, checked above.
-    const manageUrl = await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id);
+    // A provider-added walk-in has no client account, so no link (it couldn't open).
+    const manageUrl = booking.user_id
+      ? await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id)
+      : null;
 
     const common = {
       providerName: booking.provider_name_snapshot?.trim() || 'your provider',

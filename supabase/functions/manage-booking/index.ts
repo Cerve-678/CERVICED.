@@ -156,6 +156,22 @@ Deno.serve(async (req: Request) => {
         }
         throw cancelError;
       }
+      // The app tells the provider, not the client, when a client cancels. A
+      // link can be forwarded, so the client is told too: this row is emailed
+      // by send-booking-update-email ("Your booking was cancelled", built from
+      // the booking itself), so a cancel they didn't make doesn't go unseen.
+      const { error: noticeError } = await admin.from('notifications').insert({
+        user_id: booking.user_id,
+        type: 'booking_cancelled',
+        title: 'Booking Cancelled',
+        message: `Your ${booking.service_name_snapshot || 'appointment'} with ${booking.provider_name_snapshot?.trim() || 'your provider'} has been cancelled.`,
+        priority: 'high',
+        is_actionable: false,
+        booking_id: booking.id,
+        provider_id: booking.provider_id,
+        recipient_role: 'client',
+      });
+      if (noticeError) console.error(`[manage-booking] client notice for ${booking.id} failed: ${noticeError.message}`);
       return json({ cancelled: true });
     }
 
