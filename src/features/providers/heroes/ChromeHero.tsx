@@ -2,51 +2,94 @@
 //
 // The Chrome page style's hero (pageStyles hero 'chromeFrames'), from the
 // third of the Acuity booking-page templates the owner sent on 2026-12-01
-// ("THE hair BAR"). Two chosen photos side by side in chrome frames, the
-// first word of the name in bold Playfair capitals filled with a chrome
-// gradient, the rest in an Allura script across it, their About on a chrome
-// card tilted a little, and their area on a chrome-edged bar. The chrome is
-// worked out from the provider's accent (chromeStops), so it suits any colours.
+// ("THE hair BAR"). Two chosen photos side by side in lit frames, the first
+// word of the name in bold Playfair capitals, the rest in an Allura script
+// across it, their About on a card tilted a little, and their area on a bar.
+//
+// It was a metallic chrome sheen at first; the owner didn't like it
+// (2026-12-01: "more neon, the lines in section as well"), so every edge,
+// the name and the section lines are now lit tubes that glow in the
+// provider's accent (chromeGlow), like Neon's sign.
 
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText } from "react-native-svg";
+import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewStyle } from "react-native";
 import { HeroPhoto } from "../HeroPhoto";
 import { artistNameParts } from "./ArtistHero";
-import { blend } from "../../../constants/providerThemes";
+import { GlowText } from "./NeonHero";
+import { blend, withAlpha } from "../../../constants/providerThemes";
 
-/** A chrome sheen from the accent: bright, mid, deep, bright again, the accent, bright. */
-export function chromeStops(accent: string): [string, string, ...string[]] {
-  return [
-    blend(accent, "#FFFFFF", 0.88),
-    blend(accent, "#FFFFFF", 0.35),
-    blend(accent, "#000000", 0.35),
-    blend(accent, "#FFFFFF", 0.72),
-    accent,
-    blend(accent, "#FFFFFF", 0.86),
-  ];
+/**
+ * The accent as a neon colour: the same hue, pushed bright and saturated, so
+ * a dark or muted accent (a deep brown, a dusty rose) still lights up rather
+ * than glowing mud. A grey stays grey and lights up white.
+ */
+export function neonHue(accent: string, lightness: number): string {
+  const hex = accent.replace("#", "");
+  const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
+  const r = channel(0);
+  const g = channel(2);
+  const b = channel(4);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const chroma = max - min;
+  let hue = 0;
+  if (chroma > 0) {
+    if (max === r) hue = ((g - b) / chroma) % 6;
+    else if (max === g) hue = (b - r) / chroma + 2;
+    else hue = (r - g) / chroma + 4;
+  }
+  hue = (hue * 60 + 360) % 360;
+  const light = (max + min) / 2;
+  const sat = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * light - 1));
+  // Nearly grey: keep it grey. Otherwise as vivid as a lit tube.
+  const s = sat < 0.08 ? 0 : 0.95;
+  const c = (1 - Math.abs(2 * lightness - 1)) * s;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = lightness - c / 2;
+  const [r1, g1, b1] =
+    hue < 60 ? [c, x, 0] : hue < 120 ? [x, c, 0] : hue < 180 ? [0, c, x] : hue < 240 ? [0, x, c] : hue < 300 ? [x, 0, c] : [c, 0, x];
+  return `#${[r1, g1, b1].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-/** A chrome edge round its children: the gradient shows as a 2pt border. */
+/**
+ * The lit tube and its glow, from the accent's hue. On a dark ground the tube
+ * is nearly white with the colour glowing round it, like Neon's sign; on a
+ * pale one a near-white tube would vanish, so the tube is the colour itself.
+ */
+export function chromeGlow(accent: string, dark: boolean): { tube: string; glow: string } {
+  const lit = neonHue(accent, dark ? 0.6 : 0.5);
+  return dark ? { tube: blend(lit, "#FFFFFF", 0.6), glow: lit } : { tube: lit, glow: withAlpha(lit, 0.6) };
+}
+
+/** A glow round a lit tube or edge, as a box shadow. */
+export function glowShadow(glow: string, strength: number = 1): ViewStyle {
+  const px = (n: number) => `${Math.round(n * strength)}px`;
+  return { boxShadow: `0 0 ${px(4)} ${glow}, 0 0 ${px(12)} ${glow}, 0 0 ${px(26)} ${glow}` };
+}
+
+/** A lit edge round its children: a 2pt tube glowing out from the frame. */
 export function ChromeEdge({
   accent,
+  dark,
   fill,
   radius = 6,
   style,
   children,
 }: {
   accent: string;
+  /** Whether it sits on a dark ground. */
+  dark: boolean;
   /** What shows inside the edge. */
   fill: string;
   radius?: number;
-  style?: object;
+  style?: ViewStyle;
   children: React.ReactNode;
 }) {
+  const { tube, glow } = chromeGlow(accent, dark);
   return (
-    <LinearGradient colors={chromeStops(accent)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ borderRadius: radius, padding: 2 }, style]}>
-      <View style={{ borderRadius: Math.max(0, radius - 2), backgroundColor: fill, overflow: "hidden" }}>{children}</View>
-    </LinearGradient>
+    <View style={[{ borderRadius: radius, borderWidth: 2, borderColor: tube, backgroundColor: fill }, glowShadow(glow), style]}>
+      <View style={{ borderRadius: Math.max(0, radius - 2), overflow: "hidden" }}>{children}</View>
+    </View>
   );
 }
 
@@ -56,7 +99,6 @@ export function ChromeHero({
   heroText,
   heroIsDark,
   accent,
-  shadow,
   about,
   details,
   tick,
@@ -69,8 +111,6 @@ export function ChromeHero({
   heroText: string;
   heroIsDark: boolean;
   accent: string;
-  /** The hero's text shadow over a dark photo, or null. */
-  shadow: TextStyle | null;
   /** Their About: Chrome carries it on a tilted card. */
   about: React.ReactNode;
   details: React.ReactNode;
@@ -86,8 +126,8 @@ export function ChromeHero({
   const { lead, script } = artistNameParts(name);
   const caps = lead.toUpperCase();
   const capsSize = caps.length <= 5 ? 72 : caps.length <= 8 ? 54 : 40;
-  const stops = chromeStops(accent);
-  // Solid, so the chrome shows only as the edge: a deep tone of the accent on a dark top, a pale one on a light top.
+  const { tube, glow } = chromeGlow(accent, heroIsDark);
+  // Solid, so the glow shows only round the edge: a deep tone of the accent on a dark top, a pale one on a light top.
   const panel = heroIsDark ? blend(accent, "#000000", 0.62) : blend(accent, "#FFFFFF", 0.9);
   const area = location.split(",")[0]?.trim() ?? "";
   return (
@@ -95,7 +135,7 @@ export function ChromeHero({
       {uris.length > 0 ? (
         <View style={styles.frames}>
           {uris.map((uri, index) => (
-            <ChromeEdge key={uri} accent={accent} fill={blend(accent, "#000000", 0.4)} style={styles.frame}>
+            <ChromeEdge key={uri} accent={accent} dark={heroIsDark} fill={blend(accent, "#000000", 0.4)} style={styles.frame}>
               <TouchableOpacity
                 activeOpacity={0.85}
                 disabled={!onOpenPhoto}
@@ -112,36 +152,19 @@ export function ChromeHero({
       ) : null}
 
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
-        {pickedNameStyle ? (
-          <Text style={[styles.pickedCaps, { color: heroText, fontFamily: pickedNameStyle.fontFamily, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.2) }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-            {caps}
-          </Text>
-        ) : (
-          // The capitals filled with the chrome sheen, drawn as SVG text so the gradient runs through the letters.
-          <Svg width="100%" height={Math.round(capsSize * 1.15)}>
-            <Defs>
-              <SvgGradient id="chromeName" x1="0" y1="0" x2="1" y2="1">
-                {stops.map((colour, index) => (
-                  <Stop key={index} offset={index / (stops.length - 1)} stopColor={colour} />
-                ))}
-              </SvgGradient>
-            </Defs>
-            <SvgText
-              x="50%"
-              y={Math.round(capsSize * 0.92)}
-              textAnchor="middle"
-              fontFamily="PlayfairDisplay_700Bold"
-              fontSize={capsSize}
-              letterSpacing={2}
-              fill="url(#chromeName)"
-            >
-              {caps}
-            </SvgText>
-          </Svg>
-        )}
+        {/* The capitals lit like a neon tube, in their Business Name Font once they pick one.
+            No line cap: on the web it clips the glow into a visible box, and it's one word sized to fit. */}
+        <GlowText
+          style={[styles.caps, { fontSize: capsSize, lineHeight: Math.round(capsSize * 1.2) }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
+          tube={tube}
+          glow={glow}
+          strength={heroIsDark ? 1 : 0.5}
+        >
+          {caps}
+        </GlowText>
         {script ? (
           <View style={styles.scriptRow}>
-            <Text style={[styles.script, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <Text style={[styles.script, { color: heroText }, heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {script.toLowerCase()}
             </Text>
             {tick}
@@ -151,11 +174,11 @@ export function ChromeHero({
         )}
       </View>
 
-      <ChromeEdge accent={accent} fill={panel} radius={4} style={styles.aboutCard}>
+      <ChromeEdge accent={accent} dark={heroIsDark} fill={panel} radius={4} style={styles.aboutCard}>
         <View style={styles.aboutInner}>{about}</View>
       </ChromeEdge>
       {area ? (
-        <ChromeEdge accent={accent} fill={panel} radius={4} style={styles.areaBar}>
+        <ChromeEdge accent={accent} dark={heroIsDark} fill={panel} radius={4} style={styles.areaBar}>
           <Text style={[styles.area, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text>
         </ChromeEdge>
       ) : null}
@@ -170,7 +193,7 @@ const styles = StyleSheet.create({
   frame: { flex: 1 },
   photo: { height: 220 },
   nameBlock: { alignItems: "center", marginTop: 14, paddingHorizontal: 12 },
-  pickedCaps: { textAlign: "center", letterSpacing: 2 },
+  caps: { fontFamily: "PlayfairDisplay_700Bold", letterSpacing: 2, textAlign: "center" },
   // Allura's loops reach past its letters and RN clips outside the text box:
   // a 1.5× line and room either side, pulled up over the capitals' foot.
   scriptRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: -26, marginLeft: 60, paddingHorizontal: 12 },

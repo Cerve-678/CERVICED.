@@ -35,7 +35,7 @@ import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
-import { chromeStops } from "./heroes/ChromeHero";
+import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -498,15 +498,17 @@ export function PageSectionHeading({
     }
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
-      // between two chrome lines worked out from the accent.
-      const stops = chromeStops(accent);
+      // between two lit neon tubes in the accent (owner, 12-01: "the lines
+      // in section as well").
+      const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
+      const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
         <View {...a11y} accessible style={headingStyles.chromeRow}>
-          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
+          <View style={line} />
           <Text style={[headingStyles.chromeTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {`${words.toLowerCase()}.`}
           </Text>
-          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
+          <View style={line} />
         </View>
       );
     }

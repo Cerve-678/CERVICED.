@@ -17,6 +17,7 @@ import { blend, isDarkColor, withAlpha } from '../constants/providerThemes';
 import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
+import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
@@ -570,14 +571,18 @@ function MiniProfile({
           </Text>
         );
       case 'chromeRule':
-        // Chrome: an italic title between two chrome lines.
+      {
+        // Chrome: an italic title between two lit neon lines.
+        const { tube, glow } = chromeGlow(accent, veilPage || isDarkColor(sheet));
+        const line = [mini.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.4)];
         return (
           <View style={mini.chromeRow}>
-            <View style={[mini.chromeLine, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+            <View style={line} />
             <Text style={[mini.chromeTitle, { color: ink }]}>{heading.text}</Text>
-            <View style={[mini.chromeLine, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+            <View style={line} />
           </View>
         );
+      }
       case 'scriptLabel':
         // Established: a formal script word over tiny spaced caps.
         return (
@@ -917,15 +922,20 @@ function MiniProfile({
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'chromeFrames' ? (
-          // Chrome: two chrome-framed photos, the name in chrome caps under them.
-          <View style={{ flex: 1, paddingTop: 4 }}>
-            <View style={mini.chromeFrames}>
-              {[0, 1].map(i => (
-                <View key={i} style={[mini.chromeFrame, { backgroundColor: photoFill, borderColor: blend(accent, '#FFFFFF', 0.45) }]} />
-              ))}
-            </View>
-            <Text style={[mini.chromeName, { color: blend(accent, '#FFFFFF', 0.35) }]} numberOfLines={1}>NAME</Text>
-          </View>
+          // Chrome: two photos in lit neon frames, the name glowing under them.
+          (() => {
+            const { tube, glow } = chromeGlow(accent, isDarkColor(heroColours[0]));
+            return (
+              <View style={{ flex: 1, paddingTop: 4 }}>
+                <View style={mini.chromeFrames}>
+                  {[0, 1].map(i => (
+                    <View key={i} style={[mini.chromeFrame, { backgroundColor: photoFill, borderColor: tube }, glowShadow(glow, 0.4)]} />
+                  ))}
+                </View>
+                <Text style={[mini.chromeName, { color: tube, textShadowColor: glow, textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={1}>NAME</Text>
+              </View>
+            );
+          })()
         ) : style.hero === 'estStrip' ? (
           // Established: three photos on a dark band, the name huge and thin under it.
           <View style={{ flex: 1 }}>
