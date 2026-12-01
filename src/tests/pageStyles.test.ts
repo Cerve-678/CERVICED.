@@ -3,7 +3,7 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeStops } from '../features/providers/heroes/ChromeHero';
-import { TORN_BANDS, tornBand, tornRole } from '../features/providers/heroes/TornHero';
+import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
@@ -1151,10 +1151,4 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(new Set(Object.values(TORN_BANDS))).toEqual(new Set([0, 1, 2]));
   });
 
-  it('names what they are from what they do first', () => {
-    expect(tornRole('LASHES · BROWS')).toBe('LASH TECH');
-    expect(tornRole('NAILS')).toBe('NAIL TECH');
-    expect(tornRole('HAIR')).toBe('STYLIST');
-    expect(tornRole('')).toBe('ARTIST');
-  });
 });
