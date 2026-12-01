@@ -18,6 +18,7 @@ import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/he
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
 import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
+import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
@@ -163,6 +164,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   established: { lead: 'Treatments', text: 'THE MENU' },
   chrome: { text: 'the menu.' },
   tornPaper: { lead: 'THE', text: 'MENU' },
+  mercury: { text: 'services' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -570,6 +572,9 @@ function MiniProfile({
             {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
           </Text>
         );
+      case 'mercuryTitle':
+        // Mercury: the title in liquid chrome, on the left.
+        return <ChromeText text={heading.text} fontFamily="LilitaOne-Regular" fontSize={13} advance={0.5} align="left" depth={1} />;
       case 'chromeRule':
       {
         // Chrome: an italic title between two lit neon lines.
@@ -920,6 +925,12 @@ function MiniProfile({
           // Torn Paper: the name as a chunky sticker in the accent.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'mercuryTop' ? (
+          // Mercury: a drop of mercury beside the name swelling in liquid chrome.
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={mini.mercuryDrop}><ChromeDrop size={16} /></View>
+            <ChromeText text="name" fontFamily="LilitaOne-Regular" fontSize={30} advance={0.5} puff={2} depth={1} />
           </View>
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two tilted polaroids with lit edges, the name glowing under them.
@@ -1446,6 +1457,7 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  mercuryDrop: { position: 'absolute', left: 6, top: 4 },
   stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },
   tornBand: { borderRadius: 0, marginHorizontal: -6 },

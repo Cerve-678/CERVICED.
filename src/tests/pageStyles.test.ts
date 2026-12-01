@@ -4,6 +4,7 @@ import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS }
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
+import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
@@ -88,7 +89,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury',
     ]);
   });
 
@@ -1176,4 +1177,26 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(new Set(Object.values(TORN_BANDS))).toEqual(new Set([0, 1, 2]));
   });
 
+});
+
+describe('Mercury (owner, 2026-12-01, the chrome mockups)', () => {
+  it('has its own liquid-chrome top, titles and chrome Book buttons, used by no other fixed style', () => {
+    const mercury = getPageStyle('mercury');
+    const own = { hero: 'mercuryTop', heading: 'mercuryTitle', buttonShape: 'chrome' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(mercury[part as keyof typeof mercury]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'mercury')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('keeps the chrome the same metal everywhere: reflections run top to foot, light to dark and back', () => {
+    for (const stops of Object.values(CHROME_STOPS)) {
+      expect(stops[0]?.[0]).toBe(0);
+      expect(stops[stops.length - 1]?.[0]).toBe(1);
+      const offsets = stops.map(([o]) => o);
+      expect([...offsets].sort((a, b) => a - b)).toEqual(offsets);
+    }
+  });
 });
