@@ -388,7 +388,8 @@ function CompletionRing({
   theme: any;
 }) {
   const { t, tp } = useTranslation();
-  const accent = accentColor(dark);
+  // Green, like the legend's Completed dot and the Completed tile above.
+  const ringColor = CHART.green;
   const anim = useRef(new Animated.Value(0)).current;
   const [displayPct, setDisplayPct] = useState(0);
   useEffect(() => {
@@ -421,7 +422,7 @@ function CompletionRing({
                 cx={SIZE / 2}
                 cy={SIZE / 2}
                 r={R}
-                stroke={dark ? 'rgba(175,145,151,0.16)' : 'rgba(92,64,51,0.10)'}
+                stroke={ringColor + (dark ? '29' : '1F')}
                 strokeWidth={THICK}
                 fill="none"
               />
@@ -429,7 +430,7 @@ function CompletionRing({
                 cx={SIZE / 2}
                 cy={SIZE / 2}
                 r={R}
-                stroke={accent}
+                stroke={ringColor}
                 strokeWidth={THICK}
                 fill="none"
                 strokeLinecap="round"
@@ -441,7 +442,7 @@ function CompletionRing({
               />
             </Svg>
             <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-              <Text style={[ring.pct, { color: accent }]}>{displayPct}%</Text>
+              <Text style={[ring.pct, { color: ringColor }]}>{displayPct}%</Text>
               <Text style={[ring.sub, { color: theme.secondaryText }]}>{t('providerBusiness.analytics.completedLower')}</Text>
             </View>
           </View>
