@@ -175,6 +175,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
   collage: { text: 'BOOK A SERVICE' },
+  crossover: { lead: 'Menu', text: 'THE' },
   velvet: { lead: 'THE', text: 'SERVICES' },
 };
 
@@ -647,6 +648,14 @@ function MiniProfile({
           </View>
         );
       }
+      case 'crossCaps':
+        // Crossover: heavy caps with a script word in the accent written through them.
+        return (
+          <View style={mini.crossStack}>
+            <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>
+            <Text style={[mini.crossScript, { color: accent }]}>{heading.lead}</Text>
+          </View>
+        );
       case 'heavyCaps':
         // Collage: heavy wide caps, centred.
         return <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>;
@@ -950,6 +959,13 @@ function MiniProfile({
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
             </View>
+          </View>
+        ) : style.hero === 'crossoverTop' ? (
+          // Crossover: the name in a big serif in the accent beside two overlapping circles.
+          <View style={mini.crossHero}>
+            <Text style={[mini.crossName, { color: accent }]} numberOfLines={2}>NA{'\n'}ME</Text>
+            <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#FFFFFF', 0.45), top: 6, right: 18 }]} />
+            <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#000000', 0.35), top: 34, right: 6 }]} />
           </View>
         ) : style.hero === 'mosaicTop' ? (
           // Collage: two small photos stacked beside two tall ones, the name thin and spaced over them.
@@ -1587,6 +1603,11 @@ const mini = StyleSheet.create({
   rawHero: { flex: 1, paddingTop: 8 },
   rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
   rawPhoto: { flex: 1, borderTopWidth: 1.5 },
+  crossStack: { alignItems: 'center' },
+  crossScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 16, lineHeight: 24, marginTop: -14, marginLeft: 16, paddingHorizontal: 4 },
+  crossHero: { flex: 1, paddingHorizontal: 8, paddingTop: 10 },
+  crossName: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 20, lineHeight: 20 },
+  crossCircle: { position: 'absolute', width: 34, height: 34, borderRadius: 17 },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },

@@ -87,6 +87,8 @@ export type PageStyleKey =
   | 'desktop'
   // 2026-12-01, from the nikahairlab booking page the owner sent.
   | 'collage'
+  // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
+  | 'crossover'
   | 'velvet'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
@@ -145,6 +147,7 @@ export type PageHeading =
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
+  | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -218,6 +221,7 @@ export type PagePolicies =
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
+  | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -294,6 +298,7 @@ export type PageHero =
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
+  | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -391,6 +396,8 @@ export interface PageStyle {
   /** "A photo of you" as a tall rounded photo beside a centred About, rather
    *  than the small round one (Collage). */
   tallPortrait?: boolean;
+  /** Their About centred in widely spaced type (Crossover). */
+  spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
    *  (Branding → Name); without them the hero takes the initials of their name. */
   monogramLetters?: string;
@@ -1045,6 +1052,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
   },
+  // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
+  {
+    key: 'crossover', name: 'Crossover', description: 'Heavy capital titles with a handwritten word in your colour written through them, your name in a big serif beside two circle photos, your hours and contact in outlined boxes',
+    heading: 'crossCaps', cards: 'open', policies: 'iconPairs', logo: 'circle',
+    hero: 'crossoverTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    buttonShape: 'glowPill', pairedHoursContact: true, spacedAbout: true, signOff: true,
+  },
   // Owner, 2026-12-01: "let me get velvet", after the bylaideldn booking
   // page (mockup Velvet.html): a curtain-lit top with the name in metal,
   // pill titles in two weights set into rounded boxes, brushed-metal hours,
@@ -1089,6 +1104,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'magCover': return 1; // Cover Story's cover photo
     case 'estStrip': return 3; // Established's strip
     case 'mosaicTop': return 4; // Collage's mosaic
+    case 'crossoverTop': return 2; // Crossover's two circles
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1119,6 +1135,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Established's strip: three across with the middle one taller, or fewer, wider.
     // Collage's mosaic: two small on the left and two tall, or fewer side by side.
     case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
+    case 'crossoverTop': return 1; // Crossover's circles
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);

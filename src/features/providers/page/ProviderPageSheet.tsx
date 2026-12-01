@@ -55,7 +55,7 @@ import {
 } from "../ProviderProfileSections";
 import { hasProviderPolicyInfo } from "../profilePresentation";
 import { PagePattern, SectionDivider } from "../pageParts";
-import { isDarkColor } from "../../../constants/providerThemes";
+import { accentOnSheet, isDarkColor } from "../../../constants/providerThemes";
 import type { ProviderProfileData } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -526,7 +526,7 @@ export function ProviderPageSheet({
                   <ExpandableAboutText
                     text={provider.aboutText}
                     translate
-                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout]}
+                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
                     linkStyle={styles.moreButton}
                     linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
                     onCollapse={onAboutCollapse}
@@ -768,6 +768,8 @@ const styles = StyleSheet.create({
   },
   centredServicesHeading: { alignItems: "center" },
   centredAbout: { textAlign: "center" },
+  // Crossover: bbukks's About, widely spaced in the accent.
+  spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",
