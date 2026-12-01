@@ -815,8 +815,8 @@ function MiniProfile({
       case 'sheer':
         return <View key={key} style={[mini.card, mini.sheerCard, { borderColor: withAlpha(ink, 0.42) }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'oval':
-        // Artist: the content in one tall oval of glass, outlined in the accent.
-        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: accent }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+        // Artist: the content inside one tall ring of fine white line, no glass.
+        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: ink, backgroundColor: 'transparent' }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'raised':
         return <View key={key} style={[mini.card, mini.raisedCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'clipped':

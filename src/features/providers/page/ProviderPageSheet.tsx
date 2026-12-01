@@ -32,6 +32,7 @@ import {
   policiesBringOwnSurface,
   pourBandStyle,
   ovalSheetStyle,
+  OvalInnerRing,
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
@@ -214,8 +215,8 @@ export function ProviderPageSheet({
         // always floats: its sheet is a see-through glass card.
         provider.backgroundImage || veilTheme ? styles.contentSheetFloating : null,
         veilTheme ? styles.contentSheetGlass : null,
-        // Artist: the whole content one tall oval of glass.
-        pageStyle.cards === "oval" ? ovalSheetStyle(adaptiveAccentColor) : null,
+        // Artist: the whole content inside one tall double-lined ring.
+        pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
         pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
         // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
@@ -223,6 +224,8 @@ export function ProviderPageSheet({
       ]}
     >
       {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+      {/* Artist: the ring's second hairline. */}
+      {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
       {bandEdge(aboutPalette)}
       {/* Posy's gingham and the other printed pages: under everything on the sheet. */}
       {pageStyle.pagePattern ? (
