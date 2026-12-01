@@ -36,7 +36,6 @@ import {
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
-  sheetTakesFirstBand,
   sectionInk,
   sheetInk,
   usePourPalette,
@@ -210,7 +209,7 @@ export function ProviderPageSheet({
       style={[
         styles.contentSheet,
         // Latte: the sheet is the first band's colour, so its top reads as that band.
-        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : sheetTakesFirstBand(pageStyle) ? aboutPalette.background : OP.bg },
+        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
         // With a background image, inset the sheet so the photo shows
         // along its sides — the content reads as a card floating over
         // the image rather than covering it edge to edge. A veil page

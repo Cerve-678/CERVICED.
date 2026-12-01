@@ -22,7 +22,6 @@ import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { CollageHero } from "./heroes/CollageHero";
-import { BentoHero } from "./heroes/BentoHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
@@ -1758,25 +1757,6 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
-        />
-      );
-
-    case "bentoTop":
-      // Bento: the top as a grid of rounded tiles (heroes/BentoHero).
-      return (
-        <BentoHero
-          name={name}
-          phrase={kickerPhrase(kicker)}
-          location={location}
-          accent={accent}
-          sheetColour={sheetColour ?? cardColour}
-          rating={rating ?? null}
-          photoUris={photoUris ?? []}
-          onOpenPhoto={onOpenHeroPhoto}
-          pickedNameStyle={pickedName(30)}
-          renderLogo={renderLogo}
-          tick={tick}
-          details={details}
         />
       );
 

@@ -63,7 +63,6 @@ import {
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
-  sheetTakesFirstBand,
   SectionFrame,
   framesOwnSections,
 } from "./ProfilePageStyle";
@@ -309,8 +308,7 @@ export function ProfileStylePreview({
   const arches = pageStyle.serviceLayout === "archTiles";
   // Custom's The Works: two across, with no photos.
   const works = pageStyle.serviceLayout === "works";
-  const priceTiles = pageStyle.serviceLayout === "priceTiles";
-  const tiles = pageStyle.serviceLayout === "tiles" || arches || works || priceTiles;
+  const tiles = pageStyle.serviceLayout === "tiles" || arches || works;
   // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
   const looks = pageStyle.serviceLayout === "lookTiles";
   const photoCards = pageStyle.serviceLayout === "photoCards" || looks;
@@ -522,7 +520,7 @@ export function ProfileStylePreview({
           style={[
             styles.sheet,
             // Latte: the sheet is the first band's colour, as on the profile.
-            { backgroundColor: veilTheme ? veilTheme.sheetFill : sheetTakesFirstBand(pageStyle) ? aboutPalette.background : OP.bg },
+            { backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
             // As on the profile: over a background photo the sheet is pulled
             // in so the photo shows down its sides.
             backgroundImage || veilTheme ? styles.sheetFloating : null,
@@ -691,7 +689,7 @@ export function ProfileStylePreview({
                 {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
                 {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
                 {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-                {menu || tagged || specs || contents || slots || steps || osRows || works || priceTiles ? null : (
+                {menu || tagged || specs || contents || slots || steps || osRows || works ? null : (
                 <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
                   {services[index]?.imageUri && !pageStyle.numberedServices ? (
                     <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -735,13 +733,10 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                       {slots
                         ? previewPrice(services[index].price)
-                        : priceTiles
-                        ? formatDurationMinutes(services[index].minutes).toUpperCase()
                         : menu || tagged
                         ? formatDurationMinutes(services[index].minutes)
                         : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
                     </Text>
-                    {priceTiles ? <Text style={[styles.priceTilePrice, { color: serviceInk.text }]}>{previewPrice(services[index].price)}</Text> : null}
                   </View>
                 ) : (
                   <View style={styles.serviceText}>
@@ -1007,7 +1002,6 @@ const styles = StyleSheet.create({
   // Custom's The Works (from Exhibition, 2026-12-01).
   bookVisit: { backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 1.5, borderBottomWidth: 1.5 },
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
-  priceTilePrice: { fontFamily: "Archivo-ExtraBold", fontSize: 22, lineHeight: 28, marginTop: 4 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
   worksName: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 17 },
   bookMetal: { backgroundColor: "transparent", borderWidth: 1.2, overflow: "hidden" },
