@@ -91,8 +91,10 @@ export function DollHero({
         accessibilityLabel={name}
         fontFamily="Parisienne-Regular"
         maxLines={2}
-        fontSize={script.length <= 6 ? 108 : 84}
-        advance={0.42}
+        // Owner, 2026-12-01: slightly smaller (it was 108 and 84).
+        fontSize={script.length <= 6 ? 92 : 72}
+        // Parisienne's real letter width, so a long name breaks onto two lines instead of running off the edges.
+        advance={0.52}
         lineRatio={1.55}
         stops={dollStops(accent)}
         // A dark ink rim, as the section titles have on the page.
