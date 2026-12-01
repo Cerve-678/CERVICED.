@@ -5,7 +5,7 @@
 
 #generated
 
-**4596 functions** across **741 files**.
+**4599 functions** across **742 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (24)
+### `src/features/providers/heroes/` (25)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -377,6 +377,7 @@
 - `ObjectHero.tsx` — **ObjectHero**
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
+- `SkyHero.tsx` — Badge · Sky · **SkyHero**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero**
 

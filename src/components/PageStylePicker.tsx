@@ -168,6 +168,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   mercury: { text: 'services' },
   chromeDoll: { text: 'Services' },
   object: { text: 'Services' },
+  skyBadge: { text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -575,6 +576,9 @@ function MiniProfile({
             {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
           </Text>
         );
+      case 'skyCaps':
+        // Sky Badge: engraved caps in silver chrome.
+        return <ChromeText text={heading.text} fontFamily="Cinzel-Bold" fontSize={12} advance={0.78} metal="silver" outline="#1B1E22" depth={1} />;
       case 'objectTitle':
         // Object: a big condensed title, a drop of chrome and a number on the right.
         return (
@@ -939,6 +943,15 @@ function MiniProfile({
           // Torn Paper: the name as a chunky sticker in the accent.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'skyBadge' ? (
+          // Sky Badge: a chrome oval on a sky with the name in blackletter chrome.
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={[mini.skyPanel, { backgroundColor: isDarkColor(heroColours[0]) ? '#1B2230' : '#B7C9DC' }]}>
+              <View style={mini.skyOval}>
+                <ChromeText text="Name" fontFamily="UnifrakturMaguntia-Book" fontSize={24} advance={0.5} metal="silver" outline="#1B1E22" depth={1} />
+              </View>
+            </View>
           </View>
         ) : style.hero === 'objectTop' ? (
           // Object: the name enormous in condensed caps.
@@ -1482,6 +1495,8 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  skyPanel: { alignSelf: 'stretch', marginHorizontal: 6, borderRadius: 10, paddingVertical: 6, alignItems: 'center' },
+  skyOval: { width: '82%', borderRadius: 999, borderWidth: 3, borderColor: '#C9CFD6', paddingHorizontal: 10 },
   objectRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   objectTitle: { fontFamily: 'Anton-Regular', fontSize: 12 },
   objectName: { fontFamily: 'Anton-Regular', fontSize: 44, lineHeight: 52, textAlign: 'center' },

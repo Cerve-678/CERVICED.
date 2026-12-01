@@ -26,6 +26,7 @@ import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { ObjectHero } from "./heroes/ObjectHero";
+import { SkyHero } from "./heroes/SkyHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1665,6 +1666,20 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "skyBadge":
+      // Sky Badge: the name in blackletter chrome in a chrome oval over clouds (heroes/SkyHero).
+      return (
+        <SkyHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
         />
       );
 

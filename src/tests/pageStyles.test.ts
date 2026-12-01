@@ -90,7 +90,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge',
     ]);
   });
 
@@ -1243,5 +1243,24 @@ describe('Object (owner, 2026-12-01, the chrome mockups, without the blob over t
     const object = getPageStyle('object');
     expect(object.aboutInHero).toBe(false);
     expect(object.numberedServices).toBe(true);
+  });
+});
+
+describe('Sky Badge (owner, 2026-12-01, the chrome mockups)', () => {
+  it('has its own badge top and chrome caps titles, used by no other fixed style', () => {
+    const sky = getPageStyle('skyBadge');
+    const own = { hero: 'skyBadge', heading: 'skyCaps' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(sky[part as keyof typeof sky]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'skyBadge')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('sits its sections on frosted glass and its photos in arches, like the mockup', () => {
+    const sky = getPageStyle('skyBadge');
+    expect(sky.cards).toBe('frosted');
+    expect(sky.photoLayout).toBe('arches');
   });
 });

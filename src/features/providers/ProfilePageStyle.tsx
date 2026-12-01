@@ -498,6 +498,14 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "skyCaps":
+      // Sky Badge: engraved caps in polished silver chrome, centred, rimmed in
+      // dark ink so the silver reads on a pale page too.
+      return (
+        <View {...a11y} style={headingStyles.skyTitle}>
+          <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
+        </View>
+      );
     case "objectTitle":
       // Object: a big condensed title on the left; a small drop of chrome and
       // the section's number on the right; a hairline under.
@@ -1012,9 +1020,15 @@ function PageSectionSurface({
       >
         <LinearGradient colors={palette.highlightColors} style={StyleSheet.absoluteFill} />
         <HeadingLine headingRight={headingRight}>
-          <Text accessibilityRole="header" style={[headingStyles.plain, { color: palette.text }]}>
-            {title?.trim() || PAGE_SECTION_TITLES[section]}
-          </Text>
+          {/* Classic's plain title, or the style's own when a style frosts its
+              cards with a heading of its own (Sky Badge's chrome caps). */}
+          {pageStyle && pageStyle.heading !== "plain" ? (
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          ) : (
+            <Text accessibilityRole="header" style={[headingStyles.plain, { color: palette.text }]}>
+              {title?.trim() || PAGE_SECTION_TITLES[section]}
+            </Text>
+          )}
         </HeadingLine>
         {children}
       </BlurView>
@@ -1326,7 +1340,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript" || style.heading === "skyCaps"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2764,6 +2778,7 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  skyTitle: { alignSelf: "stretch", marginBottom: 6 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   objectTitle: { flex: 1, fontFamily: "Anton-Regular", fontSize: 34, lineHeight: 42 },
   objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },
