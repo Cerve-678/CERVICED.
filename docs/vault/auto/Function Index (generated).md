@@ -5,7 +5,7 @@
 
 #generated
 
-**4624 functions** across **743 files**.
+**4638 functions** across **746 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -333,7 +333,7 @@
 - `ProfileStylePreview.tsx` — aboutBody · lines · list · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
-- `ProviderProfileSections.tsx` — columns · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · venueImages
+- `ProviderProfileSections.tsx` — columns · contactRowsOf · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
 - `RecentBookingRow.tsx` — **RecentBookingRow**
@@ -354,13 +354,14 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (26)
+### `src/features/providers/heroes/` (28)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
 - `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
+- `CollageHero.tsx` — **CollageHero** · **collageTagline** · **collageTiles**
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**
@@ -371,7 +372,8 @@
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
-- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **monogramScriptSize** · **signOffName**
+- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **signOffName**
+- `monogramLayout.ts` — arrange · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · metricsFor · **monogramLayout** · placed
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
@@ -382,8 +384,9 @@
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 
-### `src/features/providers/page/` (8)
+### `src/features/providers/page/` (9)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
+- `groupOpeningHours.ts` — **groupOpeningHours**
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · **wantsSectionLinks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**

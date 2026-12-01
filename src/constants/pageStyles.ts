@@ -83,6 +83,8 @@ export type PageStyleKey =
   | 'object'
   | 'stepped'
   | 'desktop'
+  // 2026-12-01, from the nikahairlab booking page the owner sent.
+  | 'collage'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -138,6 +140,7 @@ export type PageHeading =
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
+  | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -209,6 +212,7 @@ export type PagePolicies =
   | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
+  | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -283,6 +287,7 @@ export type PageHero =
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
+  | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -366,6 +371,12 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
+  /** Contact and Opening hours side by side under heavy caps, a fine rule
+   *  between them, each in a rounded tile in the page's ink (Collage). */
+  pairedHoursContact?: boolean;
+  /** "A photo of you" as a tall rounded photo beside a centred About, rather
+   *  than the small round one (Collage). */
+  tallPortrait?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
    *  (Branding → Name); without them the hero takes the initials of their name. */
   monogramLetters?: string;
@@ -990,6 +1001,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'osRows', photoLayout: 'files', buttonShape: 'osPill', bookLabel: 'Add', pagePattern: 'osGrid',
   },
+  // 2026-12-01, from the nikahairlab booking page the owner sent.
+  {
+    key: 'collage', name: 'Collage', description: 'Four of your photos tiled across the top under your name in thin spaced capitals, heavy capital titles, your contact and hours side by side in black boxes',
+    heading: 'heavyCaps', cards: 'open', policies: 'heavyColumns', logo: 'circle',
+    hero: 'mosaicTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
+  },
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -1020,6 +1039,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'lookGrid': return 4; // Lookbook's grid
     case 'magCover': return 1; // Cover Story's cover photo
     case 'estStrip': return 3; // Established's strip
+    case 'mosaicTop': return 4; // Collage's mosaic
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1048,6 +1068,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'magCover': return 390 / 520;     // Cover Story's cover
     case 'chromeFrames': return 0.9; // Chrome's polaroid prints
     // Established's strip: three across with the middle one taller, or fewer, wider.
+    // Collage's mosaic: two small on the left and two tall, or fewer side by side.
+    case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);

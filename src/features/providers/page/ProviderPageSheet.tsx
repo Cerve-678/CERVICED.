@@ -45,6 +45,7 @@ import {
 import {
   ProviderAdditionalInfoSection,
   ProviderContactSection,
+  ProviderHoursContactPair,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -517,11 +518,11 @@ export function ProviderPageSheet({
           ) : !pageStyle.aboutInHero ? (
             <View ref={aboutCardRef} collapsable={false}>
               <PageSection section="about" palette={aboutPalette}>
-                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text}>
+                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
                   <ExpandableAboutText
                     text={provider.aboutText}
                     translate
-                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout]}
                     linkStyle={styles.moreButton}
                     linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
                     onCollapse={onAboutCollapse}
@@ -681,19 +682,33 @@ export function ProviderPageSheet({
       </View>
       )}
 
-      <ProviderContactSection
-        contact={contactDetails}
-        palette={sectionPalette}
-        onOpenLink={onContactLink}
-        onOpenPublicLink={onPublicContactLink}
-        onGetInTouch={onGetInTouch}
-      />
+      {pageStyle.pairedHoursContact ? (
+        // Collage: Contact and Opening hours side by side in ink tiles.
+        <ProviderHoursContactPair
+          contact={contactDetails}
+          openingHours={openingHoursLoading ? null : openingHours}
+          palette={sectionPalette}
+          onOpenLink={onContactLink}
+          onOpenPublicLink={onPublicContactLink}
+          onGetInTouch={onGetInTouch}
+        />
+      ) : (
+        <>
+          <ProviderContactSection
+            contact={contactDetails}
+            palette={sectionPalette}
+            onOpenLink={onContactLink}
+            onOpenPublicLink={onPublicContactLink}
+            onGetInTouch={onGetInTouch}
+          />
 
-      <ProviderOpeningHoursSection
-        openingHours={openingHours}
-        loading={openingHoursLoading}
-        palette={sectionPalette}
-      />
+          <ProviderOpeningHoursSection
+            openingHours={openingHours}
+            loading={openingHoursLoading}
+            palette={sectionPalette}
+          />
+        </>
+      )}
 
       {pageStyle.portfolioFirst && pageStyle.key !== "classic" ? null : portfolio}
 
@@ -748,6 +763,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10 + 44,
   },
   centredServicesHeading: { alignItems: "center" },
+  centredAbout: { textAlign: "center" },
   aboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",

@@ -37,6 +37,7 @@ import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } fro
 import { plateMarkEdges } from "./heroes/EmbossedHero";
 import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
+import { groupOpeningHours } from "./page/groupOpeningHours";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet } from '../../constants/providerThemes';
@@ -194,6 +195,36 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   );
 });
 
+type ContactDetails = {
+  location: string;
+  /** Set only when `location` is a full address the provider made public
+   *  ("Always visible"); the area alone isn't worth a map pin. */
+  locationMapUrl: string | null;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  instagram: string;
+  website: string;
+};
+
+type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
+
+/** The contact rows the provider filled in, in the order the page lists them. */
+function contactRowsOf(contact: ContactDetails): ContactRow[] {
+  // Providers type their website themselves, often without https://.
+  const websiteUrl = normalizeExternalBookingUrl(contact.website);
+  return ([
+    contact.location
+      ? { label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
+      : null,
+    contact.phone ? { label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
+    contact.whatsapp ? { label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
+    contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
+    contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
+    websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
+  ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
+}
+
 export const ProviderContactSection = React.memo(function ProviderContactSection({
   contact,
   palette: rawPalette,
@@ -201,17 +232,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onOpenPublicLink,
   onGetInTouch,
 }: {
-  contact: {
-    location: string;
-    /** Set only when `location` is a full address the provider made public
-     *  ("Always visible"); the area alone isn't worth a map pin. */
-    locationMapUrl: string | null;
-    phone: string;
-    whatsapp: string;
-    email: string;
-    instagram: string;
-    website: string;
-  };
+  contact: ContactDetails;
   palette: SectionPalette;
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
@@ -222,19 +243,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   // Latte: the section's band of the pour, and the ink that reads on it.
   const palette = usePourPalette(rawPalette, "contact");
   const ink = sectionInk(palette);
-  type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
-  // Providers type their website themselves, often without https://.
-  const websiteUrl = normalizeExternalBookingUrl(contact.website);
-  const rows = ([
-    contact.location
-      ? { label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
-      : null,
-    contact.phone ? { label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
-    contact.whatsapp ? { label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
-    contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
-    contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
-    websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
-  ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
+  const rows = contactRowsOf(contact);
 
   return (
     <PageSection section="contact" palette={palette}>
@@ -268,6 +277,86 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         <Text style={styles.contactButtonText}>{tr('discover.profile.getInTouch')}</Text>
       </TouchableOpacity>
     </PageSection>
+  );
+});
+
+/**
+ * Collage (from the nikahairlab page, owner 2026-12-01): Contact and Opening
+ * hours side by side under heavy caps, a fine rule between them, each in a
+ * rounded tile in the page's ink. Either one fills the width when the other
+ * has nothing to show.
+ */
+export const ProviderHoursContactPair = React.memo(function ProviderHoursContactPair({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const tileInk = palette.background;
+  const rows = contactRowsOf(contact);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const contactHalf = (
+    <View style={styles.pairHalf}>
+      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{tr('discover.page.stayInTouch').toUpperCase()}</Text>
+      <View style={[styles.pairTile, { backgroundColor: ink.text }]}>
+        {rows.map(row => {
+          const content = (
+            <>
+              <Text style={[styles.pairLabel, { color: tileInk }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[styles.pairValue, { color: tileInk }]} numberOfLines={2}>{row.value}</Text>
+            </>
+          );
+          return row.url ? (
+            <TouchableOpacity
+              key={row.label}
+              style={styles.pairRow}
+              onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
+              activeOpacity={0.75}
+            >
+              {content}
+            </TouchableOpacity>
+          ) : (
+            <View key={row.label} style={styles.pairRow}>{content}</View>
+          );
+        })}
+        <TouchableOpacity style={styles.pairRow} onPress={onGetInTouch} activeOpacity={0.75}>
+          <Text style={[styles.pairLabel, { color: tileInk }]}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
+          <Text style={[styles.pairValue, { color: tileInk }]}>{tr('discover.page.hereInTheApp')} ›</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+  const hoursHalf = runs.length > 0 ? (
+    <View style={styles.pairHalf}>
+      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{tr('discover.page.openHours').toUpperCase()}</Text>
+      <View style={[styles.pairTile, styles.pairTileCentred, { backgroundColor: ink.text }]}>
+        {runs.map(run => (
+          <View key={run.label} style={styles.pairRow}>
+            <Text style={[styles.pairLabel, styles.centred, { color: tileInk }]}>{run.label.toUpperCase()}</Text>
+            <Text style={[styles.pairValue, styles.centred, { color: tileInk }]}>{run.isOpen ? run.hours : tr('discover.profile.closed')}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  ) : null;
+  return (
+    <View style={styles.pair}>
+      {contactHalf}
+      {hoursHalf ? <View style={[styles.pairRule, { backgroundColor: ink.text }]} /> : null}
+      {hoursHalf}
+    </View>
   );
 });
 
@@ -929,6 +1018,17 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   contactValue: { flex: 1, textAlign: "right", fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
+  pair: { flexDirection: "row", alignItems: "stretch", gap: 14, marginBottom: 30 },
+  pairHalf: { flex: 1, minWidth: 0 },
+  // Heavy wide caps, stacked on as many lines as the words need, like nikahairlab's.
+  pairTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 22, lineHeight: 23, letterSpacing: -0.2, minHeight: 70 },
+  pairRule: { width: 1.5 },
+  pairTile: { borderRadius: 11, paddingVertical: 12, paddingHorizontal: 11, gap: 9, marginTop: 12 },
+  pairTileCentred: { alignItems: "center" },
+  pairRow: { gap: 1 },
+  pairLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 9, lineHeight: 12, letterSpacing: 0.2 },
+  pairValue: { fontSize: 11.5, lineHeight: 15 },
+  centred: { textAlign: "center" },
   contactButton: { minHeight: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 18 },
   contactButtonText: { color: "#fff", fontFamily: "BakbakOne-Regular", fontSize: 13 },
   infoBlock: { marginTop: 16 },
