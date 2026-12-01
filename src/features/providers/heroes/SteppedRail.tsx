@@ -10,7 +10,8 @@
 //     its side and reading upwards from the foot (StepRail)
 //   - each service numbered in big outlined condensed figures (OutlineNumber)
 //   - the first three photos stepping down to the right like a staircase
-//   - the policies in outlined boxes stepping in from the left (stepIndent)
+//   - the policies in outlined boxes, lined up (owner, 2026-12-01: they
+//     stepped in from the left at first)
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -106,12 +107,6 @@ export function OutlineNumber({ value, ink, size = 40 }: { value: string; ink: s
       </SvgText>
     </Svg>
   );
-}
-
-/** How far a policy box steps in from the left: one step further each time,
- *  back to the wall after three. */
-export function stepIndent(index: number): number {
-  return (index % 3) * 22;
 }
 
 /** The staircase: each photo's place as fractions of the column (left, top

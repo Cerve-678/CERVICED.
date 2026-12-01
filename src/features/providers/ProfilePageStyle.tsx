@@ -41,7 +41,7 @@ import { dollStops } from "./heroes/DollHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
-import { StepRail, stepIndent } from "./heroes/SteppedRail";
+import { StepRail } from "./heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK, OsWindow, desktopWindowTitle } from "./heroes/DesktopHero";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -2272,11 +2272,12 @@ export function StyledPolicyList({
 
   if (layout === "steps") {
     // Stepped: each policy in an outlined box, a condensed caps label over
-    // it, every box a step further in from the left than the one above.
+    // it, the boxes lined up (owner, 2026-12-01: they used to step in from
+    // the left, and asked for them aligned).
     return (
       <View style={policyStyles.steps}>
-        {rows.map((row, index) => (
-          <View key={row.label} style={[policyStyles.stepBox, { borderColor: ink.text, marginLeft: stepIndent(index) }]}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.stepBox, { borderColor: ink.text }]}>
             <Text style={[policyStyles.stepLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
             <Text style={[policyStyles.smallValue, { color: ink.text }]}>{row.value}</Text>
             {row.notes?.map(note => (
@@ -2979,7 +2980,7 @@ const policyStyles = StyleSheet.create({
   dialogLabel: { fontWeight: "700" },
   okButton: { alignSelf: "flex-start", marginTop: 4, paddingHorizontal: 26, paddingVertical: 6, borderRadius: 6, borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden" },
   okText: { fontFamily: "Montserrat-ExtraBold", fontSize: 12, lineHeight: 16, color: OS_INK },
-  // Stepped: outlined boxes stepping in from the left.
+  // Stepped: outlined boxes, lined up.
   steps: { gap: 8 },
   stepBox: { borderWidth: 1.5, borderRadius: 4, paddingVertical: 11, paddingHorizontal: 13 },
   stepLabel: { fontFamily: "Anton-Regular", fontSize: 17, lineHeight: 24, letterSpacing: 0.9 },
