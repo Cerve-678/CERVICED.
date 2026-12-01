@@ -35,7 +35,8 @@ import {
 import { encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
-import { monogramInitials, monogramScriptSize, signOffName } from '../features/providers/heroes/MonogramHero';
+import { monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
+import { MONOGRAM_MAX_WIDTH, monogramLayout } from '../features/providers/heroes/monogramLayout';
 import {
   policiesBringOwnSurface,
   sectionsSitOnPage,
@@ -950,16 +951,52 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(monogramInitials('')).toEqual([]);
   });
 
-  it('draws a wide script letter smaller so its swing stays on a narrow phone', () => {
-    // L fits at full size; W swings furthest and comes down most.
-    expect(monogramScriptSize('L')).toBe(148);
-    expect(monogramScriptSize('W')).toBeLessThan(monogramScriptSize('N'));
-    expect(monogramScriptSize('N')).toBeLessThan(148);
-    // None comes down so far that it stops reading as the big letter.
-    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') expect(monogramScriptSize(letter)).toBeGreaterThanOrEqual(119);
-    // An accented letter is measured by its plain one; anything else as the widest.
-    expect(monogramScriptSize('É')).toBe(monogramScriptSize('E'));
-    expect(monogramScriptSize('Ж')).toBe(monogramScriptSize('W'));
+  it('lays every monogram out to fit a phone, centred, with no letter cut off (owner, 2026-12-01)', () => {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const samples = ['H', 'HL', 'IW', 'WW', 'MN', 'QJ', 'AÉ', 'ЖЖ', 'HLB', 'IWI', 'MWM', 'QJQ', 'WNW'];
+    for (const a of alphabet) samples.push(`${a}${a}`, `M${a}`, `I${a}`, `M${a}M`, `I${a}I`);
+    for (const letters of samples) {
+      const layout = monogramLayout(Array.from(letters));
+      expect(layout.glyphs).toHaveLength(letters.length);
+      expect(layout.width).toBeLessThanOrEqual(MONOGRAM_MAX_WIDTH + 12);
+      for (const glyph of layout.glyphs) {
+        // Each letter's box is wider than nothing and starts drawing inside itself.
+        expect(glyph.paddingLeft).toBeGreaterThan(0);
+        expect(glyph.paddingLeft).toBeLessThan(glyph.width);
+      }
+    }
+  });
+
+  it('crosses the capital by the same share of it whatever the letters', () => {
+    // The script starts halfway across the capital's ink in every pair, so a
+    // narrow I and a wide M are crossed alike instead of by a fixed offset.
+    const scriptStart = (letters: string) => {
+      const { glyphs } = monogramLayout(Array.from(letters));
+      return glyphs[1]!.left + glyphs[1]!.paddingLeft - (glyphs[0]!.left + glyphs[0]!.paddingLeft);
+    };
+    expect(scriptStart('ML')).toBeGreaterThan(scriptStart('IL'));
+    // Both letters share a baseline, the script hanging just below the capital.
+    const { glyphs } = monogramLayout(['H', 'L']);
+    const baseline = (g: typeof glyphs[number], ascent: number) => g.top + ascent * g.fontSize;
+    const drop = baseline(glyphs[1]!, 0.86328125) - baseline(glyphs[0]!, 0.928);
+    expect(drop).toBeGreaterThan(0);
+    expect(drop).toBeLessThan(12);
+  });
+
+  it('puts a three-letter script between the capitals, over both', () => {
+    for (const letters of ['HLB', 'IWI', 'MOM']) {
+      const [left, script, right] = monogramLayout(Array.from(letters)).glyphs;
+      const start = (g: typeof left) => g!.left + g!.paddingLeft;
+      expect(start(script)).toBeGreaterThan(start(left));
+      expect(start(right)).toBeGreaterThan(start(script));
+      // The two capitals are the same size, and the script is smaller than them.
+      expect(left!.fontSize).toBe(right!.fontSize);
+      expect(script!.fontSize).toBeLessThan(left!.fontSize);
+    }
+  });
+
+  it('has nothing to draw with no letters', () => {
+    expect(monogramLayout([])).toEqual({ width: 0, height: 0, glyphs: [] });
   });
 
   it('signs the About with the first word of the name that counts', () => {
