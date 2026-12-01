@@ -1989,15 +1989,13 @@ export function StyledPolicyList({
   }
 
   if (layout === "checklist") {
-    // Planner: each policy beside a tick box holding its icon (owner,
-    // 2026-12-01: "deposit should have icons"), like a to-do list.
+    // Planner: each policy beside an empty tick box, like a to-do list
+    // (owner, 2026-12-01: no icons here).
     return (
       <View style={policyStyles.checklist}>
         {rows.map(row => (
           <View key={row.label} style={policyStyles.checkRow}>
-            <View style={[policyStyles.checkBox, { borderColor: ink.text }]}>
-              <Ionicons name={row.icon} size={14} color={ink.text} />
-            </View>
+            <View style={[policyStyles.checkBox, { borderColor: ink.text }]} />
             <View style={policyStyles.checkText}>
               <Text style={[policyStyles.value, { color: ink.text }]}>
                 <Text style={policyStyles.checkLabel}>{row.label}: </Text>
@@ -2621,7 +2619,7 @@ const policyStyles = StyleSheet.create({
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   checklist: { gap: 12 },
   checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
-  checkBox: { width: 26, height: 26, borderWidth: 1.3, borderRadius: 6, alignItems: "center", justifyContent: "center", marginTop: -3 },
+  checkBox: { width: 16, height: 16, borderWidth: 1.3, borderRadius: 3, marginTop: 1 },
   checkText: { flex: 1, minWidth: 0 },
   checkLabel: { fontWeight: "700" },
   note: { fontSize: 11, lineHeight: 15, marginTop: 3 },
