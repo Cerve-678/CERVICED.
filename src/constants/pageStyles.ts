@@ -75,6 +75,7 @@ export type PageStyleKey =
   | 'planner'
   // 2026-12-01, from the owner's Acuity booking-page templates.
   | 'artist'
+  | 'established'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -121,6 +122,7 @@ export type PageHeading =
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
+  | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
@@ -188,6 +190,7 @@ export type PagePolicies =
   | 'ribbonBand' // one card with a satin ribbon across its top, two-up italic titles (Bow)
   | 'settingsRows' // the label on the left, the policy on the right, a fine line between rows (Pure)
   | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
+  | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -254,6 +257,7 @@ export type PageHero =
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
+  | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // a chosen photo the full width of the top fading into the page, the first word of the name in thin spaced caps with the rest glowing in script over its foot, then an arch holding "Meet your artist", the logo in a lit ring and their About (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
@@ -889,6 +893,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill',
   },
+  // 2026-12-01, the owner's Acuity templates (the fourth: "lashes by luxe").
+  {
+    key: 'established', name: 'Established', description: 'Editorial: a strip of your photos, your name huge in a thin lowercase serif with a script line, script titles over small capitals, black and outlined tiles',
+    heading: 'scriptLabel', cards: 'open', policies: 'checker', logo: 'circle',
+    hero: 'estStrip', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'menu', buttonShape: 'square',
+  },
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -919,6 +931,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'lookGrid': return 4; // Lookbook's grid
     case 'magCover': return 1; // Cover Story's cover photo
     case 'artistSpotlight': return 1; // Artist's photo across the top
+    case 'estStrip': return 3; // Established's strip
     default: return 0;
   }
 }
@@ -945,6 +958,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'lookGrid': return 194 / 210;     // a quarter of Lookbook's grid
     case 'magCover': return 390 / 520;     // Cover Story's cover
     case 'artistSpotlight': return 390 / 380; // Artist's photo across the top
+    // Established's strip: three across with the middle one taller, or fewer, wider.
+    case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
     case 'pinboardHeader': {

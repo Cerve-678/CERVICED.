@@ -600,6 +600,7 @@ export const discover = {
   'discover.page.pagesTapToRead': '{count} pages · Tap to read',
   'discover.page.policyPageOf': 'Policy page {n} of {total}',
   'discover.page.meetYourArtist': "Meet your artist",
+  'discover.page.welcomeToMyBookingPage': "Hello, welcome to my booking page",
   'discover.page.featuredWork': '{name} featured work',
   'discover.page.bookInWithMe': 'book in\nwith me',
   'discover.page.workPhoto': '{name} work photo',
