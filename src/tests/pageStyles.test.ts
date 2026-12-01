@@ -15,6 +15,7 @@ import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
+import { velvetMetal, velvetMetalInk, velvetNameParts } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -98,7 +99,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'velvet',
     ]);
   });
 
@@ -1473,5 +1474,36 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
       { label: 'Saturday', isOpen: true, hours: '9:00am - 4:00pm' },
       { label: 'Sunday', isOpen: false, hours: null },
     ]);
+  });
+});
+
+describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
+  it('has its own top, pill titles, tabbed boxes and metal buttons, used by no other fixed style', () => {
+    const velvet = getPageStyle('velvet');
+    expect(velvet.hero).toBe('velvetCurtain');
+    expect(velvet.heading).toBe('velvetTab');
+    expect(velvet.cards).toBe('velvetTab');
+    expect(velvet.buttonShape).toBe('metalPill');
+    expect(velvet.metalRows).toBe(true);
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
+      expect(other.hero).not.toBe('velvetCurtain');
+      expect(other.heading).not.toBe('velvetTab');
+      expect(other.cards).not.toBe('velvetTab');
+      expect(other.buttonShape).not.toBe('metalPill');
+      expect(other.metalRows).toBeUndefined();
+    }
+  });
+
+  it('stacks a short first word small beside the name, and leaves a longer one in it', () => {
+    expect(velvetNameParts('The Lace Room')).toEqual({ stack: 'THE', rest: 'Lace Room' });
+    expect(velvetNameParts('by Laide')).toEqual({ stack: 'BY', rest: 'Laide' });
+    expect(velvetNameParts('Halo Lash & Brow')).toEqual({ stack: '', rest: 'Halo Lash & Brow' });
+    expect(velvetNameParts('Medea')).toEqual({ stack: '', rest: 'Medea' });
+  });
+
+  it('works its metal out from the accent, with ink that reads on it', () => {
+    expect(velvetMetal('#B76E79')).not.toEqual(velvetMetal('#8A9096'));
+    expect(velvetMetal('#B76E79')).toHaveLength(5);
+    expect(['#FFF8EC', '#2A1C13']).toContain(velvetMetalInk('#5C4033'));
   });
 });

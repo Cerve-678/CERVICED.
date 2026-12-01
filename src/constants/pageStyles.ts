@@ -87,6 +87,7 @@ export type PageStyleKey =
   | 'desktop'
   // 2026-12-01, from the nikahairlab booking page the owner sent.
   | 'collage'
+  | 'velvet'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -133,6 +134,7 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
+  | 'velvetTab' // an outlined pill, the lead-in in light caps and the name in bold caps, set into its box's top line (Velvet)
   | 'osBar' // the section's name as a file name in a chrome window's title bar beside three glass bubbles (Desktop)
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
@@ -178,6 +180,7 @@ export type PageCards =
   | 'oval' // the whole content area is one tall oval of glass outlined in the accent with a soft glow, the sections straight on it (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
+  | 'velvetTab' // a rounded outline, the title's pill set into its top line, on the left or the right section by section (Velvet)
   | 'window' // each section a computer window: a silver ring, a dark frame, a chrome title bar named like a file, the content on their card colour (Desktop)
   | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
@@ -281,6 +284,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the whole name huge in a chunky face in the accent with a hard sticker shadow (two lines when long), the logo small beside it, the area on a pill (Torn Paper)
+  | 'velvetCurtain' // a curtain of soft light, the name huge in a thin lowercase serif filled with brushed metal, a short first word stacked small beside it (Velvet)
   | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in silver bubble chrome, a lilac starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
   | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
   | 'dollTop' // long spiky stars round the whole name in a big script of the same chrome as the titles, what they do in silver chrome italic caps (Chrome Doll)
@@ -349,6 +353,8 @@ export interface PageStyle {
    *  logo, so everything sits straight on the veiled photo (Sheer Floating,
    *  Sheer Boxed, owner 2026-12-01). */
   bareVeil?: boolean;
+  /** Opening hours and Get in touch as rows of brushed-metal pills, with no box (Velvet). */
+  metalRows?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -456,6 +462,7 @@ export type ButtonShape =
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
   | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Custom's The Works)
+  | 'metalPill' // a pill of brushed metal from the accent, the word in spaced caps (Velvet)
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
@@ -1033,6 +1040,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
   },
+  // Owner, 2026-12-01: "let me get velvet", after the bylaideldn booking
+  // page (mockup Velvet.html): a curtain-lit top with the name in metal,
+  // pill titles in two weights set into rounded boxes, brushed-metal hours,
+  // contact and Book buttons.
+  {
+    key: 'velvet', name: 'Velvet', description: 'A curtain of soft light behind your name in brushed metal, titles in pills set into rounded boxes, your hours and Book buttons in brushed metal',
+    heading: 'velvetTab', cards: 'velvetTab', policies: 'hairline', logo: 'circle',
+    hero: 'velvetCurtain', aboutInHero: false, metalRows: true, buttonShape: 'metalPill',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the

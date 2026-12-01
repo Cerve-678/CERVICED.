@@ -35,12 +35,13 @@ import {
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
+import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
 import { groupOpeningHours } from "./page/groupOpeningHours";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
-import { accentOnSheet } from '../../constants/providerThemes';
+import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
 const INLINE_PORTFOLIO_LIMIT = 6;
 /** The feature grid (Ledger) holds five: one big, four small. */
@@ -172,6 +173,21 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   if (!openingHours || openingHours.length === 0) return null;
   const ink = sectionInk(palette);
   const today = new Date().getDay();
+  // Velvet: each day a pill of brushed metal, no box.
+  if (palette.pageStyle?.metalRows) {
+    const metalInk = velvetMetalInk(palette.accent);
+    return (
+      <PageSection section="hours" palette={palette}>
+        {openingHours.map(day => (
+          <View key={day.dayOfWeek} style={[styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]}>
+            <VelvetSheen accent={palette.accent} />
+            <Text style={[styles.metalLabel, { color: metalInk }, day.dayOfWeek === today && styles.metalToday]}>{day.label}</Text>
+            <Text style={[styles.metalValue, { color: metalInk }]}>{day.isOpen ? day.hours : tr('discover.profile.closed')}</Text>
+          </View>
+        ))}
+      </PageSection>
+    );
+  }
   return (
     <PageSection section="hours" palette={palette}>
       {openingHours.map((day, index) => (
@@ -245,10 +261,20 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   const ink = sectionInk(palette);
   const rows = contactRowsOf(contact);
 
+  // Velvet: each way to get in touch a pill of brushed metal.
+  const metal = !!palette.pageStyle?.metalRows;
+  const metalInk = velvetMetalInk(palette.accent);
+  const rowStyle = metal ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }] : [styles.contactRow, { borderBottomColor: ink.separator }];
   return (
     <PageSection section="contact" palette={palette}>
       {rows.map(row => {
-        const content = (
+        const content = metal ? (
+          <>
+            <VelvetSheen accent={palette.accent} />
+            <Text style={[styles.metalLabel, { color: metalInk }]}>{row.label}</Text>
+            <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+          </>
+        ) : (
           <>
             <Text style={[styles.hoursLabel, { color: ink.sub }]}>{row.label}</Text>
             <Text style={[styles.contactValue, { color: ink.text }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
@@ -257,14 +283,14 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         return row.url ? (
           <TouchableOpacity
             key={row.label}
-            style={[styles.contactRow, { borderBottomColor: ink.separator }]}
+            style={rowStyle}
             onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
             activeOpacity={0.75}
           >
             {content}
           </TouchableOpacity>
         ) : (
-          <View key={row.label} style={[styles.contactRow, { borderBottomColor: ink.separator }]}>
+          <View key={row.label} style={rowStyle}>
             {content}
           </View>
         );
@@ -1008,6 +1034,15 @@ const styles = StyleSheet.create({
   },
   lastRow: { borderBottomWidth: 0 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
+  // Velvet: a pill of brushed metal, the words in spaced caps.
+  metalRow: {
+    minHeight: 38, borderRadius: 999, borderWidth: 1.2, overflow: "hidden", marginBottom: 8,
+    paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
+  },
+  metalLabel: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1.4, textTransform: "uppercase" },
+  metalToday: { textDecorationLine: "underline" },
+  metalValue: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1, textTransform: "uppercase" },
+  metalValueRight: { flex: 1, textAlign: "right" },
   hoursValue: { fontFamily: "Jura-VariableFont_wght", fontSize: 12 },
   contactRow: {
     minHeight: 46,
