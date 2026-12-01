@@ -11,6 +11,16 @@
    setting; applied before first paint so the page never flashes. */
 (function(){try{var t=localStorage.getItem('cerviced-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
+<!-- Safari's bars take their colour from theme-color and their light or dark
+     look from color-scheme: keep both on the page's own background, also
+     after the header's light/dark switch or a change of the device setting. -->
+<meta name="theme-color" content="#F5F1EC">
+<script>
+(function(){var d=document.documentElement,m=document.querySelector('meta[name="theme-color"]'),q=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function sync(){var t=d.getAttribute('data-theme')||(q&&q.matches?'dark':'light');if(m)m.setAttribute('content',t==='dark'?'#1A1815':'#F5F1EC');}
+sync();if(q&&q.addEventListener)q.addEventListener('change',sync);
+if(window.MutationObserver)new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['data-theme']});})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bakbak+One&family=Jura:wght@500;600;700&display=swap">
@@ -18,6 +28,7 @@
 body{ margin:0 }
 /* Layout: brand masthead band, then a sticky policy index beside one reading column; the index stacks above the text on phones. */
 :root{
+  color-scheme:light;
   --bg:#F5F1EC;
   --band:#EDE8E2;
   --card:#FFFFFF;
