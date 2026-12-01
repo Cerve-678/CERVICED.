@@ -46,7 +46,7 @@ describe('theme collections', () => {
 
   it('carries the existing picks and the six new chic, clean and bold sets', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
-    expect(picked).toHaveLength(32);
+    expect(picked).toHaveLength(50);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -92,6 +92,20 @@ describe('theme collections', () => {
     // Dark text stays readable on both new pinks.
     for (const key of ['petal', 'candy']) {
       expect(contrast('#26201E', SHEET_OPTIONS.find(o => o.key === key)!.color)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the palette-board and Quiet Luxury sets (2026-12-01) readable on their hero and content area', () => {
+    const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe');
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(11);
+    expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
+    for (const theme of sets) {
+      const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
+      const heroInk = isDarkColor(theme.tokens.gradient[0]) ? '#FFFFFF' : '#26201E';
+      const key = theme.key;
+      expect({ key, accentOnSheet: contrast(theme.tokens.accent, sheet) >= 3 }).toEqual({ key, accentOnSheet: true });
+      expect({ key, heroFrom: contrast(heroInk, theme.tokens.gradient[0]) >= 4.5 }).toEqual({ key, heroFrom: true });
+      expect({ key, heroTo: contrast(heroInk, theme.tokens.gradient[1]) >= 4.5 }).toEqual({ key, heroTo: true });
     }
   });
 
