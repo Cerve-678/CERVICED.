@@ -82,6 +82,7 @@ export type PageStyleKey =
   | 'mercury'
   | 'chromeDoll'
   | 'object'
+  | 'skyBadge'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -129,6 +130,7 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
+  | 'skyCaps' // engraved caps in polished silver chrome, centred (Sky Badge)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of chrome in the accent rimmed in silver, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
@@ -271,6 +273,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
+  | 'skyBadge' // a cloudy sky (night when the top is dark) with the first word of the name in blackletter chrome inside a polished chrome oval, a spiky star, what they do and where in engraved caps (Sky Badge)
   | 'objectTop' // editorial: a small logo and their area on one line, the first word of the name enormous in condensed caps the width of the page, the rest and what they do small under it (Object)
   | 'dollTop' // long spiky stars round the name in a big script of chrome in the accent rimmed in silver, what they do in silver chrome italic caps (Chrome Doll)
   | 'mercuryTop' // drops of mercury round the first word of the name swelling in lowercase liquid chrome, the rest of the name, what they do and where in spaced caps (Mercury)
@@ -964,6 +967,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'objectTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
     serviceLayout: 'menu', photoLayout: 'feature', buttonShape: 'square',
+  },
+  {
+    key: 'skyBadge', name: 'Sky Badge', description: 'Your name in blackletter chrome inside a chrome oval badge over clouds, frosted glass cards, arched photos',
+    heading: 'skyCaps', cards: 'frosted', policies: 'hairline', logo: 'circle',
+    hero: 'skyBadge', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    photoLayout: 'arches', buttonShape: 'outline',
   },
 ];
 
