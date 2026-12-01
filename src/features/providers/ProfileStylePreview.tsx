@@ -23,7 +23,7 @@ import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";
 import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
-import { accentOnSheet, isDarkColor, parseThemeKey, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
@@ -246,7 +246,8 @@ export function ProfileStylePreview({
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
   const veilTheme = pageStyle.veilPage ? veilPageTheme(baseTheme) : null;
   const OP = veilTheme ?? baseTheme;
-  const accent = veilTheme ? veilAccent(rawAccent) : rawAccent;
+  const accentForStyle = veilTheme ? veilAccent(rawAccent) : rawAccent;
+  const accent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   const squareCards = shape === "square";
 
   // As ProviderProfileScreen works them out.
@@ -777,7 +778,7 @@ export function ProfileStylePreview({
             )}
           </View>
           <View style={[styles.pinnedButton, squareButtons && styles.bookSquare, { backgroundColor: accent }]}>
-            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText]}>{tr('beautyProfile.hello.book')}</Text>
+            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText, { color: onAccentInk(accent).text }]}>{tr('beautyProfile.hello.book')}</Text>
           </View>
           <View style={styles.pinnedClose}>
             <Ionicons name="close" size={18} color={OP.sub} />

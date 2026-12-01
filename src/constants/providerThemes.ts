@@ -235,14 +235,22 @@ export function blend(hex: string, target: string, t: number): string {
 
 /** Keep accent-coloured links and selected controls visible on the page itself.
  * Card content keeps the original accent against the card's own surface. */
-export function accentOnSheet(accent: string, sheet: string): string {
-  if (contrastRatio(accent, sheet) >= 4.5) return accent;
+export function accentOnSheet(accent: string, sheet: string, minContrast = 4.5): string {
+  if (contrastRatio(accent, sheet) >= minContrast) return accent;
   const target = isDarkColor(sheet) ? '#FFFFFF' : '#000000';
   for (let step = 1; step <= 10; step++) {
     const candidate = blend(accent, target, step / 10);
-    if (contrastRatio(candidate, sheet) >= 4.5) return candidate;
+    if (contrastRatio(candidate, sheet) >= minContrast) return candidate;
   }
   return target;
+}
+
+/** A dark accent needs lifting when both the page and its cards are dark.
+ * Seven-to-one against the page also leaves room for dark ink on filled controls. */
+export function readableProfileAccent(accent: string, sheet: string, card: string): string {
+  return isDarkColor(sheet) && isDarkColor(card)
+    ? accentOnSheet(accent, sheet, 7)
+    : accent;
 }
 
 /** Derive a full token set from a 3-colour choice (backdrop, card, accent) and

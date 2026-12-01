@@ -341,7 +341,7 @@ export function ProviderPageServices({
   const glowPillButtons = pageStyle.buttonShape === "glowPill";
   const glowDark = isDarkColor(OP.bg);
   const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
-  const glowLine = glowDark ? blend(adaptiveAccentColor, "#FFFFFF", 0.2) : adaptiveAccentColor;
+  const glowLine = glowDark ? sheetAccent : adaptiveAccentColor;
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
   const darkPillButtons = pageStyle.buttonShape === "darkPill";
@@ -349,7 +349,7 @@ export function ProviderPageServices({
   const capsuleServices = pageStyle.cards === "capsule";
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
-  const pillInk = isDarkColor(adaptiveAccentColor) ? "#FFFFFF" : "#1F1214";
+  const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
   const serviceTileWidth = cardsWidth > 0 ? Math.floor((cardsWidth - SERVICE_TILE_GAP) / 2) : 0;
@@ -758,7 +758,7 @@ export function ProviderPageServices({
                             activeOpacity={0.8}
                           >
                             {isSelected && (
-                              <Ionicons name="checkmark" size={16} color="#fff" />
+                              <Ionicons name="checkmark" size={16} color={onAccentInk(adaptiveAccentColor).text} />
                             )}
                           </TouchableOpacity>
                           {isSelected && hasAddOns && (
@@ -818,7 +818,7 @@ export function ProviderPageServices({
                             squareButtons && styles.squareButtonText,
                             fullyBooked
                               ? { color: SV.sub, fontSize: 10 }
-                              : { color: "#fff" },
+                              : { color: onAccentInk(adaptiveAccentColor).text },
                             // After the colour above: a text link is the accent, or grey when full.
                             textLinkButtons && [styles.textLinkButtonText, { color: fullyBooked ? SV.sub : adaptiveAccentColor }],
                             outlineButtons && !fullyBooked && { color: SV.text },
@@ -874,8 +874,8 @@ export function ProviderPageServices({
                           accessibilityRole="button"
                           accessibilityLabel={tr('discover.page.aSlotIsHeldForYou')}
                         >
-                          <Text style={[styles.waitlistChipText, { color: "#fff" }]}>{tr('discover.page.heldForYou')}</Text>
-                          <Ionicons name="chevron-forward" size={11} color="#fff" />
+                          <Text style={[styles.waitlistChipText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('discover.page.heldForYou')}</Text>
+                          <Ionicons name="chevron-forward" size={11} color={onAccentInk(adaptiveAccentColor).text} />
                         </TouchableOpacity>
                       );
                     }

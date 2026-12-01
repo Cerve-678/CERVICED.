@@ -418,7 +418,7 @@ export function ProviderPageSheet({
                                   { backgroundColor: adaptiveAccentColor },
                                 ]}
                               >
-                                <Text style={styles.policyTagText}>
+                                <Text style={[styles.policyTagText, { color: onAccentInk(adaptiveAccentColor).text }]}>
                                   {row.tag}
                                 </Text>
                               </View>
@@ -471,7 +471,7 @@ export function ProviderPageSheet({
                 <Ionicons
                   name="document-text-outline"
                   size={20}
-                  color="#FFFFFF"
+                  color={onAccentInk(adaptiveAccentColor).text}
                 />
               </TouchableOpacity>
             ) : null}

@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { CUSTOM_LAYOUTS, CUSTOM_PARTS, DEFAULT_CUSTOM_CHOICES, LAYOUT_PARTS, withPart } from '../constants/customPageStyle';
 import { PAGE_STYLES } from '../constants/pageStyles';
-import { encodeThemeKey, SHEET_BG } from '../constants/providerThemes';
+import { encodeCustomTheme, encodeThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { ProfileStylePreview } from '../features/providers/ProfileStylePreview';
 import type { DbPortfolioItem } from '../types/database';
 
@@ -57,6 +57,31 @@ describe('Branding preview', () => {
     expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Lash treatments for everyone.').props['style']).color).toBe('#C9BEB9');
     expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#26201E');
+  });
+
+  it('keeps text and the accent control visible when every custom colour is black', () => {
+    render(
+      <ProfileStylePreview
+        themeKey={encodeThemeKey(encodeCustomTheme('#000000', '#000000', '#000000'), '#000000')}
+        gradient={['#000000', '#000000']}
+        accent="#000000"
+        backgroundImage={null}
+        brandFont="default"
+        name="Amara Lashes"
+        logoUri={null}
+        logoFraming={null}
+        metaLabels={['LASHES']}
+        pillLabels={['LASHES']}
+        kicker="LASHES"
+        location="Peckham"
+        content={{ about: 'Black on black studio.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 90, price: 45 }] }}
+        full
+      />,
+    );
+    expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('Book').props['style']).color).not.toBe('#FFFFFF');
   });
 
   it('shows their own About and categories, with outline cards instead of their services', () => {

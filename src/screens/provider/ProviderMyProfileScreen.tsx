@@ -92,7 +92,7 @@ import {
 import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
 import type { ProviderServicesStackParamList } from '../../navigation/types';
-import { parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
+import { parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, sheetInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
@@ -1589,7 +1589,8 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
         : ['rgba(255,255,255,0.3)', 'transparent']) as [string, string],
     [PP.isDark],
   );
-  const accentColor = providerData?.accentColor || PP.accent;
+  const rawAccentColor = providerData?.accentColor || PP.accent;
+  const accentColor = readableProfileAccent(rawAccentColor, PP.bg, PP.card);
   // The reference's black pill, flipped on dark themes so it stays the
   // highest-contrast thing on the card instead of sinking into it.
   const inkBg = PP.isDark ? '#F2F0F0' : '#101010';

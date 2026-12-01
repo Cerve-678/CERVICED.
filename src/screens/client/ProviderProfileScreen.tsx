@@ -333,7 +333,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = React.memo(
                   onPress={onViewCart}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.successViewCartText} numberOfLines={1}>
+                  <Text style={[styles.successViewCartText, { color: onAccentInk(adaptiveAccentColor).text }]} numberOfLines={1}>
                     {tr('discover.profile.success.viewCart')}
                   </Text>
                 </TouchableOpacity>
@@ -568,7 +568,7 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
                           { backgroundColor: adaptiveAccentColor },
                         ]}
                       >
-                        <Text style={offersStyles.discountText}>
+                        <Text style={[offersStyles.discountText, { color: onAccentInk(adaptiveAccentColor).text }]}>
                           {promo.discount_text ||
                             (promo.discount_percent
                               ? `${promo.discount_percent}% OFF`
@@ -668,7 +668,7 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
                         }}
                         activeOpacity={0.85}
                       >
-                        <Text style={offersStyles.bookBtnText}>{tr('discover.image.bookNow')}</Text>
+                        <Text style={[offersStyles.bookBtnText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('discover.image.bookNow')}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -3979,7 +3979,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                       onPress={() => setShowAllServicesModal(false)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.modalCloseText}>✕</Text>
+                      <Text style={[styles.modalCloseText, { color: onAccentInk(adaptiveAccentColor).text }]}>✕</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -4523,7 +4523,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               accessibilityRole="button"
               accessibilityLabel={tr('discover.profile.bookWithA11y', { name: provider.displayName })}
             >
-              <Text style={[styles.pinnedBookButtonText, squareButtons && styles.squareButtonText]}>{tr('beautyProfile.hello.book')}</Text>
+              <Text style={[styles.pinnedBookButtonText, squareButtons && styles.squareButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('beautyProfile.hello.book')}</Text>
             </TouchableOpacity>
             {/* Close it without going to Services (user, 2026-11-22). */}
             <TouchableOpacity

@@ -23,6 +23,7 @@ import { getPageStyle, policyPicturePlacement } from "../../../constants/pageSty
 import {
   isDarkColor,
   parseThemeKey,
+  readableProfileAccent,
   resolveProviderTheme,
   withAlpha,
 } from "../../../constants/providerThemes";
@@ -70,7 +71,11 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // placeholder presets, falling back to purple for anything else.
   const rawAccentColor = provider?.accentColor ?? OP.accent;
   // On a veil page's dark glass a dark accent is lifted so it still reads.
-  const adaptiveAccentColor = veilTheme ? veilAccent(rawAccentColor) : rawAccentColor;
+  const accentForStyle = veilTheme ? veilAccent(rawAccentColor) : rawAccentColor;
+  // When both the cards and the content area are dark, a dark custom accent
+  // has no visible surface to sit on. Lift it enough to work as both a link
+  // colour and a filled control with dark ink.
+  const adaptiveAccentColor = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   // Recommend's badge on the logo wears this page's colours.
   const recommendBadgeTheme: RecommendBadgeTheme = {
     card: OP.card,
