@@ -19,6 +19,7 @@ import {
   type DisplaySettingsValues,
   clampTextScale,
   snapTextScaleToStep,
+  textSizeKeyForScale,
   fontFamilyForChoice,
   displaySettingStorageKey,
   resolveStoredDisplaySettings,
@@ -146,7 +147,7 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
   const setTextScale = useCallback((scale: number) => {
     const snapped = snapTextScaleToStep(clampTextScale(scale));
     setTextScaleState(snapped);
-    persist('textScale', String(snapped));
+    persist('textScale', textSizeKeyForScale(snapped));
   }, [persist]);
 
   const setFontChoice = useCallback((choice: FontChoiceKey) => {
