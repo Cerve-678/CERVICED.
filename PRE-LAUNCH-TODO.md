@@ -1594,3 +1594,51 @@ no migration.
 Found in the 2026-11-19 sweep for gaps between the two hats (after #665 and
 #666); that sweep found nothing else. Parked by the user on 2026-11-19: "put
 in to do".
+
+## 36. To do — decide on the older open PRs (2026-12-01)
+
+These PRs are still open on GitHub, some since September. None were merged
+or closed when the chrome page styles went in (#916–#922). Parked by the user
+on 2026-12-01: "put in todo".
+
+Most were opened against a much older `main`, so expect conflicts. Before
+merging any of them, check whether `main` already has the change, or a newer
+version of it, and whether it carries a migration: if so, follow
+`supabase/MIGRATION_OWNER.md` and number it above the live `max(version)`.
+Close the ones that have been overtaken rather than leaving them open.
+
+| PR | Last updated | Title |
+|---|---|---|
+| #13 | 2026-09-03 | Feat/signup single area picker |
+| #14 | 2026-09-03 | fix(provider-home): only show the steps that actually block go-live on Home |
+| #15 | 2026-09-06 | feat(email): redesign transactional emails to the minimal Quiet Signal direction |
+| #16 | 2026-09-06 | fix(auth): ship the account-hat restore fix that never landed on main |
+| #21 | 2026-09-25 | fix(email): let the database's own call through to the booking confirmation function |
+| #22 | 2026-09-25 | fix(email): record whether a booking confirmation went out, and retry the ones that did not |
+| #29 | 2026-09-27 | fix(explore): restore the Favourites tab for anyone with a saved service |
+| #37 | 2026-10-02 | feat(search): ranked, fuzzy, synonym & personalized provider search |
+| #42 | 2026-10-03 | feat(my-profile): payouts card and steadier My Profile loading |
+| #54 | 2026-10-04 | feat: refine platform fees and app experience |
+| #62 | 2026-10-04 | fix(profile): keep go-live status visible |
+| #138 | 2026-10-20 | docs(future): link-only pros still see full-service features |
+| #145 | 2026-10-20 | perf(services): open image picker without permission delay |
+| #157 | 2026-11-01 | fix(bookings): show booked-elsewhere entries immediately |
+| #161 | 2026-11-01 | perf(bookings): speed up provider client history |
+| #202 | 2026-11-01 | chore(vault): stop tracking Obsidian's workspace and graph view state |
+| #230 | 2026-11-02 | feat(search): learn from what people tap after searching |
+| #233 | 2026-11-02 | feat(about-you): ask where you're based with InfoReg's picker, and who you take |
+| #313 | 2026-11-04 | feat(profile-links): www.cerviced.co/@handle opens the provider's profile in the app, or the store |
+| #314 | 2026-11-04 | fix(booking): show a booked appointment once in the time picker |
+| #320 | 2026-11-04 | feat(search): make the Speciality tags follow "Who it's for" and the other filters |
+| #327 | 2026-11-08 | copy(business-profile): rewrite the explanation text across every Business Profile section |
+| #415 | 2026-11-09 | feat(marketing): a Marketing Studio that drafts a week of TikTok-first ideas every Monday for an admin to approve, post and learn from |
+| #420 | 2026-11-09 | feat(info-reg): import a price list from screenshots, a PDF or a link |
+| #487 | 2026-11-13 | feat(whats-new): show what changed the first time someone opens a new build |
+| #515 | 2026-11-15 | feat(branding): add Looks, finished combinations that set the page style, colours, finish, card shape and font in one tap |
+| #566 | 2026-11-16 | audit(live-sql): 3 findings from the weekly sweep |
+| #641 | 2026-11-18 | feat(clientele): search clients by name, and open the Inbox search from a header button |
+| #642 | 2026-11-18 | docs(future): park the welcome intro a client would see on a provider's page |
+| #706 | 2026-11-23 | audit(bookings): 2 findings from the weekly sweep |
+| #767 | 2026-11-25 | feat(becca): understand the everyday ways people ask for everything she can already do |
+| #779 | 2026-11-25 | refactor(search): hide the bottom nav on Search the same way every other single screen does |
+| #855 | 2026-11-30 | fix(booking): deposit button shows the booking's price when the deposit is bigger |
