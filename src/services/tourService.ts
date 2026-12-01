@@ -115,3 +115,21 @@ export async function recordTourSeen(
     logger.error(`[tours] seen_tours write failed for ${tour}:`, error);
   });
 }
+
+/**
+ * Forget, on this device, every walkthrough recorded for `userId`.
+ *
+ * For an account handed over to its owner: the hand-over clears the account's
+ * own record (users.seen_tours), but the phone it was set up on still caches
+ * "seen" and would short-circuit before ever asking the server. Best-effort:
+ * a key that won't clear only means that one phone skips that tour.
+ */
+export async function forgetToursSeenOnDevice(userId: string): Promise<void> {
+  await Promise.all(
+    Object.values(LOCAL_PREFIX).map((prefix) =>
+      storage.removeItem(tourSeenKey(prefix, userId)).catch((error: unknown) => {
+        logger.warn(`[tours] could not clear the local seen-flag ${prefix}:`, error);
+      }),
+    ),
+  );
+}
