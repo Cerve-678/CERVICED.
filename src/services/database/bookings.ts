@@ -307,6 +307,34 @@ export async function getProviderBookings(
   return (data ?? []) as BookingWithAddOns[];
 }
 
+/**
+ * Which of `clientIds` had a completed booking with the signed-in provider
+ * before `beforeDate` ('YYYY-MM-DD'). Analytics uses it to tell returning
+ * clients from new ones without loading the provider's whole history: one
+ * query, scoped to the clients already on screen. Rows repeat per visit, so
+ * the limit is the lifetime-bookings cap rather than the id count.
+ */
+export async function getMyClientsSeenBefore(
+  clientIds: readonly string[],
+  beforeDate: string,
+): Promise<Set<string>> {
+  if (clientIds.length === 0) return new Set();
+  const providerId = (await getMyProviderProfile())?.id;
+  if (!providerId) return new Set();
+
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("user_id")
+    .eq("provider_id", providerId)
+    .eq("status", "completed")
+    .lt("booking_date", beforeDate)
+    .in("user_id", clientIds as string[])
+    .limit(DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT);
+
+  if (error) throw error;
+  return new Set((data ?? []).map((row: { user_id: string }) => row.user_id));
+}
+
 /** Subscribe to booking changes for one provider; caller owns the cleanup. */
 export function subscribeToProviderBookingChanges(
   providerId: string,
