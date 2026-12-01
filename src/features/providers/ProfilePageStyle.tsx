@@ -41,6 +41,7 @@ import { dollStops } from "./heroes/DollHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
+import { StepRail, stepIndent } from "./heroes/SteppedRail";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -149,6 +150,8 @@ export function customTextStyle(style: PageStyle | undefined): { fontFamily: str
 /** True when the style draws a section straight on the page (no card behind it). */
 export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
   return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "oval" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
+    // Stepped: straight on the page beside its rail.
+    || style?.cards === "rail"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
@@ -505,6 +508,14 @@ export function PageSectionHeading({
         <View {...a11y} style={headingStyles.skyTitle}>
           <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
         </View>
+      );
+    case "railCaps":
+      // Stepped: the title is turned on its rail (SectionRail); anywhere a
+      // section has no rail (an accent band), the same tall condensed caps.
+      return (
+        <Text {...a11y} style={[headingStyles.railCaps, { color: ink }]} numberOfLines={2}>
+          {title.toUpperCase()}
+        </Text>
       );
     case "objectTitle":
       // Object: a big condensed title on the left; a small drop of chrome and
@@ -1035,6 +1046,15 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "rail") {
+    // Stepped: the section straight on the page beside its rail.
+    return (
+      <SectionRail section={section} palette={palette} title={title} headingRight={headingRight} style={style}>
+        {children}
+      </SectionRail>
+    );
+  }
+
   if (pageStyle.cards === "torn") {
     // Torn Paper: the section on its band, its top torn like paper over the
     // band above, the heading and content straight on it in the band's ink.
@@ -1329,6 +1349,38 @@ function PageSectionSurface({
         {/* Calling Card: a clip in the theme accent holds each card at the top. */}
         {pageStyle.cards === "clipped" ? <BulldogClip width={96} colour={palette.accent} style={surfaceStyles.clippedClip} /> : null}
       </View>
+    </View>
+  );
+}
+
+/**
+ * Stepped: a section beside a solid rail in the page's ink, its title turned
+ * on its side up the rail. Every section's surface uses it, and the price
+ * list and the portfolio (which draw their own headings) wrap themselves in
+ * it too.
+ */
+export function SectionRail({
+  section,
+  palette,
+  title,
+  headingRight,
+  style,
+  children,
+}: {
+  section: PageSectionKey;
+  palette: PageStylePalette;
+  title?: string | undefined;
+  headingRight?: React.ReactNode;
+  style?: StyleProp<ViewStyle> | undefined;
+  children: React.ReactNode;
+}) {
+  useTranslation();
+  const ink = sheetInk(palette.background).text;
+  return (
+    <View style={style}>
+      <StepRail label={title?.trim() || PAGE_SECTION_TITLES[section]} ink={ink} sheet={palette.background} headingRight={headingRight}>
+        {children}
+      </StepRail>
     </View>
   );
 }
@@ -1693,6 +1745,7 @@ export function serviceCardSurface(
       };
     case "none":
     case "open":
+    case "rail":
       return {
         ...flat,
         backgroundColor: "transparent",
@@ -2245,6 +2298,24 @@ export function StyledPolicyList({
     );
   }
 
+  if (layout === "steps") {
+    // Stepped: each policy in an outlined box, a condensed caps label over
+    // it, every box a step further in from the left than the one above.
+    return (
+      <View style={policyStyles.steps}>
+        {rows.map((row, index) => (
+          <View key={row.label} style={[policyStyles.stepBox, { borderColor: ink.text, marginLeft: stepIndent(index) }]}>
+            <Text style={[policyStyles.stepLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.smallValue, { color: ink.text }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   if (layout === "checklist") {
     // Planner: each policy beside an empty tick box, like a to-do list
     // (owner, 2026-12-01: no icons here).
@@ -2779,6 +2850,7 @@ const headingStyles = StyleSheet.create({
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
   skyTitle: { alignSelf: "stretch", marginBottom: 6 },
+  railCaps: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 1.6, marginBottom: 12 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   objectTitle: { flex: 1, fontFamily: "Anton-Regular", fontSize: 34, lineHeight: 42 },
   objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },
@@ -2922,6 +2994,10 @@ const policyStyles = StyleSheet.create({
   value: { fontSize: 13, lineHeight: 18 },
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   checklist: { gap: 12 },
+  // Stepped: outlined boxes stepping in from the left.
+  steps: { gap: 8 },
+  stepBox: { borderWidth: 1.5, borderRadius: 4, paddingVertical: 11, paddingHorizontal: 13 },
+  stepLabel: { fontFamily: "Anton-Regular", fontSize: 17, lineHeight: 24, letterSpacing: 0.9 },
   checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   checkBox: { width: 16, height: 16, borderWidth: 1.3, borderRadius: 3, marginTop: 1 },
   checkText: { flex: 1, minWidth: 0 },

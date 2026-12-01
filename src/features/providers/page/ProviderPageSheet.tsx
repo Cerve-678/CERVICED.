@@ -39,6 +39,7 @@ import {
   sheetInk,
   usePourPalette,
   AboutSignOff,
+  SectionRail,
 } from "../ProfilePageStyle";
 import {
   ProviderAdditionalInfoSection,
@@ -586,6 +587,18 @@ export function ProviderPageSheet({
         collapsable={false}
       >
           {bandEdge(servicesPalette)}
+        {pageStyle.cards === "rail" ? (
+          // Stepped: the price list beside its rail, the title turned up it.
+          <SectionRail section="services" palette={servicesPalette}>
+            {!takingBookings && closureReason ? (
+              <Text style={{ color: sheetInk(servicesPalette.background).sub, fontSize: 13, marginBottom: 10 }}>
+                {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
+              </Text>
+            ) : null}
+            {renderServices()}
+          </SectionRail>
+        ) : (
+        <>
         {pageStyle.heading === "plain" ? (
           <Text style={[styles.sectionTitleNoCard, { color: sheetInk(servicesPalette.background).text }]}>
             {tr('discover.profile.services')}
@@ -614,6 +627,8 @@ export function ProviderPageSheet({
         ) : null}
 
         {renderServices()}
+        </>
+        )}
       </View>
       )}
 

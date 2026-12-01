@@ -169,6 +169,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   chromeDoll: { text: 'Services' },
   object: { text: 'Services' },
   skyBadge: { text: 'SERVICES' },
+  stepped: { text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -306,6 +307,15 @@ function MiniProfile({
   // photo on top), Riviera's wide photo cards, Muse's printed menu line.
   const serviceInside = (() => {
     switch (style.serviceLayout) {
+      case 'stepRows':
+        // Stepped: a big outlined number, the name, a solid block Book.
+        return (
+          <View style={mini.menuLine}>
+            <View style={[mini.stepNumber, { borderColor: ink }]} />
+            <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.5) }]} />
+            <View style={[mini.squareBook, { backgroundColor: ink }]} />
+          </View>
+        );
       case 'specRows':
         // Raw: bold caps, typewriter price, a square Book.
         return (
@@ -452,6 +462,9 @@ function MiniProfile({
 
   const headingNode = (() => {
     switch (style.heading) {
+      case 'railCaps':
+        // Stepped: the title is on the rail beside the services (below).
+        return null;
       case 'puffyTitle':
         return <Text style={[mini.puffyTitle, { color: ink }]}>{heading.text}</Text>;
       case 'rawIndex':
@@ -753,6 +766,7 @@ function MiniProfile({
         // Raw: straight on the page over a thick ink rule.
         return <View key={key} style={[mini.card, mini.cardNone, mini.thickRuleCard, { borderTopColor: ink }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'none':
+      case 'rail':
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'flat':
         return <View key={key} style={[mini.card, { backgroundColor: '#FFFFFF', borderRadius: 2 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
@@ -1425,7 +1439,20 @@ function MiniProfile({
             {style.portfolioFirst ? photoRow : null}
             {dividerNode}
             {headingNode}
-            {style.serviceLayout === 'tiles' ? (
+            {style.cards === 'rail' ? (
+              // Stepped: the services beside a solid rail in the ink, its title turned up it.
+              <View style={mini.railRow}>
+                <View style={[mini.rail, { backgroundColor: ink }]}>
+                  <View style={mini.railTurn}>
+                    <Text style={[mini.railTitle, { color: sheet }]} numberOfLines={1}>{heading.text}</Text>
+                  </View>
+                </View>
+                <View style={mini.railBody}>
+                  {serviceCard(0)}
+                  {serviceCard(1)}
+                </View>
+              </View>
+            ) : style.serviceLayout === 'tiles' ? (
               <View style={mini.tileRow}>
                 {serviceCard(0)}
                 {serviceCard(1)}
@@ -1479,6 +1506,13 @@ const mini = StyleSheet.create({
   cushionCard: { borderRadius: 12, shadowColor: '#6B4A52', shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
   thickRuleCard: { borderTopWidth: 1.5, borderBottomWidth: 0, borderRadius: 0 },
   squareBook: { width: 16, height: 7, borderRadius: 1 },
+  stepNumber: { width: 10, height: 11, borderWidth: 1, borderRadius: 1 },
+  railRow: { flexDirection: 'row', gap: 4, minHeight: 50 },
+  rail: { width: 11, borderRadius: 2, overflow: 'hidden' },
+  // Turned a quarter left about its middle, so the title reads up from the rail's foot.
+  railTurn: { position: 'absolute', width: 60, height: 11, left: -24.5, bottom: 28.5, transform: [{ rotate: '-90deg' }] },
+  railTitle: { fontFamily: 'Anton-Regular', fontSize: 7, lineHeight: 11, letterSpacing: 0.6 },
+  railBody: { flex: 1 },
   outlineBook: { width: 16, height: 7, borderRadius: 1, borderWidth: 1 },
   lookPhoto: { borderRadius: 0 },
   contentsNumber: { fontFamily: 'Gloock-Regular', fontSize: 10 },
