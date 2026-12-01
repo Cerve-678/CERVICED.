@@ -27,10 +27,10 @@ const DIRECTION_THRESHOLD = 18;
 // DIRECTION_THRESHOLD in alternating directions (finger micro-adjustments),
 // which used to flip animateTo(0)/animateTo(1) back and forth every event —
 // each call stops the in-flight 120ms timing and restarts it the other way,
-// which reads as a visible flicker/stutter. Require a second consecutive
-// same-direction event before actually animating: the first crossing just
-// records a pending direction, and only a confirming follow-up commits it.
-let pendingDirection: 0 | 1 | null = null;
+// which reads as a visible flicker/stutter. Hiding needs a second consecutive
+// downward event: the first crossing just records a pending hide, and only a
+// confirming follow-up commits it. Showing commits at once (see below).
+let pendingDirection: 0 | null = null;
 
 // A short, plain timing (no spring physics) — pop out, pop back. Springs
 // (even fairly stiff ones) still have a settle curve that read as "laggy"
@@ -91,13 +91,13 @@ function trackScrollDirection(e: NativeSyntheticEvent<NativeScrollEvent>) {
       pendingDirection = 0;
     }
   } else if (delta < -DIRECTION_THRESHOLD) {
+    // Showing commits on the first upward crossing. Waiting for a second
+    // sample held the bar back ~100ms on top of its own transition, which read
+    // as slow to come back. Hiding still needs two, so a jittery drag can't
+    // flip it back and forth: one up event just cancels a pending hide.
     lastOffsetY = y;
-    if (pendingDirection === 1) {
-      animateTo(1);
-      pendingDirection = null;
-    } else {
-      pendingDirection = 1;
-    }
+    animateTo(1);
+    pendingDirection = null;
   } else {
     // Delta dropped back under the threshold before a second confirming
     // event arrived — don't carry a stale pending direction into whatever
