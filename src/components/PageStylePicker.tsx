@@ -154,7 +154,6 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   capsule: { text: 'services' },
   moodboard: { text: 'THE SERVICES' },
   latte: { get text() { return tr('shared.newc.services'); } },
-  puffy: { text: 'services' },
   raw: { lead: '03', text: 'SERVICES' },
   lookbook: { lead: 'THE LOOKS', text: 'SERVICES' },
   coverStory: { text: 'Contents' },
@@ -168,10 +167,8 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   mercury: { text: 'services' },
   chromeDoll: { text: 'Services' },
   object: { text: 'Services' },
-  skyBadge: { text: 'SERVICES' },
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
-  exhibition: { lead: 'The', text: 'works' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -310,7 +307,7 @@ function MiniProfile({
   const serviceInside = (() => {
     switch (style.serviceLayout) {
       case 'works':
-        // Exhibition: "No. 1", an italic name, a big serif price.
+        // Custom's The Works: "No. 1", an italic name, a big serif price.
         return (
           <>
             <View style={[mini.bar, { width: '30%', backgroundColor: withAlpha(ink, 0.3) }]} />
@@ -485,15 +482,6 @@ function MiniProfile({
       case 'osBar':
         // Desktop: the title is in the window's bar round the services (below).
         return null;
-      case 'exhibitTitle':
-        // Exhibition: a thin serif word, then an italic one.
-        return (
-          <Text style={[mini.exhibitTitle, { color: ink }]}>
-            {`${heading.lead} `}<Text style={mini.exhibitItalic}>{heading.text}</Text>
-          </Text>
-        );
-      case 'puffyTitle':
-        return <Text style={[mini.puffyTitle, { color: ink }]}>{heading.text}</Text>;
       case 'rawIndex':
         return (
           <View style={mini.rawRow}>
@@ -616,9 +604,6 @@ function MiniProfile({
             {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
           </Text>
         );
-      case 'skyCaps':
-        // Sky Badge: engraved caps in silver chrome.
-        return <ChromeText text={heading.text} fontFamily="Cinzel-Bold" fontSize={12} advance={0.78} metal="silver" outline="#1B1E22" depth={1} />;
       case 'objectTitle':
         // Object: a big condensed title, a drop of chrome and a number on the right.
         return (
@@ -760,6 +745,9 @@ function MiniProfile({
             );
           case 'caps':
             return <Text style={[mini.customCaps, font]}>{heading.text.toUpperCase()}</Text>;
+          case 'silver':
+            // Silver Caps (Sky Badge's titles): engraved caps in silver chrome.
+            return <ChromeText text={heading.text.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={12} advance={0.78} metal="silver" outline="#1B1E22" depth={1} />;
           case 'numbered':
             return (
               <View style={mini.customRow}>
@@ -786,9 +774,6 @@ function MiniProfile({
   const card = (key: number) => {
     const base = [mini.card];
     switch (style.cards) {
-      case 'cushion':
-        // Puffy: a cushion with a soft shadow.
-        return <View key={key} style={[mini.card, mini.cushionCard, { backgroundColor: cardColour }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'thickRule':
         // Raw: straight on the page over a thick ink rule.
         return <View key={key} style={[mini.card, mini.cardNone, mini.thickRuleCard, { borderTopColor: ink }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
@@ -926,15 +911,7 @@ function MiniProfile({
       ) : null}
       {veilPage ? <VeilBackdrop /> : null}
       <LinearGradient colors={veilPage || backgroundImage ? ['transparent', 'transparent'] : heroColours} style={mini.hero}>
-        {style.hero === 'pillowTop' ? (
-          // Puffy: a puffy rounded-square logo, the name round and soft.
-          <View style={mini.monoHero}>
-            <View style={[mini.pillow, { backgroundColor: accent, shadowColor: accent }]}>
-              <LinearGradient colors={['rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.7 }} style={[StyleSheet.absoluteFill, mini.pillowLight]} />
-            </View>
-            <Text style={[mini.puffyName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
-          </View>
-        ) : style.hero === 'rawGrid' ? (
+        {style.hero === 'rawGrid' ? (
           // Raw: the name massive in heavy caps, a ruled row, a photo.
           <View style={mini.rawHero}>
             <Text style={[mini.rawName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={2}>NAME{'\n'}HERE</Text>
@@ -985,22 +962,6 @@ function MiniProfile({
           // Torn Paper: the name as a chunky sticker in the accent.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
-          </View>
-        ) : style.hero === 'skyBadge' ? (
-          // Sky Badge: a chrome oval on a sky with the name in blackletter chrome.
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={[mini.skyPanel, { backgroundColor: isDarkColor(heroColours[0]) ? '#1B2230' : '#B7C9DC' }]}>
-              <View style={mini.skyOval}>
-                <ChromeText text="Name" fontFamily="UnifrakturMaguntia-Book" fontSize={24} advance={0.5} metal="silver" outline="#1B1E22" depth={1} />
-              </View>
-            </View>
-          </View>
-        ) : style.hero === 'exhibitPoster' ? (
-          // Exhibition: the name in giant thin capitals cropped by the edges, a chrome ribbon through it.
-          <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
-            <Text style={[mini.exhibitName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214', marginLeft: -4 }]} numberOfLines={1}>NA</Text>
-            <View style={mini.exhibitRibbon} />
-            <Text style={[mini.exhibitName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214', alignSelf: 'flex-end', marginRight: -10 }]} numberOfLines={1}>ME</Text>
           </View>
         ) : style.hero === 'desktopWindow' ? (
           // Desktop: the name in bubble chrome of the accent inside a chrome window.
@@ -1549,8 +1510,7 @@ const styles = StyleSheet.create({
 });
 
 const mini = StyleSheet.create({
-  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
-  puffyTitle: { fontFamily: 'Fredoka_600SemiBold', fontSize: 11 },
+  // Raw, Lookbook and Cover Story (2026-11-29).
   rawRow: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch' },
   rawTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9 },
   rawNumber: { fontFamily: RAW_MONO, fontSize: 8 },
@@ -1560,14 +1520,9 @@ const mini = StyleSheet.create({
   mastTitle: { fontFamily: 'Gloock-Regular', fontSize: 12, lineHeight: 15 },
   mastThick: { height: 1.5, marginTop: 1 },
   mastThin: { height: StyleSheet.hairlineWidth * 2, marginTop: 1 },
-  cushionCard: { borderRadius: 12, shadowColor: '#6B4A52', shadowOpacity: 0.14, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
   thickRuleCard: { borderTopWidth: 1.5, borderBottomWidth: 0, borderRadius: 0 },
   squareBook: { width: 16, height: 7, borderRadius: 1 },
   stepNumber: { width: 10, height: 11, borderWidth: 1, borderRadius: 1 },
-  exhibitTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 14, lineHeight: 18, marginBottom: 2 },
-  exhibitItalic: { fontFamily: 'CormorantGaramond-MediumItalic' },
-  exhibitName: { fontFamily: 'CormorantGaramond-Light', fontSize: 38, lineHeight: 36, letterSpacing: -1 },
-  exhibitRibbon: { position: 'absolute', left: -6, right: -6, top: '46%', height: 7, borderRadius: 4, backgroundColor: '#C8CBD0', borderTopWidth: 1.5, borderTopColor: '#FFFFFF', borderBottomWidth: 1.5, borderBottomColor: '#5E6268', transform: [{ rotate: '-14deg' }] },
   osWindow: { borderRadius: 4, borderWidth: 1, borderColor: '#2B2F36', overflow: 'hidden' },
   osBar: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: '#D6DCE2', borderBottomWidth: 1, borderBottomColor: '#2B2F36' },
   osBubble: { width: 4, height: 4, borderRadius: 2 },
@@ -1585,9 +1540,6 @@ const mini = StyleSheet.create({
   lookPhoto: { borderRadius: 0 },
   contentsNumber: { fontFamily: 'Gloock-Regular', fontSize: 10 },
   monoHero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  pillow: { width: 34, height: 34, borderRadius: 10, overflow: 'hidden', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 0, height: 4 } },
-  pillowLight: { borderRadius: 10 },
-  puffyName: { fontFamily: 'Fredoka_600SemiBold', fontSize: 12 },
   rawHero: { flex: 1, paddingTop: 8 },
   rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
   rawPhoto: { flex: 1, borderTopWidth: 1.5 },
@@ -1597,8 +1549,6 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
-  skyPanel: { alignSelf: 'stretch', marginHorizontal: 6, borderRadius: 10, paddingVertical: 6, alignItems: 'center' },
-  skyOval: { width: '82%', borderRadius: 999, borderWidth: 3, borderColor: '#C9CFD6', paddingHorizontal: 10 },
   objectRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   objectTitle: { fontFamily: 'Anton-Regular', fontSize: 12 },
   objectName: { fontFamily: 'Anton-Regular', fontSize: 44, lineHeight: 52, textAlign: 'center' },

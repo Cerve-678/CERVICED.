@@ -100,7 +100,7 @@ describe('Branding preview', () => {
   it.each([
     { style: 'studio' as const, label: 'CANCELLATION' },
     { style: 'groovy' as const, label: 'late arrival' },
-    { style: 'puffy' as const, label: 'Deposit' },
+    { style: 'softFocus' as const, label: 'Deposit' },
   ])('keeps the $style policy tile readable on a translucent black card', ({ style, label }) => {
     renderAllBlackPreview(style);
     expect(StyleSheet.flatten(screen.getByText(label).props['style']).color).toBe('#FFFFFF');

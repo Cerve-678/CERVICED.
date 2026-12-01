@@ -87,11 +87,11 @@ export const CUSTOM_TEXT_FONTS: readonly CustomFont[] = [
   { key: 'varela', name: 'Varela', fontFamily: 'VarelaRound_400Regular' },
 ];
 
-export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script';
+export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver';
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -139,6 +139,8 @@ export const CUSTOM_HEADING_STYLES: readonly CustomPartOption<CustomHeadingStyle
   { key: 'numbered', name: 'Numbered', description: '01, 02, 03 before each title' },
   { key: 'underlined', name: 'Underlined', description: 'A short bar of your colour' },
   { key: 'script', name: 'Script Word', description: 'A handwritten word over each title' },
+  // Owner, 2026-12-01: Sky Badge's titles, kept for Custom when that style was removed.
+  { key: 'silver', name: 'Silver Caps', description: 'Engraved capitals in polished silver chrome' },
 ];
 
 export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] = [
@@ -164,6 +166,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'menu', name: 'Menu', description: 'A printed price list, no photos' },
   // Owner, 2026-12-01: the Insert Cards mockup's services, in Custom only.
   { key: 'cards', name: 'Cards', description: 'Each on a little thank-you card, tilted by hand' },
+  // Owner, 2026-12-01: Exhibition's services, kept for Custom when that style was removed.
+  { key: 'works', name: 'The Works', description: 'Two across, no photos: a number, the name in italics, a big price' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -307,7 +311,7 @@ function pick<K extends string>(options: readonly CustomPartOption<K>[], value: 
 
 /** The heading style's one-letter code. '0' and '1' are what "as typed" and
  *  "spaced caps" were saved as before there were more. */
-const HEADING_CODES: Record<CustomHeadingStyle, string> = { typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's' };
+const HEADING_CODES: Record<CustomHeadingStyle, string> = { typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's', silver: 'm' };
 
 /**
  * "plain~prata~jura~0" while the parts are still the look's own (so a page
@@ -383,6 +387,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   pills: { serviceLayout: 'pillMenu' },           // Poster
   menu: { serviceLayout: 'menu' },                // Muse, Typeblock
   cards: { serviceLayout: 'insertCards' },        // the Insert Cards mockup
+  works: { serviceLayout: 'works', buttonShape: 'visit' }, // Exhibition (removed 2026-12-01)
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
@@ -423,7 +428,7 @@ export function customPageStyle(choices: CustomChoices): PageStyle {
       headingScale: heading.sizeScale ?? 1,
       textFont: text.fontFamily,
       headingStyle: choices.headingStyle,
-      centred: choices.headingStyle === 'script'
+      centred: choices.headingStyle === 'script' || choices.headingStyle === 'silver'
         || (choices.surface === 'open' && CENTRED_TOPS.includes(choices.top)),
     },
   };

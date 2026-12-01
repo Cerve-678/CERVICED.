@@ -27,10 +27,8 @@ import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
-import { ExhibitionHero } from "./heroes/ExhibitionHero";
-import { SkyHero } from "./heroes/SkyHero";
 import { PlannerHero } from "./heroes/PlannerHero";
-import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
+import { outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
@@ -590,29 +588,6 @@ function ProfileHeroLayoutBody({
         </View>
       );
     }
-    case "pillowTop": {
-      // Puffy: the logo as a puffy rounded square catching the light, the
-      // name in a round, soft face, what they do and where in lower case.
-      const area = location.split(",")[0]?.trim();
-      const phrase = [kickerPhrase(kicker).toLowerCase(), area ? `in ${area}` : ""].filter(Boolean).join(" ");
-      return (
-        <View style={layout.puffyWrap}>
-          <View style={[layout.pillowBox, { shadowColor: accent }]}>
-            <View style={layout.logoNoGap}>{renderLogo(PILLOW_SIZE)}</View>
-            <View style={layout.pillowLight} pointerEvents="none">
-              <CushionLight dark={false} radius={Math.round(PILLOW_SIZE * 0.26)} />
-            </View>
-          </View>
-          <View style={[layout.tickRow, layout.puffyNameRow]} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[layout.puffyName, { color: heroText }, pickedName(30), shadow]} numberOfLines={2}>{name}</Text>
-            {tick}
-          </View>
-          {phrase ? <Text style={[layout.puffyPhrase, { color: heroSub }, shadow]} numberOfLines={2}>{phrase}</Text> : null}
-          <View style={layout.haloDetails}>{details}</View>
-        </View>
-      );
-    }
-
     case "rawGrid": {
       // Raw: what they do and where in typewriter type, the name massive in
       // heavy caps, a ruled row (logo, rating, Book), then a chosen photo
@@ -1671,36 +1646,6 @@ function ProfileHeroLayoutBody({
         />
       );
 
-    case "skyBadge":
-      // Sky Badge: the name in blackletter chrome in a chrome oval over clouds (heroes/SkyHero).
-      return (
-        <SkyHero
-          name={name}
-          kicker={kicker}
-          location={location}
-          heroText={heroText}
-          renderLogo={renderLogo}
-          details={details}
-          tick={tick}
-        />
-      );
-
-    case "exhibitPoster":
-      // Exhibition: a gallery poster, the name in giant thin capitals with a chrome ribbon woven through (heroes/ExhibitionHero).
-      return (
-        <ExhibitionHero
-          name={name}
-          kicker={kicker}
-          location={location}
-          heroText={heroText}
-          heroSub={heroSub}
-          renderLogo={renderLogo}
-          details={details}
-          tick={tick}
-          onBookNow={onBookNow}
-        />
-      );
-
     case "desktopWindow":
       // Desktop: the name in bubble chrome inside a chrome window, a ticker and a chrome Book button (heroes/DesktopHero).
       return (
@@ -2104,9 +2049,6 @@ const ECHO_LIFT = 60;
 /** Raw's logo, in the first cell of its ruled row. */
 const RAW_LOGO_SIZE = 40;
 
-/** Puffy's pillow logo. */
-const PILLOW_SIZE = 112;
-
 /** Cover Story's barcode: the width of each bar in turn. */
 const BARCODE = [1, 0.5, 1.6, 0.6, 1, 2, 0.5, 1, 0.6, 1.8, 0.5, 1.2, 0.6, 1, 2.2, 0.5] as const;
 
@@ -2145,13 +2087,6 @@ const layout = StyleSheet.create({
   echoTagText: { fontFamily: "LibreBaskerville-Italic", fontSize: 12 },
   echoFoot: { alignItems: "center", gap: 9, marginTop: 18 },
   storeWrap: { paddingBottom: 22 },
-  // Puffy's top.
-  puffyWrap: { alignItems: "center", paddingHorizontal: 20, marginTop: 20, marginBottom: 26 },
-  pillowBox: { width: PILLOW_SIZE, height: PILLOW_SIZE, shadowOffset: { width: 0, height: 14 }, shadowOpacity: 0.35, shadowRadius: 18, elevation: 6 },
-  pillowLight: { position: "absolute", top: 0, left: 0, width: PILLOW_SIZE, height: PILLOW_SIZE, borderRadius: Math.round(PILLOW_SIZE * 0.26), overflow: "hidden" },
-  puffyNameRow: { marginTop: 18, justifyContent: "center" },
-  puffyName: { fontFamily: "Fredoka_600SemiBold", fontSize: 30, lineHeight: 36, textAlign: "center", flexShrink: 1 },
-  puffyPhrase: { fontFamily: "Fredoka_600SemiBold", fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 4 },
   // Raw's top.
   rawWrap: { paddingBottom: 22 },
   rawPad: { paddingHorizontal: 16, paddingTop: 8 },

@@ -200,20 +200,22 @@ export function DesktopHero({
   tick: React.ReactNode;
   onBookNow?: (() => void) | undefined;
 }) {
-  const { lead, script: rest } = artistNameParts(name);
   const area = location.split(",")[0]?.trim() ?? "";
-  const line = [rest, kicker, area].filter(Boolean).join(" · ").toUpperCase();
+  const line = [kicker, area].filter(Boolean).join(" · ").toUpperCase();
   const windowCard = heroIsDark ? "#14111C" : "#FFFFFF";
   const windowInk = heroIsDark ? "#F2ECFA" : "#1F1A2B";
-  const tickerWords = [kicker, area, rest].filter(Boolean).join(" ★ ").toUpperCase() || name.toUpperCase();
+  const tickerWords = [name, kicker, area].filter(Boolean).join(" ★ ").toUpperCase();
   return (
     <View style={styles.wrap}>
       <OsWindow title={desktopProgramName(name)} accent={accent} card={windowCard} padded={false}>
         <View style={styles.top}>
           <View style={styles.logo}>{renderLogo(40)}</View>
           <ChromeText
-            text={lead.toLowerCase()}
+            // The whole name, on two lines when it's long (owner, 2026-12-01:
+            // a big first word over the rest in small caps read as two names).
+            text={name.trim().toLowerCase()}
             accessibilityLabel={name}
+            maxLines={2}
             fontFamily="LilitaOne-Regular"
             fontSize={104}
             advance={0.5}
@@ -230,7 +232,7 @@ export function DesktopHero({
           <View style={styles.details}>{details}</View>
         </View>
         <View style={styles.stickerSpot}>
-          <StarburstSticker colour={neonHue(accent, 0.5)} label={"HELLO!"} />
+          <StarburstSticker colour={neonHue(accent, 0.5)} label={"HELLO!"} size={64} />
         </View>
       </OsWindow>
       <View style={styles.tickerWrap}>
@@ -277,7 +279,8 @@ const styles = StyleSheet.create({
   lineRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 2, paddingHorizontal: 8 },
   line: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 16, letterSpacing: 2.6, textAlign: "center", flexShrink: 1 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 14 },
-  stickerSpot: { position: "absolute", right: 8, top: 40, transform: [{ rotate: "14deg" }] },
+  // In the top corner, level with the logo, clear of the whole name now it runs the full width.
+  stickerSpot: { position: "absolute", right: 8, top: 6, transform: [{ rotate: "14deg" }] },
   sticker: { alignItems: "center", justifyContent: "center" },
   stickerText: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 13, color: "#FFFFFF", textAlign: "center" },
   tickerWrap: { marginTop: 16, marginHorizontal: -16, borderTopWidth: 2, borderBottomWidth: 2, borderColor: OS_FRAME },

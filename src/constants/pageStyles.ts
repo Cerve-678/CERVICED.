@@ -61,9 +61,8 @@ export type PageStyleKey =
   | 'capsule'
   | 'moodboard'
   | 'latte'
-  // 2026-11-29, the owner's picks from the two concept boards: Puffy and Raw
-  // from the second, Lookbook and Cover Story from the first.
-  | 'puffy'
+  // 2026-11-29, the owner's picks from the two concept boards: Raw from the
+  // second, Lookbook and Cover Story from the first (Puffy removed 2026-12-01).
   | 'raw'
   | 'lookbook'
   | 'coverStory'
@@ -82,10 +81,8 @@ export type PageStyleKey =
   | 'mercury'
   | 'chromeDoll'
   | 'object'
-  | 'skyBadge'
   | 'stepped'
   | 'desktop'
-  | 'exhibition'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -126,17 +123,14 @@ export type PageHeading =
   | 'neonScript' // a lowercase handwritten word in the accent, glowing like a lit tube on a dark page (Neon)
   | 'pillMark' // a small pill in a quiet tone, then a soft lowercase title (Capsule)
   | 'pourSerif' // a plain serif title on the section's band, in the band's own ink (Latte)
-  | 'puffyTitle' // a round, soft title in Fredoka inside its cushion, "hi, I'm …" for the About (Puffy)
   | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
   | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
-  | 'exhibitTitle' // a big thin serif word, then an italic one, like a gallery's room titles ("The works", "On the wall") (Exhibition)
   | 'osBar' // the section's name as a file name in a chrome window's title bar beside three glass bubbles (Desktop)
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
-  | 'skyCaps' // engraved caps in polished silver chrome, centred (Sky Badge)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of chrome in the accent rimmed in silver, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
@@ -179,7 +173,6 @@ export type PageCards =
   | 'oval' // the whole content area is one tall oval of glass outlined in the accent with a soft glow, the sections straight on it (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
-  | 'cushion' // a puffy card: big round corners, a soft drop shadow and a light catching its top, the heading inside (Puffy)
   | 'window' // each section a computer window: a silver ring, a dark frame, a chrome title bar named like a file, the content on their card colour (Desktop)
   | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
@@ -214,7 +207,6 @@ export type PagePolicies =
   | 'settingsRows' // the label on the left, the policy on the right, a fine line between rows (Pure)
   | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
   | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
-  | 'visitorInfo' // two columns straight on the page, tiny spaced caps over each policy, like a gallery's visitor information (Exhibition)
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
   | 'steps'      // outlined boxes stepping in from the left, a condensed caps label over each policy (Stepped)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
@@ -277,19 +269,16 @@ export type PageHero =
   | 'tallCapsule' // their chosen photo in a tall capsule; beside it the logo with the name in light lowercase to its right, area and pill chips of what they do; no Book button (Capsule)
   | 'collage' // up to four chosen photos layered at angles as captioned white prints, one round, the name in huge thin lowercase across their foot, an italic line and an outline Book pill under it (Moodboard)
   | 'pourTop' // the palest band of the pour: their logo, the name huge in an italic serif, what they do and where in spaced caps (Latte)
-  | 'pillowTop' // the logo as a puffy rounded square that catches the light, the name in a round, soft face under it (Puffy)
   | 'rawGrid'   // what they do and where in typewriter type, the name massive in heavy caps, a ruled row of facts, then a chosen photo edge to edge (Raw)
   | 'lookGrid'  // four chosen photos edge to edge in a grid, the name in spaced serif caps on a plate in the middle (Lookbook)
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
-  | 'skyBadge' // a cloudy sky (night when the top is dark) with the first word of the name in blackletter chrome inside a polished chrome oval, a spiky star, what they do and where in engraved caps (Sky Badge)
-  | 'exhibitPoster' // a gallery poster: the first word of the name split over two lines in giant thin capitals cropped by the edges, a ribbon of chrome woven through it, the month and year like an exhibition's run, "Book a visit" between two rules (Exhibition)
-  | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the first word of the name in bubble chrome of the accent, a starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
-  | 'objectTop' // editorial: a small logo and their area on one line, the first word of the name enormous in condensed caps the width of the page, the rest and what they do small under it (Object)
+  | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in bubble chrome of the accent, a starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
+  | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
   | 'dollTop' // long spiky stars round the name in a big script of chrome in the accent rimmed in silver, what they do in silver chrome italic caps (Chrome Doll)
-  | 'mercuryTop' // drops of mercury round the first word of the name swelling in lowercase liquid chrome, the rest of the name, what they do and where in spaced caps (Mercury)
+  | 'mercuryTop' // drops of mercury round the name swelling in lowercase liquid chrome, what they do and where in spaced caps (Mercury)
   | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script, what they do and where in glowing handwriting (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
@@ -413,7 +402,7 @@ export type ServiceLayout =
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
   | 'insertCards' // each service on a small card with an inner frame, tilted a little, like a parcel's thank-you card (Custom's Cards)
   | 'slots'     // no photos: the length in small caps on the left like a diary's time, the name and price on a card with an accent edge (Planner)
-  | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Exhibition)
+  | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
@@ -428,7 +417,6 @@ export type PhotoLayout =
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
-  | 'wall'     // the first photo hung big with a museum label under it, the next three small in a row (Exhibition)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
   | 'taped';    // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
@@ -450,8 +438,7 @@ export type ButtonShape =
   | 'darkPill' // a full pill in the page's ink (dark on a pale page, pale on a dark one), the word in lowercase (Capsule)
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
   | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
-  | 'pillow'   // a puffy pill in the accent that catches the light, the word in a round soft face (Puffy)
-  | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Exhibition)
+  | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Custom's The Works)
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
@@ -883,13 +870,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-11-29: the owner's picks from the concept boards.
   {
-    key: 'puffy', name: 'Puffy', description: 'Soft and squishy: your logo and buttons like little pillows, cushiony cards, a round friendly font',
-    heading: 'puffyTitle', cards: 'cushion', policies: 'softTiles', logo: 'rounded',
-    hero: 'pillowTop', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    roundedPhotos: true, buttonShape: 'pillow', nameFontPickable: true,
-  },
-  {
     key: 'raw', name: 'Raw', description: 'Bold and stripped back: your name massive in heavy capitals, thick black lines, typewriter text',
     heading: 'rawIndex', cards: 'thickRule', policies: 'definition', logo: 'sharp',
     hero: 'rawGrid', aboutInHero: false,
@@ -992,13 +972,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'menu', photoLayout: 'feature', buttonShape: 'square',
   },
   {
-    key: 'skyBadge', name: 'Sky Badge', description: 'Your name in blackletter chrome inside a chrome oval badge over clouds, frosted glass cards, arched photos',
-    heading: 'skyCaps', cards: 'frosted', policies: 'hairline', logo: 'circle',
-    hero: 'skyBadge', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    photoLayout: 'arches', buttonShape: 'outline',
-  },
-  {
     // The owner asked for it without the diagonal stepped-letter top: the
     // plain centred top with the name in Anton caps, and the stepping in the
     // body (heroes/SteppedRail).
@@ -1016,14 +989,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'desktopWindow', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'osRows', photoLayout: 'files', buttonShape: 'osPill', bookLabel: 'Add', pagePattern: 'osGrid',
-  },
-  {
-    // The whole page as mocked: a gallery poster (heroes/ExhibitionHero).
-    key: 'exhibition', name: 'Exhibition', description: 'A gallery poster: your name in giant thin capitals with a chrome ribbon woven through, your services as the works',
-    heading: 'exhibitTitle', cards: 'open', policies: 'visitorInfo', logo: 'square',
-    hero: 'exhibitPoster', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
-    serviceLayout: 'works', photoLayout: 'wall', buttonShape: 'visit',
   },
 ];
 
@@ -1217,26 +1182,6 @@ export function customHeadingPair(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
   return words.length > 1 ? [words[0]!, words.slice(1).join(' ')] : ['', words[0] ?? ''];
 }
-
-/** Exhibition's room titles: a plain word, then an italic one, as a gallery
- *  names its rooms ("The works", "On the wall", "Visitor information"). */
-export const EXHIBITION_TITLES: Record<PageSectionKey, [string, string]> = {
-  about: ['About the', 'artist'],
-  policies: ['Visitor', 'information'],
-  services: ['The', 'works'],
-  reviews: ['In', 'review'],
-  hours: ['Opening', 'hours'],
-  contact: ['Find', 'us'],
-  info: ['Good to', 'know'],
-  portfolio: ['On the', 'wall'],
-  specialities: ['The', 'specialities'],
-  policyPages: ['The full', 'policy'],
-  keyInfo: ['Key', 'information'],
-  faq: ['Often', 'asked'],
-  aftercare: ['After', 'care'],
-  custom: ['More', 'information'],
-  disclaimer: ['The', 'small print'],
-};
 
 /** Hush's section titles: small quiet words, drawn in spaced caps between hairlines. */
 export const HUSH_TITLES: Record<PageSectionKey, string> = {

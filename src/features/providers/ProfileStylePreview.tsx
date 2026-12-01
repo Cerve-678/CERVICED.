@@ -53,7 +53,6 @@ import {
   StyledPolicyList,
   type PageStylePalette,
   capsuleServiceSurface,
-  CushionLight,
   RAW_MONO,
   LatteBookBar,
   pourBandStyle,
@@ -305,7 +304,7 @@ export function ProfileStylePreview({
     : null;
   const surface = serviceCardSurface(pageStyle, { card: OP.card, accent, sheet: OP.bg });
   const arches = pageStyle.serviceLayout === "archTiles";
-  // Exhibition: the works two across, with no photos.
+  // Custom's The Works: two across, with no photos.
   const works = pageStyle.serviceLayout === "works";
   const tiles = pageStyle.serviceLayout === "tiles" || arches || works;
   // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
@@ -322,7 +321,6 @@ export function ProfileStylePreview({
   const osRows = pageStyle.serviceLayout === "osRows";
   const osBook = pageStyle.buttonShape === "osPill";
   const visitBook = pageStyle.buttonShape === "visit";
-  const pillowBook = pageStyle.buttonShape === "pillow";
   const chromeBook = pageStyle.buttonShape === "chrome";
   const dollBook = pageStyle.buttonShape === "dollPill";
   const spotlight = pageStyle.serviceLayout === "spotlight";
@@ -679,7 +677,6 @@ export function ProfileStylePreview({
             >
               {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
               {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
-              {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
               {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
               <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
                 {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
@@ -741,12 +738,11 @@ export function ProfileStylePreview({
                     <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
                   </View>
                 )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, pillowBook && [styles.bookPillow, { shadowColor: accent }], chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
-                  {pillowBook ? <CushionLight dark={false} radius={100} /> : null}
+                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
                   {chromeBook ? <ChromeSheen radius={100} /> : null}
                   {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
                   {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], pillowBook && styles.bookPillowText, chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook || pillowBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
@@ -951,8 +947,6 @@ const styles = StyleSheet.create({
   bookDollText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontStyle: "italic" },
   bookChrome: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
   bookChromeText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular" },
-  bookPillow: { overflow: "hidden", shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 5 } },
-  bookPillowText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400" },
   specName: { fontFamily: "Archivo-ExtraBold", letterSpacing: 0.3 },
   specMeta: { fontFamily: RAW_MONO },
   lookName: { fontFamily: "Bellefair-Regular", fontWeight: "400", letterSpacing: 2 },
@@ -996,7 +990,7 @@ const styles = StyleSheet.create({
   bookSquare: { borderRadius: 2 },
   // Stepped (2026-12-01).
   bookBlock: { borderRadius: 4 },
-  // Exhibition (2026-12-01).
+  // Custom's The Works (from Exhibition, 2026-12-01).
   bookVisit: { backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 1.5, borderBottomWidth: 1.5 },
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
