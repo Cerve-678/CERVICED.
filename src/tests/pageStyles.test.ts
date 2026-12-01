@@ -1,14 +1,14 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
-import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength, stepIndent } from '../features/providers/heroes/SteppedRail';
 import { desktopProgramName, desktopWindowTitle } from '../features/providers/heroes/DesktopHero';
-import { capsWidth, exhibitionHalves, exhibitionLetterSize, exhibitionRun } from '../features/providers/heroes/ExhibitionHero';
-import { EXHIBITION_TITLES } from '../constants/pageStyles';
+import { objectNameLayout } from '../features/providers/heroes/ObjectHero';
+import { balancedLines } from '../features/providers/heroes/ChromeText';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
@@ -95,7 +95,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped', 'desktop', 'exhibition',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop',
     ]);
   });
 
@@ -434,7 +434,7 @@ describe('which styles show the picked name font', () => {
       'poster', 'hibiscus', 'storefront',
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
-      'puffy', 'raw', 'lookbook', 'coverStory',
+      'raw', 'lookbook', 'coverStory',
     ].sort());
   });
 
@@ -610,7 +610,7 @@ describe('Ledger', () => {
 });
 
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'puffy', 'raw', 'lookbook', 'coverStory'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -882,9 +882,8 @@ describe('Latte', () => {
   });
 });
 
-describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the concept boards)', () => {
+describe('Raw, Lookbook and Cover Story (owner, 2026-11-29, from the concept boards; Puffy removed 2026-12-01)', () => {
   const own = {
-    puffy: { hero: 'pillowTop', heading: 'puffyTitle', cards: 'cushion', buttonShape: 'pillow' },
     raw: { hero: 'rawGrid', heading: 'rawIndex', cards: 'thickRule', serviceLayout: 'specRows' },
     lookbook: { hero: 'lookGrid', heading: 'lookLabel', serviceLayout: 'lookTiles' },
     coverStory: { hero: 'magCover', heading: 'mastRule', serviceLayout: 'contents' },
@@ -907,7 +906,6 @@ describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the conc
     expect(heroPhotoPickLimit(getPageStyle('raw'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('lookbook'))).toBe(4);
     expect(heroPhotoPickLimit(getPageStyle('coverStory'))).toBe(1);
-    expect(heroPhotoPickLimit(getPageStyle('puffy'))).toBe(0);
   });
 
   it('gives every section a Lookbook label', () => {
@@ -915,17 +913,12 @@ describe('Puffy, Raw, Lookbook and Cover Story (owner, 2026-11-29, from the conc
     expect(LOOK_LABELS.services).toBe('THE LOOKS');
   });
 
-  it('starts the photo-edged tops under the header buttons, and keeps Puffy and Raw where they were', () => {
+  it('starts the photo-edged tops under the header buttons, and keeps Raw where it was', () => {
     expect(heroTopPadding('lookGrid', true, 140)).toBe(156);
     expect(heroTopPadding('magCover', true, 140)).toBe(156);
-    expect(heroTopPadding('pillowTop', false, 140)).toBe(100);
     expect(heroTopPadding('rawGrid', true, 90)).toBe(100);
   });
 
-  it('draws Puffy\'s cushions softer on a pale card than a dark one', () => {
-    expect(cushionSurface('#FFFFFF').shadowOpacity).toBeLessThan(cushionSurface('#1F1A1C').shadowOpacity as number);
-    expect(cushionSurface('#FFFFFF').borderRadius).toBe(24);
-  });
 });
 
 describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', () => {
@@ -1251,25 +1244,6 @@ describe('Object (owner, 2026-12-01, the chrome mockups, without the blob over t
   });
 });
 
-describe('Sky Badge (owner, 2026-12-01, the chrome mockups)', () => {
-  it('has its own badge top and chrome caps titles, used by no other fixed style', () => {
-    const sky = getPageStyle('skyBadge');
-    const own = { hero: 'skyBadge', heading: 'skyCaps' } as const;
-    for (const [part, value] of Object.entries(own)) {
-      expect(sky[part as keyof typeof sky]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'skyBadge')) {
-        expect(other[part as keyof typeof other]).not.toBe(value);
-      }
-    }
-  });
-
-  it('sits its sections on frosted glass and its photos in arches, like the mockup', () => {
-    const sky = getPageStyle('skyBadge');
-    expect(sky.cards).toBe('frosted');
-    expect(sky.photoLayout).toBe('arches');
-  });
-});
-
 describe('Stepped (owner, 2026-12-01, the chrome layouts, without the stepped-letter top)', () => {
   it('has its own rails, outlined numbers, staircase photos, stepped policies and block buttons, used by no other fixed style', () => {
     const stepped = getPageStyle('stepped');
@@ -1339,46 +1313,30 @@ describe('Desktop (owner, 2026-12-01, the chrome layouts, as mocked)', () => {
   });
 });
 
-describe('Exhibition (owner, 2026-12-01, the chrome layouts, the whole page as mocked)', () => {
-  it('has its own poster top, room titles, works, visit buttons, wall and visitor information, used by no other fixed style', () => {
-    const exhibition = getPageStyle('exhibition');
-    const own = {
-      hero: 'exhibitPoster', heading: 'exhibitTitle', policies: 'visitorInfo',
-      serviceLayout: 'works', photoLayout: 'wall', buttonShape: 'visit',
-    } as const;
-    for (const [part, value] of Object.entries(own)) {
-      expect(exhibition[part as keyof typeof exhibition]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'exhibition')) {
-        expect(other[part as keyof typeof other]).not.toBe(value);
-      }
-    }
+describe('Chrome names kept whole (owner, 2026-12-01: Mercury, Object and Desktop split the name)', () => {
+  it('breaks a name into even lines, keeping words whole', () => {
+    expect(balancedLines('halo lash & brow', 2)).toEqual(['halo lash', '& brow']);
+    expect(balancedLines('glow', 2)).toEqual(['glow']);
+    const three = balancedLines('the beauty room by amara', 3);
+    expect(three).toHaveLength(3);
+    expect(three.join(' ')).toBe('the beauty room by amara');
+    expect(Math.max(...three.map(l => l.length))).toBe('the beauty'.length);
+    expect(balancedLines('halo lash & brow', 1)).toEqual(['halo lash & brow']);
   });
 
-  it('names its rooms as the mockup does', () => {
-    expect(EXHIBITION_TITLES.services).toEqual(['The', 'works']);
-    expect(EXHIBITION_TITLES.portfolio).toEqual(['On the', 'wall']);
-    expect(EXHIBITION_TITLES.policies).toEqual(['Visitor', 'information']);
-    expect(EXHIBITION_TITLES.reviews).toEqual(['In', 'review']);
+  it('draws the whole name on Object, at most three lines, never wider than the page', () => {
+    const short = objectNameLayout('Glow', 394);
+    expect(short.lines).toEqual(['GLOW']);
+    expect(short.size).toBe(168);
+    const long = objectNameLayout('Halo Lash & Brow', 394);
+    expect(long.lines.join(' ')).toBe('HALO LASH & BROW');
+    expect(long.lines.length).toBeLessThanOrEqual(3);
+    for (const line of long.lines) expect(line.length * 0.47 * long.size).toBeLessThanOrEqual(394);
   });
+});
 
-  it('splits the first word of the name over two lines, the first getting the extra letter', () => {
-    expect(exhibitionHalves('Halo Lash & Brow')).toEqual(['HA', 'LO']);
-    expect(exhibitionHalves('Glow')).toEqual(['GL', 'OW']);
-    expect(exhibitionHalves('Beautiful Brows')).toEqual(['BEAUT', 'IFUL']);
-    expect(exhibitionHalves('A Lash Studio')).toEqual(['A', '']);
-  });
-
-  it('draws short halves at the mockup\'s size and shrinks long ones so only a little runs off the edge', () => {
-    expect(exhibitionLetterSize(['HA', 'LO'])).toBe(230);
-    const long: [string, string] = ['BEAUT', 'IFUL'];
-    const size = exhibitionLetterSize(long);
-    expect(size).toBeLessThan(230);
-    // The widest half runs at most about an eighth past the 390pt poster.
-    expect(Math.max(capsWidth(long[0]), capsWidth(long[1])) * size).toBeLessThanOrEqual(390 * 1.12 + 0.01);
-  });
-
-  it('sets the month and year like an exhibition run', () => {
-    expect(exhibitionRun(new Date(2026, 11, 1))).toEqual(['12', '.26']);
-    expect(exhibitionRun(new Date(2027, 0, 9))).toEqual(['01', '.27']);
+describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy)', () => {
+  it('reads a saved removed style as an unknown key, so the page falls back', () => {
+    for (const key of ['skyBadge', 'exhibition', 'puffy']) expect(isPageStyleKey(key)).toBe(false);
   });
 });

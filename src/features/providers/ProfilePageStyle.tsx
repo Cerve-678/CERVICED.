@@ -17,7 +17,6 @@ import {
   chapterHeading,
   LOOK_LABELS,
   customHeadingPair,
-  EXHIBITION_TITLES,
   headingPair,
   HUSH_TITLES,
   PAGE_SECTION_TITLES,
@@ -503,24 +502,6 @@ export function PageSectionHeading({
         </Text>
       );
     }
-    case "skyCaps":
-      // Sky Badge: engraved caps in polished silver chrome, centred, rimmed in
-      // dark ink so the silver reads on a pale page too.
-      return (
-        <View {...a11y} style={headingStyles.skyTitle}>
-          <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
-        </View>
-      );
-    case "exhibitTitle": {
-      // Exhibition: a room title, a thin serif word then an italic one.
-      const [plain, italic] = custom ? customHeadingPair(custom) : EXHIBITION_TITLES[section];
-      return (
-        <Text {...a11y} style={[headingStyles.exhibitPlain, { color: ink }]}>
-          {plain ? `${plain} ` : ""}
-          <Text style={headingStyles.exhibitItalic}>{italic}</Text>
-        </Text>
-      );
-    }
     case "osBar":
       // Desktop: the title bar is drawn by the window (SectionFrame); anywhere
       // a section has no window, its file name in heavy caps.
@@ -759,13 +740,6 @@ export function PageSectionHeading({
           <Text style={[headingStyles.appBold, headingStyles.gridTitle, { color: ink }]} numberOfLines={1}>{title}</Text>
         </View>
       );
-    case "puffyTitle":
-      // Puffy: a round, soft title inside its cushion, lower case.
-      return (
-        <Text {...a11y} style={[headingStyles.puffyTitle, { color: ink }]} numberOfLines={2}>
-          {custom ?? PUFFY_TITLES[section]}
-        </Text>
-      );
     case "rawIndex":
       // Raw: heavy caps on the left, the section's number in typewriter type on the right.
       return (
@@ -830,6 +804,16 @@ export function PageSectionHeading({
           <View {...a11y} accessible style={[headingStyles.custom, centred && headingStyles.customStackCentred, legend]}>
             {text()}
             <View style={[headingStyles.customBar, { backgroundColor: accent }]} />
+          </View>
+        );
+      }
+      if (picks.headingStyle === "silver") {
+        // Silver Caps (Sky Badge's titles until that style was removed,
+        // 2026-12-01): engraved Cinzel caps in polished silver chrome,
+        // centred, rimmed in dark ink so the silver reads on a pale page too.
+        return (
+          <View {...a11y} style={[headingStyles.silverTitle, legend]}>
+            <ChromeText text={title.toUpperCase()} fontFamily="Cinzel-Bold" fontSize={28} advance={0.78} letterSpacing={2} metal="silver" outline="#1B1E22" depth={1} />
           </View>
         );
       }
@@ -1051,15 +1035,9 @@ function PageSectionSurface({
       >
         <LinearGradient colors={palette.highlightColors} style={StyleSheet.absoluteFill} />
         <HeadingLine headingRight={headingRight}>
-          {/* Classic's plain title, or the style's own when a style frosts its
-              cards with a heading of its own (Sky Badge's chrome caps). */}
-          {pageStyle && pageStyle.heading !== "plain" ? (
-            <PageSectionHeading section={section} palette={palette} title={title} />
-          ) : (
-            <Text accessibilityRole="header" style={[headingStyles.plain, { color: palette.text }]}>
-              {title?.trim() || PAGE_SECTION_TITLES[section]}
-            </Text>
-          )}
+          <Text accessibilityRole="header" style={[headingStyles.plain, { color: palette.text }]}>
+            {title?.trim() || PAGE_SECTION_TITLES[section]}
+          </Text>
         </HeadingLine>
         {children}
       </BlurView>
@@ -1152,20 +1130,6 @@ function PageSectionSurface({
             {children}
           </View>
         )}
-      </View>
-    );
-  }
-
-  if (pageStyle.cards === "cushion" && !bare) {
-    // Puffy: the heading inside a cushion, a soft drop shadow under it and a
-    // light catching its top left, as if it were stuffed.
-    return (
-      <View style={[surfaceStyles.solid, surfaceStyles.softCard, cushionSurface(palette.cardBackground, palette.accent), { borderRadius: CUSHION_RADIUS }, square && surfaceStyles.square, style]}>
-        <CushionLight dark={isDarkColor(palette.cardBackground)} radius={square ? 0 : CUSHION_RADIUS} gloss={false} />
-        <HeadingLine headingRight={headingRight}>
-          <PageSectionHeading section={section} palette={palette} title={title} color={palette.text} />
-        </HeadingLine>
-        {children}
       </View>
     );
   }
@@ -1431,7 +1395,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript" || style.heading === "skyCaps"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1556,25 +1520,6 @@ export function litSurface(card: string, accent: string, sheet: string): ViewSty
   };
 }
 
-/** Puffy's section titles: soft, lower case words. */
-const PUFFY_TITLES: Record<PageSectionKey, string> = {
-  about: "hello!",
-  policies: "good to know",
-  services: "services",
-  reviews: "reviews",
-  hours: "opening hours",
-  contact: "say hi",
-  info: "a little more",
-  portfolio: "my work",
-  specialities: "what I love",
-  policyPages: "before you book",
-  keyInfo: "key information",
-  faq: "questions",
-  aftercare: "aftercare",
-  custom: "more information",
-  disclaimer: "disclaimer",
-};
-
 /** Which of Capsule's two tones each heading's pill mark is in: they take
  *  turns, accent tint then card colour, in the order the profile draws its sections. */
 const CAPSULE_MARK_TONE: Record<PageSectionKey, 0 | 1> = {
@@ -1648,61 +1593,6 @@ export function LatteBookBar({
   );
 }
 
-/** Puffy's cushions: big round corners and a soft drop shadow (stronger on a
- *  dark card, where a pale one would vanish). */
-export const CUSHION_RADIUS = 28;
-
-export function cushionSurface(card: string, accent?: string): ViewStyle {
-  // Owner, 2026-11-29: "puffy doesn't look that puffy". A deep, soft shadow
-  // tinted with the accent (black on a dark card, where a tint would vanish)
-  // and a pale rim along the edge, so each cushion sits up off the page.
-  const dark = isDarkColor(card);
-  return {
-    backgroundColor: card,
-    borderWidth: 1,
-    borderColor: dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.9)",
-    borderRadius: 24,
-    shadowColor: dark ? "#000000" : accent ? blend(accent, "#3A2228", 0.35) : "#6B4A52",
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: dark ? 0.6 : 0.24,
-    shadowRadius: 22,
-    elevation: 6,
-    overflow: "visible",
-  };
-}
-
-/**
- * What makes a cushion look stuffed: light catching its top left, shade
- * gathering in its bottom right, and (on small things like the logo, a tile
- * or a button) a soft gloss near the top. Drawn under the content, clipped
- * to the shape's own corners. Fainter on a dark surface.
- */
-export function CushionLight({ dark, radius, gloss = true }: { dark: boolean; radius: number; gloss?: boolean }) {
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
-      <LinearGradient
-        colors={dark ? ["rgba(255,255,255,0.12)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.9)", "rgba(255,255,255,0)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.55, y: 0.55 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        colors={["rgba(0,0,0,0)", dark ? "rgba(0,0,0,0.38)" : "rgba(70,30,40,0.12)"]}
-        start={{ x: 0.45, y: 0.45 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      {gloss ? (
-        <View style={[cushionGloss.oval, { backgroundColor: dark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.6)" }]} />
-      ) : null}
-    </View>
-  );
-}
-
-const cushionGloss = StyleSheet.create({
-  oval: { position: "absolute", top: "8%", left: "8%", width: "42%", height: "20%", borderRadius: 999, transform: [{ rotate: "-10deg" }] },
-});
-
 /** Raw's typewriter type: the phone's own monospaced face, so nothing new is bundled. */
 export const RAW_MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 
@@ -1757,9 +1647,6 @@ export function serviceCardSurface(
     }
     case "capsule":
       return capsuleServiceSurface(colours.accent, colours.sheet, colours.card, 0);
-    case "cushion":
-      // Puffy: each service a small cushion of its own.
-      return cushionSurface(colours.card, colours.accent);
     case "thickRule":
       // Raw: each service a row on the page over a fine ink rule.
       return {
@@ -2150,14 +2037,11 @@ export function StyledPolicyList({
   if (layout === "softTiles") {
     // Soft Focus: round tiles tinted with the accent, inside the section's card.
     const tile = blend(palette.accent, palette.cardBackground, isDarkColor(palette.cardBackground) ? 0.72 : 0.8);
-    // Puffy: each tile a little cushion of its own.
-    const puffy = palette.pageStyle?.cards === "cushion";
     const tileInk = onAccentInk(tile);
     return (
       <View style={policyStyles.grid}>
         {rows.map(row => (
-          <View key={row.label} style={[policyStyles.cell, policyStyles.softTile, { backgroundColor: tile }, square && policyStyles.square, puffy && [cushionSurface(tile, palette.accent), policyStyles.puffyTile]]}>
-            {puffy ? <CushionLight dark={isDarkColor(tile)} radius={square ? 0 : 22} /> : null}
+          <View key={row.label} style={[policyStyles.cell, policyStyles.softTile, { backgroundColor: tile }, square && policyStyles.square]}>
             <Text style={[policyStyles.softLabel, { color: tileInk.text }, tf]}>{row.label}</Text>
             <Text style={[policyStyles.smallValue, { color: tileInk.sub }, tf]}>{row.value}</Text>
             {row.notes?.map(note => (
@@ -2339,29 +2223,6 @@ export function StyledPolicyList({
             {row.tag ? (
               <View style={[policyStyles.columnTag, { borderColor: ink.text }]}>
                 <Text style={[policyStyles.columnTagText, { color: ink.text }]}>{row.tag.toUpperCase()}</Text>
-              </View>
-            ) : null}
-          </View>
-        ))}
-      </View>
-    );
-  }
-
-  if (layout === "visitorInfo") {
-    // Exhibition: two columns straight on the page, tiny spaced caps over each
-    // policy, like a gallery's visitor information.
-    return (
-      <View style={policyStyles.visitorGrid}>
-        {rows.map(row => (
-          <View key={row.label} style={policyStyles.visitorCell}>
-            <Text style={[policyStyles.visitorLabel, { color: ink.sub }]}>{row.label.toUpperCase()}</Text>
-            <Text style={[policyStyles.visitorValue, { color: ink.text }]}>{row.value}</Text>
-            {row.notes?.map(note => (
-              <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
-            ))}
-            {row.tag ? (
-              <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -2832,8 +2693,7 @@ function AccordionPolicies({
 }
 
 const headingStyles = StyleSheet.create({
-  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
-  puffyTitle: { fontFamily: "Fredoka_600SemiBold", fontSize: 20, lineHeight: 26, marginBottom: 10 },
+  // Raw, Lookbook and Cover Story (2026-11-29).
   rawRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12, alignSelf: "stretch" },
   rawTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, flexShrink: 1 },
   rawNumber: { fontFamily: RAW_MONO, fontSize: 12, lineHeight: 19 },
@@ -2960,10 +2820,8 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
-  skyTitle: { alignSelf: "stretch", marginBottom: 6 },
+  silverTitle: { alignSelf: "stretch", marginBottom: 6 },
   // Bodoni has no italic here, so the italic word is Cormorant's.
-  exhibitPlain: { fontFamily: "CormorantGaramond-Light", fontSize: 40, lineHeight: 46, letterSpacing: -0.3, marginBottom: 14 },
-  exhibitItalic: { fontFamily: "CormorantGaramond-MediumItalic" },
   osTitle: { fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 22, letterSpacing: 0.6, marginBottom: 12 },
   railCaps: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 1.6, marginBottom: 12 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
@@ -3112,11 +2970,6 @@ const policyStyles = StyleSheet.create({
   value: { fontSize: 13, lineHeight: 18 },
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
   checklist: { gap: 12 },
-  // Exhibition: visitor information in two columns.
-  visitorGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 18, rowGap: 14 },
-  visitorCell: { flexBasis: "44%", flexGrow: 1 },
-  visitorLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 10, lineHeight: 14, letterSpacing: 2 },
-  visitorValue: { fontFamily: "Jura-VariableFont_wght", fontSize: 12.5, lineHeight: 19, marginTop: 2 },
   // Desktop: a warning dialog.
   dialog: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
   warnSign: { width: 34, height: 30, alignItems: "center", justifyContent: "flex-end" },
@@ -3212,7 +3065,6 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },
-  puffyTile: { borderRadius: 22, shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.12, padding: 14 },
   softLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 18 },
   gentleList: { gap: 18, paddingTop: 2 },
   gentleRow: { alignItems: "center", gap: 4, paddingHorizontal: 8 },

@@ -21,7 +21,7 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -326,12 +326,10 @@ export function ProviderPageServices({
   const serviceSteps = pageStyle.serviceLayout === "stepRows";
   // Desktop: rows in a window, the price in heavy caps.
   const serviceOsRows = pageStyle.serviceLayout === "osRows";
-  // Exhibition: "the works", two across with no photos, "No. 1" over each.
+  // Custom's The Works: two across with no photos, "No. 1" over each.
   const serviceWorks = pageStyle.serviceLayout === "works";
   // Custom's Cards: each service on a tilted card with a fine inner frame.
   const serviceInsertCards = pageStyle.serviceLayout === "insertCards";
-  // Puffy: a puffy pill in the accent, catching the light.
-  const pillowButtons = pageStyle.buttonShape === "pillow";
   // Custom's Pills: no photos, each name in a filled pill of the accent.
   const servicePills = pageStyle.serviceLayout === "pillMenu";
   // Poster: the same, the name in bold caps with no pill (owner, 2026-11-29).
@@ -370,7 +368,7 @@ export function ProviderPageServices({
   const blockButtons = pageStyle.buttonShape === "block";
   // Desktop: a small chrome pill with a dark outline.
   const osButtons = pageStyle.buttonShape === "osPill";
-  // Exhibition: no fill, the word in an italic serif between two rules.
+  // Custom's The Works: no fill, the word in an italic serif between two rules.
   const visitButtons = pageStyle.buttonShape === "visit";
   // Stepped and Desktop: the list sits in its rail's column or its window,
   // which already keeps it off the page's edge, so its own side padding goes.
@@ -547,7 +545,6 @@ export function ProviderPageServices({
               />
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
-            {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={SV.text} /> : null}
             <View style={styles.serviceCardBlur}>
               <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
@@ -836,7 +833,6 @@ export function ProviderPageServices({
                           ],
                           darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? SV.border : SV.text }],
-                          pillowButtons && [styles.pillowButton, { shadowColor: adaptiveAccentColor, shadowOpacity: fullyBooked ? 0 : 0.4 }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
                           dollButtons && !fullyBooked && styles.dollButton,
                           blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
@@ -866,7 +862,6 @@ export function ProviderPageServices({
                             glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
                             darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: darkPillInk }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
-                            pillowButtons && !fullyBooked && [styles.pillowButtonText, { color: pillInk }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
                             blockButtons && !fullyBooked && [styles.blockButtonText, { color: OP.bg }],
@@ -888,14 +883,13 @@ export function ProviderPageServices({
                               // Boutique says "Add to basket"; it still opens the booking sheet.
                               : arrowPillButtons || shopBoxButtons
                               ? "Book now"
-                              : darkPillButtons || pillowButtons
+                              : darkPillButtons
                               ? "book"
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
-                        {pillowButtons && !fullyBooked ? <CushionLight dark={false} radius={999} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
                             <Ionicons name="chevron-forward" size={11} color={pillInk} />
@@ -1313,13 +1307,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   squareButton: { borderRadius: 2 },
-  // Puffy, Raw, Lookbook and Cover Story (2026-11-29).
+  // Raw, Lookbook and Cover Story (2026-11-29).
   dollButton: { overflow: "hidden", borderWidth: 2, borderColor: "#C9CFD6" },
   dollButtonText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontStyle: "italic", letterSpacing: 1.6, textShadowColor: "rgba(0,0,0,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2, zIndex: 1 },
   chromeButton: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
   chromeButtonText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular", fontWeight: "400", letterSpacing: 0.6, zIndex: 1 },
-  pillowButton: { borderRadius: 999, paddingHorizontal: 20, overflow: "hidden", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10 },
-  pillowButtonText: { fontFamily: "Fredoka_600SemiBold", fontWeight: "400", fontSize: 14 },
   serviceItemTight: { paddingHorizontal: 2 },
   serviceNameSpec: { fontFamily: "Archivo-ExtraBold", fontSize: 13, letterSpacing: 0.3 },
   specText: { fontFamily: RAW_MONO, fontWeight: "400", fontSize: 12 },
@@ -1333,7 +1325,7 @@ const styles = StyleSheet.create({
   squareButtonText: { textTransform: "uppercase", letterSpacing: 1.4 },
   // Stepped (2026-12-01).
   railFlush: { paddingHorizontal: 0 },
-  // Exhibition (2026-12-01). Bodoni has no italic here, so the italics are Cormorant's.
+  // Custom's The Works (from Exhibition, 2026-12-01). Bodoni has no italic here, so the italics are Cormorant's.
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 12, marginBottom: 2 },
   serviceNameWorks: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 20, lineHeight: 24 },

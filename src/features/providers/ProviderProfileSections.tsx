@@ -42,8 +42,6 @@ import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet } from '../../constants/providerThemes';
 
 const INLINE_PORTFOLIO_LIMIT = 6;
-/** Exhibition: one photo hung big, three small under it. */
-const WALL_PHOTO_LIMIT = 4;
 /** The feature grid (Ledger) holds five: one big, four small. */
 const FEATURE_PHOTO_LIMIT = 5;
 const PORTFOLIO_WALL_LIMIT = 3;
@@ -112,8 +110,6 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
   const ink = sectionInk(palette);
   // Desktop: the reviews read like a chat, each name lowercase in the accent.
   const chat = palette.pageStyle?.cards === "window";
-  // Exhibition: each review a quote in an italic serif, the name in spaced caps under it.
-  const quote = palette.pageStyle?.heading === "exhibitTitle";
   return (
     <PageSection section="reviews" palette={palette}>
       {loading && reviews.length === 0 ? (
@@ -124,11 +120,8 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
       ) : null}
       {reviews.slice(0, 5).map(review => (
         <View key={review.id} style={[styles.review, { borderBottomColor: ink.separator }]}>
-          {quote && review.comment ? (
-            <Text style={[styles.reviewQuote, { color: ink.text }]}>{`\u201C${review.comment}\u201D`}</Text>
-          ) : null}
           <View style={styles.reviewHeader}>
-            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: palette.accent }], quote && [styles.quoteName, { color: ink.sub }]]}>{chat ? `${review.name.toLowerCase()}:` : quote ? review.name.toUpperCase() : review.name}</Text>
+            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: palette.accent }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map(star => (
                 <TabIcon
@@ -141,7 +134,7 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
             </View>
             <Text style={[styles.reviewDate, { color: ink.sub }]}>{review.date}</Text>
           </View>
-          {review.comment && !quote ? (
+          {review.comment ? (
             <Text style={[styles.bodyText, { color: ink.sub }]}>{review.comment}</Text>
           ) : null}
         </View>
@@ -540,8 +533,6 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const stairs = palette.pageStyle?.photoLayout === "stairs";
   // Desktop: three across as square files, a file name under each.
   const files = palette.pageStyle?.photoLayout === "files";
-  // Exhibition: the first photo hung big with a museum label, the next three small.
-  const wall = palette.pageStyle?.photoLayout === "wall";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -558,7 +549,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette.pageStyle, "portfolio") ? palette.pageStyle.divider : null;
-  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : wall ? WALL_PHOTO_LIMIT : INLINE_PORTFOLIO_LIMIT;
+  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : INLINE_PORTFOLIO_LIMIT;
   const seeAll = !swipe && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
@@ -604,48 +595,6 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
             </TouchableOpacity>
           ))}
-        </View>
-      ) : wall ? (
-        <View>
-          {items[0] ? (
-            <TouchableOpacity
-              activeOpacity={0.88}
-              onPress={() => onOpenImage(images, 0)}
-              disabled={!interactiveImages}
-              style={[styles.wallHung, { backgroundColor: palette.separator }]}
-              accessibilityRole="imagebutton"
-              accessibilityLabel={items[0].caption || "Portfolio photo 1"}
-            >
-              <Image source={{ uri: items[0].image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={items[0].id} />
-            </TouchableOpacity>
-          ) : null}
-          {items[0] ? (
-            // The museum label: the work's caption (or its number) and the year, the count on the right.
-            <View style={styles.wallLabel}>
-              <Text style={[styles.wallTitle, { color: pageInk.text }]} numberOfLines={1}>{`${items[0].caption?.trim() || "No. 1"}, ${new Date().getFullYear()}`}</Text>
-              <Text style={[styles.wallCount, { color: pageInk.sub }]}>{`1 of ${items.length}`}</Text>
-            </View>
-          ) : null}
-          {items.length > 1 ? (
-            <View style={styles.wallRow}>
-              {items.slice(1, WALL_PHOTO_LIMIT).map((item, i) => (
-                <TouchableOpacity
-                  key={item.id}
-                  activeOpacity={0.88}
-                  onPress={() => onOpenImage(images, i + 1)}
-                  disabled={!interactiveImages}
-                  style={styles.wallSmall}
-                  accessibilityRole="imagebutton"
-                  accessibilityLabel={item.caption || `Portfolio photo ${i + 2}`}
-                >
-                  <View style={[styles.wallSmallPhoto, { backgroundColor: palette.separator }]}>
-                    <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
-                  </View>
-                  <Text style={[styles.wallSmallLabel, { color: pageInk.sub }]}>No. {i + 2}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : null}
         </View>
       ) : files ? (
         <View style={styles.fileGrid}>
@@ -957,8 +906,6 @@ const styles = StyleSheet.create({
   reviewHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   reviewer: { fontFamily: "BakbakOne-Regular", fontSize: 12 },
   chatName: { fontFamily: "Montserrat-ExtraBold", fontSize: 12 },
-  reviewQuote: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 24, lineHeight: 29, marginBottom: 10 },
-  quoteName: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 10, letterSpacing: 2 },
   stars: { flexDirection: "row", gap: 1 },
   reviewDate: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 10, marginLeft: "auto" },
   textButton: { alignItems: "center", paddingTop: 4, paddingBottom: 2 },
@@ -996,15 +943,6 @@ const styles = StyleSheet.create({
   venueTile: { width: 150, height: 105, borderRadius: 14, overflow: "hidden" },
   venueImage: { width: "100%", height: "100%" },
   portfolioSection: { marginTop: 20, marginBottom: 20 },
-  // Exhibition: one photo hung on the wall, a museum label, three small under it.
-  wallHung: { width: "100%", height: 260, overflow: "hidden" },
-  wallLabel: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginTop: 8 },
-  wallTitle: { flexShrink: 1, fontFamily: "CormorantGaramond-MediumItalic", fontSize: 15 },
-  wallCount: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
-  wallRow: { flexDirection: "row", gap: 10, marginTop: 16 },
-  wallSmall: { flex: 1, maxWidth: "32%" },
-  wallSmallPhoto: { width: "100%", aspectRatio: 0.8, overflow: "hidden" },
-  wallSmallLabel: { marginTop: 5, fontFamily: "Jura-VariableFont_wght", fontSize: 10 },
   // Desktop: square files in a white ring and a dark one, a file name under each.
   fileGrid: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 14 },
   fileCell: { width: "29%", flexGrow: 1, maxWidth: "31%", alignItems: "center" },

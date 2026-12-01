@@ -268,3 +268,27 @@ describe('Insert Cards parts in Custom only (owner, 2026-12-01)', () => {
     expect(parseCustomChoices(encodeCustomChoices(choices))).toMatchObject({ services: 'cards', photos: 'prints' });
   });
 });
+
+describe('Sky Badge titles and Exhibition services in Custom (owner, 2026-12-01, when both styles were removed)', () => {
+  it('offers Silver Caps for headings, centred, and saves it', () => {
+    expect(CUSTOM_PARTS.find(p => p.key === 'headingStyle')?.options.map(o => o.key)).toContain('silver');
+    const choices = { ...DEFAULT_CUSTOM_CHOICES, headingStyle: 'silver' as const };
+    expect(customPageStyle(choices).custom).toMatchObject({ headingStyle: 'silver', centred: true });
+    expect(encodeCustomChoices(choices)).toBe('plain~prata~jura~m');
+    expect(parseCustomChoices('plain~prata~jura~m').headingStyle).toBe('silver');
+  });
+
+  it('offers The Works for services, with its Book a visit button, and saves it', () => {
+    expect(CUSTOM_SERVICE_LAYOUTS.map(o => o.key)).toContain('works');
+    const choices = { ...DEFAULT_CUSTOM_CHOICES, services: 'works' as const };
+    expect(customPageStyle(choices)).toMatchObject({ serviceLayout: 'works', buttonShape: 'visit' });
+    expect(parseCustomChoices(encodeCustomChoices(choices)).services).toBe('works');
+  });
+
+  it('keeps The Works on Custom: no fixed style uses it', () => {
+    for (const fixed of PAGE_STYLES) {
+      expect(fixed.serviceLayout).not.toBe('works');
+      expect(fixed.buttonShape).not.toBe('visit');
+    }
+  });
+});

@@ -15,9 +15,23 @@ import { ChromeText } from "./ChromeText";
 import { neonHue } from "./ChromeHero";
 import { blend } from "../../../constants/providerThemes";
 
-/** The accent as chrome: its hue made vivid, then banded light and dark like polished metal, top to foot. */
-export function dollStops(accent: string): readonly (readonly [number, string])[] {
+/** The accent as chrome: its hue made vivid, then banded light and dark like
+ *  polished metal, top to foot. Without the horizon (owner, 2026-12-01:
+ *  "remove the dark strip in chrome doll hero"), the dark band across the
+ *  middle of the letters goes and the white fades straight into the colour. */
+export function dollStops(accent: string, horizon = true): readonly (readonly [number, string])[] {
   const hue = neonHue(accent, 0.55);
+  if (!horizon) {
+    return [
+      [0, blend(hue, "#FFFFFF", 0.8)],
+      [0.2, blend(hue, "#FFFFFF", 0.4)],
+      [0.4, "#FFFFFF"],
+      [0.54, blend(hue, "#FFFFFF", 0.5)],
+      [0.72, hue],
+      [0.9, blend(hue, "#FFFFFF", 0.7)],
+      [1, blend(hue, "#FFFFFF", 0.35)],
+    ];
+  }
   return [
     [0, blend(hue, "#FFFFFF", 0.8)],
     [0.2, blend(hue, "#FFFFFF", 0.4)],
@@ -29,6 +43,11 @@ export function dollStops(accent: string): readonly (readonly [number, string])[
     [1, blend(hue, "#FFFFFF", 0.35)],
   ];
 }
+
+/** Polished silver without its black horizon line, for Chrome Doll's top. */
+export const DOLL_SILVER: readonly (readonly [number, string])[] = [
+  [0, "#7D8894"], [0.2, "#E3E8ED"], [0.45, "#FFFFFF"], [0.62, "#B9C0C8"], [0.82, "#D2D8DE"], [1, "#FFFFFF"],
+];
 
 /** The six colours of Chrome Doll's Book pill, top to foot. */
 export function dollSheen(accent: string): [string, string, string, string, string, string] {
@@ -84,8 +103,8 @@ export function DollHero({
         fontSize={script.length <= 6 ? 108 : 84}
         advance={0.42}
         lineRatio={1.55}
-        stops={dollStops(accent)}
-        outlineMetal="silver"
+        stops={dollStops(accent, false)}
+        outlineStops={DOLL_SILVER}
         puff={1}
         depth={2}
         glints={[[0.7, 0.22, 24], [0.3, 0.8, 14]]}
@@ -93,7 +112,7 @@ export function DollHero({
       <View style={styles.capsRow}>
         {caps ? (
           <View style={styles.caps}>
-            <ChromeText text={caps} fontFamily="Montserrat-ExtraBold" fontSize={18} advance={0.78} letterSpacing={2} metal="silver" depth={1} lineRatio={1.4} />
+            <ChromeText text={caps} fontFamily="Montserrat-ExtraBold" fontSize={18} advance={0.78} letterSpacing={2} stops={DOLL_SILVER} depth={1} lineRatio={1.4} />
           </View>
         ) : null}
         {tick}
