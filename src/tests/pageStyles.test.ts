@@ -7,6 +7,8 @@ import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength, stepIndent } from '../features/providers/heroes/SteppedRail';
 import { desktopProgramName, desktopWindowTitle } from '../features/providers/heroes/DesktopHero';
+import { capsWidth, exhibitionHalves, exhibitionLetterSize, exhibitionRun } from '../features/providers/heroes/ExhibitionHero';
+import { EXHIBITION_TITLES } from '../constants/pageStyles';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
@@ -93,7 +95,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped', 'desktop',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped', 'desktop', 'exhibition',
     ]);
   });
 
@@ -1334,5 +1336,49 @@ describe('Desktop (owner, 2026-12-01, the chrome layouts, as mocked)', () => {
 
   it('says Add on its service buttons, which still open the booking sheet', () => {
     expect(getPageStyle('desktop').bookLabel).toBe('Add');
+  });
+});
+
+describe('Exhibition (owner, 2026-12-01, the chrome layouts, the whole page as mocked)', () => {
+  it('has its own poster top, room titles, works, visit buttons, wall and visitor information, used by no other fixed style', () => {
+    const exhibition = getPageStyle('exhibition');
+    const own = {
+      hero: 'exhibitPoster', heading: 'exhibitTitle', policies: 'visitorInfo',
+      serviceLayout: 'works', photoLayout: 'wall', buttonShape: 'visit',
+    } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(exhibition[part as keyof typeof exhibition]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'exhibition')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('names its rooms as the mockup does', () => {
+    expect(EXHIBITION_TITLES.services).toEqual(['The', 'works']);
+    expect(EXHIBITION_TITLES.portfolio).toEqual(['On the', 'wall']);
+    expect(EXHIBITION_TITLES.policies).toEqual(['Visitor', 'information']);
+    expect(EXHIBITION_TITLES.reviews).toEqual(['In', 'review']);
+  });
+
+  it('splits the first word of the name over two lines, the first getting the extra letter', () => {
+    expect(exhibitionHalves('Halo Lash & Brow')).toEqual(['HA', 'LO']);
+    expect(exhibitionHalves('Glow')).toEqual(['GL', 'OW']);
+    expect(exhibitionHalves('Beautiful Brows')).toEqual(['BEAUT', 'IFUL']);
+    expect(exhibitionHalves('A Lash Studio')).toEqual(['A', '']);
+  });
+
+  it('draws short halves at the mockup\'s size and shrinks long ones so only a little runs off the edge', () => {
+    expect(exhibitionLetterSize(['HA', 'LO'])).toBe(230);
+    const long: [string, string] = ['BEAUT', 'IFUL'];
+    const size = exhibitionLetterSize(long);
+    expect(size).toBeLessThan(230);
+    // The widest half runs at most about an eighth past the 390pt poster.
+    expect(Math.max(capsWidth(long[0]), capsWidth(long[1])) * size).toBeLessThanOrEqual(390 * 1.12 + 0.01);
+  });
+
+  it('sets the month and year like an exhibition run', () => {
+    expect(exhibitionRun(new Date(2026, 11, 1))).toEqual(['12', '.26']);
+    expect(exhibitionRun(new Date(2027, 0, 9))).toEqual(['01', '.27']);
   });
 });

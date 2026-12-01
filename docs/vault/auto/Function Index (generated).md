@@ -5,7 +5,7 @@
 
 #generated
 
-**4615 functions** across **744 files**.
+**4622 functions** across **745 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (27)
+### `src/features/providers/heroes/` (28)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -367,6 +367,7 @@
 - `DollHero.tsx` — **DollHero** · **dollSheen** · **dollStops** · **SpikeStar**
 - `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
+- `ExhibitionHero.tsx` — **capsWidth** · **exhibitionHalves** · **ExhibitionHero** · **exhibitionLetterSize** · **exhibitionRun** · letters · onLayout
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**

@@ -171,6 +171,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   skyBadge: { text: 'SERVICES' },
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
+  exhibition: { lead: 'The', text: 'works' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -308,6 +309,14 @@ function MiniProfile({
   // photo on top), Riviera's wide photo cards, Muse's printed menu line.
   const serviceInside = (() => {
     switch (style.serviceLayout) {
+      case 'works':
+        // Exhibition: "No. 1", an italic name, a big serif price.
+        return (
+          <>
+            <View style={[mini.bar, { width: '30%', backgroundColor: withAlpha(ink, 0.3) }]} />
+            <View style={[mini.bar, { backgroundColor: withAlpha(ink, 0.55) }]} />
+          </>
+        );
       case 'osRows':
         // Desktop: a row in a window, a small chrome pill.
         return (
@@ -476,6 +485,13 @@ function MiniProfile({
       case 'osBar':
         // Desktop: the title is in the window's bar round the services (below).
         return null;
+      case 'exhibitTitle':
+        // Exhibition: a thin serif word, then an italic one.
+        return (
+          <Text style={[mini.exhibitTitle, { color: ink }]}>
+            {`${heading.lead} `}<Text style={mini.exhibitItalic}>{heading.text}</Text>
+          </Text>
+        );
       case 'puffyTitle':
         return <Text style={[mini.puffyTitle, { color: ink }]}>{heading.text}</Text>;
       case 'rawIndex':
@@ -978,6 +994,13 @@ function MiniProfile({
                 <ChromeText text="Name" fontFamily="UnifrakturMaguntia-Book" fontSize={24} advance={0.5} metal="silver" outline="#1B1E22" depth={1} />
               </View>
             </View>
+          </View>
+        ) : style.hero === 'exhibitPoster' ? (
+          // Exhibition: the name in giant thin capitals cropped by the edges, a chrome ribbon through it.
+          <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
+            <Text style={[mini.exhibitName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214', marginLeft: -4 }]} numberOfLines={1}>NA</Text>
+            <View style={mini.exhibitRibbon} />
+            <Text style={[mini.exhibitName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214', alignSelf: 'flex-end', marginRight: -10 }]} numberOfLines={1}>ME</Text>
           </View>
         ) : style.hero === 'desktopWindow' ? (
           // Desktop: the name in bubble chrome of the accent inside a chrome window.
@@ -1541,6 +1564,10 @@ const mini = StyleSheet.create({
   thickRuleCard: { borderTopWidth: 1.5, borderBottomWidth: 0, borderRadius: 0 },
   squareBook: { width: 16, height: 7, borderRadius: 1 },
   stepNumber: { width: 10, height: 11, borderWidth: 1, borderRadius: 1 },
+  exhibitTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 14, lineHeight: 18, marginBottom: 2 },
+  exhibitItalic: { fontFamily: 'CormorantGaramond-MediumItalic' },
+  exhibitName: { fontFamily: 'CormorantGaramond-Light', fontSize: 38, lineHeight: 36, letterSpacing: -1 },
+  exhibitRibbon: { position: 'absolute', left: -6, right: -6, top: '46%', height: 7, borderRadius: 4, backgroundColor: '#C8CBD0', borderTopWidth: 1.5, borderTopColor: '#FFFFFF', borderBottomWidth: 1.5, borderBottomColor: '#5E6268', transform: [{ rotate: '-14deg' }] },
   osWindow: { borderRadius: 4, borderWidth: 1, borderColor: '#2B2F36', overflow: 'hidden' },
   osBar: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: '#D6DCE2', borderBottomWidth: 1, borderBottomColor: '#2B2F36' },
   osBubble: { width: 4, height: 4, borderRadius: 2 },

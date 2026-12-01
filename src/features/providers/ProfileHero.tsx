@@ -27,6 +27,7 @@ import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
+import { ExhibitionHero } from "./heroes/ExhibitionHero";
 import { SkyHero } from "./heroes/SkyHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
@@ -1681,6 +1682,22 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+        />
+      );
+
+    case "exhibitPoster":
+      // Exhibition: a gallery poster, the name in giant thin capitals with a chrome ribbon woven through (heroes/ExhibitionHero).
+      return (
+        <ExhibitionHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
+          onBookNow={onBookNow}
         />
       );
 
