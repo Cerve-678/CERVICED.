@@ -2,6 +2,7 @@ import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
+import { chromeStops } from '../features/providers/heroes/ChromeHero';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -84,7 +85,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome',
     ]);
   });
 
@@ -353,7 +354,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1093,5 +1094,30 @@ describe('Established (owner, 2026-12-01, from the Acuity templates)', () => {
   it('puts what they do first and their area in the pills', () => {
     expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY']);
     expect(establishedPills('', '')).toEqual(['', '']);
+  });
+});
+
+describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top and chrome-lined titles, used by no other fixed style', () => {
+    const chrome = getPageStyle('chrome');
+    expect(chrome.hero).toBe('chromeFrames');
+    expect(chrome.heading).toBe('chromeRule');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'chrome')) {
+      expect(other.hero).not.toBe('chromeFrames');
+      expect(other.heading).not.toBe('chromeRule');
+    }
+  });
+
+  it('carries the About on its tilted card and lets the provider pick its two photos', () => {
+    const chrome = getPageStyle('chrome');
+    expect(chrome.aboutInHero).toBe(true);
+    expect(heroPhotoPickLimit(chrome)).toBe(2);
+  });
+
+  it('works its chrome out from the accent, bright at both ends', () => {
+    const stops = chromeStops('#7E64B0');
+    expect(stops).toHaveLength(6);
+    expect(stops[4]).toBe('#7E64B0');
+    for (const stop of stops) expect(stop).toMatch(/^#[0-9A-F]{6}$/i);
   });
 });
