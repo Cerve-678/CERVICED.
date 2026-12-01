@@ -5,7 +5,7 @@
 
 #generated
 
-**4548 functions** across **731 files**.
+**4549 functions** across **731 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -630,7 +630,7 @@
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
-- `analyticsPeriod.ts` — **addDays** · calendarMonthBuckets · **chartBuckets** · **currentWindow** · dayMonthLabel · **inWindow** · parseYMD · **previousPeriodLabel** · **previousWindow**
+- `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · **inWindow** · monthRangeStart · parseYMD · **previousPeriodLabel** · **previousWindow** · shiftMonthStart
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
 - `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
