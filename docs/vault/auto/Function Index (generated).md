@@ -630,7 +630,7 @@
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
-- `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · dayMonthLabel · **inWindow** · parseYMD · **previousPeriodLabel** · **previousWindow**
+- `analyticsPeriod.ts` — **addDays** · calendarMonthBuckets · **chartBuckets** · **currentWindow** · dayMonthLabel · **inWindow** · parseYMD · **previousPeriodLabel** · **previousWindow**
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
 - `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank

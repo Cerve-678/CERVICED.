@@ -10,6 +10,7 @@ import {
   SHEET_OPTIONS,
   THEME_COLLECTIONS,
   accentOnSheet,
+  blend,
   encodeCustomTheme,
   encodeThemeKey,
   heroFinishAfterBackgroundChange,
@@ -235,6 +236,11 @@ describe('content areas', () => {
     expect(accentOnSheet('#F2EDEA', '#000000')).toBe('#F2EDEA');
     expect(contrast(readableProfileAccent('#000000', '#000000', '#000000'), '#000000')).toBeGreaterThanOrEqual(7);
     expect(readableProfileAccent('#000000', '#000000', '#FFFFFF')).toBe('#000000');
+  });
+
+  it('can blend a translucent card colour for Soft Focus policy tiles', () => {
+    expect(blend('#999999', 'rgba(0,0,0,0.5)', 0.72)).toBe('#2b2b2b');
+    expect(isDarkColor('rgba(0,0,0,0.5)')).toBe(true);
   });
 
   it('keeps even the darkest grey readable for the grey text on it', () => {

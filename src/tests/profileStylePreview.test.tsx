@@ -46,6 +46,27 @@ function renderPreview(
   );
 }
 
+function renderAllBlackPreview(styleKey: (typeof PAGE_STYLES)[number]['key']) {
+  return render(
+    <ProfileStylePreview
+      themeKey={encodeThemeKey(encodeCustomTheme('#000000', '#000000', '#000000'), '#000000', 'blend', 'rounded', styleKey)}
+      gradient={['#000000', '#000000']}
+      accent="#000000"
+      backgroundImage={null}
+      brandFont="default"
+      name="Amara Lashes"
+      logoUri={null}
+      logoFraming={null}
+      metaLabels={['LASHES']}
+      pillLabels={['LASHES']}
+      kicker="LASHES"
+      location="Peckham"
+      content={{ about: 'Black on black studio.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 90, price: 45 }] }}
+      full
+    />,
+  );
+}
+
 describe('Branding preview', () => {
   it('uses light ink for text directly on a black content area while cards keep dark ink', () => {
     renderPreview('classic', 'default', {
@@ -60,28 +81,20 @@ describe('Branding preview', () => {
   });
 
   it('keeps text and the accent control visible when every custom colour is black', () => {
-    render(
-      <ProfileStylePreview
-        themeKey={encodeThemeKey(encodeCustomTheme('#000000', '#000000', '#000000'), '#000000')}
-        gradient={['#000000', '#000000']}
-        accent="#000000"
-        backgroundImage={null}
-        brandFont="default"
-        name="Amara Lashes"
-        logoUri={null}
-        logoFraming={null}
-        metaLabels={['LASHES']}
-        pillLabels={['LASHES']}
-        kicker="LASHES"
-        location="Peckham"
-        content={{ about: 'Black on black studio.', categories: ['Lashes'], services: [{ name: 'Classic set', minutes: 90, price: 45 }] }}
-        full
-      />,
-    );
+    renderAllBlackPreview('classic');
     expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Book').props['style']).color).not.toBe('#FFFFFF');
+  });
+
+  it('keeps Soft Focus deposit tiles and their labels visible with all black branding', () => {
+    renderAllBlackPreview('softFocus');
+    const deposit = screen.getByText('Deposit');
+    expect(StyleSheet.flatten(deposit.props['style']).color).toBe('#FFFFFF');
+    let tile = deposit.parent;
+    while (tile && !StyleSheet.flatten(tile.props['style'])?.backgroundColor) tile = tile.parent;
+    expect(StyleSheet.flatten(tile?.props['style']).backgroundColor).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
   it('shows their own About and categories, with outline cards instead of their services', () => {

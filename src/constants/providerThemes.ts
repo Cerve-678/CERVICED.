@@ -177,6 +177,11 @@ export interface ProviderThemePreset {
 // ── Colour helpers ────────────────────────────────────────────────────────────
 
 function hexChannels(hex: string): [number, number, number] {
+  // Page cards use rgba fills for their frosted surface. Soft Focus blends
+  // its policy tiles with that fill, so read the RGB channels before blending
+  // or checking ink contrast (the alpha is handled by the rendered surface).
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)$/i.exec(hex);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
   const h = hex.replace('#', '');
   return [
     parseInt(h.substring(0, 2), 16),
