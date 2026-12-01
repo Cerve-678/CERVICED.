@@ -93,6 +93,7 @@ import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
 import type { ProviderServicesStackParamList } from '../../navigation/types';
 import { parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
+import { onAccentInk, sheetInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
 import AvailabilityCard from '../../components/AvailabilityCard';
@@ -1578,6 +1579,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   // Cards sit on the solid content sheet, where blurring adds nothing, so
   // cardBg's visible colour is just the card and the sheet blended.
   const cardSolid = blend(PP.card, PP.bg, 1 - cardAlpha);
+  const pageInk = sheetInk(PP.bg);
   const cardBlurTint = PP.isDark ? ('dark' as const) : ('light' as const);
   const cardBlurIntensity = PP.isDark ? 35 : 25;
   const cardHighlightColors = useMemo(
@@ -1594,8 +1596,8 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   const inkText = PP.isDark ? '#101010' : '#FFFFFF';
   // Two washes of the provider's own accent rather than the reference's fixed
   // lilac/peach — this screen wears the provider's branding, not ours.
-  const tintStrong = withAlpha(accentColor, PP.isDark ? 0.24 : 0.16);
-  const tintSoft = withAlpha(accentColor, PP.isDark ? 0.12 : 0.07);
+  const tintStrong = isDarkColor(PP.bg) ? cardSolid : withAlpha(accentColor, PP.isDark ? 0.24 : 0.16);
+  const tintSoft = isDarkColor(PP.bg) ? cardSolid : withAlpha(accentColor, PP.isDark ? 0.12 : 0.07);
 
   const dashPalette = useMemo<DashPalette>(
     () => ({
@@ -2101,9 +2103,9 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                       <Ionicons
                         name={item.icon}
                         size={15}
-                        color={selected ? '#FFFFFF' : PP.sub}
+                        color={selected ? onAccentInk(accentColor).text : PP.sub}
                       />
-                      <Text style={[styles.tabLabel, { color: selected ? '#FFFFFF' : PP.sub }]}>
+                      <Text style={[styles.tabLabel, { color: selected ? onAccentInk(accentColor).text : PP.sub }]}>
                         {item.label}
                       </Text>
                     </TouchableOpacity>
@@ -2124,7 +2126,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   {cardsOnTop ? todayBookingCards : todaySummaryCard}
 
                   {/* ── What clients say ───────────────────────────────────── */}
-                  <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.myProfile.reviews.section')}</Text>
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.reviews.section')}</Text>
 
                   {/* No onPress: there's no review-management screen to send them
                       to, and a card that looks tappable but isn't is worse than
@@ -2189,7 +2191,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   </DashCard>
 
                   {/* ── Deposits & rules ──────────────────────────────────── */}
-                  <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.ui.depositsRules')}</Text>
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.ui.depositsRules')}</Text>
 
                   {/* Paired tinted tiles, the mode-select pair from the
                       reference. Portrait rather than letterboxed: the policies
@@ -2292,11 +2294,11 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                     </View>
                   </View>
 
-                  <Text style={[styles.sectionLabel, { color: PP.sub }]}>WHAT CLIENTS BOOK</Text>
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>WHAT CLIENTS BOOK</Text>
                   <ServiceBookingCharts summary={serviceBookings} palette={dashPalette} />
 
                   {/* ── Portfolio ──────────────────────────────────────────── */}
-                  <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.myProfile.work.section')}</Text>
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.work.section')}</Text>
 
                   <View style={styles.dashCardShadow}>
                     <BlurView
@@ -2405,7 +2407,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   {recentBookings.length > 0 ? (
                     <>
                       <View style={styles.rowHeader}>
-                        <Text style={[styles.sectionLabel, { color: PP.sub }]}>RECENT ACTIVITY</Text>
+                        <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>RECENT ACTIVITY</Text>
                         <TouchableOpacity
                           onPress={handleOpenRecentActivity}
                           activeOpacity={0.7}
@@ -2445,7 +2447,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
 
                   {/* ── Manage ─────────────────────────────────────────────── */}
                   <View style={styles.rowHeader}>
-                    <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.myProfile.manage')}</Text>
+                    <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.manage')}</Text>
                     <TouchableOpacity onPress={handleEditProfile} activeOpacity={0.7}>
                       <Text style={[styles.rowHeaderLink, { color: accentColor }]}>{tr('providerProfile.myProfile.editProfile')}</Text>
                     </TouchableOpacity>
@@ -2521,7 +2523,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   </View>
 
                   {/* ── How you take bookings ──────────────────────────────── */}
-                  <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.myProfile.howYouTakeBookings')}</Text>
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.howYouTakeBookings')}</Text>
 
                   <View style={styles.availabilityWrap}>
                     <AvailabilityCard
@@ -2542,7 +2544,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                       on focus, which the top of the page shouldn't wait on. */}
                   {STRIPE_CONNECT_PAYOUTS_ENABLED && lowerSectionsReady && (
                     <>
-                      <Text style={[styles.sectionLabel, { color: PP.sub }]}>{tr('providerProfile.myProfile.payouts')}</Text>
+                      <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.payouts')}</Text>
                       <View style={styles.availabilityWrap}>
                         <ProviderPayoutSummaryCard
                           cardBg={cardBg}

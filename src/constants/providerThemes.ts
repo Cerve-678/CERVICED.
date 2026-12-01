@@ -233,6 +233,18 @@ export function blend(hex: string, target: string, t: number): string {
   return `#${mix.map(c => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Keep accent-coloured links and selected controls visible on the page itself.
+ * Card content keeps the original accent against the card's own surface. */
+export function accentOnSheet(accent: string, sheet: string): string {
+  if (contrastRatio(accent, sheet) >= 4.5) return accent;
+  const target = isDarkColor(sheet) ? '#FFFFFF' : '#000000';
+  for (let step = 1; step <= 10; step++) {
+    const candidate = blend(accent, target, step / 10);
+    if (contrastRatio(candidate, sheet) >= 4.5) return candidate;
+  }
+  return target;
+}
+
 /** Derive a full token set from a 3-colour choice (backdrop, card, accent) and
  *  an optional content-area colour (defaults to the beige). Text tones follow
  *  the card's brightness so preset and custom sets always stay readable.

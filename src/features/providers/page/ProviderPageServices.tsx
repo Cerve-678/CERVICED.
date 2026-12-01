@@ -16,10 +16,10 @@ import { Ionicons } from "@expo/vector-icons";
 import CategoryTabItem from "../../../components/CategoryTabPill";
 import { MULTI_SERVICE_BOOKING_ENABLED } from "../../../constants/featureFlags";
 import { menuNumber } from "../../../constants/pageStyles";
-import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -283,6 +283,7 @@ export function ProviderPageServices({
     bodyFont,
     OP,
     SV,
+    serviceInk,
     adaptiveAccentColor,
     cardBg,
     cardBlurIntensity,
@@ -339,6 +340,7 @@ export function ProviderPageServices({
   // Neon: a round outline in the accent, spaced caps, glowing on a dark page.
   const glowPillButtons = pageStyle.buttonShape === "glowPill";
   const glowDark = isDarkColor(OP.bg);
+  const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
   const glowLine = glowDark ? blend(adaptiveAccentColor, "#FFFFFF", 0.2) : adaptiveAccentColor;
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
@@ -385,7 +387,7 @@ export function ProviderPageServices({
           treatment (and same reasoning) as the History / To Do switch on
           ProviderBookingHistoryScreen. */}
       {provider.serviceTypes.length > 1 ? (
-        <View style={[styles.serviceTypeSwitch, { borderBottomColor: SV.border }]}>
+        <View style={[styles.serviceTypeSwitch, { borderBottomColor: serviceInk.border }]}>
           {provider.serviceTypes.map((serviceType) => {
             const active = serviceType === selectedServiceType;
             const count = serviceCountsByType[serviceType] ?? 0;
@@ -394,7 +396,7 @@ export function ProviderPageServices({
                 key={serviceType}
                 style={[
                   styles.serviceTypeTab,
-                  active && { borderBottomColor: adaptiveAccentColor },
+                  active && { borderBottomColor: sheetAccent },
                 ]}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
@@ -406,7 +408,7 @@ export function ProviderPageServices({
                   style={[
                     styles.serviceTypeTabText,
                     {
-                      color: active ? SV.text : SV.sub,
+                      color: active ? serviceInk.text : serviceInk.sub,
                       fontWeight: active ? "700" : "600",
                     },
                   ]}
@@ -430,14 +432,14 @@ export function ProviderPageServices({
               isSelected={selectedCategory === category}
               onPress={() => onSelectCategory(category)}
               cardBg={
-                selectedCategory === category ? adaptiveAccentColor : cardBg
+                selectedCategory === category ? sheetAccent : cardBg
               }
               blurIntensity={cardBlurIntensity}
               blurTint={cardBlurTint}
               borderColor={
                 selectedCategory === category ? "transparent" : SV.border
               }
-              textColor={selectedCategory === category ? "#FFFFFF" : SV.text}
+              textColor={selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
               square={squareCards}
             />
           )}
@@ -449,14 +451,14 @@ export function ProviderPageServices({
           nestedScrollEnabled={true}
         />
       ) : (
-        <Text style={[styles.emptyServiceTypeText, { color: SV.sub }]}>
+        <Text style={[styles.emptyServiceTypeText, { color: serviceInk.sub }]}>
           {tr('discover.page.comingSoon', { type: selectedServiceType })}
         </Text>
       )}
 
       {/* Selected category's description — what it includes, benefits, etc. */}
       {provider.categoryDescriptions[selectedCategory] ? (
-        <Text style={[styles.categoryDescriptionText, { color: SV.sub }, bodyFont]}>
+        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont]}>
           {provider.categoryDescriptions[selectedCategory]}
         </Text>
       ) : null}
@@ -476,7 +478,7 @@ export function ProviderPageServices({
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           style={styles.selectModeLinkRow}
         >
-          <Text style={[styles.selectModeLinkText, { color: adaptiveAccentColor }]}>
+          <Text style={[styles.selectModeLinkText, { color: sheetAccent }]}>
             {selectMode ? tr('common.cancel') : tr('common.select')}
           </Text>
         </TouchableOpacity>
@@ -965,11 +967,11 @@ export function ProviderPageServices({
             onPress={showAll.onPress}
           >
             <Text
-              style={[styles.showAllServicesText, { color: adaptiveAccentColor }]}
+              style={[styles.showAllServicesText, { color: sheetAccent }]}
             >
               {tr('discover.page.showAllServices', { count: showAll.count })}
             </Text>
-            <Ionicons name="chevron-forward" size={16} color={adaptiveAccentColor} />
+            <Ionicons name="chevron-forward" size={16} color={sheetAccent} />
           </TouchableOpacity>
         )}
       </View>

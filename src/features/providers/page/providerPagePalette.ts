@@ -190,6 +190,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     cardHighlightColors,
     sectionPalette,
     pageInk,
+    serviceInk,
     SV,
     serviceSurfaceStyle,
     heroBgColor,

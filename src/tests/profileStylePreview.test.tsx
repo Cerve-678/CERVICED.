@@ -23,10 +23,11 @@ function renderPreview(
   brandFont = 'default',
   content?: React.ComponentProps<typeof ProfileStylePreview>['content'],
   full = false,
+  sheet = SHEET_BG,
 ) {
   return render(
     <ProfileStylePreview
-      themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', styleKey)}
+      themeKey={encodeThemeKey('app', sheet, 'blend', 'rounded', styleKey)}
       gradient={['#4A2C20', '#F5F1EC']}
       accent="#4A2C1E"
       backgroundImage={null}
@@ -46,6 +47,18 @@ function renderPreview(
 }
 
 describe('Branding preview', () => {
+  it('uses light ink for text directly on a black content area while cards keep dark ink', () => {
+    renderPreview('classic', 'default', {
+      about: 'A welcoming studio.',
+      categories: ['Lashes'],
+      services: [],
+      categoryDescriptions: { Lashes: 'Lash treatments for everyone.' },
+    }, true, '#000000');
+    expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('Lash treatments for everyone.').props['style']).color).toBe('#C9BEB9');
+    expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#26201E');
+  });
+
   it('shows their own About and categories, with outline cards instead of their services', () => {
     renderPreview('stripes', 'default', {
       about: 'Soft lash sets from a quiet studio.',

@@ -99,12 +99,15 @@ import { MultiBookingSheet, type MultiBookingSheetResult } from "../../component
 import { AddOnPickerModal } from "../../components/AddOnPickerModal";
 import type { ClientPromotion } from "../../types/database";
 import {
+  accentOnSheet,
+  blend,
   parseThemeKey,
   resolveProviderTheme,
   withAlpha,
   isDarkColor,
   type ProviderThemeTokens,
 } from "../../constants/providerThemes";
+import { onAccentInk, sheetInk } from "../../features/providers/ProfilePageStyle";
 import { logger } from "../../utils/logger";
 import { mapsUrlFor } from "../../utils/mapsLink";
 import { dateToYMD, formatShortDate, formatLongDate, formatTime12, ordinalSuffix } from "../../utils/dateUtils";
@@ -449,6 +452,8 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
   useTranslation();
     const { width: screenWidth } = useWindowDimensions();
     const OP = themeTokens;
+    const panelInk = sheetInk(OP.bg);
+    const panelSurface = isDarkColor(OP.bg) ? blend(OP.card, '#000000', 0.05) : OP.surface;
 
     const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
@@ -489,16 +494,16 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
               style={[
                 offersStyles.header,
                 {
-                  borderBottomColor: OP.sep,
+                  borderBottomColor: panelInk.separator,
                   borderBottomWidth: StyleSheet.hairlineWidth,
                 },
               ]}
             >
               <View>
-                <Text style={[offersStyles.headerTitle, { color: OP.text }]}>
+                <Text style={[offersStyles.headerTitle, { color: panelInk.text }]}>
                   {tr('discover.offers.title')}
                 </Text>
-                <Text style={[offersStyles.headerSub, { color: OP.sub }]}>
+                <Text style={[offersStyles.headerSub, { color: panelInk.sub }]}>
                   {providerName} — {promotions.length} active{" "}
                   {promotions.length === 1 ? "offer" : "offers"}
                 </Text>
@@ -508,14 +513,14 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
                   offersStyles.closeButton,
                   {
                     backgroundColor: OP.surface,
-                    borderColor: OP.border,
+                    borderColor: panelInk.border,
                     borderWidth: StyleSheet.hairlineWidth,
                   },
                 ]}
                 onPress={onClose}
                 activeOpacity={0.7}
               >
-                <Text style={[offersStyles.closeText, { color: OP.sub }]}>
+                <Text style={[offersStyles.closeText, { color: panelInk.sub }]}>
                   ✕
                 </Text>
               </TouchableOpacity>
@@ -592,7 +597,7 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
                         style={[
                           offersStyles.categoryChip,
                           {
-                            backgroundColor: OP.surface,
+                            backgroundColor: panelSurface,
                             borderColor: OP.border,
                             borderWidth: StyleSheet.hairlineWidth,
                           },
@@ -615,7 +620,7 @@ const OffersSidePanel: React.FC<OffersSidePanelProps> = React.memo(
                         style={[
                           offersStyles.promoRow,
                           {
-                            backgroundColor: OP.surface,
+                            backgroundColor: panelSurface,
                             borderColor: OP.border,
                             borderWidth: StyleSheet.hairlineWidth,
                           },
@@ -1458,6 +1463,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     heroKicker,
     heroPillLabels,
   } = palette;
+  const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
 
   // ===== CRITICAL: CART CONTEXT INTEGRATION =====
   const { addToCart, totalItems } = useCart();
@@ -2531,14 +2537,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       // whatever cover photo sits behind the transparent header, and set to
       // 'minimal' so the stack's headerBackTitle ("Explore", "Home", …)
       // doesn't print next to the chevron.
-      headerTintColor: OP.text,
+      headerTintColor: isScrolledRef.current ? pageInk.text : heroText,
       headerBackButtonDisplayMode: 'minimal',
       headerTitle:
         isScrolledRef.current && provider ? provider.displayName : "",
       headerTitleStyle: {
         fontFamily: resolveProviderFontFamily(provider?.brandFont),
         fontSize: 17,
-        color: OP.text,
+        color: isScrolledRef.current ? pageInk.text : heroText,
       },
       headerRight: () => (
         <View style={styles.navHeaderActions}>
@@ -2611,7 +2617,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     canSaveProvider,
     handleShare,
     OP.bg,
-    OP.text,
+    pageInk.text,
+    heroText,
     provider?.brandFont,
     asOwnPreview,
     unclaimedProvider,
@@ -2630,6 +2637,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       // this large screen (the fix for the first-scroll freeze).
       navigation.setOptions({
         headerTitle: scrolled && provider ? provider.displayName : "",
+        headerTintColor: scrolled ? pageInk.text : heroText,
+        headerTitleStyle: {
+          fontFamily: resolveProviderFontFamily(provider?.brandFont),
+          fontSize: 17,
+          color: scrolled ? pageInk.text : heroText,
+        },
         headerBackground: () =>
           scrolled ? (
             <View
@@ -2641,7 +2654,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           ) : null,
       });
     },
-    [navigation, provider, OP.bg],
+    [navigation, provider, OP.bg, pageInk.text, heroText],
   );
 
   // Show success message with animation
@@ -3514,7 +3527,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     if (!loading && !provider) {
       return (
         <View style={[styles.loading, { backgroundColor: OP.bg }]}>
-          <Text style={{ color: OP.sub, fontFamily: "Jura-VariableFont_wght" }}>
+          <Text style={{ color: pageInk.sub, fontFamily: "Jura-VariableFont_wght" }}>
             {loadFailed
               ? tr('discover.profile.loadFailed')
               : tr('discover.profile.notFound')}
@@ -3793,7 +3806,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             addOnPickerService ? addOnsBySelectedService[addOnPickerService.dbId] ?? [] : []
           }
           accentColor={adaptiveAccentColor}
-          tokens={{ text: OP.text, sub: OP.sub, border: OP.border, surface: OP.surface, bg: OP.bg }}
+          tokens={{ text: pageInk.text, sub: pageInk.sub, border: pageInk.border, surface: OP.surface, bg: OP.bg }}
           onDone={handleAddOnPickerDone}
         />
 
@@ -3806,7 +3819,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             logoFraming={provider.providerLogoFraming}
             services={provider.specialties}
             accentColor={adaptiveAccentColor}
-            tokens={{ text: OP.text, sub: OP.sub, border: OP.border, surface: OP.surface, bg: OP.bg }}
+            tokens={{ text: pageInk.text, sub: pageInk.sub, border: pageInk.border, surface: OP.surface, bg: OP.bg }}
             onSubmit={handleDidYouBookSubmit}
             onClose={() => setDidYouBookVisible(false)}
           />
@@ -3826,7 +3839,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             isLive
             viewer={isOwnProvider ? "owner" : "visitor"}
             accentColor={adaptiveAccentColor}
-            backgroundColor={OP.surface}
+            backgroundColor={OP.card}
             textColor={OP.text}
             subtextColor={OP.sub}
             borderColor={OP.border}
@@ -3855,7 +3868,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             setContactSheetVisible(false);
             setTimeout(() => handleContactLink(option.url), 350);
           }}
-          colors={{ surface: OP.surface, card: OP.card, border: OP.border, text: OP.text, sub: OP.sub }}
+          colors={{ surface: OP.card, card: OP.card, border: OP.border, text: OP.text, sub: OP.sub }}
         />
 
         {/* Reviews Modal */}
@@ -3942,13 +3955,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               carousels, all of it) would stay permanently double-mounted:
               once here and once in the inline capped list below. */}
           {showAllServicesModal && (
-            <View style={[styles.modalBackground, { backgroundColor: OP.card }]}>
+            <View style={[styles.modalBackground, { backgroundColor: OP.bg }]}>
               <SafeAreaView style={styles.modalSafeArea}>
-                <View style={[styles.modalHeader, { borderBottomColor: OP.border }]}>
+                <View style={[styles.modalHeader, { borderBottomColor: pageInk.border }]}>
                   <View style={styles.modalHeaderContent}>
                     <View>
-                      <Text style={[styles.modalTitle, { color: OP.text }]}>{tr('discover.profile.allServices')}</Text>
-                      <Text style={[styles.modalSubtitle, { color: OP.sub }]}>
+                      <Text style={[styles.modalTitle, { color: pageInk.text }]}>{tr('discover.profile.allServices')}</Text>
+                      <Text style={[styles.modalSubtitle, { color: pageInk.sub }]}>
                         {selectedCategory} • {selectedCategoryServices.length}{" "}
                         service
                         {selectedCategoryServices.length === 1 ? "" : "s"}
@@ -4015,7 +4028,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             <View
               style={[
                 styles.waitlistPopupCard,
-                { backgroundColor: OP.bg, borderColor: OP.border },
+                { backgroundColor: OP.bg, borderColor: pageInk.border },
               ]}
             >
               {/* Header row */}
@@ -4029,18 +4042,18 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   <Ionicons
                     name="time-outline"
                     size={20}
-                    color={adaptiveAccentColor}
+                    color={sheetAccent}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.waitlistPopupTitle, { color: OP.text }]}>
+                  <Text style={[styles.waitlistPopupTitle, { color: pageInk.text }]}>
                     {tr('discover.profile.joinWaitlist')}
                   </Text>
                   {waitlistModal.service && (
                     <Text
                       style={[
                         styles.waitlistPopupService,
-                        { color: adaptiveAccentColor },
+                        { color: sheetAccent },
                       ]}
                       numberOfLines={1}
                     >
@@ -4053,22 +4066,22 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   activeOpacity={0.6}
                 >
-                  <Ionicons name="close" size={20} color={OP.sub} />
+                  <Ionicons name="close" size={20} color={pageInk.sub} />
                 </TouchableOpacity>
               </View>
 
-              <Text style={[styles.waitlistPopupSub, { color: OP.sub }]}>
+              <Text style={[styles.waitlistPopupSub, { color: pageInk.sub }]}>
                 If a slot that suits you is offered to you, it's held for {WAITLIST_HOLD_MINUTES} minutes to confirm and pay, deposit and fee included. If you don't pay in time, you come off the waitlist and can rejoin.
               </Text>
 
               {/* Availability toggle */}
-              <Text style={[styles.waitlistPopupLabel, { color: OP.sub }]}>
+              <Text style={[styles.waitlistPopupLabel, { color: pageInk.sub }]}>
                 {tr('discover.home.availability')}
               </Text>
               <View
                 style={[
                   styles.waitlistSegment,
-                  { backgroundColor: OP.surface, borderColor: OP.border },
+                  { backgroundColor: OP.surface, borderColor: pageInk.border },
                 ]}
               >
                 <TouchableOpacity
@@ -4085,7 +4098,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     style={[
                       styles.waitlistSegmentText,
                       {
-                        color: waitlistDateMode === "anytime" ? "#fff" : OP.sub,
+                        color: waitlistDateMode === "anytime" ? onAccentInk(adaptiveAccentColor).text : pageInk.sub,
                       },
                     ]}
                   >
@@ -4105,7 +4118,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   <Text
                     style={[
                       styles.waitlistSegmentText,
-                      { color: waitlistDateMode === "range" ? "#fff" : OP.sub },
+                      { color: waitlistDateMode === "range" ? onAccentInk(adaptiveAccentColor).text : pageInk.sub },
                     ]}
                   >
                     {tr('discover.profile.dateRange')}
@@ -4116,12 +4129,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               {/* Date range rows */}
               {waitlistDateMode === "range" && (
                 <View
-                  style={[styles.waitlistDateBlock, { borderColor: OP.border }]}
+                  style={[styles.waitlistDateBlock, { borderColor: pageInk.border }]}
                 >
                   <TouchableOpacity
                     style={[
                       styles.waitlistDateRow,
-                      { borderBottomColor: OP.sep },
+                      { borderBottomColor: pageInk.separator },
                     ]}
                     onPress={() => handleOpenDatePicker("from")}
                     activeOpacity={0.7}
@@ -4129,16 +4142,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <Ionicons
                       name="calendar-outline"
                       size={15}
-                      color={OP.sub}
+                      color={pageInk.sub}
                     />
-                    <Text style={[styles.waitlistDateLabel, { color: OP.sub }]}>
+                    <Text style={[styles.waitlistDateLabel, { color: pageInk.sub }]}>
                       {tr('discover.profile.from')}
                     </Text>
                     <Text
                       style={[
                         styles.waitlistDateValue,
                         {
-                          color: waitlistDateFrom ? OP.text : OP.sub,
+                          color: waitlistDateFrom ? pageInk.text : pageInk.sub,
                           opacity: waitlistDateFrom ? 1 : 0.5,
                         },
                       ]}
@@ -4154,7 +4167,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <Ionicons
                       name="chevron-forward"
                       size={13}
-                      color={OP.sub}
+                      color={pageInk.sub}
                       style={{ opacity: 0.4 }}
                     />
                   </TouchableOpacity>
@@ -4166,16 +4179,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <Ionicons
                       name="calendar-outline"
                       size={15}
-                      color={OP.sub}
+                      color={pageInk.sub}
                     />
-                    <Text style={[styles.waitlistDateLabel, { color: OP.sub }]}>
+                    <Text style={[styles.waitlistDateLabel, { color: pageInk.sub }]}>
                       {tr('discover.profile.to')}
                     </Text>
                     <Text
                       style={[
                         styles.waitlistDateValue,
                         {
-                          color: waitlistDateTo ? OP.text : OP.sub,
+                          color: waitlistDateTo ? pageInk.text : pageInk.sub,
                           opacity: waitlistDateTo ? 1 : 0.5,
                         },
                       ]}
@@ -4191,7 +4204,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <Ionicons
                       name="chevron-forward"
                       size={13}
-                      color={OP.sub}
+                      color={pageInk.sub}
                       style={{ opacity: 0.4 }}
                     />
                   </TouchableOpacity>
@@ -4206,7 +4219,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.waitlistPickerDone,
-                        { borderBottomColor: OP.border },
+                        { borderBottomColor: pageInk.border },
                       ]}
                       onPress={() => setShowDatePickerFrom(false)}
                       activeOpacity={0.7}
@@ -4214,7 +4227,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                       <Text
                         style={[
                           styles.waitlistPickerDoneText,
-                          { color: adaptiveAccentColor },
+                          { color: sheetAccent },
                         ]}
                       >
                         {tr('common.done')}
@@ -4228,7 +4241,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                       onChange={(_, date) => {
                         if (date) setWaitlistDateFrom(date);
                       }}
-                      themeVariant={OP.isDark ? "dark" : "light"}
+                      themeVariant={isDarkColor(OP.bg) ? "dark" : "light"}
                     />
                   </View>
                 )}
@@ -4239,7 +4252,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.waitlistPickerDone,
-                        { borderBottomColor: OP.border },
+                        { borderBottomColor: pageInk.border },
                       ]}
                       onPress={() => setShowDatePickerTo(false)}
                       activeOpacity={0.7}
@@ -4247,7 +4260,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                       <Text
                         style={[
                           styles.waitlistPickerDoneText,
-                          { color: adaptiveAccentColor },
+                          { color: sheetAccent },
                         ]}
                       >
                         {tr('common.done')}
@@ -4266,7 +4279,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                       onChange={(_, date) => {
                         if (date) setWaitlistDateTo(date);
                       }}
-                      themeVariant={OP.isDark ? "dark" : "light"}
+                      themeVariant={isDarkColor(OP.bg) ? "dark" : "light"}
                     />
                   </View>
                 )}
@@ -4275,7 +4288,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               <Text
                 style={[
                   styles.waitlistPopupLabel,
-                  { color: OP.sub, marginTop: 16 },
+                  { color: pageInk.sub, marginTop: 16 },
                 ]}
               >
                 NOTES (OPTIONAL)
@@ -4284,15 +4297,15 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                 style={[
                   styles.waitlistNotesField,
                   {
-                    color: OP.text,
+                    color: pageInk.text,
                     backgroundColor: OP.surface,
-                    borderColor: OP.border,
+                    borderColor: pageInk.border,
                   },
                 ]}
                 value={waitlistNotes}
                 onChangeText={setWaitlistNotes}
                 placeholder={tr('discover.profile.waitlistNotesPlaceholder')}
-                placeholderTextColor={OP.sub}
+                placeholderTextColor={pageInk.sub}
                 multiline
                 maxLength={280}
                 returnKeyType="done"
@@ -4305,7 +4318,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                 </Text>
               ) : waitlistDateMode === "range" && !waitlistDateFrom ? (
                 // Join stays off until there's a first day to wait for.
-                <Text style={[styles.waitlistErrorText, { color: OP.sub }]}>
+                <Text style={[styles.waitlistErrorText, { color: pageInk.sub }]}>
                   {tr('discover.profile.pickFirstDay')}
                 </Text>
               ) : null}
@@ -4315,13 +4328,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                 <TouchableOpacity
                   style={[
                     styles.waitlistPopupCancelBtn,
-                    { borderColor: OP.border },
+                    { borderColor: pageInk.border },
                   ]}
                   onPress={closeWaitlistModal}
                   activeOpacity={0.7}
                 >
                   <Text
-                    style={[styles.waitlistPopupCancelText, { color: OP.sub }]}
+                    style={[styles.waitlistPopupCancelText, { color: pageInk.sub }]}
                   >
                     {tr('common.cancel')}
                   </Text>
@@ -4338,7 +4351,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   disabled={waitlistJoining || (waitlistDateMode === "range" && !waitlistDateFrom)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.waitlistJoinConfirmText}>
+                  <Text style={[styles.waitlistJoinConfirmText, { color: onAccentInk(adaptiveAccentColor).text }]}>
                     {waitlistJoining ? tr('discover.profile.joining') : tr('discover.profile.joinWaitlist')}
                   </Text>
                 </TouchableOpacity>
@@ -4390,7 +4403,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             <View
               style={[
                 styles.leavePopupCard,
-                { backgroundColor: OP.bg, borderColor: OP.border },
+                { backgroundColor: OP.bg, borderColor: pageInk.border },
               ]}
             >
               <View
@@ -4401,34 +4414,34 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               >
                 <Ionicons name="exit-outline" size={22} color="#FF9500" />
               </View>
-              <Text style={[styles.leavePopupTitle, { color: OP.text }]}>
+              <Text style={[styles.leavePopupTitle, { color: pageInk.text }]}>
                 {tr('discover.profile.leaveTitle')}
               </Text>
               {leaveConfirmEntry && (
                 <Text
                   style={[
                     styles.leavePopupService,
-                    { color: adaptiveAccentColor },
+                    { color: sheetAccent },
                   ]}
                   numberOfLines={1}
                 >
                   {leaveConfirmEntry.serviceName}
                 </Text>
               )}
-              <Text style={[styles.leavePopupBody, { color: OP.sub }]}>
+              <Text style={[styles.leavePopupBody, { color: pageInk.sub }]}>
                 {tr('discover.profile.leaveBody')}
               </Text>
               <View style={styles.waitlistPopupActions}>
                 <TouchableOpacity
                   style={[
                     styles.waitlistPopupCancelBtn,
-                    { borderColor: OP.border },
+                    { borderColor: pageInk.border },
                   ]}
                   onPress={() => setLeaveConfirmEntry(null)}
                   activeOpacity={0.7}
                 >
                   <Text
-                    style={[styles.waitlistPopupCancelText, { color: OP.sub }]}
+                    style={[styles.waitlistPopupCancelText, { color: pageInk.sub }]}
                   >
                     {tr('discover.profile.keepSpot')}
                   </Text>

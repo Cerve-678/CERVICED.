@@ -9,6 +9,7 @@ import {
   SHEET_BG,
   SHEET_OPTIONS,
   THEME_COLLECTIONS,
+  accentOnSheet,
   encodeCustomTheme,
   encodeThemeKey,
   heroFinishAfterBackgroundChange,
@@ -225,6 +226,12 @@ describe('content areas', () => {
     const saved = encodeThemeKey('app', black);
     expect(parseThemeKey(saved).sheet).toBe(black);
     expect(resolveProviderTheme(saved).bg).toBe(black);
+  });
+
+  it('lifts dark accents enough to remain readable on black', () => {
+    const accent = accentOnSheet('#4A2C1E', '#000000');
+    expect(contrast(accent, '#000000')).toBeGreaterThanOrEqual(4.5);
+    expect(accentOnSheet('#F2EDEA', '#000000')).toBe('#F2EDEA');
   });
 
   it('keeps even the darkest grey readable for the grey text on it', () => {
