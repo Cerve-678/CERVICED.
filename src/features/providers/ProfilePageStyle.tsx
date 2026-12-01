@@ -1651,7 +1651,9 @@ export function AboutSignOff({ name, palette }: { name: string; palette: PageSty
 }
 
 const signOffStyles = StyleSheet.create({
-  text: { fontFamily: "PinyonScript_400Regular", fontSize: 24, lineHeight: 34, textAlign: "right", marginTop: 2 },
+  // Room for the script's loops on both sides (RN clips outside the text box);
+  // the right side room is taken back so the line still ends at the edge.
+  text: { fontFamily: "PinyonScript_400Regular", fontSize: 24, lineHeight: 38, textAlign: "right", marginTop: 0, paddingHorizontal: 10, marginRight: -10 },
 });
 
 // ── Policies ─────────────────────────────────────────────────────────────────
@@ -2348,7 +2350,8 @@ const headingStyles = StyleSheet.create({
   legend: { fontFamily: "Limelight_400Regular", fontSize: 20, lineHeight: 28, paddingHorizontal: 12 },
   // Great Vibes needs the taller line for its loops; pulled up so the line
   // runs through the middle of the word, not over its head.
-  scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 46, marginTop: -8, paddingHorizontal: 12 },
+  // A taller line again for its loops (half the extra taken back off the top).
+  scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),
   // Instrument Serif (Gallery), Marcellus (Apothecary): no two styles share a face.
