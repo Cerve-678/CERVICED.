@@ -117,9 +117,13 @@ function isCardShape(value: string | undefined): value is CardShape {
 // (https://claude.ai/artifact/KJsBTxUenQgKsYeS9pa9Fw). Classics holds the
 // sets that were here before them.
 
-export type ThemeCollectionKey = 'atelier' | 'sorbet' | 'terra' | 'afterdark' | 'statement' | 'clean' | 'gilded' | 'classics';
+export type ThemeCollectionKey = 'board' | 'luxe' | 'atelier' | 'sorbet' | 'terra' | 'afterdark' | 'statement' | 'clean' | 'gilded' | 'classics';
 
 export const THEME_COLLECTIONS: { key: ThemeCollectionKey; name: string; description: string }[] = [
+  // 2026-12-01: the owner's palette pins (Pinterest board the-world-of-cerviced,
+  // section colour-palettes) and beauty-brand palettes found beside them.
+  { key: 'board', name: 'Palette Board', get description() { return tr('providerProfile.ui.colourPairsFromThePaletteBoard'); } },
+  { key: 'luxe', name: 'Quiet Luxury', get description() { return tr('providerProfile.ui.richMoodyPalettesFromBeautyBrands'); } },
   { key: 'atelier',   name: 'Atelier',    get description() { return tr('providerProfile.ui.quietTailoredNeutrals'); } },
   { key: 'sorbet',    name: 'Sorbet',     get description() { return tr('providerProfile.ui.softPastelsWithAContrastingAccent'); } },
   { key: 'terra',     name: 'Terra',      get description() { return tr('providerProfile.ui.warmSunBakedEarthTones'); } },
@@ -321,6 +325,27 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
+  // 2026-12-01, the owner's palette board (hex codes from the pins; the
+  // matcha, soft gloss, amber and dusty rose accents are darkened to stay 3:1
+  // on the pale cards) and the Quiet Luxury palettes found on Pinterest.
+  { key: 'matchahoney', name: 'Matcha & Honey', get description() { return tr('providerProfile.ui.whiskedMatchaIntoMilkyHoney'); }, from: '#9CA764', to: '#F1E8C7', accent: '#66713A', suggestedSheet: 'butter', collection: 'board' },
+  { key: 'silkrose', name: 'Silk & Kiss Rose', get description() { return tr('providerProfile.ui.silkMilkWithAKissOfRose'); }, from: '#EBD9D8', to: '#F4ECEB', accent: '#B76E79', suggestedSheet: 'shell', collection: 'board' },
+  { key: 'milkoat', name: 'Milk & Oat', get description() { return tr('providerProfile.ui.warmOatIntoMilkWithCocoa'); }, from: '#DED8CC', to: '#F8F6EE', accent: '#7A5F5F', suggestedSheet: 'oat', collection: 'board' },
+  { key: 'roseobsidian', name: 'Rose & Obsidian', get description() { return tr('providerProfile.ui.obsidianBlackOverAPaleRose'); }, from: '#1A0A0F', to: '#3A1A24', accent: '#4A2030', suggestedSheet: 'blush', collection: 'board' },
+  { key: 'charcoalmauve', name: 'Charcoal & Mauve', get description() { return tr('providerProfile.ui.paleMauveWithACharcoalGrey'); }, from: '#D6CADD', to: '#ECE5EF', accent: '#333333', suggestedSheet: 'milk', collection: 'board' },
+  { key: 'cocoalavender', name: 'Cocoa & Lavender', get description() { return tr('providerProfile.ui.lavenderMistWithADarkCocoa'); }, from: '#D8C7DE', to: '#EDE4F0', accent: '#352928', suggestedSheet: 'milk', collection: 'board' },
+  { key: 'slatelilac', name: 'Slate & Lilac', get description() { return tr('providerProfile.ui.softLilacWithADeepSlate'); }, from: '#D4BCC8', to: '#EADDE3', accent: '#17191D', suggestedSheet: 'blush', collection: 'board' },
+  { key: 'blackcherry', name: 'Black Cherry', get description() { return tr('providerProfile.ui.blackCherryWithAPerfectRose'); }, from: '#2A0C1B', to: '#4A1730', accent: '#BE2C55', suggestedSheet: 'candy', collection: 'board' },
+  { key: 'blushnavy', name: 'Blush & Navy', get description() { return tr('providerProfile.ui.blushPinkWithAMidnightNavy'); }, from: '#DCB1C2', to: '#EFD6DF', accent: '#201B31', suggestedSheet: 'petal', collection: 'board' },
+  { key: 'parchmentmauve', name: 'Parchment & Mauve', get description() { return tr('providerProfile.ui.blackCherryBarkWithSmokedMauve'); }, from: '#271118', to: '#3E2029', accent: '#68525C', suggestedSheet: 'oat', collection: 'board' },
+  { key: 'plumombre', name: 'Plum Ombre', get description() { return tr('providerProfile.ui.darkMulberryIntoDustyRosePlum'); }, from: '#5A2638', to: '#8C4A60', accent: '#8C4A60', suggestedSheet: 'petal', collection: 'board' },
+  { key: 'skincrimson', name: 'Skin & Crimson', get description() { return tr('providerProfile.ui.beautySkinNudeWithACrimsonBrown'); }, from: '#DDB9A2', to: '#EFD9CB', accent: '#652B29', suggestedSheet: 'shell', collection: 'luxe' },
+  { key: 'champagnemocha', name: 'Champagne & Mocha', get description() { return tr('providerProfile.ui.champagneIntoWarmIvoryWithMocha'); }, from: '#D8C5A5', to: '#F4EFE7', accent: '#7E675A', suggestedSheet: 'ivory', collection: 'luxe' },
+  { key: 'cashmerevelvet', name: 'Cashmere & Velvet', get description() { return tr('providerProfile.ui.afterHoursBrownIntoCrimsonVelvet'); }, from: '#220D0C', to: '#54140A', accent: '#7D6155', suggestedSheet: 'oat', collection: 'luxe' },
+  { key: 'burgundyblush', name: 'Burgundy & Blush', get description() { return tr('providerProfile.ui.burgundyIntoCherryOnBlush'); }, from: '#5C1A25', to: '#8E2433', accent: '#4A3028', suggestedSheet: 'shell', collection: 'luxe' },
+  { key: 'emeraldcognac', name: 'Emerald & Cognac', get description() { return tr('providerProfile.ui.deepEmeraldWithACognacAmber'); }, from: '#1C3934', to: '#2C4F47', accent: '#A55C2C', suggestedSheet: 'champagne', collection: 'luxe' },
+  { key: 'merlotpetal', name: 'Merlot & Petal', get description() { return tr('providerProfile.ui.oxbloodIntoMerlotOnPetal'); }, from: '#38021E', to: '#60132C', accent: '#60132C', suggestedSheet: 'petal', collection: 'luxe' },
+  { key: 'petrolrose', name: 'Petrol & Rose', get description() { return tr('providerProfile.ui.petrolGreenWithADustyRose'); }, from: '#134E4A', to: '#1F635E', accent: '#A15E62', suggestedSheet: 'blush', collection: 'luxe' },
   { key: 'oatmilk',       name: 'Oat Milk',          get description() { return tr('providerProfile.ui.toastedOatIntoSteamedMilkWith'); }, from: '#D8C6AF', to: '#EFE3D3', accent: '#7A5A43', suggestedSheet: 'ivory',    collection: 'atelier' },
   { key: 'cashmere',      name: 'Cashmere',          get description() { return tr('providerProfile.ui.warmGreigeIntoSoftCamelWith'); },      from: '#C9B2A3', to: '#E9DCD1', accent: '#8C5647', suggestedSheet: 'shell',    collection: 'atelier' },
   { key: 'linenink',      name: 'Linen & Ink',       get description() { return tr('providerProfile.ui.paleLinenWithANearBlack'); },                  from: '#E4DED3', to: '#F3EFE8', accent: '#23262E', suggestedSheet: 'beige',    collection: 'atelier' },
