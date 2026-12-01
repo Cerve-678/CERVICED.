@@ -17,7 +17,8 @@ import { blend, isDarkColor, withAlpha } from '../constants/providerThemes';
 import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
-import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
+import { CHROME_LILAC_DEEP, chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
+import { OS_BUBBLES } from '../features/providers/heroes/DesktopHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
 import { dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
@@ -613,15 +614,15 @@ function MiniProfile({
           </View>
         );
       case 'dollScript':
-        // Chrome Doll: a script title in chrome of the accent, rimmed in silver.
-        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outlineMetal="silver" depth={1} />;
+        // Chrome Doll: a script title in pale chrome tinted with the accent, rimmed in dark ink.
+        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
       case 'mercuryTitle':
         // Mercury: the title in liquid chrome, on the left.
         return <ChromeText text={heading.text} fontFamily="LilitaOne-Regular" fontSize={13} advance={0.5} align="left" depth={1} />;
       case 'chromeRule':
       {
         // Chrome: an italic title between two lit neon lines.
-        const { tube, glow } = chromeGlow(accent, veilPage || isDarkColor(sheet));
+        const { tube, glow } = chromeGlow(veilPage || isDarkColor(sheet));
         const line = [mini.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.4)];
         return (
           <View style={mini.chromeRow}>
@@ -964,13 +965,13 @@ function MiniProfile({
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'desktopWindow' ? (
-          // Desktop: the name in bubble chrome of the accent inside a chrome window.
+          // Desktop: the name in lilac bubble chrome inside a chrome window.
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
             <View style={[mini.osWindow, { backgroundColor: isDarkColor(heroColours[0]) ? '#14111C' : '#FFFFFF' }]}>
               <View style={mini.osBar}>
-                {[accent, '#9FD3FF', '#C9CFD6'].map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
+                {OS_BUBBLES.map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
               </View>
-              <Text style={[mini.osName, { color: accent }]} numberOfLines={1}>name</Text>
+              <Text style={[mini.osName, { color: CHROME_LILAC_DEEP }]} numberOfLines={1}>name</Text>
             </View>
           </View>
         ) : style.hero === 'objectTop' ? (
@@ -979,10 +980,10 @@ function MiniProfile({
             <Text style={[mini.objectName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#111214' }]} numberOfLines={1} adjustsFontSizeToFit>NAME</Text>
           </View>
         ) : style.hero === 'dollTop' ? (
-          // Chrome Doll: a spiky star beside the name in a script of chrome in the accent.
+          // Chrome Doll: a spiky star beside the name in a script of pale chrome, rimmed in dark ink.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <View style={mini.mercuryDrop}><SpikeStar size={18} colour={isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C'} /></View>
-            <ChromeText text="Name" fontFamily="Parisienne-Regular" fontSize={34} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outlineMetal="silver" depth={1} />
+            <ChromeText text="Name" fontFamily="Parisienne-Regular" fontSize={34} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outline="#1C1E22" depth={1} />
           </View>
         ) : style.hero === 'mercuryTop' ? (
           // Mercury: a drop of mercury beside the name swelling in liquid chrome.
@@ -993,7 +994,7 @@ function MiniProfile({
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two tilted polaroids with lit edges, the name glowing under them.
           (() => {
-            const { tube, glow } = chromeGlow(accent, isDarkColor(heroColours[0]));
+            const { tube, glow } = chromeGlow(isDarkColor(heroColours[0]));
             return (
               <View style={{ flex: 1, paddingTop: 4 }}>
                 <View style={mini.chromeFrames}>
@@ -1449,7 +1450,7 @@ function MiniProfile({
               // Desktop: the services in a window with a chrome title bar.
               <View style={[mini.osWindow, { backgroundColor: cardColour }]}>
                 <View style={mini.osBar}>
-                  {[accent, '#9FD3FF', '#C9CFD6'].map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
+                  {OS_BUBBLES.map(colour => <View key={colour} style={[mini.osBubble, { backgroundColor: colour }]} />)}
                   <Text style={mini.osTitle} numberOfLines={1}>{heading.text}</Text>
                 </View>
                 <View style={mini.osInner}>
