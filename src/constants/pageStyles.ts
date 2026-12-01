@@ -603,7 +603,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // logo and no glass or boxes, everything floating on the veil, a dot between sections.
   {
     key: 'sheerFloating', name: 'Sheer Floating', description: 'Your photo under a black veil down the whole page, everything floating on it with no boxes',
-    heading: 'sheerCaps', cards: 'open', policies: 'outlined', logo: 'circle',
+    // No boxes round the policies either (owner, 12-01): centred notes instead of Sheer's outlined squares.
+    heading: 'sheerCaps', cards: 'open', policies: 'gentleNotes', logo: 'circle',
     hero: 'veil', aboutInHero: false, veilPage: true, bareVeil: true, divider: 'dots',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
