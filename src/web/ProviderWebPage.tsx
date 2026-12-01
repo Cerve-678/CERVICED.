@@ -63,6 +63,9 @@ const noop = () => {};
  *  Turn this on at launch to bring back "Open in app" and "Message in the
  *  CERVICED app". */
 const APP_IN_STORES = false;
+/** The white CERVICED bar over the page. It's hidden until launch along with
+ *  "Open in app", so the provider's own page fills the phone screen. */
+const SHOW_TOP_BAR = APP_IN_STORES;
 
 /** Web addresses a phone hands to an installed app (Instagram, WhatsApp,
  *  TikTok), but only when the page itself goes there: from a new tab it stays
@@ -200,7 +203,7 @@ function ProviderWebPageContent({
   const scrollY = useRef(0);
   const scrollToSection = useCallback((target: ViewInstance | null) => {
     target?.measureInWindow((_x, y) => {
-      scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + y - TOP_BAR_HEIGHT - 16), animated: true });
+      scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + y - (SHOW_TOP_BAR ? TOP_BAR_HEIGHT : 0) - 16), animated: true });
     });
   }, []);
 
@@ -332,16 +335,16 @@ function ProviderWebPageContent({
   return (
     <SafeAreaProvider>
       <View style={[styles.root, { backgroundColor: OP.bg }]}>
-        <View style={styles.topBar}>
-          <TouchableOpacity onPress={() => window.location.assign('/')} accessibilityRole="link">
-            <Text style={styles.wordmark}>CERVICED</Text>
-          </TouchableOpacity>
-          {APP_IN_STORES ? (
+        {SHOW_TOP_BAR ? (
+          <View style={styles.topBar}>
+            <TouchableOpacity onPress={() => window.location.assign('/')} accessibilityRole="link">
+              <Text style={styles.wordmark}>CERVICED</Text>
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => openUrl(`cerviced://provider/${provider.id}`)} accessibilityRole="link">
               <Text style={styles.openApp}>Open in app</Text>
             </TouchableOpacity>
-          ) : null}
-        </View>
+          </View>
+        ) : null}
         <View style={styles.page}>
           {/* The app's backdrop: their photo dimmed under a darker top, or the theme's gradient. */}
           {provider.backgroundImage ? (
