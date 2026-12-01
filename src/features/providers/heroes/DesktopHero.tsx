@@ -8,10 +8,10 @@
 // the name in bubble chrome inside a chrome window called "<name>.exe", a
 // starburst sticker, a chrome ticker, every section a window with a chrome
 // title bar named like a file ("services.txt"), the work as a folder of files,
-// the policies as a warning dialog and the reviews as a chat. The chrome of
-// the name, the left bubble and the sticker are a fixed silver and lilac
-// (owner, 2026-12-01: they took the provider's accent at first, and the owner
-// didn't like the colours that made).
+// the policies as a warning dialog and the reviews as a chat. The name is in
+// polished silver chrome, and the left bubble and the sticker are a fixed
+// lilac (owner, 2026-12-01: they took the provider's accent at first, then
+// the name was lilac chrome, and the owner wanted it metallic silver).
 
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
@@ -62,19 +62,6 @@ export function desktopProgramName(name: string): string {
 
 /** The three bubbles in a title bar: lilac, blue and grey glass. */
 export const OS_BUBBLES: readonly [string, string, string] = [CHROME_LILAC, "#9FD3FF", "#C9CFD6"];
-
-/** The name's chrome: lilac banded light and dark like polished metal, top to
- *  foot, with a white highlight and a dark horizon across the middle. */
-export const LILAC_CHROME: readonly (readonly [number, string])[] = [
-  [0, blend(CHROME_LILAC, "#FFFFFF", 0.8)],
-  [0.2, blend(CHROME_LILAC, "#FFFFFF", 0.4)],
-  [0.4, "#FFFFFF"],
-  [0.5, blend(CHROME_LILAC_DEEP, "#000000", 0.15)],
-  [0.56, blend(CHROME_LILAC_DEEP, "#000000", 0.5)],
-  [0.72, CHROME_LILAC],
-  [0.9, blend(CHROME_LILAC, "#FFFFFF", 0.7)],
-  [1, blend(CHROME_LILAC, "#FFFFFF", 0.35)],
-];
 
 const TICKER_HEIGHT = 34;
 
@@ -227,8 +214,9 @@ export function DesktopHero({
             // Owner, 2026-12-01: smaller than the page's width allows.
             fontSize={60}
             advance={0.5}
-            stops={LILAC_CHROME}
-            outlineMetal="silver"
+            // Polished silver, rimmed in the window's dark ink so it reads on a white window.
+            metal="silver"
+            outline={OS_INK}
             puff={1}
             depth={3}
             glints={[[0.22, 0.22, 24], [0.84, 0.74, 14]]}
