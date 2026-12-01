@@ -5,7 +5,7 @@
 
 #generated
 
-**4631 functions** across **744 files**.
+**4624 functions** across **743 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (27)
+### `src/features/providers/heroes/` (26)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -371,8 +371,7 @@
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
-- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **signOffName**
-- `monogramLayout.ts` — arrange · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · metricsFor · **monogramLayout** · placed
+- `MonogramHero.tsx` — **MonogramHero** · **monogramInitials** · **monogramScriptSize** · **signOffName**
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
@@ -568,7 +567,7 @@
 - `providerRegistrationService.ts` — generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
-- `tourService.ts` — readLocalVersion · **recordTourSeen** · **resolveTourForUser**
+- `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**
 - `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 

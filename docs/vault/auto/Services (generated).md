@@ -212,7 +212,7 @@ _no named exports_
 `cancelPaymentIntent` · `capturePaymentIntent` · `createPaymentIntent` · `markDeclineSeen`
 
 ### `src/services/tourService.ts`
-`recordTourSeen` · `resolveTourForUser`
+`forgetToursSeenOnDevice` · `recordTourSeen` · `resolveTourForUser`
 
 ### `src/services/ukGeocode.ts`
 `geocodeUkPlace` · `isInUk` · `UK_BOUNDS`
