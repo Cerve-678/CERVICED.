@@ -21,6 +21,7 @@ import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
+import { ChromeHero } from "./heroes/ChromeHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1647,6 +1648,26 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           pickedNameStyle={pickedName(70)}
+        />
+      );
+
+    case "chromeFrames":
+      // Chrome: two chrome-framed photos, the name in chrome caps and script,
+      // the About on a tilted chrome card (heroes/ChromeHero).
+      return (
+        <ChromeHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={accent}
+          shadow={shadow}
+          about={about}
+          details={details}
+          tick={tick}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(64)}
         />
       );
 

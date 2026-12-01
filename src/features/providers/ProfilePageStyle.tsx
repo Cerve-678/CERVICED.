@@ -34,6 +34,7 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { GlowText } from "./heroes/NeonHero";
+import { chromeStops } from "./heroes/ChromeHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { tr } from '../../i18n';
@@ -459,6 +460,20 @@ export function PageSectionHeading({
             {words.toUpperCase()}
           </Text>
           <View style={[headingStyles.rule, { backgroundColor: line }]} />
+        </View>
+      );
+    }
+    case "chromeRule": {
+      // Chrome: the words in a lowercase italic serif with a full stop,
+      // between two chrome lines worked out from the accent.
+      const stops = chromeStops(accent);
+      return (
+        <View {...a11y} accessible style={headingStyles.chromeRow}>
+          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
+          <Text style={[headingStyles.chromeTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {`${words.toLowerCase()}.`}
+          </Text>
+          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
         </View>
       );
     }
@@ -1233,7 +1248,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2643,6 +2658,9 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
+  chromeLine: { flex: 1, height: 2, borderRadius: 1, minWidth: 18 },
+  chromeTitle: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 30, lineHeight: 40, paddingHorizontal: 4, flexShrink: 1 },
   estStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
   // Pinyon's loops need a 1.5× line and room either side (RN clips outside the box).
   estScript: { fontFamily: "PinyonScript_400Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 18, textAlign: "center" },
