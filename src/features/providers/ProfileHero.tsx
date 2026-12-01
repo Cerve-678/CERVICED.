@@ -1621,6 +1621,7 @@ function ProfileHeroLayoutBody({
         <ArtistHero
           name={name}
           kicker={kicker}
+          location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
           accent={heroAccent}

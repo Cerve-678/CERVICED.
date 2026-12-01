@@ -7,7 +7,8 @@
 // (VeilBackdrop, drawn by the profile and the preview), so this top has no
 // photo of its own. The first word of the name sits in thin, widely spaced
 // Cormorant capitals with the rest glowing in an Allura script across it,
-// then what they do in spaced accent caps and the usual details. "Meet your
+// then what they do and their area in spaced accent caps (owner, 2026-12-01:
+// the area belongs up here) and the usual details. "Meet your
 // artist" opens the tall oval of glass under it (cards 'oval'), as in the
 // template, rather than sitting up here.
 
@@ -38,6 +39,7 @@ export function artistNameParts(name: string): { lead: string; script: string } 
 export function ArtistHero({
   name,
   kicker,
+  location,
   heroText,
   heroIsDark,
   accent,
@@ -49,6 +51,8 @@ export function ArtistHero({
   name: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
+  /** Their location; the first part (their area) follows what they do. */
+  location: string;
   heroText: string;
   heroIsDark: boolean;
   accent: string;
@@ -60,6 +64,8 @@ export function ArtistHero({
   pickedNameStyle: TextStyle | null;
 }) {
   const { lead, script } = artistNameParts(name);
+  const area = location.split(",")[0]?.trim() ?? "";
+  const line = [kicker, area.toUpperCase()].filter(Boolean).join(" · ");
   const leadSize = lead.length <= 5 ? 74 : lead.length <= 8 ? 58 : 44;
   // The glow: a lit tube on a dark top, a soft accent haze on a pale one.
   const core = heroIsDark ? blend(accent, "#FFFFFF", 0.7) : accent;
@@ -92,7 +98,7 @@ export function ArtistHero({
           </View>
         ) : null}
       </View>
-      {kicker ? <Text style={[styles.kicker, { color: heroIsDark ? core : accent }]} numberOfLines={2}>{kicker}</Text> : null}
+      {line ? <Text style={[styles.kicker, { color: heroIsDark ? core : accent }]} numberOfLines={2}>{line}</Text> : null}
       <View style={styles.details}>{details}</View>
 
     </View>
