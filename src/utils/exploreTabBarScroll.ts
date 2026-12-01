@@ -3,7 +3,7 @@
 // scroll offset can drive the tab bar's hide/show animation entirely on the
 // native thread (useNativeDriver) without round-tripping through JS on every
 // scroll frame.
-import { Animated, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { Animated, Easing, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 export const exploreScrollY = new Animated.Value(0);
 
@@ -18,10 +18,13 @@ export const exploreScrollY = new Animated.Value(0);
 export const explorePillVisible = new Animated.Value(1);
 
 let lastOffsetY = 0;
+let peakY = 0;
 // Small dead zone so tiny/noisy scroll deltas (a stray pixel, momentum
 // settling) don't flip the pill back and forth — low enough to feel
 // responsive rather than delayed.
 const DIRECTION_THRESHOLD = 18;
+// Coming back needs less: a small upward nudge is a clear "I want the bar".
+const SHOW_THRESHOLD = 8;
 
 // On a slow/jittery drag, consecutive raw scroll events can each cross
 // DIRECTION_THRESHOLD in alternating directions (finger micro-adjustments),
@@ -37,6 +40,9 @@ let pendingDirection: 0 | null = null;
 // here; a flat 120ms covers the whole transition with nothing left to
 // perceive as slow, and no bounce/overshoot to read as imprecise.
 const POP = { duration: 120, useNativeDriver: true } as const;
+// Showing eases out, so the bar is most of the way back within the first few
+// frames instead of crossing the screen at an even pace.
+const SHOW = { duration: 110, easing: Easing.out(Easing.cubic), useNativeDriver: true } as const;
 
 // Tracks the animation this module last started so a new target can stop it
 // first instead of retargeting a still-running Animated.timing. Without this,
@@ -51,7 +57,8 @@ function animateTo(toValue: 0 | 1) {
   if (targetValue === toValue && currentAnim) return;
   currentAnim?.stop();
   targetValue = toValue;
-  currentAnim = Animated.timing(explorePillVisible, { toValue, ...POP });
+  peakY = lastOffsetY;
+  currentAnim = Animated.timing(explorePillVisible, { toValue, ...(toValue === 1 ? SHOW : POP) });
   currentAnim.start(() => {
     currentAnim = null;
   });
@@ -71,6 +78,19 @@ let lastSampleAt = 0;
 function trackScrollDirection(e: NativeSyntheticEvent<NativeScrollEvent>) {
   const y = e.nativeEvent.contentOffset.y;
   const now = Date.now();
+  // Scrolling back up shows the bar on the very event it happens, without
+  // waiting for the next sample: that wait is what made it feel slow to
+  // return. Hiding is still sampled and confirmed below.
+  // peakY is the furthest down the grid has been since the bar hid, read on
+  // every event (not sampled), so the first few pixels back up count.
+  if (targetValue === 0) peakY = Math.max(peakY, y);
+  if (y > 0 && targetValue === 0 && peakY - y > SHOW_THRESHOLD) {
+    lastOffsetY = y;
+    lastSampleAt = now;
+    pendingDirection = null;
+    animateTo(1);
+    return;
+  }
   // Reaching the top must always resolve immediately — that one is a state
   // the user can see is wrong, not a sampled direction.
   if (y > 0 && now - lastSampleAt < DIRECTION_SAMPLE_MS) return;
