@@ -87,7 +87,7 @@ export function MonogramHero({
         // Decoration: the name is read out by the line under it.
         <View style={[styles.mark, !second && styles.markSingle]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={[styles.capital, { color: heroText }, shadow]}>{first}</Text>
-          {second ? <Text style={[styles.script, { color: heroText }, shadow]}>{second}</Text> : null}
+          {second ? <Text style={[styles.script, { color: heroText, fontSize: monogramScriptSize(second) }, shadow]}>{second}</Text> : null}
         </View>
       ) : null}
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
@@ -105,26 +105,70 @@ export function MonogramHero({
 /** Room either side of a script letter for its loops and tails. */
 const SCRIPT_ROOM = 40;
 
+/** Room either side of a capital: Italiana's Q tail reaches about 28pt past
+ *  its own width at the two-letter size, and a phone cuts off whatever a
+ *  letter draws outside its text box. */
+const CAPITAL_ROOM = 30;
+
+/** The same for the three-letter capitals, which are a little smaller (a Q tail of about 23pt). */
+const THREE_CAPITAL_ROOM = 26;
+
+/** The two-letter script's full size. */
+const SCRIPT_SIZE = 148;
+
+/**
+ * How far right each Pinyon Script capital draws, in ems, measured from the
+ * font. Script capitals swing well past their own width (W draws to 1.47em
+ * but steps on only 0.84em), so this, not the text's measured width, is what
+ * has to fit.
+ */
+const PINYON_INK_RIGHT: Record<string, number> = {
+  A: 1.03, B: 1.01, C: 0.84, D: 0.99, E: 0.74, F: 1.09, G: 0.73, H: 1.18, I: 0.99, J: 0.95, K: 1.27, L: 1.02, M: 1.24,
+  N: 1.39, O: 0.73, P: 0.86, Q: 0.87, R: 0.91, S: 0.89, T: 1.13, U: 0.77, V: 0.89, W: 1.47, X: 1.14, Y: 0.91, Z: 0.87,
+};
+
+/** The widest the two-letter script may draw: from where it starts in the
+ *  mark to just inside the edge of a 375pt-wide phone. */
+const SCRIPT_MAX_INK = 176;
+
+/**
+ * The two-letter script letter's size: full size, or smaller for a letter
+ * that swings far enough right to run off a narrow phone (K, M, N, W). An
+ * accented letter is measured by its plain one; any other letter is taken
+ * to be as wide as the widest.
+ */
+export function monogramScriptSize(letter: string): number {
+  const plain = letter.normalize("NFD").charAt(0).toUpperCase();
+  const ink = PINYON_INK_RIGHT[plain] ?? 1.47;
+  return Math.min(SCRIPT_SIZE, Math.floor(SCRIPT_MAX_INK / ink));
+}
+
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", marginTop: 4, marginBottom: 30, paddingHorizontal: 24 },
   // Two letters: the capital sits left of centre and the script crosses its
   // right side, so the pair reads as one mark.
-  // paddingLeft: 42 less the capital's own 12 of side room.
-  mark: { width: 262, height: 220, alignItems: "flex-start", paddingLeft: 30 },
+  // paddingLeft: 42 less the capital's own side room.
+  mark: { width: 262, height: 220, alignItems: "flex-start", paddingLeft: 42 - CAPITAL_ROOM },
   markSingle: { alignItems: "center", paddingLeft: 0 },
   // On a phone, RN clips whatever a letter draws outside its text box, and
   // these letters are huge: a capital's serifs and the script's loops and
   // tails reach past it (owner, 2026-12-01: "the letters are cut off"). So
   // each has a taller line and room either side, and is moved back by that
   // much (half the extra line, all of the side room) to stay where it was.
-  capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 264, marginTop: -20, paddingHorizontal: 12, includeFontPadding: false },
-  script: { position: "absolute", left: 130 - SCRIPT_ROOM, top: 42 - 20, paddingHorizontal: SCRIPT_ROOM, fontFamily: "PinyonScript_400Regular", fontSize: 148, lineHeight: 228, includeFontPadding: false },
+  capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 264, marginTop: -20, paddingHorizontal: CAPITAL_ROOM, includeFontPadding: false },
+  // A width of its own, wide enough for the widest letter's swing: left to
+  // the mark, an absolute text box only gets the mark's width less its left,
+  // about 90pt once the room is taken off, and the letter was cut off there.
+  script: {
+    position: "absolute", left: 130 - SCRIPT_ROOM, top: 42 - 20, width: SCRIPT_ROOM * 2 + SCRIPT_MAX_INK, paddingHorizontal: SCRIPT_ROOM,
+    fontFamily: "PinyonScript_400Regular", fontSize: SCRIPT_SIZE, lineHeight: 228, includeFontPadding: false,
+  },
   // Three letters: two capitals a little smaller so the pair fits the
   // screen, a gap between them, and the script centred across the gap.
   // The same room as the two-letter mark; the capitals' side room comes out
   // of the gap between them.
-  markThree: { width: 310, height: 196, flexDirection: "row", justifyContent: "center", gap: 54 - 24 },
-  capitalThree: { fontFamily: "Italiana_400Regular", fontSize: 170, lineHeight: 220, marginTop: -16, paddingHorizontal: 12, includeFontPadding: false },
+  markThree: { width: 310, height: 196, flexDirection: "row", justifyContent: "center", gap: 54 - 2 * THREE_CAPITAL_ROOM },
+  capitalThree: { fontFamily: "Italiana_400Regular", fontSize: 170, lineHeight: 220, marginTop: -16, paddingHorizontal: THREE_CAPITAL_ROOM, includeFontPadding: false },
   scriptThree: { position: "absolute", left: -SCRIPT_ROOM, right: -SCRIPT_ROOM, top: 34 - 18, textAlign: "center", fontFamily: "PinyonScript_400Regular", fontSize: 128, lineHeight: 200, includeFontPadding: false },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, maxWidth: "100%" },
   name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 6, textAlign: "center", flexShrink: 1 },
