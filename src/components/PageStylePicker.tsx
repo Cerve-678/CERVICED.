@@ -157,6 +157,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   coverStory: { text: 'Contents' },
   monogram: { get text() { return tr('shared.newc.services'); } },
   flourish: { get text() { return tr('shared.newc.services'); } },
+  planner: { get text() { return tr('shared.newc.services'); } },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -310,6 +311,14 @@ function MiniProfile({
             <View style={[mini.bar, { backgroundColor: line }]} />
           </>
         );
+      case 'slots':
+        // Planner: the length on the left, then a card with an accent edge.
+        return (
+          <View style={mini.menuLine}>
+            <View style={[mini.slotTime, { backgroundColor: withAlpha(ink, 0.4) }]} />
+            <View style={[mini.slotCard, { borderLeftColor: accent, backgroundColor: cardColour }]} />
+          </View>
+        );
       case 'contents':
         // Cover Story: the number in a heavy serif, then the name.
         return (
@@ -446,6 +455,13 @@ function MiniProfile({
           <View>
             <Text style={[mini.lookLabel, { color: accent }]}>{heading.lead}</Text>
             <Text style={[mini.lookTitle, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'plannerTab':
+        return (
+          <View style={[mini.plannerRow, { borderBottomColor: withAlpha(ink, 0.3) }]}>
+            <Text style={[mini.plannerTitle, { color: ink }]}>{heading.text}</Text>
+            <View style={[mini.plannerLabel, { backgroundColor: withAlpha(ink, 0.35) }]} />
           </View>
         );
       case 'swashScript':
@@ -820,6 +836,16 @@ function MiniProfile({
               <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'plannerCover' ? (
+          // Planner: the name in script on the left, diary tabs down the right.
+          <View style={mini.plannerHero}>
+            <Text style={[mini.plannerName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>Name</Text>
+            <View style={mini.plannerTabs}>
+              {[1, 0.6, 0.35].map(alpha => (
+                <View key={alpha} style={[mini.plannerTab, { backgroundColor: withAlpha(accent, alpha) }]} />
+              ))}
             </View>
           </View>
         ) : style.hero === 'flourishFrames' ? (
@@ -1333,6 +1359,15 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  plannerHero: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 10 },
+  plannerName: { flex: 1, fontFamily: 'GreatVibes_400Regular', fontSize: 26, lineHeight: 38, paddingHorizontal: 4 },
+  plannerTabs: { gap: 3, alignSelf: 'center' },
+  plannerTab: { width: 8, height: 14, borderTopLeftRadius: 3, borderBottomLeftRadius: 3 },
+  plannerRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottomWidth: 0.5, alignSelf: 'stretch' },
+  plannerTitle: { fontFamily: 'GreatVibes_400Regular', fontSize: 16, lineHeight: 24, paddingHorizontal: 3 },
+  plannerLabel: { width: 18, height: 2, marginBottom: 5 },
+  slotTime: { width: 10, height: 2 },
+  slotCard: { flex: 1, height: 10, borderRadius: 3, borderLeftWidth: 2 },
   flourishName: { fontFamily: 'GreatVibes_400Regular', fontSize: 26, lineHeight: 38, paddingHorizontal: 6 },
   flourishFrames: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   flourishFrame: { width: 12, borderWidth: 0.5 },

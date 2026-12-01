@@ -312,6 +312,8 @@ export function ProviderPageServices({
   const serviceSpecs = pageStyle.serviceLayout === "specRows";
   // Cover Story: a contents page, the number in a heavy serif instead of a photo.
   const serviceContents = pageStyle.serviceLayout === "contents";
+  // Planner: the length on the left like a diary's time, the card with an accent edge.
+  const serviceSlots = pageStyle.serviceLayout === "slots";
   // Puffy: a puffy pill in the accent, catching the light.
   const pillowButtons = pageStyle.buttonShape === "pillow";
   // Custom's Pills: no photos, each name in a filled pill of the accent.
@@ -327,7 +329,7 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -520,6 +522,9 @@ export function ProviderPageServices({
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
+                {serviceSlots ? (
+                  <Text style={[styles.slotTime, { color: SV.sub }]}>{service.duration.toUpperCase()}</Text>
+                ) : null}
                 {serviceNoPhoto ? null : (() => {
                   const isMulti = (service.images?.length ?? 0) > 1;
                   const hasSingle = (service.images?.length ?? 0) === 1;
@@ -692,9 +697,11 @@ export function ProviderPageServices({
                     </View>
                   )}
                   <View style={styles.serviceDetails}>
+                    {serviceSlots ? null : (
                     <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
                       {service.duration}
                     </Text>
+                    )}
                     {serviceMenu || serviceTagged ? null : (
                     <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText]}>
                       £{service.price}
@@ -1262,6 +1269,7 @@ const styles = StyleSheet.create({
   specPrice: { fontWeight: "700" },
   serviceNameLook: { fontFamily: "Bellefair-Regular", fontSize: 19, letterSpacing: 2.5, fontWeight: "400" },
   lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, letterSpacing: 3, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 6 },
+  slotTime: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 14, letterSpacing: 0.8, width: 64, alignSelf: "flex-start", paddingTop: 3 },
   contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 26, lineHeight: 32, width: 44, alignSelf: "flex-start" },
   serviceNameContents: { fontFamily: "Figtree-SemiBold", fontSize: 15 },
   contentsText: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },

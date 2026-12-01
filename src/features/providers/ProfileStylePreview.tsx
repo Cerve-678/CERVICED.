@@ -291,6 +291,8 @@ export function ProfileStylePreview({
   const photoCards = pageStyle.serviceLayout === "photoCards" || looks;
   const specs = pageStyle.serviceLayout === "specRows";
   const contents = pageStyle.serviceLayout === "contents";
+  // Planner: the length on the left like a diary's time.
+  const slots = pageStyle.serviceLayout === "slots";
   const pillowBook = pageStyle.buttonShape === "pillow";
   const spotlight = pageStyle.serviceLayout === "spotlight";
   const pills = pageStyle.serviceLayout === "pillMenu";
@@ -636,7 +638,8 @@ export function ProfileStylePreview({
               {pageStyle.cards === "cushion" ? <CushionLight dark={isDarkColor(OP.card)} radius={squareCards ? 0 : 24} gloss={false} /> : null}
               <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
                 {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
-                {menu || tagged || specs || contents ? null : (
+                {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
+                {menu || tagged || specs || contents || slots ? null : (
                 <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
                   {services[index]?.imageUri && !pageStyle.numberedServices ? (
                     <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -678,7 +681,9 @@ export function ProfileStylePreview({
                       <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName]} numberOfLines={1}>{spotlight || specs || looks ? services[index].name.toUpperCase() : services[index].name}</Text>
                     )}
                     <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
-                      {menu || tagged
+                      {slots
+                        ? previewPrice(services[index].price)
+                        : menu || tagged
                         ? formatDurationMinutes(services[index].minutes)
                         : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
                     </Text>
@@ -893,6 +898,7 @@ const styles = StyleSheet.create({
   specMeta: { fontFamily: RAW_MONO },
   lookName: { fontFamily: "Bellefair-Regular", fontWeight: "400", letterSpacing: 2 },
   contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 22, width: 36 },
+  slotTime: { fontFamily: "JosefinSans_600SemiBold", fontSize: 9, letterSpacing: 1.2, width: 46 },
   contentsName: { fontFamily: "Figtree-SemiBold" },
   contentsMeta: { fontFamily: "InstrumentSerif-Italic", fontSize: 14 },
   bookDarkPillText: { fontFamily: "Figtree-SemiBold" },

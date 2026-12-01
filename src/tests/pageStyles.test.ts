@@ -1,6 +1,6 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
-import { cushionSurface } from '../features/providers/ProfilePageStyle';
+import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
   DEFAULT_PAGE_STYLE,
@@ -81,7 +81,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner',
     ]);
   });
 
@@ -1000,5 +1000,34 @@ describe('Flourish (owner, 2026-12-01, from the stationery mockups)', () => {
     const flourish = getPageStyle('flourish');
     expect(heroPhotoPickLimit(flourish)).toBe(3);
     expect(heroUsesBrandFont(flourish)).toBe(false);
+  });
+});
+
+describe('Planner (owner, 2026-12-01, from the stationery mockups)', () => {
+  it('has its own top, titles, slots, checklist and dotted paper, used by no other fixed style', () => {
+    const planner = getPageStyle('planner');
+    const own = { hero: 'plannerCover', heading: 'plannerTab', serviceLayout: 'slots', policies: 'checklist', pagePattern: 'dotGrid' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(planner[part as keyof typeof planner]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'planner')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('carries the About on its cover and has no photos to pick', () => {
+    const planner = getPageStyle('planner');
+    expect(planner.aboutInHero).toBe(true);
+    expect(heroPhotoPickLimit(planner)).toBe(0);
+  });
+
+  it('gives each slot its own card with an accent edge', () => {
+    const surface = serviceCardSurface(getPageStyle('planner'), { card: '#FFFFFF', accent: '#D98AA6', sheet: '#FBF8F4' });
+    expect(surface?.borderLeftColor).toBe('#D98AA6');
+    expect(surface?.borderLeftWidth).toBe(3);
+  });
+
+  it('labels every section on the right of its title', () => {
+    for (const label of Object.values(PLANNER_LABELS)) expect(label).toMatch(/^[A-Z&·\s]+$/);
   });
 });

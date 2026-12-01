@@ -180,6 +180,25 @@ const GAZETTE_HEADLINES: Record<PageSectionKey, string> = {
   disclaimer: "Disclaimer",
 };
 
+/** Planner's labels on the right of each title, like a diary page's heading. */
+export const PLANNER_LABELS: Record<PageSectionKey, string> = {
+  about: "NOTES",
+  policies: "BEFORE YOU COME",
+  services: "TIMES & PRICES",
+  reviews: "WHAT CLIENTS SAY",
+  hours: "OPENING",
+  contact: "GET IN TOUCH",
+  info: "GOOD TO KNOW",
+  portfolio: "MY WORK",
+  specialities: "FAVOURITES",
+  policyPages: "READ FIRST",
+  keyInfo: "KEY INFO",
+  faq: "Q & A",
+  aftercare: "AFTERCARE",
+  custom: "MORE",
+  disclaimer: "PLEASE NOTE",
+};
+
 /** Studio's card tabs: a short label on the tab above each section's card. */
 const STUDIO_TABS: Record<PageSectionKey, string> = {
   about: "Meet me",
@@ -277,6 +296,15 @@ export function PageSectionHeading({
         <Text {...a11y} style={[headingStyles.legend, { color: accent, backgroundColor: palette.background }]}>
           {title}
         </Text>
+      );
+    case "plannerTab":
+      // Planner: a handwritten title on the left, a small caps label on the
+      // right, a fine rule under both, like a diary page's heading.
+      return (
+        <View {...a11y} accessible style={[headingStyles.plannerRow, { borderBottomColor: withAlpha(ink, 0.25) }]}>
+          <Text style={[headingStyles.plannerTitle, { color: ink }]} numberOfLines={1}>{title}</Text>
+          <Text style={[headingStyles.plannerLabel, { color: sheetInk(palette.background).sub }]} numberOfLines={1}>{PLANNER_LABELS[section]}</Text>
+        </View>
       );
     case "swashScript":
       // Flourish: a big handwritten title, centred, with a pen swash under it.
@@ -1358,6 +1386,19 @@ export function serviceCardSurface(
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
+  if (style.serviceLayout === "slots") {
+    // Planner: each service a diary slot, its card on the page with an accent edge.
+    return {
+      backgroundColor: colours.card,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: sheetInk(colours.sheet).separator,
+      borderLeftWidth: 3,
+      borderLeftColor: colours.accent,
+      borderRadius: 10,
+      shadowOpacity: 0,
+      elevation: 0,
+    };
+  }
   switch (style.cards) {
     case "lit":
       return litSurface(colours.card, colours.accent, colours.sheet);
@@ -1947,6 +1988,28 @@ export function StyledPolicyList({
     );
   }
 
+  if (layout === "checklist") {
+    // Planner: each policy beside an empty tick box, like a to-do list.
+    return (
+      <View style={policyStyles.checklist}>
+        {rows.map(row => (
+          <View key={row.label} style={policyStyles.checkRow}>
+            <View style={[policyStyles.checkBox, { borderColor: ink.text }]} />
+            <View style={policyStyles.checkText}>
+              <Text style={[policyStyles.value, { color: ink.text }]}>
+                <Text style={policyStyles.checkLabel}>{row.label}: </Text>
+                {row.value}
+              </Text>
+              {row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+              ))}
+            </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
   if (layout === "divided") {
     // Duet: a grid split by accent lines, each policy under its icon.
     const lastRowStart = rows.length - (rows.length % 2 === 0 ? 2 : 1);
@@ -2357,6 +2420,10 @@ const headingStyles = StyleSheet.create({
   spaced: { fontFamily: "TenorSans_400Regular", fontSize: 11, letterSpacing: 4, textAlign: "center", marginBottom: 16 },
   bubbly: { fontFamily: "Shrikhand_400Regular", fontSize: 26, lineHeight: 34, textAlign: "center", marginBottom: 12 },
   legend: { fontFamily: "Limelight_400Regular", fontSize: 20, lineHeight: 28, paddingHorizontal: 12 },
+  plannerRow: { flexDirection: "row", alignItems: "flex-end", alignSelf: "stretch", gap: 10, borderBottomWidth: StyleSheet.hairlineWidth * 2, marginBottom: 12 },
+  // Room either side for the loops (RN clips outside the text box), the left taken back.
+  plannerTitle: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, paddingHorizontal: 10, marginLeft: -10, flexShrink: 1 },
+  plannerLabel: { marginLeft: "auto", fontFamily: "JosefinSans_600SemiBold", fontSize: 9, lineHeight: 13, letterSpacing: 2.2, paddingBottom: 9 },
   swashStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 10 },
   // Loops past the letters: a 1.5x line and room either side (RN clips outside the box).
   swashTitle: { fontFamily: "GreatVibes_400Regular", fontSize: 44, lineHeight: 66, paddingHorizontal: 18, textAlign: "center" },
@@ -2549,6 +2616,11 @@ const policyStyles = StyleSheet.create({
   capsLabel: { fontFamily: "BakbakOne-Regular", fontSize: 10, letterSpacing: 1.3 },
   value: { fontSize: 13, lineHeight: 18 },
   smallValue: { fontSize: 12, lineHeight: 17, marginTop: 4 },
+  checklist: { gap: 12 },
+  checkRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  checkBox: { width: 16, height: 16, borderWidth: 1.3, borderRadius: 3, marginTop: 1 },
+  checkText: { flex: 1, minWidth: 0 },
+  checkLabel: { fontWeight: "700" },
   note: { fontSize: 11, lineHeight: 15, marginTop: 3 },
   centreText: { textAlign: "center" },
   alignRight: { textAlign: "right" },
