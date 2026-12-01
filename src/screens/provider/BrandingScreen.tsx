@@ -37,6 +37,7 @@ import {
   parseThemeKey,
   resolveProviderTheme,
   DEFAULT_HERO_FINISH,
+  heroFinishAfterBackgroundChange,
   HERO_FINISHES,
   LINK_ONLY_HERO_FINISHES,
   LINK_ONLY_THEMES,
@@ -564,7 +565,8 @@ export default function BrandingScreen({ navigation }: any) {
       : preset?.tokens.gradient ?? [preset?.tokens.hero ?? next.customBackdrop, next.sheetColor];
     setAccentColor(accent);
     setGradient(resolvedGradient);
-  }, []);
+    setHeroFinish(current => heroFinishAfterBackgroundChange(current, limited));
+  }, [limited]);
 
   // The preview's words follow the backdrop's lead colour, so pale sets like
   // Oat Milk read in ink rather than shadowed white.
