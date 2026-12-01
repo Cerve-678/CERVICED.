@@ -56,6 +56,9 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
   // 4.3:1 on it.
   { key: 'smoke',     name: 'Smoke',     color: '#CFCFCE' },
   { key: 'black',     name: 'Black',     color: '#000000' },
+  // 2026-12-01, owner: a deep espresso brown, like the bylaideldn page
+  // Velvet was drawn from. Dark like Black, so the page inks itself light.
+  { key: 'brown',     name: 'Brown',     color: '#2B1A11' },
   // 2026-11-19, for Poster, Hibiscus and Storefront (the owner's pink
   // reference boards): two pinks deeper than Blush, still pale enough for
   // the dark text.
