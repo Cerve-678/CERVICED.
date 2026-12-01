@@ -180,6 +180,21 @@ const GAZETTE_HEADLINES: Record<PageSectionKey, string> = {
   disclaimer: "Disclaimer",
 };
 
+/** Custom's Cards: each service card tilted a little, taking turns left and right. */
+export function insertCardTilt(index: number): ViewStyle {
+  const tilts = ["-1.2deg", "0.9deg", "-0.6deg", "1.3deg"] as const;
+  return { transform: [{ rotate: tilts[index % tilts.length]! }], marginBottom: 14 };
+}
+
+/** The fine inner frame on Custom's Cards, inset from the card's edge. */
+export function InsertCardFrame({ ink }: { ink: string }) {
+  return <View pointerEvents="none" style={[insertFrameStyles.frame, { borderColor: withAlpha(ink, 0.4) }]} />;
+}
+
+const insertFrameStyles = StyleSheet.create({
+  frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
+});
+
 /** Planner's labels on the right of each title, like a diary page's heading. */
 export const PLANNER_LABELS: Record<PageSectionKey, string> = {
   about: "NOTES",
@@ -1386,6 +1401,21 @@ export function serviceCardSurface(
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
+  if (style.serviceLayout === "insertCards") {
+    // Custom's Cards: each service on a small card in their card colour,
+    // square-ish corners and a soft drop shadow; the inner frame and the
+    // tilt are drawn by the list (insertCardTilt, InsertCardFrame).
+    return {
+      backgroundColor: colours.card,
+      borderWidth: 0,
+      borderRadius: 3,
+      shadowColor: "#000000",
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
+      elevation: 3,
+    };
+  }
   if (style.serviceLayout === "slots") {
     // Planner: each service a diary slot, its card on the page with an accent edge.
     return {

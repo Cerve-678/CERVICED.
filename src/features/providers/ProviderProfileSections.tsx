@@ -48,6 +48,8 @@ const CAPSULE_PHOTO_SHAPES = [0.6, 0.48, 0.7, 0.54] as const;
 const CAPSULE_GAP = 8;
 /** Riviera's prints lean a little each way, as if dropped on a table. */
 const POLAROID_TILTS = ["-4deg", "3deg", "-2deg", "2.5deg", "-3deg", "1.5deg"] as const;
+/** Custom's Prints: a gentler hand than the polaroids. */
+const PRINT_TILTS = ["-2.5deg", "2deg", "1.5deg", "-2deg"] as const;
 const COLUMN_GAP = 12;
 
 type SectionPalette = PageStylePalette;
@@ -507,6 +509,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const arches = palette.pageStyle?.photoLayout === "arches";
   // Riviera: three across as white-bordered prints, each tilted a little.
   const polaroids = palette.pageStyle?.photoLayout === "polaroids";
+  // Custom's Prints: two across, an even white border and a fine inner rule, tilted by hand.
+  const cardPrints = palette.pageStyle?.photoLayout === "cardPrints";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";
@@ -652,6 +656,25 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               {items.slice(3, 5).map((item, i) => featureTile(item, i + 3, styles.featureSmall))}
             </View>
           ) : null}
+        </View>
+      ) : cardPrints ? (
+        <View style={styles.printGrid}>
+          {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={[styles.print, { transform: [{ rotate: PRINT_TILTS[index % PRINT_TILTS.length]! }] }]}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
+            >
+              <View style={styles.printPhoto}>
+                <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+              </View>
+              <View pointerEvents="none" style={styles.printRule} />
+            </TouchableOpacity>
+          ))}
         </View>
       ) : polaroids ? (
         <View style={styles.polaroidGrid}>
@@ -885,6 +908,14 @@ const styles = StyleSheet.create({
   portfolioWallTile: { flex: 1, height: 164, borderRadius: 10, overflow: "hidden" },
   portfolioWallMiddle: { height: 204 },
   // Riviera: white prints with a deep bottom border, a soft shadow under each.
+  printGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18, paddingVertical: 8, paddingHorizontal: 4 },
+  print: {
+    width: "47%", backgroundColor: "#FFFFFF", padding: 8,
+    shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 3,
+  },
+  printPhoto: { width: "100%", aspectRatio: 0.8, overflow: "hidden", backgroundColor: "#EEEEEE" },
+  // A fine rule between the white border and the photo, like a printed card's frame.
+  printRule: { position: "absolute", top: 4, left: 4, right: 4, bottom: 4, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: "rgba(0,0,0,0.22)" },
   polaroidGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 14, paddingVertical: 6 },
   polaroid: {
     width: "31%", backgroundColor: "#FFFFFF", padding: 5, paddingBottom: 20,
