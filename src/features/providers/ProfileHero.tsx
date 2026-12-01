@@ -19,6 +19,7 @@ import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
 import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
+import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
@@ -1621,6 +1622,23 @@ function ProfileHeroLayoutBody({
           tick={tick}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
+        />
+      );
+
+    case "plannerCover":
+      // Planner: a diary cover, the name in script by coloured tabs (heroes/PlannerHero).
+      return (
+        <PlannerHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          accent={heroAccent}
+          shadow={shadow}
+          about={about}
+          details={details}
+          tick={tick}
         />
       );
 

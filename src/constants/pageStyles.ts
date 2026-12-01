@@ -72,6 +72,7 @@ export type PageStyleKey =
   | 'monogram'
   // 2026-12-01, the owner's next pick from the same stationery mockups.
   | 'flourish'
+  | 'planner'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -116,6 +117,7 @@ export type PageHeading =
   | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
   | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
+  | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
@@ -182,6 +184,7 @@ export type PagePolicies =
   | 'pearlNotes'  // rows in the outlined box, each beside a single pearl (Stripes)
   | 'ribbonBand' // one card with a satin ribbon across its top, two-up italic titles (Bow)
   | 'settingsRows' // the label on the left, the policy on the right, a fine line between rows (Pure)
+  | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -248,6 +251,7 @@ export type PageHero =
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
+  | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -365,6 +369,7 @@ export type ServiceLayout =
   | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
   | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
+  | 'slots'     // no photos: the length in small caps on the left like a diary's time, the name and price on a card with an accent edge (Planner)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -409,7 +414,8 @@ export interface HeroNameFont {
 export type PagePattern =
   | 'gingham' // a soft check of the accent (Posy)
   | 'glow'    // a soft wash of the accent from the top left corner (Retreat)
-  | 'lined';  // ruled lines across the page, like a ledger (Ledger)
+  | 'lined'  // ruled lines across the page, like a ledger (Ledger)
+  | 'dotGrid'; // a faint dot grid, like planner paper (Planner)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -861,6 +867,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'flourishFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', buttonShape: 'outline',
+  },
+  {
+    key: 'planner', name: 'Planner', description: 'A diary page: your name in script by coloured tabs, your services as time slots, your policies as a checklist, on dotted paper',
+    heading: 'plannerTab', cards: 'open', policies: 'checklist', logo: 'circle',
+    hero: 'plannerCover', aboutInHero: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'slots', pagePattern: 'dotGrid',
   },
 ];
 
