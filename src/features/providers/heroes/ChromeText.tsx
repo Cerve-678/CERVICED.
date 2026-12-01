@@ -54,6 +54,8 @@ export interface ChromeTextProps {
   puff?: number;
   /** A dark ink outline round the letters, or none for liquid metal. */
   outline?: string | null;
+  /** An outline in a metal instead of an ink (Chrome Doll: pink chrome rimmed in silver). */
+  outlineMetal?: ChromeMetal | undefined;
   /** How deep the extruded side is, in points. */
   depth?: number;
   letterSpacing?: number;
@@ -74,6 +76,7 @@ export function ChromeText({
   stops,
   puff = 0,
   outline = null,
+  outlineMetal,
   depth = 3,
   letterSpacing = 0,
   glints = [],
@@ -117,7 +120,7 @@ export function ChromeText({
 
   const side: React.ReactNode[] = [];
   for (let i = depth; i >= 1; i--) {
-    side.push(letters({ fill: `url(#${id}side)`, stroke: outline ?? `url(#${id}side)`, strokeWidth: puff + (outline ? 3 : 0) }, `side${i}`, i));
+    side.push(letters({ fill: `url(#${id}side)`, stroke: outline ?? `url(#${id}side)`, strokeWidth: puff + (outline || outlineMetal ? 3 : 0) }, `side${i}`, i));
   }
 
   return (
@@ -136,6 +139,13 @@ export function ChromeText({
                 <Stop key={offset} offset={offset} stopColor={colour} />
               ))}
             </SvgLinearGradient>
+            {outlineMetal ? (
+              <SvgLinearGradient id={`${id}rim`} x1="0" y1={top} x2="0" y2={foot} gradientUnits="userSpaceOnUse">
+                {CHROME_STOPS[outlineMetal].map(([offset, colour]) => (
+                  <Stop key={offset} offset={offset} stopColor={colour} />
+                ))}
+              </SvgLinearGradient>
+            ) : null}
             <SvgLinearGradient id={`${id}side`} x1="0" y1={top} x2="0" y2={foot + depth} gradientUnits="userSpaceOnUse">
               <Stop offset={0} stopColor="#5A626B" />
               <Stop offset={1} stopColor="#0E1013" />
@@ -148,7 +158,9 @@ export function ChromeText({
           {/* A soft shadow under the metal. */}
           {letters({ fill: "#000000", fillOpacity: 0.14, stroke: "#000000", strokeOpacity: 0.14, strokeWidth: puff + 2 }, "shadow", depth + Math.max(1, Math.round(size * 0.04)))}
           {side}
-          {outline ? letters({ fill: "none", stroke: outline, strokeWidth: puff + Math.max(2, size * 0.07) }, "outline") : null}
+          {outline || outlineMetal
+            ? letters({ fill: "none", stroke: outlineMetal ? `url(#${id}rim)` : outline ?? undefined, strokeWidth: puff + Math.max(2, size * 0.07) }, "outline")
+            : null}
           {letters({ fill: `url(#${id}metal)`, stroke: `url(#${id}metal)`, strokeWidth: puff }, "metal")}
           {letters({ fill: `url(#${id}gloss)` }, "gloss")}
           {/* The fine white rim only on letters that don't swell: on swollen
@@ -166,12 +178,15 @@ export function ChromeText({
   );
 }
 
-/** A polished chrome sheen over a button or bar: bright top, a dark horizon, bright foot. */
-export function ChromeSheen({ radius }: { radius: number }) {
+const SHEEN_COLOURS = ["#FFFFFF", "#E4E8EC", "#9EA7B1", "#5C646D", "#C9CFD6", "#FFFFFF"] as const;
+
+/** A polished chrome sheen over a button or bar: bright top, a dark horizon,
+ *  bright foot. Pass `colours` (six, top to foot) for a tinted chrome. */
+export function ChromeSheen({ radius, colours = SHEEN_COLOURS }: { radius: number; colours?: readonly [string, string, string, string, string, string] }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
       <LinearGradient
-        colors={["#FFFFFF", "#E4E8EC", "#9EA7B1", "#5C646D", "#C9CFD6", "#FFFFFF"]}
+        colors={colours}
         locations={[0, 0.38, 0.5, 0.52, 0.7, 1]}
         style={StyleSheet.absoluteFill}
       />

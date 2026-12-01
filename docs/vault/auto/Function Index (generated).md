@@ -5,7 +5,7 @@
 
 #generated
 
-**4591 functions** across **739 files**.
+**4595 functions** across **740 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -354,7 +354,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (22)
+### `src/features/providers/heroes/` (23)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -363,6 +363,7 @@
 - `ChromeText.tsx` — **ChromeDrop** · **ChromeSheen** · **ChromeText** · letters · onLayout
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
+- `DollHero.tsx` — **DollHero** · **dollSheen** · **dollStops** · **SpikeStar**
 - `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes

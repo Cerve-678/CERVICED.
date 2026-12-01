@@ -16,7 +16,7 @@ Live counts of the codebase. The generated detail notes below refresh on every c
 | Screen flow | 85 | [[Screen Flow (generated)]] | [[Screens & Navigation]] |
 | Nav edges | 164 | [[Navigation Graph (generated)]] | [[Screens & Navigation]] |
 | DB objects | 294 | [[Database Objects (generated)]] | [[Data Layer — Supabase]] |
-| Functions | 4591 | [[Function Index (generated)]] | — |
+| Functions | 4595 | [[Function Index (generated)]] | — |
 | Feature map | 11 | [[Feature Map (generated)]] | — |
 | Code TODOs | 1 | [[TODO Backlog (generated)]] | — |
 

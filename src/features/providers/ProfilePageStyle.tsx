@@ -37,6 +37,7 @@ import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeText } from "./heroes/ChromeText";
+import { dollStops } from "./heroes/DollHero";
 import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -497,6 +498,24 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "dollScript":
+      // Chrome Doll: the title in a script of chrome in the accent, rimmed in silver, centred.
+      return (
+        <View {...a11y} style={headingStyles.dollTitle}>
+          <ChromeText
+            text={title}
+            fontFamily="Parisienne-Regular"
+            fontSize={46}
+            advance={0.42}
+            lineRatio={1.55}
+            stops={dollStops(accent)}
+            // Rimmed in silver on a dark page; on a pale one the silver melts in, so a dark ink rim.
+            outlineMetal={isDarkColor(palette.background) ? "silver" : undefined}
+            outline={isDarkColor(palette.background) ? null : "#1C1E22"}
+            depth={1}
+          />
+        </View>
+      );
     case "mercuryTitle":
       // Mercury: the title in lowercase liquid chrome, swelling a little, on the left.
       return (
@@ -1295,7 +1314,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2733,6 +2752,7 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  dollTitle: { alignSelf: "stretch", marginBottom: 6 },
   mercuryTitle: { alignSelf: "stretch", marginLeft: -4, marginBottom: 8 },
   stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
   stickerUnderline: { textDecorationLine: "underline" },
