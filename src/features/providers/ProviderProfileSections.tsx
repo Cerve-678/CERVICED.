@@ -30,7 +30,9 @@ import {
   showsDividerAbove,
   usePourPalette,
   type PageStylePalette,
+  SectionRail,
 } from "./ProfilePageStyle";
+import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
 import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
@@ -524,6 +526,10 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const taped = palette.pageStyle?.photoLayout === "taped";
   // Capsule: four across as tall capsules at different heights, feet level.
   const capsules = palette.pageStyle?.photoLayout === "capsules";
+  // Stepped: the first three photos stepping down to the right like a staircase.
+  const stairs = palette.pageStyle?.photoLayout === "stairs";
+  // Stepped: the section beside its rail, the title turned up it.
+  const rail = palette.pageStyle?.cards === "rail";
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
     <TouchableOpacity
       key={item.id}
@@ -538,6 +544,12 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette.pageStyle, "portfolio") ? palette.pageStyle.divider : null;
+  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : INLINE_PORTFOLIO_LIMIT;
+  const seeAll = !swipe && items.length > inlineLimit ? (
+    <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
+      <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
+    </TouchableOpacity>
+  ) : null;
 
   const openFromModal = (index: number) => {
     setShowAll(false);
@@ -547,6 +559,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   return (
     <View style={[styles.portfolioSection, pourBandStyle(palette)]}>
       {divider ? <SectionDivider divider={divider} accent={palette.accent} /> : null}
+      {rail ? null : (
       <View style={styles.portfolioHeading}>
         {/* Classic's Portfolio title has always sat on the page in Bakbak, not
             inside a card, so it keeps its own Text; a page style draws its
@@ -558,13 +571,11 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         ) : (
           <Text style={[styles.plainTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
         )}
-        {!swipe && items.length > (portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : INLINE_PORTFOLIO_LIMIT) ? (
-          <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
-            <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
-          </TouchableOpacity>
-        ) : null}
+        {seeAll}
       </View>
-      {portfolioWall ? (
+      )}
+      {(() => {
+      const body = portfolioWall ? (
         <View style={styles.portfolioWall}>
           {items.slice(0, PORTFOLIO_WALL_LIMIT).map((item, index) => (
             <TouchableOpacity
@@ -575,6 +586,22 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               accessibilityRole="imagebutton"
               accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
               style={[styles.portfolioWallTile, index === 1 && styles.portfolioWallMiddle, { backgroundColor: palette.cardBackground }]}
+            >
+              <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : stairs ? (
+        <View style={[styles.stairs, { height: STAIR_HEIGHT - (3 - Math.min(items.length, 3)) * STAIR_PHOTOS[1].top }]}>
+          {items.slice(0, STAIR_PHOTOS.length).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={[styles.stairTile, STAIR_PHOTOS[index], { backgroundColor: palette.separator }]}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
             >
               <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
             </TouchableOpacity>
@@ -775,7 +802,11 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
           </View>
         ))}
       </View>
-      )}
+      );
+      return rail ? (
+        <SectionRail section="portfolio" palette={palette} headingRight={seeAll}>{body}</SectionRail>
+      ) : body;
+      })()}
 
       <Modal visible={showAll} animationType="slide" onRequestClose={() => setShowAll(false)}>
         {/* Own provider: a Modal is its own native surface, so the app root's provider can't measure it and SafeAreaView in here would get zero insets. */}
@@ -885,6 +916,9 @@ const styles = StyleSheet.create({
   venueTile: { width: 150, height: 105, borderRadius: 14, overflow: "hidden" },
   venueImage: { width: "100%", height: "100%" },
   portfolioSection: { marginTop: 20, marginBottom: 20 },
+  // Stepped: each photo a step down and to the right of the one before.
+  stairs: { position: "relative" },
+  stairTile: { position: "absolute", width: STAIR_PHOTO_WIDTH, height: STAIR_PHOTO_HEIGHT, borderRadius: 4, overflow: "hidden", shadowColor: "#000000", shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   loadingSection: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 18, gap: 10, minHeight: 118 },
   loadingLine: { height: 12, borderRadius: 6, width: "100%" },
   loadingLineShort: { width: "68%" },

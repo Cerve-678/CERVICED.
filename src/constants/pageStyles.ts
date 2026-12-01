@@ -83,6 +83,7 @@ export type PageStyleKey =
   | 'chromeDoll'
   | 'object'
   | 'skyBadge'
+  | 'stepped'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -130,6 +131,7 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
+  | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'skyCaps' // engraved caps in polished silver chrome, centred (Sky Badge)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of chrome in the accent rimmed in silver, centred (Chrome Doll)
@@ -174,6 +176,7 @@ export type PageCards =
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
   | 'cushion' // a puffy card: big round corners, a soft drop shadow and a light catching its top, the heading inside (Puffy)
+  | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
   | 'pour'; // each section on a full-width band a shade deeper than the one above (milk to espresso, the other way on a dark page), its rounded top lapping over the band above, the ink light on the deep ones (Latte)
 
@@ -206,6 +209,7 @@ export type PagePolicies =
   | 'settingsRows' // the label on the left, the policy on the right, a fine line between rows (Pure)
   | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
   | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
+  | 'steps'      // outlined boxes stepping in from the left, a condensed caps label over each policy (Stepped)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -400,6 +404,7 @@ export type ServiceLayout =
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
   | 'insertCards' // each service on a small card with an inner frame, tilted a little, like a parcel's thank-you card (Custom's Cards)
   | 'slots'     // no photos: the length in small caps on the left like a diary's time, the name and price on a card with an accent edge (Planner)
+  | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -412,6 +417,7 @@ export type PhotoLayout =
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
+  | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
   | 'taped';    // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
 
 export type SectionDivider =
@@ -432,6 +438,7 @@ export type ButtonShape =
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
   | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'pillow'   // a puffy pill in the accent that catches the light, the word in a round soft face (Puffy)
+  | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
 
 export interface HeroNameFont {
@@ -974,6 +981,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'skyBadge', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     photoLayout: 'arches', buttonShape: 'outline',
+  },
+  {
+    // The owner asked for it without the diagonal stepped-letter top: the
+    // plain centred top with the name in Anton caps, and the stepping in the
+    // body (heroes/SteppedRail).
+    key: 'stepped', name: 'Stepped', description: 'Bold condensed type: each section on a solid side rail, big outlined numbers, photos and policies that step',
+    heading: 'railCaps', cards: 'rail', policies: 'steps', logo: 'sharp',
+    hero: 'stacked', aboutInHero: false,
+    heroNameFont: { fontFamily: 'Anton-Regular', scale: 1.1, lineRatio: 1.25, transform: 'uppercase', letterSpacing: 1 },
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
+    serviceLayout: 'stepRows', photoLayout: 'stairs', buttonShape: 'block',
   },
 ];
 

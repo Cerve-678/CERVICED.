@@ -5,6 +5,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
+import { railTitleLength, stepIndent } from '../features/providers/heroes/SteppedRail';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
@@ -90,7 +91,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'skyBadge', 'stepped',
     ]);
   });
 
@@ -1262,5 +1263,40 @@ describe('Sky Badge (owner, 2026-12-01, the chrome mockups)', () => {
     const sky = getPageStyle('skyBadge');
     expect(sky.cards).toBe('frosted');
     expect(sky.photoLayout).toBe('arches');
+  });
+});
+
+describe('Stepped (owner, 2026-12-01, the chrome layouts, without the stepped-letter top)', () => {
+  it('has its own rails, outlined numbers, staircase photos, stepped policies and block buttons, used by no other fixed style', () => {
+    const stepped = getPageStyle('stepped');
+    const own = { heading: 'railCaps', cards: 'rail', policies: 'steps', serviceLayout: 'stepRows', photoLayout: 'stairs', buttonShape: 'block' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(stepped[part as keyof typeof stepped]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'stepped')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('keeps a plain centred top, the name in its own condensed caps', () => {
+    const stepped = getPageStyle('stepped');
+    expect(stepped.hero).toBe('stacked');
+    expect(stepped.heroNameFont).toMatchObject({ fontFamily: 'Anton-Regular', transform: 'uppercase' });
+    expect(heroUsesBrandFont(stepped)).toBe(false);
+  });
+
+  it('sits its sections and price list straight on the page, in the page\'s ink', () => {
+    const stepped = getPageStyle('stepped');
+    expect(sectionsSitOnPage(stepped)).toBe(true);
+    expect(serviceCardSurface(stepped, { card: '#FFFFFF', accent: '#8A6438', sheet: SHEET_BG })?.backgroundColor).toBe('transparent');
+  });
+
+  it('steps each policy further in, back to the wall after three', () => {
+    expect([0, 1, 2, 3, 4].map(stepIndent)).toEqual([0, 22, 44, 0, 22]);
+  });
+
+  it('keeps a rail tall enough for its title, and a long title within its run', () => {
+    expect(railTitleLength('SERVICES')).toBeGreaterThan(railTitleLength('ABOUT'));
+    expect(railTitleLength('BEFORE YOUR APPOINTMENT WITH ME')).toBe(300);
   });
 });
