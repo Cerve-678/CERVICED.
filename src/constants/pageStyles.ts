@@ -263,7 +263,7 @@ export type PageHero =
   | 'magCover'  // a magazine cover: a chosen photo, the name as the masthead, an issue line and cover lines over it (Cover Story, and Custom's Cover Story top)
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
-  | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the area on a pill, "MEET YOUR [logo] LASH TECH" (Torn Paper)
+  | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the logo small beside it, the area on a pill (Torn Paper)
   | 'chromeFrames' // two chosen photos in lit neon frames, the first word of the name in glowing bold caps, the rest in script, the About on a tilted lit card and the area on a lit bar (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
@@ -923,7 +923,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the fifth: "LASHED by Amarah").
   {
-    key: 'tornPaper', name: 'Torn Paper', description: 'Bold and fun: your name as a chunky sticker, "Meet your lash tech", sections on white, black and colour bands with torn paper edges',
+    key: 'tornPaper', name: 'Torn Paper', description: 'Bold and fun: your name as a chunky sticker with your logo beside it, sections on white, black and colour bands with torn paper edges',
     heading: 'stickerCaps', cards: 'torn', policies: 'discTiles', logo: 'circle',
     hero: 'stickerTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

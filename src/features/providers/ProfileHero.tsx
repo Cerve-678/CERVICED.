@@ -1651,11 +1651,10 @@ function ProfileHeroLayoutBody({
       );
 
     case "stickerTop":
-      // Torn Paper: the name as a chunky sticker, "MEET YOUR [logo] LASH TECH" (heroes/TornHero).
+      // Torn Paper: the name as a chunky sticker with the logo small beside it (heroes/TornHero).
       return (
         <TornHero
           name={name}
-          kicker={kicker}
           location={location}
           heroText={heroText}
           accent={heroAccent}

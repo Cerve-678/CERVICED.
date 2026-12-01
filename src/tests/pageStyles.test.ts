@@ -3,9 +3,10 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
-import { TORN_BANDS, tornBand, tornRole } from '../features/providers/heroes/TornHero';
+import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
+import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -1067,6 +1068,13 @@ describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(heroIsDarkForStyle(artist)).toBe(true);
   });
 
+  it('rounds every corner of the oval itself, so the sheet top corners cannot flatten it', () => {
+    const oval = ovalSheetStyle('#B76E79');
+    for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) {
+      expect(oval[corner]).toBe(OVAL_RADIUS);
+    }
+  });
+
   it('puts the first word of the name in capitals and the rest in script', () => {
     expect(artistNameParts('Halo Lash & Brow')).toEqual({ lead: 'Halo', script: 'Lash & Brow' });
     expect(artistNameParts('  Medea ')).toEqual({ lead: 'Medea', script: '' });
@@ -1156,10 +1164,4 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(new Set(Object.values(TORN_BANDS))).toEqual(new Set([0, 1, 2]));
   });
 
-  it('names what they are from what they do first', () => {
-    expect(tornRole('LASHES · BROWS')).toBe('LASH TECH');
-    expect(tornRole('NAILS')).toBe('NAIL TECH');
-    expect(tornRole('HAIR')).toBe('STYLIST');
-    expect(tornRole('')).toBe('ARTIST');
-  });
 });
