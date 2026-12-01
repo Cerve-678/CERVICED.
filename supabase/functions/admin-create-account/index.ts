@@ -386,7 +386,7 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
   // as a blank one (which open_blank would happily reset). If that update
   // fails, the row is restored and nothing has changed.
   const { data: before, error: readError } = await admin.from('users')
-    .select('email, name, phone, dob')
+    .select('email, name, phone, dob, seen_tours')
     .eq('id', user.id)
     .maybeSingle();
   if (readError || !before) {
@@ -394,8 +394,11 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
     return json({ error: 'Something went wrong.' }, 500);
   }
 
+  // seen_tours goes back to empty: the walkthroughs recorded so far were
+  // shown to whoever set the account up, not to the owner it now belongs to,
+  // so the owner gets every one from the start.
   const { error: rowError } = await admin.from('users')
-    .update({ email: input.email, name: input.name, phone: input.phone ?? '', dob: input.dob })
+    .update({ email: input.email, name: input.name, phone: input.phone ?? '', dob: input.dob, seen_tours: {} })
     .eq('id', user.id);
   if (rowError) {
     if ((rowError as { code?: string }).code === '23505') return emailTakenResponse({ code: 'email_exists' })!;

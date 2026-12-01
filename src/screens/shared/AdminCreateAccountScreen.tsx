@@ -28,6 +28,7 @@ import {
   completeMyBlankProviderDetails,
   type AdminCreateAccountInput,
 } from '../../services/databaseService';
+import { forgetToursSeenOnDevice } from '../../services/tourService';
 import { toUserMessage } from '../../utils/userFacingError';
 import { validateDob } from '../../utils/validation';
 import { logger } from '../../utils/logger';
@@ -131,6 +132,9 @@ export default function AdminCreateAccountScreen({ navigation, route }: any) {
               ...common,
               ...(isProvider ? { businessName: businessName.trim() } : {}),
             });
+      // The server cleared the account's walkthrough record at hand-over. This
+      // phone may still have them cached from setting the account up here.
+      if (addingDetails) await forgetToursSeenOnDevice(result.userId);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setCreated({
         accountType: result.accountType,
