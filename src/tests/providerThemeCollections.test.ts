@@ -11,6 +11,7 @@ import {
   THEME_COLLECTIONS,
   encodeCustomTheme,
   encodeThemeKey,
+  heroFinishAfterBackgroundChange,
   isDarkColor,
   parseThemeKey,
   resolveProviderTheme,
@@ -240,5 +241,17 @@ describe('card shape in profile_theme', () => {
   it('reads keys saved before the shape existed, or an unknown shape, as rounded', () => {
     expect(parseThemeKey('clay|#F8ECF0|glow').shape).toBe('rounded');
     expect(parseThemeKey('clay|#F8ECF0|glow|wobbly').shape).toBe('rounded');
+  });
+});
+
+describe('finish after picking a background', () => {
+  it('switches to Sheen from any finish', () => {
+    for (const finish of ['blend', 'solid', 'glow', 'split', 'sheen'] as const) {
+      expect(heroFinishAfterBackgroundChange(finish, false)).toBe('sheen');
+    }
+  });
+
+  it("leaves a link-only pro's finish alone, since Sheen is locked for them", () => {
+    expect(heroFinishAfterBackgroundChange('blend', true)).toBe('blend');
   });
 });
