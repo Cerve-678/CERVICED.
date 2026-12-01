@@ -59,6 +59,13 @@ export const PROVIDER_FONTS: ProviderFontOption[] = [
   { key: 'fredoka',          name: 'Fredoka',          fontFamily: 'Fredoka_600SemiBold',     collection: 'soft' },
   { key: 'comfortaa',        name: 'Comfortaa',        fontFamily: 'Comfortaa_700Bold',       collection: 'soft' },
   { key: 'pacifico',         name: 'Pacifico',         fontFamily: 'Pacifico_400Regular',     collection: 'soft', nameLineRatio: 1.6 },
+  // 2026-12-01, from the owner's Acuity templates.
+  { key: 'bodoni-moda',      name: 'Bodoni',           fontFamily: 'BodoniModa-Regular',      collection: 'editorial' },
+  { key: 'cormorant',        name: 'Cormorant',        fontFamily: 'CormorantGaramond-Light', collection: 'editorial', sizeScale: 1.1 },
+  { key: 'cormorant-italic', name: 'Cormorant Italic', fontFamily: 'CormorantGaramond-MediumItalic', collection: 'editorial', sizeScale: 1.05 },
+  { key: 'allura',           name: 'Allura',           fontFamily: 'Allura-Regular',          collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
+  { key: 'parisienne',       name: 'Parisienne',       fontFamily: 'Parisienne-Regular',      collection: 'signature', sizeScale: 1.1, nameLineRatio: 1.7 },
+  { key: 'bricolage',        name: 'Bricolage',        fontFamily: 'BricolageGrotesque-ExtraBold', collection: 'modern', sizeScale: 0.95 },
   { key: 'default', name: 'Classic', fontFamily: 'Prata-Regular', collection: 'classics' },
   { key: 'lobster', name: 'Rounded Script', fontFamily: 'Lobster_400Regular', collection: 'classics', nameLineRatio: 1.55 },
   { key: 'dancing-script', name: 'Elegant Script', fontFamily: 'DancingScript_700Bold', collection: 'classics', nameLineRatio: 1.55 },

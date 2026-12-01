@@ -99,6 +99,16 @@ export const APP_FONTS: Record<string, FontSource> = {
   'Castoro-Italic': require('../../assets/fonts/Castoro-Italic.ttf'),
   'SortsMillGoudy-Italic': require('../../assets/fonts/SortsMillGoudy-Italic.ttf'),
   'Figtree-SemiBold': require('../../assets/fonts/Figtree-SemiBold.ttf'),
+  // 2026-12-01, the owner's Acuity templates: thin Didone and Garamond
+  // display serifs, two scripts and a heavy modern grotesk. Static
+  // instances from Google Fonts (OFL), for the name and heading pickers and
+  // the page styles drawn from those templates.
+  'CormorantGaramond-Light': require('../../assets/fonts/CormorantGaramond-Light.ttf'),
+  'CormorantGaramond-MediumItalic': require('../../assets/fonts/CormorantGaramond-MediumItalic.ttf'),
+  'BodoniModa-Regular': require('../../assets/fonts/BodoniModa-Regular.ttf'),
+  'Allura-Regular': require('../../assets/fonts/Allura-Regular.ttf'),
+  'Parisienne-Regular': require('../../assets/fonts/Parisienne-Regular.ttf'),
+  'BricolageGrotesque-ExtraBold': require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
   Lobster_400Regular,
   DancingScript_700Bold,
   Bungee_400Regular,

@@ -62,6 +62,11 @@ export const CUSTOM_HEADING_FONTS: readonly CustomFont[] = [
   { key: 'spartan', name: 'Spartan', fontFamily: 'LeagueSpartan-ExtraBold', sizeScale: 0.95 },
   { key: 'archivo', name: 'Archivo', fontFamily: 'Archivo-ExtraBold', sizeScale: 0.9 },
   { key: 'righteous', name: 'Righteous', fontFamily: 'Righteous_400Regular', sizeScale: 0.95 },
+  // 2026-12-01, from the owner's Acuity templates.
+  { key: 'bodoni', name: 'Bodoni', fontFamily: 'BodoniModa-Regular' },
+  { key: 'cormorant', name: 'Cormorant', fontFamily: 'CormorantGaramond-Light', sizeScale: 1.1 },
+  { key: 'cormorantItalic', name: 'Cormorant Italic', fontFamily: 'CormorantGaramond-MediumItalic', sizeScale: 1.05 },
+  { key: 'bricolage', name: 'Bricolage', fontFamily: 'BricolageGrotesque-ExtraBold', sizeScale: 0.9 },
 ];
 
 /** Fonts for the text: the About, services, policies and contact lines. */
