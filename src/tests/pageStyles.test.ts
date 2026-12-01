@@ -90,7 +90,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object',
     ]);
   });
 
@@ -1224,5 +1224,24 @@ describe('Chrome Doll (owner, 2026-12-01, the chrome mockups)', () => {
       for (const [, c] of stops) expect(c).toMatch(/^#[0-9A-F]{6}$/i);
     }
     expect(dollSheen('#7E3F6B')).toHaveLength(6);
+  });
+});
+
+describe('Object (owner, 2026-12-01, the chrome mockups, without the blob over the name)', () => {
+  it('has its own editorial top and numbered titles, used by no other fixed style', () => {
+    const object = getPageStyle('object');
+    const own = { hero: 'objectTop', heading: 'objectTitle' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(object[part as keyof typeof object]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'object')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('keeps the About on the page and numbers its services', () => {
+    const object = getPageStyle('object');
+    expect(object.aboutInHero).toBe(false);
+    expect(object.numberedServices).toBe(true);
   });
 });
