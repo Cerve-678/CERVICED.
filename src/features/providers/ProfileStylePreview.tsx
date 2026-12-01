@@ -58,6 +58,7 @@ import {
   pourBandStyle,
   pourPalette,
   ovalSheetStyle,
+  OvalInnerRing,
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
@@ -521,14 +522,16 @@ export function ProfileStylePreview({
             // in so the photo shows down its sides.
             backgroundImage || veilTheme ? styles.sheetFloating : null,
             veilTheme && styles.sheetGlass,
-            // Artist: the whole content one tall oval of glass.
-            pageStyle.cards === "oval" ? ovalSheetStyle(accent) : null,
+            // Artist: the whole content inside one tall double-lined ring.
+            pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
         pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
             pageStyle.pinnedBookBar && styles.sheetPinnedBar,
           ]}
         >
           {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+          {/* Artist: the ring's second hairline. */}
+          {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
           {bandEdge(aboutPalette)}
           {pageStyle.pagePattern ? (
             <PagePattern pattern={pageStyle.pagePattern} accent={accent} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />

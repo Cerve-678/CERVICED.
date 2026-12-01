@@ -38,7 +38,7 @@ import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
 import { dollStops } from "./heroes/DollHero";
-import { artistOvalOutline } from "./heroes/ArtistHero";
+import { VEIL_INK } from "./heroes/SheerHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { StepRail } from "./heroes/SteppedRail";
@@ -1524,11 +1524,24 @@ export const TORN_SHEET_STYLE: ViewStyle = {
 
 /** How round Artist's oval is at the top and the foot. */
 export const OVAL_RADIUS = 190;
+/** How far in the ring's second hairline sits. */
+const OVAL_INNER_INSET = 6;
 
-export function ovalSheetStyle(accent: string): ViewStyle {
+/**
+ * Artist: everything under the name inside one tall ring, Sheer's double
+ * line made big: a fine white line with a hairline just inside it
+ * (OvalInnerRing), and no glass, so the veiled photo shows through
+ * (owner, 2026-12-01, from the "Sheer Ring" mockup; it replaced the
+ * oval of glass with a glowing accent edge).
+ */
+export function ovalSheetStyle(): ViewStyle {
   return {
-    ...artistOvalOutline(accent),
-    borderBottomWidth: 1.2,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: VEIL_INK.text,
+    shadowOpacity: 0,
+    elevation: 0,
     // Every corner spelt out: the sheet sets its own top corners (26–36pt),
     // and on a phone a longhand corner beats a borderRadius whatever the
     // order, which left the oval's top nearly flat (owner, 2026-12-01).
@@ -1542,6 +1555,25 @@ export function ovalSheetStyle(accent: string): ViewStyle {
     marginBottom: 120,
   };
 }
+
+/** The ring's second hairline, just inside ovalSheetStyle's line. Drawn first in the sheet. */
+export function OvalInnerRing() {
+  return <View pointerEvents="none" style={ovalInnerRingStyle} />;
+}
+
+const ovalInnerRingStyle: ViewStyle = {
+  position: "absolute",
+  top: OVAL_INNER_INSET,
+  left: OVAL_INNER_INSET,
+  right: OVAL_INNER_INSET,
+  bottom: OVAL_INNER_INSET,
+  borderTopLeftRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderTopRightRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderBottomLeftRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderBottomRightRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: VEIL_INK.line,
+};
 
 export function litSurface(card: string, accent: string, sheet: string): ViewStyle {
   const dark = isDarkColor(sheet);

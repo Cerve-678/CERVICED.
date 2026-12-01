@@ -1099,7 +1099,7 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
 });
 
 describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
-  it('has its own top, glowing script headings and its one oval of glass, used by no other fixed style', () => {
+  it('has its own top, glowing script headings and its one ring round the content, used by no other fixed style', () => {
     const artist = getPageStyle('artist');
     expect(artist.hero).toBe('artistSpotlight');
     expect(artist.heading).toBe('artistCaps');
@@ -1121,10 +1121,18 @@ describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
   });
 
   it('rounds every corner of the oval itself, so the sheet top corners cannot flatten it', () => {
-    const oval = ovalSheetStyle('#B76E79');
+    const oval = ovalSheetStyle();
     for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) {
       expect(oval[corner]).toBe(OVAL_RADIUS);
     }
+  });
+
+  it('draws the ring as a fine white line with no glass and no glow, so the photo shows through', () => {
+    const oval = ovalSheetStyle();
+    expect(oval.backgroundColor).toBe('transparent');
+    expect(oval.borderWidth).toBe(1);
+    expect(oval.borderColor).toBe('#FFFFFF');
+    expect(oval.shadowOpacity).toBe(0);
   });
 
   it('puts the first word of the name in capitals and the rest in script', () => {
