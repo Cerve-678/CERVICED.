@@ -7,10 +7,11 @@
 // dark outline (on two lines when it's long; owner, 2026-12-01: the name
 // split into a big first word and small caps read as two names), drops of
 // mercury float round it, and what they do and where sit in spaced caps under it.
+// The logo sits top left in a ring of polished chrome (owner, 2026-12-01).
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { ChromeDrop, ChromeText } from "./ChromeText";
+import { ChromeDrop, ChromeSheen, ChromeText } from "./ChromeText";
 
 export function MercuryHero({
   name,
@@ -43,14 +44,17 @@ export function MercuryHero({
       <View style={[styles.drop, styles.dropTiny]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <ChromeDrop size={14} />
       </View>
-      <View style={styles.logo}>{renderLogo(56)}</View>
+      <View style={styles.logoRing}>
+        <ChromeSheen radius={LOGO_RING / 2} />
+        <View style={styles.logo}>{renderLogo(LOGO)}</View>
+      </View>
       <ChromeText
         text={name.trim().toLowerCase()}
         accessibilityLabel={name}
         maxLines={2}
         fontFamily="LilitaOne-Regular"
-        // Owner, 2026-12-01: smaller than the page's width allows.
-        fontSize={60}
+        // Owner, 2026-12-01: smaller than the page's width allows (60), then a bit bigger.
+        fontSize={68}
         advance={0.5}
         metal="mercury"
         puff={2}
@@ -66,13 +70,22 @@ export function MercuryHero({
   );
 }
 
+/** The logo, and the chrome ring round it. */
+const LOGO = 56;
+const LOGO_RING = LOGO + 10;
+
 const styles = StyleSheet.create({
   wrap: { width: "100%", alignItems: "center", paddingTop: 8, marginBottom: 24, paddingHorizontal: 16 },
   drop: { position: "absolute" },
-  dropBig: { left: -10, top: 4 },
+  dropBig: { right: -10, top: 4 },
   dropSmall: { right: 18, top: 150 },
-  dropTiny: { right: 70, top: 30 },
-  logo: { width: 56, height: 56, marginBottom: 4 },
+  dropTiny: { left: LOGO_RING + 28, top: 26 },
+  logoRing: {
+    alignSelf: "flex-start", width: LOGO_RING, height: LOGO_RING, borderRadius: LOGO_RING / 2,
+    alignItems: "center", justifyContent: "center", marginBottom: 4,
+    borderWidth: 1, borderColor: "#2B3036",
+  },
+  logo: { width: LOGO, height: LOGO },
   lineRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 4 },
   line: { flexShrink: 1, fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 11, lineHeight: 16, letterSpacing: 4, textAlign: "center", opacity: 0.75 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 16 },
