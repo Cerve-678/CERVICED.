@@ -2,13 +2,14 @@
 //
 // The Chrome page style's hero (pageStyles hero 'chromeFrames'), from the
 // third of the Acuity booking-page templates the owner sent on 2026-12-01
-// ("THE hair BAR"). Two chosen photos side by side in lit frames, the first
-// word of the name in bold Playfair capitals, the rest in an Allura script
-// across it, their About on a card tilted a little, and their area on a bar.
+// ("THE hair BAR"). Two chosen photos as tilted, overlapping polaroids, the
+// first word of the name in bold Playfair capitals, the rest in an Allura
+// script across it, and what they do and where in glowing handwriting. The
+// About sits on the page, not in the top (owner, 12-01).
 //
 // It was a metallic chrome sheen at first; the owner didn't like it
 // (2026-12-01: "more neon, the lines in section as well"), so every edge,
-// the name and the section lines are now lit tubes that glow in the
+// the name and the section lines are lit tubes that glow in the
 // provider's accent (chromeGlow), like Neon's sign.
 
 import React from "react";
@@ -67,39 +68,16 @@ export function glowShadow(glow: string, strength: number = 1): ViewStyle {
   return { boxShadow: `0 0 ${px(4)} ${glow}, 0 0 ${px(12)} ${glow}, 0 0 ${px(26)} ${glow}` };
 }
 
-/** A lit edge round its children: a 2pt tube glowing out from the frame. */
-export function ChromeEdge({
-  accent,
-  dark,
-  fill,
-  radius = 6,
-  style,
-  children,
-}: {
-  accent: string;
-  /** Whether it sits on a dark ground. */
-  dark: boolean;
-  /** What shows inside the edge. */
-  fill: string;
-  radius?: number;
-  style?: ViewStyle;
-  children: React.ReactNode;
-}) {
-  const { tube, glow } = chromeGlow(accent, dark);
-  return (
-    <View style={[{ borderRadius: radius, borderWidth: 2, borderColor: tube, backgroundColor: fill }, glowShadow(glow), style]}>
-      <View style={{ borderRadius: Math.max(0, radius - 2), overflow: "hidden" }}>{children}</View>
-    </View>
-  );
-}
+/** The polaroids' tilts and how far the second one drops, for one or two photos. */
+const POLAROID_TILTS = [-6, 5] as const;
 
 export function ChromeHero({
   name,
+  category,
   location,
   heroText,
   heroIsDark,
   accent,
-  about,
   details,
   tick,
   photoUris,
@@ -107,12 +85,12 @@ export function ChromeHero({
   pickedNameStyle,
 }: {
   name: string;
+  /** What they do as a phrase ("Lashes & brows"), or "". */
+  category: string;
   location: string;
   heroText: string;
   heroIsDark: boolean;
   accent: string;
-  /** Their About: Chrome carries it on a tilted card. */
-  about: React.ReactNode;
   details: React.ReactNode;
   tick: React.ReactNode;
   /** Up to two of their chosen photos. */
@@ -127,44 +105,56 @@ export function ChromeHero({
   const caps = lead.toUpperCase();
   const capsSize = caps.length <= 5 ? 72 : caps.length <= 8 ? 54 : 40;
   const { tube, glow } = chromeGlow(accent, heroIsDark);
-  // Solid, so the glow shows only round the edge: a deep tone of the accent on a dark top, a pale one on a light top.
-  const panel = heroIsDark ? blend(accent, "#000000", 0.62) : blend(accent, "#FFFFFF", 0.9);
   const area = location.split(",")[0]?.trim() ?? "";
+  // What they do and where, in the same glowing handwriting: "Lashes & brows in Hackney".
+  const whereLine = [category, area ? (category ? `in ${area}` : area) : ""].filter(Boolean).join(" ");
+  const scriptGlow = heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
   return (
     <View style={styles.wrap}>
       {uris.length > 0 ? (
-        <View style={styles.frames}>
+        // Polaroids: white-bordered prints, tilted and overlapping, each with a lit edge.
+        <View style={styles.polaroids}>
           {uris.map((uri, index) => (
-            <ChromeEdge key={uri} accent={accent} dark={heroIsDark} fill={blend(accent, "#000000", 0.4)} style={styles.frame}>
+            <View
+              key={uri}
+              style={[
+                styles.polaroid,
+                uris.length === 1 ? styles.polaroidSolo : null,
+                index === 1 ? styles.polaroidSecond : null,
+                { borderColor: tube, transform: [{ rotate: `${uris.length === 1 ? -3 : POLAROID_TILTS[index]}deg` }] },
+                glowShadow(glow, heroIsDark ? 1 : 0.6),
+              ]}
+            >
               <TouchableOpacity
                 activeOpacity={0.85}
                 disabled={!onOpenPhoto}
                 onPress={() => onOpenPhoto?.(index)}
                 accessibilityRole="imagebutton"
                 accessibilityLabel={`Photo ${index + 1} of ${uris.length}`}
-                style={styles.photo}
+                style={styles.print}
               >
                 <HeroPhoto uri={uri} />
               </TouchableOpacity>
-            </ChromeEdge>
+            </View>
           ))}
         </View>
       ) : null}
 
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
         {/* The capitals lit like a neon tube, in their Business Name Font once they pick one.
-            No line cap: on the web it clips the glow into a visible box, and it's one word sized to fit. */}
+            The padding gives the glow room: iOS cuts a text shadow off at the
+            text's own box, which shows as a square of colour round the name. */}
         <GlowText
           style={[styles.caps, { fontSize: capsSize, lineHeight: Math.round(capsSize * 1.2) }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
           tube={tube}
           glow={glow}
-          strength={heroIsDark ? 1 : 0.5}
+          strength={heroIsDark ? 0.7 : 0.4}
         >
           {caps}
         </GlowText>
         {script ? (
           <View style={styles.scriptRow}>
-            <Text style={[styles.script, { color: heroText }, heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <Text style={[styles.script, { color: heroText }, scriptGlow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {script.toLowerCase()}
             </Text>
             {tick}
@@ -174,35 +164,38 @@ export function ChromeHero({
         )}
       </View>
 
-      <ChromeEdge accent={accent} dark={heroIsDark} fill={panel} radius={4} style={styles.aboutCard}>
-        <View style={styles.aboutInner}>{about}</View>
-      </ChromeEdge>
-      {area ? (
-        <ChromeEdge accent={accent} dark={heroIsDark} fill={panel} radius={4} style={styles.areaBar}>
-          <Text style={[styles.area, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text>
-        </ChromeEdge>
+      {whereLine ? (
+        <View style={styles.whereRow}>
+          <Text style={[styles.where, { color: tube, textShadowColor: glow, textShadowRadius: heroIsDark ? 12 : 6, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={2}>
+            {whereLine}
+          </Text>
+        </View>
       ) : null}
       <View style={styles.details}>{details}</View>
     </View>
   );
 }
 
+/** Room round glowing text so the glow isn't cut off square, taken back out of the layout. */
+const GLOW_ROOM = { paddingHorizontal: 28, paddingVertical: 18, marginHorizontal: -28, marginVertical: -18 } as const;
+
 const styles = StyleSheet.create({
   wrap: { width: "100%", marginBottom: 26 },
-  frames: { flexDirection: "row", gap: 10, paddingHorizontal: 18, marginTop: 6 },
-  frame: { flex: 1 },
-  photo: { height: 220 },
-  nameBlock: { alignItems: "center", marginTop: 14, paddingHorizontal: 12 },
-  caps: { fontFamily: "PlayfairDisplay_700Bold", letterSpacing: 2, textAlign: "center" },
+  polaroids: { flexDirection: "row", justifyContent: "center", alignItems: "flex-start", marginTop: 10, paddingHorizontal: 18, minHeight: 230 },
+  polaroid: { width: 158, backgroundColor: "#FFFFFF", borderWidth: 2, borderRadius: 3, padding: 8, paddingBottom: 30 },
+  polaroidSolo: { width: 210 },
+  // Tucked over the first one's edge and lower down, like two prints dropped on a table.
+  polaroidSecond: { marginLeft: -26, marginTop: 34 },
+  print: { width: "100%", aspectRatio: 0.9, overflow: "hidden", backgroundColor: "#EDE8E6" },
+  nameBlock: { alignItems: "center", marginTop: 18, paddingHorizontal: 12 },
+  caps: { fontFamily: "PlayfairDisplay_700Bold", letterSpacing: 2, textAlign: "center", ...GLOW_ROOM },
   // Allura's loops reach past its letters and RN clips outside the text box:
   // a 1.5× line and room either side, pulled up over the capitals' foot.
   scriptRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: -26, marginLeft: 60, paddingHorizontal: 12 },
   script: { fontFamily: "Allura-Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 16, flexShrink: 1 },
   tickOnly: { alignItems: "center" },
-  // Tilted a little, like a card dropped on the page.
-  aboutCard: { marginTop: 10, marginHorizontal: 22, transform: [{ rotate: "-1.5deg" }] },
-  aboutInner: { paddingHorizontal: 16, paddingVertical: 14 },
-  areaBar: { marginTop: 16, marginHorizontal: 34 },
-  area: { fontFamily: "JosefinSans_400Regular", fontSize: 11, lineHeight: 16, letterSpacing: 3, textAlign: "center", paddingVertical: 10 },
+  whereRow: { alignSelf: "stretch", marginTop: 4, paddingHorizontal: 20 },
+  // Room either side for the glow and Allura's loops.
+  where: { fontFamily: "Allura-Regular", fontSize: 30, lineHeight: 44, textAlign: "center", alignSelf: "stretch", paddingHorizontal: 12, paddingVertical: 4 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 16, paddingHorizontal: 16 },
 });

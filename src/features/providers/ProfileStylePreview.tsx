@@ -57,6 +57,7 @@ import {
   pourBandStyle,
   pourPalette,
   ovalSheetStyle,
+  TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
 } from "./ProfilePageStyle";
@@ -507,9 +508,13 @@ export function ProfileStylePreview({
             veilTheme && styles.sheetGlass,
             // Artist: the whole content one tall oval of glass.
             pageStyle.cards === "oval" ? ovalSheetStyle(accent) : null,
+        // Torn Paper: a torn top, not rounded corners.
+        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
             pageStyle.pinnedBookBar && styles.sheetPinnedBar,
           ]}
         >
+          {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+          {bandEdge(aboutPalette)}
           {pageStyle.pagePattern ? (
             <PagePattern pattern={pageStyle.pagePattern} accent={accent} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
           ) : null}

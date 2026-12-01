@@ -1363,6 +1363,16 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  sheet's own style (ProviderPageSheet, ProfileStylePreview); the padding
  *  keeps the sections clear of the curves, and the margin lifts the foot of
  *  the oval above the bottom nav. */
+/** Torn Paper: the content sheet's top is torn like its bands, not rounded,
+ *  so square corners and no shadow line along it (owner, 2026-12-01). */
+export const TORN_SHEET_STYLE: ViewStyle = {
+  borderTopLeftRadius: 0,
+  borderTopRightRadius: 0,
+  shadowOpacity: 0,
+  elevation: 0,
+  overflow: "visible",
+};
+
 /** How round Artist's oval is at the top and the foot. */
 export const OVAL_RADIUS = 190;
 
