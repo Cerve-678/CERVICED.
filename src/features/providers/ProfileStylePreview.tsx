@@ -57,6 +57,7 @@ import {
 } from "./ProfilePageStyle";
 import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
+import { AboutWithPortrait } from "./page/AboutPortrait";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -105,6 +106,8 @@ export interface ProfileStylePreviewProps {
   name: string;
   logoUri: string | null;
   logoFraming: LogoFraming | null;
+  /** Branding → A photo of you, beside the About; null without one. */
+  portraitUri?: string | null;
   /** What they do and where: the small-caps line under the name. */
   metaLabels: readonly string[];
   /** The same plus how they work, for Cover's pills. */
@@ -189,6 +192,7 @@ export function ProfileStylePreview({
   name,
   logoUri,
   logoFraming,
+  portraitUri = null,
   metaLabels,
   pillLabels,
   kicker,
@@ -325,11 +329,15 @@ export function ProfileStylePreview({
   const jumpKeys: PageSectionKey[] = ["about", "services", "policies", "reviews"];
   const about = content?.about.trim() ?? "";
   // Their About in the section's ink, or the bars when they haven't written one.
-  const aboutBody = (ink: string, barColour: string, widths?: number[]) => (about
-    ? full
-      ? <ExpandableAboutText text={about} textStyle={[styles.aboutText, { color: ink }, bodyFont]} linkStyle={styles.aboutMoreRow} linkTextStyle={[styles.aboutMore, { color: ink }]} />
-      : <Text style={[styles.aboutText, { color: ink }, bodyFont]} numberOfLines={4}>{about}</Text>
-    : lines(barColour, widths));
+  const aboutBody = (ink: string, barColour: string, widths?: number[]) => (
+    <AboutWithPortrait uri={portraitUri} name={name} ringColor={ink}>
+      {about
+        ? full
+          ? <ExpandableAboutText text={about} textStyle={[styles.aboutText, { color: ink }, bodyFont]} linkStyle={styles.aboutMoreRow} linkTextStyle={[styles.aboutMore, { color: ink }]} />
+          : <Text style={[styles.aboutText, { color: ink }, bodyFont]} numberOfLines={4}>{about}</Text>
+        : lines(barColour, widths)}
+    </AboutWithPortrait>
+  );
   const categories = content?.categories ?? [];
   const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? "");
   useEffect(() => {

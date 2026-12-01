@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows } from "../../../utils/policyDisplay";
+import { AboutWithPortrait } from "./AboutPortrait";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -364,14 +365,16 @@ export function ProviderPageSheet({
                     English otherwise (the default in every current
                     build). Not legal/health copy, so routing it through
                     the dynamic path is safe. */}
-                <ExpandableAboutText
-                  text={provider.aboutText}
-                  translate
-                  textStyle={[styles.aboutText, { color: OP.sub }, bodyFont]}
-                  linkStyle={styles.moreButton}
-                  linkTextStyle={[styles.moreButtonText, { color: OP.text }]}
-                  onCollapse={onAboutCollapse}
-                />
+                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={OP.text}>
+                  <ExpandableAboutText
+                    text={provider.aboutText}
+                    translate
+                    textStyle={[styles.aboutText, { color: OP.sub }, bodyFont]}
+                    linkStyle={styles.moreButton}
+                    linkTextStyle={[styles.moreButtonText, { color: OP.text }]}
+                    onCollapse={onAboutCollapse}
+                  />
+                </AboutWithPortrait>
               </>
             ) : (
               /* Policy tab content */
@@ -485,27 +488,31 @@ export function ProviderPageSheet({
             // Editorial: their About on a full-width band of the accent.
             <View ref={aboutCardRef} collapsable={false}>
               <AccentBandSection section="about" palette={sectionPalette} waves={false}>
-                <ExpandableAboutText
-                  text={provider.aboutText}
-                  translate
-                  textStyle={[styles.aboutText, { color: onAccentInk(adaptiveAccentColor).sub }, bodyFont]}
-                  linkStyle={styles.moreButton}
-                  linkTextStyle={[styles.moreButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}
-                  onCollapse={onAboutCollapse}
-                />
+                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={onAccentInk(adaptiveAccentColor).text}>
+                  <ExpandableAboutText
+                    text={provider.aboutText}
+                    translate
+                    textStyle={[styles.aboutText, { color: onAccentInk(adaptiveAccentColor).sub }, bodyFont]}
+                    linkStyle={styles.moreButton}
+                    linkTextStyle={[styles.moreButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}
+                    onCollapse={onAboutCollapse}
+                  />
+                </AboutWithPortrait>
               </AccentBandSection>
             </View>
           ) : !pageStyle.aboutInHero ? (
             <View ref={aboutCardRef} collapsable={false}>
               <PageSection section="about" palette={aboutPalette}>
-                <ExpandableAboutText
-                  text={provider.aboutText}
-                  translate
-                  textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
-                  linkStyle={styles.moreButton}
-                  linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                  onCollapse={onAboutCollapse}
-                />
+                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text}>
+                  <ExpandableAboutText
+                    text={provider.aboutText}
+                    translate
+                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                    linkStyle={styles.moreButton}
+                    linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                    onCollapse={onAboutCollapse}
+                  />
+                </AboutWithPortrait>
                 {pageStyle.signOff && provider.aboutText?.trim() ? (
                   <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                 ) : null}

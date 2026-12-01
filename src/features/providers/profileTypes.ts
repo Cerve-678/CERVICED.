@@ -36,6 +36,8 @@ export interface ProviderProfileData {
   providerLogo: any;
   /** How the provider framed their logo in Info Reg (the circle, here). */
   providerLogoFraming: LogoFraming | null;
+  /** Branding → A photo of you, shown beside their About; null without one. */
+  portraitUrl: string | null;
   location: string;
   /** Public "How to get there", shown in Additional Information. */
   publicDirections: string;
