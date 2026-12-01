@@ -41,6 +41,7 @@ export function FlourishHero({
   tick,
   photoUris,
   onOpenPhoto,
+  pickedNameStyle = null,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -56,13 +57,15 @@ export function FlourishHero({
   photoUris: readonly string[];
   /** Opens a photo full size. Left out in the preview. */
   onOpenPhoto?: ((index: number) => void) | undefined;
+  /** Their Business Name Font for the name, on Custom's Flourish top once they pick one. */
+  pickedNameStyle?: TextStyle | null;
 }) {
   const uris = photoUris.slice(0, 3);
   const sizes = frameSizes(uris.length);
   return (
     <View style={styles.wrap}>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+        <Text style={[styles.name, pickedNameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
           {name}
         </Text>
         {tick}

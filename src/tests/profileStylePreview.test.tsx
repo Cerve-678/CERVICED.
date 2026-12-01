@@ -346,7 +346,9 @@ describe('the 2026-11-15 templates', () => {
         />,
       );
       // Some tops write the name in capitals (Hibiscus), so match either case.
-      expect(screen.getAllByText(/^amara lashes$/i).length).toBeGreaterThan(0);
+      // Some letter it across lines (Object, Chrome, Poster) and carry the
+      // whole name as the header's label instead.
+      expect(screen.queryAllByText(/^amara lashes$/i).length + screen.queryAllByLabelText('Amara Lashes').length).toBeGreaterThan(0);
       expect(screen.getByText('Soft lash sets.')).toBeTruthy();
     },
   );

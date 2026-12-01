@@ -1461,7 +1461,7 @@ function ProfileHeroLayoutBody({
             {renderLogo(76)}
             <View style={layout.appText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <View style={layout.tickRow}>
-                <Text style={[layout.appName, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <Text style={[layout.appName, pickedName(26), { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
                 </Text>
                 {tick}
@@ -1595,6 +1595,7 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           letters={pageStyle.monogramLetters}
+          pickedNameStyle={pickedName(15)}
         />
       );
 
@@ -1612,6 +1613,7 @@ function ProfileHeroLayoutBody({
           tick={tick}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(68)}
         />
       );
 
@@ -1846,7 +1848,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.splitText}>
               {photo ? <View style={layout.logoNoGap}>{renderLogo(52)}</View> : null}
               <View style={layout.splitNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={[layout.splitName, { color: heroText }, shadow]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <Text style={[layout.splitName, pickedName(26), { color: heroText }, shadow]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
                 </Text>
                 {tick}
