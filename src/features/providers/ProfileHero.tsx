@@ -21,7 +21,7 @@ import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
-import type { HeroNameFont, PageStyle } from "../../constants/pageStyles";
+import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import type { LogoFraming } from "../../types/database";
@@ -213,6 +213,9 @@ export interface ProfileHeroLayoutProps {
   heroColour: string;
   /** The theme's card colour: Gazette's hero sheet, Boutique's product panel. */
   cardColour: string;
+  /** Planner's diary tabs: each section's link. Left out in the preview,
+   *  where the tabs show the usual sections and do nothing. */
+  sectionTabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
   /** Jumps to Services: Studio's Book now. Left out when there are
    *  no services on the page (a link-only provider), and then there's no button. */
   onBookNow?: (() => void) | undefined;
@@ -283,6 +286,7 @@ function ProfileHeroLayoutBody({
   heroColour,
   cardColour,
   onBookNow,
+  sectionTabs,
   sheetColour,
   onOpenHeroPhoto,
   pickedNameFont = null,
@@ -1639,6 +1643,7 @@ function ProfileHeroLayoutBody({
           about={about}
           details={details}
           tick={tick}
+          tabs={sectionTabs}
         />
       );
 

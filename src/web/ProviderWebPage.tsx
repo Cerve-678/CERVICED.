@@ -25,7 +25,7 @@ import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features
 import { heroPhotoFramesOf } from '../features/providers/HeroPhoto';
 import { heroPhotosForPage } from '../features/providers/heroPhotos';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
-import { pageJumpTargets } from '../features/providers/page/jumpTargets';
+import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../features/providers/page/ProviderPageSheet';
@@ -159,13 +159,13 @@ function ProviderWebPageContent({
   const servicesSectionRef = useRef<ViewInstance>(null);
   const reviewsSectionRef = useRef<ViewInstance>(null);
   const policyPagesRef = useRef<ViewInstance>(null);
-  const jumpTargets = useMemo(() => pageJumpTargets(provider, pageStyle.jumpBar, policyPages.length, {
+  const jumpTargets = useMemo(() => pageJumpTargets(provider, wantsSectionLinks(pageStyle), policyPages.length, {
     about: aboutCardRef,
     services: servicesSectionRef,
     policies: policiesSectionRef,
     policyPages: policyPagesRef,
     reviews: reviewsSectionRef,
-  }), [provider, pageStyle.jumpBar, policyPages.length]);
+  }), [provider, pageStyle, policyPages.length]);
   // The page scrolls inside this ScrollView, not the window, so a jump has to
   // move it: window.scrollBy did nothing here.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -351,6 +351,8 @@ function ProviderWebPageContent({
               onOpenHeroPhoto={index => openImages(heroPhotoUris.map(uri => ({ uri })), index)}
               onOpenLogo={() => setShowLogo(true)}
               onBookNow={() => scrollToSection(servicesSectionRef.current)}
+              jumpTargets={jumpTargets}
+              onScrollToSection={scrollToSection}
               onToggleBell={noop}
               onAboutCollapse={noop}
               onGetInTouch={openContact}

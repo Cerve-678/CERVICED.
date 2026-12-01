@@ -1,6 +1,7 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, COVER_TITLES, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
   DEFAULT_PAGE_STYLE,
@@ -1029,5 +1030,13 @@ describe('Planner (owner, 2026-12-01, from the stationery mockups)', () => {
 
   it('labels every section on the right of its title', () => {
     for (const label of Object.values(PLANNER_LABELS)) expect(label).toMatch(/^[A-Z&·\s]+$/);
+  });
+});
+
+describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () => {
+  it('asks for section links on Planner as well as the jump-bar styles', () => {
+    expect(wantsSectionLinks(getPageStyle('planner'))).toBe(true);
+    expect(wantsSectionLinks(getPageStyle('cover'))).toBe(getPageStyle('cover').jumpBar);
+    expect(wantsSectionLinks(getPageStyle('classic'))).toBe(false);
   });
 });
