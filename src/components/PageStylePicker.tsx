@@ -173,6 +173,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   object: { text: 'Services' },
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
+  collage: { text: 'BOOK A SERVICE' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -635,6 +636,9 @@ function MiniProfile({
           </View>
         );
       }
+      case 'heavyCaps':
+        // Collage: heavy wide caps, centred.
+        return <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>;
       case 'scriptLabel':
         // Established: a formal script word over tiny spaced caps.
         return (
@@ -932,6 +936,17 @@ function MiniProfile({
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
             </View>
+          </View>
+        ) : style.hero === 'mosaicTop' ? (
+          // Collage: two small photos stacked beside two tall ones, the name thin and spaced over them.
+          <View style={mini.mosaicHero}>
+            <View style={mini.mosaicSide}>
+              <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.45) }]} />
+              <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.62) }]} />
+            </View>
+            <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.55) }]} />
+            <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.38) }]} />
+            <Text style={mini.mosaicName} numberOfLines={1}>N A M E</Text>
           </View>
         ) : style.hero === 'plannerCover' ? (
           // Planner: the name in script on the left, diary tabs down the right.
@@ -1550,6 +1565,11 @@ const mini = StyleSheet.create({
   rawHero: { flex: 1, paddingTop: 8 },
   rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
   rawPhoto: { flex: 1, borderTopWidth: 1.5 },
+  mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
+  mosaicSide: { flex: 0.75, gap: 1 },
+  mosaicCell: { flex: 1 },
+  mosaicName: { position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, color: '#FFFFFF' },
+  collageTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9, textAlign: 'center' },
   lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   lookCell: { width: '49.5%', height: '49.5%' },
   lookPlateWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },

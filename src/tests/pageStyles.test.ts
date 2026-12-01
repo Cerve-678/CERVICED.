@@ -2,6 +2,8 @@ import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
+import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
+import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
@@ -96,7 +98,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage',
     ]);
   });
 
@@ -367,7 +369,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1415,5 +1417,61 @@ describe('Sheer Floating and Sheer Boxed (owner, 2026-12-01)', () => {
     expect(getPageStyle('sheerFloating').cards).toBe('open');
     expect(getPageStyle('sheerFloating').divider).toBe('dots');
     expect(getPageStyle('sheerBoxed').cards).toBe('sheer');
+  });
+});
+
+describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () => {
+  it('has its own top, heavy caps titles and policy columns, used by no other fixed style', () => {
+    const collage = getPageStyle('collage');
+    const own = { hero: 'mosaicTop', heading: 'heavyCaps', policies: 'heavyColumns' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(collage[part as keyof typeof collage]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    expect(collage.pairedHoursContact).toBe(true);
+    expect(collage.tallPortrait).toBe(true);
+  });
+
+  it('lets the provider pick the four photos in its mosaic, and moves it clear of the buttons', () => {
+    expect(heroPhotoPickLimit(getPageStyle('collage'))).toBe(4);
+    expect(heroTopPadding('mosaicTop', true, 140)).toBe(156);
+  });
+
+  it('tiles four photos as the mosaic and fewer side by side, always filling the top', () => {
+    const four = collageTiles(4);
+    expect(four).toHaveLength(4);
+    // Two small on the left stacked, two tall beside them, edge to edge.
+    expect(four[0]).toMatchObject({ left: 0, top: 0, height: 0.5 });
+    expect(four[3]).toMatchObject({ left: 0, top: 0.5, height: 0.5 });
+    expect(four[1]!.height).toBe(1);
+    expect(four[2]!.left + four[2]!.width).toBeCloseTo(1);
+    expect(collageTiles(2).map(t => t.width)).toEqual([0.5, 0.5]);
+    expect(collageTiles(1)).toEqual([{ left: 0, top: 0, width: 1, height: 1 }]);
+  });
+
+  it('writes what they do in their area under the name', () => {
+    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows in Hackney');
+    expect(collageTagline('Lashes & brows', '')).toBe('Lashes & brows');
+    expect(collageTagline('', 'Hackney')).toBe('Hackney');
+  });
+
+  it('folds neighbouring days with the same hours into one line', () => {
+    const day = (dayOfWeek: number, label: string, hours: string | null) => ({ dayOfWeek, label, isOpen: hours != null, hours });
+    expect(groupOpeningHours([
+      day(1, 'Monday', null),
+      day(2, 'Tuesday', '10:00am - 7:00pm'),
+      day(3, 'Wednesday', '10:00am - 7:00pm'),
+      day(4, 'Thursday', '10:00am - 7:00pm'),
+      day(5, 'Friday', '10:00am - 7:00pm'),
+      day(6, 'Saturday', '9:00am - 4:00pm'),
+      day(0, 'Sunday', null),
+    ])).toEqual([
+      { label: 'Monday', isOpen: false, hours: null },
+      { label: 'Tuesday – Friday', isOpen: true, hours: '10:00am - 7:00pm' },
+      { label: 'Saturday', isOpen: true, hours: '9:00am - 4:00pm' },
+      { label: 'Sunday', isOpen: false, hours: null },
+    ]);
   });
 });
