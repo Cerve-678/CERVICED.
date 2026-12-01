@@ -13,6 +13,37 @@ independent providers. Some data is health-adjacent (patch-test requirements,
 pregnancy-safety flags, contraindications, aftercare notes) — treat it with the
 same care as any sensitive personal data, not just as ordinary product copy.
 
+## Finding your way around: query the code graph first
+
+A code knowledge graph of the repo lives in `graphify-out/` (graph.json,
+GRAPH_REPORT.md). For "where is X", "what calls X" or "how do A and B
+connect", ask it **before** grepping or opening files. Then read only the
+files and lines it points to. One query costs about 2k tokens and saves
+re-finding things that are already known.
+
+```
+graphify query "<plain question>"      # add --budget N if it says TRUNCATED
+graphify explain "getProviders()"      # callers/imports of one symbol; functions need ()
+graphify path "getProviders()" "searchProviders()"   # how two things connect
+```
+
+If a name matches several nodes ("Ambiguous"), it lists their files. Re-ask
+with a more specific name; the old `backups/` copies of screens are in the
+graph too.
+
+- It refreshes itself at session start (a SessionStart hook in the
+  gitignored `.claude/settings.local.json`). After pulling or merging
+  mid-session, run `graphify update .` (code only, a few seconds).
+- It's local to the main folder: `graphify-out/` is in `.git/info/exclude`,
+  so a worktree or fresh clone doesn't have it. From a worktree, run
+  queries from the main folder, or fall back to grep.
+- Fall back to grep for what it misses. Functions defined inline inside a
+  component or context (e.g. `createBookingsFromCart` in the cart/booking
+  contexts) aren't nodes.
+- Don't run the full `/graphify .` docs pass without asking. It starts
+  about a dozen parallel agents; the code-only `update` is all that's
+  needed day to day.
+
 ## Specialist agents
 
 This repo has domain-specific subagents (`.claude/agents/`) — reach for them
