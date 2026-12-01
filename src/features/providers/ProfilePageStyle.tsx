@@ -22,10 +22,11 @@ import {
   PAGE_SECTION_TITLES,
   romanNumeral,
   SECTION_NUMBERS,
+  menuNumber,
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
@@ -34,6 +35,7 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
+import { bentoBand, bentoPaper } from "./heroes/BentoHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
@@ -65,6 +67,9 @@ export interface PageStylePalette {
   /** Latte: the page's own colour, kept when `background` is swapped for a
    *  section's band (pourPalette), so the pour is always worked out from it. */
   pourSheet?: string;
+  /** Bento: the theme's own accent, kept when `accent` is moved to read on a
+   *  section's tile, so the accent tile is always worked out from it. */
+  pourAccent?: string;
 }
 
 /** Latte: the palette for one section, its band in place of the page colour
@@ -74,17 +79,22 @@ export interface PageStylePalette {
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
-  const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
+  const ownAccent = palette.pourAccent ?? palette.accent;
+  const band = sectionBand(palette.pageStyle, ownAccent, sheet, section);
   const ink = sheetInk(band);
   return {
     ...palette,
     pourSheet: sheet,
+    pourAccent: ownAccent,
     background: band,
     text: ink.text,
     sub: ink.sub,
     border: ink.border,
     separator: ink.separator,
     cardBackground: latteGlass(band),
+    // Bento: on the black tile (and the accent's own) the accent would vanish,
+    // so it's moved until it reads on the tile.
+    accent: palette.pageStyle.cards === "bento" ? accentOnSheet(ownAccent, band) : ownAccent,
   };
 }
 
@@ -98,19 +108,30 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
+  // Bento: a section on the page has no band; one on a tile is a rounded tile.
+  if (palette.pageStyle.cards === "bento") {
+    return palette.background === (palette.pourSheet ?? palette.background) ? null : { ...surfaceStyles.bento, backgroundColor: palette.background };
+  }
   const shape = palette.pageStyle.cards === "torn" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
 }
 
 /** True for the styles whose sections each sit on a band of their own:
- *  Latte's pour and Torn Paper's torn bands. */
+ *  Latte's pour, Torn Paper's torn bands and Bento's tiles. */
 export function isBanded(style: PageStyle | undefined): boolean {
+  return style?.cards === "pour" || style?.cards === "torn" || style?.cards === "bento";
+}
+
+/** True when the content sheet takes the first section's band colour, so its
+ *  top reads as that band (Latte, Torn Paper); Bento's tiles sit on the page. */
+export function sheetTakesFirstBand(style: PageStyle | undefined): boolean {
   return style?.cards === "pour" || style?.cards === "torn";
 }
 
 /** A section's band on a banded style: Latte's shade of the pour, or Torn
  *  Paper's page colour, near black or accent tint. */
 export function sectionBand(style: PageStyle, accent: string, sheet: string, section: PageSectionKey): string {
+  if (style.cards === "bento") return bentoBand(accent, sheet, section);
   return style.cards === "torn" ? tornBand(accent, sheet, section) : latteBand(accent, sheet, section);
 }
 
@@ -155,6 +176,8 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
     || style?.cards === "rail"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn"
+    // Bento: straight on its tile, or on the page.
+    || style?.cards === "bento"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -944,6 +967,13 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "tileCaps":
+      // Bento: small heavy caps at the top left of its tile.
+      return (
+        <Text {...a11y} style={[headingStyles.tileCaps, { color: ink }]} numberOfLines={2}>
+          {title.toUpperCase()}
+        </Text>
+      );
     case "captionCaps": {
       // Moodboard: tiny, very widely spaced caps in a quiet ink, like the
       // captions on its prints, with a hairline running out after them.
@@ -1117,6 +1147,22 @@ function PageSectionSurface({
       <SectionFrame section={section} palette={palette} title={title} headingRight={headingRight} style={style}>
         {children}
       </SectionFrame>
+    );
+  }
+
+  if (pageStyle.cards === "bento") {
+    // Bento: the section on its own rounded tile (BENTO_TILES), the heading
+    // and content straight on it in the tile's ink; one that sits on the
+    // page (none do yet but a section could) is drawn open.
+    const band = pourPalette(palette, section);
+    const onTile = band.background !== (band.pourSheet ?? band.background);
+    return (
+      <View style={[onTile ? [surfaceStyles.bento, { backgroundColor: band.background }] : surfaceStyles.block, style]}>
+        <HeadingLine headingRight={headingRight}>
+          <PageSectionHeading section={section} palette={band} title={title} />
+        </HeadingLine>
+        {children}
+      </View>
     );
   }
 
@@ -1726,6 +1772,10 @@ export function serviceCardSurface(
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
+  if (style.serviceLayout === "priceTiles") {
+    // Bento: each service a rounded paper tile, read in the page's own ink.
+    return { ...flat, backgroundColor: bentoPaper(colours.sheet), borderRadius: 22, elevation: 0 };
+  }
   if (style.serviceLayout === "insertCards") {
     // Custom's Cards: each service on a small card in their card colour,
     // square-ish corners and a soft drop shadow; the inner frame and the
@@ -2130,6 +2180,32 @@ export function StyledPolicyList({
               {row.notes?.map(note => (
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
+            </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "numberedRows") {
+    // Bento: rows numbered 01, 02… in a faded heavy face, a heavy caps label
+    // over each policy, a fine line between them.
+    return (
+      <View>
+        {rows.map((row, index) => (
+          <View key={row.label} style={[policyStyles.numberedRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: withAlpha(ink.text, 0.18) }]}>
+            <Text style={[policyStyles.numberedNo, { color: withAlpha(ink.text, 0.5) }]}>{menuNumber(index)}</Text>
+            <View style={policyStyles.numberedBody}>
+              <Text style={[policyStyles.heavyLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.smallValue, { color: ink.sub }]}>{row.value}</Text>
+              {row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+              ))}
+              {row.tag ? (
+                <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
+                  <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+                </View>
+              ) : null}
             </View>
           </View>
         ))}
@@ -2915,6 +2991,7 @@ const headingStyles = StyleSheet.create({
   neonScript: { fontFamily: "MsMadi-Regular", fontSize: 44, lineHeight: 68, paddingHorizontal: 8, marginBottom: 2, includeFontPadding: false },
   neonWrap: { alignSelf: "flex-start", marginLeft: -8 },
   captionCaps: { fontFamily: "Jost-Light", fontSize: 11, letterSpacing: 4 },
+  tileCaps: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, marginBottom: 12 },
   pourSerif: { fontFamily: "InstrumentSerif-Regular", fontSize: 26, lineHeight: 32, marginBottom: 10 },
   pillMarkRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
   pillMark: { width: 18, height: 8, borderRadius: 999 },
@@ -3006,6 +3083,8 @@ const surfaceStyles = StyleSheet.create({
     paddingBottom: 30 + LATTE_OVERLAP,
     marginBottom: -LATTE_OVERLAP,
   },
+  // Bento: a rounded tile, a short gap under it, like the tiles of the top.
+  bento: { borderRadius: 24, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 18, marginBottom: 10, overflow: "hidden" },
   pour: {
     marginHorizontal: -20,
     paddingHorizontal: 24,
@@ -3207,6 +3286,9 @@ const policyStyles = StyleSheet.create({
   tagLeft: { alignSelf: "flex-start" },
   // The demure set (2026-11-16).
   loungeCell: { gap: 2, paddingVertical: 4 },
+  numberedRow: { flexDirection: "row", gap: 10, paddingVertical: 11 },
+  numberedNo: { fontFamily: "Archivo-ExtraBold", fontSize: 12, lineHeight: 16, width: 22 },
+  numberedBody: { flex: 1, gap: 2 },
   heavyLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 11, lineHeight: 15, letterSpacing: 0.2 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },

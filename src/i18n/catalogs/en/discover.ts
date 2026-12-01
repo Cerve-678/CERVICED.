@@ -604,6 +604,8 @@ export const discover = {
   'discover.page.messageLabel': 'Message',
   'discover.page.hereInTheApp': 'Here in the app',
   'discover.page.whatInWhere': '{what} in {where}',
+  'discover.page.findUsIn': 'Find us in',
+  'discover.page.rated': 'Rated',
   'discover.page.meetYourArtist': "Meet your artist",
   'discover.page.welcomeToMyBookingPage': "Hello, welcome to my booking page",
   'discover.page.featuredWork': '{name} featured work',

@@ -175,6 +175,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
   collage: { text: 'BOOK A SERVICE' },
+  bento: { text: 'SERVICES' },
   velvet: { lead: 'THE', text: 'SERVICES' },
 };
 
@@ -647,6 +648,9 @@ function MiniProfile({
           </View>
         );
       }
+      case 'tileCaps':
+        // Bento: small heavy caps at the top left.
+        return <Text style={[mini.collageTitle, mini.tileCaps, { color: ink }]}>{heading.text}</Text>;
       case 'heavyCaps':
         // Collage: heavy wide caps, centred.
         return <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>;
@@ -949,6 +953,17 @@ function MiniProfile({
               <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'bentoTop' ? (
+          // Bento: a tall photo tile beside the name on the ink and the area on the accent.
+          <View style={mini.bentoHero}>
+            <View style={[mini.bentoTile, { flex: 1, backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+            <View style={mini.bentoColumn}>
+              <View style={[mini.bentoTile, { flex: 1.3, backgroundColor: '#141012', justifyContent: 'flex-end', padding: 4 }]}>
+                <Text style={mini.bentoName} numberOfLines={1}>NAME</Text>
+              </View>
+              <View style={[mini.bentoTile, { flex: 1, backgroundColor: accent }]} />
             </View>
           </View>
         ) : style.hero === 'mosaicTop' ? (
@@ -1587,6 +1602,11 @@ const mini = StyleSheet.create({
   rawHero: { flex: 1, paddingTop: 8 },
   rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
   rawPhoto: { flex: 1, borderTopWidth: 1.5 },
+  bentoHero: { flex: 1, flexDirection: 'row', gap: 3, padding: 4 },
+  bentoColumn: { flex: 1, gap: 3 },
+  bentoTile: { borderRadius: 6 },
+  bentoName: { fontFamily: 'Archivo-ExtraBold', fontSize: 9, color: '#FFFFFF' },
+  tileCaps: { textAlign: 'left', alignSelf: 'flex-start' },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },

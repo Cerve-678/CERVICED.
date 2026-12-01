@@ -3,6 +3,8 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
+import { BENTO_TILES, bentoBand, bentoContrast, bentoPaper } from '../features/providers/heroes/BentoHero';
+import { pourBandStyle, sheetTakesFirstBand } from '../features/providers/ProfilePageStyle';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
@@ -99,7 +101,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'velvet',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'velvet', 'bento',
     ]);
   });
 
@@ -370,7 +372,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'bento']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1217,8 +1219,8 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
     }
   });
 
-  it('puts its sections on bands, like Latte, and nothing else does', () => {
-    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['latte', 'tornPaper']);
+  it('puts its sections on bands, like Latte (and Bento\'s tiles), and nothing else does', () => {
+    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['bento', 'latte', 'tornPaper']);
   });
 
   it('takes turns between the page colour, near black and a tint of the accent', () => {
@@ -1474,6 +1476,66 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
       { label: 'Saturday', isOpen: true, hours: '9:00am - 4:00pm' },
       { label: 'Sunday', isOpen: false, hours: null },
     ]);
+  });
+});
+
+describe('Bento (owner, 2026-12-01, nikahairlab\'s black boxes as the whole page)', () => {
+  it('has its own top, tiles, headings, policies and services, used by no other fixed style', () => {
+    const bento = getPageStyle('bento');
+    const own = { hero: 'bentoTop', cards: 'bento', heading: 'tileCaps', policies: 'numberedRows', serviceLayout: 'priceTiles' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(bento[part as keyof typeof bento]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'bento')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('lets the provider pick its two photo tiles, and moves the top clear of the buttons', () => {
+    expect(heroPhotoPickLimit(getPageStyle('bento'))).toBe(2);
+    expect(heroTopPadding('bentoTop', true, 140)).toBe(156);
+  });
+
+  it('puts each section on its own tile but keeps the sheet in the page colour', () => {
+    const bento = getPageStyle('bento');
+    expect(isBanded(bento)).toBe(true);
+    expect(sheetTakesFirstBand(bento)).toBe(false);
+    expect(sheetTakesFirstBand(getPageStyle('latte'))).toBe(true);
+    expect(sheetTakesFirstBand(getPageStyle('tornPaper'))).toBe(true);
+    // Services and the portfolio are tiles themselves, so they sit on the page.
+    expect(BENTO_TILES.services).toBe('page');
+    expect(BENTO_TILES.portfolio).toBe('page');
+    // Neighbours take turns.
+    expect(BENTO_TILES.about).not.toBe(BENTO_TILES.policies);
+  });
+
+  it('works its tile colours out from the page so the ink always reads', () => {
+    expect(bentoContrast('#EEEBE7')).toBe('#141012');
+    expect(bentoContrast('#0B0B0B')).toBe('#F2EFEB');
+    expect(bentoPaper('#EEEBE7')).toBe('#FFFFFF');
+    expect(bentoPaper('#FFFFFF')).toBe('#F3F1EE');
+    expect(bentoPaper('#0B0B0B')).not.toBe('#0B0B0B');
+    expect(bentoBand('#E2399A', '#EEEBE7', 'reviews')).toBe('#E2399A');
+    expect(bentoBand('#E2399A', '#EEEBE7', 'services')).toBe('#EEEBE7');
+  });
+
+  it('draws a tile behind a section on a tile and none behind one on the page', () => {
+    const palette = {
+      background: '#EEEBE7', text: '#141012', sub: '#555', border: '#ddd', separator: '#eee',
+      cardBackground: '#fff', accent: '#E2399A', blurTint: 'light', blurIntensity: 0,
+      highlightColors: ['#fff', '#fff'], pageStyle: getPageStyle('bento'),
+    } as unknown as Parameters<typeof pourPalette>[0];
+    const about = pourPalette(palette, 'about');
+    expect(about.background).toBe('#141012');
+    expect(about.text).not.toBe('#141012');
+    expect(pourBandStyle(about)).toMatchObject({ backgroundColor: '#141012', borderRadius: 24 });
+    expect(pourBandStyle(pourPalette(palette, 'services'))).toBeNull();
+    // Worked out twice (a section's palette passed on to its surface), the
+    // accent tile still comes from the theme's own accent.
+    const reviews = pourPalette(palette, 'reviews');
+    expect(reviews.background).toBe('#E2399A');
+    expect(pourPalette(reviews, 'reviews').background).toBe('#E2399A');
+    expect(reviews.accent).not.toBe('#E2399A');
   });
 });
 

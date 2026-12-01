@@ -340,11 +340,13 @@ export function ProviderPageServices({
   const serviceSpotlight = pageStyle.serviceLayout === "spotlight";
   // Storefront: two across, each photo standing in a soft arched frame.
   const serviceArches = pageStyle.serviceLayout === "archTiles";
-  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks;
+  // Bento: two across with no photos, each a rounded paper tile, the price big.
+  const servicePriceTiles = pageStyle.serviceLayout === "priceTiles";
+  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || servicePriceTiles;
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || servicePriceTiles;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -736,14 +738,14 @@ export function ProviderPageServices({
                       )}
                     </View>
                   )}
-                  <View style={[styles.serviceDetails, serviceWorks && styles.worksDetails]}>
+                  <View style={[styles.serviceDetails, (serviceWorks || servicePriceTiles) && styles.worksDetails]}>
                     {serviceSlots ? null : (
-                    <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
-                      {service.duration}
+                    <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, servicePriceTiles && styles.priceTileLength]}>
+                      {servicePriceTiles ? service.duration.toUpperCase() : service.duration}
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice]}>
+                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, servicePriceTiles && styles.priceTilePrice]}>
                       £{service.price}
                     </Text>
                     )}
@@ -1333,6 +1335,8 @@ const styles = StyleSheet.create({
   railFlush: { paddingHorizontal: 0 },
   // Custom's The Works (from Exhibition, 2026-12-01). Bodoni has no italic here, so the italics are Cormorant's.
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
+  priceTileLength: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 10.5, lineHeight: 14, letterSpacing: 1.6 },
+  priceTilePrice: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 26, lineHeight: 32, letterSpacing: -0.4, marginTop: 6 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 12, marginBottom: 2 },
   serviceNameWorks: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 20, lineHeight: 24 },
   worksPrice: { fontFamily: "BodoniModa-Regular", fontWeight: "400", fontSize: 24, lineHeight: 30 },
