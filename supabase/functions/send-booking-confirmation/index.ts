@@ -20,6 +20,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { bookingConfirmationEmail, requestNotAcceptedEmail } from '../_shared/emailTemplates.ts';
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
+import { manageBookingUrl } from '../_shared/manageLink.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -60,7 +61,7 @@ serve(async (req) => {
     const { data: booking, error: bookingError } = await supabase
       .from('bookings')
       .select(
-        'id, customer_email, provider_name_snapshot, service_name_snapshot, ' +
+        'id, user_id, customer_email, provider_name_snapshot, service_name_snapshot, ' +
         'client_address, booking_date, booking_time, provider_id, ' +
         'booking_ref, base_price, promo_discount, service_charge, deposit_amount, amount_paid, payment_type, payment_status, status, is_emergency_request, declined_at',
       )
@@ -165,6 +166,11 @@ serve(async (req) => {
       isRequest,
       isOutOfHours: booking.is_emergency_request === true,
       clientEmail: booking.customer_email,
+      // Only a client with an account can be cancelled for (manage-booking
+      // cancels as the booking's client); a provider-added walk-in has none.
+      manageUrl: booking.user_id
+        ? await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id)
+        : null,
     });
 
     const res = await fetch('https://api.resend.com/emails', {

@@ -478,6 +478,15 @@ describe('a request’s email', () => {
 });
 
 describe('the app box in a booking email', () => {
+  it('leads with Manage booking when the booking has its private link', () => {
+    const url = 'https://www.cerviced.co/booking/3f2a1c4e-0000-4000-8000-000000000001?k=abc_DEF-123';
+    const { html } = bookingConfirmationEmail({ ...BOOKING, clientEmail: 'sam@example.com', manageUrl: url });
+    expect(html).toContain(`href="${url}"`);
+    expect(html).toContain('Manage booking');
+    expect(html).toContain('Until then, use Manage booking to see or cancel it. To move it to another time, email');
+  });
+
+
   it('says the app is coming soon, how to change or cancel until then, and lists the app’s benefits', () => {
     const { html } = bookingConfirmationEmail({ ...BOOKING, clientEmail: 'sam@example.com' });
     expect(html).toContain('The CERVICED app is coming soon');

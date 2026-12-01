@@ -660,3 +660,83 @@ export async function reportContent(input: {
     report: { kind: input.kind, id: input.id },
   });
 }
+
+// ─────────────────────────────────────────────────────────
+// WEBSITE BOOKING PAGE (www.cerviced.co/booking/<id>)
+// ─────────────────────────────────────────────────────────
+
+/** A client's booking as the website's booking page shows it (manage-booking). */
+export interface ManagedBooking {
+  booking: {
+    id: string;
+    reference: string;
+    status: string;
+    serviceName: string;
+    providerName: string;
+    /** YYYY-MM-DD, UK. */
+    date: string;
+    /** HH:MM:SS, UK. */
+    time: string;
+    endTime: string | null;
+    groupCount: number;
+    location: { kind: 'venue' | 'mobile'; address: string } | { kind: 'not_yet' };
+    total: number;
+    amountPaid: number;
+    refundedAmount: number;
+    depositAmount: number;
+    /** bookings.payment_status, as stored. */
+    paymentStatus: string | null;
+  };
+  cancel: {
+    action: 'withdraw' | 'cancel' | null;
+    isPastWindow: boolean;
+    policyApplies: boolean;
+    noticeHours: number;
+    depositNonRefundable: boolean;
+    lateCancelFeePence: number | null;
+  };
+}
+
+/** Why the booking page can't go on: the link is wrong or isn't theirs, it has
+ *  run out (after the appointment day), or the booking can't be cancelled now. */
+export type ManageBookingProblem = 'link_invalid' | 'link_expired' | 'cannot_cancel';
+
+export class ManageBookingError extends Error {
+  constructor(readonly problem: ManageBookingProblem | null, message: string) {
+    super(message);
+    this.name = 'ManageBookingError';
+  }
+}
+
+async function manageBookingCall<T>(body: { bookingId: string; key: string | null; action: 'view' | 'cancel' }): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('manage-booking', {
+    body: { bookingId: body.bookingId, action: body.action, ...(body.key ? { key: body.key } : {}) },
+  });
+  if (!error) return data as T;
+  // The function answers a refusal with { code }; anything else is a failure.
+  const response = (error as { context?: { json?: () => Promise<unknown> } }).context;
+  let code: unknown = null;
+  let message: unknown = null;
+  if (response?.json) {
+    try {
+      const payload = await response.json() as { code?: unknown; message?: unknown };
+      code = payload.code;
+      message = payload.message;
+    } catch { /* Not JSON: a gateway or network failure. */ }
+  }
+  if (code === 'link_invalid' || code === 'link_expired' || code === 'cannot_cancel') {
+    throw new ManageBookingError(code, typeof message === 'string' ? message : code);
+  }
+  throw error;
+}
+
+/** Reads a booking for the website's booking page, by its private link's key or
+ *  for the signed-in client. Throws ManageBookingError when it can't. */
+export async function getManagedBooking(bookingId: string, key: string | null): Promise<ManagedBooking> {
+  return manageBookingCall<ManagedBooking>({ bookingId, key, action: 'view' });
+}
+
+/** Cancels it as its client, as the app does; the refund follows on the server. */
+export async function cancelManagedBooking(bookingId: string, key: string | null): Promise<void> {
+  await manageBookingCall<{ cancelled: true }>({ bookingId, key, action: 'cancel' });
+}

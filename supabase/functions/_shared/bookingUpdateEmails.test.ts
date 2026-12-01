@@ -1,4 +1,4 @@
-import { bookingCancelledEmail, feeChargedEmail, infoPackEmail, refundEmail } from './emailTemplates.ts';
+import { addressSharedEmail, appointmentReminderEmail, bookingCancelledEmail, feeChargedEmail, infoPackEmail, refundEmail } from './emailTemplates.ts';
 
 // The emails a client who booked on the website gets for what the app shows
 // as notifications: a cancellation, a fee, a refund, an Info Pack.
@@ -48,5 +48,28 @@ describe('bookingCancelledEmail', () => {
 
   it('counts a group booking', () => {
     expect(bookingCancelledEmail({ ...common, groupCount: 3 }).html).toContain('Your 3 services with');
+  });
+});
+
+describe('the Manage booking link', () => {
+  const url = 'https://www.cerviced.co/booking/3f2a1c4e-0000-4000-8000-000000000001?k=abc_DEF-123';
+
+  it('puts the button in the address, reminder and Info Pack emails, and says what it does', () => {
+    const emails = [
+      addressSharedEmail({ ...common, address: '12 Rose Street', manageUrl: url }).html,
+      appointmentReminderEmail({ ...common, daysAhead: 1, where: { kind: 'not_yet' }, dueAtAppointment: 0, manageUrl: url }).html,
+      infoPackEmail({ ...common, title: 'Aftercare', content: 'x', manageUrl: url }).html,
+    ];
+    for (const html of emails) {
+      expect(html).toContain(`href="${url}"`);
+      expect(html).toContain('Manage booking');
+      expect(html).toContain('use Manage booking to see or cancel it');
+    }
+  });
+
+  it('keeps the support line when there is no link', () => {
+    const html = addressSharedEmail({ ...common, address: '12 Rose Street' }).html;
+    expect(html).not.toContain('Manage booking');
+    expect(html).toContain('to change or cancel, email');
   });
 });

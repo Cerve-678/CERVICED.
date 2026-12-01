@@ -56,6 +56,7 @@ import {
   getRefundRequestsForBooking,
 } from '../../services/databaseService';
 import { describeRefundRequestTimeline, isRefundRequestOpen } from '../../features/bookings/refundRequestTimeline';
+import { describeCancelConfirm } from '../../features/bookings/cancelConfirm';
 import { clientRequestNote, requestAnswerDeadline } from '../../features/bookings/requestWindow';
 import RefundRequestTimeline from '../../components/RefundRequestTimeline';
 import { FullImageViewer } from '../../components/FullImageViewer';
@@ -539,6 +540,19 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
       lateCancelFeePence,
     }) : null),
     [booking, cancelPolicyStillApplies, depositIsNonRefundable, lateCancelFeePence],
+  );
+
+  const cancelConfirm = useMemo(
+    () => describeCancelConfirm({
+      serviceName: booking?.serviceName ?? '',
+      providerName: booking?.providerName ?? '',
+      policyApplies: cancelPolicyStillApplies,
+      isPastWindow: isPastCancellationWindow,
+      noticeWindowText,
+      depositNonRefundable: depositIsNonRefundable,
+      cancelRefund,
+    }),
+    [booking?.serviceName, booking?.providerName, cancelPolicyStillApplies, isPastCancellationWindow, noticeWindowText, depositIsNonRefundable, cancelRefund],
   );
 
   const handleCancelBooking = useCallback(async () => {
@@ -1668,50 +1682,28 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={st.overlay}>
               <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
-                {cancelPolicyStillApplies ? (
-                  <>
-                    <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
-                    <Text style={[st.sheetTitle, { color: C.text, textAlign: 'center' }]}>{tr('clientBooking.detail.cancellingNowTitle')}</Text>
-                    {cancelRefund?.replacesWarning ? (
-                      <Text style={[st.sheetSub, { color: C.text, textAlign: 'center', fontWeight: '600' }]}>
-                        {cancelRefund.confirmLine}
-                      </Text>
-                    ) : (
-                      <Text style={[st.sheetSub, { color: C.sub, textAlign: 'center' }]}>
-                        {isPastCancellationWindow
-                          ? `${booking.providerName} requires ${noticeWindowText} notice to cancel — cancelling now may be subject to their policy.`
-                          : `You moved this booking after ${booking.providerName}'s ${noticeWindowText} cancellation notice had started, so cancelling it may still be subject to their policy.`}
-                        {depositIsNonRefundable ? ` Your deposit is non-refundable, so ${booking.providerName} keeps it.` : ''}
-                        {cancelRefund?.confirmLine ?? ''}
-                      </Text>
-                    )}
-                    <View style={[st.sheetBtns, { marginTop: 16 }]}>
-                      <TouchableOpacity style={[st.sheetBtn, { backgroundColor: C.card, borderColor: C.border }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); setShowCancelModal(false); }} disabled={isLoading} activeOpacity={0.7}>
-                        <Text style={{ color: C.text, fontWeight: '600', textAlign: 'center' }}>{tr('common.gotIt')}</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={[st.sheetBtn, { backgroundColor: '#F44336' }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); handleCancelBooking(); }} disabled={isLoading} activeOpacity={0.7}>
-                        {isLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: '600', textAlign: 'center' }}>{tr('common.cancel')}</Text>}
-                      </TouchableOpacity>
-                    </View>
-                  </>
-                ) : (
-                  <>
-                    <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.detail.cancelBooking')}</Text>
-                    <Text style={[st.sheetSub, { color: C.sub }]}>
-                      Cancel "{booking.serviceName}"? This can't be undone.
-                      {depositIsNonRefundable ? ` Your deposit is non-refundable, so ${booking.providerName} keeps it. The rest, including the platform fee, comes back to you.` : ''}
-                      {cancelRefund?.confirmLine ?? ''}
-                    </Text>
-                    <View style={st.sheetBtns}>
-                      <TouchableOpacity style={[st.sheetBtn, { backgroundColor: C.card, borderColor: C.border }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); setShowCancelModal(false); }} disabled={isLoading} activeOpacity={0.7}>
-                        <Text style={{ color: C.text, fontWeight: '600' }}>{tr('clientBooking.detail.keepBooking')}</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity style={[st.sheetBtn, { backgroundColor: '#F44336' }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); handleCancelBooking(); }} disabled={isLoading} activeOpacity={0.7}>
-                        {isLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: '600' }}>{tr('clientBooking.detail.yesCancel')}</Text>}
-                      </TouchableOpacity>
-                    </View>
-                  </>
-                )}
+                {cancelConfirm.warning ? (
+                  <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
+                ) : null}
+                <Text style={[st.sheetTitle, { color: C.text }, cancelConfirm.warning && { textAlign: 'center' }]}>{cancelConfirm.title}</Text>
+                <Text
+                  style={[
+                    st.sheetSub,
+                    { color: cancelConfirm.emphasiseBody ? C.text : C.sub },
+                    cancelConfirm.warning && { textAlign: 'center' },
+                    cancelConfirm.emphasiseBody && { fontWeight: '600' },
+                  ]}
+                >
+                  {cancelConfirm.body}
+                </Text>
+                <View style={[st.sheetBtns, cancelConfirm.warning && { marginTop: 16 }]}>
+                  <TouchableOpacity style={[st.sheetBtn, { backgroundColor: C.card, borderColor: C.border }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); setShowCancelModal(false); }} disabled={isLoading} activeOpacity={0.7}>
+                    <Text style={{ color: C.text, fontWeight: '600', textAlign: 'center' }}>{cancelConfirm.keepLabel}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={[st.sheetBtn, { backgroundColor: '#F44336' }]} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}); handleCancelBooking(); }} disabled={isLoading} activeOpacity={0.7}>
+                    {isLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: '600', textAlign: 'center' }}>{cancelConfirm.confirmLabel}</Text>}
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </TouchableWithoutFeedback>

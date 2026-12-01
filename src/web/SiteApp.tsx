@@ -1,6 +1,6 @@
 /**
  * The website's app: what www.cerviced.co serves for a provider's page
- * (/@handle). Home, About and Legal are static HTML in waitlist/ and never
+ * (/@handle) and a client's booking page (/booking/<id>). Home, About and Legal are static HTML in waitlist/ and never
  * reach this. App.web.tsx renders this in place of the phone app's App.tsx,
  * so the browser bundle holds only the site, not the app's screens.
  */
@@ -10,6 +10,7 @@ import { parseSitePath } from './sitePath';
 import { SiteMessagePage } from './SiteMessagePage';
 import { PageStylePreview } from './dev/PageStylePreview';
 import { ProviderWebPage } from './ProviderWebPage';
+import { ManageBookingPage } from './ManageBookingPage';
 import { declareAppFontsForBrowser } from './webFonts';
 
 // Before the first render, so the page's fonts are declared before any text is drawn.
@@ -32,6 +33,8 @@ function SitePage() {
   switch (page.kind) {
     case 'provider':
       return <ProviderWebPage handle={page.handle} />;
+    case 'booking':
+      return <ManageBookingPage bookingId={page.bookingId} linkKey={page.key} />;
     case 'pageStylePreview':
       return <PageStylePreview styleKey={page.styleKey} />;
     case 'notFound':

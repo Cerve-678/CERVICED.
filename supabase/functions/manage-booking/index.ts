@@ -1,0 +1,208 @@
+// supabase/functions/manage-booking/index.ts
+// The website's booking page (www.cerviced.co/booking/<id>): shows a client
+// their booking and lets them cancel it, without the app.
+//
+// CALLER: anyone, so verify_jwt is off (supabase/config.toml). Access is the
+// caller's to prove, one of two ways:
+//  • the private link from their booking emails, ?k=<key>, an HMAC of the
+//    booking id (_shared/manageLink.ts). It works until the end of the
+//    appointment day.
+//  • a signed-in session (the browser they booked on) for the booking's own
+//    client.
+// A wrong key, a booking that doesn't exist and someone else's booking all get
+// the same answer, so the endpoint can't be used to find bookings.
+//
+// Cancelling runs cancel_own_booking() AS THE CLIENT
+// (cancel_own_booking_as_client), so the booking is stamped cancelled_by
+// 'client' exactly as in the app: the notice window, the late-cancel record
+// and the refund rules all apply the same way. Run as the service role it
+// would read as a system cancel, and apply-cancellation-refund would never
+// apply the provider's policy. The same database call then queues the
+// apply-cancellation-refund the app makes after a cancel, so the refund goes
+// out once the cancel is saved; process_unsent_refunds retries it if not.
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { isManageLinkKey } from '../_shared/manageLink.ts';
+import { manageBookingCancel, manageLinkStillOpen, providerNoticeHours } from '../_shared/manageBookingState.ts';
+import { formatBookingRef } from '../_shared/bookingDates.ts';
+import { londonWallTimeToUtcMs } from '../_shared/londonTime.ts';
+import { londonToday } from '../_shared/reminderEmailTiming.ts';
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
+const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const LINK_SECRET = Deno.env.get('MANAGE_BOOKING_LINK_SECRET');
+
+const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const BOOKING_COLUMNS = [
+  'id', 'user_id', 'provider_id', 'status', 'booking_ref', 'booking_date', 'booking_time', 'end_time',
+  'provider_name_snapshot', 'service_name_snapshot', 'group_booking_count',
+  'base_price', 'service_charge', 'amount_paid', 'refunded_amount', 'deposit_amount', 'payment_status',
+  'cancel_notice_hours', 'late_reschedule_from', 'policy_snapshot', 'late_cancel_fee_pence', 'client_address',
+].join(', ');
+
+type BookingRow = {
+  id: string;
+  user_id: string | null;
+  provider_id: string;
+  status: string;
+  booking_ref: string | null;
+  booking_date: string;
+  booking_time: string;
+  end_time: string | null;
+  provider_name_snapshot: string | null;
+  service_name_snapshot: string | null;
+  group_booking_count: number | null;
+  base_price: number | string | null;
+  service_charge: number | string | null;
+  amount_paid: number | string | null;
+  refunded_amount: number | string | null;
+  deposit_amount: number | string | null;
+  payment_status: string | null;
+  cancel_notice_hours: number | null;
+  late_reschedule_from: string | null;
+  policy_snapshot: Record<string, unknown> | null;
+  late_cancel_fee_pence: number | null;
+  client_address: string | null;
+};
+
+/** The caller's signed-in user id, or null for a visitor (the anon key). */
+async function sessionUserId(authHeader: string | null): Promise<string | null> {
+  const token = authHeader?.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return null;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) return null;
+  return data.user.id;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ code: 'bad_request' }, 405);
+
+  try {
+    let body: { bookingId?: unknown; key?: unknown; action?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return json({ code: 'bad_request' }, 400);
+    }
+    const bookingId = typeof body.bookingId === 'string' ? body.bookingId.toLowerCase() : '';
+    const action = body.action === 'cancel' ? 'cancel' : body.action === 'view' ? 'view' : null;
+    if (!UUID.test(bookingId) || !action) return json({ code: 'bad_request' }, 400);
+
+    // Who may see it: the link's key, else the signed-in client.
+    const hasKey = typeof body.key === 'string' && body.key.length > 0;
+    const keyOk = hasKey && await isManageLinkKey(LINK_SECRET, bookingId, body.key);
+    const callerId = keyOk ? null : await sessionUserId(req.headers.get('Authorization'));
+
+    const { data, error: bookingError } = await admin
+      .from('bookings')
+      .select(BOOKING_COLUMNS)
+      .eq('id', bookingId)
+      .maybeSingle();
+    if (bookingError) throw bookingError;
+    const booking = data as BookingRow | null;
+
+    // One answer for "no such booking", "wrong key" and "not yours".
+    if (!booking || !booking.user_id || (!keyOk && callerId !== booking.user_id)) {
+      return json({ code: 'link_invalid' }, 401);
+    }
+    if (keyOk && !manageLinkStillOpen(booking.booking_date, londonToday())) {
+      return json({ code: 'link_expired' }, 410);
+    }
+
+    const { data: provider, error: providerError } = await admin
+      .from('providers')
+      .select('cancellation_notice_hours, booking_policies, business_type')
+      .eq('id', booking.provider_id)
+      .maybeSingle();
+    if (providerError) throw providerError;
+
+    // The window this booking was made under; older rows fall back to the
+    // provider's current one (cancel_own_booking does the same).
+    const noticeHours = booking.cancel_notice_hours != null
+      ? Number(booking.cancel_notice_hours)
+      : providerNoticeHours(provider?.cancellation_notice_hours, (provider?.booking_policies ?? null) as Record<string, unknown> | null);
+    const cancel = manageBookingCancel(booking, {
+      noticeHours,
+      appointmentMs: londonWallTimeToUtcMs(booking.booking_date, booking.booking_time),
+      nowMs: Date.now(),
+    });
+
+    if (action === 'cancel') {
+      if (!cancel.action) return json({ code: 'cannot_cancel' }, 409);
+      const { error: cancelError } = await admin.rpc('cancel_own_booking_as_client', {
+        p_booking_id: booking.id,
+        p_user_id: booking.user_id,
+      });
+      if (cancelError) {
+        // cancel_own_booking's own guards (P0001) are written for clients.
+        if ((cancelError as { code?: string }).code === 'P0001') {
+          return json({ code: 'cannot_cancel', message: cancelError.message }, 409);
+        }
+        throw cancelError;
+      }
+      return json({ cancelled: true });
+    }
+
+    // Where to go: the venue only once its release rule allows (the same check
+    // as the app's client_bookings view); a mobile provider comes to the client.
+    const isMobile = provider?.business_type === 'mobile';
+    let location: { kind: 'venue' | 'mobile'; address: string } | { kind: 'not_yet' } = { kind: 'not_yet' };
+    if (isMobile) {
+      const { data: addressRow, error: addressError } = await admin
+        .from('booking_client_addresses').select('address').eq('booking_id', booking.id).maybeSingle();
+      if (addressError) throw addressError;
+      const address = addressRow?.address?.trim() || booking.client_address?.trim();
+      if (address) location = { kind: 'mobile', address };
+    } else {
+      const { data: venueRows, error: venueError } = await admin.rpc('booking_released_venue', { p_booking_id: booking.id });
+      if (venueError) throw venueError;
+      const address = (Array.isArray(venueRows) ? venueRows[0]?.address : null)?.trim();
+      if (address) location = { kind: 'venue', address };
+    }
+
+    const { data: addOns, error: addOnsError } = await admin
+      .from('booking_add_ons').select('price_snapshot').eq('booking_id', booking.id).limit(50);
+    if (addOnsError) throw addOnsError;
+    const addOnsTotal = (addOns ?? []).reduce((sum, a) => sum + (Number(a.price_snapshot) || 0), 0);
+
+    return json({
+      booking: {
+        id: booking.id,
+        reference: formatBookingRef(booking),
+        status: booking.status,
+        serviceName: booking.service_name_snapshot || 'Your appointment',
+        providerName: booking.provider_name_snapshot?.trim() || 'Your provider',
+        date: booking.booking_date,
+        time: booking.booking_time,
+        endTime: booking.end_time,
+        groupCount: Number(booking.group_booking_count) || 1,
+        location,
+        total: (Number(booking.base_price) || 0) + addOnsTotal + (Number(booking.service_charge) || 0),
+        amountPaid: Number(booking.amount_paid) || 0,
+        refundedAmount: Number(booking.refunded_amount) || 0,
+        depositAmount: Number(booking.deposit_amount) || 0,
+        paymentStatus: booking.payment_status,
+      },
+      cancel,
+    });
+  } catch (error) {
+    console.error(`[manage-booking] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    return json({ code: 'server_error' }, 500);
+  }
+});

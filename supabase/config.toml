@@ -528,3 +528,9 @@ verify_jwt = true
 # Provider-only (their JWT): charge or refund a late/no-show fee.
 [functions.booking-fee]
 verify_jwt = true
+
+# The website's booking page (www.cerviced.co/booking/<id>): view and cancel a
+# booking without the app. Open to visitors, so no gateway JWT check; it
+# checks the private link's key, or the signed-in client, itself.
+[functions.manage-booking]
+verify_jwt = false
