@@ -184,7 +184,7 @@ export type PagePolicies =
   | 'pearlNotes'  // rows in the outlined box, each beside a single pearl (Stripes)
   | 'ribbonBand' // one card with a satin ribbon across its top, two-up italic titles (Bow)
   | 'settingsRows' // the label on the left, the policy on the right, a fine line between rows (Pure)
-  | 'checklist'   // each policy beside a tick box holding its icon, like a to-do list (Planner)
+  | 'checklist'   // each policy beside an empty tick box, like a to-do list (Planner)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
