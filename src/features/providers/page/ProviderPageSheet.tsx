@@ -418,7 +418,7 @@ export function ProviderPageSheet({
                                   { backgroundColor: adaptiveAccentColor },
                                 ]}
                               >
-                                <Text style={styles.policyTagText}>
+                                <Text style={[styles.policyTagText, { color: onAccentInk(adaptiveAccentColor).text }]}>
                                   {row.tag}
                                 </Text>
                               </View>
@@ -471,7 +471,7 @@ export function ProviderPageSheet({
                 <Ionicons
                   name="document-text-outline"
                   size={20}
-                  color="#FFFFFF"
+                  color={onAccentInk(adaptiveAccentColor).text}
                 />
               </TouchableOpacity>
             ) : null}
@@ -560,7 +560,7 @@ export function ProviderPageSheet({
       {isLinkOnly && (
         <ProviderSpecialitiesSection
           specialities={provider.specialties}
-          textColor={OP.text}
+          textColor={pageInk.text}
           accent={adaptiveAccentColor}
         />
       )}
@@ -574,7 +574,7 @@ export function ProviderPageSheet({
         collapsable={false}
       >
         {pageStyle.heading === "plain" ? (
-          <Text style={[styles.sectionTitleNoCard, { color: OP.text }]}>
+          <Text style={[styles.sectionTitleNoCard, { color: sheetInk(servicesPalette.background).text }]}>
             {tr('discover.profile.services')}
           </Text>
         ) : (
@@ -595,7 +595,7 @@ export function ProviderPageSheet({
         )}
 
         {!takingBookings && closureReason ? (
-          <Text style={{ color: OP.sub, fontSize: 13, marginBottom: 10 }}>
+          <Text style={{ color: sheetInk(servicesPalette.background).sub, fontSize: 13, marginBottom: 10 }}>
             {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
           </Text>
         ) : null}
