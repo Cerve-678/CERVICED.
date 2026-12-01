@@ -19,6 +19,7 @@ import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHe
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
 import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero';
 import { OS_BUBBLES, OS_INK } from '../features/providers/heroes/DesktopHero';
+import { callingCardInk } from '../features/providers/heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
 import { dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
@@ -1334,7 +1335,7 @@ function MiniProfile({
           // Embossed: the name raised straight out of the theme backdrop.
           <Text style={[mini.pressName, { color: blend(heroColours[0], '#FFFFFF', isDarkColor(heroColours[0]) ? 0.14 : 0.3) }]} numberOfLines={1}>NAME</Text>
         ) : style.hero === 'callingCard' ? (
-          // Calling Card: satin in the theme colour, and a cream card held by a clip.
+          // Calling Card: satin in the theme colour, and a card in the card colour held by a clip.
           <>
             <LinearGradient
               colors={[blend(heroColours[0], '#000000', 0.25), heroColours[0], blend(heroColours[0], '#000000', 0.25), blend(heroColours[0], '#FFFFFF', 0.35), blend(heroColours[0], '#000000', 0.25)]}
@@ -1342,10 +1343,10 @@ function MiniProfile({
               end={{ x: 1, y: 0.8 }}
               style={StyleSheet.absoluteFill}
             />
-            <View style={mini.callingCard}>
+            <View style={[mini.callingCard, { backgroundColor: cardColour }]}>
               <View style={[mini.callingClip, { backgroundColor: accent }]} />
               {logo}
-              <Text style={[mini.callingName, { color: blend(accent, '#000000', 0.4) }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
+              <Text style={[mini.callingName, { color: callingCardInk(accent, cardColour) }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
             </View>
           </>
         ) : style.hero === 'productPage' ? (
@@ -1832,7 +1833,7 @@ const mini = StyleSheet.create({
   engravedCaps: { fontFamily: 'Forum-Regular', fontSize: 9, lineHeight: 12, letterSpacing: 2, textAlign: 'center' },
   clippedCard: { borderRadius: 1 },
   callingCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F4EBDD',
+    flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: 6, paddingTop: 8, paddingBottom: 5, borderRadius: 1, transform: [{ rotate: '-2deg' }],
   },
   callingClip: {
