@@ -1119,9 +1119,9 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     }
   });
 
-  it('carries the About on its tilted card and lets the provider pick its two photos', () => {
+  it('keeps the About on the page, not in the top, and lets the provider pick its two polaroids', () => {
     const chrome = getPageStyle('chrome');
-    expect(chrome.aboutInHero).toBe(true);
+    expect(chrome.aboutInHero).toBe(false);
     expect(heroPhotoPickLimit(chrome)).toBe(2);
   });
 

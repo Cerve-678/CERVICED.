@@ -922,14 +922,16 @@ function MiniProfile({
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'chromeFrames' ? (
-          // Chrome: two photos in lit neon frames, the name glowing under them.
+          // Chrome: two tilted polaroids with lit edges, the name glowing under them.
           (() => {
             const { tube, glow } = chromeGlow(accent, isDarkColor(heroColours[0]));
             return (
               <View style={{ flex: 1, paddingTop: 4 }}>
                 <View style={mini.chromeFrames}>
-                  {[0, 1].map(i => (
-                    <View key={i} style={[mini.chromeFrame, { backgroundColor: photoFill, borderColor: tube }, glowShadow(glow, 0.4)]} />
+                  {[-6, 5].map((tilt, i) => (
+                    <View key={i} style={[mini.chromeFrame, i === 1 ? { marginLeft: -6, marginTop: 4 } : null, { borderColor: tube, transform: [{ rotate: `${tilt}deg` }] }, glowShadow(glow, 0.4)]}>
+                      <View style={{ flex: 1, backgroundColor: photoFill }} />
+                    </View>
                   ))}
                 </View>
                 <Text style={[mini.chromeName, { color: tube, textShadowColor: glow, textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={1}>NAME</Text>
@@ -1447,8 +1449,8 @@ const mini = StyleSheet.create({
   stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },
   tornBand: { borderRadius: 0, marginHorizontal: -6 },
-  chromeFrames: { flexDirection: 'row', gap: 4, paddingHorizontal: 10 },
-  chromeFrame: { flex: 1, height: 26, borderWidth: 1.5, borderRadius: 2 },
+  chromeFrames: { flexDirection: 'row', justifyContent: 'center' },
+  chromeFrame: { width: 26, height: 30, borderWidth: 1, borderRadius: 1, backgroundColor: '#FFFFFF', padding: 2, paddingBottom: 6 },
   chromeName: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 20, lineHeight: 26, textAlign: 'center', marginTop: 2 },
   chromeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch' },
   chromeLine: { flex: 1, height: 1 },

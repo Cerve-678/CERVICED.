@@ -1666,16 +1666,16 @@ function ProfileHeroLayoutBody({
       );
 
     case "chromeFrames":
-      // Chrome: two photos in lit neon frames, the name in glowing caps and
-      // script, the About on a tilted lit card (heroes/ChromeHero).
+      // Chrome: two tilted polaroids, the name in glowing caps and script,
+      // what they do and where in glowing handwriting (heroes/ChromeHero).
       return (
         <ChromeHero
           name={name}
+          category={kickerPhrase(kicker)}
           location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
           accent={accent}
-          about={about}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
