@@ -620,6 +620,10 @@ export {
   getBookingFeeTerms,
   getFeeChargeCandidates,
   getMyBookingLateCancelFee,
+  getManagedBooking,
+  cancelManagedBooking,
+  sendManagedBookingCode,
+  ManageBookingError,
   chargeBookingFee,
   cancelBookingFeeRequest,
   startBookingFeePayment,
@@ -652,6 +656,8 @@ export type {
   FeePaymentSheet,
   CheckoutHoldPlan,
   RequestCardHold,
+  ManagedBooking,
+  ManageBookingProblem,
 } from "./database/edgeFunctions";
 export {
   uploadPublicStorageObject,

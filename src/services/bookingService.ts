@@ -13,6 +13,7 @@ import type { BookingWithAddOns, DbBookingRescheduleRequest, DbBookingVenue } fr
 import type { ProviderLocationData } from './databaseService';
 import { getMyBookings } from './databaseService';
 import { formatTime12, formatShortDate, formatDurationMinutes } from '../utils/dateUtils';
+import { mapDbPaymentStatus } from '../features/bookings/paymentStatus';
 
 
 export interface DepositPolicy {
@@ -153,19 +154,6 @@ export const mapDbBookingToConfirmed = (db: BookingWithAddOns): ConfirmedBooking
   const toDisplayTime = (t: string): string => formatTime12(t);
   const venue = readBookingVenue(db);
 
-  const mapPay = (s: string): PaymentStatus => {
-    switch (s) {
-      case 'fully_paid':    return PaymentStatus.PAID_IN_FULL;
-      case 'deposit_paid':  return PaymentStatus.DEPOSIT_PAID;
-      case 'refunded':      return PaymentStatus.REFUNDED;
-      case 'partially_refunded': return PaymentStatus.PARTIALLY_REFUNDED;
-      case 'refund_pending': return PaymentStatus.REFUND_PENDING;
-      case 'failed':        return PaymentStatus.FAILED;
-      case 'authorised':    return PaymentStatus.AUTHORISED;
-      case 'not_charged':   return PaymentStatus.NOT_CHARGED;
-      default:              return PaymentStatus.PENDING;
-    }
-  };
 
   const startTime = toDisplayTime(db.booking_time);
   const endTime   = toDisplayTime((db as any).end_time ?? db.booking_time);
@@ -285,7 +273,7 @@ export const mapDbBookingToConfirmed = (db: BookingWithAddOns): ConfirmedBooking
     depositAmount: db.deposit_amount ?? 0,
     remainingBalance: db.remaining_balance ?? 0,
     serviceCharge: db.service_charge ?? 2.99,
-    paymentStatus: mapPay(db.payment_status),
+    paymentStatus: mapDbPaymentStatus(db.payment_status),
     paymentMethod: (db as any).payment_method ?? undefined,
     cardBrand: db.card_brand ?? undefined,
     cardLast4: db.card_last4 ?? undefined,

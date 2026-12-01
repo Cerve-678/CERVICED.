@@ -660,3 +660,114 @@ export async function reportContent(input: {
     report: { kind: input.kind, id: input.id },
   });
 }
+
+// ─────────────────────────────────────────────────────────
+// WEBSITE BOOKING PAGE (www.cerviced.co/booking/<id>)
+// ─────────────────────────────────────────────────────────
+
+/** A client's booking as the website's booking page shows it (manage-booking). */
+export interface ManagedBooking {
+  booking: {
+    id: string;
+    reference: string;
+    status: string;
+    serviceName: string;
+    providerName: string;
+    /** YYYY-MM-DD, UK. */
+    date: string;
+    /** HH:MM:SS, UK. */
+    time: string;
+    endTime: string | null;
+    groupCount: number;
+    location: { kind: 'venue' | 'mobile'; address: string } | { kind: 'not_yet' };
+    total: number;
+    amountPaid: number;
+    refundedAmount: number;
+    depositAmount: number;
+    /** bookings.payment_status, as stored. */
+    paymentStatus: string | null;
+  };
+  cancel: {
+    action: 'withdraw' | 'cancel' | null;
+    isPastWindow: boolean;
+    policyApplies: boolean;
+    noticeHours: number;
+    depositNonRefundable: boolean;
+    lateCancelFeePence: number | null;
+    /** Cancelling would cost the client money and only the link proves who's
+     *  asking, so a code sent to their account email is needed first. */
+    needsCode: boolean;
+  };
+  /** The provider's page handle (www.cerviced.co/@handle), where their
+   *  cancellation policy is; null when their page isn't live. */
+  providerHandle: string | null;
+}
+
+/** Why the booking page can't go on: the link is wrong or isn't theirs, it has
+ *  run out (after the appointment day), or the booking can't be cancelled now. */
+export type ManageBookingProblem =
+  | 'link_invalid' | 'link_expired' | 'cannot_cancel'
+  /** The cancel needs the emailed code: none was given, it was wrong, or too many were asked for. */
+  | 'code_required' | 'code_invalid' | 'code_rate_limited';
+
+const MANAGE_BOOKING_PROBLEMS: readonly string[] = [
+  'link_invalid', 'link_expired', 'cannot_cancel', 'code_required', 'code_invalid', 'code_rate_limited',
+];
+
+export class ManageBookingError extends Error {
+  constructor(readonly problem: ManageBookingProblem | null, message: string) {
+    super(message);
+    this.name = 'ManageBookingError';
+  }
+}
+
+async function manageBookingCall<T>(body: {
+  bookingId: string;
+  key: string | null;
+  action: 'view' | 'send_code' | 'cancel';
+  code?: string | undefined;
+}): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('manage-booking', {
+    body: {
+      bookingId: body.bookingId,
+      action: body.action,
+      ...(body.key ? { key: body.key } : {}),
+      ...(body.code ? { code: body.code } : {}),
+    },
+  });
+  if (!error) return data as T;
+  // The function answers a refusal with { code }; anything else is a failure.
+  const response = (error as { context?: { json?: () => Promise<unknown> } }).context;
+  let code: unknown = null;
+  let message: unknown = null;
+  if (response?.json) {
+    try {
+      const payload = await response.json() as { code?: unknown; message?: unknown };
+      code = payload.code;
+      message = payload.message;
+    } catch { /* Not JSON: a gateway or network failure. */ }
+  }
+  if (typeof code === 'string' && MANAGE_BOOKING_PROBLEMS.includes(code)) {
+    throw new ManageBookingError(code as ManageBookingProblem, typeof message === 'string' ? message : code);
+  }
+  throw error;
+}
+
+/** Reads a booking for the website's booking page, by its private link's key or
+ *  for the signed-in client. Throws ManageBookingError when it can't. */
+export async function getManagedBooking(bookingId: string, key: string | null): Promise<ManagedBooking> {
+  return manageBookingCall<ManagedBooking>({ bookingId, key, action: 'view' });
+}
+
+/** Emails the client a 6-digit code for a cancel that would cost them money.
+ *  Answers with a masked address ("a•••@gmail.com") to say where it went. */
+export async function sendManagedBookingCode(bookingId: string, key: string | null): Promise<{ emailHint: string }> {
+  const data = await manageBookingCall<{ emailHint?: unknown }>({ bookingId, key, action: 'send_code' });
+  return { emailHint: typeof data.emailHint === 'string' ? data.emailHint : 'your email' };
+}
+
+/** Cancels it as its client, as the app does; the refund follows on the server.
+ *  `code` is the emailed code, when the booking page asked for one. */
+export async function cancelManagedBooking(bookingId: string, key: string | null, code?: string): Promise<void> {
+  await manageBookingCall<{ cancelled: true }>({ bookingId, key, action: 'cancel', code });
+}

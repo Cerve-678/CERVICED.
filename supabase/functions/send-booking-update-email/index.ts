@@ -30,6 +30,7 @@ import {
 } from '../_shared/emailTemplates.ts';
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
+import { manageBookingUrl } from '../_shared/manageLink.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
 
@@ -134,6 +135,13 @@ serve(async (req) => {
       if ((earlierCount ?? 0) > 0) return json({ skipped: 'already emailed for an earlier notification' });
     }
 
+    // The booking's private link for the address, reminder and Info Pack
+    // emails. The notification is for the booking's client, checked above.
+    // A provider-added walk-in has no client account, so no link (it couldn't open).
+    const manageUrl = booking.user_id
+      ? await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id)
+      : null;
+
     const common = {
       providerName: booking.provider_name_snapshot?.trim() || 'your provider',
       service: booking.service_name_snapshot || 'your appointment',
@@ -195,7 +203,7 @@ serve(async (req) => {
       if (!packs || packs.length === 0) return json({ skipped: 'no unsent info pack' });
       let sent = 0;
       for (const pack of packs) {
-        const mail = infoPackEmail({ ...common, title: pack.title ?? '', content: pack.content ?? '' });
+        const mail = infoPackEmail({ ...common, title: pack.title ?? '', content: pack.content ?? '', manageUrl });
         const res = await send(booking.customer_email, { ...mail, idempotencyKey: `info-pack-${pack.id}` }, type);
         if (res.status === 200) { sent += 1; continue; }
         // Not sent: release it so the next notification can try again.
@@ -239,6 +247,7 @@ serve(async (req) => {
         address: venueAddress,
         directions: venue?.directions ?? null,
         groupCount: Number(booking.group_booking_count) || 1,
+        manageUrl,
       });
     } else {
       const reminderTiming = timing ?? '24h';
@@ -267,6 +276,7 @@ serve(async (req) => {
           : venueAddress ? { kind: 'venue', address: venueAddress } : { kind: 'not_yet' },
         dueAtAppointment: Math.max(0, Math.round((total - paid) * 100) / 100),
         instructions: booking.booking_instructions,
+        manageUrl,
       });
     }
 

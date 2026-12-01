@@ -892,6 +892,9 @@ export interface BookingConfirmationParams {
   isOutOfHours?: boolean;
   /** Where this email is going, for the "Sign in with …" line. */
   clientEmail?: string;
+  /** The booking's private www.cerviced.co/booking link (_shared/manageLink.ts),
+   *  or null when the link secret isn't set. */
+  manageUrl?: string | null;
 }
 
 /** What the CERVICED app gives a client, listed under every booking email the
@@ -1000,6 +1003,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
                   </tr>`).join('');
 
   const signIn = params.clientEmail ? `Sign in with ${esc(params.clientEmail)}` : 'Sign in';
+  const manage = params.manageUrl ? esc(params.manageUrl) : '';
 
   const html = `<!DOCTYPE html>
 <html lang="en" style="color-scheme:light only;">
@@ -1082,12 +1086,22 @@ ${requestNote ? `
               </table>
             </td></tr>
 
+${manage ? `
+            <!-- One action: the booking on the website -->
+            <tr><td align="center" style="padding-top:30px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                <tr><td align="center" bgcolor="${P.accent}" style="background:${P.accent};border-radius:14px;">
+                  <a href="${manage}" style="display:inline-block;color:${P.onAccent};font-family:${DISPLAY};font-size:14px;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;padding:15px 64px;">Manage booking</a>
+                </td></tr>
+              </table>
+            </td></tr>
+` : ''}
             <!-- The app: the same box as the website's Booked screen -->
             <tr><td style="padding-top:30px;">
               <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="border:1px solid ${hair};border-radius:14px;">
                 <tr><td style="padding:18px 20px 20px;">
                   <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};">The CERVICED app is coming soon</p>
-                  ${para(`We’ll email you when it’s ready. ${signIn} to see this booking, reschedule or cancel it, and message ${e.providerName}. Until then, to change or cancel, email <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>.`)}
+                  ${para(`We’ll email you when it’s ready. ${signIn} to see this booking, reschedule or cancel it, and message ${e.providerName}. ${untilAppLine(P, !!manage)}`)}
                   <p style="font-family:${BODY};font-size:15px;font-weight:700;color:${P.text};padding-top:16px;">What you’ll get in the app</p>
                   <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">${benefitRows}
                   </table>
@@ -1192,9 +1206,20 @@ export function mapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
-function manageInAppLine(P: EmailPalette, providerName: string) {
-  return `
-      <p style="font-family:${BODY};color:${P.sub};font-size:13px;line-height:1.7;text-align:center;padding-top:24px;">The CERVICED app is coming soon. You’ll see this booking, reschedule or cancel it, and message ${providerName} there. Until then, to change or cancel, email <a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>.</p>`;
+/** Until the app is out: what a client does to change or cancel. With the
+ *  private link, Manage booking cancels on the website; moving a booking is
+ *  still by email until rescheduling comes to the website. */
+function untilAppLine(P: EmailPalette, hasManageLink: boolean): string {
+  const support = `<a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>`;
+  return hasManageLink
+    ? `Until then, use Manage booking to see or cancel it. To move it to another time, email ${support}.`
+    : `Until then, to change or cancel, email ${support}.`;
+}
+
+function manageInAppLine(P: EmailPalette, providerName: string, manageUrl?: string | null) {
+  const line = `
+      <p style="font-family:${BODY};color:${P.sub};font-size:13px;line-height:1.7;text-align:center;padding-top:24px;">The CERVICED app is coming soon. You’ll see this booking, reschedule or cancel it, and message ${providerName} there. ${untilAppLine(P, !!manageUrl)}</p>`;
+  return manageUrl ? button(P, esc(manageUrl), 'Manage booking') + line : line;
 }
 
 export function addressSharedEmail(params: {
@@ -1206,6 +1231,8 @@ export function addressSharedEmail(params: {
   directions?: string | null;
   /** More than one service in the same group booking: the address covers them all. */
   groupCount?: number;
+  /** The booking's private www.cerviced.co/booking link, when there is one. */
+  manageUrl?: string | null;
 }) {
   const P = CLIENT;
   const e = {
@@ -1232,7 +1259,7 @@ export function addressSharedEmail(params: {
         ) +
         panel(P, 'Where', detailRow(P, 'Address', e.address, true) + (e.directions ? detailRow(P, 'Directions', e.directions) : '')) +
         button(P, esc(mapsUrl(params.address)), 'Open in Maps') +
-        manageInAppLine(P, e.providerName),
+        manageInAppLine(P, e.providerName, params.manageUrl),
     }),
   };
 }
@@ -1351,6 +1378,8 @@ export function infoPackEmail(params: {
   time: string;
   title: string;
   content: string;
+  /** The booking's private www.cerviced.co/booking link, when there is one. */
+  manageUrl?: string | null;
 }) {
   const P = CLIENT;
   const e = {
@@ -1370,7 +1399,7 @@ export function infoPackEmail(params: {
         lede(P, `${e.providerName} sent you this for your ${e.service} on ${e.date} at ${e.time}.`) +
         panel(P, 'From ' + e.providerName, `
         <p style="font-family:${BODY};color:${P.text};font-size:14px;line-height:1.7;">${plainTextHtml(params.content)}</p>`) +
-        manageInAppLine(P, e.providerName),
+        manageInAppLine(P, e.providerName, params.manageUrl),
     }),
   };
 }
@@ -1392,6 +1421,8 @@ export function appointmentReminderEmail(params: {
   dueAtAppointment: number;
   /** The provider's own instructions for this booking, if they wrote any. */
   instructions?: string | null;
+  /** The booking's private www.cerviced.co/booking link, when there is one. */
+  manageUrl?: string | null;
 }) {
   const P = CLIENT;
   const e = {
@@ -1426,7 +1457,7 @@ export function appointmentReminderEmail(params: {
         ) +
         note(P, instructions ? esc(instructions) : `Please read ${e.providerName}’s policies before your appointment.`) +
         (where.kind === 'venue' ? button(P, esc(mapsUrl(where.address)), 'Open in Maps') : '') +
-        manageInAppLine(P, e.providerName),
+        manageInAppLine(P, e.providerName, params.manageUrl),
     }),
   };
 }

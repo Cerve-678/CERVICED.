@@ -1187,10 +1187,31 @@ Flagged by the legal-flagger review; nothing below is resolved.
 - **Confirmation on a durable medium.** The booking confirmation email
   carries the reference, services and total, but not the cancellation policy,
   the Terms or any cooling-off notice. Solicitor.
-- **Web-only clients can't cancel.** The Booked screen sends them to the app
-  ("coming soon") to change or cancel, and there's no web way to do either, so
-  until the app is out a web client has no self-serve cancellation or
-  cooling-off route. User decides (web cancel, email route, or wait for the app).
+- **Web-only clients can't cancel. PARTLY CLOSED 2026-12-01 (PR #899).** User
+  decided: web cancel. Every booking email has a private "Manage booking"
+  link to www.cerviced.co/booking/<id>, where a client can cancel (or withdraw
+  a request) under the same rules and wording as the app. Still open:
+  - **Cooling-off.** Nothing says whether a 14-day cancellation right applies to
+    a website booking (a distance contract), so a client who books and cancels
+    the same day, weeks ahead, is treated like one cancelling the day before.
+    Same open question as §6. Solicitor.
+  - **Moving a booking is by email** to support, with no stated reply time and
+    nothing recording that an emailed request preserves the client's position
+    if the reply comes after the notice window opens. Rescheduling on the web
+    is the next PR. User, then solicitor.
+- **A forwarded "Manage booking" link (2026-12-01).** Anyone holding the email
+  can open the booking and cancel it. A cancel that would cost the client money
+  (inside the notice window) also needs a 6-digit code sent to the client's
+  account email (user decision), and the client is emailed whenever the link
+  cancels. A free cancel is one tap. Who bears a late charge if a third party
+  got hold of both the email and the code is not stated. Solicitor.
+- **Address on the booking page (2026-12-01).** The page shows the released
+  venue, or a mobile client's own address, to whoever holds the link. The
+  confirmation email already carries the same address. No Privacy wording
+  covers either. User and solicitor.
+- **The cancel box** links the provider's page (their policy) and the Terms
+  but doesn't quote what was agreed, and the done message says "as you agreed
+  when booking". Same wording as the app, not lawyer-reviewed. Solicitor.
 - **The tick is still placeholder copy.** It's the Cart's wording, marked
   TODO(copy) there; the web reuses it for real payments. User, then solicitor.
 - **Cookies.** The legal page says the website sets no cookies; Stripe.js on

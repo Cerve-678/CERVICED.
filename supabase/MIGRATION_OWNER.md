@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-01 (a client cancels from the website's booking link)
+
+| Recorded version | Name | Verified live |
+|---|---|---|
+| 20261201200000 | `cancel_own_booking_as_client` | **APPLIED 2026-12-01** on the user's "apply it", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row (PR #899). Live max before was `20261201100000`, re-checked at apply time; lock free; the two newer open PRs (#909, #911) touch no migrations. md5 guard on `cancel_own_booking(uuid)` (`470da6b52cdd9e3e04f621eb9a6c0652`) matched live. Forced-rollback dry runs first (one earlier cancelling a real upcoming booking: recorded `cancelled_by = client`, refund queued, `auth.uid()` restored; one just before applying): live unchanged after both. Verified live: version recorded (live max), `SECURITY DEFINER`, `search_path=public, pg_temp`, execute for `service_role` only (not anon/authenticated), `cancel_own_booking` unchanged. Needs `MANAGE_BOOKING_LINK_SECRET` (set 2026-12-01) and the `manage-booking` deploy to be used. |
+
 ### Applied 2026-12-01 (a photo of the provider)
 
 | Recorded version | Name | Verified live |
