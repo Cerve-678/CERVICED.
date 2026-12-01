@@ -120,9 +120,7 @@ export default function IslandPillTabBar({ state, descriptors, navigation }: Bot
   useEffect(() => {
     Animated.timing(forceHideProgress, {
       toValue: forceHidden ? 1 : 0,
-      // Coming back is quicker than going away: back on a tab, the bar is
-      // what the user reaches for next.
-      duration: forceHidden ? 220 : 150,
+      duration: 220,
       useNativeDriver: true,
     }).start();
   }, [forceHidden, forceHideProgress]);
