@@ -64,15 +64,29 @@ const noop = () => {};
  *  CERVICED app". */
 const APP_IN_STORES = false;
 
+/** Web addresses a phone hands to an installed app (Instagram, WhatsApp,
+ *  TikTok), but only when the page itself goes there: from a new tab it stays
+ *  in the browser and shows the website instead. */
+const APP_LINK_HOSTS = /^(www\.)?(instagram\.com|wa\.me|api\.whatsapp\.com|tiktok\.com)$/i;
+
+function opensInApp(url: string): boolean {
+  if (!/^https?:/i.test(url)) return true;
+  try {
+    return APP_LINK_HOSTS.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 function openUrl(url: string) {
-  // A web link opens in a new tab. Anything else (the app, mailto:, tel:) is
-  // handed to the device from this tab: a new tab for one of those is left
-  // blank, or nothing happens and the visitor is taken away from the page.
-  if (/^https?:/i.test(url)) {
-    void Linking.openURL(url).catch(() => {});
+  // Messages, Mail, the phone, Instagram, WhatsApp and TikTok are handed to
+  // the device from this tab, so it opens the app (a new tab is left blank,
+  // or stays on the website). Any other web page opens in a new tab.
+  if (opensInApp(url)) {
+    window.location.href = url;
     return;
   }
-  window.location.href = url;
+  void Linking.openURL(url).catch(() => {});
 }
 
 export function ProviderWebPage({ handle }: { handle: string }) {
