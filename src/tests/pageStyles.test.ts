@@ -353,7 +353,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'artist', 'established']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -666,10 +666,9 @@ describe('Neon', () => {
     for (const other of PAGE_STYLES.filter(s => s.key !== 'neon')) {
       expect(other.hero).not.toBe('neonSign');
       expect(other.heading).not.toBe('neonScript');
-      // Artist (2026-12-01) borrows the lit cards and glowing Book button on purpose.
-      if (other.key === 'artist') continue;
       expect(other.cards).not.toBe('lit');
-      expect(other.buttonShape).not.toBe('glowPill');
+      // Artist (2026-12-01) borrows the glowing Book button on purpose.
+      if (other.key !== 'artist') expect(other.buttonShape).not.toBe('glowPill');
     }
   });
 
@@ -1044,21 +1043,24 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
 });
 
 describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
-  it('has its own top and glowing script headings, used by no other fixed style', () => {
+  it('has its own top, glowing script headings and arches of glass, used by no other fixed style', () => {
     const artist = getPageStyle('artist');
     expect(artist.hero).toBe('artistSpotlight');
     expect(artist.heading).toBe('artistCaps');
-    expect(artist.cards).toBe('lit');
+    expect(artist.cards).toBe('archGlass');
     for (const other of PAGE_STYLES.filter(s => s.key !== 'artist')) {
       expect(other.hero).not.toBe('artistSpotlight');
       expect(other.heading).not.toBe('artistCaps');
+      expect(other.cards).not.toBe('archGlass');
     }
   });
 
-  it('carries the About in its arch and lets the provider pick the photo across the top', () => {
+  it('is a veil page like Sheer, with the About in its arch and no photo of its own at the top', () => {
     const artist = getPageStyle('artist');
+    expect(artist.veilPage).toBe(true);
     expect(artist.aboutInHero).toBe(true);
-    expect(heroPhotoPickLimit(artist)).toBe(1);
+    expect(heroPhotoPickLimit(artist)).toBe(0);
+    expect(heroIsDarkForStyle(artist)).toBe(true);
   });
 
   it('puts the first word of the name in capitals and the rest in script', () => {
