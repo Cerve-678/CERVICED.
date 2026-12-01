@@ -102,21 +102,30 @@ export function MonogramHero({
   );
 }
 
+/** Room either side of a script letter for its loops and tails. */
+const SCRIPT_ROOM = 40;
+
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", marginTop: 4, marginBottom: 30, paddingHorizontal: 24 },
   // Two letters: the capital sits left of centre and the script crosses its
   // right side, so the pair reads as one mark.
-  mark: { width: 262, height: 220, alignItems: "flex-start", paddingLeft: 42 },
+  // paddingLeft: 42 less the capital's own 12 of side room.
+  mark: { width: 262, height: 220, alignItems: "flex-start", paddingLeft: 30 },
   markSingle: { alignItems: "center", paddingLeft: 0 },
-  // Italiana's capitals sit low in their line; the taller line keeps the
-  // serifs of a tall capital from being cropped.
-  capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 224, includeFontPadding: false },
-  script: { position: "absolute", left: 130, top: 42, fontFamily: "PinyonScript_400Regular", fontSize: 148, lineHeight: 188, includeFontPadding: false },
+  // On a phone, RN clips whatever a letter draws outside its text box, and
+  // these letters are huge: a capital's serifs and the script's loops and
+  // tails reach past it (owner, 2026-12-01: "the letters are cut off"). So
+  // each has a taller line and room either side, and is moved back by that
+  // much (half the extra line, all of the side room) to stay where it was.
+  capital: { fontFamily: "Italiana_400Regular", fontSize: 205, lineHeight: 264, marginTop: -20, paddingHorizontal: 12, includeFontPadding: false },
+  script: { position: "absolute", left: 130 - SCRIPT_ROOM, top: 42 - 20, paddingHorizontal: SCRIPT_ROOM, fontFamily: "PinyonScript_400Regular", fontSize: 148, lineHeight: 228, includeFontPadding: false },
   // Three letters: two capitals a little smaller so the pair fits the
   // screen, a gap between them, and the script centred across the gap.
-  markThree: { width: 310, height: 196, flexDirection: "row", justifyContent: "center", gap: 54 },
-  capitalThree: { fontFamily: "Italiana_400Regular", fontSize: 170, lineHeight: 188, includeFontPadding: false },
-  scriptThree: { position: "absolute", left: 0, right: 0, top: 34, textAlign: "center", fontFamily: "PinyonScript_400Regular", fontSize: 128, lineHeight: 164, includeFontPadding: false },
+  // The same room as the two-letter mark; the capitals' side room comes out
+  // of the gap between them.
+  markThree: { width: 310, height: 196, flexDirection: "row", justifyContent: "center", gap: 54 - 24 },
+  capitalThree: { fontFamily: "Italiana_400Regular", fontSize: 170, lineHeight: 220, marginTop: -16, paddingHorizontal: 12, includeFontPadding: false },
+  scriptThree: { position: "absolute", left: -SCRIPT_ROOM, right: -SCRIPT_ROOM, top: 34 - 18, textAlign: "center", fontFamily: "PinyonScript_400Regular", fontSize: 128, lineHeight: 200, includeFontPadding: false },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, maxWidth: "100%" },
   name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 6, textAlign: "center", flexShrink: 1 },
   facts: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 16, letterSpacing: 2.4, marginTop: 8, textAlign: "center" },
