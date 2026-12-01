@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import ServiceEditorSheet, {
   EMPTY_SERVICE_VALUE,
@@ -43,6 +44,24 @@ function open(props: Partial<React.ComponentProps<typeof ServiceEditorSheet>> = 
 }
 
 const chip = (label: string) => screen.getByText(label).parent;
+
+describe('ServiceEditorSheet content area contrast', () => {
+  it('uses light page ink and dark card ink when the sheet is black with pale cards', () => {
+    open({ palette: { bg: '#000000', card: '#F6F1EE', text: '#26201E', sub: '#5E5451', border: '#DDD3CF', accent: '#111111' } });
+
+    expect(StyleSheet.flatten(screen.getByText('New service').props.style).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('HOW LONG').props.style).color).toBe('#C9BEB9');
+    expect(StyleSheet.flatten(screen.getByPlaceholderText('e.g. Gel Overlay').props.style).color).toBe('#26201E');
+    expect(StyleSheet.flatten(screen.getByText('Add service').props.style).color).toBe('#FFFFFF');
+  });
+
+  it('keeps selected controls readable when both sheet and cards are black', () => {
+    open({ palette: { bg: '#000000', card: '#111111', text: '#F2EDEA', sub: '#C9BEB9', border: '#555555', accent: '#BDBDBD' } });
+
+    expect(StyleSheet.flatten(screen.getByText('New service').props.style).color).toBe('#F2EDEA');
+    expect(StyleSheet.flatten(screen.getByText('Any time').props.style).color).toBe('#1F1A18');
+  });
+});
 
 describe('ServiceEditorSheet findability', () => {
   it('ticks tags read from a typed name and offers the heading’s unticked', () => {
