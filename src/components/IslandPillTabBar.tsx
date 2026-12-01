@@ -8,7 +8,6 @@ import {
   useWindowDimensions,
   Platform,
   Keyboard,
-  Easing,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
@@ -121,11 +120,7 @@ export default function IslandPillTabBar({ state, descriptors, navigation }: Bot
   useEffect(() => {
     Animated.timing(forceHideProgress, {
       toValue: forceHidden ? 1 : 0,
-      // Coming back is quicker than going away, and eases out so it's most of
-      // the way back in the first few frames: back on a tab, the bar is what
-      // the user reaches for next.
-      duration: forceHidden ? 220 : 120,
-      easing: forceHidden ? undefined : Easing.out(Easing.cubic),
+      duration: 220,
       useNativeDriver: true,
     }).start();
   }, [forceHidden, forceHideProgress]);
