@@ -39,6 +39,7 @@ import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
 import { groupOpeningHours } from "./page/groupOpeningHours";
+import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
@@ -330,18 +331,36 @@ export const ProviderHoursContactPair = React.memo(function ProviderHoursContact
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const ink = sectionInk(palette);
-  const tileInk = palette.background;
+  // Crossover (bbukks): outlined boxes in the accent, each title set on the
+  // box's top line with the script crossing into it. Collage: ink tiles
+  // under heavy caps, a fine rule between them.
+  const outlined = palette.pageStyle?.heading === "crossCaps";
+  const tileInk = outlined ? ink.text : palette.background;
+  const boxStyle = outlined
+    ? [styles.pairBox, { borderColor: accentOnSheet(palette.accent, palette.background, 3) }]
+    : [styles.pairTile, { backgroundColor: ink.text }];
   const rows = contactRowsOf(contact);
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const title = (section: "contact" | "hours", text: string) =>
+    outlined ? (
+      <View style={styles.pairBoxTitle}>
+        <CrossoverTitle section={section} custom={null} ink={ink.text} accent={palette.accent} sheet={palette.background} size={17} capsBackground={palette.background} label={section === "hours" ? tr('discover.profile.openingHours') : tr('discover.page.stayInTouch')} />
+      </View>
+    ) : (
+      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{text.toUpperCase()}</Text>
+    );
+  const label = [styles.pairLabel, outlined && styles.pairLabelSpaced, outlined && styles.centred, { color: tileInk }];
+  const value = [styles.pairValue, outlined && styles.pairValueSpaced, outlined && styles.centred, { color: tileInk }];
   const contactHalf = (
     <View style={styles.pairHalf}>
-      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{tr('discover.page.stayInTouch').toUpperCase()}</Text>
-      <View style={[styles.pairTile, { backgroundColor: ink.text }]}>
+      {outlined ? null : title("contact", tr('discover.page.stayInTouch'))}
+      <View style={[boxStyle, outlined && styles.pairTileCentred]}>
+        {outlined ? title("contact", "") : null}
         {rows.map(row => {
           const content = (
             <>
-              <Text style={[styles.pairLabel, { color: tileInk }]}>{row.label.toUpperCase()}</Text>
-              <Text style={[styles.pairValue, { color: tileInk }]} numberOfLines={2}>{row.value}</Text>
+              <Text style={label}>{row.label.toUpperCase()}</Text>
+              <Text style={value} numberOfLines={2}>{row.value}</Text>
             </>
           );
           return row.url ? (
@@ -358,29 +377,30 @@ export const ProviderHoursContactPair = React.memo(function ProviderHoursContact
           );
         })}
         <TouchableOpacity style={styles.pairRow} onPress={onGetInTouch} activeOpacity={0.75}>
-          <Text style={[styles.pairLabel, { color: tileInk }]}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
-          <Text style={[styles.pairValue, { color: tileInk }]}>{tr('discover.page.hereInTheApp')} ›</Text>
+          <Text style={label}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
+          <Text style={value}>{tr('discover.page.hereInTheApp')} ›</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
   const hoursHalf = runs.length > 0 ? (
     <View style={styles.pairHalf}>
-      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{tr('discover.page.openHours').toUpperCase()}</Text>
-      <View style={[styles.pairTile, styles.pairTileCentred, { backgroundColor: ink.text }]}>
+      {outlined ? null : title("hours", tr('discover.page.openHours'))}
+      <View style={[boxStyle, styles.pairTileCentred]}>
+        {outlined ? title("hours", "") : null}
         {runs.map(run => (
           <View key={run.label} style={styles.pairRow}>
-            <Text style={[styles.pairLabel, styles.centred, { color: tileInk }]}>{run.label.toUpperCase()}</Text>
-            <Text style={[styles.pairValue, styles.centred, { color: tileInk }]}>{run.isOpen ? run.hours : tr('discover.profile.closed')}</Text>
+            <Text style={[label, styles.centred]}>{run.label.toUpperCase()}</Text>
+            <Text style={[value, styles.centred]}>{run.isOpen ? run.hours : tr('discover.profile.closed')}</Text>
           </View>
         ))}
       </View>
     </View>
   ) : null;
   return (
-    <View style={styles.pair}>
+    <View style={[styles.pair, outlined && styles.pairOutlined]}>
       {contactHalf}
-      {hoursHalf ? <View style={[styles.pairRule, { backgroundColor: ink.text }]} /> : null}
+      {hoursHalf && !outlined ? <View style={[styles.pairRule, { backgroundColor: ink.text }]} /> : null}
       {hoursHalf}
     </View>
   );
@@ -1064,6 +1084,13 @@ const styles = StyleSheet.create({
   pairLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 9, lineHeight: 12, letterSpacing: 0.2 },
   pairValue: { fontSize: 11.5, lineHeight: 15 },
   centred: { textAlign: "center" },
+  // Crossover: the boxes sit a little lower so the titles on their top lines have room.
+  pairOutlined: { gap: 10, marginTop: 30 },
+  pairBox: { flex: 1, borderWidth: 2, paddingTop: 0, paddingBottom: 16, paddingHorizontal: 8, gap: 10 },
+  // Up over the box's top line, so it breaks round the caps.
+  pairBoxTitle: { marginTop: -16, alignSelf: "stretch", alignItems: "center", marginBottom: -6 },
+  pairLabelSpaced: { fontFamily: "Montserrat-ExtraBold", letterSpacing: 1.6 },
+  pairValueSpaced: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1 },
   contactButton: { minHeight: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 18 },
   contactButtonText: { color: "#fff", fontFamily: "BakbakOne-Regular", fontSize: 13 },
   infoBlock: { marginTop: 16 },

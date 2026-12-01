@@ -22,6 +22,7 @@ import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { CollageHero } from "./heroes/CollageHero";
+import { CrossoverHero } from "./heroes/CrossoverHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
@@ -1757,6 +1758,25 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "crossoverTop":
+      // Crossover: the name in a big serif in the accent beside two circle photos (heroes/CrossoverHero).
+      return (
+        <CrossoverHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          groundColour={heroColour ?? sheetColour ?? cardColour}
+          heroText={heroText}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(44)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
         />
       );
 

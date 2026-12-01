@@ -3,6 +3,7 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
+import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
@@ -99,7 +100,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'velvet',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet',
     ]);
   });
 
@@ -370,7 +371,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -684,8 +685,8 @@ describe('Neon', () => {
       expect(other.hero).not.toBe('neonSign');
       expect(other.heading).not.toBe('neonScript');
       expect(other.cards).not.toBe('lit');
-      // Artist (2026-12-01) borrows the glowing Book button on purpose.
-      if (other.key !== 'artist') expect(other.buttonShape).not.toBe('glowPill');
+      // Artist and Crossover (2026-12-01) borrow the glowing Book button on purpose.
+      if (other.key !== 'artist' && other.key !== 'crossover') expect(other.buttonShape).not.toBe('glowPill');
     }
   });
 
@@ -938,7 +939,8 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram')) {
       expect(other.hero).not.toBe('monogram');
       expect(other.heading).not.toBe('scriptLegend');
-      expect(other.signOff).toBeFalsy();
+      // Crossover signs its About too, in its own words ("Love, Halo xx").
+      if (other.key !== 'crossover') expect(other.signOff).toBeFalsy();
     }
   });
 
@@ -1510,5 +1512,42 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     expect(velvetMetal('#B76E79')).not.toEqual(velvetMetal('#8A9096'));
     expect(velvetMetal('#B76E79')).toHaveLength(5);
     expect(['#FFF8EC', '#2A1C13']).toContain(velvetMetalInk('#5C4033'));
+  });
+});
+
+describe('Crossover (owner, 2026-12-01, from the bbukkstheebrand booking page)', () => {
+  it('has its own top, crossing titles and icon policies, used by no other fixed style', () => {
+    const crossover = getPageStyle('crossover');
+    const own = { hero: 'crossoverTop', heading: 'crossCaps', policies: 'iconPairs' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(crossover[part as keyof typeof crossover]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'crossover')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // Its hours and contact sit side by side (in outlined boxes), its About is spaced and signed.
+    expect(crossover.pairedHoursContact).toBe(true);
+    expect(crossover.spacedAbout).toBe(true);
+    expect(crossover.signOff).toBe(true);
+    expect(crossover.buttonShape).toBe('glowPill');
+  });
+
+  it('lets the provider pick the two photos in its circles', () => {
+    expect(heroPhotoPickLimit(getPageStyle('crossover'))).toBe(2);
+  });
+
+  it('gives every section two words, capitals then a handwritten word', () => {
+    expect(CROSSOVER_WORDS.policies).toEqual(['BOOKING', 'Policies']);
+    expect(CROSSOVER_WORDS.hours).toEqual(['BUSINESS', 'Hours']);
+    for (const [caps, script] of Object.values(CROSSOVER_WORDS)) {
+      expect(caps).toBe(caps.toUpperCase());
+      expect(script.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('splits a Custom section\'s own name, the last word handwritten', () => {
+    expect(crossoverWords('custom', 'Before your appointment')).toEqual(['BEFORE YOUR', 'Appointment']);
+    expect(crossoverWords('custom', 'Aftercare')).toEqual(['', 'Aftercare']);
+    expect(crossoverWords('faq', null)).toEqual(['YOUR', 'Questions']);
   });
 });

@@ -25,7 +25,7 @@ import {
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
@@ -34,6 +34,7 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
+import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
@@ -599,6 +600,9 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "crossCaps":
+      // Crossover: heavy caps with a handwritten word in the accent written through them.
+      return <CrossoverTitle section={section} custom={custom} ink={ink} accent={accent} sheet={palette.background} label={title} />;
     case "heavyCaps": {
       // Collage: the title in heavy wide caps, centred, a thin spaced
       // overline over some. A Custom section's own name stands in for the title.
@@ -1488,7 +1492,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2072,6 +2076,12 @@ const bandStyles = StyleSheet.create({
 export function AboutSignOff({ name, palette }: { name: string; palette: PageStylePalette }) {
   const signer = signOffName(name);
   if (!signer) return null;
+  if (palette.pageStyle?.heading === "crossCaps") {
+    // Crossover: "Love, Halo xx" in its handwritten face in the accent, like bbukks's "Love Bukola xx".
+    const colour = accentOnSheet(palette.accent, palette.background, 3);
+    const glow = isDarkColor(palette.background) ? { textShadowColor: withAlpha(colour, 0.85), textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
+    return <Text style={[signOffStyles.love, { color: colour }, glow]}>{tr("discover.page.loveSignOff", { name: signer })}</Text>;
+  }
   return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
 }
 
@@ -2079,6 +2089,7 @@ const signOffStyles = StyleSheet.create({
   // Room for the script's loops on both sides (RN clips outside the text box);
   // the right side room is taken back so the line still ends at the edge.
   text: { fontFamily: "PinyonScript_400Regular", fontSize: 24, lineHeight: 38, textAlign: "right", marginTop: 0, paddingHorizontal: 10, marginRight: -10 },
+  love: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 32, lineHeight: 50, textAlign: "right", paddingHorizontal: 14, marginRight: -6 },
 });
 
 // ── Policies ─────────────────────────────────────────────────────────────────
@@ -2090,7 +2101,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2135,6 +2146,34 @@ export function StyledPolicyList({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "iconPairs") {
+    // Crossover: two-up, a spaced label over each, the policy's icon beside
+    // its words, centred, like bbukks's booking policies.
+    return (
+      <View style={policyStyles.grid}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.cell, policyStyles.iconPairCell]}>
+            <Text style={[policyStyles.iconPairLabel, { color: ink.text }]}>{row.label}</Text>
+            <View style={policyStyles.iconPairBody}>
+              <Ionicons name={row.icon} size={22} color={ink.text} />
+              <View style={policyStyles.iconPairText}>
+                <Text style={[policyStyles.iconPairValue, { color: ink.sub }]}>{row.value}</Text>
+                {row.notes?.map(note => (
+                  <Text key={note} style={[policyStyles.iconPairValue, { color: ink.sub }]}>{note}</Text>
+                ))}
+              </View>
+            </View>
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </View>
@@ -3211,6 +3250,11 @@ const policyStyles = StyleSheet.create({
   tagLeft: { alignSelf: "flex-start" },
   // The demure set (2026-11-16).
   loungeCell: { gap: 2, paddingVertical: 4 },
+  iconPairCell: { alignItems: "center", gap: 8, paddingVertical: 6 },
+  iconPairLabel: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, letterSpacing: 2.2, textAlign: "center" },
+  iconPairBody: { flexDirection: "row", alignItems: "center", gap: 8 },
+  iconPairText: { flexShrink: 1, gap: 2 },
+  iconPairValue: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 16, letterSpacing: 1, textAlign: "center" },
   heavyLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 11, lineHeight: 15, letterSpacing: 0.2 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },
