@@ -125,7 +125,7 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
-  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two chrome lines worked out from the accent (Chrome)
+  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in the accent (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
@@ -264,7 +264,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the first word of the name huge in a chunky face in the accent with a hard sticker shadow, the rest in caps, the area on a pill, "MEET YOUR [logo] LASH TECH" (Torn Paper)
-  | 'chromeFrames' // two chosen photos in chrome frames, the first word of the name in bold caps filled with chrome, the rest in script, the About on a tilted chrome card and the area on a chrome bar (Chrome)
+  | 'chromeFrames' // two chosen photos in lit neon frames, the first word of the name in glowing bold caps, the rest in script, the About on a tilted lit card and the area on a lit bar (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
@@ -915,7 +915,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Metallic: two of your photos in chrome frames, your name in chrome capitals, your About on a tilted chrome card, polaroids',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit: two of your photos in glowing frames, your name in lit capitals, your About on a tilted glowing card, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
     hero: 'chromeFrames', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

@@ -1667,8 +1667,8 @@ function ProfileHeroLayoutBody({
       );
 
     case "chromeFrames":
-      // Chrome: two chrome-framed photos, the name in chrome caps and script,
-      // the About on a tilted chrome card (heroes/ChromeHero).
+      // Chrome: two photos in lit neon frames, the name in glowing caps and
+      // script, the About on a tilted lit card (heroes/ChromeHero).
       return (
         <ChromeHero
           name={name}
@@ -1676,7 +1676,6 @@ function ProfileHeroLayoutBody({
           heroText={heroText}
           heroIsDark={heroIsDark}
           accent={accent}
-          shadow={shadow}
           about={about}
           details={details}
           tick={tick}

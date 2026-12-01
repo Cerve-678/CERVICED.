@@ -5,7 +5,7 @@
 
 #generated
 
-**4561 functions** across **733 files**.
+**4565 functions** across **733 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -357,7 +357,7 @@
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
-- `ChromeHero.tsx` — **ChromeEdge** · **ChromeHero** · **chromeStops**
+- `ChromeHero.tsx` — channel · **ChromeEdge** · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**

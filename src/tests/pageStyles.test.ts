@@ -2,7 +2,7 @@ import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
-import { chromeStops } from '../features/providers/heroes/ChromeHero';
+import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand, tornRole } from '../features/providers/heroes/TornHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
@@ -1117,11 +1117,16 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(heroPhotoPickLimit(chrome)).toBe(2);
   });
 
-  it('works its chrome out from the accent, bright at both ends', () => {
-    const stops = chromeStops('#7E64B0');
-    expect(stops).toHaveLength(6);
-    expect(stops[4]).toBe('#7E64B0');
-    for (const stop of stops) expect(stop).toMatch(/^#[0-9A-F]{6}$/i);
+  it('lights its tubes in a vivid version of the accent, even a dark or grey one', () => {
+    // A deep brown keeps its hue but comes out bright and saturated.
+    expect(neonHue('#4A2A20', 0.5)).toBe('#F94006');
+    // A grey stays grey.
+    expect(neonHue('#808080', 0.5)).toBe('#808080');
+    const dark = chromeGlow('#7E64B0', true);
+    const pale = chromeGlow('#7E64B0', false);
+    expect(dark.tube).toMatch(/^#[0-9A-F]{6}$/i);
+    expect(dark.tube).not.toBe(pale.tube);
+    expect(pale.tube).toBe(neonHue('#7E64B0', 0.5));
   });
 });
 
