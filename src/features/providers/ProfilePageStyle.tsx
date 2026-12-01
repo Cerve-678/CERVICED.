@@ -36,6 +36,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeStops } from "./heroes/ChromeHero";
+import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { tr } from '../../i18n';
@@ -1362,18 +1363,13 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  the oval above the bottom nav. */
 export function ovalSheetStyle(accent: string): ViewStyle {
   return {
-    borderWidth: 1.2,
+    ...artistOvalOutline(accent),
     borderBottomWidth: 1.2,
-    borderColor: withAlpha(blend(accent, "#FFFFFF", 0.25), 0.7),
     borderRadius: 190,
     paddingTop: 72,
     paddingHorizontal: 26,
     paddingBottom: 96,
     marginBottom: 120,
-    shadowColor: accent,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.55,
-    shadowRadius: 16,
   };
 }
 
