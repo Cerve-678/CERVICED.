@@ -31,6 +31,8 @@ import {
   onAccentInk,
   policiesBringOwnSurface,
   pourBandStyle,
+  bandEdge,
+  isBanded,
   sectionInk,
   sheetInk,
   usePourPalette,
@@ -168,7 +170,9 @@ export function ProviderPageSheet({
   } = palette;
   // Classic's About | Policy switch.
   const [infoTab, setInfoTab] = useState<"about" | "policy">("about");
-  // Latte: each section on its own band of the pour (the same palette on every other style).
+  // Latte and Torn Paper: each section on its own band (the same palette on every other style).
+  const banded = isBanded(pageStyle);
+  // Latte only: its Book bar at the foot.
   const pour = pageStyle.cards === "pour";
   const aboutPalette = usePourPalette(sectionPalette, "about");
   const policiesPalette = usePourPalette(sectionPalette, "policies");
@@ -199,7 +203,7 @@ export function ProviderPageSheet({
       style={[
         styles.contentSheet,
         // Latte: the sheet is the first band's colour, so its top reads as that band.
-        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : pour ? aboutPalette.background : OP.bg },
+        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
         // With a background image, inset the sheet so the photo shows
         // along its sides — the content reads as a card floating over
         // the image rather than covering it edge to edge. A veil page
@@ -544,7 +548,7 @@ export function ProviderPageSheet({
                 }
                 const bare = policiesBringOwnSurface(pageStyle);
                 // Latte's policies sit on their band, in its ink.
-                const ink = bare ? (pour ? sheetInk(policiesPalette.background) : pageInk) : sectionInk(policiesPalette);
+                const ink = bare ? (banded ? sheetInk(policiesPalette.background) : pageInk) : sectionInk(policiesPalette);
                 return (
                   <PageSection section="policies" palette={policiesPalette} bare={bare}>
                     <StyledPolicyList rows={rows} palette={policiesPalette} ink={ink} />
@@ -573,6 +577,7 @@ export function ProviderPageSheet({
         ref={servicesSectionRef}
         collapsable={false}
       >
+          {bandEdge(servicesPalette)}
         {pageStyle.heading === "plain" ? (
           <Text style={[styles.sectionTitleNoCard, { color: sheetInk(servicesPalette.background).text }]}>
             {tr('discover.profile.services')}
@@ -610,6 +615,7 @@ export function ProviderPageSheet({
           button. */}
       {pageStyle.key !== "classic" && policyPages.length > 0 && policyPlacement === "afterServices" ? (
         <View ref={policyPagesRef} collapsable={false} style={pourBandStyle(policyPagesPalette)}>
+          {bandEdge(policyPagesPalette)}
           {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
             <PolicyPagesShowcase
               urls={policyPages}

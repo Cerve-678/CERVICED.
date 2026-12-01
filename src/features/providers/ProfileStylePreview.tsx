@@ -56,6 +56,8 @@ import {
   LatteBookBar,
   pourBandStyle,
   pourPalette,
+  bandEdge,
+  isBanded,
 } from "./ProfilePageStyle";
 import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
@@ -281,7 +283,9 @@ export function ProfileStylePreview({
   const page = sheetInk(OP.bg);
   const sheetAccent = accentOnSheet(accent, OP.bg);
   const cardInk = sectionInk(palette);
-  // Latte: each section on its own band of the pour (the same palette on every other style).
+  // Latte and Torn Paper: each section on its own band (the same palette on every other style).
+  const banded = isBanded(pageStyle);
+  // Latte only: its Book bar at the foot.
   const pour = pageStyle.cards === "pour";
   const aboutPalette = pourPalette(palette, "about");
   const policiesPalette = pourPalette(palette, "policies");
@@ -319,7 +323,7 @@ export function ProfileStylePreview({
   // rows of a serif name and a light price.
   const captionBook = pageStyle.buttonShape === "captionPill";
   const tagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceInk = surface && servicesSitOnPage(pageStyle) ? (pour ? sheetInk(servicesPalette.background) : page) : { text: OP.text, sub: OP.sub };
+  const serviceInk = surface && servicesSitOnPage(pageStyle) ? (banded ? sheetInk(servicesPalette.background) : page) : { text: OP.text, sub: OP.sub };
   const fontScale = resolveProviderFontScale(brandFont);
 
   const lines = (colour: string, widths: number[] = [100, 92, 64]) => (
@@ -495,7 +499,7 @@ export function ProfileStylePreview({
           style={[
             styles.sheet,
             // Latte: the sheet is the first band's colour, as on the profile.
-            { backgroundColor: veilTheme ? veilTheme.sheetFill : pour ? aboutPalette.background : OP.bg },
+            { backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
             // As on the profile: over a background photo the sheet is pulled
             // in so the photo shows down its sides.
             backgroundImage || veilTheme ? styles.sheetFloating : null,
@@ -575,6 +579,7 @@ export function ProfileStylePreview({
 
           {/* Services (on Latte, all of it on the services band) */}
           <View style={pourBandStyle(servicesPalette)}>
+            {bandEdge(servicesPalette)}
           {pageStyle.heading === "plain" ? (
             <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
           ) : zone("headingStyle", "Headings", (
@@ -736,6 +741,7 @@ export function ProfileStylePreview({
 
           {showPolicyPages && policyPlacement === "afterServices" ? (
             <View style={pourBandStyle(policyPagesPalette)}>
+              {bandEdge(policyPagesPalette)}
             {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
               <PolicyPagesShowcase urls={pages} edges={edges} look={policyLook} palette={policyPagesPalette} onOpenPage={noop} onOpenAll={noop} />
             ) : policyLook === "thumbs" || policyLook === "button" ? (

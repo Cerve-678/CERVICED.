@@ -25,7 +25,7 @@ import {
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
@@ -33,6 +33,7 @@ import { BowGlyph, Pearl, ribbonColours, stripeColours } from "./heroes/demureOr
 import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
+import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeStops } from "./heroes/ChromeHero";
 import { signOffName } from "./heroes/MonogramHero";
@@ -66,9 +67,9 @@ export interface PageStylePalette {
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
-  if (palette.pageStyle?.cards !== "pour") return palette;
+  if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
-  const band = latteBand(palette.accent, sheet, section);
+  const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
   const ink = sheetInk(band);
   return {
     ...palette,
@@ -91,8 +92,27 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  services, the portfolio, the policy pictures), from its pourPalette; null
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
-  if (palette.pageStyle?.cards !== "pour") return null;
-  return { ...surfaceStyles.pour, backgroundColor: palette.background };
+  if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
+  const shape = palette.pageStyle.cards === "torn" ? surfaceStyles.torn : surfaceStyles.pour;
+  return { ...shape, backgroundColor: palette.background };
+}
+
+/** True for the styles whose sections each sit on a band of their own:
+ *  Latte's pour and Torn Paper's torn bands. */
+export function isBanded(style: PageStyle | undefined): boolean {
+  return style?.cards === "pour" || style?.cards === "torn";
+}
+
+/** A section's band on a banded style: Latte's shade of the pour, or Torn
+ *  Paper's page colour, near black or accent tint. */
+export function sectionBand(style: PageStyle, accent: string, sheet: string, section: PageSectionKey): string {
+  return style.cards === "torn" ? tornBand(accent, sheet, section) : latteBand(accent, sheet, section);
+}
+
+/** Torn Paper: the torn edge over the top of a band drawn by pourBandStyle
+ *  (put it first inside the band); null on every other style. */
+export function bandEdge(palette: PageStylePalette): React.ReactElement | null {
+  return palette.pageStyle?.cards === "torn" ? <TornEdge colour={palette.background} /> : null;
 }
 
 /** Text and line colours for something drawn straight on the content area
@@ -126,8 +146,8 @@ export function customTextStyle(style: PageStyle | undefined): { fontFamily: str
 /** True when the style draws a section straight on the page (no card behind it). */
 export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
   return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
-    // Latte: straight on its band.
-    || style?.cards === "pour"
+    // Latte and Torn Paper: straight on their band.
+    || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -461,6 +481,18 @@ export function PageSectionHeading({
           </Text>
           <View style={[headingStyles.rule, { backgroundColor: line }]} />
         </View>
+      );
+    }
+    case "stickerCaps": {
+      // Torn Paper: chunky Bricolage caps, the lead-in in the ink and the
+      // rest in the accent, or underlined in the ink where the accent
+      // wouldn't read (on the accent's own tint band).
+      const accentReads = contrastRatio(accent, palette.background) >= 3;
+      return (
+        <Text {...a11y} style={[headingStyles.stickerCaps, { color: ink }]}>
+          {pair[0] ? `${pair[0].toUpperCase()} ` : ""}
+          <Text style={accentReads ? { color: accent } : headingStyles.stickerUnderline}>{pair[1].toUpperCase()}</Text>
+        </Text>
       );
     }
     case "chromeRule": {
@@ -942,6 +974,21 @@ function PageSectionSurface({
         </HeadingLine>
         {children}
       </BlurView>
+    );
+  }
+
+  if (pageStyle.cards === "torn") {
+    // Torn Paper: the section on its band, its top torn like paper over the
+    // band above, the heading and content straight on it in the band's ink.
+    const band = pourPalette(palette, section);
+    return (
+      <View style={[surfaceStyles.torn, { backgroundColor: band.background }, style]}>
+        <TornEdge colour={band.background} />
+        <HeadingLine headingRight={headingRight}>
+          <PageSectionHeading section={section} palette={band} title={title} />
+        </HeadingLine>
+        {children}
+      </View>
     );
   }
 
@@ -1543,6 +1590,11 @@ export function serviceCardSurface(
       // Latte: each service in a soft see-through pill on the services band.
       const band = latteBand(colours.accent, colours.sheet, "services");
       return { backgroundColor: latteGlass(band), borderWidth: 0, borderRadius: 28, shadowOpacity: 0, elevation: 0 };
+    }
+    case "torn": {
+      // Torn Paper: each service on a see-through card on the services band.
+      const band = tornBand(colours.accent, colours.sheet, "services");
+      return { backgroundColor: latteGlass(band), borderWidth: 0, borderRadius: 14, shadowOpacity: 0, elevation: 0 };
     }
     case "capsule":
       return capsuleServiceSurface(colours.accent, colours.sheet, colours.card, 0);
@@ -2658,6 +2710,8 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
+  stickerUnderline: { textDecorationLine: "underline" },
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
   chromeLine: { flex: 1, height: 2, borderRadius: 1, minWidth: 18 },
   chromeTitle: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 30, lineHeight: 40, paddingHorizontal: 4, flexShrink: 1 },
@@ -2690,6 +2744,14 @@ const surfaceStyles = StyleSheet.create({
   capsuleCard: { borderRadius: 32 },
   // Latte: a full-width band, bled out of the sheet's 20pt side padding, its
   // rounded top lapping over the band above (which reaches down under it).
+  // Torn Paper: full width like Latte's bands, square, the torn edge drawn above it (TornEdge).
+  torn: {
+    marginHorizontal: -20,
+    paddingHorizontal: 24,
+    paddingTop: 26,
+    paddingBottom: 30 + LATTE_OVERLAP,
+    marginBottom: -LATTE_OVERLAP,
+  },
   pour: {
     marginHorizontal: -20,
     paddingHorizontal: 24,

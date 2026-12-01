@@ -8,11 +8,13 @@ import {
 } from "../ProfileHero";
 import { cardInk } from "../heroes/BoutiqueHero";
 import { stripesHeroColour } from "../heroes/DemureHeroes";
-import { latteBand, latteShade } from "../heroes/LatteHero";
+import { latteShade } from "../heroes/LatteHero";
 import { veilAccent, veilPageTheme } from "../heroes/SheerHero";
 import {
   customTextStyle,
+  isBanded,
   onAccentInk,
+  sectionBand,
   servicesSitOnPage,
   serviceCardSurface,
   sheetInk,
@@ -114,7 +116,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // service list reads; every other style keeps OP.
   const pageInk = sheetInk(OP.bg);
   // Latte's services sit on their own band of the pour, in its ink.
-  const serviceInk = pageStyle.cards === "pour" ? sheetInk(latteBand(adaptiveAccentColor, OP.bg, "services")) : pageInk;
+  const serviceInk = isBanded(pageStyle) ? sheetInk(sectionBand(pageStyle, adaptiveAccentColor, OP.bg, "services")) : pageInk;
   const SV = servicesSitOnPage(pageStyle)
     ? { ...OP, text: serviceInk.text, sub: serviceInk.sub, border: serviceInk.border, sep: serviceInk.separator }
     : OP;

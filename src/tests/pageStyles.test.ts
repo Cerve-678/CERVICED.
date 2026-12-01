@@ -3,6 +3,8 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { chromeStops } from '../features/providers/heroes/ChromeHero';
+import { TORN_BANDS, tornBand, tornRole } from '../features/providers/heroes/TornHero';
+import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -85,7 +87,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper',
     ]);
   });
 
@@ -1119,5 +1121,39 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(stops).toHaveLength(6);
     expect(stops[4]).toBe('#7E64B0');
     for (const stop of stops) expect(stop).toMatch(/^#[0-9A-F]{6}$/i);
+  });
+});
+
+describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top, sticker titles and torn bands, used by no other fixed style', () => {
+    const torn = getPageStyle('tornPaper');
+    const own = { hero: 'stickerTop', heading: 'stickerCaps', cards: 'torn' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(torn[part as keyof typeof torn]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'tornPaper')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('puts its sections on bands, like Latte, and nothing else does', () => {
+    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['latte', 'tornPaper']);
+  });
+
+  it('takes turns between the page colour, near black and a tint of the accent', () => {
+    const sheet = '#F5F0EB';
+    const accent = '#E25A8B';
+    expect(tornBand(accent, sheet, 'about')).toBe(sheet);
+    expect(tornBand(accent, sheet, 'services')).toBe('#141012');
+    expect(tornBand(accent, sheet, 'policies')).not.toBe(sheet);
+    expect(sectionBand(getPageStyle('tornPaper'), accent, sheet, 'services')).toBe('#141012');
+    expect(new Set(Object.values(TORN_BANDS))).toEqual(new Set([0, 1, 2]));
+  });
+
+  it('names what they are from what they do first', () => {
+    expect(tornRole('LASHES · BROWS')).toBe('LASH TECH');
+    expect(tornRole('NAILS')).toBe('NAIL TECH');
+    expect(tornRole('HAIR')).toBe('STYLIST');
+    expect(tornRole('')).toBe('ARTIST');
   });
 });
