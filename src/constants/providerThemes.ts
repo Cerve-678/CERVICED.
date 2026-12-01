@@ -81,10 +81,12 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
 ];
 
 /** Picking a background in Branding switches the finish to Sheen (owner's
- *  call, 2026-12-01); the provider can still pick another finish after. A
- *  link-only pro keeps their finish: Blend is the only one open to them. */
-export function heroFinishAfterBackgroundChange(current: HeroFinish, limited: boolean): HeroFinish {
-  return limited ? current : 'sheen';
+ *  call, 2026-12-01); the provider can still pick another finish after. Once
+ *  they have picked one themselves, a later background keeps it rather than
+ *  going back to Sheen (owner, 2026-12-01). A link-only pro keeps their
+ *  finish: Blend is the only one open to them. */
+export function heroFinishAfterBackgroundChange(current: HeroFinish, limited: boolean, pickedByHand = false): HeroFinish {
+  return limited || pickedByHand ? current : 'sheen';
 }
 
 function isHeroFinish(value: string | undefined): value is HeroFinish {
@@ -177,6 +179,11 @@ export interface ProviderThemePreset {
 // ── Colour helpers ────────────────────────────────────────────────────────────
 
 function hexChannels(hex: string): [number, number, number] {
+  // Page cards use rgba fills for their frosted surface. Soft Focus blends
+  // its policy tiles with that fill, so read the RGB channels before blending
+  // or checking ink contrast (the alpha is handled by the rendered surface).
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*[\d.]+)?\s*\)$/i.exec(hex);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
   const h = hex.replace('#', '');
   return [
     parseInt(h.substring(0, 2), 16),
@@ -204,7 +211,7 @@ function relativeLuminance(hex: string): number {
 }
 
 /** WCAG contrast ratio (1-21) between two '#RRGGBB' colours. */
-function contrastRatio(hexA: string, hexB: string): number {
+export function contrastRatio(hexA: string, hexB: string): number {
   const lA = relativeLuminance(hexA);
   const lB = relativeLuminance(hexB);
   const lighter = Math.max(lA, lB);
@@ -231,6 +238,26 @@ export function blend(hex: string, target: string, t: number): string {
   const b = hexChannels(target);
   const mix = a.map((c, i) => Math.round(c + ((b[i] ?? 0) - c) * t));
   return `#${mix.map(c => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Keep accent-coloured links and selected controls visible on the page itself.
+ * Card content keeps the original accent against the card's own surface. */
+export function accentOnSheet(accent: string, sheet: string, minContrast = 4.5): string {
+  if (contrastRatio(accent, sheet) >= minContrast) return accent;
+  const target = isDarkColor(sheet) ? '#FFFFFF' : '#000000';
+  for (let step = 1; step <= 10; step++) {
+    const candidate = blend(accent, target, step / 10);
+    if (contrastRatio(candidate, sheet) >= minContrast) return candidate;
+  }
+  return target;
+}
+
+/** A dark accent needs lifting when both the page and its cards are dark.
+ * Seven-to-one against the page also leaves room for dark ink on filled controls. */
+export function readableProfileAccent(accent: string, sheet: string, card: string): string {
+  return isDarkColor(sheet) && isDarkColor(card)
+    ? accentOnSheet(accent, sheet, 7)
+    : accent;
 }
 
 /** Derive a full token set from a 3-colour choice (backdrop, card, accent) and

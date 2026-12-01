@@ -223,6 +223,7 @@ export {
   getProviderIdByDisplayName,
   isSlotTaken,
   getProviderBookings,
+  getMyClientsSeenBefore,
   subscribeToProviderBookingChanges,
   subscribeToProviderBookingDetailChanges,
   getOlderProviderBookings,

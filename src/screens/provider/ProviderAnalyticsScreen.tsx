@@ -15,7 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { forgetCachedReads, getProviderBookings, getMyProviderReviews, getMyProviderSaverCount, getProviderTipsByBooking } from '../../services/databaseService';
+import { forgetCachedReads, getMyClientsSeenBefore, getProviderBookings, getMyProviderReviews, getMyProviderSaverCount, getProviderTipsByBooking } from '../../services/databaseService';
+import { clientMix, hoursFromMinutes, minutesWorked, type ClientMix } from '../../utils/providerClientStats';
 import { mapDbBookingToConfirmed } from '../../services/bookingService';
 import type { BookingWithAddOns, ReviewWithUser } from '../../types/database';
 import { ThemedBackground } from '../../components/ThemedBackground';
@@ -90,24 +91,25 @@ function revenueOf(b: BookingWithAddOns): number {
 }
 
 // What one chart bar represents, so the heading names the unit rather than
-// leaving the reader to guess ("Revenue by month" vs "…by day"/"…by quarter").
-type Bucket = 'day' | 'month' | 'quarter';
+// leaving the reader to guess ("Revenue by day" vs "…by week"/"…by month").
+type Bucket = 'day' | 'week' | 'month';
 function bucketOf(range: Range): Bucket {
   switch (range) {
-    case '7d': return 'day';
-    case '90d': return 'quarter';
-    default: return 'month'; // 6mo and All are both monthly buckets
+    case '7d':
+    case '30d': return 'day';
+    case '90d': return 'week';
+    default: return 'month'; // All is monthly
   }
 }
 const REVENUE_BY_KEYS: Record<Bucket, TranslationKey> = {
   day: 'providerBusiness.analytics.revenueBy.day',
+  week: 'providerBusiness.analytics.revenueBy.week',
   month: 'providerBusiness.analytics.revenueBy.month',
-  quarter: 'providerBusiness.analytics.revenueBy.quarter',
 };
 const STRONGEST_KEYS: Record<Bucket, TranslationKey> = {
   day: 'providerBusiness.analytics.insight.strongestDay',
+  week: 'providerBusiness.analytics.insight.strongestWeek',
   month: 'providerBusiness.analytics.insight.strongestMonth',
-  quarter: 'providerBusiness.analytics.insight.strongestQuarter',
 };
 
 /** One plain-English sentence about the selected period, built from the real
@@ -216,7 +218,7 @@ function TopServices({
   );
 }
 
-function AnimatedFillBar({ fraction, color }: { fraction: number; color: string }) {
+function AnimatedFillBar({ fraction, color, height }: { fraction: number; color: string; height?: number }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(anim, { toValue: fraction, tension: 50, friction: 9, useNativeDriver: false }).start();
@@ -225,6 +227,7 @@ function AnimatedFillBar({ fraction, color }: { fraction: number; color: string 
     <Animated.View
       style={[
         svc.fill,
+        height !== undefined && { height, borderRadius: 0 },
         { backgroundColor: color, width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
       ]}
     />
@@ -328,6 +331,52 @@ const stream = StyleSheet.create({
   client:      { fontSize: 12 },
 });
 
+// ── New vs returning clients ──────────────────────────────────────────────────
+
+function ClientMixCard({ mix, dark, theme }: { mix: ClientMix; dark: boolean; theme: any }) {
+  const { t } = useTranslation();
+  const newFrac = mix.served > 0 ? mix.newClients / mix.served : 0;
+  const pct = (n: number) => `${Math.round(mix.served > 0 ? (n / mix.served) * 100 : 0)}%`;
+  const rows = [
+    { key: 'returning', label: t('providerBusiness.analytics.clientMix.returning'), hint: t('providerBusiness.analytics.clientMix.returningHint'), count: mix.returning, color: CHART.green },
+    { key: 'new', label: t('providerBusiness.analytics.clientMix.new'), hint: t('providerBusiness.analytics.clientMix.newHint'), count: mix.newClients, color: CHART.blue },
+  ];
+  return (
+    <DeckCard dark={dark}>
+      <View style={mixS.inner}>
+        <Text style={[mixS.heading, { color: theme.text }]}>{t('providerBusiness.analytics.clientMix.title')}</Text>
+        <View style={[mixS.track, { backgroundColor: CHART.green }]}>
+          <AnimatedFillBar fraction={newFrac} color={CHART.blue} height={8} />
+        </View>
+        {rows.map(r => (
+          <View key={r.key} style={mixS.row}>
+            <View style={[mixS.dot, { backgroundColor: r.color }]} />
+            <View style={{ flex: 1 }}>
+              <Text style={[mixS.label, { color: theme.text }]}>{r.label}</Text>
+              <Text style={[mixS.hint, { color: theme.secondaryText }]}>{r.hint}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={[mixS.count, { color: theme.text }]}>{r.count}</Text>
+              <Text style={[mixS.hint, { color: theme.secondaryText }]}>{pct(r.count)}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+    </DeckCard>
+  );
+}
+
+const mixS = StyleSheet.create({
+  inner:   { padding: 20, gap: 14 },
+  heading: { fontSize: 14, fontWeight: '700', letterSpacing: -0.2 },
+  track:   { height: 8, borderRadius: 4, overflow: 'hidden' },
+  row:     { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dot:     { width: 8, height: 8, borderRadius: 4 },
+  label:   { fontSize: 13, fontWeight: '600' },
+  hint:    { fontSize: 10 },
+  count:   { fontSize: 15, fontWeight: '800' },
+});
+
 // ── Completion ring (true animated SVG arc) ───────────────────────────────────
 
 function CompletionRing({
@@ -340,7 +389,8 @@ function CompletionRing({
   theme: any;
 }) {
   const { t, tp } = useTranslation();
-  const accent = accentColor(dark);
+  // Green, like the legend's Completed dot and the Completed tile above.
+  const ringColor = CHART.green;
   const anim = useRef(new Animated.Value(0)).current;
   const [displayPct, setDisplayPct] = useState(0);
   useEffect(() => {
@@ -373,7 +423,7 @@ function CompletionRing({
                 cx={SIZE / 2}
                 cy={SIZE / 2}
                 r={R}
-                stroke={dark ? 'rgba(175,145,151,0.16)' : 'rgba(92,64,51,0.10)'}
+                stroke={ringColor + (dark ? '29' : '1F')}
                 strokeWidth={THICK}
                 fill="none"
               />
@@ -381,7 +431,7 @@ function CompletionRing({
                 cx={SIZE / 2}
                 cy={SIZE / 2}
                 r={R}
-                stroke={accent}
+                stroke={ringColor}
                 strokeWidth={THICK}
                 fill="none"
                 strokeLinecap="round"
@@ -393,7 +443,7 @@ function CompletionRing({
               />
             </Svg>
             <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-              <Text style={[ring.pct, { color: accent }]}>{displayPct}%</Text>
+              <Text style={[ring.pct, { color: ringColor }]}>{displayPct}%</Text>
               <Text style={[ring.sub, { color: theme.secondaryText }]}>{t('providerBusiness.analytics.completedLower')}</Text>
             </View>
           </View>
@@ -920,6 +970,9 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
   const [tips, setTips]                 = useState<ReadonlyMap<string, number>>(new Map());
   const [reviews, setReviews]           = useState<ReviewWithUser[]>([]);
   const [followerCount, setFollowerCount] = useState(0);
+  // Clients served in the period who'd already had a completed booking with
+  // this provider before it started — what makes a client "returning".
+  const [seenBefore, setSeenBefore]     = useState<ReadonlySet<string>>(new Set());
   const [refreshing, setRefreshing]     = useState(false);
   const [range, setRange]               = useState<Range>('30d');
   // Which bar the provider has tapped to read; null falls back to the biggest
@@ -930,10 +983,11 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
 
   const fetchBookingsForRange = useCallback(async () => {
     try {
-      // The default dashboard and six-month chart need only a bounded recent
-      // window. Fetch lifetime history only when the provider explicitly
-      // selects All; long-tenured accounts should not pay that cost on entry.
-      const sinceDays = range === 'all' ? Infinity : 210;
+      // The longest bounded range is 90 days, compared with the 90 before it,
+      // so 180 days (plus a couple of spare) covers every figure. Fetch
+      // lifetime history only when the provider explicitly selects All;
+      // long-tenured accounts should not pay that cost on entry.
+      const sinceDays = range === 'all' ? Infinity : 182;
       const since = range === 'all' ? null : dateToYMD(new Date(Date.now() - sinceDays * 86_400_000));
       const [nextBookings, nextTips] = await Promise.all([
         getProviderBookings(sinceDays),
@@ -1050,6 +1104,29 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
   // Sections that render nothing when empty; used to keep their labels from
   // sitting over a blank space.
   const hasCompletedInRange = useMemo(() => inRange.some(b => b.status === 'completed'), [inRange]);
+
+  // Hours worked and who was served: completed appointments in the period.
+  const completedInRange = useMemo(() => inRange.filter(b => b.status === 'completed'), [inRange]);
+  const hoursWorked = useMemo(() => hoursFromMinutes(minutesWorked(completedInRange)), [completedInRange]);
+  // Sorted and joined so the lookup below re-runs only when the set of
+  // clients actually changes, not on every new array of the same bookings.
+  const servedKey = useMemo(
+    () => Array.from(new Set(completedInRange.map(b => b.user_id))).sort().join(','),
+    [completedInRange],
+  );
+  const periodStart = period?.start ?? null;
+  useEffect(() => {
+    // "All" has no before; returning then means came back within it.
+    if (!periodStart || !servedKey) { setSeenBefore(new Set()); return; }
+    let cancelled = false;
+    getMyClientsSeenBefore(servedKey.split(','), periodStart)
+      .then(ids => { if (!cancelled) setSeenBefore(ids); })
+      // Without it, clients who only came back across the period edge read as
+      // new; the rest of the screen is unaffected.
+      .catch(() => { if (!cancelled) setSeenBefore(new Set()); });
+    return () => { cancelled = true; };
+  }, [servedKey, periodStart]);
+  const mix = useMemo(() => clientMix(completedInRange, seenBefore), [completedInRange, seenBefore]);
 
   const momDelta = kpi.delta ?? 0;
   const momColor = momDelta >= 0 ? CHART.green : CHART.pink;
@@ -1168,7 +1245,9 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
             <View style={main.tileGrid}>
               {([
                 { id: 'bookings', label: t('providerBusiness.analytics.tile.bookings'), value: kpi.total,                                                                                              icon: 'calendar',       color: CHART.blue },
-                { id: 'completed', label: t('providerBusiness.analytics.completed'), value: inRange.filter(b => b.status === 'completed').length,                                                   icon: 'checkmark-done', color: CHART.green },
+                { id: 'completed', label: t('providerBusiness.analytics.completed'), value: completedInRange.length,                                                                                 icon: 'checkmark-done', color: CHART.green },
+                { id: 'hours', label: t('providerBusiness.analytics.tile.hoursWorked'), value: hoursWorked,                                                                                       icon: 'hourglass',      color: CHART.teal },
+                { id: 'clients', label: t('providerBusiness.analytics.tile.clientsServed'), value: mix.served,                                                                                    icon: 'people',         color: CHART.blue },
                 { id: 'saved', label: t('providerBusiness.analytics.tile.saved'), value: followerCount,                                                                                           icon: 'bookmark',       color: accent },
                 { id: 'pending', label: t('providerBusiness.analytics.pending'), value: kpi.pending,                                                                                             icon: 'time',           color: CHART.amber },
                 { id: 'noShows', label: t('providerBusiness.analytics.tile.noShows'), value: kpi.noShow,                                                                                              icon: 'alert-circle',   color: CHART.pink },
@@ -1193,6 +1272,16 @@ export default function ProviderAnalyticsScreen({ navigation }: any) {
                 </Reveal>
               ))}
             </View>
+
+            {/* ── Your clients: new vs returning ── */}
+            {mix.served > 0 && (
+              <>
+                <SectionLabel theme={theme}>{t('providerBusiness.analytics.yourClients')}</SectionLabel>
+                <Reveal index={9}>
+                  <ClientMixCard mix={mix} dark={dark} theme={theme} />
+                </Reveal>
+              </>
+            )}
 
             {/* ── Where your money comes from ── */}
             {hasCompletedInRange && (

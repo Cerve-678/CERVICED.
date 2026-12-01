@@ -8,11 +8,13 @@ import {
 } from "../ProfileHero";
 import { cardInk } from "../heroes/BoutiqueHero";
 import { stripesHeroColour } from "../heroes/DemureHeroes";
-import { latteBand, latteShade } from "../heroes/LatteHero";
+import { latteShade } from "../heroes/LatteHero";
 import { veilAccent, veilPageTheme } from "../heroes/SheerHero";
 import {
   customTextStyle,
+  isBanded,
   onAccentInk,
+  sectionBand,
   servicesSitOnPage,
   serviceCardSurface,
   sheetInk,
@@ -23,6 +25,7 @@ import { getPageStyle, policyPicturePlacement } from "../../../constants/pageSty
 import {
   isDarkColor,
   parseThemeKey,
+  readableProfileAccent,
   resolveProviderTheme,
   withAlpha,
 } from "../../../constants/providerThemes";
@@ -70,7 +73,11 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // placeholder presets, falling back to purple for anything else.
   const rawAccentColor = provider?.accentColor ?? OP.accent;
   // On a veil page's dark glass a dark accent is lifted so it still reads.
-  const adaptiveAccentColor = veilTheme ? veilAccent(rawAccentColor) : rawAccentColor;
+  const accentForStyle = veilTheme ? veilAccent(rawAccentColor) : rawAccentColor;
+  // When both the cards and the content area are dark, a dark custom accent
+  // has no visible surface to sit on. Lift it enough to work as both a link
+  // colour and a filled control with dark ink.
+  const adaptiveAccentColor = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   // Recommend's badge on the logo wears this page's colours.
   const recommendBadgeTheme: RecommendBadgeTheme = {
     card: OP.card,
@@ -109,7 +116,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // service list reads; every other style keeps OP.
   const pageInk = sheetInk(OP.bg);
   // Latte's services sit on their own band of the pour, in its ink.
-  const serviceInk = pageStyle.cards === "pour" ? sheetInk(latteBand(adaptiveAccentColor, OP.bg, "services")) : pageInk;
+  const serviceInk = isBanded(pageStyle) ? sheetInk(sectionBand(pageStyle, adaptiveAccentColor, OP.bg, "services")) : pageInk;
   const SV = servicesSitOnPage(pageStyle)
     ? { ...OP, text: serviceInk.text, sub: serviceInk.sub, border: serviceInk.border, sep: serviceInk.separator }
     : OP;
@@ -190,6 +197,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     cardHighlightColors,
     sectionPalette,
     pageInk,
+    serviceInk,
     SV,
     serviceSurfaceStyle,
     heroBgColor,

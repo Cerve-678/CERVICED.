@@ -158,6 +158,10 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   monogram: { get text() { return tr('shared.newc.services'); } },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
+  artist: { lead: 'The', text: 'SERVICES' },
+  established: { lead: 'Treatments', text: 'THE MENU' },
+  chrome: { text: 'the menu.' },
+  tornPaper: { lead: 'THE', text: 'MENU' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -558,6 +562,38 @@ function MiniProfile({
         );
       case 'engravedCaps':
         return <Text style={[mini.engravedCaps, { color: ink }]}>{heading.text}</Text>;
+      case 'stickerCaps':
+        // Torn Paper: chunky caps, the rest in the accent.
+        return (
+          <Text style={[mini.stickerCaps, { color: ink }]}>
+            {`${heading.lead ?? ''} `}<Text style={{ color: accent }}>{heading.text}</Text>
+          </Text>
+        );
+      case 'chromeRule':
+        // Chrome: an italic title between two chrome lines.
+        return (
+          <View style={mini.chromeRow}>
+            <View style={[mini.chromeLine, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+            <Text style={[mini.chromeTitle, { color: ink }]}>{heading.text}</Text>
+            <View style={[mini.chromeLine, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+          </View>
+        );
+      case 'scriptLabel':
+        // Established: a formal script word over tiny spaced caps.
+        return (
+          <View style={mini.estStack}>
+            <Text style={[mini.estScript, { color: ink }]}>{heading.lead}</Text>
+            <Text style={[mini.estLabel, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'artistCaps':
+        // Artist: a glowing script lead-in, then thin spaced caps.
+        return (
+          <View style={mini.artistRow}>
+            <Text style={[mini.artistLead, { color: accent }]}>{heading.lead}</Text>
+            <Text style={[mini.artistCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'neonScript':
         return <Text style={[mini.neonScript, { color: isDarkColor(sheet) ? blend(accent, '#FFFFFF', 0.35) : blend(accent, '#000000', 0.25) }]}>{heading.text}</Text>;
       case 'captionCaps':
@@ -721,6 +757,9 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.labelCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'sheer':
         return <View key={key} style={[mini.card, mini.sheerCard, { borderColor: withAlpha(ink, 0.42) }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'oval':
+        // Artist: the content in one tall oval of glass, outlined in the accent.
+        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: accent }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'raised':
         return <View key={key} style={[mini.card, mini.raisedCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'clipped':
@@ -758,6 +797,11 @@ function MiniProfile({
       case 'print':
         // Moodboard: the services are hairline rows on the page.
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'torn': {
+        // Torn Paper: bands in black and a tint of the accent, a jagged top on each.
+        const band = key % 2 ? blend(accent, sheet, 0.5) : '#141012';
+        return <View key={key} style={[mini.card, mini.tornBand, { backgroundColor: band }]}><View style={[mini.bar, { backgroundColor: withAlpha(isDarkColor(band) ? '#FFFFFF' : '#1F1A1C', 0.3) }]} /></View>;
+      }
       case 'pour': {
         // Latte: each a band a shade deeper than the last, its rounded top over the one above.
         const band = latteShade(accent, sheet, 0.4 + key * 0.3);
@@ -866,6 +910,37 @@ function MiniProfile({
               <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
             </View>
             <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+          </View>
+        ) : style.hero === 'stickerTop' ? (
+          // Torn Paper: the name as a chunky sticker in the accent.
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'chromeFrames' ? (
+          // Chrome: two chrome-framed photos, the name in chrome caps under them.
+          <View style={{ flex: 1, paddingTop: 4 }}>
+            <View style={mini.chromeFrames}>
+              {[0, 1].map(i => (
+                <View key={i} style={[mini.chromeFrame, { backgroundColor: photoFill, borderColor: blend(accent, '#FFFFFF', 0.45) }]} />
+              ))}
+            </View>
+            <Text style={[mini.chromeName, { color: blend(accent, '#FFFFFF', 0.35) }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'estStrip' ? (
+          // Established: three photos on a dark band, the name huge and thin under it.
+          <View style={{ flex: 1 }}>
+            <View style={mini.estStrip}>
+              {[16, 22, 16].map((height, i) => (
+                <View key={i} style={[mini.estFrame, { height, backgroundColor: photoFill }]} />
+              ))}
+            </View>
+            <Text style={[mini.estName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>name</Text>
+          </View>
+        ) : style.hero === 'artistSpotlight' ? (
+          // Artist: on the veil, the name in caps with script across it.
+          <View style={mini.coverHero}>
+            <Text style={mini.artistName} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.artistScript, { color: blend(accent, '#FFFFFF', 0.6) }]} numberOfLines={1}>script</Text>
           </View>
         ) : style.hero === 'magCover' ? (
           // Cover Story: a photo with the name as the masthead.
@@ -1359,6 +1434,27 @@ const mini = StyleSheet.create({
   lookPlate: { paddingHorizontal: 8, paddingVertical: 5 },
   lookName: { fontFamily: 'Bellefair-Regular', fontSize: 8, letterSpacing: 1 },
   coverHero: { flex: 1, paddingHorizontal: 7, paddingTop: 6 },
+  stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
+  stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },
+  tornBand: { borderRadius: 0, marginHorizontal: -6 },
+  chromeFrames: { flexDirection: 'row', gap: 4, paddingHorizontal: 10 },
+  chromeFrame: { flex: 1, height: 26, borderWidth: 1.5, borderRadius: 2 },
+  chromeName: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 20, lineHeight: 26, textAlign: 'center', marginTop: 2 },
+  chromeRow: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'stretch' },
+  chromeLine: { flex: 1, height: 1 },
+  chromeTitle: { fontFamily: 'CormorantGaramond-MediumItalic', fontSize: 12, lineHeight: 16 },
+  estStrip: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, backgroundColor: '#141112', paddingTop: 4, paddingHorizontal: 6 },
+  estFrame: { flex: 1, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  estName: { fontFamily: 'BodoniModa-Regular', fontSize: 30, lineHeight: 36, textAlign: 'center', marginTop: 2 },
+  estStack: { alignItems: 'center' },
+  estScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 15, lineHeight: 23, paddingHorizontal: 4 },
+  estLabel: { fontFamily: 'TenorSans_400Regular', fontSize: 5, letterSpacing: 1.5, marginTop: -3 },
+  archCard: { borderTopLeftRadius: 40, borderTopRightRadius: 40, paddingTop: 12 },
+  artistName: { fontFamily: 'CormorantGaramond-Light', fontSize: 24, lineHeight: 28, letterSpacing: 2, color: '#FFFFFF', textAlign: 'center', marginTop: 14 },
+  artistScript: { fontFamily: 'Allura-Regular', fontSize: 18, lineHeight: 27, textAlign: 'center', marginTop: -10, marginLeft: 26, paddingHorizontal: 4 },
+  artistRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  artistLead: { fontFamily: 'Allura-Regular', fontSize: 15, lineHeight: 22, paddingHorizontal: 3 },
+  artistCaps: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, letterSpacing: 1.5 },
   plannerHero: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 10 },
   plannerName: { flex: 1, fontFamily: 'GreatVibes_400Regular', fontSize: 26, lineHeight: 38, paddingHorizontal: 4 },
   plannerTabs: { gap: 3, alignSelf: 'center' },

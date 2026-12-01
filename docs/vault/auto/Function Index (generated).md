@@ -5,7 +5,7 @@
 
 #generated
 
-**4550 functions** across **732 files**.
+**4581 functions** across **737 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -107,7 +107,7 @@
 - `PlatformDimensions.ts` — for
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
-- `providerThemes.ts` — **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · contrastRatio · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
+- `providerThemes.ts` — **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
 - `serviceTypes.ts` — **isServiceTypeKey** · **serviceTypeOptionsFor**
@@ -328,7 +328,7 @@
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **capsuleServiceSurface** · **CushionLight** · **cushionSurface** · **customTextStyle** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · isCentredHeading · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **RuledJumpBar** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **capsuleServiceSurface** · **CushionLight** · **cushionSurface** · **customTextStyle** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **RuledJumpBar** · **sectionBand** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · lines · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
@@ -354,13 +354,16 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (16)
+### `src/features/providers/heroes/` (20)
+- `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
+- `ChromeHero.tsx` — **ChromeEdge** · **ChromeHero** · **chromeStops**
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**
+- `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
@@ -371,6 +374,7 @@
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
+- `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero**
 
 ### `src/features/providers/page/` (8)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
@@ -503,7 +507,7 @@
 - `ProviderAccountInfoScreen.tsx` — handleDeleteAccount · handleSave · ProviderAccountInfoScreen
 - `ProviderAccountScreen.tsx` — handleBiometricToggle · handleLogout · handleSwitchToClient · initials · ProviderAccountScreen · showAchievementsLocked
 - `ProviderAchievementsScreen.tsx` — load · open · ProviderAchievementsScreen · view
-- `ProviderAnalyticsScreen.tsx` — AnimatedFillBar · AnimatedPath · bookingServiceMap · bucketOf · buildInsight · chartBars · chartData · CompletionRing · counts · fetchBookingsForRange · fetchSupportingMetrics · fmtGBP · hasCompletedInRange · inRange · insightText · kpi · maxBarIndex · monthKey · monthlyRatings · months · monthsAgo · onRefresh · period · prevPeriod · ProviderAnalyticsScreen · quadChartWidth · quadWidth · rangeOptions · ranked · RatingAnalytics · ratingChartWidth · recent · RecentStream · revenueOf · reviewsInRange · serviceData · ServiceQuadrantCharts · serviceRatings · StarDistRow · stats · tipsForBookings · topServices · TopServices · totalForBookings
+- `ProviderAnalyticsScreen.tsx` — AnimatedFillBar · AnimatedPath · bookingServiceMap · bucketOf · buildInsight · chartBars · chartData · ClientMixCard · completedInRange · CompletionRing · counts · fetchBookingsForRange · fetchSupportingMetrics · fmtGBP · hasCompletedInRange · hoursWorked · inRange · insightText · kpi · maxBarIndex · mix · monthKey · monthlyRatings · months · monthsAgo · onRefresh · pct · period · prevPeriod · ProviderAnalyticsScreen · quadChartWidth · quadWidth · rangeOptions · ranked · RatingAnalytics · ratingChartWidth · recent · RecentStream · revenueOf · reviewsInRange · servedKey · serviceData · ServiceQuadrantCharts · serviceRatings · StarDistRow · stats · tipsForBookings · topServices · TopServices · totalForBookings
 - `ProviderAutomationsScreen.tsx` — AutoCard · ChipSelect · handleSave · isOn · ProviderAutomationsScreen · SectionHeader · set · showToast · Toast
 - `ProviderBookingDetailScreen.tsx` — ActionButton · addressPolicy · booking · cancelBooking · canDispute · closeGroupRescheduleModal · closeInitRescheduleModal · confirmDeclineRequest · displayDuration · groupRescheduleChain · groupSlotResolver · handleAddGroupDateOption · handleAddInitSlot · handleCallClient · handleCancel · handleConfirm · handleDecline · handleDeclineRequest · handleInitRescheduleSubmit · handleOpenChat · handlePickCustomTime · handleRefund · handleRefunded · handleReleaseAddress · handleSendGroupReschedule · handleShare · handleStatusChange · handleSubmitDispute · hasFormForService · hasPackForService · isAddressReleased · loadSentItems · missingForms · missingPacks · parseMin · Perf · ProviderBookingDetailScreen · refreshBookingStatus · releaseAddressNow · Row · sendMissingForm · sendMissingPack · statusCard · submitPassOn · suggestRow · to12 · toggleInitTime · updateBookingStatus
 - `ProviderBookingHistoryScreen.tsx` — agendaSort · BookingCard · counts · fetchBookings · fetchUnreadMessages · fetchWaitlist · filterBookings · fmtDayLabel · fmtMoney · fmtTime · handleComplete · handleConfirmInvite · handleDismissReleasedSlot · handleHistoryFilterPress · handleOfferReleasedSlot · handlePickForReleasedSlot · handleRemoveWaitlistEntry · handleTabPress · isHistoryStatus · items · matchesHistoryFilter · offered · onRefresh · openInvitePicker · pendingCount · PendingPill · ProviderBookingHistoryScreen · rescheduleRequestCount · rescheduleRequestRows · SkeletonList · statusFor · waitlistCount · waitlistPlaces
@@ -589,7 +593,7 @@
 - `availability.ts` — **addProviderAvailabilityOverride** · **addProviderBlockedDate** · availabilityHorizonRange · **clearMyCalendarBusyBlocks** · **closeMySchedule** · fetchAvailabilityDateExceptionsRange · fetchAvailabilityProviderCore · fetchProviderBusySpansRange · **getAvailabilityDateBundle** · **getAvailabilityDateExceptions** · **getAvailabilityEmergencyPolicyRow** · getAvailabilityExceptionsHorizon · **getAvailabilityNoticeSettings** · **getAvailabilityProviderCore** · **getAvailabilityServiceBufferRows** · **getAvailabilityWeeklyScheduleRows** · **getBookableServiceIds** · **getMyCalendarSyncStatus** · **getMyProviderRelease** · **getMyScheduleClosure** · **getProviderAvailability** · **getProviderAvailabilityOverrides** · **getProviderAvailabilityWindows** · **getProviderBlockedDates** · **getProviderBookingHorizon** · **getProviderBusySpans** · getProviderBusySpansHorizon · **getProviderCancellationPolicy** · **getProviderCancellationPolicyById** · **getProviderClosureReason** · **getProviderSchedulingConstraints** · **getServicesOpenWithin** · **invalidateAvailabilityProviderCore** · **invalidateProviderAvailabilityRanges** · **isProviderTakingBookings** · **mapCancellationPolicyRow** · **mergeProviderAutomationSettings** · not · rangeWithinAvailabilityHorizon · **removeProviderAvailabilityOverride** · **removeProviderBlockedDate** · **reopenMySchedule** · **replaceProviderAvailabilityWindows** · request · **resolveActiveProviderIdByDisplayName** · **saveProviderWeeklySchedule** · selectProviderColumns · **syncMyCalendarBusyBlocks** · **updateProviderAutoAccept** · **updateProviderCancellationPolicy** · **updateProviderProfileSections** · **updateProviderRequestSettings** · **updateProviderScheduleSettings** · **upsertProviderAvailability** · was
 - `beautyProfile.ts` — **getClientBeautyProfileForBooking** · **getClientBeautyProfileForProvider** · **getMyClientNote** · **saveMyClientNote** · toClientBeautyProfile
 - `becca.ts` — **clearBeccaSessions** · **createBeccaSession** · **deleteBeccaSession** · **getBeccaMessages** · **getBeccaSessions** · **recordBeccaMiss** · **setPushTokenIfChanged** · **updateBeccaSession** · **upsertBeccaMessage**
-- `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyProviderWrappedBookings** · **getMyUpcomingBookedSpans** · **getMyWrappedBookings** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · mapExternalBookingRow · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
+- `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyClientsSeenBefore** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyProviderWrappedBookings** · **getMyUpcomingBookedSpans** · **getMyWrappedBookings** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · mapExternalBookingRow · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
 - `checkout.ts` — **cancelOwnBooking** · **disputeNoShow** · **getProviderCheckoutMetadata** · **getProviderDepositPoliciesByDisplayNames** · **markProviderNoShow** · **providerCancelGroupBooking** · **providerCancelOwnBooking** · **updateBookingStatus** · **updateGroupBookingStatus**
 - `edgeFunctions.ts` — **acceptCheckoutFees** · answers · bookingFeeAction · calls · **cancelBookingFeeRequest** · **cancelManagedBooking** · **chargeBookingFee** · **confirmBookingFeePayment** · **createCheckoutPaymentIntent** · day · **disputeBookingFee** · **extractProviderProfileFromUrl** · **finalizeCheckoutPaymentIntent** · **getBookingFeeCharges** · **getBookingFeeTerms** · **getCheckoutFees** · **getCheckoutHoldPlan** · **getCheckoutOutcome** · **getFeeChargeCandidates** · **getManagedBooking** · **getMyBookingLateCancelFee** · **getMyRequestCardHolds** · **invokeBeccaAi** · **invokeSendAccountEmail** · **invokeSendSupportRequest** · **keepDisputedBookingFee** · **lookupPostcodeAddress** · **lookupPostcodeAddresses** · manageBookingCall · mapBookingFeeTerms · **refundBookingFee** · **reportContent** · **requestCardHoldStep** · response · **revokeAppleSignIn** · **sendManagedBookingCode** · **startBookingFeePayment**
 - `eventPlans.ts` — **getEventPlanDetails** · **getMyEventPlans**
@@ -625,12 +629,12 @@
 - `booking.ts` — **canDisputeNoShow** · **hasDirectionsDestination** · **hasMapDestination** · is · **isAddressPending** · **isMobileBooking** · **isTerminalBookingStatus** · **mapDbBookingStatus** · **pendingRescheduleStatusOverride**
 - `database.ts` — and
 
-### `src/utils/` (72)
+### `src/utils/` (73)
 - `aboutPage.ts` — **openAboutPage**
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
-- `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · **inWindow** · monthRangeStart · parseYMD · **previousPeriodLabel** · **previousWindow** · shiftMonthStart
+- `analyticsPeriod.ts` — **addDays** · calendarMonthBuckets · **chartBuckets** · **currentWindow** · dayMonthLabel · **inWindow** · parseYMD · **previousPeriodLabel** · **previousWindow**
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
 - `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
@@ -670,6 +674,7 @@
 - `phoneMatching.ts` — **normalisePhoneForMatching**
 - `policyDisplay.ts` — buildLinkOnlyPolicyRows · **buildPolicyDisplayRows** · **buildPolicySnapshot** · **cancellationNoticeHours** · feeLabel · **noticeChoiceForHours** · **noticeHoursToSave** · pushRow · pushWrittenPolicies · **readProviderTermsSnapshot** · rescheduleSummary · sectionRow
 - `providerCity.ts` — **addCoveredArea** · addPlaceKeys · **cityFilterKeys** · **coveredAreaLabel** · **matchesCityFilter** · normalisePlace · **placeForLocation** · **samePlace** · **suggestedCoverTown**
+- `providerClientStats.ts` — **clientMix** · **hoursFromMinutes** · **minutesWorked** · toMinutes
 - `providerPriceMatch.ts` — **priceRangeMatchesBucket** · **priceSortKey** · **resolveProviderPriceRange**
 - `providerProfileLink.ts` — **isProviderProfileUuid** · **parseProviderProfileDeepLink** · **providerWebPageUrl**
 - `readCache.ts` — cachedFetch · clear · **createReadCache** · **isCacheableRead** · **isWriteRequest** · pathOf · **readRequestKey** · requestMethod · requestUrl · that · tooLargeToKeep

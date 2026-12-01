@@ -25,7 +25,7 @@ import {
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
@@ -33,7 +33,10 @@ import { BowGlyph, Pearl, ribbonColours, stripeColours } from "./heroes/demureOr
 import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
+import { TornEdge, tornBand } from "./heroes/TornHero";
 import { GlowText } from "./heroes/NeonHero";
+import { chromeStops } from "./heroes/ChromeHero";
+import { artistOvalOutline } from "./heroes/ArtistHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { tr } from '../../i18n';
@@ -65,9 +68,9 @@ export interface PageStylePalette {
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
-  if (palette.pageStyle?.cards !== "pour") return palette;
+  if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
-  const band = latteBand(palette.accent, sheet, section);
+  const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
   const ink = sheetInk(band);
   return {
     ...palette,
@@ -90,8 +93,27 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  services, the portfolio, the policy pictures), from its pourPalette; null
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
-  if (palette.pageStyle?.cards !== "pour") return null;
-  return { ...surfaceStyles.pour, backgroundColor: palette.background };
+  if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
+  const shape = palette.pageStyle.cards === "torn" ? surfaceStyles.torn : surfaceStyles.pour;
+  return { ...shape, backgroundColor: palette.background };
+}
+
+/** True for the styles whose sections each sit on a band of their own:
+ *  Latte's pour and Torn Paper's torn bands. */
+export function isBanded(style: PageStyle | undefined): boolean {
+  return style?.cards === "pour" || style?.cards === "torn";
+}
+
+/** A section's band on a banded style: Latte's shade of the pour, or Torn
+ *  Paper's page colour, near black or accent tint. */
+export function sectionBand(style: PageStyle, accent: string, sheet: string, section: PageSectionKey): string {
+  return style.cards === "torn" ? tornBand(accent, sheet, section) : latteBand(accent, sheet, section);
+}
+
+/** Torn Paper: the torn edge over the top of a band drawn by pourBandStyle
+ *  (put it first inside the band); null on every other style. */
+export function bandEdge(palette: PageStylePalette): React.ReactElement | null {
+  return palette.pageStyle?.cards === "torn" ? <TornEdge colour={palette.background} /> : null;
 }
 
 /** Text and line colours for something drawn straight on the content area
@@ -124,9 +146,9 @@ export function customTextStyle(style: PageStyle | undefined): { fontFamily: str
 
 /** True when the style draws a section straight on the page (no card behind it). */
 export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
-  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
-    // Latte: straight on its band.
-    || style?.cards === "pour"
+  return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "oval" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
+    // Latte and Torn Paper: straight on their band.
+    || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -193,6 +215,44 @@ export function InsertCardFrame({ ink }: { ink: string }) {
 const insertFrameStyles = StyleSheet.create({
   frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
 });
+
+/** Established's script word for each section, drawn over its small caps label. */
+export const ESTABLISHED_WORDS: Record<PageSectionKey, string> = {
+  about: "Hello",
+  policies: "Important",
+  services: "Treatments",
+  reviews: "Kind Words",
+  hours: "Hours",
+  contact: "Find Me",
+  info: "Good to Know",
+  portfolio: "My Work",
+  specialities: "Favourites",
+  policyPages: "In Full",
+  keyInfo: "Key Info",
+  faq: "Questions",
+  aftercare: "Aftercare",
+  custom: "More",
+  disclaimer: "Please Note",
+};
+
+/** Established's small caps under each script word. */
+export const ESTABLISHED_LABELS: Record<PageSectionKey, string> = {
+  about: "ABOUT ME",
+  policies: "KEY DETAILS",
+  services: "THE MENU",
+  reviews: "FROM MY CLIENTS",
+  hours: "WHEN I'M IN",
+  contact: "GET IN TOUCH",
+  info: "BEFORE YOU BOOK",
+  portfolio: "RECENT SETS",
+  specialities: "WHAT I LOVE",
+  policyPages: "THE FULL POLICY",
+  keyInfo: "WORTH KNOWING",
+  faq: "ASKED OFTEN",
+  aftercare: "AFTER YOUR APPOINTMENT",
+  custom: "AND ALSO",
+  disclaimer: "THE SMALL PRINT",
+};
 
 /** Planner's labels on the right of each title, like a diary page's heading. */
 export const PLANNER_LABELS: Record<PageSectionKey, string> = {
@@ -421,6 +481,58 @@ export function PageSectionHeading({
             {words.toUpperCase()}
           </Text>
           <View style={[headingStyles.rule, { backgroundColor: line }]} />
+        </View>
+      );
+    }
+    case "stickerCaps": {
+      // Torn Paper: chunky Bricolage caps, the lead-in in the ink and the
+      // rest in the accent, or underlined in the ink where the accent
+      // wouldn't read (on the accent's own tint band).
+      const accentReads = contrastRatio(accent, palette.background) >= 3;
+      return (
+        <Text {...a11y} style={[headingStyles.stickerCaps, { color: ink }]}>
+          {pair[0] ? `${pair[0].toUpperCase()} ` : ""}
+          <Text style={accentReads ? { color: accent } : headingStyles.stickerUnderline}>{pair[1].toUpperCase()}</Text>
+        </Text>
+      );
+    }
+    case "chromeRule": {
+      // Chrome: the words in a lowercase italic serif with a full stop,
+      // between two chrome lines worked out from the accent.
+      const stops = chromeStops(accent);
+      return (
+        <View {...a11y} accessible style={headingStyles.chromeRow}>
+          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
+          <Text style={[headingStyles.chromeTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {`${words.toLowerCase()}.`}
+          </Text>
+          <LinearGradient colors={stops} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={headingStyles.chromeLine} />
+        </View>
+      );
+    }
+    case "scriptLabel":
+      // Established: a big formal script word over tiny, very widely spaced
+      // caps, centred. A Custom section's own name stands in for the word.
+      return (
+        <View {...a11y} accessible style={headingStyles.estStack}>
+          <Text style={[headingStyles.estScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {custom ?? ESTABLISHED_WORDS[section]}
+          </Text>
+          <Text style={[headingStyles.estLabel, { color: ink }]}>{ESTABLISHED_LABELS[section]}</Text>
+        </View>
+      );
+    case "artistCaps": {
+      // Artist: the lead-in in a glowing script in the accent ("Booking"),
+      // the rest in thin, widely spaced Cormorant caps, centred.
+      const dark = isDarkColor(palette.background);
+      return (
+        <View {...a11y} accessible style={headingStyles.artistRow}>
+          {pair[0] ? (
+            <Text style={[headingStyles.artistLead, { color: accent, textShadowColor: withAlpha(accent, dark ? 0.7 : 0.3), textShadowRadius: dark ? 10 : 6 }]}>
+              {pair[0]}
+            </Text>
+          ) : null}
+          <Text style={[headingStyles.artistCaps, { color: ink }]}>{pair[1].toUpperCase()}</Text>
         </View>
       );
     }
@@ -866,6 +978,21 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "torn") {
+    // Torn Paper: the section on its band, its top torn like paper over the
+    // band above, the heading and content straight on it in the band's ink.
+    const band = pourPalette(palette, section);
+    return (
+      <View style={[surfaceStyles.torn, { backgroundColor: band.background }, style]}>
+        <TornEdge colour={band.background} />
+        <HeadingLine headingRight={headingRight}>
+          <PageSectionHeading section={section} palette={band} title={title} />
+        </HeadingLine>
+        {children}
+      </View>
+    );
+  }
+
   if (pageStyle.cards === "pour") {
     // Latte: the section on its band of the pour, the heading and content
     // straight on it in the band's ink, its rounded top over the band above.
@@ -988,7 +1115,7 @@ function PageSectionSurface({
     );
   }
 
-  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "ruled" || pageStyle.cards === "thickRule") {
+  if (bare || pageStyle.cards === "none" || pageStyle.cards === "open" || pageStyle.cards === "oval" || pageStyle.cards === "ruled" || pageStyle.cards === "thickRule") {
     return (
       <View
         style={[
@@ -1156,7 +1283,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1229,6 +1356,32 @@ export function WaveEdge({ color, position, width }: { color: string; position: 
  *  glowing round its edge like a tube. On a pale page the glow would only
  *  read as a smudge, so it's the outline alone there. iOS draws the glow;
  *  Android draws the outline. */
+/** Artist: the content sheet as one tall oval of glass, outlined in the
+ *  accent with a soft glow, round at the top and the foot. Laid over the
+ *  sheet's own style (ProviderPageSheet, ProfileStylePreview); the padding
+ *  keeps the sections clear of the curves, and the margin lifts the foot of
+ *  the oval above the bottom nav. */
+/** How round Artist's oval is at the top and the foot. */
+export const OVAL_RADIUS = 190;
+
+export function ovalSheetStyle(accent: string): ViewStyle {
+  return {
+    ...artistOvalOutline(accent),
+    borderBottomWidth: 1.2,
+    // Every corner spelt out: the sheet sets its own top corners (26–36pt),
+    // and on a phone a longhand corner beats a borderRadius whatever the
+    // order, which left the oval's top nearly flat (owner, 2026-12-01).
+    borderTopLeftRadius: OVAL_RADIUS,
+    borderTopRightRadius: OVAL_RADIUS,
+    borderBottomLeftRadius: OVAL_RADIUS,
+    borderBottomRightRadius: OVAL_RADIUS,
+    paddingTop: 72,
+    paddingHorizontal: 26,
+    paddingBottom: 96,
+    marginBottom: 120,
+  };
+}
+
 export function litSurface(card: string, accent: string, sheet: string): ViewStyle {
   const dark = isDarkColor(sheet);
   return {
@@ -1431,10 +1584,18 @@ export function serviceCardSurface(
   switch (style.cards) {
     case "lit":
       return litSurface(colours.card, colours.accent, colours.sheet);
+    case "oval":
+      // Artist: each service in a lit outline on the glass, see-through.
+      return { ...litSurface(colours.card, colours.accent, colours.sheet), backgroundColor: isDarkColor(colours.sheet) ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.5)", shadowOpacity: 0 };
     case "pour": {
       // Latte: each service in a soft see-through pill on the services band.
       const band = latteBand(colours.accent, colours.sheet, "services");
       return { backgroundColor: latteGlass(band), borderWidth: 0, borderRadius: 28, shadowOpacity: 0, elevation: 0 };
+    }
+    case "torn": {
+      // Torn Paper: each service on a see-through card on the services band.
+      const band = tornBand(colours.accent, colours.sheet, "services");
+      return { backgroundColor: latteGlass(band), borderWidth: 0, borderRadius: 14, shadowOpacity: 0, elevation: 0 };
     }
     case "capsule":
       return capsuleServiceSurface(colours.accent, colours.sheet, colours.card, 0);
@@ -1744,7 +1905,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand"
+    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2181,7 +2342,7 @@ export function StyledPolicyList({
 
   return (
     <View style={policyStyles.grid}>
-      {rows.map(row => {
+      {rows.map((row, index) => {
         const tag = row.tag ? (
           <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
             <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
@@ -2203,6 +2364,23 @@ export function StyledPolicyList({
               </View>
               <Text style={[policyStyles.value, { color: ink.text }, tf]}>{row.value}</Text>
               {notes}
+            </View>
+          );
+        }
+
+        if (layout === "checker") {
+          // Established: square tiles in the ink, filled and outlined in a
+          // checkerboard (filled, outlined / outlined, filled), spaced caps over each.
+          const filled = index % 4 === 0 || index % 4 === 3;
+          const text = filled ? palette.background : ink.text;
+          return (
+            <View key={row.label} style={[policyStyles.cell, policyStyles.checker, { borderColor: ink.text }, filled && { backgroundColor: ink.text }]}>
+              <Text style={[policyStyles.checkerLabel, { color: text }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: text }]}>{row.value}</Text>
+              {row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: text }]}>{note}</Text>
+              ))}
+              {tag}
             </View>
           );
         }
@@ -2533,6 +2711,19 @@ const headingStyles = StyleSheet.create({
   indexRule: { width: 22, height: 1.5 },
   indexTitle: { fontFamily: "Gloock-Regular", fontSize: 28, lineHeight: 36, flexShrink: 1 },
   // Sheer (round 4): Bellefair, thin and widely spaced.
+  stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
+  stickerUnderline: { textDecorationLine: "underline" },
+  chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
+  chromeLine: { flex: 1, height: 2, borderRadius: 1, minWidth: 18 },
+  chromeTitle: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 30, lineHeight: 40, paddingHorizontal: 4, flexShrink: 1 },
+  estStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
+  // Pinyon's loops need a 1.5× line and room either side (RN clips outside the box).
+  estScript: { fontFamily: "PinyonScript_400Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 18, textAlign: "center" },
+  estLabel: { fontFamily: "TenorSans_400Regular", fontSize: 9.5, lineHeight: 13, letterSpacing: 4, textAlign: "center", marginTop: -6 },
+  artistRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", alignSelf: "stretch", columnGap: 2, marginBottom: 14 },
+  // Allura's loops need a 1.5× line and room either side (RN clips outside the box).
+  artistLead: { fontFamily: "Allura-Regular", fontSize: 36, lineHeight: 54, paddingHorizontal: 10 },
+  artistCaps: { fontFamily: "CormorantGaramond-Light", fontSize: 25, lineHeight: 32, letterSpacing: 4.5, textAlign: "center" },
   sheerCaps: { fontFamily: "Bellefair-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 3.2, textAlign: "center", marginBottom: 16 },
 });
 
@@ -2552,6 +2743,14 @@ const surfaceStyles = StyleSheet.create({
   capsuleCard: { borderRadius: 32 },
   // Latte: a full-width band, bled out of the sheet's 20pt side padding, its
   // rounded top lapping over the band above (which reaches down under it).
+  // Torn Paper: full width like Latte's bands, square, the torn edge drawn above it (TornEdge).
+  torn: {
+    marginHorizontal: -20,
+    paddingHorizontal: 24,
+    paddingTop: 26,
+    paddingBottom: 30 + LATTE_OVERLAP,
+    marginBottom: -LATTE_OVERLAP,
+  },
   pour: {
     marginHorizontal: -20,
     paddingHorizontal: 24,
@@ -2642,6 +2841,8 @@ const policyStyles = StyleSheet.create({
   cell: { flexBasis: "46%", flexGrow: 1 },
   square: { borderRadius: 0 },
   box: { borderWidth: 1, borderRadius: 14, padding: 12, gap: 4 },
+  checker: { borderWidth: 1, paddingVertical: 14, paddingHorizontal: 10, gap: 5, alignItems: "center" },
+  checkerLabel: { fontFamily: "TenorSans_400Regular", fontSize: 10.5, lineHeight: 14, letterSpacing: 2.4, textAlign: "center" },
   boxLabelRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
   capsLabel: { fontFamily: "BakbakOne-Regular", fontSize: 10, letterSpacing: 1.3 },
   value: { fontSize: 13, lineHeight: 18 },

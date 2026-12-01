@@ -582,6 +582,8 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.openTheirPolicyPages': 'Abrir sus políticas, {count} páginas',
   'discover.page.pagesTapToRead': '{count} páginas · Toca para leer',
   'discover.page.policyPageOf': 'Página de políticas {n} de {total}',
+  'discover.page.meetYourArtist': "Conoce a tu artista",
+  'discover.page.welcomeToMyBookingPage': "Hola, bienvenida a mi página de reservas",
   'discover.page.featuredWork': 'Trabajo destacado de {name}',
   'discover.page.bookInWithMe': 'reserva\nconmigo',
   'discover.page.workPhoto': 'Foto de trabajo de {name}',

@@ -1,6 +1,12 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
-import { cushionSurface, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { cushionSurface, ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
+import { establishedPills } from '../features/providers/heroes/EstablishedHero';
+import { chromeStops } from '../features/providers/heroes/ChromeHero';
+import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
+import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
+import { artistNameParts } from '../features/providers/heroes/ArtistHero';
+import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -82,7 +88,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner',
+      'puffy', 'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper',
     ]);
   });
 
@@ -351,7 +357,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -665,7 +671,8 @@ describe('Neon', () => {
       expect(other.hero).not.toBe('neonSign');
       expect(other.heading).not.toBe('neonScript');
       expect(other.cards).not.toBe('lit');
-      expect(other.buttonShape).not.toBe('glowPill');
+      // Artist (2026-12-01) borrows the glowing Book button on purpose.
+      if (other.key !== 'artist') expect(other.buttonShape).not.toBe('glowPill');
     }
   });
 
@@ -1037,4 +1044,119 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
     expect(wantsSectionLinks(getPageStyle('cover'))).toBe(getPageStyle('cover').jumpBar);
     expect(wantsSectionLinks(getPageStyle('classic'))).toBe(false);
   });
+});
+
+describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top, glowing script headings and its one oval of glass, used by no other fixed style', () => {
+    const artist = getPageStyle('artist');
+    expect(artist.hero).toBe('artistSpotlight');
+    expect(artist.heading).toBe('artistCaps');
+    expect(artist.cards).toBe('oval');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'artist')) {
+      expect(other.hero).not.toBe('artistSpotlight');
+      expect(other.heading).not.toBe('artistCaps');
+      expect(other.cards).not.toBe('oval');
+    }
+  });
+
+  it('is a veil page like Sheer, its oval opening with the About, and no photo of its own at the top', () => {
+    const artist = getPageStyle('artist');
+    expect(artist.veilPage).toBe(true);
+    expect(artist.aboutInHero).toBe(false);
+    expect(headingPair('about', 'artist')).toEqual(['Meet', 'your Artist']);
+    expect(heroPhotoPickLimit(artist)).toBe(0);
+    expect(heroIsDarkForStyle(artist)).toBe(true);
+  });
+
+  it('rounds every corner of the oval itself, so the sheet top corners cannot flatten it', () => {
+    const oval = ovalSheetStyle('#B76E79');
+    for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) {
+      expect(oval[corner]).toBe(OVAL_RADIUS);
+    }
+  });
+
+  it('puts the first word of the name in capitals and the rest in script', () => {
+    expect(artistNameParts('Halo Lash & Brow')).toEqual({ lead: 'Halo', script: 'Lash & Brow' });
+    expect(artistNameParts('  Medea ')).toEqual({ lead: 'Medea', script: '' });
+  });
+});
+
+describe('Established (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top, script titles and checker tiles, used by no other fixed style', () => {
+    const established = getPageStyle('established');
+    const own = { hero: 'estStrip', heading: 'scriptLabel', policies: 'checker' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(established[part as keyof typeof established]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'established')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('lets the provider pick the three photos in its strip', () => {
+    expect(heroPhotoPickLimit(getPageStyle('established'))).toBe(3);
+  });
+
+  it('gives every section a script word and a caps label', () => {
+    expect(Object.keys(ESTABLISHED_WORDS).sort()).toEqual(Object.keys(ESTABLISHED_LABELS).sort());
+    for (const label of Object.values(ESTABLISHED_LABELS)) expect(label).toMatch(/^[A-Z'&\s]+$/);
+  });
+
+  it('puts what they do first and their area in the pills', () => {
+    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY']);
+    expect(establishedPills('', '')).toEqual(['', '']);
+  });
+});
+
+describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top and chrome-lined titles, used by no other fixed style', () => {
+    const chrome = getPageStyle('chrome');
+    expect(chrome.hero).toBe('chromeFrames');
+    expect(chrome.heading).toBe('chromeRule');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'chrome')) {
+      expect(other.hero).not.toBe('chromeFrames');
+      expect(other.heading).not.toBe('chromeRule');
+    }
+  });
+
+  it('carries the About on its tilted card and lets the provider pick its two photos', () => {
+    const chrome = getPageStyle('chrome');
+    expect(chrome.aboutInHero).toBe(true);
+    expect(heroPhotoPickLimit(chrome)).toBe(2);
+  });
+
+  it('works its chrome out from the accent, bright at both ends', () => {
+    const stops = chromeStops('#7E64B0');
+    expect(stops).toHaveLength(6);
+    expect(stops[4]).toBe('#7E64B0');
+    for (const stop of stops) expect(stop).toMatch(/^#[0-9A-F]{6}$/i);
+  });
+});
+
+describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
+  it('has its own top, sticker titles and torn bands, used by no other fixed style', () => {
+    const torn = getPageStyle('tornPaper');
+    const own = { hero: 'stickerTop', heading: 'stickerCaps', cards: 'torn' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(torn[part as keyof typeof torn]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'tornPaper')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+  });
+
+  it('puts its sections on bands, like Latte, and nothing else does', () => {
+    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['latte', 'tornPaper']);
+  });
+
+  it('takes turns between the page colour, near black and a tint of the accent', () => {
+    const sheet = '#F5F0EB';
+    const accent = '#E25A8B';
+    expect(tornBand(accent, sheet, 'about')).toBe(sheet);
+    expect(tornBand(accent, sheet, 'services')).toBe('#141012');
+    expect(tornBand(accent, sheet, 'policies')).not.toBe(sheet);
+    expect(sectionBand(getPageStyle('tornPaper'), accent, sheet, 'services')).toBe('#141012');
+    expect(new Set(Object.values(TORN_BANDS))).toEqual(new Set([0, 1, 2]));
+  });
+
 });

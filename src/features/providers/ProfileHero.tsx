@@ -19,6 +19,10 @@ import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
 import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
+import { ArtistHero } from "./heroes/ArtistHero";
+import { EstablishedHero } from "./heroes/EstablishedHero";
+import { ChromeHero } from "./heroes/ChromeHero";
+import { TornHero } from "./heroes/TornHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { CushionLight, outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
@@ -1629,6 +1633,77 @@ function ProfileHeroLayoutBody({
         />
       );
 
+    case "artistSpotlight":
+      // Artist: on the veil, the name in caps and glowing script; the oval of
+      // glass under it opens with "Meet your artist" (heroes/ArtistHero).
+      return (
+        <ArtistHero
+          name={name}
+          kicker={kicker}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={heroAccent}
+          shadow={shadow}
+          details={details}
+          tick={tick}
+          pickedNameStyle={pickedName(70)}
+        />
+      );
+
+    case "stickerTop":
+      // Torn Paper: the name as a chunky sticker with the logo small beside it (heroes/TornHero).
+      return (
+        <TornHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          accent={heroAccent}
+          renderLogo={renderLogo}
+          details={details}
+          tick={tick}
+          pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "chromeFrames":
+      // Chrome: two chrome-framed photos, the name in chrome caps and script,
+      // the About on a tilted chrome card (heroes/ChromeHero).
+      return (
+        <ChromeHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={accent}
+          shadow={shadow}
+          about={about}
+          details={details}
+          tick={tick}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(64)}
+        />
+      );
+
+    case "estStrip":
+      // Established: a strip of photos, the name huge in thin lowercase
+      // between two pills, the rest in script (heroes/EstablishedHero).
+      return (
+        <EstablishedHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          shadow={shadow}
+          details={details}
+          tick={tick}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(80)}
+        />
+      );
+
     case "plannerCover":
       // Planner: a diary cover, the name in script by coloured tabs (heroes/PlannerHero).
       return (
@@ -1909,7 +1984,8 @@ export function detailsInOneRow(pageStyle: PageStyle): boolean {
  */
 export function heroIsDarkForStyle(pageStyle: PageStyle): boolean {
   // Neon's sign hangs on a dark wall that fills the whole top (NeonHero).
-  return pageStyle.hero === "veil" || pageStyle.hero === "neonSign";
+  // Artist's name sits on the same veil as Sheer.
+  return pageStyle.hero === "veil" || pageStyle.hero === "neonSign" || pageStyle.hero === "artistSpotlight";
 }
 
 /** The ink for details on that card. */

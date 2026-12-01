@@ -16,10 +16,10 @@ import { Ionicons } from "@expo/vector-icons";
 import CategoryTabItem from "../../../components/CategoryTabPill";
 import { MULTI_SERVICE_BOOKING_ENABLED } from "../../../constants/featureFlags";
 import { menuNumber } from "../../../constants/pageStyles";
-import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleServiceSurface, CushionLight, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -283,6 +283,7 @@ export function ProviderPageServices({
     bodyFont,
     OP,
     SV,
+    serviceInk,
     adaptiveAccentColor,
     cardBg,
     cardBlurIntensity,
@@ -296,6 +297,9 @@ export function ProviderPageServices({
   // width, so the photo's size comes from the list's measured width rather
   // than a percentage.
   const serviceTiles = pageStyle.serviceLayout === "tiles";
+  // On a dark band (Torn Paper's services), an unpicked category chip is
+  // see-through rather than the pale card, so its light ink still reads.
+  const chipBg = isBanded(pageStyle) && !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
   // Noir's Book buttons are barely rounded, the word in spaced capitals.
   const squareButtons = pageStyle.buttonShape === "square";
   // Muse: no button, just "Book" underlined in the accent.
@@ -339,7 +343,8 @@ export function ProviderPageServices({
   // Neon: a round outline in the accent, spaced caps, glowing on a dark page.
   const glowPillButtons = pageStyle.buttonShape === "glowPill";
   const glowDark = isDarkColor(OP.bg);
-  const glowLine = glowDark ? blend(adaptiveAccentColor, "#FFFFFF", 0.2) : adaptiveAccentColor;
+  const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
+  const glowLine = glowDark ? sheetAccent : adaptiveAccentColor;
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
   const darkPillButtons = pageStyle.buttonShape === "darkPill";
@@ -347,7 +352,7 @@ export function ProviderPageServices({
   const capsuleServices = pageStyle.cards === "capsule";
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
-  const pillInk = isDarkColor(adaptiveAccentColor) ? "#FFFFFF" : "#1F1214";
+  const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
   const serviceTileWidth = cardsWidth > 0 ? Math.floor((cardsWidth - SERVICE_TILE_GAP) / 2) : 0;
@@ -385,7 +390,7 @@ export function ProviderPageServices({
           treatment (and same reasoning) as the History / To Do switch on
           ProviderBookingHistoryScreen. */}
       {provider.serviceTypes.length > 1 ? (
-        <View style={[styles.serviceTypeSwitch, { borderBottomColor: SV.border }]}>
+        <View style={[styles.serviceTypeSwitch, { borderBottomColor: serviceInk.border }]}>
           {provider.serviceTypes.map((serviceType) => {
             const active = serviceType === selectedServiceType;
             const count = serviceCountsByType[serviceType] ?? 0;
@@ -394,7 +399,7 @@ export function ProviderPageServices({
                 key={serviceType}
                 style={[
                   styles.serviceTypeTab,
-                  active && { borderBottomColor: adaptiveAccentColor },
+                  active && { borderBottomColor: sheetAccent },
                 ]}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
@@ -406,7 +411,7 @@ export function ProviderPageServices({
                   style={[
                     styles.serviceTypeTabText,
                     {
-                      color: active ? SV.text : SV.sub,
+                      color: active ? serviceInk.text : serviceInk.sub,
                       fontWeight: active ? "700" : "600",
                     },
                   ]}
@@ -430,14 +435,14 @@ export function ProviderPageServices({
               isSelected={selectedCategory === category}
               onPress={() => onSelectCategory(category)}
               cardBg={
-                selectedCategory === category ? adaptiveAccentColor : cardBg
+                selectedCategory === category ? sheetAccent : chipBg
               }
               blurIntensity={cardBlurIntensity}
               blurTint={cardBlurTint}
               borderColor={
                 selectedCategory === category ? "transparent" : SV.border
               }
-              textColor={selectedCategory === category ? "#FFFFFF" : SV.text}
+              textColor={selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
               square={squareCards}
             />
           )}
@@ -449,14 +454,14 @@ export function ProviderPageServices({
           nestedScrollEnabled={true}
         />
       ) : (
-        <Text style={[styles.emptyServiceTypeText, { color: SV.sub }]}>
+        <Text style={[styles.emptyServiceTypeText, { color: serviceInk.sub }]}>
           {tr('discover.page.comingSoon', { type: selectedServiceType })}
         </Text>
       )}
 
       {/* Selected category's description — what it includes, benefits, etc. */}
       {provider.categoryDescriptions[selectedCategory] ? (
-        <Text style={[styles.categoryDescriptionText, { color: SV.sub }, bodyFont]}>
+        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont]}>
           {provider.categoryDescriptions[selectedCategory]}
         </Text>
       ) : null}
@@ -476,7 +481,7 @@ export function ProviderPageServices({
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           style={styles.selectModeLinkRow}
         >
-          <Text style={[styles.selectModeLinkText, { color: adaptiveAccentColor }]}>
+          <Text style={[styles.selectModeLinkText, { color: sheetAccent }]}>
             {selectMode ? tr('common.cancel') : tr('common.select')}
           </Text>
         </TouchableOpacity>
@@ -756,7 +761,7 @@ export function ProviderPageServices({
                             activeOpacity={0.8}
                           >
                             {isSelected && (
-                              <Ionicons name="checkmark" size={16} color="#fff" />
+                              <Ionicons name="checkmark" size={16} color={onAccentInk(adaptiveAccentColor).text} />
                             )}
                           </TouchableOpacity>
                           {isSelected && hasAddOns && (
@@ -816,7 +821,7 @@ export function ProviderPageServices({
                             squareButtons && styles.squareButtonText,
                             fullyBooked
                               ? { color: SV.sub, fontSize: 10 }
-                              : { color: "#fff" },
+                              : { color: onAccentInk(adaptiveAccentColor).text },
                             // After the colour above: a text link is the accent, or grey when full.
                             textLinkButtons && [styles.textLinkButtonText, { color: fullyBooked ? SV.sub : adaptiveAccentColor }],
                             outlineButtons && !fullyBooked && { color: SV.text },
@@ -872,8 +877,8 @@ export function ProviderPageServices({
                           accessibilityRole="button"
                           accessibilityLabel={tr('discover.page.aSlotIsHeldForYou')}
                         >
-                          <Text style={[styles.waitlistChipText, { color: "#fff" }]}>{tr('discover.page.heldForYou')}</Text>
-                          <Ionicons name="chevron-forward" size={11} color="#fff" />
+                          <Text style={[styles.waitlistChipText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('discover.page.heldForYou')}</Text>
+                          <Ionicons name="chevron-forward" size={11} color={onAccentInk(adaptiveAccentColor).text} />
                         </TouchableOpacity>
                       );
                     }
@@ -965,11 +970,11 @@ export function ProviderPageServices({
             onPress={showAll.onPress}
           >
             <Text
-              style={[styles.showAllServicesText, { color: adaptiveAccentColor }]}
+              style={[styles.showAllServicesText, { color: sheetAccent }]}
             >
               {tr('discover.page.showAllServices', { count: showAll.count })}
             </Text>
-            <Ionicons name="chevron-forward" size={16} color={adaptiveAccentColor} />
+            <Ionicons name="chevron-forward" size={16} color={sheetAccent} />
           </TouchableOpacity>
         )}
       </View>

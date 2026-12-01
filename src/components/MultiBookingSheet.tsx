@@ -987,8 +987,8 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                   >
                     <View style={styles.summaryGroupHeaderRow}>
                       <View style={[styles.summaryGroupBadge, { backgroundColor: adaptiveAccentColor }]}>
-                        <Ionicons name="link" size={12} color="#FFFFFF" />
-                        <Text style={styles.summaryGroupBadgeText}>
+                        <Ionicons name="link" size={12} color={onAccentColor} />
+                        <Text style={[styles.summaryGroupBadgeText, { color: onAccentColor }]}>
                           {t('clientBooking.multi.groupBadge', { count: groupServices.length }).toUpperCase()}
                         </Text>
                       </View>
