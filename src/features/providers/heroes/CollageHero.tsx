@@ -58,6 +58,7 @@ export function CollageHero({
   photoUris,
   onOpenPhoto,
   pickedNameStyle,
+  pickedNameScript = false,
   renderLogo,
   tick,
   details,
@@ -73,6 +74,9 @@ export function CollageHero({
   onOpenPhoto?: ((index: number) => void) | undefined;
   /** Their Business Name Font, once they pick one. */
   pickedNameStyle: TextStyle | null;
+  /** The picked font is a handwritten script: the name as they wrote it, at
+   *  the script's own size and without the spaced capitals. */
+  pickedNameScript?: boolean;
   renderLogo: (size: number) => React.ReactNode;
   tick: React.ReactNode;
   details: React.ReactNode;
@@ -120,12 +124,16 @@ export function CollageHero({
         />
         <View style={styles.nameWrap} pointerEvents="none" accessible accessibilityRole="header" accessibilityLabel={name}>
           <Text
-            style={[styles.name, { fontSize: nameSize, lineHeight: Math.round(nameSize * 1.3), letterSpacing: nameSize * 0.34 }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }]}
+            style={
+              pickedNameStyle && pickedNameScript
+                ? [styles.name, styles.scriptName, pickedNameStyle]
+                : [styles.name, { fontSize: nameSize, lineHeight: Math.round(nameSize * 1.3), letterSpacing: nameSize * 0.34 }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }]
+            }
             numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.6}
           >
-            {name.toUpperCase()}
+            {pickedNameStyle && pickedNameScript ? name : name.toUpperCase()}
           </Text>
           {tagline ? <Text style={styles.tagline} numberOfLines={2}>{tagline}</Text> : null}
         </View>
@@ -147,6 +155,8 @@ const styles = StyleSheet.create({
   nameWrap: { position: "absolute", left: 14, right: 14, bottom: 22, alignItems: "center" },
   // The spacing also trails the last letter, so it's padded back on the left to stay centred.
   name: { fontFamily: "Jost-Light", color: "#FFFFFF", textAlign: "center", paddingLeft: 8 },
+  // A script's loops reach past its letters: room either side so a phone doesn't crop them.
+  scriptName: { paddingHorizontal: 14 },
   tagline: { fontFamily: "Archivo-ExtraBold", fontSize: 10, lineHeight: 14, letterSpacing: 0.3, color: "#FFFFFF", textAlign: "center", marginTop: 4 },
   // The details on the left, the logo on the right, on one line.
   foot: { flexDirection: "row", alignItems: "center", marginTop: 16, paddingHorizontal: 16, gap: 12 },
