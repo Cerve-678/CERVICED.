@@ -63,8 +63,8 @@ describe('theme collections', () => {
   it('carries the existing picks and the six new chic, clean and bold sets', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
     // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
-    // Grey & Black moved in to Atelier.
-    expect(picked).toHaveLength(49);
+    // Grey & Black moved in to Atelier. Six more Terra sets the same day.
+    expect(picked).toHaveLength(55);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -118,6 +118,21 @@ describe('theme collections', () => {
     expect(sets.filter(t => t.collection === 'board')).toHaveLength(9);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
+      const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
+      const heroInk = isDarkColor(theme.tokens.gradient[0]) ? '#FFFFFF' : '#26201E';
+      const key = theme.key;
+      expect({ key, accentOnSheet: contrast(theme.tokens.accent, sheet) >= 3 }).toEqual({ key, accentOnSheet: true });
+      expect({ key, heroFrom: contrast(heroInk, theme.tokens.gradient[0]) >= 4.5 }).toEqual({ key, heroFrom: true });
+      expect({ key, heroTo: contrast(heroInk, theme.tokens.gradient[1]) >= 4.5 }).toEqual({ key, heroTo: true });
+    }
+  });
+
+  it('fills Terra with Desert Rose and six more earth tones (2026-12-02), each readable on its hero and content area', () => {
+    const terra = PROVIDER_THEMES.filter(t => t.collection === 'terra');
+    expect(terra.map(t => t.name)).toEqual([
+      'Desert Rose', 'Terracotta', 'Saffron & Clay', 'Rust & Olive', 'Adobe', 'Ochre & Umber', 'Cinnamon & Sage',
+    ]);
+    for (const theme of terra) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
       const heroInk = isDarkColor(theme.tokens.gradient[0]) ? '#FFFFFF' : '#26201E';
       const key = theme.key;
