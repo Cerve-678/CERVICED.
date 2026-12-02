@@ -117,6 +117,7 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
   waitlist_slot_available: 'Waitlist',
   waitlist_joined: 'Waitlist',
   terms_updated: 'Terms',
+  welcome: 'Welcome',
   promotion: 'Offer',
   new_provider: 'New provider',
   provider_saved: 'Saves',

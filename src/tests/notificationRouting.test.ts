@@ -322,6 +322,24 @@ describe('notification preferences gate the push', () => {
     expect(tapHandler()).not.toContain('openLegalPage');
   });
 
+  it('welcomes each new hat once, as a notice that opens nothing', () => {
+    const muted = new Set([...clientMap(), ...providerMap()].map(entry => entry.type));
+    expect(muted).not.toContain('welcome');
+    const sql = read('supabase', 'migrations', '20261202200000_welcome_notifications.sql');
+    // Written by DB triggers, so the CHECK must allow it or every insert fails.
+    expect(sql).toContain("ARRAY['welcome']");
+    // New sign-ups only: triggers, never a backfill over existing accounts.
+    expect(sql).toContain('AFTER INSERT OR UPDATE OF has_client_profile ON public.users');
+    expect(sql).toContain('AFTER INSERT OR UPDATE OF user_id ON public.providers');
+    expect(sql).not.toMatch(/INSERT INTO public\.notifications[\s\S]*SELECT[\s\S]*FROM public\.users/);
+    // Once per user per hat, and a failure never blocks the sign-up.
+    expect(sql).toContain("n.type = 'welcome' AND n.recipient_role = p_role");
+    expect(sql).toContain('EXCEPTION WHEN OTHERS THEN');
+    expect(read('src', 'types', 'database.ts')).toContain('| "welcome"');
+    expect(notificationsScreen()).toContain("n.type === 'welcome' ? false");
+    expect(tapHandler()).toMatch(/type === 'welcome'\) \{\s+openNotifications\(\)/);
+  });
+
   it('saves each hat without overwriting the other hat\'s keys', () => {
     const service = databaseService();
     const section = service.slice(

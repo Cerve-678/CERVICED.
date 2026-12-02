@@ -76,7 +76,7 @@ interface Notification {
       | 'fee_payment_requested' | 'fee_paid_by_client' | 'fee_payment_lapsed' | 'tip_received'
       | 'payout_debt_recorded' | 'payout_debt_recovered'
       | 'refund_requested' | 'refund_request_updated' | 'payment_refunded' | 'payout_failed'
-      | 'terms_updated'
+      | 'terms_updated'      | 'welcome'
       | 'payment_success'     | 'payment_not_completed' | 'new_provider'
       | 'reschedule_request' | 'reschedule_provider_response'
       | 'reschedule_confirmed'| 'reschedule_declined' | 'reschedule_expired'
@@ -209,8 +209,8 @@ const INLINE_ACTION_TYPES: ReadonlySet<string> = new Set(['booking_reminder', 'b
  * booking detail is still the destination of its View Booking button.
  */
 const opensSomewhere = (n: { type: string; actionable: boolean; bookingId?: string | undefined }, isProvider: boolean): boolean =>
-  // A Terms change is only a notice: its pop-up has no button.
-  n.type === 'terms_updated' ? false :
+  // A Terms change and a welcome are only notices: their pop-ups have no button.
+  n.type === 'terms_updated' || n.type === 'welcome' ? false :
   n.actionable || n.type === 'follow_request' ||
   (isProvider && n.type === 'booking_confirmed' && !!n.bookingId);
 // Providers need a direct route to act on an incoming booking and to inspect a
@@ -1020,7 +1020,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
     if (type === 'payment_not_completed') return '#FF9500';
     // Money that didn't reach the provider: they need to act.
     if (type === 'payout_failed') return '#FF9500';
-    if (type === 'terms_updated') return P.accentText;
+    if (type === 'terms_updated' || type === 'welcome') return P.accentText;
     if (['booking_confirmed', 'payment_success', 'reschedule_confirmed', 'booking_in_progress', 'intake_form_completed', 'address_released'].includes(type)) return '#4CAF50';
     // Amber, not the red used by _declined/_cancelled: nothing was decided and
     // the booking itself is untouched, so red would read as "your appointment
