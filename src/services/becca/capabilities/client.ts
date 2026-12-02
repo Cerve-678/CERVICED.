@@ -4367,8 +4367,9 @@ const paymentsHelp: Capability = {
       default:
         return {
           text:
-            "## Paying\nYou pay by card at checkout in the app, and your card details only go to Stripe. " +
-            "Some providers take a deposit when you book, and the rest is paid at the appointment.",
+            "## Paying\nYou pay in the app at checkout, and your card details only go to Stripe. " +
+            "Some providers take only a deposit when you book. The rest is settled directly with them, " +
+            "and CERVICED doesn't collect or track it.",
           suggestions: [
             navChip("cards", "Payment methods", "Profile", { profileScreen: "PaymentMethods" }),
             navChip("cart", "Open cart", "CartMain"),

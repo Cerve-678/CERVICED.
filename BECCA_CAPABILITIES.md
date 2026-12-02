@@ -269,7 +269,7 @@ existing:
 | "Can I reschedule / cancel / refund / mark a no-show / charge a late fee?" | `getProviderUpcomingBookings`, `getProviderBookingsByDateRange` | ✅ built 2026-12-02 (`pv.booking_action`): names the button on the booking page and opens the bookings it applies to (reschedule opens straight into the sheet). Becca never does the action herself |
 | "Any requests waiting?" | `getProviderUpcomingBookings` (pending, not yet started) | ✅ built 2026-12-02, same capability |
 | "Add a booking / a walk-in" | → deep-link Add Booking | ✅ built 2026-12-02 (`pv.add_booking`) |
-| "Change my password / log out / delete my account / go live / ID check / tax" | → deep-link Profile tab, Home, Payments | ✅ built 2026-12-02 (`pv.account`). Tax: says CERVICED doesn't work it out or file it, and points at Payments & payouts for the figures |
+| "Change my password / log out / delete my account / go live / ID check / tax" | → deep-link Profile tab, Home, Payments | ✅ built 2026-12-02 (`pv.account`). Tax: says it's the provider's own responsibility, that CERVICED reports earnings to HMRC (Provider Terms §14), and points at Payments & payouts. Money and tax wording must stay in step with the Terms and Help Centre |
 | Proactive: "3 clients haven't filled forms for tomorrow" | daily digest |
 
 💰 **Hard boundary:** Becca must never report, total, or attest to money that

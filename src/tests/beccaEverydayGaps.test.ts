@@ -210,7 +210,7 @@ describe("pv.add_booking and pv.account", () => {
     ["delete my account", /Delete Account/],
     ["go live", /Home screen/],
     ["verify my id", /Stripe/],
-    ["tax", /doesn.t work out or file/],
+    ["tax", /responsible for your own tax/],
   ])("%p", async (message, expected) => {
     const result = await getCapability("pv.account", "provider")!.run(ctx("provider", message));
     expect(result.text).toMatch(expected);

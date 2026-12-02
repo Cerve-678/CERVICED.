@@ -1569,7 +1569,7 @@ const bookingAction: Capability = {
         ? "## Mark a no-show\nOnce their start time has passed, open the booking and tap **No Show**. " +
           "If your policy has a no-show fee, a **Charge** button then shows on that booking."
         : "## Charge a late or no-show fee\nIf a client cancels late or doesn't turn up, open that booking and tap **Charge**. " +
-          "It only shows when your policy has that fee, and it's charged to the card the client booked with, within 24 hours of the appointment.";
+          "It only shows when your policy has that fee, and it's charged to the client's saved card, within 24 hours after the appointment ends.";
       return {
         text: rows.length > 0 ? `${text}\n\nYour latest appointments:` : text,
         suggestions: [
@@ -1700,23 +1700,25 @@ const account: Capability = {
         return {
           text:
             "## Delete your account\nGo to **Profile → Account Info** and tap **Delete Account**. " +
-            "It tells you exactly what's removed before you confirm.",
+            "It explains what happens before you confirm.",
           suggestions: profileChip,
         };
       case "verify":
         return {
           text:
             "## Checking your ID\nStripe checks who you are when you connect your bank account to get paid. " +
-            "If it needs anything else from you, **Payments & payouts** says so.",
+            "CERVICED may also ask for details UK law requires, like your National Insurance number or UTR. " +
+            "If anything is needed, **Payments & payouts** says so.",
           suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
         };
       case "tax":
         return {
           text:
-            "## Tax\nCERVICED doesn't work out or file your tax. " +
+            "## Tax\nYou're responsible for your own tax. " +
             (linkOnly
               ? "Bookings on your own booking site aren't seen by CERVICED at all."
-              : "What you've been paid through the app is in **Payments & payouts** if you need it for your records."),
+              : "As UK law requires, CERVICED reports what you earn through the app to HMRC each year " +
+                "(Provider Terms, section 14). What you've been paid is in **Payments & payouts** for your records."),
           suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
         };
       default:
