@@ -30,4 +30,17 @@ describe('My Profile logo opens the profile as a plain preview', () => {
   it('hides the header, and so every header button, for that preview', () => {
     expect(profile).toMatch(/if \(asOwnPreview\) \{\s+navigation\.setOptions\(\{ headerShown: false \}\);\s+return;/);
   });
+
+  it('shows Book in the preview even before Stripe is set up (user, 2026-12-02)', () => {
+    expect(profile).toContain(
+      '(canBookProvider && onlineBookingOpen) || (asOwnPreview && viewerChecked && providerDbId !== null)',
+    );
+    expect(profile).toContain('onlineBookingPending={provider && !asOwnPreview ? !onlineBookingOpen : false}');
+  });
+});
+
+describe('No page style says "Kind Words" (user, 2026-12-02)', () => {
+  it('is gone from every heading set', () => {
+    expect(read('src', 'features', 'providers', 'ProfilePageStyle.tsx')).not.toMatch(/"kind words"/i);
+  });
 });
