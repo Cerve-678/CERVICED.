@@ -5,7 +5,7 @@
 
 #generated
 
-**4733 functions** across **757 files**.
+**4739 functions** across **757 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -726,7 +726,7 @@
 ### `src/web/` (16)
 - `browserChrome.ts` — toHex · **useBrowserChromeColour** · **useHeroTopColour**
 - `ManageBookingPage.tsx` — cancel · cancelRefund · confirmCopy · gbp · **ManageBookingPage** · Notice · problemFor · read · Row · sendCode · useLinkKey
-- `ProviderWebPage.tsx` — additionalInfo · bookingSheetShown · changeBooking · checkoutShown · closeBookingSheet · closeCheckout · contactDetails · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
+- `ProviderWebPage.tsx` — additionalInfo · bookingSheetShown · changeBooking · changeBookingNow · checkoutShown · closeBookingSheet · closeBookingSheetNow · closeCheckout · closeCheckoutNow · contactDetails · goBackSheets · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · onPop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · pushSheetEntry · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
 - `SiteApp.tsx` — page · SiteApp · SitePage
 - `SiteMessagePage.tsx` — **SiteLoadingPage** · **SiteMessagePage**
 - `sitePath.ts` — **parseSitePath**
