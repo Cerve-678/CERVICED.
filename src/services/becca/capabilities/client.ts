@@ -4292,7 +4292,7 @@ const runningLate: Capability = {
     const next = sortUpcoming(bookings)[0];
     if (!next) {
       return {
-        text: "You don’t have an upcoming booking, so there’s no one to let know.",
+        text: "You haven’t got anything booked, so you’re all good.",
         suggestions: [navChip("all", "Open bookings", "Bookings")],
       };
     }
@@ -4306,7 +4306,7 @@ const runningLate: Capability = {
       : [];
     return {
       text:
-        `Let ${next.providerName} know. Open your chat with them and tap **Running late** to send a quick message.`,
+        `No problem, let ${next.providerName} know. In your chat, tap **Running late** to send a quick message.`,
       card: bookingTicket(next, "YOUR NEXT"),
       suggestions: [
         ...chat,
@@ -4344,32 +4344,31 @@ const paymentsHelp: Capability = {
     switch (paymentsTopic(rawMessage)) {
       case "receipt":
         return {
-          text: "## Receipts\nOpen the booking in **Bookings** and tap **View Receipt**. **Share Receipt** saves it as a PDF.",
+          text: "## Receipts\nOpen your booking and tap **View Receipt**. You can share it from there too.",
           suggestions: [bookingsChip],
         };
       case "tip":
         return {
-          text: "## Tipping\nYes, from your booking, for 48 hours after the appointment. Your provider gets the whole tip. Tips can't be refunded.",
+          text: "## Tipping\nYes! Open your booking and tap **Tip**. You can tip for 2 days after your appointment, and your provider gets all of it.",
           suggestions: [bookingsChip],
         };
       case "gift":
         return {
-          text: "CERVICED doesn't have gift cards yet.",
+          text: "We don't have gift cards yet.",
           suggestions: [askChip("find", "Find someone", "Find me a provider")],
         };
       case "friend":
         return {
           text:
-            "Each booking is for one person, so your friend books their own on CERVICED. " +
-            "If you'd like to go together, message the provider to check they can fit you both in.",
+            "Each booking is just for you, so your friend can book their own. " +
+            "Going together? Message the provider and they’ll let you know if they can fit you both in.",
           suggestions: [askChip("find", "Find someone", "Find me a provider")],
         };
       default:
         return {
           text:
-            "## Paying\nYou pay in the app at checkout, and your card details only go to Stripe. " +
-            "Some providers take only a deposit when you book. The rest is settled directly with them, " +
-            "and CERVICED doesn't collect or track it.",
+            "## Paying\nYou pay in the app when you check out. " +
+            "If a provider only takes a deposit, you sort the rest out with them directly.",
           suggestions: [
             navChip("cards", "Payment methods", "Profile", { profileScreen: "PaymentMethods" }),
             navChip("cart", "Open cart", "CartMain"),

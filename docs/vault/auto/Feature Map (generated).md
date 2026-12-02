@@ -93,7 +93,7 @@ Curated: [[Payments]] · **267 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/pl/providerBusiness.ts` _(74)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(74)_
-- `src/services/becca/capabilities/client.ts` _(66)_
+- `src/services/becca/capabilities/client.ts` _(65)_
 - `src/services/database/edgeFunctions.ts` _(65)_
 - `src/services/bookingService.ts` _(64)_
 - `src/types/database.ts` _(62)_
@@ -110,7 +110,7 @@ Curated: [[Payments]] · **267 files**
 ## Booking flow
 Curated: [[Booking Flow]] · **511 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
-- `src/services/becca/capabilities/client.ts` _(652)_
+- `src/services/becca/capabilities/client.ts` _(649)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(585)_
 - `src/screens/client/CartScreen.tsx` _(576)_
 - `src/contexts/BookingContext.tsx` _(541)_
@@ -123,7 +123,7 @@ Curated: [[Booking Flow]] · **511 files**
 - `src/screens/client/RescheduleScreen.tsx` _(192)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
-- `src/services/becca/capabilities/provider.ts` _(176)_
+- `src/services/becca/capabilities/provider.ts` _(166)_
 - `src/services/database/edgeFunctions.ts` _(165)_
 - `src/services/becca/engine.ts` _(148)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
@@ -267,7 +267,7 @@ Curated: [[Booking Flow]] · **310 files**
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
 - `src/screens/provider/InfoRegScreen.tsx` _(67)_
-- `src/services/becca/capabilities/provider.ts` _(65)_
+- `src/services/becca/capabilities/provider.ts` _(64)_
 - `src/screens/shared/NotificationsScreen.tsx` _(63)_
 - `src/features/cart/StripePaymentSheet.tsx` _(61)_
 - `src/services/bookingService.ts` _(60)_
@@ -364,7 +364,7 @@ Curated: [[Payments]] · **140 files**
 - `src/services/AvailabilityService.ts` _(33)_
 - `src/screens/client/PaymentMethodsScreen.tsx` _(32)_
 - `src/web/webCheckout.ts` _(31)_
-- `src/services/becca/capabilities/client.ts` _(29)_
+- `src/services/becca/capabilities/client.ts` _(28)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_
 - `src/services/databaseService.ts` _(19)_
 - `src/services/stripeService.ts` _(17)_

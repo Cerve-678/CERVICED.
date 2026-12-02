@@ -1546,10 +1546,8 @@ const bookingAction: Capability = {
     if (act === "refund") {
       return {
         text:
-          "## Issue a refund\n" +
-          "Open the booking, tap **⋯** at the top and choose **Issue a refund**. " +
-          "You can give back some or all of what the client paid in the app. " +
-          "Past bookings are in your booking history.",
+          "## Refund a client\n" +
+          "Open the booking, tap **⋯** and choose **Issue a refund**. You can refund all of it or just part.",
         suggestions: [historyChip, navChip("payments", "Payments & payouts", "payments")],
       };
     }
@@ -1566,10 +1564,9 @@ const bookingAction: Capability = {
         .reverse()
         .slice(0, 4);
       const text = act === "noShow"
-        ? "## Mark a no-show\nOnce their start time has passed, open the booking and tap **No Show**. " +
-          "If your policy has a no-show fee, a **Charge** button then shows on that booking."
-        : "## Charge a late or no-show fee\nIf a client cancels late or doesn't turn up, open that booking and tap **Charge**. " +
-          "It only shows when your policy has that fee, and it's charged to the client's saved card, within 24 hours after the appointment ends.";
+        ? "## No-show\nOpen the booking and tap **No Show**. If you have a no-show fee, you can charge it from the same booking."
+        : "## Late or no-show fee\nOpen the booking and tap **Charge**. " +
+          "You'll see it if your policies include that fee, and you've got 24 hours after the appointment ends.";
       return {
         text: rows.length > 0 ? `${text}\n\nYour latest appointments:` : text,
         suggestions: [
@@ -1586,7 +1583,7 @@ const bookingAction: Capability = {
       const requests = upcoming.filter((r) => r.status === "pending" && !startHasPassed(r, now));
       if (requests.length === 0) {
         return {
-          text: "No booking requests waiting for you right now.",
+          text: "No requests waiting. You're all caught up.",
           suggestions: [
             askChip("today", "What's on today?", "What's on today?"),
             navChip("automations", "Auto-confirm settings", "automations"),
@@ -1597,7 +1594,7 @@ const bookingAction: Capability = {
       return {
         text:
           `You've got **${n}** request${n === 1 ? "" : "s"} waiting. ` +
-          `Open ${n === 1 ? "it" : "each one"} to **Confirm Booking** or **Decline Booking**.`,
+          `Open ${n === 1 ? "it" : "one"} to accept or decline.`,
         card: {
           title: "REQUESTS",
           meta: `${n} waiting`,
@@ -1616,13 +1613,11 @@ const bookingAction: Capability = {
     // answered, not moved, so it isn't offered here.
     const accepted = upcoming.filter((r) => r.status === "confirmed").slice(0, 4);
     const text = act === "cancel"
-      ? "## Cancel a booking\nOpen the booking and tap **Cancel Booking**. " +
-        "For a request you haven't accepted yet, tap **Decline Booking** instead."
-      : "## Move a booking\nOpen the booking and tap **Reschedule**. " +
-        "Add the dates and times you can do, and your client picks one to confirm.";
+      ? "## Cancel a booking\nOpen the booking and tap **Cancel Booking**. If it's still a request, tap **Decline Booking**."
+      : "## Move a booking\nOpen the booking and tap **Reschedule**. Pick some times that work for you, and your client chooses one.";
     if (accepted.length === 0) {
       return {
-        text: `${text}\n\nYou don't have any upcoming bookings right now.`,
+        text: `${text}\n\nYou've got nothing coming up right now.`,
         suggestions: [historyChip],
       };
     }
@@ -1650,8 +1645,8 @@ const addBooking: Capability = {
     const walkIn = /\bwalk[ -]?ins?\b/i.test(rawMessage);
     return {
       text:
-        "## Add a booking\nOpen **Add Booking** to book a client in yourself, like a walk-in or someone who got in touch another way." +
-        (walkIn ? "\n\nTo show clients you take walk-ins, switch on **Walk-ins welcome** in Scheduling & Availability." : ""),
+        "## Add a booking\nTap below to book someone in yourself, like a walk-in." +
+        (walkIn ? "\n\nWant clients to know you take walk-ins? Turn on **Walk-ins welcome** in your settings." : ""),
       suggestions: [
         navChip("addBooking", "Add a booking", "addBooking"),
         ...(walkIn ? [navChip("walk-ins", "Walk-ins setting", "bookingRules")] : []),
@@ -1693,39 +1688,36 @@ const account: Capability = {
     const profileChip = linkOnly ? [] : [navChip("account", "Open Profile", "account")];
     switch (topic) {
       case "password":
-        return { text: "## Change your password\nGo to **Profile → Change Password**.", suggestions: profileChip };
+        return { text: "## Change your password\nGo to **Profile**, then **Change Password**.", suggestions: profileChip };
       case "logout":
         return { text: "## Log out\nGo to **Profile** and tap **Log Out** at the bottom.", suggestions: profileChip };
       case "delete":
         return {
           text:
-            "## Delete your account\nGo to **Profile → Account Info** and tap **Delete Account**. " +
-            "It explains what happens before you confirm.",
+            "## Delete your account\nGo to **Profile**, then **Account Info**, and tap **Delete Account**. " +
+            "It'll explain what happens before anything's deleted.",
           suggestions: profileChip,
         };
       case "verify":
         return {
           text:
-            "## Checking your ID\nStripe checks who you are when you connect your bank account to get paid. " +
-            "CERVICED may also ask for details UK law requires, like your National Insurance number or UTR. " +
-            "If anything is needed, **Payments & payouts** says so.",
+            "## ID check\nThis happens when you set up getting paid. If anything else is needed, you'll see it in **Payments & payouts**.",
           suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
         };
       case "tax":
         return {
           text:
-            "## Tax\nYou're responsible for your own tax. " +
+            "## Tax\nYour tax is yours to sort. " +
             (linkOnly
-              ? "Bookings on your own booking site aren't seen by CERVICED at all."
-              : "As UK law requires, CERVICED reports what you earn through the app to HMRC each year " +
-                "(Provider Terms, section 14). What you've been paid is in **Payments & payouts** for your records."),
+              ? "We don't see bookings on your own booking site."
+              : "We let HMRC know what you've earned through CERVICED each year, and everything you've been paid is in **Payments & payouts**."),
           suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
         };
       default:
         return {
           text: linkOnly
-            ? "## Going live\nYour Home screen shows what's left to do: your logo, your About, your opening hours and at least one portfolio photo. Once they're done, clients can find you in Search."
-            : "## Going live\nYour Home screen shows what's left to do. Once every step is done, clients can find you in Search.",
+            ? "## Going live\nYour Home screen shows what's left: your logo, About, opening hours and a portfolio photo. Once they're done, clients can find you."
+            : "## Going live\nYour Home screen shows what's left to do. Once it's all done, clients can find you.",
           suggestions: linkOnly ? [] : [navChip("home", "Open Home", "home")],
         };
     }

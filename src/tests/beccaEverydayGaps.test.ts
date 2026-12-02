@@ -165,8 +165,7 @@ describe("pv.booking_action", () => {
       row("b2", "pending", "2026-12-04", "11:00:00", "Jo"),
     ]);
     const result = await run("any pending requests");
-    expect(result.text).toMatch(/\*\*1\*\* request waiting\. Open it/);
-    expect(result.text).toMatch(/Confirm Booking/);
+    expect(result.text).toMatch(/\*\*1\*\* request waiting\. Open it to accept or decline/);
     expect((result.suggestions ?? []).map((s) => s.id)).toContain("booking-b2");
     expect((result.suggestions ?? []).map((s) => s.id)).not.toContain("booking-b1");
   });
@@ -174,7 +173,7 @@ describe("pv.booking_action", () => {
   it("says so plainly when no request is waiting", async () => {
     mockedUpcoming.mockResolvedValue([row("b1", "confirmed", "2026-12-03", "10:00:00", "Amara")]);
     const result = await run("any pending requests");
-    expect(result.text).toMatch(/No booking requests/);
+    expect(result.text).toMatch(/No requests waiting/);
   });
 
   it("offers a no-show only for appointments that have already started", async () => {
@@ -209,8 +208,8 @@ describe("pv.add_booking and pv.account", () => {
     ["log out", /Log Out/],
     ["delete my account", /Delete Account/],
     ["go live", /Home screen/],
-    ["verify my id", /Stripe/],
-    ["tax", /responsible for your own tax/],
+    ["verify my id", /setting up getting paid|set up getting paid/],
+    ["tax", /yours to sort/],
   ])("%p", async (message, expected) => {
     const result = await getCapability("pv.account", "provider")!.run(ctx("provider", message));
     expect(result.text).toMatch(expected);
@@ -240,15 +239,15 @@ describe("booking.running_late and account.payments_help", () => {
 
   it("has nothing to tell anyone when there's no booking", async () => {
     const result = await getCapability("booking.running_late", "client")!.run(ctx("client", "running late"));
-    expect(result.text).toMatch(/don.t have an upcoming booking/);
+    expect(result.text).toMatch(/haven.t got anything booked/);
   });
 
   it.each([
-    ["how do i pay", /checkout/],
-    ["can i tip", /48 hours/],
+    ["how do i pay", /check out/],
+    ["can i tip", /2 days/],
     ["my receipts", /View Receipt/],
     ["gift card", /gift cards/],
-    ["can i bring a friend", /one person/],
+    ["can i bring a friend", /just for you/],
   ])("%p", async (message, expected) => {
     const result = await getCapability("account.payments_help", "client")!.run(ctx("client", message));
     expect(result.text).toMatch(expected);
