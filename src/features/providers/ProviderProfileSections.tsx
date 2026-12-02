@@ -25,7 +25,9 @@ import {
   PageSectionHeading,
   pourBandStyle,
   pourPalette,
+  sectionAccent,
   sectionInk,
+  onAccentInk,
   sheetInk,
   showsDividerAbove,
   usePourPalette,
@@ -200,7 +202,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
             index === openingHours.length - 1 && styles.lastRow,
           ]}
         >
-          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? palette.accent : ink.sub }]}>
+          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? sectionAccent(palette) : ink.sub }]}>
             {day.label}
           </Text>
           <Text style={[styles.hoursValue, { color: day.isOpen ? ink.text : ink.sub }]}>
@@ -301,7 +303,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         onPress={onGetInTouch}
         activeOpacity={0.8}
       >
-        <Text style={styles.contactButtonText}>{tr('discover.profile.getInTouch')}</Text>
+        <Text style={[styles.contactButtonText, { color: onAccentInk(palette.accent).text }]}>{tr('discover.profile.getInTouch')}</Text>
       </TouchableOpacity>
     </PageSection>
   );
@@ -1092,7 +1094,8 @@ const styles = StyleSheet.create({
   pairLabelSpaced: { fontFamily: "Montserrat-ExtraBold", letterSpacing: 1.6 },
   pairValueSpaced: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1 },
   contactButton: { minHeight: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 18 },
-  contactButtonText: { color: "#fff", fontFamily: "BakbakOne-Regular", fontSize: 13 },
+  // Its colour is the ink that reads on the accent (a pale accent got white words).
+  contactButtonText: { fontFamily: "BakbakOne-Regular", fontSize: 13 },
   infoBlock: { marginTop: 16 },
   infoBlockFirst: { marginTop: 0 },
   infoLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 11, marginBottom: 7, textTransform: "uppercase", letterSpacing: 0.5 },

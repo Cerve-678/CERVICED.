@@ -14,7 +14,7 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
-import { blend, isDarkColor } from "../../../constants/providerThemes";
+import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 
 /** The cream paper of the portfolio's clipped prints. */
 export const CALLING_CARD_PAPER = "#F4EBDD";
@@ -120,7 +120,9 @@ export function CallingCardHero({
   tick: React.ReactNode;
 }) {
   const ink = callingCardInk(accent, cardColour);
-  const sub = blend(ink, cardColour, 0.35);
+  // Quieter than the name, but never so faint it stops reading (a gold accent on white).
+  const softer = blend(ink, cardColour, 0.35);
+  const sub = contrastRatio(softer, cardColour) >= 4.5 ? softer : ink;
   const rule = blend(ink, cardColour, 0.8);
   return (
     <View style={hero.wrap}>
