@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   View,
   TouchableOpacity,
   PanResponder,
@@ -118,11 +119,15 @@ export default function IslandPillTabBar({ state, descriptors, navigation }: Bot
     || (focusedRouteOptions?.tabBarStyle as { display?: string } | undefined)?.display === 'none';
   const forceHideProgress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    // Bring the bar back sooner on regular screens: 70ms, starting fast and
+    // settling, so it's most of the way up almost at once (owner, 2026-12-02:
+    // "how it is now but just a bit faster"). Explore keeps its own
+    // scroll-driven reveal timing, and its stack transitions stay as they are.
+    const quickReturn = !forceHidden && focusedTab?.name !== 'Explore';
     Animated.timing(forceHideProgress, {
       toValue: forceHidden ? 1 : 0,
-      // Bring the bar back sooner on regular screens. Explore keeps its own
-      // scroll-driven reveal timing, and its stack transitions stay as they are.
-      duration: !forceHidden && focusedTab?.name !== 'Explore' ? 100 : 220,
+      duration: quickReturn ? 70 : 220,
+      ...(quickReturn ? { easing: Easing.out(Easing.cubic) } : null),
       useNativeDriver: true,
     }).start();
   }, [forceHidden, forceHideProgress, focusedTab?.name]);
