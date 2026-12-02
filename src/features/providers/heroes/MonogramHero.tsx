@@ -129,8 +129,10 @@ const styles = StyleSheet.create({
   // the mark itself is just the ink, so the name below sits close.
   mark: { marginTop: 18, marginBottom: 14, overflow: "visible" },
   letter: { position: "absolute", includeFontPadding: false, textAlign: "left" },
-  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4, maxWidth: "100%" },
-  name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 6, textAlign: "center", flexShrink: 1 },
-  facts: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 16, letterSpacing: 2.4, marginTop: 8, textAlign: "center" },
-  details: { alignItems: "center", alignSelf: "stretch", marginTop: 18 },
+  // Spaced caps, but close enough to read as words (owner, 2026-12-02: the
+  // wider spacing read as loose letters).
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 2, maxWidth: "100%" },
+  name: { fontFamily: "TenorSans_400Regular", fontSize: 15, lineHeight: 22, letterSpacing: 3, textAlign: "center", flexShrink: 1 },
+  facts: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 16, letterSpacing: 1.4, marginTop: 5, textAlign: "center" },
+  details: { alignItems: "center", alignSelf: "stretch", marginTop: 14 },
 });
