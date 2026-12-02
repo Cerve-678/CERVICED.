@@ -5,7 +5,7 @@
 
 #generated
 
-**4707 functions** across **753 files**.
+**4710 functions** across **755 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -504,7 +504,7 @@
 - `SearchScreen.tsx` — activeFilterChips · add · clearFilter · description · filteredProviders · formatPriceRange · handleEndReached · handleFilterPress · handleProviderPress · handleRefresh · handleSearchChange · handleServicePress · handleServiceProviderPress · keyOf · loadListingCards · mapDbToCardData · mapListingToCardData · providerRatings · providersWithAvailability · providersWithDistance · providersWithPriceRange · providersWithSpecialties · queryMatchedServiceIds · renderHeader · resetFilters · resultRows · run · SearchScreen · serviceFacetById · serviceIdsKey · serviceMatchByProviderId · specialityMatchIds · specialityOptions · titleCaseSpeciality · updateCityFilter · updateFilter · updateSpecialtyFilter · visibleRows · visibleServices
 - `UserProfileScreen.tsx` — handleBiometricToggle · handleLogout · UserProfileScreen
 
-### `src/screens/provider/` (33)
+### `src/screens/provider/` (34)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — AddBookingScreen · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
 - `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · centreChip · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · ProfilePreviewScreen · removeImage · removePortrait · setHeroFrame · showLocked · shownHeroPhotos · uploadBackgroundImage
@@ -538,6 +538,7 @@
 - `ProviderScheduleScreen.tsx` — addSplitPeriod · commitBlockDate · dateToYMD · formatTime · formatYMD · handleAddBlock · handleAddOverride · handleOverrideTimeChange · handleRemoveBlock · handleRemoveOverride · handleSaveHours · handleTimeChange · hhmmss · loadData · makeDefault · openOverrideTimePicker · openTimePicker · ProviderScheduleScreen · removeExtraPeriod · scheduleTabs · timeToDate · toggleDay · toTime
 - `SchedulingScreen.tsx` — chooseHorizonMode · flash · handleSave · releaseStatus · saveReleaseChanges · SchedulingScreen · toggleChip
 - `ServicesPricingScreen.tsx` — flash · handleSave · ServicesPricingScreen · toggleChip
+- `SetupChecklistScreen.tsx` — GroupCard · handleRow · SetupChecklistScreen
 
 ### `src/screens/shared/` (16)
 - `AdminCreateAccountScreen.tsx` — AdminCreateAccountScreen · back · Field · handleCreate · resetForm · shareLogin · signInAsThem · startBlankProvider

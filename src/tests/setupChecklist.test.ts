@@ -137,9 +137,10 @@ describe('setup checklist groups', () => {
 
   it('counts done, required left and suggested left', () => {
     const c = buildSetupChecklist(allDone, extrasDone);
-    expect(c).toMatchObject({ done: 17, total: 17, ratio: 1, requiredLeft: 0, suggestedLeft: 0 });
+    expect(c).toMatchObject({ done: 17, total: 17, ratio: 1, requiredLeft: 0, suggestedLeft: 0, isLive: true });
     const fresh = buildSetupChecklist(status, noExtras);
-    expect(fresh).toMatchObject({ done: 0, requiredLeft: 7, suggestedLeft: 10 });
+    expect(fresh).toMatchObject({ done: 0, requiredLeft: 7, suggestedLeft: 10, isLive: false });
+    expect(c.isLive).toBe(true);
   });
 });
 
@@ -212,13 +213,13 @@ describe('deriveSetupExtras', () => {
 
 describe('setup checklist words', () => {
   it('says how many required and suggested are left', () => {
-    expect(setupLeftWords({ groups: [], done: 5, total: 17, ratio: 5 / 17, requiredLeft: 3, suggestedLeft: 9 }))
+    expect(setupLeftWords({ groups: [], done: 5, total: 17, ratio: 5 / 17, requiredLeft: 3, suggestedLeft: 9, isLive: false }))
       .toBe('3 required · 9 suggested left');
-    expect(setupLeftWords({ groups: [], done: 8, total: 17, ratio: 8 / 17, requiredLeft: 0, suggestedLeft: 9 }))
+    expect(setupLeftWords({ groups: [], done: 8, total: 17, ratio: 8 / 17, requiredLeft: 0, suggestedLeft: 9, isLive: false }))
       .toBe('9 suggested left');
-    expect(setupLeftWords({ groups: [], done: 15, total: 17, ratio: 15 / 17, requiredLeft: 2, suggestedLeft: 0 }))
+    expect(setupLeftWords({ groups: [], done: 15, total: 17, ratio: 15 / 17, requiredLeft: 2, suggestedLeft: 0, isLive: true }))
       .toBe('2 required left');
-    expect(setupLeftWords({ groups: [], done: 17, total: 17, ratio: 1, requiredLeft: 0, suggestedLeft: 0 }))
+    expect(setupLeftWords({ groups: [], done: 17, total: 17, ratio: 1, requiredLeft: 0, suggestedLeft: 0, isLive: true }))
       .toBe("Everything's set up");
   });
 

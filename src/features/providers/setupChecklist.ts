@@ -66,6 +66,9 @@ export interface SetupChecklist {
   ratio: number;
   requiredLeft: number;
   suggestedLeft: number;
+  /** providers.has_gone_live, passed through from GoLiveStatus — the bar is
+   *  amber until it's true. Never re-derived from the rows. */
+  isLive: boolean;
 }
 
 export type ContactGap = 'phoneOrEmail' | 'link';
@@ -250,6 +253,7 @@ export function buildSetupChecklist(status: GoLiveStatus, extras: SetupExtras | 
     ratio: all.length === 0 ? 0 : done / all.length,
     requiredLeft: all.filter(r => !r.done && r.blocking).length,
     suggestedLeft: all.filter(r => !r.done && !r.blocking).length,
+    isLive: status.isLive,
   };
 }
 
@@ -276,10 +280,12 @@ export function firstMissingLine(group: SetupGroup): string {
 /** Where each row is fixed, on the My Profile stack. ownerDetails takes a
  *  param and portfolio opens Edit profile's own gallery, so callers handle
  *  those two themselves. */
-export const SETUP_ROW_SCREENS: Record<
-  Exclude<SetupRowKey, 'ownerDetails'>,
-  keyof ProviderServicesStackParamList
-> = {
+/** Routes on the My Profile stack that can be opened with no params. */
+type NoParamRoute = {
+  [K in keyof ProviderServicesStackParamList]: undefined extends ProviderServicesStackParamList[K] ? K : never;
+}[keyof ProviderServicesStackParamList];
+
+export const SETUP_ROW_SCREENS: Record<Exclude<SetupRowKey, 'ownerDetails'>, NoParamRoute> = {
   profile: 'EditProfile',
   logo: 'EditProfile',
   address: 'EditProfile',
