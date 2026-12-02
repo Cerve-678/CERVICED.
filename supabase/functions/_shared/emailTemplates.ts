@@ -120,6 +120,15 @@ const FONT_LINK =
 
 const SUPPORT_ADDRESS = 'support@cerviced.co';
 
+/**
+ * Where the app buttons go. Gmail removes app links (cerviced://…) so a
+ * button pointing at one does nothing there; these go to a page on
+ * cerviced.co (waitlist/open/index.html) that opens the app. That page only
+ * opens the two places listed here.
+ */
+const OPEN_APP_HOME = 'https://www.cerviced.co/open/?to=home';
+const OPEN_APP_PROFILE = 'https://www.cerviced.co/open/?to=provider/profile';
+
 // Brand assets live in the `public` bucket rather than being attached or
 // inlined: Gmail strips data: URIs, and an attachment is a spam signal.
 // Hosted URLs are the only thing that reliably renders.
@@ -459,8 +468,8 @@ const STORAGE_PUBLIC = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/obje
 const STORAGE_RENDER = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/';
 
 /**
- * A photo or logo link, cropped to exactly `width`×`height` (drawn at twice
- * that for sharp phone screens), or null when it isn't one an email may load.
+ * A photo or logo link, cropped to exactly `width`×`height` (drawn at three
+ * times that, for iPhone screens), or null when it isn't one an email may load.
  *
  * Only our own storage: a provider can set their own logo or photo link, and
  * a picture from anyone else's server would tell them when, and from where, a
@@ -475,7 +484,7 @@ function croppedImage(url: string, width: number, height: number): string | null
   // tidies the path: no dot segments, encoded or not, and no empty segments.
   const rest = u.slice(STORAGE_PUBLIC.length);
   if (/\.\.|%2e|\/\//i.test(rest)) return null;
-  return `${STORAGE_RENDER}${rest}?width=${width * 2}&height=${height * 2}&resize=cover`;
+  return `${STORAGE_RENDER}${rest}?width=${width * 3}&height=${height * 3}&resize=cover`;
 }
 
 /**
@@ -509,6 +518,15 @@ function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
         <td align="center" valign="bottom">${ovalPhoto(P, urls[1], 122, 204)}</td>
         <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[2], 98, 164)}</td>
       </tr></table>`;
+}
+
+/** A provider's own logo, just in a circle, centred: the welcomes' opening
+ *  (user, 2026-12-02: "just in a circle and then the boxes under"). Empty
+ *  when the logo link isn't one an email may load, so the caller falls back. */
+function logoCircle(P: EmailPalette, url: string | null | undefined) {
+  const logo = url ? ovalPhoto(P, url, 140, 140) : '';
+  return logo ? `
+      <div style="padding-top:24px;">${logo}</div>` : '';
 }
 
 /**
@@ -568,7 +586,7 @@ export function clientWelcomeEmail(params: { name: string }) {
           ],
           [{ tone: 'white', label: 'Reminders', html: tileText(P, 'We’ll tell you when you’re due again, and when your favourite providers release new slots.') }],
         ]) +
-        button(P, 'cerviced://home', 'Explore CERVICED'),
+        button(P, OPEN_APP_HOME, 'Explore CERVICED'),
     }),
   };
 }
@@ -587,26 +605,22 @@ export function providerWelcomeEmail(params: { name: string; businessName?: stri
   const P = PLATINUM;
   const [s1, s2, s3, s4] = PROVIDER_GO_LIVE_STEPS;
   const grid = BRAND_PHOTOS.grid;
-  const split = logoSplit(P, params.logoUrl, [
-    { tone: 'key', label: 'Your account', html: tileText(P, 'Set up and ready', true) },
-    { tone: 'mid', label: 'Next', html: tileText(P, 'Four steps, then clients can book you', true) },
-  ]);
+  const logo = logoCircle(P, params.logoUrl);
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — your profile is ready 🎉`,
     html: letter(P, {
       preview: 'Your provider account is set up. Four steps and clients can start booking you.',
       content:
-        (split ? '' : ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
+        (logo || ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(P, 'Your provider account is set up. Four steps and clients can start booking you.') +
-        split +
         tiles(P, [
           [{ tone: 'key', label: 'Step 1', html: tileText(P, s1, true) }, { tone: 'mid', label: 'Step 2', html: tileText(P, s2, true) }],
           [{ tone: 'soft', label: 'Step 3', html: tileText(P, s3, true) }, { tone: 'white', label: 'Step 4', html: tileText(P, s4, true) }],
           [{ tone: 'white', label: 'Good to know', html: tileText(P, 'Clients look at portfolio photos first. Five minutes adding your best work now goes a long way.') }],
         ]) +
-        button(P, 'cerviced://provider/profile', 'Set up my profile') +
+        button(P, OPEN_APP_PROFILE, 'Set up my profile') +
         appHint(P),
     }),
   };
@@ -635,7 +649,7 @@ export function clientHatAddedEmail(params: { name: string }) {
           P,
           'Switch between your two hats any time from your account screen. Your provider profile, services and bookings are untouched, and nothing you do as a client is visible to your own clients.',
         ) +
-        button(P, 'cerviced://home', 'Start browsing', true),
+        button(P, OPEN_APP_HOME, 'Start browsing', true),
     }),
   };
 }
@@ -656,7 +670,7 @@ export function providerHatAddedEmail(params: { name: string; businessName?: str
           `${first ? `Hi ${esc(first)}, your` : 'Your'} CERVICED account now has both hats. Your client side carries on exactly as before, with your bookings and saved providers as they were. Here’s what to do so clients can find and book you.`,
         ) +
         rows(P, PROVIDER_GO_LIVE_STEPS.map((step, i) => [`Step ${i + 1}`, step] as [string, string])) +
-        button(P, 'cerviced://provider/profile', 'Set up my profile') +
+        button(P, OPEN_APP_PROFILE, 'Set up my profile') +
         after(P, 'Switch between your two hats any time from your account screen.'),
     }),
   };
@@ -683,30 +697,30 @@ export function linkOnlyWelcomeEmail(params: { name: string; businessName?: stri
   const first = firstNameOf(params.name);
   const display = params.businessName || first;
   const P = PLATINUM;
-  const split = logoSplit(P, params.logoUrl, [
-    { tone: 'key', label: 'Clients find you', html: tileText(P, 'By name, area and speciality', true) },
-    { tone: 'mid', label: 'Book', html: tileText(P, 'Goes to your own booking page', true) },
-  ]);
+  const logo = logoCircle(P, params.logoUrl);
+  const [s1, s2, s3, s4] = LINK_ONLY_GO_LIVE_STEPS;
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — four steps to go live`,
     html: letter(P, {
       preview: 'Clients find you here and book on your own page. Four quick steps and your profile goes live.',
       content:
-        (split ? '' : heroOval(P, BRAND_PHOTOS.provider)) +
+        (logo || heroOval(P, BRAND_PHOTOS.provider)) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(
           P,
           'Clients find you on CERVICED and tap Book to go straight to your own booking page, so you keep taking bookings exactly where you do now.',
         ) +
-        split +
-        rows(P, LINK_ONLY_GO_LIVE_STEPS.map((step, i) => [`Step ${i + 1}`, step] as [string, string])) +
+        tiles(P, [
+          [{ tone: 'key', label: 'Step 1', html: tileText(P, s1, true) }, { tone: 'mid', label: 'Step 2', html: tileText(P, s2, true) }],
+          [{ tone: 'soft', label: 'Step 3', html: tileText(P, s3, true) }, { tone: 'white', label: 'Step 4', html: tileText(P, s4, true) }],
+        ]) +
         box(
           P,
           'Goes live by itself',
           'The moment all four are done, your profile goes live. Portfolio photos are what clients look at first, so add your best work.',
         ) +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         appHint(P),
     }),
   };
@@ -737,7 +751,7 @@ export function linkOnlyHatAddedEmail(params: { name: string; businessName?: str
           ['Analytics', 'Book taps, profile views and saves'],
         ]) +
         box(P, 'To go live', 'Add your logo, an About, your opening hours and at least one portfolio photo.') +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         appHint(P),
     }),
   };
@@ -761,7 +775,7 @@ export function linkOnlyClientHatAddedEmail(params: { name: string }) {
           `${first ? `Hi ${esc(first)}, you` : 'You'} can now book other beauty professionals for yourself. Your professional profile, portfolio and booking link carry on as before, and nothing you do as a client is shown to your own clients.`,
         ) +
         lede(P, 'Switch between your two hats any time from your account screen. Booked a pro on their own page? Add it to Upcoming so everything stays in one place.') +
-        button(P, 'cerviced://home', 'Start browsing', true),
+        button(P, OPEN_APP_HOME, 'Start browsing', true),
     }),
   };
 }
@@ -810,7 +824,7 @@ export function linkOnlyLiveEmail(params: {
           ? split + after(P, 'Clients who save you hear your announcements. Analytics shows your Book taps, profile views and saves.')
           : standfirst(P, 'Clients can find you by name, category, speciality and area, see your work in Explore, and tap Book to go straight to your own booking page.') +
             fallbackTiles) +
-        button(P, 'cerviced://provider/profile', 'See my profile') +
+        button(P, OPEN_APP_PROFILE, 'See my profile') +
         appHint(P),
     }),
   };
@@ -838,7 +852,7 @@ export function linkOnlyGoLiveReminderEmail(params: {
         headline(P, `${display ? `${esc(display)}, you're` : "You're"} nearly live`) +
         bigType(P, count === 1 ? '1 STEP' : `${count} STEPS`, 'left to go live', 40, true) +
         rows(P, params.remaining.map((step) => ['To do', esc(step)] as [string, string])) +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         after(P, "Your profile isn't showing to clients yet. It goes live by itself once these are done, so clients can find you and tap Book to go straight to your booking page."),
     }),
   };
@@ -1513,7 +1527,7 @@ export function refundRequestedProviderEmail(params: {
           "Nothing has been refunded yet. If you don't reply within 3 days, it goes to Cerviced to review. If you pass it to Cerviced, tell us why and we'll review it against your policy." +
             (held ? ` Your ${held} for this booking is on hold until it's settled.` : ''),
         ) +
-        button(P, 'cerviced://home', 'Open CERVICED') +
+        button(P, OPEN_APP_HOME, 'Open CERVICED') +
         appHint(P),
     }),
   };
@@ -1828,7 +1842,7 @@ export function generalWelcomeEmail(params: {
         eyebrow(P, first ? `Welcome, ${esc(first)}` : 'Welcome') +
         headline(P, 'Beauty at your fingertips') +
         standfirst(P, 'CERVICED is where you find, book and keep the beauty professionals worth going back to — hair, nails, lashes, brows, makeup and skin, all in one place.') +
-        button(P, 'cerviced://home', 'Explore CERVICED') +
+        button(P, OPEN_APP_HOME, 'Explore CERVICED') +
 
         eyebrow(P, 'For booking') +
         headline(P, 'Find someone brilliant, then keep them') +
@@ -1852,7 +1866,7 @@ export function generalWelcomeEmail(params: {
           ['Your diary', 'Your hours and notice, bookings straight in'],
           ['Your terms', 'Deposits and policies, applied at booking'],
         ]) +
-        button(P, 'cerviced://provider/profile', 'Become a provider', true),
+        button(P, OPEN_APP_PROFILE, 'Become a provider', true),
     }),
   };
 }

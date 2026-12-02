@@ -57,8 +57,8 @@ describe('layoutTypeSvg', () => {
     expect(svg).toContain('M0 ');
   });
 
-  it('draws at twice the size by default, for sharp phone screens', () => {
-    expect(layoutTypeSvg(font, { text: 'A', size: 20, width: 60, letterSpacing: 0 })!.width).toBe(120);
+  it('draws at three times the size by default, for sharp iPhone screens', () => {
+    expect(layoutTypeSvg(font, { text: 'A', size: 20, width: 60, letterSpacing: 0 })!.width).toBe(180);
   });
 
   it('refuses a character the font has no glyph for', () => {

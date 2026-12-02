@@ -100,14 +100,14 @@ function wrap(font: TypeFont, words: string[], size: number, spacing: number, wi
 }
 
 /**
- * The SVG, drawn at `scale` times the CSS size so it stays sharp on a phone.
+ * The SVG, drawn at `scale` times the CSS size: 3, for iPhone screens.
  * Null when the font has no glyph for a character (index 0), so the caller can
  * refuse rather than draw an empty box.
  *
  * A word too long for the box shrinks the whole block to fit (down to 60%),
  * rather than running off the edge of the email.
  */
-export function layoutTypeSvg(font: TypeFont, req: TypeRequest, ink = '#161616', scale = 2): { svg: string; width: number; height: number } | null {
+export function layoutTypeSvg(font: TypeFont, req: TypeRequest, ink = '#161616', scale = 3): { svg: string; width: number; height: number } | null {
   for (const char of req.text) {
     if (char !== ' ' && font.charToGlyph(char).index === 0) return null;
   }
