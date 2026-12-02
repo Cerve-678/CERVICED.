@@ -5,7 +5,7 @@
 
 #generated
 
-**4666 functions** across **748 files**.
+**4668 functions** across **749 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -106,7 +106,7 @@
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `PlatformDimensions.ts` — for
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
-- `providerFonts.ts` — **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
+- `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
 - `providerThemes.ts` — **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
@@ -715,7 +715,8 @@
 - `validation.ts` — **getPasswordStrength**
 - `withTimeout.ts` — **withTimeout**
 
-### `src/web/` (15)
+### `src/web/` (16)
+- `browserChrome.ts` — **useBrowserChromeColour**
 - `ManageBookingPage.tsx` — cancel · cancelRefund · confirmCopy · gbp · **ManageBookingPage** · Notice · problemFor · read · Row · sendCode · useLinkKey
 - `ProviderWebPage.tsx` — additionalInfo · changeBooking · closeCheckout · contactDetails · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
 - `SiteApp.tsx` — page · SiteApp · SitePage

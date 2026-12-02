@@ -18,15 +18,16 @@ export interface SiteColours {
   button: string;
   onButton: string;
   danger: string;
+  isDark: boolean;
 }
 
 const LIGHT: SiteColours = {
   bg: '#F5F1EC', card: '#FFFFFF', border: '#E6DDD4', text: '#5C4033', sub: '#8A7466',
-  button: '#5C4033', onButton: '#FFFFFF', danger: '#B3261E',
+  button: '#5C4033', onButton: '#FFFFFF', danger: '#B3261E', isDark: false,
 };
 const DARK: SiteColours = {
   bg: '#1A1815', card: '#24211D', border: '#3A342E', text: '#F5F1EC', sub: '#B5A9A0',
-  button: '#AF9197', onButton: '#FFFFFF', danger: '#F2B8B5',
+  button: '#AF9197', onButton: '#FFFFFF', danger: '#F2B8B5', isDark: true,
 };
 
 function savedSiteTheme(): 'light' | 'dark' | null {

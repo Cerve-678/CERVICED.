@@ -1,3 +1,4 @@
+import { isScriptFont } from '../constants/providerFonts';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
@@ -442,6 +443,7 @@ describe('which styles show the picked name font', () => {
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
       'raw', 'lookbook', 'coverStory',
+      'collage',
     ].sort());
   });
 
@@ -616,8 +618,16 @@ describe('Ledger', () => {
   });
 });
 
+describe('Collage with a picked name font (owner, 2026-12-02)', () => {
+  it('knows a handwritten script, which Collage writes as typed rather than in spaced capitals', () => {
+    expect(isScriptFont('great-vibes')).toBe(true);
+    expect(isScriptFont('playfair-display')).toBe(false);
+    expect(isScriptFont(null)).toBe(false);
+  });
+});
+
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);

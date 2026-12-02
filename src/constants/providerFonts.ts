@@ -95,3 +95,9 @@ export function resolveProviderNameLineHeight(key: string | null | undefined, fo
 export function resolveProviderFontScale(key: string | null | undefined): number {
   return PROVIDER_FONTS.find(font => font.key === key)?.sizeScale ?? 1;
 }
+
+/** Whether a font is a handwritten script (the Signature fonts), which reads
+ *  badly in spaced capitals. */
+export function isScriptFont(key: string | null | undefined): boolean {
+  return PROVIDER_FONTS.find(font => font.key === key)?.collection === 'signature';
+}
