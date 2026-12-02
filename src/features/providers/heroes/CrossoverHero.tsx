@@ -13,9 +13,10 @@
 // each).
 
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
+import { GlowText } from "./NeonHero";
 import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
@@ -25,7 +26,7 @@ export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
   about: ["THE ARTIST", "Meet"],
   policies: ["BOOKING", "Policies"],
   services: ["THE", "Menu"],
-  reviews: ["KIND", "Words"],
+  reviews: ["THE", "Reviews"],
   hours: ["BUSINESS", "Hours"],
   contact: ["CONTACT", "Me"],
   info: ["GOOD TO", "Know"],
@@ -49,12 +50,46 @@ export function crossoverWords(section: PageSectionKey, custom: string | null): 
   return [words.slice(0, -1).join(" ").toUpperCase(), last.charAt(0).toUpperCase() + last.slice(1)];
 }
 
-/** The handwritten word's glow, on a light page as well as a dark one
- *  (owner, 2026-12-02: the script is meant to glow). A pale page takes a
- *  fuller halo, since a soft one barely shows against it. */
-export function crossoverScriptGlow(colour: string, sheet: string): TextStyle {
+/** Room above and below the handwritten word for its glow: iOS cuts a text
+ *  shadow off at the text's box, which showed as a square halo (owner,
+ *  2026-12-02). Padded in, then taken back with a margin, so layout is unchanged. */
+const GLOW_PAD = 18;
+
+/**
+ * Crossover's handwritten word, glowing on a light page as well as a dark one
+ * (owner, 2026-12-02: "more glowy"): Neon's layered halos (GlowText), with
+ * room round the letters so the glow fades out rather than stopping square.
+ */
+export function CrossoverScript({
+  text,
+  colour,
+  sheet,
+  style,
+  containerStyle,
+}: {
+  text: string;
+  colour: string;
+  /** The page's colour: a pale page takes a slightly softer halo. */
+  sheet: string;
+  style: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
   const dark = isDarkColor(sheet);
-  return { textShadowColor: withAlpha(colour, dark ? 0.85 : 0.75), textShadowRadius: dark ? 12 : 10, textShadowOffset: { width: 0, height: 0 } };
+  return (
+    <View style={styles.glowRoom}>
+      <View style={containerStyle}>
+        <GlowText
+          style={[style, styles.glowPad]}
+          tube={colour}
+          glow={dark ? colour : withAlpha(colour, 0.7)}
+          strength={dark ? 0.75 : 0.6}
+          numberOfLines={1}
+        >
+          {text}
+        </GlowText>
+      </View>
+    </View>
+  );
 }
 
 /**
@@ -87,22 +122,20 @@ export function CrossoverTitle({
 }) {
   const [caps, script] = crossoverWords(section, custom);
   const scriptColour = accentOnSheet(accent, sheet, 3);
-  const scriptSize = Math.round(size * 2.5);
+  // A long word (a Custom section's own) drawn smaller to fit the page, at
+  // most 0.6 of the size down; the glow's layers must all be the same size,
+  // so it's sized here rather than with adjustsFontSizeToFit.
+  const fullSize = size * 2.5;
+  const scriptSize = Math.round(Math.max(fullSize * 0.6, Math.min(fullSize, SCRIPT_ROOM / Math.max(1, script.length * SCRIPT_ADVANCE))));
   const scriptFirst = section === "about" && !custom;
   const scriptText = script ? (
-    <Text
-      style={[
-        styles.script,
-        { color: scriptColour, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.5) },
-        scriptFirst ? { marginBottom: -Math.round(scriptSize * 0.72), marginRight: size * 3 } : { marginTop: caps ? -Math.round(scriptSize * 0.72) : 0, marginLeft: caps ? size * 2.2 : 0 },
-        crossoverScriptGlow(scriptColour, sheet),
-      ]}
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.6}
-    >
-      {script}
-    </Text>
+    <CrossoverScript
+      text={script}
+      colour={scriptColour}
+      sheet={sheet}
+      style={[styles.script, { fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.5) }]}
+      containerStyle={scriptFirst ? { marginBottom: -Math.round(scriptSize * 0.72), marginRight: size * 3 } : { marginTop: caps ? -Math.round(scriptSize * 0.72) : 0, marginLeft: caps ? size * 2.2 : 0 }}
+    />
   ) : null;
   const capsText = caps ? (
     <Text
@@ -218,6 +251,11 @@ export function CrossoverHero({
   );
 }
 
+/** The width a handwritten word has, and Mrs Saint Delafield's rough letter
+ *  width as a share of its size, for sizing a long word to fit. */
+const SCRIPT_ROOM = 290;
+const SCRIPT_ADVANCE = 0.42;
+
 const CIRCLE = 120;
 /** How far the second photo circle drops below the first. */
 const CIRCLE_DROP = CIRCLE * 0.7;
@@ -229,6 +267,8 @@ const styles = StyleSheet.create({
   // The script's loops reach past its letters and RN clips outside the text
   // box (and iOS clips a text shadow at it): a 1.5x line and room either side.
   script: { fontFamily: "MrsSaintDelafield-Regular", paddingHorizontal: 18, textAlign: "center" },
+  glowRoom: { marginVertical: -GLOW_PAD },
+  glowPad: { paddingVertical: GLOW_PAD },
   wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 20 },
   top: { flexDirection: "row", alignItems: "center" },
   left: { flex: 1, paddingTop: 8, paddingRight: 6, zIndex: 1 },

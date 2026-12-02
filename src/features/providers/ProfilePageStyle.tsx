@@ -34,7 +34,7 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
-import { CrossoverTitle, crossoverScriptGlow } from "./heroes/CrossoverHero";
+import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
@@ -2088,7 +2088,7 @@ export function AboutSignOff({ name, palette }: { name: string; palette: PageSty
   if (palette.pageStyle?.heading === "crossCaps") {
     // Crossover: "Love, Halo xx" in its handwritten face in the accent, like bbukks's "Love Bukola xx".
     const colour = accentOnSheet(palette.accent, palette.background, 3);
-    return <Text style={[signOffStyles.love, { color: colour }, crossoverScriptGlow(colour, palette.background)]}>{tr("discover.page.loveSignOff", { name: signer })}</Text>;
+    return <CrossoverScript text={tr("discover.page.loveSignOff", { name: signer })} colour={colour} sheet={palette.background} style={signOffStyles.love} />;
   }
   return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
 }

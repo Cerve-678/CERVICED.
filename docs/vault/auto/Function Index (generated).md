@@ -5,7 +5,7 @@
 
 #generated
 
-**4657 functions** across **748 files**.
+**4659 functions** across **748 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -362,7 +362,7 @@
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
 - `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
 - `CollageHero.tsx` — **CollageHero** · **collageTagline** · **collageTiles**
-- `CrossoverHero.tsx` — circle · **CrossoverHero** · **crossoverScriptGlow** · **CrossoverTitle** · **crossoverWords**
+- `CrossoverHero.tsx` — circle · **CrossoverHero** · **CrossoverScript** · **CrossoverTitle** · **crossoverWords**
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**
