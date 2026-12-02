@@ -67,11 +67,12 @@ describe('content area readability (Brown, Black, Milk)', () => {
   });
 
   // Pale and mid accents a provider might pick: a pale gold, the app's dusty
-  // rose, and the dark brown and gold that hid Studio's pressed name.
+  // rose, and a dark brown and gold.
   const ACCENTS = ['#E3CB8F', '#AF9197', '#4A2C1E', '#9C7633', '#2B1A11'];
 
   it('gives pressed letters a face that reads at 3:1 on every content area and accent', () => {
-    // Embossed's section titles on the page, Studio's name on its accent panel.
+    // Embossed's section titles, on the page or an accent. (Studio's name
+    // keeps its own colour and takes a shadow instead: owner, 2026-12-02.)
     for (const paper of [...SHEET_OPTIONS.map(o => o.color), ...ACCENTS]) {
       expect(contrastRatio(pressedFace(paper), paper)).toBeGreaterThanOrEqual(3);
     }
