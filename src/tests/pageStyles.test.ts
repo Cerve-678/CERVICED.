@@ -5,7 +5,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
-import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
+import { CHROME_SILVER, CHROME_SILVER_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength } from '../features/providers/heroes/SteppedRail';
@@ -1197,13 +1197,13 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(neonHue('#808080', 0.5)).toBe('#808080');
   });
 
-  it('lights Chrome in a fixed silver and lilac, whatever the accent (owner, 2026-12-01)', () => {
+  it('lights Chrome in plain silver chrome, no lilac, whatever the accent (owner, 2026-12-01: "just chrome")', () => {
     const dark = chromeGlow(true);
     const pale = chromeGlow(false);
     expect(dark.tube).toMatch(/^#[0-9A-F]{6}$/i);
     expect(dark.tube).not.toBe(pale.tube);
-    expect(dark.glow).toBe(CHROME_LILAC);
-    expect(pale.tube).toBe(CHROME_LILAC_DEEP);
+    expect(dark.glow).toBe(CHROME_SILVER);
+    expect(pale.tube).toBe(CHROME_SILVER_DEEP);
   });
 });
 

@@ -142,7 +142,7 @@ export type PageHeading =
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
-  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing silver and lilac (Chrome)
+  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing silver (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
@@ -987,7 +987,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Neon-lit in silver and lilac: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit in silver chrome: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
     hero: 'chromeFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
