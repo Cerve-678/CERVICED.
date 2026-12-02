@@ -32,7 +32,6 @@ _Screens nothing else navigates to (roots / tab mains / deep-link targets):_
 - [[ProviderAccountScreen]]
 - [[ProviderHomeScreen]]
 - [[ProviderMyProfileScreen]]
-- [[SetupChecklistScreen]]
 - [[AdminCreatedAccountsScreen]]
 - [[AdminListingNudgesScreen]]
 - [[AdminMoneyScreen]]

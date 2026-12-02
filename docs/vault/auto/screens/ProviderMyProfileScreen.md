@@ -18,10 +18,10 @@ tags: [screen, provider]
 - [[ProviderBookingHistoryScreen\|BookingHistory]]
 - [[ProviderAnalyticsScreen\|Analytics]]
 - [[PoliciesScreen\|Policies]]
+- [[SetupChecklistScreen\|SetupChecklist]]
 - [[BusinessInfoScreen\|BusinessInfo]]
 - [[ProviderInfoPackScreen\|InfoPacks]]
 - [[ProviderClienteleScreen\|Clientele]]
-- [[AdminCreateAccountScreen\|AccountHolderDetails]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]

@@ -543,8 +543,6 @@ export const providerProfile = {
   "providerProfile.myProfile.empty.body": "Create your provider profile so clients can discover and book your services.",
   "providerProfile.myProfile.empty.cta": "Create Profile",
   "providerProfile.myProfile.status.eyebrow": "YOUR PROFILE TODAY",
-  "providerProfile.myProfile.status.hideDetails": "HIDE DETAILS",
-  "providerProfile.myProfile.status.viewDetails": "VIEW DETAILS",
   "providerProfile.myProfile.status.required": "REQUIRED",
   "providerProfile.myProfile.editProfileCta": "EDIT PROFILE",
   "providerProfile.myProfile.editScheduleA11y": "Edit your schedule",
@@ -644,7 +642,6 @@ export const providerProfile = {
   'providerProfile.ui.clients': 'Clients',
   'providerProfile.ui.closeThePreview': 'Close the preview',
   'providerProfile.ui.colours': 'Colours',
-  'providerProfile.ui.completed': 'Completed',
   'providerProfile.ui.contactDetailsForBookedClientsSet':
     'Contact details for booked clients — set them in Communications',
   'providerProfile.ui.coolGreyFadingIntoSoftPink': 'Cool grey fading into soft pink',

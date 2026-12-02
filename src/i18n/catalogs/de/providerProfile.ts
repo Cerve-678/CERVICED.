@@ -537,8 +537,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   "providerProfile.myProfile.empty.body": "Erstelle dein Anbieterprofil, damit Kund:innen deine Services entdecken und buchen können.",
   "providerProfile.myProfile.empty.cta": "Profil erstellen",
   "providerProfile.myProfile.status.eyebrow": "DEIN PROFIL HEUTE",
-  "providerProfile.myProfile.status.hideDetails": "DETAILS AUSBLENDEN",
-  "providerProfile.myProfile.status.viewDetails": "DETAILS ANZEIGEN",
   "providerProfile.myProfile.status.required": "ERFORDERLICH",
   "providerProfile.myProfile.editProfileCta": "PROFIL BEARBEITEN",
   "providerProfile.myProfile.editScheduleA11y": "Deine Zeiten bearbeiten",
@@ -639,7 +637,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.clients': 'Kundschaft',
   'providerProfile.ui.closeThePreview': 'Vorschau schließen',
   'providerProfile.ui.colours': 'Farben',
-  'providerProfile.ui.completed': 'Abgeschlossen',
   'providerProfile.ui.contactDetailsForBookedClientsSet':
     'Kontaktdaten für gebuchte Kundschaft – stelle sie unter Kommunikation ein',
   'providerProfile.ui.coolGreyFadingIntoSoftPink': 'Kühles Grau, das in zartes Rosa übergeht',

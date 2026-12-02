@@ -537,8 +537,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   "providerProfile.myProfile.empty.body": "Créez votre profil professionnel pour que les clients découvrent et réservent vos prestations.",
   "providerProfile.myProfile.empty.cta": "Créer le profil",
   "providerProfile.myProfile.status.eyebrow": "VOTRE PROFIL AUJOURD'HUI",
-  "providerProfile.myProfile.status.hideDetails": "MASQUER LES DÉTAILS",
-  "providerProfile.myProfile.status.viewDetails": "VOIR LES DÉTAILS",
   "providerProfile.myProfile.status.required": "OBLIGATOIRE",
   "providerProfile.myProfile.editProfileCta": "MODIFIER LE PROFIL",
   "providerProfile.myProfile.editScheduleA11y": "Modifier votre planning",
@@ -641,7 +639,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.clients': 'Clients',
   'providerProfile.ui.closeThePreview': "Fermer l'aperçu",
   'providerProfile.ui.colours': 'Couleurs',
-  'providerProfile.ui.completed': 'Terminées',
   'providerProfile.ui.contactDetailsForBookedClientsSet':
     'Coordonnées pour les clients ayant réservé : à définir dans Communications',
   'providerProfile.ui.coolGreyFadingIntoSoftPink': 'Gris froid se fondant en rose doux',
