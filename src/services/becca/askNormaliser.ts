@@ -79,6 +79,15 @@ const REWRITES: readonly (readonly [RegExp, string])[] = [
   [/\bbrow ?lam\b/gi, "brow lamination"],
   [/\bwaxin\b/gi, "waxing"],
 
+  // ── Booking words, misspelled ───────────────────────────────────────────
+  // "can i recshedual?" spells the word by sound: three slips from
+  // "reschedule", past the matcher's two-slip limit, so it fell through
+  // to "didn't catch that". Every match must start "re", have the "sh/sch"
+  // sound, then "d…l", which no real word does.
+  [/\bre(?:sch|csh|shc|sh|sc|sk)e?d(?:j?u|o)?(?:a|e)?ll?e?\b/gi, "reschedule"],
+  [/\bre[- ]schedule\b/gi, "reschedule"],
+  [/\bresched\b/gi, "reschedule"],
+
   // ── Whitespace ──────────────────────────────────────────────────────────
   [/\s+/g, " "],
 ];
