@@ -69,7 +69,7 @@ Curated: [[Availability & Slots]] · **304 files**
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/components/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
-- `src/types/database.ts` _(28)_
+- `src/types/database.ts` _(29)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
 - … +274 more
 

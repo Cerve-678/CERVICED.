@@ -695,6 +695,8 @@ export interface DbPortfolioItem {
   price: number | null;
   aspect_ratio: number;
   is_featured: boolean;
+  /** The hero slot (1–4) it fills, in the order the provider picked it; null when not picked. */
+  hero_order?: number | null;
   /** How it sits in the hero; null = centred, unzoomed. */
   hero_frame: HeroPhotoFrame | null;
   created_at: string;

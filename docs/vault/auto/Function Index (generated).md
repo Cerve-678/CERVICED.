@@ -5,7 +5,7 @@
 
 #generated
 
-**4653 functions** across **748 files**.
+**4655 functions** across **748 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -314,7 +314,7 @@
 - `HeroPhoto.tsx` — **FramedPhoto** · **HeroPhoto** · **heroPhotoFramesOf** · onLayout · onLoad
 - `HeroPhotoAdjust.tsx` — box · **HeroPhotoAdjustRow** · HeroPhotoAdjustSheet · onAreaLayout · responder · zoomBy
 - `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf
-- `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **toggleHeroPhotoPick**
+- `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **markHeroPicks** · **savedHeroPicks** · **toggleHeroPhotoPick**
 - `inboxFilters.ts` — **filterInboxConversations** · **hasInboxFilters** · matchesDate · startOfDay
 - `linkOnlyAnalytics.ts` — **bookTapRatio** · **lastSevenDaysOfBookTaps** · **sumLinkOnlyStats**
 - `linkOnlyDashboard.ts` — **buildProfileStrength** · **busiestBookTapLine** · **compactTime** · **compareWeeks** · **greetingFor** · **joinNudgeBarCount** · **remainingStepsLine** · strengthCopy · **todayHoursLabel** · **trendLabel**

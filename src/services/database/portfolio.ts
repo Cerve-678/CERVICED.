@@ -27,7 +27,7 @@ function toPortfolioItems(rows: readonly Record<string, unknown>[] | null): DbPo
 const PORTFOLIO_VENUE_LIMIT = 12;
 
 const PORTFOLIO_ITEM_COLUMNS =
-  "id, provider_id, service_id, image_url, caption, category, tags, price, aspect_ratio, is_featured, hero_frame, created_at, vibe_tags, occasion_tags, trend_names, hair_type_shown, skin_tone_shown";
+  "id, provider_id, service_id, image_url, caption, category, tags, price, aspect_ratio, is_featured, hero_order, hero_frame, created_at, vibe_tags, occasion_tags, trend_names, hair_type_shown, skin_tone_shown";
 
 /**
  * One provider's photos, already separated into the work gallery and the
@@ -136,25 +136,35 @@ export async function addPortfolioItem(
  * most HERO_PHOTO_LIMIT are sent (features/providers/heroPhotos). The provider's
  * own rows only: RLS portfolio_owner_all.
  *
- * Two updates, not one transaction: if the second fails after the first,
- * nothing is picked, and the hero falls back to the newest photos rather than
- * showing a half-saved choice.
+ * `itemIds` are in the order the provider tapped them, and each is saved with
+ * its slot (portfolio_items.hero_order, 1 to 4), so the hero shows them in
+ * that order (owner, 2026-12-02).
+ *
+ * Not one transaction: the old picks are cleared first, then the few new ones
+ * (at most HERO_PHOTO_LIMIT) are set side by side, each with its own slot. If
+ * that fails part-way, the hero falls back to whatever picks were saved, then
+ * the newest photos, rather than breaking.
  */
 export async function setHeroPortfolioPhotos(providerId: string, itemIds: readonly string[]): Promise<void> {
   const { error: clearError } = await supabase
     .from("portfolio_items")
-    .update({ is_featured: false })
+    .update({ is_featured: false, hero_order: null })
     .eq("provider_id", providerId)
     .eq("is_featured", true);
   if (clearError) throw clearError;
   if (itemIds.length === 0) return;
 
-  const { error } = await supabase
-    .from("portfolio_items")
-    .update({ is_featured: true })
-    .eq("provider_id", providerId)
-    .in("id", [...itemIds]);
-  if (error) throw error;
+  const results = await Promise.all(
+    itemIds.map((itemId, index) =>
+      supabase
+        .from("portfolio_items")
+        .update({ is_featured: true, hero_order: index + 1 })
+        .eq("provider_id", providerId)
+        .eq("id", itemId),
+    ),
+  );
+  const failed = results.find(result => result.error);
+  if (failed?.error) throw failed.error;
 }
 
 /**
