@@ -5,7 +5,7 @@
 
 #generated
 
-**4723 functions** across **755 files**.
+**4724 functions** across **755 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -107,7 +107,7 @@
 - `PlatformDimensions.ts` — for
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
-- `providerThemes.ts` — **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
+- `providerThemes.ts` — **accentOnLightSurfaces** · **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
 - `serviceTypes.ts` — **isServiceTypeKey** · **serviceTypeOptionsFor** · withEveryKind

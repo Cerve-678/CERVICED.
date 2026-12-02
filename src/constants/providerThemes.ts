@@ -267,6 +267,17 @@ export function readableProfileAccent(accent: string, sheet: string, card: strin
     : accent;
 }
 
+/** A white or pale accent sinks into light cards and a light page (user,
+ *  2026-12-02, provider My Profile: "isn't adapting to white or light
+ *  accents"). Deepened just enough to stand out, 3:1, against each light
+ *  surface it sits on; an accent that already shows is left as picked. */
+export function accentOnLightSurfaces(accent: string, sheet: string, card: string): string {
+  let readable = readableProfileAccent(accent, sheet, card);
+  if (!isDarkColor(card)) readable = accentOnSheet(readable, card, 3);
+  if (!isDarkColor(sheet)) readable = accentOnSheet(readable, sheet, 3);
+  return readable;
+}
+
 /** Derive a full token set from a 3-colour choice (backdrop, card, accent) and
  *  an optional content-area colour (defaults to the beige). Text tones follow
  *  the card's brightness so preset and custom sets always stay readable.

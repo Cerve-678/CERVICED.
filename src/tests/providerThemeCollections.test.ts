@@ -17,6 +17,7 @@ import {
   isDarkColor,
   parseThemeKey,
   readableProfileAccent,
+  accentOnLightSurfaces,
   resolveProviderTheme,
 } from '../constants/providerThemes';
 import { finishHeightShare, sheenColors } from '../components/ProfileHeroBackdrop';
@@ -266,6 +267,17 @@ describe('content areas', () => {
     expect(accentOnSheet('#F2EDEA', '#000000')).toBe('#F2EDEA');
     expect(contrast(readableProfileAccent('#000000', '#000000', '#000000'), '#000000')).toBeGreaterThanOrEqual(7);
     expect(readableProfileAccent('#000000', '#000000', '#FFFFFF')).toBe('#000000');
+  });
+
+  it('deepens a white or pale accent on light cards and pages, and leaves a visible one alone', () => {
+    for (const pale of ['#FFFFFF', '#F8E8EA', '#FFF6D6']) {
+      const a = accentOnLightSurfaces(pale, '#F7F3EF', '#FFFFFF');
+      expect(contrast(a, '#FFFFFF')).toBeGreaterThanOrEqual(3);
+      expect(contrast(a, '#F7F3EF')).toBeGreaterThanOrEqual(3);
+    }
+    expect(accentOnLightSurfaces('#7A2E3B', '#F7F3EF', '#FFFFFF')).toBe('#7A2E3B');
+    // A white accent on a dark theme already shows.
+    expect(accentOnLightSurfaces('#FFFFFF', '#141212', '#201C1B')).toBe('#FFFFFF');
   });
 
   it('can blend a translucent card colour for Soft Focus policy tiles', () => {
