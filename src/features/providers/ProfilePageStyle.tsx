@@ -34,11 +34,11 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
-import { CrossoverTitle } from "./heroes/CrossoverHero";
+import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
-import { dollStops } from "./heroes/DollHero";
+import { PARISIENNE_DESCENT, dollStops } from "./heroes/DollHero";
 import { VEIL_INK } from "./heroes/SheerHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -568,6 +568,7 @@ export function PageSectionHeading({
             fontSize={46}
             advance={0.42}
             lineRatio={1.55}
+            descent={PARISIENNE_DESCENT}
             stops={dollStops(accent)}
             // A dark ink rim, as the name in the top has.
             outline="#1C1E22"
@@ -2089,8 +2090,7 @@ export function AboutSignOff({ name, palette }: { name: string; palette: PageSty
   if (palette.pageStyle?.heading === "crossCaps") {
     // Crossover: "Love, Halo xx" in its handwritten face in the accent, like bbukks's "Love Bukola xx".
     const colour = accentOnSheet(palette.accent, palette.background, 3);
-    const glow = isDarkColor(palette.background) ? { textShadowColor: withAlpha(colour, 0.85), textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
-    return <Text style={[signOffStyles.love, { color: colour }, glow]}>{tr("discover.page.loveSignOff", { name: signer })}</Text>;
+    return <CrossoverScript text={tr("discover.page.loveSignOff", { name: signer })} colour={colour} sheet={palette.background} style={signOffStyles.love} />;
   }
   return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
 }
