@@ -99,11 +99,11 @@ serve(async (req) => {
       // Their logo, blown up, opens the email; their page link sits in its
       // own tile. Both are public, and a live profile has a logo (it's one of
       // the four go-live steps), but neither is required for the email.
-      const logo = provider?.logo_url?.trim();
+      // The template only shows a logo from our own storage (emailImageUrl).
       const slug = provider?.slug?.trim().toLowerCase();
       mail = linkOnlyLiveEmail({
         ...params,
-        logoUrl: logo?.startsWith('https://') ? logo : null,
+        logoUrl: provider?.logo_url ?? null,
         pageUrl: slug ? `https://www.cerviced.co/@${slug}` : null,
       });
     } else {

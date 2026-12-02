@@ -620,3 +620,27 @@ describe('internal email footers', () => {
     ).toBe('Waitlist: new client in E8 — a@b.co');
   });
 });
+
+describe('pictures in emails', () => {
+  const ours = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/portfolio/p1/a.jpg';
+  const booking = {
+    providerName: 'Amara Lash Studio', service: 'Classic lash full set', date: 'Wednesday, 14 October 2026', time: '2:30pm',
+    location: '12 Rose Street', reference: 'CRV-1', basePrice: 65, addOns: [], serviceCharge: 0, depositAmount: 0,
+    amountPaid: 65, paymentType: 'full', paymentStatus: 'fully_paid',
+  };
+
+  it('shows a photo from our own storage', () => {
+    expect(bookingConfirmationEmail({ ...booking, photoUrl: ours }).html).toContain(`url('${ours}')`);
+  });
+
+  it('never loads a picture from anyone else\'s server', () => {
+    const html = bookingConfirmationEmail({ ...booking, photoUrl: 'https://tracker.example.com/open.gif' }).html;
+    expect(html).not.toContain('tracker.example.com');
+  });
+
+  it('drops a link that could break out of the style attribute', () => {
+    const sneaky = `${ours}');background:url('https://evil.example/x`;
+    const html = linkOnlyLiveEmail({ name: 'Ada', logoUrl: sneaky }).html;
+    expect(html).not.toContain('evil.example');
+  });
+});

@@ -397,6 +397,26 @@ function appHint(P: EmailPalette) {
   return after(P, 'Not working? Open the CERVICED app on your phone.');
 }
 
+/** Our own public storage: the only place an email loads a picture from. */
+const STORAGE_PUBLIC = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/';
+
+/**
+ * A picture link that is safe to put inside a style attribute, or null.
+ *
+ * Escaping isn't enough there: the HTML parser decodes &#39; back to a quote
+ * before the CSS reads it, so a quote or bracket in the link could end the
+ * url('…') and write CSS of its own. And the link must be ours: a provider can
+ * set their own logo or photo link, and an image from anyone else's server
+ * would tell them when, and from where, a client opened the email. So only
+ * our storage, and only plain path characters.
+ */
+function emailImageUrl(url: string): string | null {
+  const u = url.trim();
+  if (!u.startsWith(STORAGE_PUBLIC)) return null;
+  if (!/^[A-Za-z0-9:/._~%+=?&-]+$/.test(u)) return null;
+  return esc(u);
+}
+
 /**
  * A photo cut into a tall oval (photos only: user, 2026-12-02, "oval doesn't
  * mean everything should be oval"). A cell with the photo as its background
@@ -405,7 +425,8 @@ function appHint(P: EmailPalette) {
  * images blocked, or in Outlook on a computer, it falls back to a plain tile.
  */
 function ovalPhoto(P: EmailPalette, url: string, width: number, height: number) {
-  const u = esc(url);
+  const u = emailImageUrl(url);
+  if (!u) return '';
   return `<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>
           <td width="${width}" height="${height}" bgcolor="${P.surface}" background="${u}" style="width:${width}px;height:${height}px;background-color:${P.surface};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;font-size:0;line-height:0;">&nbsp;</td>
         </tr></table>`;
@@ -431,7 +452,8 @@ function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
  *  provider emails that are about their business going up. Round, as the app
  *  shows logos everywhere. */
 function logoHero(P: EmailPalette, url: string) {
-  const u = esc(url);
+  const u = emailImageUrl(url);
+  if (!u) return '';
   return `
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:24px auto 0;"><tr>
         <td width="176" height="176" bgcolor="${P.card}" background="${u}" style="width:176px;height:176px;background-color:${P.card};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;border:1px solid ${P.border};font-size:0;line-height:0;">&nbsp;</td>

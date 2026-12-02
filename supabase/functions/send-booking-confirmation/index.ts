@@ -127,7 +127,7 @@ serve(async (req) => {
       { data: provider },
       { data: addOns, error: addOnsError },
       { data: venueRows, error: venueError },
-      { data: photos },
+      { data: photos, error: photosError },
     ] = await Promise.all([
       supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
       supabase.from('booking_add_ons').select('name_snapshot, price_snapshot').eq('booking_id', booking.id).limit(50),
@@ -145,6 +145,7 @@ serve(async (req) => {
     if (addOnsError) throw addOnsError;
     if (venueError) throw venueError;
 
+    if (photosError) console.error('booking email photo read failed', photosError.message);
     const photoUrl = pickBookingPhoto(photos ?? [], booking.service_id);
 
     const isMobile = provider?.business_type === 'mobile';

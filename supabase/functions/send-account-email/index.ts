@@ -132,7 +132,8 @@ serve(async (req) => {
     // Raw, not escaped: the templates escape their own HTML interpolations and
     // keep the subject line as plain text. Escaping here escaped the subject
     // too, so a business with "&" in its name got "&amp;" in the inbox.
-    const logoUrl = provider?.logo_url?.trim().startsWith('https://') ? provider.logo_url.trim() : null;
+    // Raw: the template only shows a link from our own storage (emailImageUrl).
+    const logoUrl = provider?.logo_url ?? null;
     const providerParams = {
       name,
       ...(businessName ? { businessName } : {}),
