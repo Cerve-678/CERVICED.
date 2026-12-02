@@ -35,8 +35,10 @@ export const QUICK_ACCESS_ROUTES: readonly string[] = [
  * its own Done button. The client's chat with a provider too, which Get In
  * Touch on a provider's profile opens from Home, Explore, Becca and Cart
  * (owner, 2026-11-23); its message box sits at the foot of the screen.
+ * The Setup checklist opened from My Profile's setup card, and the screens
+ * its rows open (owner, 2026-12-02: no bottom nav there).
  */
-export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = ['Branding', 'Payments', 'ProviderChat'];
+export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = ['Branding', 'Payments', 'ProviderChat', 'SetupChecklist'];
 
 /**
  * Whether the bottom nav is hidden on `tab` when its stack holds `stack`
