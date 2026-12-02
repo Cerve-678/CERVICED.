@@ -148,7 +148,10 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 0 },
   },
   nameRoom: { paddingHorizontal: 18, paddingVertical: 6, includeFontPadding: false },
-  glowLayer: { position: "absolute", left: 0, right: 0, top: 0, textShadowOffset: { width: 0, height: 0 } },
+  // overflow visible: on the web a one-line Text clips to its box, which cut
+  // the halo off square round a swashy script ("Meet"). The halos are only
+  // decoration, so nothing of theirs needs clipping.
+  glowLayer: { position: "absolute", left: 0, right: 0, top: 0, overflow: "visible", textShadowOffset: { width: 0, height: 0 } },
   tube: {
     width: 130,
     height: 2.5,

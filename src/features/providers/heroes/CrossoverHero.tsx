@@ -54,11 +54,12 @@ export function crossoverWords(section: PageSectionKey, custom: string | null): 
  *  cut off at the text's box, which showed as a square halo (owner,
  *  2026-12-02, twice: first top and bottom, then the sides). Padded in, then
  *  taken back with a margin, so layout is unchanged. */
-const GLOW_PAD = 60; // past the widest halo's blur (42 × 1.2), or its edge shows square
+const GLOW_PAD = 44; // past the widest halo's blur (26 × 1.2), or its edge shows square
 
-/** Three halos, wider and brighter than Neon's two (owner, 2026-12-02,
- *  second pass: "more glowy"). */
-const CROSSOVER_HALOS = [42, 24, 12];
+/** Four halos kept close to the letters, brighter than Neon's two (owner,
+ *  2026-12-02: "more glowy"). No wide one: a 40+ blur spreads a whole word
+ *  into one faint haze that reads as a box round it ("square outline"). */
+const CROSSOVER_HALOS = [26, 16, 9, 4];
 
 /**
  * Crossover's handwritten word, glowing on a light page as well as a dark one
