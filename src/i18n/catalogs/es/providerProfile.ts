@@ -744,7 +744,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.firedTerracottaWithADeepClay': 'Terracota cocida con acento de arcilla oscura',
   'providerProfile.ui.warmSaffronIntoSandWithBakedClay': 'Azafrán cálido que se funde en arena, con acento de arcilla cocida',
   'providerProfile.ui.burntRustWithAnOliveAccent': 'Óxido tostado con acento oliva',
-  'providerProfile.ui.sunDriedAdobeWithARedEarth': 'Adobe secado al sol con acento de tierra roja',
   'providerProfile.ui.goldenOchreWithADarkUmber': 'Ocre dorado con acento de sombra tostada',
   'providerProfile.ui.deepCinnamonWithASoftSage': 'Canela intensa con acento de salvia suave',
   'providerProfile.ui.seeAllRecentBookings': 'Ver todas las reservas recientes',

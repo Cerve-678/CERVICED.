@@ -742,7 +742,6 @@ export const providerProfile = {
   'providerProfile.ui.firedTerracottaWithADeepClay': 'Fired terracotta with a deep clay accent',
   'providerProfile.ui.warmSaffronIntoSandWithBakedClay': 'Warm saffron into sand with a baked clay accent',
   'providerProfile.ui.burntRustWithAnOliveAccent': 'Burnt rust with an olive accent',
-  'providerProfile.ui.sunDriedAdobeWithARedEarth': 'Sun-dried adobe with a red earth accent',
   'providerProfile.ui.goldenOchreWithADarkUmber': 'Golden ochre with a dark umber accent',
   'providerProfile.ui.deepCinnamonWithASoftSage': 'Deep cinnamon with a soft sage accent',
   'providerProfile.ui.seeAllRecentBookings': 'See all recent bookings',

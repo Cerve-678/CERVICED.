@@ -64,8 +64,8 @@ describe('theme collections', () => {
   it('carries the existing picks and the six new chic, clean and bold sets', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
     // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
-    // Grey & Black moved in to Atelier. Six more Terra sets the same day.
-    expect(picked).toHaveLength(55);
+    // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
+    expect(picked).toHaveLength(54);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -128,10 +128,10 @@ describe('theme collections', () => {
     }
   });
 
-  it('fills Terra with Desert Rose and six more earth tones (2026-12-02), each readable on its hero and content area', () => {
+  it('fills Terra with Desert Rose and five more earth tones (Adobe removed 2026-12-02), each readable on its hero and content area', () => {
     const terra = PROVIDER_THEMES.filter(t => t.collection === 'terra');
     expect(terra.map(t => t.name)).toEqual([
-      'Desert Rose', 'Terracotta', 'Saffron & Clay', 'Rust & Olive', 'Adobe', 'Ochre & Umber', 'Cinnamon & Sage',
+      'Desert Rose', 'Terracotta', 'Saffron & Clay', 'Rust & Olive', 'Ochre & Umber', 'Cinnamon & Sage',
     ]);
     for (const theme of terra) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
