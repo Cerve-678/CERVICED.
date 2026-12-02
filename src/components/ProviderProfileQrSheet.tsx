@@ -78,10 +78,10 @@ export function ProviderProfileQrSheet({
     if (!visible) setCopied(false);
   }, [visible]);
   const copyLink = useCallback(async () => {
-    // The short form, as Instagram shows links (owner, 2026-12-02): no
-    // https://www. Apps still make it tappable, and the bare domain sends
-    // visitors on to the www page.
-    if (!(await copyText(printedLink))) {
+    // No www (owner, 2026-12-02), but still https://: Instagram's link field
+    // won't take a link without it, and shows it as cerviced.co/@handle. The
+    // bare domain sends visitors on to the www page.
+    if (!(await copyText(`https://${printedLink}`))) {
       await share();
       return;
     }
