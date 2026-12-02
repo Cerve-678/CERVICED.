@@ -18,6 +18,7 @@ import {
   getMyBookedClientContact,
   setMyBookedClientContact,
   updateProviderContactDetails,
+  mergeProviderAutomationSettings,
 } from '../../services/databaseService';
 import { useTheme } from '../../contexts/ThemeContext';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
@@ -198,6 +199,8 @@ export default function ProviderCommunicationsScreen({ navigation }: any) {
         updateProviderContactDetails(providerId!, {
           preferred_contact_methods: Array.from(enabled),
         }),
+        // Ticks "Set how booked clients reach you" on the setup checklist.
+        mergeProviderAutomationSettings(providerId!, { commsSaved: true }),
         // Blank saves as null = "use my public detail".
         setMyBookedClientContact(providerId!, {
           email: booked.email.trim() || null,

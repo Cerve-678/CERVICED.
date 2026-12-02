@@ -65,7 +65,7 @@ import {
 import { DEFAULT_PROVIDER_FONT, LINK_ONLY_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
 import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
-import { getMyProviderBranding, getProviderPortfolio, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
+import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
 import { HeroPhotoPicker } from '../../features/providers/HeroPhotoPicker';
 import { HeroPhotoAdjustRow } from '../../features/providers/HeroPhotoAdjust';
@@ -500,6 +500,8 @@ export default function BrandingScreen({ navigation }: any) {
         profile_theme: resolvedProfileTheme,
         brand_font: brandFont,
       });
+      // Ticks "Choose your page style & colours" on the setup checklist.
+      await mergeProviderAutomationSettings(providerId, { brandingSaved: true });
 
       // The picked photos live on the portfolio rows, so they save on their own.
       const picksChanged = heroPicked.length !== savedHeroPicked.current.length

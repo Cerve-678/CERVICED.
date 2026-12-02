@@ -272,6 +272,9 @@ export default function SchedulingScreen({ navigation }: any) {
         }),
 
         saveReleaseChanges(),
+
+        // Ticks "Check your booking settings" on the setup checklist.
+        mergeProviderAutomationSettings(providerId, { schedulingSaved: true }),
       ]);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
