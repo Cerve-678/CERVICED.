@@ -1514,8 +1514,15 @@ const styles = StyleSheet.create({
   providerTermsLink: { fontSize: 13, fontWeight: '600', textDecorationLine: 'underline' },
   providerTermsAgreeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   providerTermsAgreeText: { flex: 1, fontSize: 13, lineHeight: 19 },
-  termsOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  termsSheet: { ...readableSheet, height: '85%', borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden' },
+  termsOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', alignItems: 'center' },
+  // The website opens everything on a provider's page full screen, in the
+  // page's own width, like the booking sheet itself (owner, 2026-12-02).
+  termsSheet: {
+    width: '100%', overflow: 'hidden',
+    ...(Platform.OS === 'web'
+      ? { height: '100%', maxWidth: 480 }
+      : { ...readableSheet, height: '85%', borderTopLeftRadius: 22, borderTopRightRadius: 22 }),
+  },
   termsHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth,

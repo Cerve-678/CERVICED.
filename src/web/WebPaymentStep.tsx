@@ -6,7 +6,7 @@
  *   2. Pay: the time is held for 5 minutes (prepare_checkout), any late /
  *      no-show / late cancellation fees get their own ticks, and Stripe's own
  *      form takes the card or Apple Pay / Google Pay.
- *   3. Booked, with a pointer to the app for managing it.
+ *   3. Booked, with where to see, cancel or move it (the emailed Manage booking link).
  *
  * Same server path as the app: prepare_checkout → accept_checkout_fees →
  * create-payment-intent → finalize-payment-intent. Every amount is the
@@ -69,18 +69,6 @@ import {
   webPayButtonLabel,
 } from './webCheckout';
 import { getWebStripe } from './webStripe';
-
-/** Reasons to get the app, under Booked. Each one is a real feature of the
- *  client app: Becca, the Beauty Profile, Beauty Maintenance reminders, the
- *  provider bell (new slots released) and Explore. Explore doesn't tailor
- *  itself to the client, so it isn't called "recommended for you". */
-const APP_BENEFITS = [
-  'Ask Becca, your beauty assistant, anything',
-  'Save your Beauty Profile so every provider knows your preferences',
-  'Get Maintenance reminders when you’re due to rebook',
-  'Be the first to know when your provider releases new slots',
-  'Find inspiration and new providers on Explore',
-] as const;
 
 type Phase =
   | { kind: 'review' }
@@ -222,19 +210,13 @@ export function WebPaymentStep({
         <Text style={[styles.body, { color: tokens.sub }]}>
           {request ? `${providerName} reviews every booking and will accept or decline it. ` : ''}We’ve emailed the details to {account.email}.
         </Text>
-        <View style={[styles.appBox, { borderColor: tokens.border }]}>
-          <Text style={[styles.strong, { color: tokens.text }]}>The CERVICED app is coming soon</Text>
+        {/* No mention of the app: the website stands on its own for now
+            (owner, 2026-12-02). The emails carry the Manage booking link. */}
+        <View style={[styles.manageBox, { borderColor: tokens.border }]}>
           <Text style={[styles.body, { color: tokens.sub }]}>
-            We’ll email you when it’s ready. Sign in with {account.email} to see this booking, reschedule or cancel it, and message {providerName}. Until then, to change or cancel, email{' '}
+            To see or cancel this booking, use Manage booking in that email. To move it to another time, email{' '}
             <Text style={[styles.supportLink, { color: accentColor }]} onPress={() => void Linking.openURL(supportMailtoUrl())} accessibilityRole="link">{SUPPORT_EMAIL}</Text>.
           </Text>
-          <Text style={[styles.strong, styles.benefitsTitle, { color: tokens.text }]}>What you’ll get in the app</Text>
-          {APP_BENEFITS.map(benefit => (
-            <View key={benefit} style={styles.benefitRow}>
-              <Text style={[styles.benefitMark, { color: accentColor }]}>✓</Text>
-              <Text style={[styles.body, styles.flex, { color: tokens.text }]}>{benefit}</Text>
-            </View>
-          ))}
         </View>
       </View>
     );
@@ -744,11 +726,8 @@ const styles = StyleSheet.create({
   field: { gap: 6 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, minHeight: 64 },
   notice: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 12, gap: 6 },
-  appBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginTop: 4, gap: 6 },
-  benefitsTitle: { marginTop: 8 },
+  manageBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginTop: 4, gap: 6 },
   supportLink: { fontWeight: '700', textDecorationLine: 'underline' },
-  benefitRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  benefitMark: { fontSize: 13, fontWeight: '700', lineHeight: 19 },
   tickRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   tickBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   tickMark: { fontSize: 14, fontWeight: '700' },

@@ -156,6 +156,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
                 email: '',
                 instagram: provider.instagram,
                 website: '',
+                tiktok: provider.tiktok,
               }}
               reviews={SAMPLE_REVIEWS}
               reviewsLoading={false}
