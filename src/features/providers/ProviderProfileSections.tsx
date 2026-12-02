@@ -224,6 +224,7 @@ type ContactDetails = {
   email: string;
   instagram: string;
   website: string;
+  tiktok: string;
 };
 
 type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
@@ -241,6 +242,9 @@ function contactRowsOf(contact: ContactDetails): ContactRow[] {
     contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
     contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
     websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
+    // Last, as in Get In Touch (providerContactOptions), so the card and the
+    // sheet list the same ways in the same order.
+    contact.tiktok ? { label: "TikTok", value: `@${contact.tiktok} ›`, url: `https://tiktok.com/@${contact.tiktok}`, publicLink: true } : null,
   ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
 }
 

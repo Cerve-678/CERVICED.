@@ -359,7 +359,7 @@ export function WebAccountStep({ tokens, providerId, accentColor, onReadyChange 
     <View style={styles.section}>
       <Text style={[styles.title, { color: tokens.text }]}>Your email</Text>
       <Text style={[styles.body, { color: tokens.sub }]}>
-        We’ll send you a code. It also opens your CERVICED account, where you can manage this booking.
+        We’ll email you a code to check it’s you.
       </Text>
       <TextInput
         style={input}

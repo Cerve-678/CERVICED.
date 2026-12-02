@@ -17,7 +17,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BookingSheet } from '../components/BookingSheet';
 import type { BookingSheetProps, BookingSheetResult } from '../components/BookingSheet';
 import { FullImageViewer } from '../components/FullImageViewer';
-import { LogoZoomViewer } from '../components/LogoZoomViewer';
+import { LogoZoomViewer, type LogoOrigin } from '../components/LogoZoomViewer';
 import ProfileHeroBackdrop from '../components/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
@@ -44,14 +44,14 @@ import { getPublicProviderAddress } from '../services/databaseService';
 import type { PublicProviderAddress } from '../services/databaseService';
 import { logger } from '../utils/logger';
 import { mapsUrlFor } from '../utils/mapsLink';
-import { SiteMessagePage } from './SiteMessagePage';
+import { SiteLoadingPage, SiteMessagePage } from './SiteMessagePage';
 import { WEB_BOOKING_ENABLED, sheetInitialFrom } from './webBooking';
 import type { WebBookingChoice } from './webBooking';
 import { WebAccountStep } from './WebAccountStep';
 import type { WebBookingAccount } from './WebAccountStep';
 import { WebCheckoutSheet } from './WebCheckoutSheet';
 import { WebPaymentStep } from './WebPaymentStep';
-import { useBrowserChromeColour } from './browserChrome';
+import { useBrowserChromeColour, useHeroTopColour } from './browserChrome';
 
 const PAGE_WIDTH = 480;
 const TOP_BAR_HEIGHT = 54;
@@ -98,7 +98,7 @@ export function ProviderWebPage({ handle }: { handle: string }) {
   const data = useProviderProfileData(handle);
   const { height } = useWindowDimensions();
 
-  if (data.loading) return <SiteMessagePage title="Loading profile" body="Getting this provider’s page ready." />;
+  if (data.loading) return <SiteLoadingPage label="Loading this provider’s page" />;
   if (data.loadFailed) return <SiteMessagePage title="Couldn’t load profile" body="Please refresh the page and try again." />;
   if (!data.provider || !data.providerDbId) {
     return <SiteMessagePage title="Profile unavailable" body="This provider’s page is not available right now." />;
@@ -116,8 +116,13 @@ function ProviderWebPageContent({
 }) {
   const palette = useProviderPagePalette(provider);
   const { pageStyle, OP, adaptiveAccentColor, squareCards } = palette;
-  // Safari's bars match the page: dark over a dark page, whatever the viewer's mode.
-  useBrowserChromeColour(OP.bg, isDarkColor(OP.bg));
+  // Safari's bars match the hero at the top of the page: the strip behind the
+  // clock and battery reads as part of it, whatever the viewer's mode.
+  const heroTop = useHeroTopColour(
+    provider.backgroundImage,
+    (provider.hasCustomGradient ? provider.gradient[0] : null) ?? palette.baseTheme.hero,
+  );
+  useBrowserChromeColour(heroTop, isDarkColor(heroTop));
   const isLinkOnly = provider.isLinkOnly;
   const { work: workPortfolio, venue: venuePortfolio } = data.portfolio;
 
@@ -174,6 +179,7 @@ function ProviderWebPageContent({
     email: provider.email,
     instagram: provider.instagram,
     website: provider.website,
+    tiktok: provider.tiktok,
   }), [publicAddress, provider]);
   const additionalInfo = useMemo(() => ({
     groups: additionalInfoGroups(provider, pageStyle),
@@ -218,6 +224,7 @@ function ProviderWebPageContent({
     if (uri) setPhotoViewer([uri]);
   }, []);
   const [showLogo, setShowLogo] = useState(false);
+  const [logoOrigin, setLogoOrigin] = useState<LogoOrigin | null>(null);
   const [showReviews, setShowReviews] = useState(false);
   const { loadAllReviews } = data;
   const openReviews = useCallback(() => {
@@ -387,7 +394,10 @@ function ProviderWebPageContent({
               bell={{ enabled: false, loading: false, canSave: false }}
               aboutCardRef={aboutCardRef}
               onOpenHeroPhoto={index => openImages(heroPhotoUris.map(uri => ({ uri })), index)}
-              onOpenLogo={() => setShowLogo(true)}
+              onOpenLogo={origin => {
+                setLogoOrigin(origin);
+                setShowLogo(true);
+              }}
               onBookNow={() => scrollToSection(servicesSectionRef.current)}
               jumpTargets={jumpTargets}
               onScrollToSection={scrollToSection}
@@ -510,6 +520,7 @@ function ProviderWebPageContent({
         framing={provider.providerLogoFraming}
         visible={showLogo}
         onClose={() => setShowLogo(false)}
+        origin={logoOrigin}
         accessibilityName={provider.displayName}
       />
       <ProviderContactSheet

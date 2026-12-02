@@ -228,7 +228,12 @@ function ZoomablePage({ uri, width, fallbackHeight, label, onZoomChange }: Zooma
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    // On the website the detector otherwise sets touch-action: none, so a
+    // finger on a page (which fills the width) couldn't scroll the document
+    // on a phone. pan-y leaves the up-and-down drag to the browser and still
+    // hands two-finger pinches to the gesture; once zoomed, every drag moves
+    // around the page instead. Native ignores this prop.
+    <GestureDetector gesture={gesture} touchAction={zoomed ? 'none' : 'pan-y'}>
       {/* Not transformed itself, so finger positions are measured on the page. */}
       <View style={{ width, height: pageHeight, overflow: 'hidden' }} collapsable={false}>
         <ReAnimated.View style={[{ width, height: pageHeight }, imageStyle]}>

@@ -4,14 +4,15 @@
 // both draw, so the preview can't drift from what clients actually see: the
 // logo in its page-style frame, Cover's pills, and the business name's size.
 
-import React, { useId } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
+import React, { useId, useRef } from "react";
+import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewInstance } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, Path, Polygon, Text as SvgText, TextPath } from "react-native-svg";
 
 import { LogoCircle } from "../../components/FramedLogo";
+import type { LogoOrigin } from "../../components/LogoZoomViewer";
 import { PressedHero } from "./heroes/EmbossedHero";
 import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
@@ -91,14 +92,25 @@ export function HeroLogo({
   /** The hero's text colour; Spa's outer ring follows it. */
   heroText: string;
   pageStyle: PageStyle;
-  /** Tap to see the logo in full. Left out in the preview. */
-  onPress?: () => void;
+  /** Tap to see the logo in full, with where it sits on screen so the zoom
+   *  can grow out of it. Left out in the preview. */
+  onPress?: (origin: LogoOrigin | null) => void;
   accessibilityLabel?: string;
   /** The logo's width and height; the hero layouts draw it smaller beside text. */
   size?: number;
   /** A small round button on the logo's lower-right edge (the profile's Recommend). */
   badge?: React.ReactNode;
 }) {
+  const pressRef = useRef<ViewInstance>(null);
+  const handlePress = () => {
+    if (!onPress) return;
+    const target = pressRef.current;
+    if (!target) {
+      onPress(null);
+      return;
+    }
+    target.measureInWindow((x, y, width, height) => onPress({ x, y, width, height }));
+  };
   // Everything below is drawn for 148pt; other sizes scale it.
   const box = { width: size, height: size, borderRadius: size / 2 };
   const ringOut = (extra: number) => ({
@@ -156,8 +168,9 @@ export function HeroLogo({
           ) : null}
           {uri && onPress ? (
             <TouchableOpacity
+              ref={pressRef}
               activeOpacity={0.85}
-              onPress={onPress}
+              onPress={handlePress}
               accessibilityRole="imagebutton"
               accessibilityLabel={accessibilityLabel}
             >

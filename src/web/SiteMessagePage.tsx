@@ -1,10 +1,10 @@
 /**
  * A plain one-message page in the website's own look: the CERVICED wordmark,
  * a line and a way back to the home page. Used for an address the site
- * doesn't have, and while a page loads. Colours: siteTheme.ts.
+ * doesn't have. Colours: siteTheme.ts.
  */
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSiteColours } from './siteTheme';
 import { useBrowserChromeColour } from './browserChrome';
 
@@ -25,6 +25,28 @@ export function SiteMessagePage({ title, body }: { title: string; body: string }
       >
         <Text style={[styles.buttonText, { color: colours.onButton }]}>Go to the home page</Text>
       </TouchableOpacity>
+    </View>
+  );
+}
+
+/** Shown only past this, so a quick load goes straight to the page. */
+const SPINNER_DELAY_MS = 600;
+
+/**
+ * While a page loads: the site's background and nothing else, then a small
+ * spinner if it's slow. A full message page here ("Loading profile" with a
+ * home-page button) flashed up for a moment before every provider page.
+ */
+export function SiteLoadingPage({ label }: { label: string }) {
+  const colours = useSiteColours();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <View style={[styles.root, { backgroundColor: colours.bg }]} accessibilityLabel={label} accessibilityRole="progressbar">
+      {slow ? <ActivityIndicator color={colours.sub} /> : null}
     </View>
   );
 }
