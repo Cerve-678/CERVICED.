@@ -12,11 +12,15 @@ import {
   MONTH_NAMES_ABBREV,
   dateToYMD,
   formatTime12,
+  formatTime12Safe,
   ordinalSuffix,
   relativeDayLabel,
   toLocalDate,
 } from "../../../utils/dateUtils";
 import { releaseTimeLabel } from "../../../utils/bookingHorizon";
+import { isSameMonth } from "../../../utils/rescheduleWindow";
+import { fetchRealRescheduleDates } from "../../../features/bookings/rescheduleAvailability";
+import { spreadTimes, type RescheduleSlotDay } from "../../../features/bookings/suggestedRescheduleSlots";
 import {
   addBookmark,
   getActivePromotions,
@@ -573,7 +577,7 @@ const rescheduleBooking: Capability = {
   id: "booking.reschedule",
   hat: "client",
   describe: "Reschedule or move a booking",
-  thinking: ["Finding that appointment…", "Checking how it can be moved…"],
+  thinking: ["Finding that appointment…", "Finding free times…"],
   phrases: [
     "reschedule", "move my", "move it", "change my booking", "change the time",
     "change the date", "different day", "another day", "different time",
@@ -582,7 +586,7 @@ const rescheduleBooking: Capability = {
     "change my appointment", "push my appointment", "push my * back", "push back", "move my appointment",
   ],
   needs: [{ kind: "booking", required: false }],
-  async run({ bookings, entities }): Promise<CapabilityResult> {
+  async run({ bookings, entities, now }): Promise<CapabilityResult> {
     const target = entities.booking?.value ?? soleUpcoming(bookings);
     if (!target) {
       const choices = bookingChoices(sortUpcoming(bookings), "Choose", "reschedule");
@@ -597,21 +601,75 @@ const rescheduleBooking: Capability = {
         suggestions: [...choices, navChip("all", "Open all bookings", "Bookings")],
       };
     }
+    const seeAll = navChip("resched", "See all times", "Reschedule", { bookingId: target.id });
+    const view = navChip("view", "View booking", "BookingDetail", { bookingId: target.id });
+    // A move already asked for is answered by its own status, not by
+    // offering times on top of it.
+    if (target.rescheduleRequest) {
+      return {
+        text: "You've already asked to move this one. Open it to see where it's up to.",
+        card: bookingTicket(target, "TO MOVE"),
+        suggestions: [view, seeAll],
+      };
+    }
+
+    const free = await clientRescheduleTimes(target, now);
+    if (free.length === 0) {
+      return {
+        text: `I couldn’t see a free time with ${target.providerName} soon. Tap below to see every option.`,
+        card: bookingTicket(target, "TO MOVE"),
+        work: ["Checked their free times"],
+        suggestions: [seeAll, view],
+      };
+    }
     return {
-      text: oneOf(
-        `Let's move it. Pick a new time and I’ll leave the rest to the booking screen.`,
-        `Here’s the one to move. Tap below to see the free times.`,
-        `Sure, let’s find it a new slot.`,
-      ),
-      card: bookingTicket(target, "TO MOVE"),
-      work: ["Found your booking"],
+      text: `## Free times with ${target.providerName}\nTap a time to move your ${target.serviceName} there. You’ll check it before it’s sent.`,
+      card: {
+        title: "FREE TIMES",
+        meta: `Now ${dayLabel(target.bookingDate)}, ${formatTime12Safe(target.bookingTime) ?? target.bookingTime}`,
+        rows: free.map((day) => ({
+          title: dayLabel(day.date),
+          detail: day.times.map((t) => formatTime12Safe(t) ?? t).join(" · "),
+        })),
+      },
+      work: ["Found your booking", "Checked their free times"],
       suggestions: [
-        navChip("resched", "Pick a new time", "Reschedule", { bookingId: target.id }),
-        navChip("view", "View booking", "BookingDetail", { bookingId: target.id }),
+        ...free.map((day) =>
+          navChip(
+            `time-${day.date}`,
+            `${dayLabel(day.date)} · ${formatTime12Safe(day.times[0]!) ?? day.times[0]}`,
+            "Reschedule",
+            { bookingId: target.id, preselect: { date: day.date, time: day.times[0] } },
+          ),
+        ),
+        seeAll,
       ],
     };
   },
 };
+
+/**
+ * Free times to move a client's booking to: the same ones the reschedule
+ * screen offers (shared fetchRealRescheduleDates), kept to the provider's
+ * same-month rule when they have one. A few days, a few times each.
+ */
+async function clientRescheduleTimes(booking: ConfirmedBooking, now: Date): Promise<RescheduleSlotDay[]> {
+  const providerRef = booking.providerId || booking.providerName;
+  if (!providerRef) return [];
+  const [policyResult, daysResult] = await Promise.allSettled([
+    booking.providerId
+      ? getProviderReschedulePolicyById(booking.providerId)
+      : getProviderReschedulePolicyByDisplayName(booking.providerName),
+    fetchRealRescheduleDates(providerRef, booking.bookingDate, undefined, undefined, booking.serviceId || undefined, now),
+  ]);
+  if (daysResult.status !== "fulfilled") return [];
+  const sameMonthOnly = policyResult.status === "fulfilled" && !!policyResult.value?.sameMonthOnly;
+  return daysResult.value
+    .filter((day) => !sameMonthOnly || isSameMonth(day.date, booking.bookingDate))
+    .filter((day) => day.times.some((t) => /^\d{2}:\d{2}$/.test(t)))
+    .slice(0, 3)
+    .map((day) => ({ date: day.date, times: spreadTimes(day.times.filter((t) => /^\d{2}:\d{2}$/.test(t)), 3) }));
+}
 
 const bookingPrep: Capability = {
   id: "booking.prep",

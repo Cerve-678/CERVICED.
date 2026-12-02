@@ -1,6 +1,6 @@
 // RescheduleScreen.tsx
 // Reschedule flow extracted from BookingsScreen. Receives { bookingId } route param.
-import React, { useState, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
@@ -24,10 +24,10 @@ import { AvailabilityService } from '../../services/AvailabilityService';
 import { formatLongDate, formatTime12, formatTime12Safe, dateToYMD, toLocalDate } from '../../utils/dateUtils';
 import { RESCHEDULE_REPLY_MINUTES } from '../../constants/reschedule';
 import {
-  rescheduleProbeStart, rescheduleCandidateDates, rescheduleWindowLabel, rescheduleRequestToken,
+  rescheduleProbeStart, rescheduleWindowLabel, rescheduleRequestToken,
   isSameMonth, sameMonthLastDay,
-  RESCHEDULE_MAX_DATES,
 } from '../../utils/rescheduleWindow';
+import { fetchRealRescheduleDates } from '../../features/bookings/rescheduleAvailability';
 import { logger, reportError } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
@@ -38,7 +38,7 @@ import { useTranslation } from '../../i18n';
 // ── Types ──────────────────────────────────────────────────────────────────────
 type Props = {
   navigation: any;
-  route: { params: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined } };
+  route: { params: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined; preselect?: { date: string; time: string } } };
 };
 
 interface DateOption {
@@ -64,53 +64,11 @@ function providerRespondedDates(providerAvailableDates: AvailableDate[]): DateOp
   }));
 }
 
-// Client-request path: probe the provider's REAL open slots across a
-// RESCHEDULE_HORIZON_DAYS window (see rescheduleProbeStart for where it
-// starts) via getAvailableSlots — the same buffer/notice/booking-window-aware
-// source the new-booking picker and the provider's own reschedule modals use —
-// and surface only dates that actually have openings.
-// This replaces an older generator that fabricated 5 dates × 3 synthetic times
-// off the current booking time — those were never real availability, so a
-// client could request a slot the provider's own policies would reject.
-async function fetchRealRescheduleDates(
-  providerId: string,
-  currentDate: string,
-  isActive: () => boolean = () => true,
-  onDates: (dates: DateOption[]) => void = () => {},
-  /** The booking's service, so a time past its latest start isn't offered
-   *  only to be refused by the check on submit. */
-  serviceId?: string,
-): Promise<DateOption[]> {
-  const candidateDates = rescheduleCandidateDates(currentDate);
-
-  // Probe in small batches and stop once the UI has enough open dates. The
-  // old all-at-once Promise.all fanned a 14-day horizon into dozens of
-  // concurrent availability reads even when the first week was wide open.
-  const openDates: DateOption[] = [];
-  const batchSize = 3;
-  for (let offset = 0; offset < candidateDates.length; offset += batchSize) {
-    if (!isActive()) return openDates;
-    const batch = candidateDates.slice(offset, offset + batchSize);
-    const results = await Promise.all(
-      batch.map(async date => ({
-        date,
-        times: await AvailabilityService.getAvailableSlotTimes(providerId, date, undefined, serviceId).catch(() => [] as string[]),
-      })),
-    );
-    if (!isActive()) return openDates;
-    for (const result of results) {
-      if (result.times.length === 0) continue;
-      openDates.push({
-        date: result.date,
-        displayDate: formatDisplayDate(result.date),
-        times: result.times,
-      });
-      if (openDates.length >= RESCHEDULE_MAX_DATES) return openDates;
-    }
-    // Show what's found so far rather than making the client wait for all of it.
-    if (openDates.length > 0) onDates([...openDates]);
-  }
-  return openDates;
+// Client-request path: the provider's REAL open slots, from the shared
+// fetchRealRescheduleDates (features/bookings/rescheduleAvailability), which
+// Becca also uses so her suggestions match what this screen offers.
+function withDisplayDates(days: { date: string; times: string[] }[]): DateOption[] {
+  return days.map(day => ({ date: day.date, displayDate: formatDisplayDate(day.date), times: day.times }));
 }
 
 /** "November 2026" for a "YYYY-MM-DD" booking date. */
@@ -125,7 +83,7 @@ export default function RescheduleScreen({ navigation, route }: Props) {
   useTranslation();
   const bottomInset = useSystemBottomInset();
   useFont();
-  const { bookingId, knownPolicy } = route.params;
+  const { bookingId, knownPolicy, preselect } = route.params;
   const { palette: C, isDarkMode } = useTheme();
   const { showConfirm, showAlert, DialogHost } = useAppDialog();
   const {
@@ -257,9 +215,9 @@ export default function RescheduleScreen({ navigation, route }: Props) {
         Promise.all([
           fetchRealRescheduleDates(providerRef, booking.bookingDate, () => active, dates => {
             if (!active) return;
-            setDateOptions(dates);
+            setDateOptions(withDisplayDates(dates));
             setLoadingDates(false);
-          }, booking.serviceId || undefined),
+          }, booking.serviceId || undefined).then(withDisplayDates),
           AvailabilityService.getAvailabilitySummary(providerRef).catch(() => null),
         ])
           .then(([options, summary]) => {
@@ -313,6 +271,20 @@ export default function RescheduleScreen({ navigation, route }: Props) {
     () => (sameMonthOnly && booking ? dateOptions.filter(o => isSameMonth(o.date, booking.bookingDate)) : dateOptions),
     [sameMonthOnly, booking, dateOptions],
   );
+
+  // A time picked in Becca arrives already selected, once its day has been
+  // found. Dates load in batches, so this waits for it rather than giving up
+  // on the first batch, and steps aside if the client picks something first.
+  const preselectHandled = useRef(false);
+  useEffect(() => {
+    if (!preselect || preselectHandled.current) return;
+    if (selectedDate) { preselectHandled.current = true; return; }
+    const option = shownDateOptions.find(o => o.date === preselect.date);
+    if (!option) return;
+    preselectHandled.current = true;
+    setSelectedDate(option.date);
+    if (option.times.includes(preselect.time)) setSelectedTime(preselect.time);
+  }, [preselect, shownDateOptions, selectedDate]);
 
   // Describes the window fetchRealRescheduleDates actually probed, so the
   // empty state doesn't claim "the next 14 days" for a booking whose window is

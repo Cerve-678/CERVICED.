@@ -66,8 +66,9 @@ describe('client detail screen performance and safety contracts', () => {
     const screen = read('screens', 'client', 'RescheduleScreen.tsx');
 
     expect(detail).toContain("navigation.navigate('Reschedule', { bookingId: booking.id, knownPolicy: policy ?? undefined })");
+    const probe = read('features', 'bookings', 'rescheduleAvailability.ts');
     expect(screen).toContain('const [policyLoaded, setPolicyLoaded] = useState(!!knownPolicy);');
-    expect(screen).toContain('if (openDates.length > 0) onDates([...openDates]);');
+    expect(probe).toContain('if (openDates.length > 0) onDates([...openDates]);');
   });
 
   it('uses the users row as the single beauty-profile source of truth', () => {
@@ -95,11 +96,8 @@ describe('client detail screen performance and safety contracts', () => {
   });
 
   it('probes reschedule dates in bounded batches with an early exit', () => {
-    const source = read('screens', 'client', 'RescheduleScreen.tsx');
-    const helper = source.slice(
-      source.indexOf('async function fetchRealRescheduleDates'),
-      source.indexOf('// ── Main Component'),
-    );
+    // Shared by RescheduleScreen and Becca (features/bookings/rescheduleAvailability).
+    const helper = read('features', 'bookings', 'rescheduleAvailability.ts');
 
     expect(helper).toContain('const batchSize = 3');
     expect(helper).toContain('openDates.length >= RESCHEDULE_MAX_DATES');

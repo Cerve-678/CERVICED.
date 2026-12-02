@@ -183,7 +183,7 @@ already reachable.
 | "Where is it / how do I get there?" | `getProviderLocationsByIds` | ⚠️ **address is masked until released server-side** (`client_bookings` view). Becca must respect that, not leak it |
 | "Cancel my Friday booking" | → deep-link `BookingDetail` | read-only: routes, doesn't write |
 | "Can I still cancel free?" | `getProviderCancellationPolicyById` | real policy hours, real answer |
-| "Reschedule my nail appointment" | → deep-link `RescheduleScreen` preloaded | |
+| "Reschedule my nail appointment" | `fetchRealRescheduleDates` (shared with `RescheduleScreen`) → deep-link `RescheduleScreen` | ✅ 2026-12-02: shows up to 3 days of real free times (same-month rule kept); tapping one opens the screen with it picked (`preselect`). The provider side does the same, and "Offer these times" fills the provider's sheet (`suggestedSlots`) |
 | "Has my reschedule been accepted?" | `getActiveRescheduleRequest` | |
 | "I'm running late" | `bookings` (already loaded) | ✅ built 2026-12-02 (`booking.running_late`): opens the chat with the next booking's provider, where **Running late** is a ready-made message |
 | "Do I need to fill anything in?" | `getPendingIntakeFormsForMe`, `getMyBookingActionItems` | **genuinely useful, entirely unreachable today** |
