@@ -354,7 +354,7 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
               <Text style={[styles.link, { color: colours.text }]} onPress={() => void Linking.openURL(supportMailtoUrl(`Booking ${data.booking.reference}`))} accessibilityRole="link">
                 {SUPPORT_EMAIL}
               </Text>
-              . The CERVICED app is coming soon.
+              .
             </Text>
           ) : null}
         </View>

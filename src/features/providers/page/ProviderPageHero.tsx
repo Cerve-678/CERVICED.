@@ -10,6 +10,7 @@ import {
 import type { ViewInstance } from "react-native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
+import type { LogoOrigin } from "../../../components/LogoZoomViewer";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -75,7 +76,7 @@ export interface ProviderPageHeroProps {
   /** Where Arch and Framed carry their About, for scroll-back on collapse. */
   aboutCardRef: React.RefObject<ViewInstance | null>;
   onOpenHeroPhoto: (index: number) => void;
-  onOpenLogo: () => void;
+  onOpenLogo: (origin: LogoOrigin | null) => void;
   /** Cover's Book now: jumps to the price list. Not shown for link-only. */
   onBookNow: () => void;
   onToggleBell: () => void;
@@ -188,9 +189,9 @@ export function ProviderPageHero({
             accent={adaptiveAccentColor}
             heroText={heroText}
             pageStyle={pageStyle}
-            onPress={() => {
+            onPress={(origin) => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              onOpenLogo();
+              onOpenLogo(origin);
             }}
             accessibilityLabel={tr('discover.page.logoA11y', { name: provider.displayName })}
             badge={recommendHeart ? <RecommendBadge {...recommendHeart} theme={recommendBadgeTheme} /> : null}

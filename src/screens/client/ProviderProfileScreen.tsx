@@ -48,7 +48,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import ProfileHeroBackdrop from "../../components/ProfileHeroBackdrop";
 import { FullImageViewer } from "../../components/FullImageViewer";
-import { LogoZoomViewer } from "../../components/LogoZoomViewer";
+import { LogoZoomViewer, type LogoOrigin } from "../../components/LogoZoomViewer";
 import { policyImageEdges, policyImageUrls } from "../../features/providers/policyImages";
 import { PolicyStoryViewer, usePolicyEdgeColours } from "../../features/providers/PolicyPages";
 import { StackScreenProps } from "@react-navigation/stack";
@@ -1772,6 +1772,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     email: provider?.email ?? "",
     instagram: provider?.instagram ?? "",
     website: provider?.website ?? "",
+    tiktok: provider?.tiktok ?? "",
   }), [
     publicAddress,
     provider?.location,
@@ -1780,6 +1781,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     provider?.email,
     provider?.instagram,
     provider?.website,
+    provider?.tiktok,
   ]);
 
   // ── Additional Information ──────────────────────────────────────────────────
@@ -2119,7 +2121,11 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   );
 
   const [showFullLogo, setShowFullLogo] = useState(false);
-  const openFullLogo = useCallback(() => setShowFullLogo(true), []);
+  const [logoOrigin, setLogoOrigin] = useState<LogoOrigin | null>(null);
+  const openFullLogo = useCallback((origin: LogoOrigin | null) => {
+    setLogoOrigin(origin);
+    setShowFullLogo(true);
+  }, []);
   const openImageViewer = useCallback((images: any[], currentIndex: number) => {
     setServiceImageModal((prev) => ({
       visible: true,
@@ -3929,6 +3935,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           framing={provider.providerLogoFraming}
           visible={showFullLogo}
           onClose={() => setShowFullLogo(false)}
+          origin={logoOrigin}
           accessibilityName={provider.displayName}
         />
 

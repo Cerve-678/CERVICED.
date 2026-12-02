@@ -90,10 +90,10 @@ export function WebCheckoutSheet({
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: {
-    width: '100%', maxWidth: SHEET_MAX_WIDTH, maxHeight: '90%',
-    borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden',
-  },
+  // The whole screen, like the booking sheet before it (BookingSheet on the
+  // web): on a phone a sheet stopping short of the top left a strip of the
+  // page showing above the payment form. A computer keeps the page's width.
+  sheet: { flex: 1, width: '100%', maxWidth: SHEET_MAX_WIDTH, overflow: 'hidden' },
   header: {
     flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between',
     paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth,

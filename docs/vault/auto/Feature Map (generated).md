@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **305 files**
 - … +275 more
 
 ## Payments
-Curated: [[Payments]] · **268 files**
+Curated: [[Payments]] · **269 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **268 files**
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +238 more
+- … +239 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **516 files**
@@ -133,7 +133,7 @@ Curated: [[Booking Flow]] · **516 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
-- `src/web/WebPaymentStep.tsx` _(117)_
+- `src/web/WebPaymentStep.tsx` _(120)_
 - `src/services/database/registration.ts` _(116)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **516 files**
 - … +486 more
 
 ## Notifications
-Curated: [[Notifications]] · **260 files**
+Curated: [[Notifications]] · **259 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(423)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **260 files**
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
 - `src/navigation/RootNavigation.tsx` _(28)_
-- … +230 more
+- … +229 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **131 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **130 files**
 - … +100 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **315 files**
+Curated: [[Booking Flow]] · **316 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **315 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
 - `supabase/fix_group_booking_reschedule.sql` _(56)_
-- … +285 more
+- … +286 more
 
 ## Auth
 Curated: [[Contexts]] · **287 files**
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **287 files**
 - … +257 more
 
 ## Becca / AI
-Curated: [[Services]] · **99 files**
+Curated: [[Services]] · **98 files**
 - `src/screens/shared/BeccaScreen.tsx` _(149)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **99 files**
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
 - `src/i18n/catalogs/fr/settings.ts` _(11)_
-- … +69 more
+- … +68 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **140 files**
