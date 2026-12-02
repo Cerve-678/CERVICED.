@@ -64,7 +64,7 @@ serve(async (req) => {
         .maybeSingle(),
       supabase
         .from('providers')
-        .select('id, display_name, booking_mode, has_gone_live, logo_url, about_text')
+        .select('id, slug, display_name, booking_mode, has_gone_live, logo_url, about_text')
         .eq('user_id', userId)
         .maybeSingle(),
     ]);
@@ -96,7 +96,16 @@ serve(async (req) => {
 
     let mail: { subject: string; html: string };
     if (kind === 'live') {
-      mail = linkOnlyLiveEmail(params);
+      // Their logo, blown up, opens the email; their page link sits in its
+      // own tile. Both are public, and a live profile has a logo (it's one of
+      // the four go-live steps), but neither is required for the email.
+      // The template only shows a logo from our own storage (emailImageUrl).
+      const slug = provider?.slug?.trim().toLowerCase();
+      mail = linkOnlyLiveEmail({
+        ...params,
+        logoUrl: provider?.logo_url ?? null,
+        pageUrl: slug ? `https://www.cerviced.co/@${slug}` : null,
+      });
     } else {
       // The same four checks as check_and_set_provider_live's link-only branch,
       // so the email lists exactly what is still keeping the profile down.
