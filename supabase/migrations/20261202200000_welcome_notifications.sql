@@ -7,11 +7,18 @@
 --   - New sign-ups only. Nobody who already has an account is sent one.
 --   - A plain notice like terms_updated: no button, the row opens the normal
 --     pop-up, and a push tap opens Notifications.
---   - Wording (title "Welcome to CERVICED"):
---       client:   This is where looks begin. Save what you love, and your
---                 artist will know you before you sit down.
---       provider: Your page, styled like your brand, with its own link to
---                 share. Your checklist on Home shows what's left.
+--   - Wording is the user's own (title "Welcome to CERVICED"), spelling
+--     tidied:
+--       client:   This is where the ultimate beauty maintenance experience
+--                 begins. From your everyday essentials to your next big
+--                 event, consider your beauty routine taken care of. Book all
+--                 your favourite services, create your beauty maintenance
+--                 reminders and manage your maintenance days like a pro.
+--       provider: You're now part of a dedicated space for beauty
+--                 maintenance. Make it your space, showcase your expertise
+--                 and become someone's go-to beauty professional. Happy to
+--                 have you on board! Complete your profile to go live and get
+--                 booked.
 --
 -- What this adds:
 --   - notification type welcome, added to notifications_type_check by reading
@@ -85,9 +92,9 @@ BEGIN
     p_user_id, 'welcome', 'Welcome to CERVICED',
     CASE p_role
       WHEN 'client' THEN
-        'This is where looks begin. Save what you love, and your artist will know you before you sit down.'
+        'This is where the ultimate beauty maintenance experience begins. From your everyday essentials to your next big event, consider your beauty routine taken care of. Book all your favourite services, create your beauty maintenance reminders and manage your maintenance days like a pro.'
       ELSE
-        'Your page, styled like your brand, with its own link to share. Your checklist on Home shows what''s left.'
+        'You''re now part of a dedicated space for beauty maintenance. Make it your space, showcase your expertise and become someone''s go-to beauty professional. Happy to have you on board! Complete your profile to go live and get booked.'
     END,
     'medium', FALSE, p_role
   );
