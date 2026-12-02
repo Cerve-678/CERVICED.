@@ -1432,7 +1432,7 @@ function MiniProfile({
             </View>
             <View style={[mini.studioPhoto, { backgroundColor: accent }]}>
               <View style={mini.studioLogo}>{logo}</View>
-              <Text style={[mini.studioWordmark, { color: pressedFace(accent) }]} numberOfLines={1}>amara.</Text>
+              <Text style={[mini.studioWordmark, { color: blend(accent, '#000000', isDarkColor(accent) ? 0.3 : 0.18), textShadowColor: isDarkColor(accent) ? 'rgba(0,0,0,0.6)' : 'rgba(60,40,36,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 }]} numberOfLines={1}>amara.</Text>
             </View>
           </View>
         ) : style.hero === 'lounge' ? (

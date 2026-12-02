@@ -63,6 +63,7 @@ export function EmbossedText({
   edges,
   face,
   depth = 1,
+  lift,
 }: {
   children: string;
   paper: string;
@@ -77,6 +78,8 @@ export function EmbossedText({
   face?: string | undefined;
   /** How far the edges stand off the letter, in points. */
   depth?: number;
+  /** A soft shadow under the face, so it reads without changing its colour (Studio). */
+  lift?: string;
 }) {
   const { high, shade, drop } = edges ?? pressEdges(paper);
   const fit = { numberOfLines, adjustsFontSizeToFit, minimumFontScale };
@@ -106,6 +109,7 @@ export function EmbossedText({
           style,
           { color: face ?? paper },
           raised ? { textShadowColor: drop, textShadowOffset: { width: 1, height: 3 }, textShadowRadius: 5 } : null,
+          lift ? { textShadowColor: lift, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 } : null,
         ]}
       >
         {children}

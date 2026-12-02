@@ -19,7 +19,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
-import { EmbossedText, pressedFace } from "./EmbossedHero";
+import { EmbossedText } from "./EmbossedHero";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 
@@ -136,8 +136,11 @@ export function StudioHero({
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
           <EmbossedText
             paper={panel}
-            // A shade off the panel, far enough to read on a dark brown or gold accent.
-            face={pressedFace(panel)}
+            // Its own colour, a shade off the panel (owner, 12-02: keep it,
+            // don't change it for readability); a soft shadow under the
+            // letters lifts it off a dark brown or gold accent instead.
+            face={blend(panel, "#000000", panelDark ? 0.18 : 0.08)}
+            lift={panelDark ? "rgba(0,0,0,0.6)" : "rgba(60,40,36,0.4)"}
             edges={
               panelDark
                 ? { high: "rgba(255,255,255,0.22)", shade: "rgba(0,0,0,0.55)", drop: "rgba(0,0,0,0.3)" }
