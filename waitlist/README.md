@@ -34,9 +34,11 @@ file once a second `vercel.json` sat in `waitlist/` (found from the build
 logs, 2026-11-20). `vercel.json`:
 
 - rewrites `/@:handle` to `/app.html` (the web app);
-- skips the build for any branch that isn't `main` and doesn't have `site`
-  or `web` in its name (`scripts/vercel-ignore-build.sh`), because the Hobby
-  plan rate-limits builds;
+- deploys only `main` and branches with `site` or `web` in their name
+  (`git.deploymentEnabled`). Other branches create no deployment at all: the
+  Hobby plan allows 100 deployments a day and counts skipped ones too, so the
+  old skip script (`scripts/vercel-ignore-build.sh`) still used the allowance
+  up (2026-12-01: 53 of 100 were skipped app branches);
 - caches the web app's hashed files (`/_expo/static/…`) for a year.
 
 The Supabase URL and anon key are read from `eas.json`'s production profile

@@ -21,17 +21,20 @@ import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
+import { CollageHero } from "./heroes/CollageHero";
+import { CrossoverHero } from "./heroes/CrossoverHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
+import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
-import { outlineInk, RAW_MONO } from "./ProfilePageStyle";
+import { isSolidHex, onAccentInk, outlineInk, RAW_MONO, slantOverInk } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
-import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
+import { DEFAULT_PROVIDER_FONT, isScriptFont, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import type { LogoFraming } from "../../types/database";
 import { HeroPhoto, HeroPhotoFramesContext, type HeroPhotoFrames } from "./HeroPhoto";
 import { SheerHero } from "./heroes/SheerHero";
@@ -119,7 +122,7 @@ export function HeroLogo({
     <LogoCircle uri={uri} framing={framing} style={[styles.logo, box, frame]} />
   ) : (
     <View style={[styles.logo, box, frame, styles.initialsWrap, { backgroundColor: fallbackColor }]}>
-      <Text style={[styles.initials, { fontSize: 28 * (size / 148) }]}>{logoInitials(name)}</Text>
+      <Text style={[styles.initials, { fontSize: 28 * (size / 148), color: isSolidHex(fallbackColor) ? onAccentInk(fallbackColor).text : "#FFFFFF" }]}>{logoInitials(name)}</Text>
     </View>
   );
 
@@ -768,7 +771,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.storeLogo}>{renderLogo(52)}</View>
           </TouchableOpacity>
           <View style={[layout.storeBand, { backgroundColor: band }]}>
-            {phrase ? <Text style={[layout.storeOver, { color: withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
+            {phrase ? <Text style={[layout.storeOver, { color: isSolidHex(band) ? slantOverInk(bandInk, band) : withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.storeName, pickedName(30), { color: bandInk }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{name.toUpperCase()}</Text>
               {isVerified ? <Ionicons name="checkmark-circle" size={17} color={bandDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} /> : null}
@@ -1315,6 +1318,7 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+          ring={!pageStyle.bareVeil}
         />
       );
 
@@ -1635,6 +1639,21 @@ function ProfileHeroLayoutBody({
         />
       );
 
+    case "velvetCurtain":
+      // Velvet: a curtain of light, the name in brushed metal (heroes/VelvetHero).
+      return (
+        <VelvetHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={heroAccent}
+          details={details}
+          tick={tick}
+        />
+      );
+
     case "stickerTop":
       // Torn Paper: the name as a chunky sticker with the logo small beside it (heroes/TornHero).
       return (
@@ -1715,6 +1734,7 @@ function ProfileHeroLayoutBody({
           name={name}
           heroText={heroText}
           heroIsDark={heroIsDark}
+          accent={heroAccent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
@@ -1739,6 +1759,44 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "crossoverTop":
+      // Crossover: the name in a big serif in the accent beside two circle photos (heroes/CrossoverHero).
+      return (
+        <CrossoverHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          groundColour={heroColour ?? sheetColour ?? cardColour}
+          heroText={heroText}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(44)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "mosaicTop":
+      // Collage: four chosen photos tiled edge to edge under the whole name
+      // in thin spaced caps (heroes/CollageHero).
+      return (
+        <CollageHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(30)}
+          pickedNameScript={isScriptFont(pickedNameFont)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
         />
       );
 
@@ -2014,6 +2072,13 @@ export function detailsSitOnCard(pageStyle: PageStyle): boolean {
  *  the rating (Cover Story, owner 2026-11-29). */
 export function detailsInOneRow(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "magCover";
+}
+
+/** Whether the stars, years and slots pill sit side by side in a row rather
+ *  than stacked, so each drops the space it keeps under itself (Crossover,
+ *  owner 2026-12-02). */
+export function detailsSideBySide(pageStyle: PageStyle): boolean {
+  return pageStyle.hero === "crossoverTop";
 }
 
 /**
@@ -2429,7 +2494,7 @@ const styles = StyleSheet.create({
   gloss: { position: "absolute", top: 0, left: 0, width: 148, height: 148, borderRadius: 74 },
   badge: { position: "absolute" },
   initialsWrap: { alignItems: "center", justifyContent: "center" },
-  initials: { color: "#fff", fontSize: 28, fontWeight: "800" },
+  initials: { fontSize: 28, fontWeight: "800" },
   arch: { borderRadius: 10, borderTopLeftRadius: 74, borderTopRightRadius: 74 },
   polaroidPhoto: { borderRadius: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   thinRim: { borderWidth: 2 },

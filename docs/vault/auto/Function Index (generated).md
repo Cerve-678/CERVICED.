@@ -5,7 +5,7 @@
 
 #generated
 
-**4632 functions** across **744 files**.
+**4668 functions** across **749 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -106,7 +106,7 @@
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `PlatformDimensions.ts` — for
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
-- `providerFonts.ts` — **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
+- `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
 - `providerThemes.ts` — **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
@@ -314,7 +314,7 @@
 - `HeroPhoto.tsx` — **FramedPhoto** · **HeroPhoto** · **heroPhotoFramesOf** · onLayout · onLoad
 - `HeroPhotoAdjust.tsx` — box · **HeroPhotoAdjustRow** · HeroPhotoAdjustSheet · onAreaLayout · responder · zoomBy
 - `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf
-- `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **toggleHeroPhotoPick**
+- `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **markHeroPicks** · **savedHeroPicks** · **toggleHeroPhotoPick**
 - `inboxFilters.ts` — **filterInboxConversations** · **hasInboxFilters** · matchesDate · startOfDay
 - `linkOnlyAnalytics.ts` — **bookTapRatio** · **lastSevenDaysOfBookTaps** · **sumLinkOnlyStats**
 - `linkOnlyDashboard.ts` — **buildProfileStrength** · **busiestBookTapLine** · **compactTime** · **compareWeeks** · **greetingFor** · **joinNudgeBarCount** · **remainingStepsLine** · strengthCopy · **todayHoursLabel** · **trendLabel**
@@ -326,14 +326,14 @@
 - `policyImages.ts` — band · channelMedian · **edgeColoursFromPixels** · hex · **policyImageEdges** · **policyImageFields** · **policyImageUrls** · **prunePolicyImageEdges**
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
-- `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
+- `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **RuledJumpBar** · **sectionBand** · **SectionFrame** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · lines · list · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
-- `ProviderProfileSections.tsx` — columns · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · venueImages
+- `ProviderProfileSections.tsx` — columns · contactRowsOf · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
 - `RecentBookingRow.tsx` — **RecentBookingRow**
@@ -354,18 +354,20 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (27)
-- `ArtistHero.tsx` — **ArtistHero** · **artistNameParts** · **artistOvalOutline**
+### `src/features/providers/heroes/` (30)
+- `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
 - `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
+- `CollageHero.tsx` — **CollageHero** · **collageTagline** · **collageTiles**
+- `CrossoverHero.tsx` — circle · **CrossoverHero** · **CrossoverScript** · **CrossoverTitle** · **crossoverWords**
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**
 - `DollHero.tsx` — **DollHero** · **dollSheen** · **dollStops** · **SpikeStar**
-- `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressEdges** · **PressedHero**
+- `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressedFace** · **pressEdges** · **PressedHero**
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
@@ -382,15 +384,17 @@
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
+- `VelvetHero.tsx` — curtainColours · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
-### `src/features/providers/page/` (8)
+### `src/features/providers/page/` (9)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
+- `groupOpeningHours.ts` — **groupOpeningHours**
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · **wantsSectionLinks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — **ProviderPageHero** · socialButton · StarIcon
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — dotWindow · **ProviderPageServices** · ServiceDescription
+- `ProviderPageServices.tsx` — dotWindow · **ProviderPageServices** · ServiceDescription · serviceFill · serviceInkFor
 - `ProviderPageSheet.tsx` — cheapest · footer · **ProviderPageSheet**
 
 ### `src/features/safety/` (3)
@@ -641,7 +645,7 @@
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
 - `addressRelease.ts` — **isAddressReleasedByPolicy**
-- `analyticsPeriod.ts` — **addDays** · calendarMonthBuckets · **chartBuckets** · **currentWindow** · dayMonthLabel · **inWindow** · parseYMD · **previousPeriodLabel** · **previousWindow**
+- `analyticsPeriod.ts` — **addDays** · calendarBuckets · **chartBuckets** · **currentWindow** · **inWindow** · monthRangeStart · parseYMD · **previousPeriodLabel** · **previousWindow** · shiftMonthStart
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
 - `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
@@ -711,7 +715,8 @@
 - `validation.ts` — **getPasswordStrength**
 - `withTimeout.ts` — **withTimeout**
 
-### `src/web/` (15)
+### `src/web/` (16)
+- `browserChrome.ts` — **useBrowserChromeColour**
 - `ManageBookingPage.tsx` — cancel · cancelRefund · confirmCopy · gbp · **ManageBookingPage** · Notice · problemFor · read · Row · sendCode · useLinkKey
 - `ProviderWebPage.tsx` — additionalInfo · changeBooking · closeCheckout · contactDetails · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
 - `SiteApp.tsx` — page · SiteApp · SitePage

@@ -25,20 +25,21 @@ import {
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
-import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
+import { EmbossedText, pressEdges, pressedFace } from "./heroes/EmbossedHero";
 import { BowGlyph, Pearl, ribbonColours, stripeColours } from "./heroes/demureOrnaments";
 import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
+import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
-import { dollStops } from "./heroes/DollHero";
-import { artistOvalOutline } from "./heroes/ArtistHero";
+import { PARISIENNE_DESCENT, dollStops } from "./heroes/DollHero";
+import { VEIL_INK } from "./heroes/SheerHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
 import { StepRail } from "./heroes/SteppedRail";
@@ -75,7 +76,7 @@ export function pourPalette(palette: PageStylePalette, section: PageSectionKey):
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
-  const ink = sheetInk(band);
+  const ink = readableInk(band);
   return {
     ...palette,
     pourSheet: sheet,
@@ -153,6 +154,9 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
   return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "oval" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
     // Stepped: straight on the page beside its rail.
     || style?.cards === "rail"
+    // Velvet: its boxes are outlines with nothing behind them, so what's in
+    // them is on the page (a Brown or Black page read dark-on-dark before).
+    || style?.cards === "velvetTab"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
@@ -181,8 +185,44 @@ export function outlineInk(card: string): string {
 }
 
 /** The colours content inside a section should use under this style. */
+/** sheetInk, with the quieter line falling back to the main ink wherever it
+ *  wouldn't read (a mid-tone ground: a Latte band, a gold accent box). */
+export function readableInk(ground: string): { text: string; sub: string; border: string; separator: string } {
+  const ink = sheetInk(ground);
+  return contrastRatio(ink.sub, ground) >= 4.5 ? ink : { ...ink, sub: ink.text };
+}
+
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** True for a solid #RRGGBB colour (not a see-through or named one). */
+export function isSolidHex(colour: unknown): colour is string {
+  return typeof colour === "string" && HEX_COLOUR.test(colour);
+}
+
+/** What a section's content is drawn on: the page, or its solid card. A
+ *  see-through card stands in as white or black, whichever its ink reads on. */
+export function sectionGround(palette: PageStylePalette): string {
+  if (sectionsSitOnPage(palette.pageStyle) || !palette.pageStyle) return isSolidHex(palette.background) ? palette.background : "#FFFFFF";
+  if (isSolidHex(palette.cardBackground)) return palette.cardBackground;
+  return isDarkColor(palette.text) ? "#FFFFFF" : "#000000";
+}
+
+/** The accent for text drawn on a section (today's day, a number), moved until it reads there:
+ *  3:1 for display type, 4.5:1 (pass it) for a line of body text. */
+export function sectionAccent(palette: PageStylePalette, minContrast = 3): string {
+  return isSolidHex(palette.accent) ? accentOnSheet(palette.accent, sectionGround(palette), minContrast) : palette.accent;
+}
+
+/** Storefront's quiet overline: the ink half way to the page, deepened until
+ *  it reads at 3:1 (at half strength it was about 2.9:1). With no solid page
+ *  to measure against (a heading on the accent band), the ink at half. */
+export function slantOverInk(ink: string, ground: string | null): string {
+  if (!ground || !isSolidHex(ground) || !isSolidHex(ink)) return withAlpha(ink, 0.5);
+  return accentOnSheet(blend(ground, ink, 0.5), ground, 3);
+}
+
 export function sectionInk(palette: PageStylePalette): { text: string; sub: string; border: string; separator: string } {
-  if (sectionsSitOnPage(palette.pageStyle)) return sheetInk(palette.background);
+  if (sectionsSitOnPage(palette.pageStyle)) return isSolidHex(palette.background) ? readableInk(palette.background) : sheetInk(palette.background);
   return { text: palette.text, sub: palette.sub, border: palette.border, separator: palette.separator };
 }
 
@@ -221,6 +261,33 @@ export function InsertCardFrame({ ink }: { ink: string }) {
 const insertFrameStyles = StyleSheet.create({
   frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
 });
+
+/** Collage's titles, in heavy caps: nikahairlab's own wording where it had one. */
+export const COLLAGE_TITLES: Record<PageSectionKey, string> = {
+  about: "MEET YOUR ARTIST",
+  policies: "BOOKING POLICIES",
+  services: "BOOK A SERVICE",
+  reviews: "REVIEWS",
+  hours: "OPEN HOURS",
+  contact: "STAY IN TOUCH",
+  info: "EXTRA INFO",
+  portfolio: "OUR WORK",
+  specialities: "SPECIALITIES",
+  policyPages: "THE FULL POLICY",
+  keyInfo: "KEY INFO",
+  faq: "QUESTIONS",
+  aftercare: "AFTERCARE",
+  custom: "MORE",
+  disclaimer: "DISCLAIMER",
+};
+
+/** Collage's thin spaced overline, over the titles that had one ("ALL ABOUT OUR"). */
+export const COLLAGE_OVERLINES: Partial<Record<PageSectionKey, string>> = {
+  policies: "ALL ABOUT OUR",
+  reviews: "KIND WORDS",
+  faq: "FREQUENTLY ASKED",
+  aftercare: "LOOKING AFTER IT",
+};
 
 /** Established's script word for each section, drawn over its small caps label. */
 export const ESTABLISHED_WORDS: Record<PageSectionKey, string> = {
@@ -304,6 +371,7 @@ export function PageSectionHeading({
   section,
   palette,
   color,
+  ground,
   accentColor,
   align,
   title: ownTitle,
@@ -312,6 +380,8 @@ export function PageSectionHeading({
   palette: PageStylePalette;
   /** Overrides the ink (the Scrapbook band draws its heading on the accent). */
   color?: string;
+  /** What the heading is drawn on, when it isn't the page (a Stripes strip). */
+  ground?: string;
   accentColor?: string;
   align?: "left" | "center";
   /** A Custom section's own name, drawn in place of the style's wording. */
@@ -327,7 +397,9 @@ export function PageSectionHeading({
   const pair: [string, string] = custom ? customHeadingPair(custom) : headingPair(section, style?.key);
   const words = pair.filter(Boolean).join(" ");
   const ink = color ?? sheetInk(palette.background).text;
-  const accent = accentColor ?? palette.accent;
+  // The accent as it reads on the same ground as the ink (a brown accent on
+  // the Brown content area, a gold one on Milk).
+  const accent = accentColor ?? (isSolidHex(palette.accent) && isSolidHex(palette.background) ? accentOnSheet(palette.accent, palette.background, 3) : palette.accent);
   const a11y = { accessibilityRole: "header" as const, accessibilityLabel: title };
 
   switch (style?.heading) {
@@ -540,6 +612,7 @@ export function PageSectionHeading({
             fontSize={46}
             advance={0.42}
             lineRatio={1.55}
+            descent={PARISIENNE_DESCENT}
             stops={dollStops(accent)}
             // A dark ink rim, as the name in the top has.
             outline="#1C1E22"
@@ -552,15 +625,17 @@ export function PageSectionHeading({
       return (
         <View {...a11y} style={headingStyles.mercuryTitle}>
           <ChromeText text={words.toLowerCase()} fontFamily="LilitaOne-Regular" fontSize={38} advance={0.5} align="left" metal="mercury" depth={1}
-            // A fine dark outline on a pale card, or the pale bands melt into it.
-            outline={isDarkColor(palette.background) ? null : "#1C1E22"} />
+            // A fine dark outline on a pale card, or the pale bands melt into it:
+            // that's the card the title sits in as well as the page (a pale card
+            // on the Brown page read washed out without it).
+            outline={isDarkColor(palette.background) && isDarkColor(sectionGround(palette)) ? null : "#1C1E22"} />
         </View>
       );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
-      // between two lit neon tubes in silver and lilac (owner, 12-01: "the
-      // lines in section as well").
-      const { tube, glow } = chromeGlow(isDarkColor(palette.background));
+      // between two lit neon tubes in the accent's complement (owner,
+      // 12-01: "the lines in section as well"; 12-02: complementary)
+      const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
       const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
         <View {...a11y} accessible style={headingStyles.chromeRow}>
@@ -569,6 +644,22 @@ export function PageSectionHeading({
             {`${words.toLowerCase()}.`}
           </Text>
           <View style={line} />
+        </View>
+      );
+    }
+    case "crossCaps":
+      // Crossover: heavy caps with a handwritten word in the accent written through them.
+      return <CrossoverTitle section={section} custom={custom} ink={ink} accent={accent} sheet={palette.background} label={title} />;
+    case "heavyCaps": {
+      // Collage: the title in heavy wide caps, centred, a thin spaced
+      // overline over some. A Custom section's own name stands in for the title.
+      const overline = custom ? null : COLLAGE_OVERLINES[section];
+      return (
+        <View {...a11y} accessible style={headingStyles.collageStack}>
+          {overline ? <Text style={[headingStyles.collageOverline, { color: ink }]}>{overline}</Text> : null}
+          <Text style={[headingStyles.collageTitle, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {(custom ?? COLLAGE_TITLES[section]).toUpperCase()}
+          </Text>
         </View>
       );
     }
@@ -606,10 +697,11 @@ export function PageSectionHeading({
         </Text>
       );
     case "embossCaps":
-      // Embossed: the title pressed up out of the page, in the page's own colour.
+      // Embossed: the title pressed up out of the page, its face a shade off
+      // the page's own colour so it still reads on Brown or Milk.
       return (
         <View {...a11y} accessible style={headingStyles.embossWrap}>
-          <EmbossedText paper={palette.background} style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <EmbossedText paper={palette.background} face={isSolidHex(palette.background) ? pressedFace(palette.background) : undefined} style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {words.toUpperCase()}
           </EmbossedText>
         </View>
@@ -776,7 +868,8 @@ export function PageSectionHeading({
       const caps = picks.headingStyle === "caps";
       const size = caps ? 13 : Math.round((picks.headingStyle === "script" ? 18 : 22) * picks.headingScale);
       const centred = picks.centred || align === "center";
-      const legend = style.cards === "outline" && [headingStyles.customLegend, { backgroundColor: palette.background }];
+      // Custom's Tabbed boxes set the title into their top line the same way.
+      const legend = (style.cards === "outline" || style.cards === "velvetTab") && [headingStyles.customLegend, { backgroundColor: palette.background }];
       const fontStyle = {
         color: ink,
         fontFamily: picks.headingFont,
@@ -836,6 +929,20 @@ export function PageSectionHeading({
         </Text>
       );
     }
+    case "velvetTab": {
+      // Velvet: an outlined pill, the lead-in in light caps and the name in
+      // bold caps ("STUDIO HOURS"), filled with the page colour so it breaks
+      // its box's top line.
+      const [lead, rest] = pair;
+      return (
+        <View {...a11y} accessible style={[headingStyles.velvetPill, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
+          <Text style={[headingStyles.velvetText, { color: color ?? ink }]} numberOfLines={1}>
+            {lead ? <Text style={headingStyles.velvetLead}>{lead.toUpperCase()} </Text> : null}
+            <Text style={headingStyles.velvetName}>{rest.toUpperCase()}</Text>
+          </Text>
+        </View>
+      );
+    }
     case "twoToneCaps": {
       // Poster: huge heavy caps on the left, the lead word in the ink and the
       // rest in the accent, lifted on a dark page so the pink still reads.
@@ -864,7 +971,7 @@ export function PageSectionHeading({
       const [lead, rest] = pair;
       return (
         <View {...a11y} accessible style={headingStyles.slantWrap}>
-          {lead ? <Text style={[headingStyles.slantOver, { color: withAlpha(ink, 0.5) }]}>{lead.toUpperCase()}</Text> : null}
+          {lead ? <Text style={[headingStyles.slantOver, { color: slantOverInk(ink, ground ?? (color ? null : palette.background)) }]}>{lead.toUpperCase()}</Text> : null}
           <Text style={[headingStyles.slantTitle, { color: color ?? ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{rest.toUpperCase()}</Text>
         </View>
       );
@@ -997,12 +1104,26 @@ export function showsDividerAbove(pageStyle: PageStyle | undefined, section: Pag
   return true;
 }
 
+/** Velvet: which side of its box each section's pill sits on, so they swap down the page. */
+const VELVET_TAB_SIDE: Partial<Record<PageSectionKey, "left" | "right">> = {
+  about: "left",
+  // Owner, 2026-12-02: Services' pill on the left, after the policies' on the right.
+  services: "left",
+  portfolio: "left",
+  policies: "right",
+  reviews: "left",
+  info: "right",
+  policyPages: "left",
+  faq: "right",
+  aftercare: "left",
+};
+
 export function PageSection(props: PageSectionProps) {
   const pageStyle = props.palette.pageStyle;
   if (!pageStyle?.divider || !showsDividerAbove(pageStyle, props.section)) return <PageSectionSurface {...props} />;
   return (
     <>
-      <SectionDivider divider={pageStyle.divider} accent={props.palette.accent} />
+      <SectionDivider divider={pageStyle.divider} accent={isSolidHex(props.palette.accent) && isSolidHex(props.palette.background) ? accentOnSheet(props.palette.accent, props.palette.background, 3) : props.palette.accent} />
       <PageSectionSurface {...props} />
     </>
   );
@@ -1082,6 +1203,33 @@ function PageSectionSurface({
     );
   }
 
+  if (pageStyle.cards === "velvetTab") {
+    // Velvet: hours and contact are rows of metal pills with no box, so
+    // their pill sits centred over them; every other section is a rounded
+    // box with its pill set into the top line, swapping sides as you go.
+    if (bare || (pageStyle.metalRows && (section === "hours" || section === "contact"))) {
+      return (
+        <View style={[surfaceStyles.onPage, style]}>
+          <View style={surfaceStyles.velvetOnPageTitle}>
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </View>
+          {headingRight ? <View style={surfaceStyles.velvetOnPageRight}>{headingRight}</View> : null}
+          {children}
+        </View>
+      );
+    }
+    const side = VELVET_TAB_SIDE[section] ?? "left";
+    return (
+      <View style={[surfaceStyles.velvetBox, { borderColor: withAlpha(sheetInk(palette.background).text, 0.6) }, style]}>
+        <View style={[surfaceStyles.velvetTab, side === "right" ? surfaceStyles.velvetTabRight : surfaceStyles.velvetTabLeft]} pointerEvents="box-none">
+          <PageSectionHeading section={section} palette={palette} title={title} />
+        </View>
+        {headingRight ? <View style={side === "right" ? surfaceStyles.velvetRightLow : surfaceStyles.legendRight}>{headingRight}</View> : null}
+        {children}
+      </View>
+    );
+  }
+
   if (pageStyle.cards === "outline") {
     return (
       <View
@@ -1111,7 +1259,7 @@ function PageSectionSurface({
     // Stripes: the section on a full-width strip, bled out of the sheet's
     // 20pt side padding. Every other section is tinted, with fine rules along
     // its edges, so the page reads as bands; the content sits in an outlined box.
-    const colours = stripeColours(palette.accent);
+    const colours = stripeColours(palette.accent, isSolidHex(palette.background) ? palette.background : undefined);
     const strip = STRIPE_TINT[section] === "soft" ? colours.soft : null;
     return (
       <View
@@ -1122,7 +1270,7 @@ function PageSectionSurface({
         ]}
       >
         <HeadingLine headingRight={headingRight} centered>
-          <PageSectionHeading section={section} palette={palette} title={title} color={sheetInk(strip ?? palette.background).text} />
+          <PageSectionHeading section={section} palette={palette} title={title} color={sheetInk(strip ?? palette.background).text} ground={strip ?? palette.background} />
         </HeadingLine>
         {bare || pageStyle.openStrips ? children : (
           <View style={[surfaceStyles.solid, surfaceStyles.stripeBox, { backgroundColor: palette.cardBackground, borderColor: colours.line }]}>
@@ -1345,6 +1493,14 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
   return style?.cards === "rail" || style?.cards === "window";
 }
 
+/** Whether the price list goes in a PageSection box like every other section,
+ *  rather than its heading sitting straight on the page: Velvet's outlined box
+ *  with its pill in the top line (owner, 2026-12-02: services "in the same
+ *  container as booking policies"). */
+export function boxesServices(style: PageStyle | undefined): boolean {
+  return style?.cards === "velvetTab";
+}
+
 /**
  * The frame round a section on a style that framesOwnSections:
  *   - Stepped: beside a solid rail in the page's ink, its title turned on its
@@ -1394,7 +1550,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -1484,11 +1640,24 @@ export const TORN_SHEET_STYLE: ViewStyle = {
 
 /** How round Artist's oval is at the top and the foot. */
 export const OVAL_RADIUS = 190;
+/** How far in the ring's second hairline sits. */
+const OVAL_INNER_INSET = 6;
 
-export function ovalSheetStyle(accent: string): ViewStyle {
+/**
+ * Artist: everything under the name inside one tall ring, Sheer's double
+ * line made big: a fine white line with a hairline just inside it
+ * (OvalInnerRing), and no glass, so the veiled photo shows through
+ * (owner, 2026-12-01, from the "Sheer Ring" mockup; it replaced the
+ * oval of glass with a glowing accent edge).
+ */
+export function ovalSheetStyle(): ViewStyle {
   return {
-    ...artistOvalOutline(accent),
-    borderBottomWidth: 1.2,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: VEIL_INK.text,
+    shadowOpacity: 0,
+    elevation: 0,
     // Every corner spelt out: the sheet sets its own top corners (26–36pt),
     // and on a phone a longhand corner beats a borderRadius whatever the
     // order, which left the oval's top nearly flat (owner, 2026-12-01).
@@ -1502,6 +1671,25 @@ export function ovalSheetStyle(accent: string): ViewStyle {
     marginBottom: 120,
   };
 }
+
+/** The ring's second hairline, just inside ovalSheetStyle's line. Drawn first in the sheet. */
+export function OvalInnerRing() {
+  return <View pointerEvents="none" style={ovalInnerRingStyle} />;
+}
+
+const ovalInnerRingStyle: ViewStyle = {
+  position: "absolute",
+  top: OVAL_INNER_INSET,
+  left: OVAL_INNER_INSET,
+  right: OVAL_INNER_INSET,
+  bottom: OVAL_INNER_INSET,
+  borderTopLeftRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderTopRightRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderBottomLeftRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderBottomRightRadius: OVAL_RADIUS - OVAL_INNER_INSET,
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: VEIL_INK.line,
+};
 
 export function litSurface(card: string, accent: string, sheet: string): ViewStyle {
   const dark = isDarkColor(sheet);
@@ -1600,6 +1788,10 @@ export function serviceCardSurface(
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
+  if (style.serviceLayout === "inkRows") {
+    // Collage: each service a rounded box in their accent.
+    return { ...flat, backgroundColor: colours.accent, borderRadius: 12, elevation: 0 };
+  }
   if (style.serviceLayout === "insertCards") {
     // Custom's Cards: each service on a small card in their card colour,
     // square-ish corners and a soft drop shadow; the inner frame and the
@@ -1942,6 +2134,11 @@ const bandStyles = StyleSheet.create({
 export function AboutSignOff({ name, palette }: { name: string; palette: PageStylePalette }) {
   const signer = signOffName(name);
   if (!signer) return null;
+  if (palette.pageStyle?.heading === "crossCaps") {
+    // Crossover: "Love, Halo xx" in its handwritten face in the accent, like bbukks's "Love Bukola xx".
+    const colour = accentOnSheet(palette.accent, palette.background, 3);
+    return <CrossoverScript text={tr("discover.page.loveSignOff", { name: signer })} colour={colour} sheet={palette.background} style={signOffStyles.love} />;
+  }
   return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
 }
 
@@ -1949,6 +2146,7 @@ const signOffStyles = StyleSheet.create({
   // Room for the script's loops on both sides (RN clips outside the text box);
   // the right side room is taken back so the line still ends at the edge.
   text: { fontFamily: "PinyonScript_400Regular", fontSize: 24, lineHeight: 38, textAlign: "right", marginTop: 0, paddingHorizontal: 10, marginRight: -10 },
+  love: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 32, lineHeight: 50, textAlign: "right", paddingHorizontal: 14, marginRight: -6 },
 });
 
 // ── Policies ─────────────────────────────────────────────────────────────────
@@ -1960,7 +2158,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -1980,6 +2178,11 @@ export function StyledPolicyList({
   ink: { text: string; sub: string };
 }) {
   const layout = palette.pageStyle?.policies ?? "hairline";
+  // The accent for words in the list (a label, a numeral, a tag), moved until
+  // it reads on whatever the list's ink reads on (a brown accent on Brown).
+  const onPage = isSolidHex(palette.background) && isDarkColor(ink.text) === isDarkColor(sheetInk(palette.background).text);
+  const listGround = onPage ? palette.background : isDarkColor(ink.text) ? "#FFFFFF" : "#000000";
+  const accentText = isSolidHex(palette.accent) ? accentOnSheet(palette.accent, listGround, 3) : palette.accent;
   const square = !!palette.squareCards;
   const page = sheetInk(palette.background);
   // Custom's text font, on the policy layouts Custom uses.
@@ -1995,7 +2198,7 @@ export function StyledPolicyList({
             key={row.label}
             style={[policyStyles.numeralRow, { borderTopColor: page.separator }, index === 0 && policyStyles.hairFirst]}
           >
-            <Text style={[lower ? policyStyles.numeralLower : policyStyles.numeral, { color: palette.accent }]}>
+            <Text style={[lower ? policyStyles.numeralLower : policyStyles.numeral, { color: accentText }]}>
               {romanNumeral(index, lower)}
             </Text>
             <View style={policyStyles.numeralBody}>
@@ -2011,13 +2214,43 @@ export function StyledPolicyList({
     );
   }
 
-  if (layout === "loungeGrid") {
-    // Lounge: two-up columns straight on the page, a condensed caps label over each.
+  if (layout === "iconPairs") {
+    // Crossover: two-up, a spaced label over each, the policy's icon beside
+    // its words, centred, like bbukks's booking policies.
+    return (
+      <View style={policyStyles.grid}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.cell, policyStyles.iconPairCell]}>
+            <Text style={[policyStyles.iconPairLabel, { color: ink.text }]}>{row.label}</Text>
+            <View style={policyStyles.iconPairBody}>
+              <Ionicons name={row.icon} size={22} color={ink.text} />
+              <View style={policyStyles.iconPairText}>
+                <Text style={[policyStyles.iconPairValue, { color: ink.sub }]}>{row.value}</Text>
+                {row.notes?.map(note => (
+                  <Text key={note} style={[policyStyles.iconPairValue, { color: ink.sub }]}>{note}</Text>
+                ))}
+              </View>
+            </View>
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "loungeGrid" || layout === "heavyColumns") {
+    // Lounge: two-up columns straight on the page, a condensed caps label over
+    // each. Collage: the same columns under a heavy wide caps label.
+    const labelStyle = layout === "heavyColumns" ? policyStyles.heavyLabel : policyStyles.loungeLabel;
     return (
       <View style={policyStyles.grid}>
         {rows.map(row => (
           <View key={row.label} style={[policyStyles.cell, policyStyles.loungeCell]}>
-            <Text style={[policyStyles.loungeLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[labelStyle, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
             <Text style={[policyStyles.smallValue, { color: ink.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
               <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
@@ -2069,7 +2302,7 @@ export function StyledPolicyList({
               <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <Text style={[policyStyles.gentleLabel, { color: palette.accent }]}>{row.tag.toUpperCase()}</Text>
+              <Text style={[policyStyles.gentleLabel, { color: accentText }]}>{row.tag.toUpperCase()}</Text>
             ) : null}
           </View>
         ))}
@@ -2091,7 +2324,7 @@ export function StyledPolicyList({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
               {row.tag ? (
-                <Text style={[policyStyles.pearlLabel, { color: palette.accent }]}>{row.tag.toUpperCase()}</Text>
+                <Text style={[policyStyles.pearlLabel, { color: accentText }]}>{row.tag.toUpperCase()}</Text>
               ) : null}
             </View>
           </View>
@@ -2167,7 +2400,7 @@ export function StyledPolicyList({
       <View style={policyStyles.rulesList}>
         {rows.map((row, index) => (
           <View key={row.label} style={policyStyles.ruleRow}>
-            <Text style={[policyStyles.ruleNumber, { color: palette.accent }]}>{index + 1}</Text>
+            <Text style={[policyStyles.ruleNumber, { color: accentText }]}>{index + 1}</Text>
             <View style={policyStyles.numeralBody}>
               <Text style={[policyStyles.ruleText, { color: ink.sub }]}>
                 <Text style={[policyStyles.ruleLabel, { color: ink.text }]}>{row.label}. </Text>
@@ -2177,7 +2410,7 @@ export function StyledPolicyList({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
               {row.tag ? (
-                <Text style={[policyStyles.ruleTag, { color: palette.accent }]}>{row.tag}</Text>
+                <Text style={[policyStyles.ruleTag, { color: accentText }]}>{row.tag}</Text>
               ) : null}
             </View>
           </View>
@@ -2534,7 +2767,7 @@ export function StyledPolicyList({
               <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(palette.accent, 0.6) }]}>
                 <Ionicons name={row.icon} size={22} color={palette.accent} />
               </View>
-              <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: palette.accent }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: accentText }]}>{row.label.toUpperCase()}</Text>
               <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: ink.sub }]}>{row.value}</Text>
               {notes}
               {tag}
@@ -2633,7 +2866,7 @@ export function StyledPolicyList({
               square && policyStyles.square,
             ]}
           >
-            <Text style={[policyStyles.bubbleLabel, { color: palette.accent }]}>{row.label}</Text>
+            <Text style={[policyStyles.bubbleLabel, { color: accentText }]}>{row.label}</Text>
             <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: palette.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
               <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: palette.sub }]}>{note}</Text>
@@ -2693,6 +2926,11 @@ function AccordionPolicies({
 }
 
 const headingStyles = StyleSheet.create({
+  // Velvet: the pill and its two weights of caps.
+  velvetPill: { alignSelf: "center", borderWidth: 1.2, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
+  velvetText: { fontSize: 13, lineHeight: 18, letterSpacing: 1.2 },
+  velvetLead: { fontFamily: "Jost-Light" },
+  velvetName: { fontFamily: "Montserrat-Medium" },
   // Raw, Lookbook and Cover Story (2026-11-29).
   rawRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12, alignSelf: "stretch" },
   rawTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, flexShrink: 1 },
@@ -2835,6 +3073,9 @@ const headingStyles = StyleSheet.create({
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
   chromeLine: { flex: 1, height: 2, borderRadius: 1, minWidth: 18 },
   chromeTitle: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 30, lineHeight: 40, paddingHorizontal: 4, flexShrink: 1 },
+  collageStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
+  collageOverline: { fontFamily: "Jost-Light", fontSize: 11, lineHeight: 15, letterSpacing: 1, textAlign: "center" },
+  collageTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 24, lineHeight: 28, letterSpacing: -0.2, textAlign: "center", marginTop: 1 },
   estStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 14 },
   // Pinyon's loops need a 1.5× line and room either side (RN clips outside the box).
   estScript: { fontFamily: "PinyonScript_400Regular", fontSize: 42, lineHeight: 64, paddingHorizontal: 18, textAlign: "center" },
@@ -2921,6 +3162,14 @@ const surfaceStyles = StyleSheet.create({
     marginBottom: 30,
   },
   outlineBare: { paddingHorizontal: 10 },
+  // Velvet: a rounded box, its pill set into the top line on one side.
+  velvetBox: { borderWidth: 1.2, borderRadius: 28, paddingHorizontal: 16, paddingTop: 30, paddingBottom: 16, marginTop: 16, marginBottom: 30 },
+  velvetTab: { position: "absolute", top: -15 },
+  velvetTabLeft: { left: 18 },
+  velvetTabRight: { right: 18 },
+  velvetRightLow: { position: "absolute", top: 6, left: 14 },
+  velvetOnPageTitle: { alignItems: "center", marginBottom: 14 },
+  velvetOnPageRight: { alignSelf: "flex-end", marginBottom: 6 },
   legendWrap: { position: "absolute", top: -16, left: 0, right: 0, alignItems: "center" },
   legendRight: { position: "absolute", top: 6, right: 10 },
   centred: { alignItems: "center" },
@@ -3063,6 +3312,12 @@ const policyStyles = StyleSheet.create({
   tagLeft: { alignSelf: "flex-start" },
   // The demure set (2026-11-16).
   loungeCell: { gap: 2, paddingVertical: 4 },
+  iconPairCell: { alignItems: "center", gap: 8, paddingVertical: 6 },
+  iconPairLabel: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, letterSpacing: 2.2, textAlign: "center" },
+  iconPairBody: { flexDirection: "row", alignItems: "center", gap: 8 },
+  iconPairText: { flexShrink: 1, gap: 2 },
+  iconPairValue: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 16, letterSpacing: 1, textAlign: "center" },
+  heavyLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 11, lineHeight: 15, letterSpacing: 0.2 },
   loungeLabel: { fontFamily: "LeagueGothic-Regular", fontSize: 19, lineHeight: 25, letterSpacing: 0.5 },
   softTile: { borderRadius: 18, padding: 12 },
   softLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 18 },

@@ -1,8 +1,12 @@
+import { isScriptFont } from '../constants/providerFonts';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
-import { CHROME_LILAC, CHROME_LILAC_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
+import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
+import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
+import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
+import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength } from '../features/providers/heroes/SteppedRail';
@@ -10,9 +14,10 @@ import { desktopProgramName, desktopWindowTitle } from '../features/providers/he
 import { antonWidth, objectNameLayout } from '../features/providers/heroes/ObjectHero';
 import { balancedLines } from '../features/providers/heroes/ChromeText';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
-import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
+import { PARISIENNE_DESCENT, dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
+import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -91,12 +96,12 @@ describe('page styles', () => {
     expect(PAGE_STYLES.map(s => s.key)).toEqual([
       'classic', 'cover', 'arch', 'framed', 'scrapbook', 'spa', 'glossy',
       'editorial', 'heritage', 'duet', 'groovy', 'gallery', 'apothecary',
-      'snapshot', 'signature', 'quiet', 'sheer', 'embossed', 'callingCard', 'boutique', 'gazette', 'novel',
+      'snapshot', 'signature', 'quiet', 'sheer', 'sheerFloating', 'sheerBoxed', 'embossed', 'callingCard', 'boutique', 'gazette', 'novel',
       'studio', 'lounge', 'softFocus', 'hush', 'stripes', 'bow',
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet',
     ]);
   });
 
@@ -136,7 +141,9 @@ describe('page styles', () => {
   it('gives every style but Classic and Glossy a hero of its own', () => {
     // A style built from Custom's parts may reuse a top, but only lettered in
     // its own face (heroNameFont), so no two tops look the same.
-    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy')
+    // Sheer Floating and Sheer Boxed are Sheer's own top without the logo's
+    // ring, on purpose (owner, 2026-12-01): they differ in what's under it.
+    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil)
       .map(s => `${s.hero}:${s.heroNameFont?.fontFamily ?? ''}`);
     expect(new Set(heroes).size).toBe(heroes.length);
   });
@@ -365,7 +372,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -436,6 +443,7 @@ describe('which styles show the picked name font', () => {
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
       'raw', 'lookbook', 'coverStory',
+      'collage',
     ].sort());
   });
 
@@ -610,8 +618,16 @@ describe('Ledger', () => {
   });
 });
 
+describe('Collage with a picked name font (owner, 2026-12-02)', () => {
+  it('knows a handwritten script, which Collage writes as typed rather than in spaced capitals', () => {
+    expect(isScriptFont('great-vibes')).toBe(true);
+    expect(isScriptFont('playfair-display')).toBe(false);
+    expect(isScriptFont(null)).toBe(false);
+  });
+});
+
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -679,8 +695,8 @@ describe('Neon', () => {
       expect(other.hero).not.toBe('neonSign');
       expect(other.heading).not.toBe('neonScript');
       expect(other.cards).not.toBe('lit');
-      // Artist (2026-12-01) borrows the glowing Book button on purpose.
-      if (other.key !== 'artist') expect(other.buttonShape).not.toBe('glowPill');
+      // Artist and Crossover (2026-12-01) borrow the glowing Book button on purpose.
+      if (other.key !== 'artist' && other.key !== 'crossover') expect(other.buttonShape).not.toBe('glowPill');
     }
   });
 
@@ -933,7 +949,8 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram')) {
       expect(other.hero).not.toBe('monogram');
       expect(other.heading).not.toBe('scriptLegend');
-      expect(other.signOff).toBeFalsy();
+      // Crossover signs its About too, in its own words ("Love, Halo xx").
+      if (other.key !== 'crossover') expect(other.signOff).toBeFalsy();
     }
   });
 
@@ -967,20 +984,30 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     }
   });
 
+  /** A placed letter's baseline: its box top plus the font's ascent. */
+  const monogramBaseline = (g: { top: number; fontSize: number }, ascent: number) => g.top + ascent * g.fontSize;
+
   it('crosses the capital by the same share of it whatever the letters', () => {
-    // The script starts halfway across the capital's ink in every pair, so a
-    // narrow I and a wide M are crossed alike instead of by a fixed offset.
+    // The script starts the same share across the capital's ink in every
+    // pair, so a narrow I and a wide M are crossed alike instead of by a
+    // fixed offset, and only slightly: past the capital's middle.
     const scriptStart = (letters: string) => {
       const { glyphs } = monogramLayout(Array.from(letters));
       return glyphs[1]!.left + glyphs[1]!.paddingLeft - (glyphs[0]!.left + glyphs[0]!.paddingLeft);
     };
     expect(scriptStart('ML')).toBeGreaterThan(scriptStart('IL'));
-    // Both letters share a baseline, the script hanging just below the capital.
+    // Owner, 2026-12-02: "a bit of levels": the script hangs well below the capital.
     const { glyphs } = monogramLayout(['H', 'L']);
-    const baseline = (g: typeof glyphs[number], ascent: number) => g.top + ascent * g.fontSize;
-    const drop = baseline(glyphs[1]!, 0.86328125) - baseline(glyphs[0]!, 0.928);
-    expect(drop).toBeGreaterThan(0);
-    expect(drop).toBeLessThan(12);
+    const drop = monogramBaseline(glyphs[1]!, 0.86328125) - monogramBaseline(glyphs[0]!, 0.928);
+    expect(drop).toBeGreaterThan(25);
+  });
+
+  it('steps three letters down: first capital highest, script lowest, last capital between', () => {
+    const [left, script, right] = monogramLayout(['H', 'L', 'B']).glyphs;
+    const capitalLine = (g: typeof left) => monogramBaseline(g!, 0.928);
+    const scriptLine = monogramBaseline(script!, 0.86328125);
+    expect(capitalLine(right)).toBeGreaterThan(capitalLine(left));
+    expect(scriptLine).toBeGreaterThan(capitalLine(right));
   });
 
   it('puts a three-letter script between the capitals, over both', () => {
@@ -1097,7 +1124,7 @@ describe('Planner\'s diary tabs link to the sections (owner, 2026-12-01)', () =>
 });
 
 describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
-  it('has its own top, glowing script headings and its one oval of glass, used by no other fixed style', () => {
+  it('has its own top, glowing script headings and its one ring round the content, used by no other fixed style', () => {
     const artist = getPageStyle('artist');
     expect(artist.hero).toBe('artistSpotlight');
     expect(artist.heading).toBe('artistCaps');
@@ -1119,10 +1146,18 @@ describe('Artist (owner, 2026-12-01, from the Acuity templates)', () => {
   });
 
   it('rounds every corner of the oval itself, so the sheet top corners cannot flatten it', () => {
-    const oval = ovalSheetStyle('#B76E79');
+    const oval = ovalSheetStyle();
     for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius'] as const) {
       expect(oval[corner]).toBe(OVAL_RADIUS);
     }
+  });
+
+  it('draws the ring as a fine white line with no glass and no glow, so the photo shows through', () => {
+    const oval = ovalSheetStyle();
+    expect(oval.backgroundColor).toBe('transparent');
+    expect(oval.borderWidth).toBe(1);
+    expect(oval.borderColor).toBe('#FFFFFF');
+    expect(oval.shadowOpacity).toBe(0);
   });
 
   it('puts the first word of the name in capitals and the rest in script', () => {
@@ -1182,13 +1217,23 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(neonHue('#808080', 0.5)).toBe('#808080');
   });
 
-  it('lights Chrome in a fixed silver and lilac, whatever the accent (owner, 2026-12-01)', () => {
-    const dark = chromeGlow(true);
-    const pale = chromeGlow(false);
-    expect(dark.tube).toMatch(/^#[0-9A-F]{6}$/i);
-    expect(dark.tube).not.toBe(pale.tube);
-    expect(dark.glow).toBe(CHROME_LILAC);
-    expect(pale.tube).toBe(CHROME_LILAC_DEEP);
+  it('lights Chrome in the complement of the accent, made vivid (owner, 2026-12-02)', () => {
+    const rose = chromeGlow('#B76E79', true);
+    const blue = chromeGlow('#3A5A8C', true);
+    expect(rose.glow).toBe(neonHue('#B76E79', 0.62, 180));
+    expect(rose.glow).not.toBe(neonHue('#B76E79', 0.62));
+    expect(rose.glow).not.toBe(blue.glow);
+    expect(chromeGlow('#B76E79', false).tube).toBe(neonHue('#B76E79', 0.38, 180));
+    // A grey accent stays grey rather than turning a colour.
+    expect(chromeGlow('#808080', true).glow).toBe(neonHue('#808080', 0.62));
+  });
+
+  it('turns the hue round the wheel for the complement: red lights cyan, blue lights yellow', () => {
+    const cyan = neonHue('#FF0000', 0.5, 180);
+    expect(parseInt(cyan.slice(1, 3), 16)).toBeLessThan(0x20);
+    expect(parseInt(cyan.slice(3, 5), 16)).toBeGreaterThan(0xE0);
+    const yellow = neonHue('#0000FF', 0.5, 180);
+    expect(parseInt(yellow.slice(5, 7), 16)).toBeLessThan(0x20);
   });
 });
 
@@ -1382,8 +1427,172 @@ describe('Chrome names kept whole (owner, 2026-12-01: Mercury, Object and Deskto
   });
 });
 
-describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy)', () => {
+describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy, Bento)', () => {
   it('reads a saved removed style as an unknown key, so the page falls back', () => {
-    for (const key of ['skyBadge', 'exhibition', 'puffy']) expect(isPageStyleKey(key)).toBe(false);
+    for (const key of ['skyBadge', 'exhibition', 'puffy', 'bento']) expect(isPageStyleKey(key)).toBe(false);
+  });
+});
+
+describe('Sheer Floating and Sheer Boxed (owner, 2026-12-01)', () => {
+  it('are Sheer on the veil with no glass and no ring round the logo', () => {
+    for (const key of ['sheerFloating', 'sheerBoxed'] as const) {
+      const style = getPageStyle(key);
+      expect(style.hero).toBe('veil');
+      expect(style.heading).toBe('sheerCaps');
+      expect(style.veilPage).toBe(true);
+      expect(style.bareVeil).toBe(true);
+      expect(headingPair('about', key)).toEqual(['', 'About']);
+    }
+    expect(getPageStyle('sheer').bareVeil).toBeUndefined();
+  });
+
+  it('floats with no boxes, or puts each section in Sheer\'s fine box', () => {
+    expect(getPageStyle('sheerFloating').cards).toBe('open');
+    expect(getPageStyle('sheerFloating').divider).toBe('dots');
+    // Its policies float too: no outlined boxes (owner, 12-01).
+    expect(getPageStyle('sheerFloating').policies).toBe('gentleNotes');
+    expect(getPageStyle('sheerBoxed').policies).toBe('outlined');
+    expect(getPageStyle('sheerBoxed').cards).toBe('sheer');
+  });
+});
+
+describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () => {
+  it('has its own top, heavy caps titles and policy columns, used by no other fixed style', () => {
+    const collage = getPageStyle('collage');
+    const own = { hero: 'mosaicTop', heading: 'heavyCaps', policies: 'heavyColumns' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(collage[part as keyof typeof collage]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    expect(collage.pairedHoursContact).toBe(true);
+    expect(collage.serviceLayout).toBe('inkRows');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) expect(other.serviceLayout).not.toBe('inkRows');
+    expect(collage.tallPortrait).toBe(true);
+  });
+
+  it('lets the provider pick the four photos in its mosaic, and moves it clear of the buttons', () => {
+    expect(heroPhotoPickLimit(getPageStyle('collage'))).toBe(4);
+    expect(heroTopPadding('mosaicTop', true, 140)).toBe(156);
+  });
+
+  it('tiles four photos as the mosaic and fewer side by side, always filling the top', () => {
+    const four = collageTiles(4);
+    expect(four).toHaveLength(4);
+    // Two small on the left stacked, two tall beside them, edge to edge.
+    expect(four[0]).toMatchObject({ left: 0, top: 0, height: 0.5 });
+    expect(four[3]).toMatchObject({ left: 0, top: 0.5, height: 0.5 });
+    expect(four[1]!.height).toBe(1);
+    expect(four[2]!.left + four[2]!.width).toBeCloseTo(1);
+    expect(collageTiles(2).map(t => t.width)).toEqual([0.5, 0.5]);
+    expect(collageTiles(1)).toEqual([{ left: 0, top: 0, width: 1, height: 1 }]);
+  });
+
+  it('writes what they do and their area under the name, without "in" (owner, 12-01)', () => {
+    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney');
+    expect(collageTagline('Lashes & brows', '')).toBe('Lashes & brows');
+    expect(collageTagline('', 'Hackney')).toBe('Hackney');
+  });
+
+  it('folds neighbouring days with the same hours into one line', () => {
+    const day = (dayOfWeek: number, label: string, hours: string | null) => ({ dayOfWeek, label, isOpen: hours != null, hours });
+    expect(groupOpeningHours([
+      day(1, 'Monday', null),
+      day(2, 'Tuesday', '10:00am - 7:00pm'),
+      day(3, 'Wednesday', '10:00am - 7:00pm'),
+      day(4, 'Thursday', '10:00am - 7:00pm'),
+      day(5, 'Friday', '10:00am - 7:00pm'),
+      day(6, 'Saturday', '9:00am - 4:00pm'),
+      day(0, 'Sunday', null),
+    ])).toEqual([
+      { label: 'Monday', isOpen: false, hours: null },
+      { label: 'Tuesday – Friday', isOpen: true, hours: '10:00am - 7:00pm' },
+      { label: 'Saturday', isOpen: true, hours: '9:00am - 4:00pm' },
+      { label: 'Sunday', isOpen: false, hours: null },
+    ]);
+  });
+});
+
+describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
+  it('has its own top, pill titles, tabbed boxes and metal buttons, used by no other fixed style', () => {
+    const velvet = getPageStyle('velvet');
+    expect(velvet.hero).toBe('velvetCurtain');
+    expect(velvet.heading).toBe('velvetTab');
+    expect(velvet.cards).toBe('velvetTab');
+    expect(velvet.buttonShape).toBe('metalPill');
+    expect(velvet.metalRows).toBe(true);
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
+      expect(other.hero).not.toBe('velvetCurtain');
+      expect(other.heading).not.toBe('velvetTab');
+      expect(other.cards).not.toBe('velvetTab');
+      expect(other.buttonShape).not.toBe('metalPill');
+      expect(other.metalRows).toBeUndefined();
+    }
+  });
+
+  it('runs its curtain behind the whole page, with no pattern on the content area', () => {
+    const velvet = getPageStyle('velvet');
+    expect(velvet.curtainPage).toBe(true);
+    expect(velvet.pagePattern).toBeUndefined();
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
+      expect(other.curtainPage).toBeUndefined();
+    }
+  });
+
+  it('fits each line of the name by its own letters, so a line of capitals is not cut off', () => {
+    // Shared out by letter count, "BKN" got 3/10 of "BKN Studio"'s width and ran off the edge.
+    const name = velvetLineWidth('BKN Studio');
+    expect(velvetLineWidth('BKN')).toBeGreaterThan(name * 0.45);
+    expect(velvetLineWidth('Studio')).toBeLessThan(velvetLineWidth('BKN'));
+  });
+
+  it('works its metal out from the accent, with ink that reads on it', () => {
+    expect(velvetMetal('#B76E79')).not.toEqual(velvetMetal('#8A9096'));
+    expect(velvetMetal('#B76E79')).toHaveLength(5);
+    expect(['#FFF8EC', '#2A1C13']).toContain(velvetMetalInk('#5C4033'));
+  });
+});
+
+describe('Crossover (owner, 2026-12-01, from the bbukkstheebrand booking page)', () => {
+  it('has its own top, crossing titles and icon policies, used by no other fixed style', () => {
+    const crossover = getPageStyle('crossover');
+    const own = { hero: 'crossoverTop', heading: 'crossCaps', policies: 'iconPairs' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(crossover[part as keyof typeof crossover]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'crossover')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // Its hours and contact sit side by side (in outlined boxes), its About is spaced and signed.
+    expect(crossover.pairedHoursContact).toBe(true);
+    expect(crossover.spacedAbout).toBe(true);
+    expect(crossover.signOff).toBe(true);
+    expect(crossover.buttonShape).toBe('glowPill');
+  });
+
+  it('lets the provider pick the two photos in its circles', () => {
+    expect(heroPhotoPickLimit(getPageStyle('crossover'))).toBe(2);
+  });
+
+  it('gives every section two words, capitals then a handwritten word', () => {
+    expect(CROSSOVER_WORDS.policies).toEqual(['BOOKING', 'Policies']);
+    expect(CROSSOVER_WORDS.hours).toEqual(['BUSINESS', 'Hours']);
+    for (const [caps, script] of Object.values(CROSSOVER_WORDS)) {
+      expect(caps).toBe(caps.toUpperCase());
+      expect(script.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('splits a Custom section\'s own name, the last word handwritten', () => {
+    expect(crossoverWords('custom', 'Before your appointment')).toEqual(['BEFORE YOUR', 'Appointment']);
+    expect(crossoverWords('custom', 'Aftercare')).toEqual(['', 'Aftercare']);
+    expect(crossoverWords('faq', null)).toEqual(['YOUR', 'Questions']);
+  });
+});
+
+describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut off)", () => {
+  it('leaves more room under the baseline than Parisienne’s 0.45 descenders', () => {
+    expect(PARISIENNE_DESCENT).toBeGreaterThan(0.45);
   });
 });

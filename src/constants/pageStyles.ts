@@ -23,6 +23,8 @@ export type PageStyleKey =
   | 'editorial' | 'heritage' | 'duet' | 'groovy' | 'gallery' | 'apothecary'
   | 'snapshot' | 'signature' | 'quiet'
   | 'sheer'
+  | 'sheerFloating'
+  | 'sheerBoxed'
   | 'embossed'
   | 'callingCard'
   | 'boutique'
@@ -83,6 +85,11 @@ export type PageStyleKey =
   | 'object'
   | 'stepped'
   | 'desktop'
+  // 2026-12-01, from the nikahairlab booking page the owner sent.
+  | 'collage'
+  // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
+  | 'crossover'
+  | 'velvet'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -129,15 +136,18 @@ export type PageHeading =
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
+  | 'velvetTab' // an outlined pill, the lead-in in light caps and the name in bold caps, set into its box's top line (Velvet)
   | 'osBar' // the section's name as a file name in a chrome window's title bar beside three glass bubbles (Desktop)
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
-  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing silver and lilac (Chrome)
+  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in your accent's complementary colour (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
+  | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
+  | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -173,6 +183,7 @@ export type PageCards =
   | 'oval' // the whole content area is one tall oval of glass outlined in the accent with a soft glow, the sections straight on it (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
   | 'print' // a white print: square corners and a soft drop shadow, like the photos on its board; the services sit on the page between hairlines (Moodboard)
+  | 'velvetTab' // a rounded outline, the title's pill set into its top line, on the left or the right section by section (Velvet)
   | 'window' // each section a computer window: a silver ring, a dark frame, a chrome title bar named like a file, the content on their card colour (Desktop)
   | 'rail' // straight on the page beside a solid rail in the page's ink, the section's title turned on its side up it (Stepped)
   | 'thickRule' // straight on the page, a thick ink rule across the top of each section (Raw)
@@ -209,6 +220,8 @@ export type PagePolicies =
   | 'checker'     // two-up square tiles in the ink, filled and outlined in a checkerboard, spaced caps over each policy (Established)
   | 'dialog'     // a warning dialog: a yellow warning sign beside each policy, a chrome OK under them (Desktop)
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
+  | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
+  | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
 /**
@@ -275,6 +288,7 @@ export type PageHero =
   | 'monogram' // their initials as a monogram, a tall thin capital crossed by a script one, the name in spaced caps under it (Monogram)
   | 'flourishFrames' // the name in a big script over a pen swash, what they do in spaced caps, then up to three chosen photos in fine frames (Flourish)
   | 'stickerTop' // "welcome" caps, the whole name huge in a chunky face in the accent with a hard sticker shadow (two lines when long), the logo small beside it, the area on a pill (Torn Paper)
+  | 'velvetCurtain' // a curtain of soft light, the name huge in a thin lowercase serif filled with brushed metal, a short first word stacked small beside it (Velvet)
   | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in silver bubble chrome, a lilac starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
   | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
   | 'dollTop' // long spiky stars round the whole name in a big script of the same chrome as the titles, what they do in silver chrome italic caps (Chrome Doll)
@@ -283,6 +297,8 @@ export type PageHero =
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
+  | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
+  | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -338,6 +354,14 @@ export interface PageStyle {
    *  whole profile, and the content sits on a see-through dark glass sheet in
    *  white ink (Sheer, owner 2026-11-15). */
   veilPage?: boolean;
+  /** On a veil page: no glass sheet under the content and no ring round the
+   *  logo, so everything sits straight on the veiled photo (Sheer Floating,
+   *  Sheer Boxed, owner 2026-12-01). */
+  bareVeil?: boolean;
+  /** Opening hours and Get in touch as rows of brushed-metal pills, with no box (Velvet). */
+  metalRows?: boolean;
+  /** A curtain of soft light behind the whole page, the top included (Velvet). */
+  curtainPage?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -366,6 +390,14 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
+  /** Contact and Opening hours side by side under heavy caps, a fine rule
+   *  between them, each in a rounded tile in the page's ink (Collage). */
+  pairedHoursContact?: boolean;
+  /** "A photo of you" as a tall rounded photo beside a centred About, rather
+   *  than the small round one (Collage). */
+  tallPortrait?: boolean;
+  /** Their About centred in widely spaced type (Crossover). */
+  spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
    *  (Branding → Name); without them the hero takes the initials of their name. */
   monogramLetters?: string;
@@ -405,6 +437,7 @@ export type ServiceLayout =
   | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
+  | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -439,6 +472,7 @@ export type ButtonShape =
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
   | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Custom's The Works)
+  | 'metalPill' // a pill of brushed metal from the accent, the word in spaced caps (Velvet)
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
@@ -569,6 +603,23 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     key: 'sheer', name: 'Sheer', description: 'Your photo under a black veil down the whole page, content on see-through glass',
     heading: 'sheerCaps', cards: 'sheer', policies: 'outlined', logo: 'circle',
     hero: 'veil', aboutInHero: false, veilPage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+  // Owner, 2026-12-01 ("Sheer Floating" mockup): Sheer with no ring round the
+  // logo and no glass or boxes, everything floating on the veil, a dot between sections.
+  {
+    key: 'sheerFloating', name: 'Sheer Floating', description: 'Your photo under a black veil down the whole page, everything floating on it with no boxes',
+    // No boxes round the policies either (owner, 12-01): centred notes instead of Sheer's outlined squares.
+    heading: 'sheerCaps', cards: 'open', policies: 'gentleNotes', logo: 'circle',
+    hero: 'veil', aboutInHero: false, veilPage: true, bareVeil: true, divider: 'dots',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+  // Owner, 2026-12-01: "sheer floating but with boxes around the sections":
+  // no ring round the logo and no glass sheet, each section in Sheer's fine box.
+  {
+    key: 'sheerBoxed', name: 'Sheer Boxed', description: 'Your photo under a black veil down the whole page, each section floating in a fine box',
+    heading: 'sheerCaps', cards: 'sheer', policies: 'outlined', logo: 'circle',
+    hero: 'veil', aboutInHero: false, veilPage: true, bareVeil: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS):
@@ -916,8 +967,10 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // Owner, 2026-12-01: "it should kind of be like Sheer", then "the arch
     // need to connect all the way … the ring or oval": the photo under a
     // veil down the whole page, and the content one tall oval of glass from
-    // "Meet your artist" to the foot, as in the template.
-    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else in one tall oval of glass',
+    // "Meet your artist" to the foot, as in the template. Later the same day
+    // the owner swapped the glass oval for the "Sheer Ring" mockup's ring:
+    // a fine double line, no glass.
+    key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else inside one tall ring of fine lines',
     heading: 'artistCaps', cards: 'oval', policies: 'circles', logo: 'circle',
     hero: 'artistSpotlight', aboutInHero: false, veilPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -933,7 +986,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Neon-lit in silver and lilac: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit in a colour that complements yours: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
     hero: 'chromeFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -990,6 +1043,39 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'osRows', photoLayout: 'files', buttonShape: 'osPill', bookLabel: 'Add', pagePattern: 'osGrid',
   },
+  // 2026-12-01, from the nikahairlab booking page the owner sent.
+  {
+    key: 'collage', name: 'Collage', description: 'Four of your photos tiled across the top under your name in thin spaced capitals, heavy capital titles, your contact and hours side by side in black boxes',
+    heading: 'heavyCaps', cards: 'open', policies: 'heavyColumns', logo: 'circle',
+    hero: 'mosaicTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
+    // Owner, 2026-12-02: "allow font change for collage".
+    nameFontPickable: true,
+  },
+  // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
+  {
+    key: 'crossover', name: 'Crossover', description: 'Heavy capital titles with a handwritten word in your colour written through them, your name in a big serif beside two circle photos, your hours and contact in outlined boxes',
+    heading: 'crossCaps', cards: 'open', policies: 'iconPairs', logo: 'circle',
+    hero: 'crossoverTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    buttonShape: 'glowPill', pairedHoursContact: true, spacedAbout: true, signOff: true,
+  },
+  // Owner, 2026-12-01: "let me get velvet", after the bylaideldn booking
+  // page (mockup Velvet.html): a curtain-lit top with the name in metal,
+  // pill titles in two weights set into rounded boxes, brushed-metal hours,
+  // contact and Book buttons.
+  {
+    key: 'velvet', name: 'Velvet', description: 'A curtain of soft light down the whole page, your whole name in a script of brushed metal, titles in pills set into rounded boxes, your hours and Book buttons in brushed metal',
+    heading: 'velvetTab', cards: 'velvetTab', policies: 'hairline', logo: 'circle',
+    hero: 'velvetCurtain', aboutInHero: false, metalRows: true, buttonShape: 'metalPill',
+    // Owner, 2026-12-01: the curtain "all the way down", not just the top.
+    // Owner, 2026-12-02: no pattern on the content area, only the curtain
+    // behind the whole page.
+    curtainPage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+
 ];
 
 /** How many portfolio photos this style's hero shows, from the ones the
@@ -1020,6 +1106,8 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'lookGrid': return 4; // Lookbook's grid
     case 'magCover': return 1; // Cover Story's cover photo
     case 'estStrip': return 3; // Established's strip
+    case 'mosaicTop': return 4; // Collage's mosaic
+    case 'crossoverTop': return 2; // Crossover's two circles
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1048,6 +1136,9 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'magCover': return 390 / 520;     // Cover Story's cover
     case 'chromeFrames': return 0.9; // Chrome's polaroid prints
     // Established's strip: three across with the middle one taller, or fewer, wider.
+    // Collage's mosaic: two small on the left and two tall, or fewer side by side.
+    case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
+    case 'crossoverTop': return 1; // Crossover's circles
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
@@ -1162,6 +1253,8 @@ const ABOUT_HEADING_BY_STYLE: Partial<Record<PageStyleKey, [string, string]>> = 
   // The top of Artist's oval, as in the template's "Meet your Stylist".
   artist: ['Meet', 'your Artist'],
   sheer: ['', 'About'],
+  sheerFloating: ['', 'About'],
+  sheerBoxed: ['', 'About'],
   signature: ['', 'About'],
   snapshot: ['', 'About'],
   softFocus: ['', 'About'],

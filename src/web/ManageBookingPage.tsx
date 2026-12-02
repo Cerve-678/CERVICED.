@@ -26,6 +26,7 @@ import { formatLongDate, formatTime12Safe } from '../utils/dateUtils';
 import { legalPageUrl } from '../utils/legalPage';
 import { logger } from '../utils/logger';
 import { useSiteColours } from './siteTheme';
+import { useBrowserChromeColour } from './browserChrome';
 import type { SiteColours } from './siteTheme';
 
 type Load =
@@ -91,6 +92,7 @@ function gbp(amount: number): string {
 
 export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingId: string; linkKey: string | null }) {
   const colours = useSiteColours();
+  useBrowserChromeColour(colours.bg, colours.isDark);
   const linkKey = useLinkKey(bookingId, keyFromUrl);
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [confirming, setConfirming] = useState(false);

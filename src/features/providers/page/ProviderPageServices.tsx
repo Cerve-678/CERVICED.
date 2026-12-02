@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
+import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
 import {
   FlatList,
   ScrollView,
@@ -21,7 +22,8 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO } from "../ProfilePageStyle";
+import { capsuleTones } from "../heroes/CapsuleHero";
+import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -301,9 +303,10 @@ export function ProviderPageServices({
   // width, so the photo's size comes from the list's measured width rather
   // than a percentage.
   const serviceTiles = pageStyle.serviceLayout === "tiles";
-  // On a dark band (Torn Paper's services), an unpicked category chip is
-  // see-through rather than the pale card, so its light ink still reads.
-  const chipBg = isBanded(pageStyle) && !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
+  // Wherever the services sit on something dark (a dark content area like
+  // Black or Brown, or a dark band such as Torn Paper's), an unpicked category
+  // chip is see-through rather than the pale card, so its light ink still reads.
+  const chipBg = !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
   // Noir's Book buttons are barely rounded, the word in spaced capitals.
   const squareButtons = pageStyle.buttonShape === "square";
   // Muse: no button, just "Book" underlined in the accent.
@@ -340,10 +343,14 @@ export function ProviderPageServices({
   // Storefront: two across, each photo standing in a soft arched frame.
   const serviceArches = pageStyle.serviceLayout === "archTiles";
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks;
+  // Collage: no photos, each service a rounded box in their accent (owner,
+  // 12-01: "should match them, not just stay black"), the name in heavy caps,
+  // a square Book in the ink that reads on the box.
+  const serviceInkRows = pageStyle.serviceLayout === "inkRows";
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -356,8 +363,34 @@ export function ProviderPageServices({
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
   const darkPillButtons = pageStyle.buttonShape === "darkPill";
-  const darkPillInk = isDarkColor(SV.text) ? "#FAF8F3" : "#26241F";
   const capsuleServices = pageStyle.cards === "capsule";
+  // What each service's card is filled with, when it's a solid colour: the
+  // style's card (Collage's accent box, Planner's white slot, Riviera's
+  // strip card), or Capsule's turn between two tones. Null when the card is
+  // see-through, so what's in it reads on the page (SV).
+  const serviceFill = useMemo(() => {
+    // A style's surface with no fill of its own, or no surface at all, shows
+    // the card colour, drawn nearly solid (Velvet's white cards on the Brown page).
+    const surface = serviceSurfaceStyle?.backgroundColor ?? OP.card;
+    const tones = capsuleServices ? capsuleTones(adaptiveAccentColor, OP.bg, OP.card) : null;
+    return (index: number): string | null => (tones ? tones[index % 2]! : isSolidHex(surface) ? surface : null);
+  }, [serviceSurfaceStyle, capsuleServices, adaptiveAccentColor, OP.bg, OP.card]);
+  // The ink for what's drawn on a service's card: the ink that reads on its
+  // fill (a pale card on the Brown page read light-on-light before), or the
+  // list's own ink when the card is see-through.
+  const serviceInkFor = useMemo(() => {
+    const byFill = new Map<string, typeof SV>();
+    return (index: number): typeof SV => {
+      const fill = serviceFill(index);
+      if (!fill) return SV;
+      const cached = byFill.get(fill);
+      if (cached) return cached;
+      const ink = readableInk(fill);
+      const made = { ...SV, text: ink.text, sub: ink.sub, border: ink.border, sep: ink.separator };
+      byFill.set(fill, made);
+      return made;
+    };
+  }, [serviceFill, SV]);
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
   // Mercury: a polished chrome pill, the word in dark caps.
@@ -368,6 +401,8 @@ export function ProviderPageServices({
   const blockButtons = pageStyle.buttonShape === "block";
   // Desktop: a small chrome pill with a dark outline.
   const osButtons = pageStyle.buttonShape === "osPill";
+  // Velvet: a pill of brushed metal from the accent.
+  const metalButtons = pageStyle.buttonShape === "metalPill";
   // Custom's The Works: no fill, the word in an italic serif between two rules.
   const visitButtons = pageStyle.buttonShape === "visit";
   // Stepped and Desktop: the list sits in its rail's column or its window,
@@ -519,7 +554,11 @@ export function ProviderPageServices({
         style={[styles.categoryServicesContainer, serviceTwoUp && styles.serviceTilesGrid, flush]}
         onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
-        {services.map((service, serviceIndex) => (
+        {services.map((service, serviceIndex) => {
+          const TV = serviceInkFor(serviceIndex);
+          // The placeholder letter or number, in the accent as it reads on the card.
+          const placeholderAccent = accentOnSheet(adaptiveAccentColor, serviceFill(serviceIndex) ?? (isDarkColor(TV.text) ? "#FFFFFF" : "#000000"), 3);
+          return (
           <BlurView
             key={service.id}
             // A page style other than Classic draws its own surface (see
@@ -528,7 +567,7 @@ export function ProviderPageServices({
             tint={cardBlurTint}
             style={[
               styles.serviceItemCard,
-              { backgroundColor: cardBg, borderColor: SV.border },
+              { backgroundColor: cardBg, borderColor: TV.border },
               serviceSurfaceStyle,
               capsuleServices && capsuleServiceSurface(adaptiveAccentColor, OP.bg, OP.card, serviceIndex),
               serviceInsertCards && insertCardTilt(serviceIndex),
@@ -545,21 +584,21 @@ export function ProviderPageServices({
               />
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
-            {serviceInsertCards ? <InsertCardFrame ink={SV.text} /> : null}
+            {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             <View style={styles.serviceCardBlur}>
               <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
                 {serviceSlots ? (
-                  <Text style={[styles.slotTime, { color: SV.sub }]}>{service.duration.toUpperCase()}</Text>
+                  <Text style={[styles.slotTime, { color: TV.sub }]}>{service.duration.toUpperCase()}</Text>
                 ) : null}
                 {serviceWorks ? (
-                  <Text style={[styles.worksNumber, { color: SV.sub }]}>No. {serviceIndex + 1}</Text>
+                  <Text style={[styles.worksNumber, { color: TV.sub }]}>No. {serviceIndex + 1}</Text>
                 ) : null}
                 {serviceSteps ? (
                   <View style={styles.stepNumber}>
-                    <OutlineNumber value={menuNumber(serviceIndex)} ink={SV.text} />
+                    <OutlineNumber value={menuNumber(serviceIndex)} ink={TV.text} />
                   </View>
                 ) : null}
                 {serviceNoPhoto ? null : (() => {
@@ -602,7 +641,7 @@ export function ProviderPageServices({
                         <Text
                           style={[
                             styles.serviceImagePlaceholderText,
-                            { color: adaptiveAccentColor },
+                            { color: placeholderAccent },
                           ]}
                         >
                           {/* Spa numbers its menu (01, 02…) */}
@@ -652,21 +691,21 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePillText, { color: pillInk }]}>{service.name.toUpperCase()}</Text>
                     </View>
                   ) : serviceCapsNames ? (
-                    <Text style={[styles.servicePillText, styles.serviceCapsName, { color: SV.text }]}>{service.name.toUpperCase()}</Text>
+                    <Text style={[styles.servicePillText, styles.serviceCapsName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
                   ) : serviceTagged ? (
                     <View style={styles.taggedRow}>
-                      <Text style={[styles.taggedName, { color: SV.text }]}>{service.name}</Text>
-                      <Text style={[styles.taggedPrice, { color: SV.text }]}>£{service.price}</Text>
+                      <Text style={[styles.taggedName, { color: TV.text }]}>{service.name}</Text>
+                      <Text style={[styles.taggedPrice, { color: TV.text }]}>£{service.price}</Text>
                     </View>
                   ) : serviceMenu ? (
                     <View style={styles.menuNameRow}>
-                      <Text style={[styles.serviceName, styles.menuName, { color: SV.text }, bodyFont]}>{service.name}</Text>
-                      <View style={[styles.menuLeader, { borderBottomColor: SV.sub }]} />
-                      <Text style={[styles.servicePrice, styles.menuPrice, { color: SV.text }, bodyFont]}>£{service.price}</Text>
+                      <Text style={[styles.serviceName, styles.menuName, { color: TV.text }, bodyFont]}>{service.name}</Text>
+                      <View style={[styles.menuLeader, { borderBottomColor: TV.sub }]} />
+                      <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: SV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -685,8 +724,8 @@ export function ProviderPageServices({
                     text={service.description ?? ""}
                     expanded={expandedServiceIds.has(service.id)}
                     onToggle={() => onToggleExpanded(service.id)}
-                    textColor={SV.sub}
-                    linkColor={SV.text}
+                    textColor={TV.sub}
+                    linkColor={TV.text}
                   />
 
                   {/* Treatment Safety — plain text, no box/border — only shown
@@ -698,34 +737,34 @@ export function ProviderPageServices({
                     (service.contraindications?.length ?? 0) > 0) && (
                     <View style={styles.serviceSafetyInline}>
                       <Text
-                        style={[styles.serviceSafetyTitle, { color: SV.text }]}
+                        style={[styles.serviceSafetyTitle, { color: TV.text }]}
                       >
                         Treatment Safety
                       </Text>
                       {service.patchTestRequired && (
                         <Text
-                          style={[styles.serviceSafetyLine, { color: SV.sub }]}
+                          style={[styles.serviceSafetyLine, { color: TV.sub }]}
                         >
                           • Patch test required before this treatment
                         </Text>
                       )}
                       {!service.isPregnancySafe && (
                         <Text
-                          style={[styles.serviceSafetyLine, { color: SV.sub }]}
+                          style={[styles.serviceSafetyLine, { color: TV.sub }]}
                         >
                           • Not recommended during pregnancy
                         </Text>
                       )}
                       {!!service.minAge && (
                         <Text
-                          style={[styles.serviceSafetyLine, { color: SV.sub }]}
+                          style={[styles.serviceSafetyLine, { color: TV.sub }]}
                         >
                           • Minimum age {service.minAge}
                         </Text>
                       )}
                       {(service.contraindications?.length ?? 0) > 0 && (
                         <Text
-                          style={[styles.serviceSafetyLine, { color: SV.sub }]}
+                          style={[styles.serviceSafetyLine, { color: TV.sub }]}
                         >
                           • Not suitable if:{" "}
                           {service.contraindications!.join(", ")}
@@ -735,12 +774,12 @@ export function ProviderPageServices({
                   )}
                   <View style={[styles.serviceDetails, serviceWorks && styles.worksDetails]}>
                     {serviceSlots ? null : (
-                    <Text style={[styles.serviceDuration, { color: SV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
+                    <Text style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
                       {service.duration}
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: SV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice]}>
+                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice]}>
                       £{service.price}
                     </Text>
                     )}
@@ -779,7 +818,7 @@ export function ProviderPageServices({
                             }}
                             style={[
                               styles.selectCheckbox,
-                              { borderColor: fullyBooked ? SV.border : adaptiveAccentColor },
+                              { borderColor: fullyBooked ? TV.border : adaptiveAccentColor },
                               isSelected && {
                                 backgroundColor: adaptiveAccentColor,
                                 borderColor: adaptiveAccentColor,
@@ -820,24 +859,27 @@ export function ProviderPageServices({
                           {
                             backgroundColor:
                               fullyBooked
-                                ? withAlpha(SV.sub, 0.18)
+                                ? withAlpha(TV.sub, 0.18)
                                 : adaptiveAccentColor,
                           },
                           textLinkButtons && styles.textLinkButton,
-                          outlineButtons && [styles.outlineButton, { borderColor: fullyBooked ? SV.border : SV.text }],
+                          outlineButtons && [styles.outlineButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           arrowPillButtons && styles.arrowPillButton,
-                          shopBoxButtons && [styles.shopBoxButton, { borderColor: fullyBooked ? SV.border : SV.text }],
+                          shopBoxButtons && [styles.shopBoxButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           glowPillButtons && [
                             styles.glowPillButton,
-                            { borderColor: fullyBooked ? SV.border : glowLine, shadowColor: adaptiveAccentColor, shadowOpacity: glowDark && !fullyBooked ? 1 : 0 },
+                            { borderColor: fullyBooked ? TV.border : glowLine, shadowColor: adaptiveAccentColor, shadowOpacity: glowDark && !fullyBooked ? 1 : 0 },
                           ],
-                          darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
-                          captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? SV.border : SV.text }],
+                          darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
+                          captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
                           dollButtons && !fullyBooked && styles.dollButton,
-                          blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(SV.sub, 0.18) : SV.text }],
+                          blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           osButtons && !fullyBooked && styles.osButton,
-                          visitButtons && [styles.visitButton, { borderColor: fullyBooked ? SV.border : SV.text }],
+                          metalButtons && !fullyBooked && [styles.metalButton, { borderColor: withAlpha(TV.text, 0.6) }],
+                          visitButtons && [styles.visitButton, { borderColor: fullyBooked ? TV.border : TV.text }],
+                          // Collage: the square Book in the box's ink, its word in the accent.
+                          serviceInkRows && !fullyBooked && { backgroundColor: TV.text },
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
                         ]}
@@ -852,21 +894,23 @@ export function ProviderPageServices({
                             styles.bookButtonText,
                             squareButtons && styles.squareButtonText,
                             fullyBooked
-                              ? { color: SV.sub, fontSize: 10 }
+                              ? { color: TV.sub, fontSize: 10 }
                               : { color: onAccentInk(adaptiveAccentColor).text },
                             // After the colour above: a text link is the accent, or grey when full.
-                            textLinkButtons && [styles.textLinkButtonText, { color: fullyBooked ? SV.sub : adaptiveAccentColor }],
-                            outlineButtons && !fullyBooked && { color: SV.text },
+                            textLinkButtons && [styles.textLinkButtonText, { color: fullyBooked ? TV.sub : adaptiveAccentColor }],
+                            outlineButtons && !fullyBooked && { color: TV.text },
                             arrowPillButtons && !fullyBooked && { color: pillInk },
-                            shopBoxButtons && [styles.shopBoxButtonText, { color: fullyBooked ? SV.sub : SV.text }],
-                            glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
-                            darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: darkPillInk }],
-                            captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? SV.sub : SV.text }],
+                            shopBoxButtons && [styles.shopBoxButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: isDarkColor(TV.text) ? "#FAF8F3" : "#26241F" }],
+                            captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
                             blockButtons && !fullyBooked && [styles.blockButtonText, { color: OP.bg }],
                             osButtons && !fullyBooked && styles.osButtonText,
-                            visitButtons && [styles.visitButtonText, { color: fullyBooked ? SV.sub : SV.text }],
+                            metalButtons && !fullyBooked && [styles.metalButtonText, { color: velvetMetalInk(adaptiveAccentColor) }],
+                            visitButtons && [styles.visitButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            serviceInkRows && !fullyBooked && { color: adaptiveAccentColor },
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
@@ -890,6 +934,7 @@ export function ProviderPageServices({
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
+                        {metalButtons && !fullyBooked ? <VelvetSheen accent={adaptiveAccentColor} /> : null}
                         {arrowPillButtons && takingBookings && !fullyBooked ? (
                           <View style={[styles.arrowPillCircle, { borderColor: pillInk }]}>
                             <Ionicons name="chevron-forward" size={11} color={pillInk} />
@@ -960,7 +1005,7 @@ export function ProviderPageServices({
                         <Text
                           style={[
                             styles.fullyBookedNote,
-                            { color: SV.sub },
+                            { color: TV.sub },
                           ]}
                         >
                           {tr('discover.profile.noOpenings')}
@@ -1000,7 +1045,8 @@ export function ProviderPageServices({
               </View>
             </View>
           </BlurView>
-        ))}
+          );
+        })}
         {showAll && (
           <TouchableOpacity
             style={styles.showAllServicesBtn}
@@ -1317,7 +1363,9 @@ const styles = StyleSheet.create({
   specText: { fontFamily: RAW_MONO, fontWeight: "400", fontSize: 12 },
   specPrice: { fontWeight: "700" },
   serviceNameLook: { fontFamily: "Bellefair-Regular", fontSize: 19, letterSpacing: 2.5, fontWeight: "400" },
-  lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, letterSpacing: 3, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 6 },
+  // On a small dark scrim, so the white reads over a pale photo too (white on
+  // 55% black over white is about 4.7:1).
+  lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, lineHeight: 12, letterSpacing: 3, color: "#FFFFFF", backgroundColor: "rgba(0,0,0,0.55)", paddingLeft: 7, paddingRight: 4, paddingVertical: 3, borderRadius: 3, overflow: "hidden" },
   slotTime: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 14, letterSpacing: 0.8, width: 64, alignSelf: "flex-start", paddingTop: 3 },
   contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 26, lineHeight: 32, width: 44, alignSelf: "flex-start" },
   serviceNameContents: { fontFamily: "Figtree-SemiBold", fontSize: 15 },
@@ -1326,6 +1374,7 @@ const styles = StyleSheet.create({
   // Stepped (2026-12-01).
   railFlush: { paddingHorizontal: 0 },
   // Custom's The Works (from Exhibition, 2026-12-01). Bodoni has no italic here, so the italics are Cormorant's.
+  serviceNameInk: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 12, marginBottom: 2 },
   serviceNameWorks: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 20, lineHeight: 24 },
@@ -1335,6 +1384,8 @@ const styles = StyleSheet.create({
   // Desktop (2026-12-01).
   serviceNameOs: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 14 },
   osPrice: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14 },
+  metalButton: { backgroundColor: "transparent", borderRadius: 999, borderWidth: 1.2, overflow: "hidden", shadowOpacity: 0, elevation: 0 },
+  metalButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10.5, letterSpacing: 1.6, textTransform: "uppercase", zIndex: 1 },
   osButton: { backgroundColor: "transparent", borderRadius: 999, borderWidth: 1.5, borderColor: OS_FRAME, overflow: "hidden", shadowOpacity: 0, elevation: 0 },
   osButtonText: { color: OS_INK, fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", zIndex: 1 },
   railFlushMargin: { marginHorizontal: 0 },

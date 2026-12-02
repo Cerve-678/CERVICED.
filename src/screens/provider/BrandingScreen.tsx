@@ -73,7 +73,7 @@ import { heroPhotoFramesOf } from '../../features/providers/HeroPhoto';
 import { CustomPageMaker, CustomTapPanel } from '../../features/providers/CustomPageMaker';
 import { withPart, type CustomPartKey } from '../../constants/customPageStyle';
 import { DEFAULT_CUSTOM_CHOICES, type CustomChoices } from '../../constants/customPageStyle';
-import { HERO_PHOTO_LIMIT, heroPhotos } from '../../features/providers/heroPhotos';
+import { HERO_PHOTO_LIMIT, heroPhotos, markHeroPicks, savedHeroPicks } from '../../features/providers/heroPhotos';
 import { toUserMessage } from '../../utils/userFacingError';
 import { FullCervicedLockedSheet } from '../../features/providers/FullCervicedLockedSheet';
 import { ImageCropModal } from '../../components/ImageCropModal';
@@ -96,10 +96,11 @@ const DARK = {
 // Branding is split into parts, so a provider sees one group of related
 // settings at a time instead of every section in one long page. Custom is
 // where they make a plain page of their own (features/providers/CustomPageMaker).
-type BrandingPart = 'layout' | 'colours' | 'name' | 'custom';
+type BrandingPart = 'colours' | 'layout' | 'name' | 'custom';
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
-  { key: 'layout', get label() { return tr('providerProfile.ui.layout'); } },
+  // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
   { key: 'colours', get label() { return tr('providerProfile.ui.colours'); } },
+  { key: 'layout', get label() { return tr('providerProfile.ui.layout'); } },
   { key: 'name', get label() { return tr('providerProfile.ui.name'); } },
   { key: 'custom', get label() { return tr('providerProfile.themePicker.custom'); } },
 ];
@@ -204,7 +205,7 @@ export default function BrandingScreen({ navigation }: any) {
   // How each hero photo is framed, by portfolio item id (null = centred).
   const [heroFrames, setHeroFrames]             = useState<Record<string, HeroPhotoFrame | null>>({});
   const savedHeroFrames = useRef<Record<string, HeroPhotoFrame | null>>({});
-  const [part, setPart]                       = useState<BrandingPart>('layout');
+  const [part, setPart]                       = useState<BrandingPart>('colours');
 
   useEffect(() => {
     let active = true;
@@ -426,7 +427,7 @@ export default function BrandingScreen({ navigation }: any) {
     getProviderPortfolio(providerId)
       .then(({ work }) => {
         if (!active) return;
-        const picks = work.filter(item => item.is_featured).map(item => item.id).slice(0, HERO_PHOTO_LIMIT);
+        const picks = savedHeroPicks(work, HERO_PHOTO_LIMIT);
         setPortfolioItems(work);
         setPortfolioLoadState('ready');
         setHeroPicked(picks);
@@ -452,14 +453,13 @@ export default function BrandingScreen({ navigation }: any) {
   // the picks that style shows, so the count never reads "3 of 1".
   useEffect(() => {
     if (heroPickLimit > 0 && heroPicked.length > heroPickLimit) {
-      const marked = portfolioItems.map(item => ({ ...item, is_featured: heroPicked.includes(item.id) }));
-      setHeroPicked(heroPhotos(marked, heroPickLimit).filter(item => item.is_featured).map(item => item.id));
+      setHeroPicked(heroPicked.slice(0, heroPickLimit));
     }
   }, [heroPickLimit, heroPicked, portfolioItems]);
   // The photos the hero shows with these picks, in its order.
   const shownHeroPhotos = useMemo(
     () => (picksHeroPhotos
-      ? heroPhotos(portfolioItems.map(item => ({ ...item, is_featured: heroPicked.includes(item.id) })), heroPickLimit)
+      ? heroPhotos(markHeroPicks(portfolioItems, heroPicked), heroPickLimit)
       : portfolioItems.slice(0, 3)),
     [picksHeroPhotos, portfolioItems, heroPicked, heroPickLimit],
   );

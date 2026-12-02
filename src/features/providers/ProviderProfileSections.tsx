@@ -25,7 +25,9 @@ import {
   PageSectionHeading,
   pourBandStyle,
   pourPalette,
+  sectionAccent,
   sectionInk,
+  onAccentInk,
   sheetInk,
   showsDividerAbove,
   usePourPalette,
@@ -35,11 +37,14 @@ import {
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
+import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
+import { groupOpeningHours } from "./page/groupOpeningHours";
+import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
-import { accentOnSheet } from '../../constants/providerThemes';
+import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
 const INLINE_PORTFOLIO_LIMIT = 6;
 /** The feature grid (Ledger) holds five: one big, four small. */
@@ -121,7 +126,7 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
       {reviews.slice(0, 5).map(review => (
         <View key={review.id} style={[styles.review, { borderBottomColor: ink.separator }]}>
           <View style={styles.reviewHeader}>
-            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: palette.accent }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
+            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: sectionAccent(palette, 4.5) }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map(star => (
                 <TabIcon
@@ -171,6 +176,21 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   if (!openingHours || openingHours.length === 0) return null;
   const ink = sectionInk(palette);
   const today = new Date().getDay();
+  // Velvet: each day a pill of brushed metal, no box.
+  if (palette.pageStyle?.metalRows) {
+    const metalInk = velvetMetalInk(palette.accent);
+    return (
+      <PageSection section="hours" palette={palette}>
+        {openingHours.map(day => (
+          <View key={day.dayOfWeek} style={[styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]}>
+            <VelvetSheen accent={palette.accent} />
+            <Text style={[styles.metalLabel, { color: metalInk }, day.dayOfWeek === today && styles.metalToday]}>{day.label}</Text>
+            <Text style={[styles.metalValue, { color: metalInk }]}>{day.isOpen ? day.hours : tr('discover.profile.closed')}</Text>
+          </View>
+        ))}
+      </PageSection>
+    );
+  }
   return (
     <PageSection section="hours" palette={palette}>
       {openingHours.map((day, index) => (
@@ -182,7 +202,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
             index === openingHours.length - 1 && styles.lastRow,
           ]}
         >
-          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? palette.accent : ink.sub }]}>
+          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? sectionAccent(palette, 4.5) : ink.sub }]}>
             {day.label}
           </Text>
           <Text style={[styles.hoursValue, { color: day.isOpen ? ink.text : ink.sub }]}>
@@ -194,6 +214,36 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   );
 });
 
+type ContactDetails = {
+  location: string;
+  /** Set only when `location` is a full address the provider made public
+   *  ("Always visible"); the area alone isn't worth a map pin. */
+  locationMapUrl: string | null;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  instagram: string;
+  website: string;
+};
+
+type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
+
+/** The contact rows the provider filled in, in the order the page lists them. */
+function contactRowsOf(contact: ContactDetails): ContactRow[] {
+  // Providers type their website themselves, often without https://.
+  const websiteUrl = normalizeExternalBookingUrl(contact.website);
+  return ([
+    contact.location
+      ? { label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
+      : null,
+    contact.phone ? { label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
+    contact.whatsapp ? { label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
+    contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
+    contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
+    websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
+  ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
+}
+
 export const ProviderContactSection = React.memo(function ProviderContactSection({
   contact,
   palette: rawPalette,
@@ -201,17 +251,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onOpenPublicLink,
   onGetInTouch,
 }: {
-  contact: {
-    location: string;
-    /** Set only when `location` is a full address the provider made public
-     *  ("Always visible"); the area alone isn't worth a map pin. */
-    locationMapUrl: string | null;
-    phone: string;
-    whatsapp: string;
-    email: string;
-    instagram: string;
-    website: string;
-  };
+  contact: ContactDetails;
   palette: SectionPalette;
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
@@ -222,24 +262,22 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   // Latte: the section's band of the pour, and the ink that reads on it.
   const palette = usePourPalette(rawPalette, "contact");
   const ink = sectionInk(palette);
-  type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
-  // Providers type their website themselves, often without https://.
-  const websiteUrl = normalizeExternalBookingUrl(contact.website);
-  const rows = ([
-    contact.location
-      ? { label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
-      : null,
-    contact.phone ? { label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
-    contact.whatsapp ? { label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
-    contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
-    contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
-    websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
-  ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
+  const rows = contactRowsOf(contact);
 
+  // Velvet: each way to get in touch a pill of brushed metal.
+  const metal = !!palette.pageStyle?.metalRows;
+  const metalInk = velvetMetalInk(palette.accent);
+  const rowStyle = metal ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }] : [styles.contactRow, { borderBottomColor: ink.separator }];
   return (
     <PageSection section="contact" palette={palette}>
       {rows.map(row => {
-        const content = (
+        const content = metal ? (
+          <>
+            <VelvetSheen accent={palette.accent} />
+            <Text style={[styles.metalLabel, { color: metalInk }]}>{row.label}</Text>
+            <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+          </>
+        ) : (
           <>
             <Text style={[styles.hoursLabel, { color: ink.sub }]}>{row.label}</Text>
             <Text style={[styles.contactValue, { color: ink.text }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
@@ -248,14 +286,14 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         return row.url ? (
           <TouchableOpacity
             key={row.label}
-            style={[styles.contactRow, { borderBottomColor: ink.separator }]}
+            style={rowStyle}
             onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
             activeOpacity={0.75}
           >
             {content}
           </TouchableOpacity>
         ) : (
-          <View key={row.label} style={[styles.contactRow, { borderBottomColor: ink.separator }]}>
+          <View key={row.label} style={rowStyle}>
             {content}
           </View>
         );
@@ -265,9 +303,108 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         onPress={onGetInTouch}
         activeOpacity={0.8}
       >
-        <Text style={styles.contactButtonText}>{tr('discover.profile.getInTouch')}</Text>
+        <Text style={[styles.contactButtonText, { color: onAccentInk(palette.accent).text }]}>{tr('discover.profile.getInTouch')}</Text>
       </TouchableOpacity>
     </PageSection>
+  );
+});
+
+/**
+ * Collage (from the nikahairlab page, owner 2026-12-01): Contact and Opening
+ * hours side by side under heavy caps, a fine rule between them, each in a
+ * rounded tile in the page's ink. Either one fills the width when the other
+ * has nothing to show.
+ */
+export const ProviderHoursContactPair = React.memo(function ProviderHoursContactPair({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  // Crossover (bbukks): outlined boxes in the accent, each title set on the
+  // box's top line with the script crossing into it. Collage: ink tiles
+  // under heavy caps, a fine rule between them.
+  const outlined = palette.pageStyle?.heading === "crossCaps";
+  const tileInk = outlined ? ink.text : palette.background;
+  const boxStyle = outlined
+    ? [styles.pairBox, { borderColor: accentOnSheet(palette.accent, palette.background, 3) }]
+    : [styles.pairTile, { backgroundColor: ink.text }];
+  const rows = contactRowsOf(contact);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const title = (section: "contact" | "hours", text: string) =>
+    outlined ? (
+      <View style={styles.pairBoxTitle}>
+        <CrossoverTitle section={section} custom={null} ink={ink.text} accent={palette.accent} sheet={palette.background} size={17} capsBackground={palette.background} label={section === "hours" ? tr('discover.profile.openingHours') : tr('discover.page.stayInTouch')} />
+      </View>
+    ) : (
+      <Text accessibilityRole="header" style={[styles.pairTitle, { color: ink.text }]}>{text.toUpperCase()}</Text>
+    );
+  const label = [styles.pairLabel, outlined && styles.pairLabelSpaced, outlined && styles.centred, { color: tileInk }];
+  const value = [styles.pairValue, outlined && styles.pairValueSpaced, outlined && styles.centred, { color: tileInk }];
+  const contactHalf = (
+    <View style={styles.pairHalf}>
+      {outlined ? null : title("contact", tr('discover.page.stayInTouch'))}
+      <View style={[boxStyle, outlined && styles.pairTileCentred]}>
+        {outlined ? title("contact", "") : null}
+        {rows.map(row => {
+          const content = (
+            <>
+              <Text style={label}>{row.label.toUpperCase()}</Text>
+              <Text style={value} numberOfLines={2}>{row.value}</Text>
+            </>
+          );
+          return row.url ? (
+            <TouchableOpacity
+              key={row.label}
+              style={styles.pairRow}
+              onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
+              activeOpacity={0.75}
+            >
+              {content}
+            </TouchableOpacity>
+          ) : (
+            <View key={row.label} style={styles.pairRow}>{content}</View>
+          );
+        })}
+        <TouchableOpacity style={styles.pairRow} onPress={onGetInTouch} activeOpacity={0.75}>
+          <Text style={label}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
+          <Text style={value}>{tr('discover.page.hereInTheApp')} ›</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+  const hoursHalf = runs.length > 0 ? (
+    <View style={styles.pairHalf}>
+      {outlined ? null : title("hours", tr('discover.page.openHours'))}
+      <View style={[boxStyle, styles.pairTileCentred]}>
+        {outlined ? title("hours", "") : null}
+        {runs.map(run => (
+          <View key={run.label} style={styles.pairRow}>
+            <Text style={[label, styles.centred]}>{run.label.toUpperCase()}</Text>
+            <Text style={[value, styles.centred]}>{run.isOpen ? run.hours : tr('discover.profile.closed')}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  ) : null;
+  return (
+    <View style={[styles.pair, outlined && styles.pairOutlined]}>
+      {contactHalf}
+      {hoursHalf && !outlined ? <View style={[styles.pairRule, { backgroundColor: ink.text }]} /> : null}
+      {hoursHalf}
+    </View>
   );
 });
 
@@ -919,6 +1056,15 @@ const styles = StyleSheet.create({
   },
   lastRow: { borderBottomWidth: 0 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
+  // Velvet: a pill of brushed metal, the words in spaced caps.
+  metalRow: {
+    minHeight: 38, borderRadius: 999, borderWidth: 1.2, overflow: "hidden", marginBottom: 8,
+    paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
+  },
+  metalLabel: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1.4, textTransform: "uppercase" },
+  metalToday: { textDecorationLine: "underline" },
+  metalValue: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1, textTransform: "uppercase" },
+  metalValueRight: { flex: 1, textAlign: "right" },
   hoursValue: { fontFamily: "Jura-VariableFont_wght", fontSize: 12 },
   contactRow: {
     minHeight: 46,
@@ -929,8 +1075,27 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   contactValue: { flex: 1, textAlign: "right", fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
+  pair: { flexDirection: "row", alignItems: "stretch", gap: 14, marginBottom: 30 },
+  pairHalf: { flex: 1, minWidth: 0 },
+  // Heavy wide caps, stacked on as many lines as the words need, like nikahairlab's.
+  pairTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 22, lineHeight: 23, letterSpacing: -0.2, minHeight: 70 },
+  pairRule: { width: 1.5 },
+  pairTile: { borderRadius: 11, paddingVertical: 12, paddingHorizontal: 11, gap: 9, marginTop: 12 },
+  pairTileCentred: { alignItems: "center" },
+  pairRow: { gap: 1 },
+  pairLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 9, lineHeight: 12, letterSpacing: 0.2 },
+  pairValue: { fontSize: 11.5, lineHeight: 15 },
+  centred: { textAlign: "center" },
+  // Crossover: the boxes sit a little lower so the titles on their top lines have room.
+  pairOutlined: { gap: 10, marginTop: 30 },
+  pairBox: { flex: 1, borderWidth: 2, paddingTop: 0, paddingBottom: 16, paddingHorizontal: 8, gap: 10 },
+  // Up over the box's top line, so it breaks round the caps.
+  pairBoxTitle: { marginTop: -16, alignSelf: "stretch", alignItems: "center", marginBottom: -6 },
+  pairLabelSpaced: { fontFamily: "Montserrat-ExtraBold", letterSpacing: 1.6 },
+  pairValueSpaced: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1 },
   contactButton: { minHeight: 46, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 18 },
-  contactButtonText: { color: "#fff", fontFamily: "BakbakOne-Regular", fontSize: 13 },
+  // Its colour is the ink that reads on the accent (a pale accent got white words).
+  contactButtonText: { fontFamily: "BakbakOne-Regular", fontSize: 13 },
   infoBlock: { marginTop: 16 },
   infoBlockFirst: { marginTop: 0 },
   infoLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 11, marginBottom: 7, textTransform: "uppercase", letterSpacing: 0.5 },

@@ -39,6 +39,7 @@ import type { ScrollViewInstance } from 'react-native';
 // "no fade, avoid flicker on unrelated re-renders" intent as fadeDuration={0}.
 import { Image } from "expo-image";
 import { VeilBackdrop } from "../../features/providers/heroes/SheerHero";
+import { VelvetCurtain } from "../../features/providers/heroes/VelvetHero";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
@@ -3711,6 +3712,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         {/* Sheer: the black veil over the whole backdrop, behind the hero and
             the see-through content sheet alike. */}
         {veilTheme ? <VeilBackdrop style={styles.heroImage} /> : null}
+        {/* Velvet: a curtain of soft light down the whole page. */}
+        {pageStyle.curtainPage ? <VelvetCurtain heroColour={provider.hasCustomGradient ? provider.gradient[0] ?? baseTheme.hero : baseTheme.hero} style={styles.heroImage} /> : null}
 
         {/* Driven by this provider's hero, not theme.statusBar: their profile
             theme never follows the viewer's dark mode, so reading the viewer's

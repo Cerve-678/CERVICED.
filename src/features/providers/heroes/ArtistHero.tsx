@@ -17,19 +17,6 @@ import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
 
-/** The glowing outline of Artist's content oval (ovalSheetStyle): the
- *  accent lifted a little, with a soft glow round it. */
-export function artistOvalOutline(accent: string) {
-  return {
-    borderWidth: 1.2,
-    borderColor: withAlpha(blend(accent, "#FFFFFF", 0.25), 0.7),
-    shadowColor: accent,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.55,
-    shadowRadius: 16,
-  } as const;
-}
-
 /** The name split for the top: the first word in capitals, the rest in script ("" for a one-word name). */
 export function artistNameParts(name: string): { lead: string; script: string } {
   const words = name.trim().split(/\s+/).filter(Boolean);

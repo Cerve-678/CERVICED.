@@ -6,9 +6,11 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSiteColours } from './siteTheme';
+import { useBrowserChromeColour } from './browserChrome';
 
 export function SiteMessagePage({ title, body }: { title: string; body: string }) {
   const colours = useSiteColours();
+  useBrowserChromeColour(colours.bg, colours.isDark);
 
   return (
     <View style={[styles.root, { backgroundColor: colours.bg }]}>

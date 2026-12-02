@@ -20,11 +20,12 @@ import { FullImageViewer } from '../components/FullImageViewer';
 import { LogoZoomViewer } from '../components/LogoZoomViewer';
 import ProfileHeroBackdrop from '../components/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
-import { parseThemeKey } from '../constants/providerThemes';
+import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';
 import { heroPhotoFramesOf } from '../features/providers/HeroPhoto';
 import { heroPhotosForPage } from '../features/providers/heroPhotos';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
+import { VelvetCurtain } from '../features/providers/heroes/VelvetHero';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
@@ -50,6 +51,7 @@ import { WebAccountStep } from './WebAccountStep';
 import type { WebBookingAccount } from './WebAccountStep';
 import { WebCheckoutSheet } from './WebCheckoutSheet';
 import { WebPaymentStep } from './WebPaymentStep';
+import { useBrowserChromeColour } from './browserChrome';
 
 const PAGE_WIDTH = 480;
 const TOP_BAR_HEIGHT = 54;
@@ -114,6 +116,8 @@ function ProviderWebPageContent({
 }) {
   const palette = useProviderPagePalette(provider);
   const { pageStyle, OP, adaptiveAccentColor, squareCards } = palette;
+  // Safari's bars match the page: dark over a dark page, whatever the viewer's mode.
+  useBrowserChromeColour(OP.bg, isDarkColor(OP.bg));
   const isLinkOnly = provider.isLinkOnly;
   const { work: workPortfolio, venue: venuePortfolio } = data.portfolio;
 
@@ -364,6 +368,7 @@ function ProviderWebPageContent({
             />
           )}
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
+          {pageStyle.curtainPage ? <VelvetCurtain heroColour={provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView
             ref={scrollRef}
             style={styles.flex}
