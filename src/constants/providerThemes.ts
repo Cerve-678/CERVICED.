@@ -312,9 +312,6 @@ const PRESET_DEFS: { key: string; name: string; description: string; backdrop: s
   { key: 'app',        name: 'App',         get description() { return tr('providerProfile.ui.matchesTheCervicedAppLook'); },        backdrop: '#4A2C20', card: '#FFFFFF', accent: '#4A2C1E', suggestedSheet: 'beige' },
   { key: 'blush',      name: 'Blush',       get description() { return tr('providerProfile.ui.softPinkCardsAndBackdrop'); },         backdrop: '#F2D4DE', card: '#FDF5F7', accent: '#E9799F', suggestedSheet: 'blush' },
   { key: 'grey',       name: 'Grey',        get description() { return tr('providerProfile.ui.cleanNeutralGrey'); },                   backdrop: '#D6D6DA', card: '#F7F7F8', accent: '#5F6068', suggestedSheet: 'mist' },
-  // Grey & Black: the same soft grey hero as Grey, with a true black accent
-  // for the buttons and small text (21:1 on the pale cards).
-  { key: 'greyblack',  name: 'Grey & Black', get description() { return tr('providerProfile.ui.softGreyWithABlackAccent'); }, backdrop: '#C9C9CE', card: NEUTRAL_CARD, accent: '#000000', gradient: ['#BDBDC3', '#DEDEE2'], suggestedSheet: 'mist' },
   // Charcoal keeps its dark hero but uses the shared neutral card like every
   // other theme, so About/Services/Reviews read the same clean off-white.
   { key: 'charcoal',   name: 'Charcoal',    get description() { return tr('providerProfile.ui.nearBlackHeroOverCleanNeutral'); }, backdrop: '#26262B', card: NEUTRAL_CARD, accent: '#4A4A52', suggestedSheet: 'mist' },
@@ -387,6 +384,10 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'mushroom',      name: 'Mushroom',          get description() { return tr('providerProfile.ui.earthyTaupeIntoStoneWithA'); },         from: '#9C8F84', to: '#CFC5BA', accent: '#4A403A', suggestedSheet: 'oat',      collection: 'atelier' },
   { key: 'ivoryoxblood',   name: 'Ivory & Oxblood',  get description() { return tr('providerProfile.ui.warmIvoryWithARichOxblood'); },                 from: '#EDE3D9', to: '#F9F4EC', accent: '#772F3D', suggestedSheet: 'ivory',    collection: 'atelier' },
   { key: 'cocoacream',     name: 'Cocoa & Cream',    get description() { return tr('providerProfile.ui.deepCocoaAboveAWarmCream'); },           from: '#3C302D', to: '#6A514A', accent: '#79543B', suggestedSheet: 'ivory',    collection: 'atelier' },
+  // Grey & Black (#993), moved into Atelier at the owner's ask: a soft grey
+  // hero with a true black accent for the buttons and small text (21:1 on the
+  // pale cards). Same key, so anyone who picked it keeps it.
+  { key: 'greyblack',     name: 'Grey & Black',      get description() { return tr('providerProfile.ui.softGreyWithABlackAccent'); },          from: '#BDBDC3', to: '#DEDEE2', accent: '#000000', suggestedSheet: 'mist',     collection: 'atelier' },
   { key: 'blushcocoa',    name: 'Blush & Cocoa',     get description() { return tr('providerProfile.ui.softBlushPinkWithARich'); }, from: '#F2C9D5', to: '#FBE6EC', accent: '#6B3A2E', suggestedSheet: 'milk',     collection: 'sorbet' },
   { key: 'rosesage',      name: 'Rose & Sage',       get description() { return tr('providerProfile.ui.dustyRoseWithASoftSage'); },                       from: '#E6B3B9', to: '#F2D9D9', accent: '#66805F', suggestedSheet: 'blush',    collection: 'sorbet' },
   { key: 'powderapricot', name: 'Powder & Apricot',  get description() { return tr('providerProfile.ui.powderBlueIntoApricotWithA'); },      from: '#B9CFE3', to: '#F4D6BF', accent: '#B9643F', suggestedSheet: 'mist',     collection: 'sorbet' },

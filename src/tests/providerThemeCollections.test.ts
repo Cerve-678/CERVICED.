@@ -33,6 +33,12 @@ const contrast = (a: string, b: string) => {
 };
 
 describe('theme collections', () => {
+  it('keeps Grey & Black in Atelier under its saved key, with its black accent', () => {
+    const theme = PROVIDER_THEMES.find(t => t.key === 'greyblack');
+    expect(theme?.collection).toBe('atelier');
+    expect(resolveProviderTheme('greyblack').accent).toBe('#000000');
+  });
+
   it('puts every set in a collection the picker lists, with a content area that exists', () => {
     const collections = new Set(THEME_COLLECTIONS.map(c => c.key));
     const sheets = new Set(SHEET_OPTIONS.map(o => o.key));
@@ -56,8 +62,9 @@ describe('theme collections', () => {
 
   it('carries the existing picks and the six new chic, clean and bold sets', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
-    // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed.
-    expect(picked).toHaveLength(48);
+    // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
+    // Grey & Black moved in to Atelier.
+    expect(picked).toHaveLength(49);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
