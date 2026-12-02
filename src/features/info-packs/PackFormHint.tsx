@@ -27,6 +27,10 @@ export interface PackFormHintPalette {
   accent: string;
   /** Accent used for text on the page background; falls back to `accent`. */
   accentText?: string;
+  /** Accent for links directly on the page background. */
+  pageAccent?: string;
+  /** Secondary text on the page background, when it differs from card text. */
+  pageSub?: string;
 }
 
 /** 'card' until closed or used, then 'lines'. Null while it's being looked
@@ -123,7 +127,7 @@ export function PackFormHintLines({
   palette: PackFormHintPalette;
   onOpen: (kind: PackFormKind) => void;
 }) {
-  const accentText = palette.accentText ?? palette.accent;
+  const accentText = palette.pageAccent ?? palette.accentText ?? palette.accent;
   const line = (kind: PackFormKind, icon: React.ComponentProps<typeof Ionicons>['name'], lead: string, action: string) => (
     <TouchableOpacity
       key={kind}
@@ -134,7 +138,7 @@ export function PackFormHintLines({
       style={s.line}
     >
       <Ionicons name={icon} size={16} color={accentText} />
-      <Text style={[s.lineText, { color: palette.sub }]}>
+      <Text style={[s.lineText, { color: palette.pageSub ?? palette.sub }]}>
         {lead} <Text style={{ color: accentText, fontWeight: '700' }}>{action} →</Text>
       </Text>
     </TouchableOpacity>
