@@ -45,6 +45,7 @@ export function GlowText({
   tube,
   glow,
   strength = 1,
+  halos = [34, 16],
   numberOfLines,
 }: {
   children: string;
@@ -53,10 +54,13 @@ export function GlowText({
   glow: string;
   /** Scales the halo: 1 for the sign, less for headings. */
   strength?: number;
+  /** The halo layers' blur radii, widest first: more layers glow brighter. */
+  halos?: number[];
   numberOfLines?: number;
 }) {
   const layer = (radius: number) => (
     <Text
+      key={radius}
       style={[style, styles.glowLayer, { color: glow, textShadowColor: glow, textShadowRadius: radius * strength }]}
       numberOfLines={numberOfLines}
       accessible={false}
@@ -67,8 +71,7 @@ export function GlowText({
   );
   return (
     <View>
-      {layer(34)}
-      {layer(16)}
+      {halos.map(layer)}
       <Text style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines}>
         {children}
       </Text>
@@ -145,7 +148,10 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 0 },
   },
   nameRoom: { paddingHorizontal: 18, paddingVertical: 6, includeFontPadding: false },
-  glowLayer: { position: "absolute", left: 0, right: 0, top: 0, textShadowOffset: { width: 0, height: 0 } },
+  // overflow visible: on the web a one-line Text clips to its box, which cut
+  // the halo off square round a swashy script ("Meet"). The halos are only
+  // decoration, so nothing of theirs needs clipping.
+  glowLayer: { position: "absolute", left: 0, right: 0, top: 0, overflow: "visible", textShadowOffset: { width: 0, height: 0 } },
   tube: {
     width: 130,
     height: 2.5,

@@ -29,6 +29,14 @@ describe('content area readability (Brown, Black, Milk)', () => {
     }
   });
 
+  it('keeps the dark red (Wine) content area dark, so its text inks light and reads', () => {
+    const wine = SHEET_OPTIONS.find(o => o.key === 'wine')!.color;
+    const ink = readableInk(wine);
+    expect(contrastRatio(ink.text, wine)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(ink.sub, wine)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(ink.text, '#FFFFFF')).toBeLessThan(contrastRatio(ink.text, '#000000'));
+  });
+
   it('falls back to the main ink on a mid-tone ground where the quieter one fades', () => {
     const gold = '#9C7633';
     expect(contrastRatio(sheetInk(gold).sub, gold)).toBeLessThan(4.5);
