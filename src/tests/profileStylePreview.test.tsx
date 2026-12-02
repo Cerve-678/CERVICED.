@@ -241,7 +241,7 @@ describe('the 2026-11-14 heroes', () => {
     }, true);
     expect(screen.getByText('Lash lifts and tints')).toBeTruthy();
     expect(screen.getByText('Classic set')).toBeTruthy();
-    fireEvent(screen.getByText('Brows'), 'pressOut');
+    fireEvent.press(screen.getByText('Brows'));
     expect(screen.getByText('Brow lamination')).toBeTruthy();
   });
 
