@@ -332,7 +332,7 @@ export async function searchPortfolio(
  * mixed Explore discovery feed. The !inner join on service_images excludes
  * services with no photo.
  *
- * `audience` filters on the per-service services.audience column ('women' |
+ * `audience` keeps services whose services.audiences list holds it ('women' |
  * 'men' | 'kids' | 'everyone') — distinct from `category`, which filters on
  * the provider's whole-business service_category. Powers HomeScreen's Male/
  * Kids Services sections, which need the actual matching service listings
@@ -370,7 +370,7 @@ export async function getDiscoverServices(
     query = query.eq("service_category", category.toUpperCase());
   }
   if (audience) {
-    query = query.eq("audience", audience);
+    query = query.contains("audiences", [audience]);
   }
   if (limit != null) {
     query = offset > 0
@@ -418,7 +418,7 @@ export async function getDiscoverFeedTotal(category?: string): Promise<number> {
 }
 
 /**
- * Provider ids with at least one active service tagged `audience`, WITHOUT
+ * Provider ids with at least one active service whose audiences hold `audience`, WITHOUT
  * requiring a photo. Deliberately separate from getDiscoverServices (which
  * !inner-joins service_images for its photo feed): a provider whose new
  * "Men's Cut" has no photo yet must still qualify for HomeScreen's Male/Kids
@@ -426,7 +426,7 @@ export async function getDiscoverFeedTotal(category?: string): Promise<number> {
  * can render for it, not whether the provider appears at all. Mirrors the
  * hair-type filter's broad/narrow split (provider-level match in
  * getProvidersAvailability's hairType param, per-service refinement
- * elsewhere), just scoped to services.audience.
+ * elsewhere), just scoped to services.audiences.
  */
 export async function getProviderIdsByServiceAudience(
   audience: "women" | "men" | "kids" | "everyone",
@@ -436,7 +436,7 @@ export async function getProviderIdsByServiceAudience(
     .from("services")
     .select("provider_id, provider:providers!inner ( id )")
     .eq("is_active", true)
-    .eq("audience", audience)
+    .contains("audiences", [audience])
     .eq("provider.is_active", true)
     .eq("provider.has_gone_live", true)
     .limit(limit);

@@ -9,7 +9,7 @@
 // THIS LIST IS MIRRORED IN SQL. `services.service_type` is limited by the
 // services_service_type_check constraint, restated in full by the newest
 // migration that sets it (currently
-// 20261110190000_more_service_types.sql). src/tests/serviceTypes.test.ts
+// 20261202110000_service_audiences_and_more_types.sql). src/tests/serviceTypes.test.ts
 // parses that migration and fails if the two lists ever disagree. Change both
 // in the same commit.
 //
@@ -38,6 +38,15 @@ export const SERVICE_TYPE_KEYS = [
   'lesson',
   'review',
   'course',
+  // Offered for every kind of service (EVERY_KIND below).
+  'signature',
+  'bespoke',
+  'corrective',
+  'transformation',
+  'preventative',
+  'relaxation',
+  'beginner_friendly',
+  'advanced',
 ] as const;
 
 export type ServiceTypeKey = (typeof SERVICE_TYPE_KEYS)[number];
@@ -62,17 +71,38 @@ export const SERVICE_TYPE_LABELS: Record<ServiceTypeKey, string> = {
   lesson: 'Lesson',
   review: 'Review appointment',
   course: 'Course / Package',
+  signature: 'Signature',
+  bespoke: 'Bespoke',
+  corrective: 'Corrective',
+  transformation: 'Transformation',
+  preventative: 'Preventative',
+  relaxation: 'Relaxation',
+  beginner_friendly: 'Beginner-friendly',
+  advanced: 'Advanced',
 };
+
+/** Kinds of appointment that fit any service, so every kind offers them,
+ *  after its own choices and before Consultation. */
+const EVERY_KIND: readonly ServiceTypeKey[] = [
+  'signature', 'bespoke', 'corrective', 'transformation',
+  'preventative', 'relaxation', 'beginner_friendly', 'advanced',
+];
+
+/** A kind's own choices, then EVERY_KIND, then Consultation last. */
+function withEveryKind(own: readonly ServiceTypeKey[]): readonly ServiceTypeKey[] {
+  const choices: ServiceTypeKey[] = own.filter(key => key !== 'consultation');
+  return [...choices, ...EVERY_KIND.filter(key => !choices.includes(key)), 'consultation'];
+}
 
 /** The choices each kind of service is offered, most common first. */
 export const SERVICE_TYPES_BY_KIND: Record<CategoryKind, readonly ServiceTypeKey[]> = {
-  LASHES: ['full_set', 'infill', 'removal', 'repair', 'patch_test', 'enhancement', 'maintenance', 'treatment', 'consultation'],
-  NAILS: ['full_set', 'infill', 'removal', 'repair', 'express', 'enhancement', 'maintenance', 'treatment', 'consultation'],
-  HAIR: ['treatment', 'install', 'removal', 'touch_up', 'maintenance', 'restorative', 'express', 'patch_test', 'consultation'],
-  BROWS: ['treatment', 'touch_up', 'enhancement', 'maintenance', 'removal', 'patch_test', 'consultation'],
-  MUA: ['occasion', 'trial', 'lesson', 'touch_up', 'express', 'consultation'],
-  AESTHETICS: ['treatment', 'top_up', 'course', 'review', 'patch_test', 'restorative', 'maintenance', 'consultation'],
-  OTHER: ['treatment', 'express', 'course', 'enhancement', 'maintenance', 'restorative', 'consultation'],
+  LASHES: withEveryKind(['full_set', 'infill', 'removal', 'repair', 'patch_test', 'enhancement', 'maintenance', 'treatment', 'consultation']),
+  NAILS: withEveryKind(['full_set', 'infill', 'removal', 'repair', 'express', 'enhancement', 'maintenance', 'treatment', 'consultation']),
+  HAIR: withEveryKind(['treatment', 'install', 'removal', 'touch_up', 'maintenance', 'restorative', 'express', 'patch_test', 'consultation']),
+  BROWS: withEveryKind(['treatment', 'touch_up', 'enhancement', 'maintenance', 'removal', 'patch_test', 'consultation']),
+  MUA: withEveryKind(['occasion', 'trial', 'lesson', 'touch_up', 'express', 'consultation']),
+  AESTHETICS: withEveryKind(['treatment', 'top_up', 'course', 'review', 'patch_test', 'restorative', 'maintenance', 'consultation']),
+  OTHER: withEveryKind(['treatment', 'express', 'course', 'enhancement', 'maintenance', 'restorative', 'consultation']),
 };
 
 /**

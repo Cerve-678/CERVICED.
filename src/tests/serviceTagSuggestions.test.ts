@@ -7,6 +7,9 @@ import {
   normalizeTag,
   parseTypedTags,
   suggestServiceDetails,
+  toggleAudience,
+  normalizeAudiences,
+  audiencesOfRow,
   tagLabel,
 } from '../features/providers/serviceTags';
 
@@ -66,10 +69,10 @@ describe('suggestServiceDetails', () => {
   });
 
   it('says who a service is for when the name or heading does', () => {
-    expect(suggest('Barrel twist', "Men's Hair").audience).toBe('men');
-    expect(suggest('HydraFacial', 'Male facial').audience).toBe('men');
-    expect(suggest('Kids braids', 'Braids', 'HAIR').audience).toBe('kids');
-    expect(suggest('Knotless Braids', 'Braids', 'HAIR').audience).toBe('');
+    expect(suggest('Barrel twist', "Men's Hair").audiences).toEqual(['men']);
+    expect(suggest('HydraFacial', 'Male facial').audiences).toEqual(['men']);
+    expect(suggest('Kids braids', 'Braids', 'HAIR').audiences).toEqual(['kids']);
+    expect(suggest('Knotless Braids', 'Braids', 'HAIR').audiences).toEqual([]);
   });
 
   it('ticks heading tags only when the name gives none', () => {
@@ -196,5 +199,25 @@ describe('inferCategoryKind', () => {
     expect(s.kind).toBe('BROWS');
     expect(s.techniqueTags).toContain('waxing');
     expect(s.techniqueTags).not.toContain('brazilian-wax');
+  });
+});
+
+describe('who a service is for, as a list', () => {
+  it('lets Everyone stand alone and clears it when another is picked', () => {
+    expect(toggleAudience(['women', 'kids'], 'everyone')).toEqual(['everyone']);
+    expect(toggleAudience(['everyone'], 'men')).toEqual(['men']);
+    expect(toggleAudience(['kids'], 'women')).toEqual(['women', 'kids']);
+    expect(toggleAudience(['women', 'kids'], 'women')).toEqual(['kids']);
+  });
+
+  it('reads the list, or the single answer a row saved before it carries', () => {
+    expect(audiencesOfRow({ audiences: ['kids', 'women'] })).toEqual(['women', 'kids']);
+    expect(audiencesOfRow({ audiences: null, audience: 'men' })).toEqual(['men']);
+    expect(audiencesOfRow({})).toEqual([]);
+    expect(normalizeAudiences(['men', 'everyone', 'nobody'])).toEqual(['everyone']);
+  });
+
+  it('suggests every audience the name names', () => {
+    expect(suggest("Women's and kids braids", 'Braids', 'HAIR').audiences).toEqual(['women', 'kids']);
   });
 });

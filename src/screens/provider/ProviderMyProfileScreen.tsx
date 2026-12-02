@@ -685,7 +685,7 @@ function findabilityGaps(service: DbService): string[] {
   })) gaps.push('No tags');
   const problem = descriptionProblem(service.description, service.name);
   if (problem) gaps.push(DESCRIPTION_PROBLEM_LABEL[problem]);
-  if (!service.audience) gaps.push('Who it’s for');
+  if (!service.audiences?.length) gaps.push('Who it’s for');
   return gaps;
 }
 
@@ -1632,8 +1632,16 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   );
 
   const todayPalette = useMemo<TodayCardsPalette>(
-    () => ({ card: cardSolid, text: PP.text, sub: PP.sub, border: PP.border, accent: pageAccent }),
-    [cardSolid, PP.text, PP.sub, PP.border, pageAccent],
+    () => ({
+      card: cardSolid,
+      text: PP.text,
+      sub: PP.sub,
+      border: PP.border,
+      accent: pageAccent,
+      pageText: pageInk.text,
+      pageSub: pageInk.sub,
+    }),
+    [cardSolid, PP.text, PP.sub, PP.border, pageAccent, pageInk.text, pageInk.sub],
   );
 
   const editorPalette = useMemo<ServiceEditorPalette>(

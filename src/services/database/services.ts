@@ -1,7 +1,7 @@
 // Database access: The service catalogue: a provider's own services and service lookups.
 // Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
-import type { ServiceAudienceValue, ServiceTagGroups } from "../../features/providers/serviceTags";
+import type { ServiceAudienceKey, ServiceTagGroups } from "../../features/providers/serviceTags";
 import { supabase } from "../../lib/supabase";
 import type { DbBooking, DbPromotion, DbService, NotificationType } from "../../types/database";
 import { getSessionUser } from "./account";
@@ -60,7 +60,7 @@ export async function getMyServiceCatalogue(knownProviderId?: string): Promise<{
   const { data, error } = await supabase
     .from("services")
     .select(
-      "id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audience, aftercare_notes, service_type",
+      "id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type",
     )
     .eq("provider_id", providerId)
     .order("category_name", { ascending: true })
@@ -87,8 +87,8 @@ export interface MyServiceDraft {
   /** Only sent while a service has no tags yet (ServiceEditorSheet's "help
    *  clients find it"). Absent = leave every tag column as it is. */
   tags?: ServiceTagGroups;
-  /** Absent = leave services.audience as it is. */
-  audience?: Exclude<ServiceAudienceValue, ''>;
+  /** Absent or empty = leave services.audiences as it is. */
+  audiences?: ServiceAudienceKey[];
   /** Latest start, 'HH:MM' (UK time). null = any time in working hours;
    *  absent = leave services.latest_start_time as it is. */
   latestStartTime?: string | null;
@@ -152,7 +152,7 @@ function myServiceOptionalColumns(draft: MyServiceDraft): Record<string, unknown
           trend_names: draft.tags.trendNames,
         }
       : {}),
-    ...(draft.audience ? { audience: draft.audience } : {}),
+    ...(draft.audiences?.length ? { audiences: draft.audiences } : {}),
     ...(draft.latestStartTime === undefined ? {} : { latest_start_time: draft.latestStartTime }),
   };
 }
@@ -188,7 +188,7 @@ export async function createMyService(
       is_active: true,
       ...myServiceOptionalColumns(draft),
     })
-    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audience, aftercare_notes, service_type")
+    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type")
     .single();
   if (error) throw error;
   return data as DbService;
@@ -209,7 +209,7 @@ export async function updateMyService(
       ...myServiceOptionalColumns(draft),
     })
     .eq("id", serviceId)
-    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audience, aftercare_notes, service_type")
+    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type")
     .single();
   if (error) throw error;
   return data as DbService;
@@ -270,7 +270,7 @@ export async function getMyPromotionManagerCore(): Promise<{
     supabase
       .from("services")
       .select(
-        "id, provider_id, service_category, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audience, aftercare_notes, service_type, service_add_ons ( id, service_id, name, price, description, is_active, extra_minutes, provider_add_on_id )",
+        "id, provider_id, service_category, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type, service_add_ons ( id, service_id, name, price, description, is_active, extra_minutes, provider_add_on_id )",
       )
       .eq("provider_id", provider.id)
       .eq("is_active", true)

@@ -45,6 +45,11 @@ export interface TodayCardsPalette {
   sub: string;
   border: string;
   accent: string;
+  /** Ink for what sits straight on the content area, not on a card (the
+   *  "COMING UP" heading, its line, the dots): a dark page (Wine, Brown,
+   *  Black) needs light ink even when the cards are pale. */
+  pageText: string;
+  pageSub: string;
 }
 
 /** Shown under the summary when there's more of the day than this. */
@@ -294,8 +299,8 @@ export const TodayBookingCards = React.memo(function TodayBookingCards({
     <View style={styles.cardsSection}>
       <View style={styles.cardsHeader}>
         <View>
-          <Text style={[styles.cardsTitle, { color: palette.text }]}>COMING UP</Text>
-          <Text style={[styles.cardsDate, { color: palette.sub }]}>
+          <Text style={[styles.cardsTitle, { color: palette.pageText }]}>COMING UP</Text>
+          <Text style={[styles.cardsDate, { color: palette.pageSub }]}>
             {total === 1 ? tr('discover.page.yourNextBooking') : tr('discover.page.yourNextN', { count: total })}
           </Text>
         </View>
@@ -371,7 +376,7 @@ export const TodayBookingCards = React.memo(function TodayBookingCards({
                 styles.dot,
                 i === activeIndex
                   ? { width: 18, backgroundColor: palette.accent }
-                  : { backgroundColor: withAlpha(palette.sub, 0.3) },
+                  : { backgroundColor: withAlpha(palette.pageSub, 0.3) },
               ]}
             />
           ))}

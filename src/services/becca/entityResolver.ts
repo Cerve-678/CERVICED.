@@ -88,7 +88,7 @@ export function resolveService(
   // whether it also drove the category override above — a HAIR provider's
   // individual audience='men' service ("men's haircut" staying under HAIR
   // because "haircut" resolved there first) still needs this signal to
-  // narrow by services.audience downstream.
+  // narrow by services.audiences downstream.
   const value: ServiceRef = {
     category: best.cat,
     ...(best.specific ? { specific: best.specific } : {}),

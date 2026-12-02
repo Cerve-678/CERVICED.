@@ -24,16 +24,16 @@ export interface FilterableService {
   price: number | null;
   /** Top of a "from £x to £y" price; null for a fixed price. */
   priceMax: number | null;
-  /** 'women' | 'men' | 'kids' | 'everyone', or null when untagged. */
-  audience: string | null;
+  /** Any of 'women' | 'men' | 'kids' | 'everyone'; empty when untagged. */
+  audiences: readonly string[];
   skinTones: readonly string[];
 }
 
 export interface ServiceFilterCriteria {
   /** The service's own £ range must overlap this bucket. */
   priceBucket?: PriceRange | undefined;
-  /** The service must carry exactly this tag — untagged doesn't match, the
-   *  same rule the provider-level filter used. */
+  /** The service must carry this tag among its audiences — untagged doesn't
+   *  match, the same rule the provider-level filter used. */
   audience?: string | undefined;
   skinTone?: string | undefined;
 }
@@ -56,7 +56,7 @@ export function serviceMatchesCriteria(
   if (criteria.priceBucket && !priceRangeMatchesBucket(serviceRange(service), criteria.priceBucket)) {
     return false;
   }
-  if (criteria.audience && service.audience !== criteria.audience) return false;
+  if (criteria.audience && !service.audiences.includes(criteria.audience)) return false;
   if (criteria.skinTone && !matchesSkinTone(service.skinTones, criteria.skinTone)) return false;
   return true;
 }

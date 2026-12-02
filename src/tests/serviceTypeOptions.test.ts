@@ -21,7 +21,7 @@ describe('service type options', () => {
 
   // MALE and KIDS pass the live CHECK constraint on providers.service_category
   // but describe an audience, not a trade. They're set per-service
-  // (services.audience) and per-promotion; offering them as a whole-business
+  // (services.audiences) and per-promotion; offering them as a whole-business
   // type would let a provider move their business somewhere Explore's
   // category tabs treat as a different kind of thing entirely.
   it('does not offer the audience pseudo-categories as a business type', () => {

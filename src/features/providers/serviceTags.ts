@@ -321,7 +321,39 @@ export const SERVICE_TEMPLATES_BY_CATEGORY: Record<CategoryKind, ServiceTemplate
 // only removes the wrong ones), who it's for, and the nearest template's
 // description. It only ever suggests; the editors show everything it returns.
 
-export type ServiceAudienceValue = 'women' | 'men' | 'kids' | 'everyone' | '';
+/** One of the choices under "Who's it for?". A service can be for several
+ *  (services.audiences): any mix of women, men and kids, or everyone alone. */
+export type ServiceAudienceKey = 'women' | 'men' | 'kids' | 'everyone';
+
+/** The order the choices are shown and stored in. */
+export const SERVICE_AUDIENCE_KEYS: readonly ServiceAudienceKey[] = ['everyone', 'women', 'men', 'kids'];
+
+function isServiceAudienceKey(value: unknown): value is ServiceAudienceKey {
+  return typeof value === 'string' && (SERVICE_AUDIENCE_KEYS as readonly string[]).includes(value);
+}
+
+/** A list in the shown order, without repeats or unknown values, and with
+ *  Everyone standing alone (the services_audiences_check constraint). */
+export function normalizeAudiences(values: readonly unknown[] | null | undefined): ServiceAudienceKey[] {
+  const known = new Set((values ?? []).filter(isServiceAudienceKey));
+  if (known.has('everyone')) return ['everyone'];
+  return SERVICE_AUDIENCE_KEYS.filter(key => known.has(key));
+}
+
+/** Who a saved service is for. Reads services.audiences, falling back to the
+ *  single services.audience a row saved before the list existed carries. */
+export function audiencesOfRow(row: { audiences?: readonly string[] | null; audience?: string | null }): ServiceAudienceKey[] {
+  if (row.audiences && row.audiences.length > 0) return normalizeAudiences(row.audiences);
+  return normalizeAudiences(row.audience ? [row.audience] : []);
+}
+
+/** Tapping a "Who's it for?" chip. Everyone clears the others, and picking
+ *  one of the others clears Everyone; tapping a picked chip unpicks it. */
+export function toggleAudience(current: readonly ServiceAudienceKey[], tapped: ServiceAudienceKey): ServiceAudienceKey[] {
+  if (current.includes(tapped)) return current.filter(key => key !== tapped);
+  if (tapped === 'everyone') return ['everyone'];
+  return normalizeAudiences([...current.filter(key => key !== 'everyone'), tapped]);
+}
 
 export interface ServiceTagGroups {
   styleTags: string[];
@@ -338,8 +370,8 @@ export interface ServiceSuggestion extends ServiceTagGroups {
    *  in the main groups instead ("Pink princess" under "Soft Glam"). */
   alsoConsider: ServiceTagGroups;
   kind: CategoryKind;
-  /** '' when neither the name nor the heading says who it's for. */
-  audience: ServiceAudienceValue;
+  /** Who the name or heading says it's for; empty when neither says. */
+  audiences: ServiceAudienceKey[];
   /** The nearest template's description, when the name matches one. */
   description: string | null;
   /** Up to three descriptions to offer, best first: the nearest template's,
@@ -422,7 +454,7 @@ const TAG_HINTS: { words: RegExp; kind: CategoryKind; group: keyof ServiceTagGro
   { words: /\b(massage|massages)\b/, kind: 'OTHER', group: 'techniqueTags', tag: 'massage' },
 ];
 
-const AUDIENCE_PATTERNS: { audience: Exclude<ServiceAudienceValue, '' | 'everyone'>; words: RegExp }[] = [
+const AUDIENCE_PATTERNS: { audience: Exclude<ServiceAudienceKey, 'everyone'>; words: RegExp }[] = [
   { audience: 'men', words: /\b(men|mens|male|gents?|gentlemen|barber|beard|boys? cut)\b/ },
   { audience: 'kids', words: /\b(kids?|children|childrens|child|toddler|junior|teens?)\b/ },
   { audience: 'women', words: /\b(women|womens|ladies|female)\b/ },
@@ -571,13 +603,13 @@ export function suggestServiceDetails(input: {
   if (nameSaidSomething) target = alsoConsider;
   readWords(headingWords, normalizeTerm(input.categoryName));
 
-  const audience = AUDIENCE_PATTERNS.find(a => a.words.test(plain))?.audience ?? '';
+  const audiences = normalizeAudiences(AUDIENCE_PATTERNS.filter(a => a.words.test(plain)).map(a => a.audience));
 
   return {
     ...groups,
     alsoConsider,
     kind,
-    audience,
+    audiences,
     description: template?.description ?? null,
     descriptionIdeas: descriptionIdeasFor(kind, nameWords, template),
     templateName: template?.name ?? null,
