@@ -19,6 +19,7 @@ import { useTranslation } from '../../i18n';
 interface InfoRegPagerProps {
   sections: readonly InfoRegSection[];
   activeIndex: number;
+  initialIndex?: number;
   pageWidth: number;
   scrollEnabled: boolean;
   colors: {
@@ -42,6 +43,7 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
     {
       sections,
       activeIndex,
+      initialIndex = 0,
       pageWidth,
       scrollEnabled,
       colors,
@@ -155,6 +157,7 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
 
         <ScrollView
           ref={ref}
+          contentOffset={{ x: initialIndex * pageWidth, y: 0 }}
           horizontal
           pagingEnabled
           style={styles.pager}

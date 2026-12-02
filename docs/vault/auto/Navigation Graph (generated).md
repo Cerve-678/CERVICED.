@@ -5,7 +5,7 @@
 
 #generated
 
-**165 edges** across **49 screens**. Node-graph version: [[Screen Flow (generated)]].
+**166 edges** across **49 screens**. Node-graph version: [[Screen Flow (generated)]].
 
 ## Diagram
 > Dense is normal — pan/zoom, or read the list below.
@@ -150,6 +150,7 @@ graph LR
   SearchScreen --> ProviderProfileScreen
   ServicesPricingScreen --> BusinessInfoScreen
   SetupChecklistScreen --> AdminCreateAccountScreen
+  SetupChecklistScreen --> InfoRegScreen
   SignUpStep1Screen --> SignUpStep2
   SignUpStep2Screen --> Login
   SignUpStep2Screen --> SignUpStep3
@@ -225,7 +226,7 @@ graph LR
 - `provider/ProviderPromotionsScreen` → `provider/ProviderClienteleScreen`
 - `provider/SchedulingScreen` → `provider/ProviderScheduleScreen`
 - `provider/ServicesPricingScreen` → `provider/BusinessInfoScreen`
-- `provider/SetupChecklistScreen` → `shared/AdminCreateAccountScreen`
+- `provider/SetupChecklistScreen` → `provider/InfoRegScreen`, `shared/AdminCreateAccountScreen`
 - `shared/AdminCreatedAccountsScreen` → `shared/AdminCreateAccountScreen`
 - `shared/BeccaScreen` → `client/ProviderProfileScreen`, `Explore`, `Profile`
 - `shared/HelpCentreScreen` → `shared/ReportProblemScreen`

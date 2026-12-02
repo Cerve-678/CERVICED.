@@ -35,6 +35,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
 import { StackScreenProps } from '@react-navigation/stack';
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
@@ -2876,6 +2877,9 @@ const PreviewModal: React.FC<PreviewModalProps> = ({
 
 // Main Component
 const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
+  const editRoute = useRoute<RouteProp<ProviderServicesStackParamList, 'EditProfile'>>();
+  const setupTarget = editRoute.params?.setupTarget;
+  const initialPage = setupTarget === 'contact' ? infoRegSectionIndex('contact') : setupTarget === 'terms' ? infoRegSectionIndex('policies') : 0;
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   // This screen never follows the app's dark mode setting (nothing here
@@ -2980,6 +2984,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   // silently. Measuring removes the guesswork entirely: there is no
   // magic number left to keep in sync when the layout changes.
   const fieldNodes = useRef<Record<string, ViewInstance | null>>({});
+  const initialTermsScrolled = useRef(false);
 
   const registerField = useCallback(
     (name: string) => (node: ViewInstance | null) => { fieldNodes.current[name] = node; },
@@ -3075,9 +3080,9 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   // thing goToSection/handlePagerScrollEnd write to. The initial render only
   // mounts Identity; each subsequent page mounts the first time it is opened
   // and remains mounted afterwards, so edits are never lost by swiping.
-  const [activePage, setActivePage] = useState(0);
+  const [activePage, setActivePage] = useState(initialPage);
   const [mountedPages, setMountedPages] = useState<ReadonlySet<number>>(
-    () => new Set([0]),
+    () => new Set([0, initialPage]),
   );
   // Loaded/round-tripped, never edited here — Cancellation, Reschedule,
   // Deposit, No-show, Refund, Booking Instructions and the Policy Image all
@@ -4736,6 +4741,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
             ref={pagerRef}
             sections={isLinkOnly ? LINK_ONLY_EDITOR_SECTIONS : EDITOR_SECTIONS}
             activeIndex={activePage}
+            initialIndex={initialPage}
             pageWidth={screenWidth}
             scrollEnabled={!draggingCategory && !serviceDrag.draggingKey}
             colors={{
@@ -6216,7 +6222,16 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               <Text style={styles.addressHint}>
                 Clients read and agree to these before they can add you to their basket (optional).
               </Text>
-              <View style={[styles.inputBlurMultiline, styles.profileInputBox, { marginTop: 8 }]}>
+              <View
+                ref={registerField('ownTerms')}
+                onLayout={() => {
+                  if (setupTarget === 'terms' && !initialTermsScrolled.current) {
+                    initialTermsScrolled.current = true;
+                    handleInputFocus('ownTerms', 'policies');
+                  }
+                }}
+                style={[styles.inputBlurMultiline, styles.profileInputBox, { marginTop: 8 }]}
+              >
                 <TextInput
                   style={[styles.textInput, styles.textInputMultiline]}
                   value={ownTerms}

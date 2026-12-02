@@ -269,7 +269,10 @@ export function ProfileStylePreview({
   // As ProviderProfileScreen works them out.
   // Latte's top is the first band of its pour, so its ink follows that band.
   const pourTop = pageStyle.hero === "pourTop" ? latteShade(accent, OP.bg, 0) : null;
-  const heroIsDark = pourTop ? isDarkColor(pourTop) : heroIsDarkForStyle(pageStyle) || !!backgroundImage || isDarkColor(gradient[0] ?? OP.hero);
+  // Typeset and Serenade cover the hero backdrop with the page colour, so
+  // their business name must follow that colour even when a dark photo or
+  // gradient sits underneath the solid page.
+  const heroIsDark = pageStyle.barePage ? isDarkColor(OP.bg) : pourTop ? isDarkColor(pourTop) : heroIsDarkForStyle(pageStyle) || !!backgroundImage || isDarkColor(gradient[0] ?? OP.hero);
   const heroText = heroIsDark ? "#FFFFFF" : "#26201E";
   const heroSub = heroIsDark ? "rgba(255,255,255,0.96)" : "rgba(38,32,30,0.78)";
   const cardBg = withAlpha(OP.card, OP.isDark ? 0.5 : 0.9);

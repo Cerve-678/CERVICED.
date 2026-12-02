@@ -270,7 +270,7 @@ export type ProviderHomeStackParamList = {
   // (as well as on the Profile stack) so those actions PUSH instead of jumping
   // to the Profile tab root — a cross-tab jump left these at the root of a
   // fresh stack, so their back/save button fired an unhandled GO_BACK.
-  EditProfile: { transferProviderId?: string } | undefined;
+  EditProfile: { transferProviderId?: string; setupTarget?: 'contact' | 'terms' } | undefined;
   Branding: undefined;
   Policies: undefined;
   Payments: undefined;
@@ -316,7 +316,7 @@ export type ProviderServicesStackParamList = {
   /** asPreview: the owner tapping their logo — no header, no buttons. */
   MyPublicProfile: { providerId: string; asPreview?: boolean };
   AccountHolderDetails: { addDetailsForCurrentUser: true };
-  EditProfile: { transferProviderId?: string } | undefined;
+  EditProfile: { transferProviderId?: string; setupTarget?: 'contact' | 'terms' } | undefined;
   // Pushed from EditProfile's "Your Terms & Conditions" card, so the form
   // builder opens with the profile editor beneath it instead of at a bare tab
   // root — same reasoning as Policies below. EditProfile sends the openTerms
@@ -380,7 +380,7 @@ export type ProviderAccountStackParamList = {
   MyPublicProfile: { providerId: string; asPreview?: boolean };
   // Another provider's public profile, opened by scanning their QR code.
   PublicProviderProfile: { providerId: string; source?: string };
-  EditProfile: { transferProviderId?: string } | undefined;
+  EditProfile: { transferProviderId?: string; setupTarget?: 'contact' | 'terms' } | undefined;
   NotificationSettings: undefined;
   Achievements: undefined;
   /** CERVICED Wrapped: the provider's year of completed appointments. */

@@ -131,6 +131,10 @@ export default function SetupChecklistScreen({ navigation }: Props) {
         navigation.navigate('AccountHolderDetails', { addDetailsForCurrentUser: true });
         return;
       }
+      if (key === 'terms' || key === 'contact') {
+        navigation.navigate('EditProfile', { setupTarget: key });
+        return;
+      }
       // Every SETUP_ROW_SCREENS target takes no params (SetupRoute), but
       // navigate's overloads can't take a union of route names, hence the cast.
       navigation.navigate(SETUP_ROW_SCREENS[key] as never);

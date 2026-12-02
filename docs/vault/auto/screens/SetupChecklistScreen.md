@@ -8,6 +8,7 @@ tags: [screen, provider]
 
 ## → Navigates to
 - [[AdminCreateAccountScreen\|AccountHolderDetails]]
+- [[InfoRegScreen\|EditProfile]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]
