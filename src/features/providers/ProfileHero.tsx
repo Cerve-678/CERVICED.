@@ -1734,6 +1734,7 @@ function ProfileHeroLayoutBody({
           name={name}
           heroText={heroText}
           heroIsDark={heroIsDark}
+          accent={heroAccent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}

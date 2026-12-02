@@ -588,7 +588,7 @@ export function PageSectionHeading({
       // Chrome: the words in a lowercase italic serif with a full stop,
       // between two lit neon tubes in silver (owner, 12-01: "the
       // lines in section as well").
-      const { tube, glow } = chromeGlow(isDarkColor(palette.background));
+      const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
       const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
         <View {...a11y} accessible style={headingStyles.chromeRow}>

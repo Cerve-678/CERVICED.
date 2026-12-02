@@ -12,9 +12,9 @@
 // (2026-12-01: "more neon, the lines in section as well"), so every edge,
 // the name and the section lines are lit tubes, like Neon's sign. They glowed
 // in the provider's accent at first; the owner didn't like the colours that
-// made (2026-12-01), so they were a fixed silver and lilac; later the same
-// day the owner asked for "just chrome" (it read as stuck on purple), so
-// they're plain silver chrome now (chromeGlow), whatever the accent.
+// made (2026-12-01), so they were a fixed silver and lilac, then silver; the
+// owner then asked why it was "stuck on purple" and chose for it to follow
+// their accent after all (2026-12-02), made vivid by neonHue (chromeGlow).
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewStyle } from "react-native";
@@ -57,25 +57,24 @@ export function neonHue(accent: string, lightness: number): string {
 }
 
 /** The lilac of Desktop's chrome (owner, 2026-12-01: fixed rather than the
- *  provider's accent). Chrome itself is plain silver (chromeGlow). */
+ *  provider's accent). Chrome follows the accent (chromeGlow). */
 export const CHROME_LILAC = "#B7A2EE";
 /** The lilac deep enough to read on a pale page, and under white type. */
 export const CHROME_LILAC_DEEP = "#7E62CC";
 
-/** Chrome's silver: the glow round each tube, and the tube itself on a pale page. */
-export const CHROME_SILVER = "#C9CFD6";
-export const CHROME_SILVER_DEEP = "#5E6670";
-
 /**
- * Chrome's lit tube and its glow, in plain silver chrome (owner, 2026-12-01:
- * "just chrome"). On a dark ground the tube is near-white with silver glowing
- * round it, like Neon's sign; on a pale one a near-white tube would vanish,
- * so the tube is a deep gunmetal with a soft grey glow.
+ * Chrome's lit tube and its glow, in the provider's accent made vivid
+ * (neonHue): a rose accent glows pink, a brown one amber, a blue one electric
+ * blue, and a grey one silver-white (owner, 2026-12-02: it was "stuck on
+ * purple"; they chose the accent over a fixed colour). On a dark ground the
+ * tube is near-white with the colour glowing round it, like Neon's sign; on a
+ * pale one a near-white tube would vanish, so the tube is the colour, deep.
  */
-export function chromeGlow(dark: boolean): { tube: string; glow: string } {
+export function chromeGlow(accent: string, dark: boolean): { tube: string; glow: string } {
+  const hue = neonHue(accent, 0.62);
   return dark
-    ? { tube: blend(CHROME_SILVER, "#FFFFFF", 0.7), glow: CHROME_SILVER }
-    : { tube: CHROME_SILVER_DEEP, glow: withAlpha(CHROME_SILVER_DEEP, 0.45) };
+    ? { tube: blend(hue, "#FFFFFF", 0.7), glow: hue }
+    : { tube: neonHue(accent, 0.38), glow: withAlpha(hue, 0.6) };
 }
 
 /** A glow round a lit tube or edge, as a box shadow. */
@@ -91,6 +90,7 @@ export function ChromeHero({
   name,
   heroText,
   heroIsDark,
+  accent,
   details,
   tick,
   photoUris,
@@ -98,6 +98,8 @@ export function ChromeHero({
   pickedNameStyle,
 }: {
   name: string;
+  /** The neon's colour, made vivid (chromeGlow). */
+  accent: string;
   /** What they do as a phrase ("Lashes & brows"), or "". */
   heroText: string;
   heroIsDark: boolean;
@@ -114,7 +116,7 @@ export function ChromeHero({
   const { lead, script } = artistNameParts(name);
   const caps = lead.toUpperCase();
   const capsSize = caps.length <= 5 ? 72 : caps.length <= 8 ? 54 : 40;
-  const { tube, glow } = chromeGlow(heroIsDark);
+  const { tube, glow } = chromeGlow(accent, heroIsDark);
   const scriptGlow = heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
   return (
     <View style={styles.wrap}>
