@@ -1197,14 +1197,23 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(neonHue('#808080', 0.5)).toBe('#808080');
   });
 
-  it('lights Chrome in the accent made vivid, so it follows their colour (owner, 2026-12-02)', () => {
+  it('lights Chrome in the complement of the accent, made vivid (owner, 2026-12-02)', () => {
     const rose = chromeGlow('#B76E79', true);
     const blue = chromeGlow('#3A5A8C', true);
-    expect(rose.glow).toBe(neonHue('#B76E79', 0.62));
+    expect(rose.glow).toBe(neonHue('#B76E79', 0.62, 180));
+    expect(rose.glow).not.toBe(neonHue('#B76E79', 0.62));
     expect(rose.glow).not.toBe(blue.glow);
-    expect(chromeGlow('#B76E79', false).tube).toBe(neonHue('#B76E79', 0.38));
+    expect(chromeGlow('#B76E79', false).tube).toBe(neonHue('#B76E79', 0.38, 180));
     // A grey accent stays grey rather than turning a colour.
     expect(chromeGlow('#808080', true).glow).toBe(neonHue('#808080', 0.62));
+  });
+
+  it('turns the hue round the wheel for the complement: red lights cyan, blue lights yellow', () => {
+    const cyan = neonHue('#FF0000', 0.5, 180);
+    expect(parseInt(cyan.slice(1, 3), 16)).toBeLessThan(0x20);
+    expect(parseInt(cyan.slice(3, 5), 16)).toBeGreaterThan(0xE0);
+    const yellow = neonHue('#0000FF', 0.5, 180);
+    expect(parseInt(yellow.slice(5, 7), 16)).toBeLessThan(0x20);
   });
 });
 
