@@ -105,10 +105,13 @@ export function BowGlyph({ width, accent, detailed = false }: { width: number; a
 /** Stripes' colours from the accent: `strong` for the hero's strip, `soft`
  *  for the section strips under it (STRIPE_TINT), `line` for the fine rules
  *  along each strip's edges and round every box. */
-export function stripeColours(accent: string): { strong: string; soft: string; line: string } {
+export function stripeColours(accent: string, sheet?: string): { strong: string; soft: string; line: string } {
+  // On a dark page (Black, Brown) the strips are tinted toward the page
+  // rather than white, so the page's light ink still reads on them.
+  const toward = sheet && isDarkColor(sheet) ? sheet : "#FFFFFF";
   return {
-    strong: blend(accent, "#FFFFFF", 0.45),
-    soft: blend(accent, "#FFFFFF", 0.75),
+    strong: blend(accent, toward, 0.45),
+    soft: blend(accent, toward, 0.75),
     line: isDarkColor(accent) ? accent : blend(accent, "#000000", 0.2),
   };
 }
