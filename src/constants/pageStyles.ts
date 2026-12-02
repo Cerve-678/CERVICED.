@@ -90,8 +90,8 @@ export type PageStyleKey =
   // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
   | 'crossover'
   | 'velvet'
-  // 2026-12-02, the owner's ask for two more without a photo top: Collage in
-  // type only, and a cursive one from Velvet and Duet together.
+  // 2026-12-02, the owner's ask for two with no content area and no real
+  // top, straight into the sections: Collage's, and a cursive Velvet and Duet.
   | 'typeset'
   | 'serenade'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -304,8 +304,7 @@ export type PageHero =
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
-  | 'typeTop' // Collage with no photos: the whole name in thin, very widely spaced caps straight on the page between a heavy rule and a fine one, what they do and where in heavy caps, the logo on the right of the details (Typeset)
-  | 'serenadeCard' // Duet's welcome card, the logo in an accent ring beside the whole name in Velvet's brushed-metal script (Serenade)
+  | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -365,6 +364,10 @@ export interface PageStyle {
    *  logo, so everything sits straight on the veiled photo (Sheer Floating,
    *  Sheer Boxed, owner 2026-12-01). */
   bareVeil?: boolean;
+  /** No content area: the page is one surface in the theme's page colour
+   *  (their photo under a wash of it), with no sheet, panel or rounded top,
+   *  and the sections straight on it (Typeset, Serenade; owner 2026-12-02). */
+  barePage?: boolean;
   /** Opening hours and Get in touch as rows of brushed-metal pills, with no box (Velvet). */
   metalRows?: boolean;
   /** A curtain of soft light behind the whole page, the top included (Velvet). */
@@ -1082,23 +1085,24 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
-  // Owner, 2026-12-02: "one similar to collage, text". Collage's page with
-  // no photos in its top: the name in its thin spaced capitals between rules.
+  // Owner, 2026-12-02: "a template without a content area, like Floating,
+  // but with those service sections", "getting to the point": Collage's
+  // sections on one plain page, under a single line with the name.
   {
-    key: 'typeset', name: 'Typeset', description: 'Collage in type only: your name in thin spaced capitals between heavy rules, heavy capital titles, your contact and hours side by side in black boxes',
+    key: 'typeset', name: 'Typeset', description: "No content area, straight to the point: one line with your name, then Collage's heavy capital titles, policy columns, boxed services, and contact and hours side by side",
     heading: 'heavyCaps', cards: 'open', policies: 'heavyColumns', logo: 'circle',
-    hero: 'typeTop', aboutInHero: false,
+    hero: 'nameLine', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
     nameFontPickable: true,
   },
-  // Owner, 2026-12-02: "another one cursive, Velvet and Duet merge". Duet's
-  // welcome card and policies with Velvet's curtain, boxes and metal, every
-  // title in script.
+  // Owner, 2026-12-02: the cursive one, "Velvet and Duet merge", with no
+  // content area: Velvet's curtain, boxes and metal and Duet's policies,
+  // every section title in script, under a single line with the name.
   {
-    key: 'serenade', name: 'Serenade', description: 'Velvet and Duet together: a welcome card with your whole name in brushed-metal script, a curtain of soft light, script titles in pills, your hours and Book buttons in brushed metal',
+    key: 'serenade', name: 'Serenade', description: 'No content area, straight to the point: one line with your name in brushed-metal script, then script titles in pills on a curtain of soft light, Duet\'s policies, and brushed-metal hours and Book buttons',
     heading: 'scriptTab', cards: 'velvetTab', policies: 'divided', logo: 'accentRing',
-    hero: 'serenadeCard', aboutInHero: false, metalRows: true, buttonShape: 'metalPill', curtainPage: true,
+    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, buttonShape: 'metalPill', curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 
