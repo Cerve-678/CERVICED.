@@ -357,6 +357,13 @@ export type ProviderServicesStackParamList = {
   Branding: undefined;
   // Pushed from the Profile Health checklist's automations step.
   Automations: undefined;
+  // The Setup checklist page, opened from My Profile's setup card, and the
+  // three Business Details screens its rows open. Registered here so each
+  // push keeps My Profile beneath it, same reasoning as ProviderSchedule.
+  SetupChecklist: undefined;
+  ServicesPricing: undefined;
+  AboutYou: undefined;
+  Communications: undefined;
   // Pushed from the dashboard's saved-by-clients tile, same reasoning.
   Analytics: undefined;
   AddBooking: undefined;

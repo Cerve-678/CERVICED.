@@ -88,10 +88,10 @@ import {
   getMyUnseenFullyBooked,
   markFullyBookedSeen,
   type UnseenFullyBooked,
+  getProviderSpecialties,
 } from '../../services/databaseService';
 import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
-import type { ProviderServicesStackParamList } from '../../navigation/types';
 import { accentOnSheet, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, readableInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
@@ -138,12 +138,17 @@ import { descriptionProblem, hasNoTags, type DescriptionProblem } from '../../fe
 import {
   fetchGoLiveStatus,
   deriveAutomationsSet,
-  buildGoLiveSteps,
-  buildGoLiveHeadline,
   goLiveCardLeads,
   type GoLiveStatus,
-  type GoLiveStepKey,
 } from '../../features/providers/goLiveStatus';
+import {
+  buildSetupChecklist,
+  buildSetupHeadline,
+  deriveSetupExtras,
+  firstMissingLine,
+  type SetupExtras,
+} from '../../features/providers/setupChecklist';
+import { SetupProgressBar } from '../../features/providers/SetupProgressBar';
 import { splitPortfolioByKind } from '../../features/providers/venuePhotos';
 import { mapProviderReviews, type ProviderReviewItem } from '../../features/providers/reviewPresentation';
 import { useReportReview } from '../../features/safety/useReportReview';
@@ -172,30 +177,6 @@ const RING_SIZE = 118;
 const RING_STROKE = 11;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRC = 2 * Math.PI * RING_RADIUS;
-
-/** Where each shared go-live step is fixed, from the MyServices stack. All
- *  three destinations are registered on this navigator, so each tap pushes
- *  with this screen underneath rather than bouncing to another tab's root and
- *  leaving its back button with nothing to return to. */
-const GO_LIVE_STEP_SCREENS: Record<Exclude<GoLiveStepKey, 'ownerDetails'>, keyof ProviderServicesStackParamList> = {
-  profile: 'EditProfile',
-  schedule: 'ProviderSchedule',
-  services: 'EditProfile',
-  address: 'EditProfile',
-  policies: 'Policies',
-  payment: 'Payments',
-  logo: 'EditProfile',
-  // "Set up payouts" card lives on PaymentsScreen, same as the payment step.
-  stripe: 'Payments',
-  // Terms live inside EditProfile (InfoReg)'s own "Your Terms &
-  // Conditions" card. Portfolio is handled as a special case in
-  // handleGoLiveStep below (it's edited inline on this screen, not a
-  // separate destination) — this entry only exists to satisfy the
-  // Record's exhaustiveness and is never actually navigated to.
-  terms: 'EditProfile',
-  portfolio: 'ProviderServicesMain',
-  automations: 'Automations',
-};
 
 /** Attention colours. Only the two "something's outstanding" tones are fixed:
  *  amber has to read as amber whatever accent a provider picks, same reasoning
@@ -880,10 +861,15 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   // the same already-loaded data, so switching must not refetch or reset the
   // scroll position the way pushing a screen would.
   const [tab, setTab] = useState<ProfileTab>('dashboard');
-  // null = "hasn't been touched", which reads as open for a provider who isn't
-  // live yet and closed for one who is. An initial `false` would hide the only
-  // instructions an unpublished provider has.
-  const [stepsOpen, setStepsOpen] = useState<boolean | null>(null);
+  // The setup checklist's six suggestion rows (contact, pricing, About You,
+  // booking settings, branding, comms). Null until read, or if the specialty
+  // read fails: the card then leaves those rows out rather than showing them
+  // as not done.
+  const [setupExtras, setSetupExtras] = useState<SetupExtras | null>(null);
+  // The card waits for that read (success or failure) so its ring and its
+  // place on the page are worked out once, over all the rows, instead of
+  // jumping when the extras land.
+  const [extrasSettled, setExtrasSettled] = useState(false);
 
   // The cards below the fold (schedule, payouts, the rest of the portfolio
   // rail) wait for the top of the page; see the load below. Once released it
@@ -964,6 +950,19 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                 if (active) setWorkPhotos(work);
               })
               .catch(() => {}),
+
+            getProviderSpecialties(profile.id)
+              .then(list => {
+                if (!active) return;
+                setSetupExtras(deriveSetupExtras(profile, list.length));
+                setExtrasSettled(true);
+              })
+              .catch(err => {
+                logger.error('[MyServices] specialties load failed:', err);
+                if (!active) return;
+                setSetupExtras(null);
+                setExtrasSettled(true);
+              }),
 
             getMyProviderTermsText()
               .then(text => {
@@ -1149,29 +1148,29 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     [goLive, workPhotos, termsSet, automationsSet, myBookingMode],
   );
 
-  /** What the ring reads — every step counts, portfolio/T&Cs and the
-   *  optional logo included: none of them block go-live, but a live
-   *  provider missing one genuinely hasn't finished setting up. Whether
-   *  clients can actually book is the headline's job, taken straight from
-   *  has_gone_live — never re-derived from this number. */
+  /** The grouped setup checklist the card summarises (spec:
+   *  docs/superpowers/specs/2026-12-02-go-live-checklist-groups-design.md).
+   *  The ring and the bar both read its ratio: every row counts, suggestions
+   *  included, since a live provider missing one hasn't finished setting up.
+   *  Whether clients can actually book is the headline's job, taken straight
+   *  from has_gone_live — never re-derived from this number. */
+  const checklist = useMemo(
+    () => (goLiveWithHealth && extrasSettled ? buildSetupChecklist(goLiveWithHealth, setupExtras) : null),
+    [goLiveWithHealth, setupExtras, extrasSettled],
+  );
   const setup = useMemo(() => {
-    const steps = goLiveWithHealth ? buildGoLiveSteps(goLiveWithHealth) : [];
-    const total = steps.length;
-    const done = steps.filter(step => step.done).length;
-    const ratio = total === 0 ? 0 : done / total;
-    const word = !goLive
+    const ratio = checklist?.ratio ?? 0;
+    const word = !goLive || !checklist
       ? '—'
       : goLive.isLive
         ? ratio === 1
           ? 'Excellent'
           : 'Live'
-        : steps.some(step => step.required && !step.done)
+        : checklist.done < checklist.total
           ? 'Setup'
           : 'Almost';
-    return { done, total, ratio, percent: Math.round(ratio * 100), word };
-  }, [goLive, goLiveWithHealth]);
-
-  const showSteps = stepsOpen ?? !(goLive?.isLive ?? false);
+    return { ratio, percent: Math.round(ratio * 100), word };
+  }, [goLive, checklist]);
   const topService = serviceBookings?.ranked[0] ?? null;
   const averageRating = providerData?.rating ?? 0;
   // Falls back to the rows in hand only while the count hasn't arrived, so an
@@ -1344,10 +1343,10 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     setTab(next);
   }, []);
 
-  const handleToggleSteps = useCallback(() => {
+  const handleOpenChecklist = useCallback(() => {
     Haptics.selectionAsync().catch(() => {});
-    setStepsOpen(!showSteps);
-  }, [showSteps]);
+    navigation.navigate('SetupChecklist');
+  }, [navigation]);
 
   /** The reference's routine row. Every tile pushes on THIS stack (or switches
    *  tab), so nothing here lands at a bare tab root with a dead back button. */
@@ -1527,21 +1526,6 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     setPhotoUploading(false);
   }, [user?.id, providerId]);
 
-  // Portfolio is a special case: it's edited inline on this screen (the
-  // grid below), not a separate destination, so tapping that step opens the
-  // picker directly instead of navigating anywhere.
-  const handleGoLiveStep = useCallback(
-    (key: GoLiveStepKey) => {
-      Haptics.selectionAsync().catch(() => {});
-      if (key === 'ownerDetails') {
-        navigation.navigate('AccountHolderDetails', { addDetailsForCurrentUser: true });
-        return;
-      }
-      if (key === 'portfolio') { void handleAddPhotos(); return; }
-      navigation.navigate(GO_LIVE_STEP_SCREENS[key]);
-    },
-    [navigation, handleAddPhotos],
-  );
 
   const handleRemovePhoto = useCallback((item: DbPortfolioItem) => {
     Alert.alert(tr('providerProfile.portfolio.removeTitle'), tr('providerProfile.portfolio.removeBody'), [
@@ -1725,7 +1709,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     );
   }
 
-  const headline = goLiveWithHealth ? buildGoLiveHeadline(goLiveWithHealth) : null;
+  const headline = goLiveWithHealth && checklist ? buildSetupHeadline(goLiveWithHealth, checklist) : null;
   // 'liveWithExtras' reads the same as 'live' here — it's encouragement, not
   // a warning, since the provider is already bookable either way.
   const toneColor =
@@ -1823,79 +1807,56 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                 </Text>
                 <TouchableOpacity
                   style={[styles.inkPill, { backgroundColor: inkBg }]}
-                  onPress={handleToggleSteps}
+                  onPress={handleOpenChecklist}
                   activeOpacity={0.85}
                   accessibilityRole="button"
-                  accessibilityState={{ expanded: showSteps }}
                 >
                   <Text style={[styles.inkPillText, { color: inkText }]}>
-                    {showSteps ? tr('providerProfile.myProfile.status.hideDetails') : tr('providerProfile.myProfile.status.viewDetails')}
+                    {tr('providerProfile.setup.seeFull')}
                   </Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {showSteps ? (
+            {checklist ? (
               <View style={styles.stepList}>
-                {/* Same shape as the reference's "4/5 completed"
-                    strip, over the steps the database actually
-                    gates on. */}
-                <View style={styles.stepListHeader}>
-                  <Text style={[styles.dashEyebrow, { color: PP.sub }]}>
-                    SETUP · {setup.total} STEPS
-                  </Text>
-                  <Text style={[styles.stepCount, { color: PP.sub }]}>
-                    {tr('providerProfile.ui.completed')} {setup.done}/{setup.total}
-                  </Text>
-                </View>
-                <View style={[styles.progressTrack, { backgroundColor: withAlpha(toneColor, 0.16) }]}>
-                  <View
-                    style={[
-                      styles.progressFill,
-                      { backgroundColor: toneColor, width: `${setup.percent}%` },
-                    ]}
-                  />
-                </View>
-                {buildGoLiveSteps(goLiveWithHealth).map(step => (
+                {/* One line per group; every row and what's missing in it
+                    is on the Setup checklist page this opens. */}
+                <SetupProgressBar checklist={checklist} tone={toneColor} labelColor={PP.sub} />
+                {checklist.groups.map(group => (
                   <TouchableOpacity
-                    key={step.key}
-                    onPress={() => handleGoLiveStep(step.key)}
-                    disabled={step.done}
+                    key={group.key}
+                    onPress={handleOpenChecklist}
                     activeOpacity={0.7}
-                    style={styles.stepRow}
+                    style={[styles.groupRow, { borderTopColor: PP.border }]}
+                    accessibilityRole="button"
                   >
                     <Ionicons
-                      name={step.done ? 'checkmark-circle' : 'ellipse-outline'}
+                      name={group.left === 0 ? 'checkmark-circle' : 'ellipse-outline'}
                       size={18}
-                      color={step.done ? accentColor : PP.sub}
+                      color={group.left === 0 ? accentColor : PP.sub}
                     />
-                    <Text
-                      style={[
-                        styles.stepLabel,
-                        {
-                          color: step.done ? PP.sub : PP.text,
-                          textDecorationLine: step.done ? 'line-through' : 'none',
-                        },
-                      ]}
-                    >
-                      {step.label}
-                    </Text>
-                    {/* Only the six blocking steps count toward the
-                        headline's "N steps left" — this tag is what makes
-                        that number traceable back to the list instead of
-                        looking arbitrary next to profile/portfolio/terms,
-                        which are real setup but never gate go-live. Drops
-                        once done — a completed step isn't an outstanding
-                        go-live requirement any more, and the strikethrough
-                        already marks it finished. */}
-                    {step.blocking && !step.done && (
-                      <View style={[styles.requiredTag, { borderColor: withAlpha(toneColor, 0.4) }]}>
-                        <Text style={[styles.requiredTagText, { color: toneColor }]}>{tr('providerProfile.myProfile.status.required')}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.groupName, { color: PP.text }]}>{group.name}</Text>
+                      <Text style={[styles.groupNext, { color: PP.sub }]} numberOfLines={1}>
+                        {firstMissingLine(group)}
+                      </Text>
+                    </View>
+                    {/* Only rows the server gates going live on earn this
+                        tag; suggestions never claim to block anything. */}
+                    {group.requiredLeft > 0 ? (
+                      <View style={[styles.requiredTag, { borderColor: withAlpha(TONE_COLOR.blocked, 0.4) }]}>
+                        <Text style={[styles.requiredTagText, { color: TONE_COLOR.blocked }]}>
+                          {tr('providerProfile.setup.requiredTag', { count: group.requiredLeft })}
+                        </Text>
                       </View>
-                    )}
-                    {step.done ? null : (
-                      <Ionicons name="chevron-forward" size={14} color={PP.sub} />
-                    )}
+                    ) : null}
+                    {group.left > 0 ? (
+                      <Text style={[styles.groupLeft, { color: PP.sub }]}>
+                        {tr('providerProfile.setup.left', { count: group.left })}
+                      </Text>
+                    ) : null}
+                    <Ionicons name="chevron-forward" size={14} color={PP.sub} />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -3340,17 +3301,29 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 6,
   },
-  stepRow: {
+  groupRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 10,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 4,
   },
-  stepLabel: {
-    flex: 1,
+  groupName: {
+    fontFamily: 'BakbakOne-Regular',
+    fontSize: 14,
+    letterSpacing: 0.3,
+  },
+  groupNext: {
+    fontFamily: 'Jura-VariableFont_wght',
+    fontWeight: '600',
+    fontSize: 11.5,
+    marginTop: 2,
+  },
+  groupLeft: {
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '800',
-    fontSize: 13,
+    fontSize: 11,
   },
   requiredTag: {
     borderWidth: 1,
@@ -3417,27 +3390,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   stepList: {
-    marginTop: 16,
-  },
-  stepListHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  stepCount: {
-    fontFamily: 'Jura-VariableFont_wght',
-    fontWeight: '800',
-    fontSize: 10,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: 6,
-    borderRadius: 3,
+    marginTop: 18,
   },
 
   // Quick actions — the reference's routine row.

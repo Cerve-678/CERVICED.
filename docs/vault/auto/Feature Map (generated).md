@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **173 files**
+Curated: [[Address Release]] · **174 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,10 +37,10 @@ Curated: [[Address Release]] · **173 files**
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
 - `src/i18n/catalogs/en/clientAccount.ts` _(21)_
-- … +143 more
+- … +144 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **304 files**
+Curated: [[Availability & Slots]] · **305 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **304 files**
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
-- … +274 more
+- … +275 more
 
 ## Payments
-Curated: [[Payments]] · **267 files**
+Curated: [[Payments]] · **268 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -98,17 +98,17 @@ Curated: [[Payments]] · **267 files**
 - `src/services/bookingService.ts` _(64)_
 - `src/types/database.ts` _(62)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
-- `src/features/providers/goLiveStatus.ts` _(53)_
+- `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +237 more
+- … +238 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **515 files**
+Curated: [[Booking Flow]] · **516 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **515 files**
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +485 more
+- … +486 more
 
 ## Notifications
 Curated: [[Notifications]] · **260 files**
@@ -176,9 +176,9 @@ Curated: [[Notifications]] · **260 files**
 - … +230 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **129 files**
+Curated: [[Provider Onboarding & Go-Live]] · **131 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
-- `src/screens/provider/ProviderMyProfileScreen.tsx` _(72)_
+- `src/screens/provider/ProviderMyProfileScreen.tsx` _(54)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(44)_
 - `src/screens/provider/InfoRegScreen.tsx` _(37)_
@@ -186,6 +186,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **129 files**
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_
+- `src/features/providers/setupChecklist.ts` _(27)_
 - `src/i18n/catalogs/de/providerProfile.ts` _(27)_
 - `src/i18n/catalogs/es/providerProfile.ts` _(27)_
 - `src/i18n/catalogs/fr/providerProfile.ts` _(27)_
@@ -206,8 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **129 files**
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/services/database/bookings.ts` _(6)_
 - `src/services/database/notifications.ts` _(6)_
-- `supabase/require_services_for_go_live.sql` _(6)_
-- … +99 more
+- … +101 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **130 files**

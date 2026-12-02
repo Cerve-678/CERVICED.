@@ -51,6 +51,20 @@ const PORTFOLIO_ITEM_COLUMNS =
  * `category <> 'venue'` is NULL rather than true for those, so a bare .neq()
  * would drop them.
  */
+/** How many photos of their work a provider has: venue photos excluded, the
+ *  same split getProviderPortfolio's `work` uses. The setup checklist's
+ *  portfolio row reads this so the page and My Profile (which counts `work`)
+ *  agree. */
+export async function countProviderWorkPortfolioItems(providerId: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("portfolio_items")
+    .select("id", { count: "exact", head: true })
+    .eq("provider_id", providerId)
+    .or(`category.is.null,category.neq.${VENUE_PORTFOLIO_CATEGORY}`);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function getProviderPortfolio(
   providerId: string,
   options?: { includeVenue?: boolean },

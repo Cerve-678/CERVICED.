@@ -505,6 +505,15 @@ export interface DbProvider {
     /** 'HH:MM', UK time, when the release day opens next month. Unset = 9am.
      *  Read by provider_last_bookable_date() and the release-nudge cron. */
     scheduleReleaseTime?: string;
+    /** "Has saved this screen at least once" markers for the setup checklist
+     *  (features/providers/setupChecklist.ts). The DB fills in defaults for
+     *  these screens' own columns, so nothing else records whether the
+     *  provider ever chose them. Flat keys on purpose:
+     *  merge_provider_automation_settings merges shallowly, so a nested
+     *  object would overwrite its siblings. */
+    brandingSaved?: boolean;
+    commsSaved?: boolean;
+    schedulingSaved?: boolean;
   } | null;
   // Claimable-profile fields (supabase/claimable_provider_profiles.sql).
   // is_claimed=false rows are imported placeholders with no owner yet —

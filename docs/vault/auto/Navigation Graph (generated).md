@@ -5,7 +5,7 @@
 
 #generated
 
-**164 edges** across **48 screens**. Node-graph version: [[Screen Flow (generated)]].
+**165 edges** across **49 screens**. Node-graph version: [[Screen Flow (generated)]].
 
 ## Diagram
 > Dense is normal — pan/zoom, or read the list below.
@@ -123,7 +123,6 @@ graph LR
   ProviderHomeScreen --> ProviderBookingDetailScreen
   ProviderHomeScreen --> ProviderConversationScreen
   ProviderInboxScreen --> ProviderConversationScreen
-  ProviderMyProfileScreen --> AdminCreateAccountScreen
   ProviderMyProfileScreen --> BrandingScreen
   ProviderMyProfileScreen --> BusinessInfoScreen
   ProviderMyProfileScreen --> InfoRegScreen
@@ -138,6 +137,7 @@ graph LR
   ProviderMyProfileScreen --> ProviderProfileScreen
   ProviderMyProfileScreen --> ProviderScheduleScreen
   ProviderMyProfileScreen --> SchedulingScreen
+  ProviderMyProfileScreen --> SetupChecklistScreen
   ProviderProfileScreen --> BookingsScreen
   ProviderProfileScreen --> Cart
   ProviderProfileScreen --> CartScreen
@@ -149,6 +149,7 @@ graph LR
   SchedulingScreen --> ProviderScheduleScreen
   SearchScreen --> ProviderProfileScreen
   ServicesPricingScreen --> BusinessInfoScreen
+  SetupChecklistScreen --> AdminCreateAccountScreen
   SignUpStep1Screen --> SignUpStep2
   SignUpStep2Screen --> Login
   SignUpStep2Screen --> SignUpStep3
@@ -220,10 +221,11 @@ graph LR
 - `provider/ProviderClienteleScreen` → `provider/ProviderConversationScreen`
 - `provider/ProviderHomeScreen` → `provider/InfoRegScreen`, `provider/ProviderBookingDetailScreen`, `provider/ProviderConversationScreen`, `shared/AdminCreateAccountScreen`, `shared/NotificationsScreen`
 - `provider/ProviderInboxScreen` → `provider/ProviderConversationScreen`
-- `provider/ProviderMyProfileScreen` → `client/ProviderProfileScreen`, `provider/BrandingScreen`, `provider/BusinessInfoScreen`, `provider/InfoRegScreen`, `provider/PaymentsScreen`, `provider/PoliciesScreen`, `provider/ProviderAnalyticsScreen`, `provider/ProviderBookingDetailScreen`, `provider/ProviderBookingHistoryScreen`, `provider/ProviderClienteleScreen`, `provider/ProviderInfoPackScreen`, `provider/ProviderScheduleScreen`, `provider/SchedulingScreen`, `ProviderHome`, `shared/AdminCreateAccountScreen`
+- `provider/ProviderMyProfileScreen` → `client/ProviderProfileScreen`, `provider/BrandingScreen`, `provider/BusinessInfoScreen`, `provider/InfoRegScreen`, `provider/PaymentsScreen`, `provider/PoliciesScreen`, `provider/ProviderAnalyticsScreen`, `provider/ProviderBookingDetailScreen`, `provider/ProviderBookingHistoryScreen`, `provider/ProviderClienteleScreen`, `provider/ProviderInfoPackScreen`, `provider/ProviderScheduleScreen`, `provider/SchedulingScreen`, `provider/SetupChecklistScreen`, `ProviderHome`
 - `provider/ProviderPromotionsScreen` → `provider/ProviderClienteleScreen`
 - `provider/SchedulingScreen` → `provider/ProviderScheduleScreen`
 - `provider/ServicesPricingScreen` → `provider/BusinessInfoScreen`
+- `provider/SetupChecklistScreen` → `shared/AdminCreateAccountScreen`
 - `shared/AdminCreatedAccountsScreen` → `shared/AdminCreateAccountScreen`
 - `shared/BeccaScreen` → `client/ProviderProfileScreen`, `Explore`, `Profile`
 - `shared/HelpCentreScreen` → `shared/ReportProblemScreen`

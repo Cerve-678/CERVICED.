@@ -30,6 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from '../../components/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { logger } from '../../utils/logger';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation, tr } from '../../i18n';
 import { toUserMessage } from '../../utils/userFacingError';
@@ -272,6 +273,11 @@ export default function SchedulingScreen({ navigation }: any) {
         }),
 
         saveReleaseChanges(),
+
+        // Ticks "Check your booking settings" on the setup checklist.
+        // Never fails the save: a lost marker only leaves that row unticked.
+        mergeProviderAutomationSettings(providerId, { schedulingSaved: true })
+          .catch(err => logger.error('[Scheduling] setup marker save failed:', err)),
       ]);
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});

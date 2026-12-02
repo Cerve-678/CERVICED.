@@ -18,7 +18,9 @@ import {
   getMyBookedClientContact,
   setMyBookedClientContact,
   updateProviderContactDetails,
+  mergeProviderAutomationSettings,
 } from '../../services/databaseService';
+import { logger } from '../../utils/logger';
 import { useTheme } from '../../contexts/ThemeContext';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
@@ -198,6 +200,10 @@ export default function ProviderCommunicationsScreen({ navigation }: any) {
         updateProviderContactDetails(providerId!, {
           preferred_contact_methods: Array.from(enabled),
         }),
+        // Ticks "Set how booked clients reach you" on the setup checklist.
+        // Never fails the save: a lost marker only leaves that row unticked.
+        mergeProviderAutomationSettings(providerId!, { commsSaved: true })
+          .catch(err => logger.error('[Communications] setup marker save failed:', err)),
         // Blank saves as null = "use my public detail".
         setMyBookedClientContact(providerId!, {
           email: booked.email.trim() || null,

@@ -16,6 +16,10 @@ import PoliciesScreen from '../../../screens/provider/PoliciesScreen';
 import PaymentsScreen from '../../../screens/provider/PaymentsScreen';
 import BrandingScreen from '../../../screens/provider/BrandingScreen';
 import ProviderAutomationsScreen from '../../../screens/provider/ProviderAutomationsScreen';
+import SetupChecklistScreen from '../../../screens/provider/SetupChecklistScreen';
+import ServicesPricingScreen from '../../../screens/provider/ServicesPricingScreen';
+import AboutYouScreen from '../../../screens/provider/AboutYouScreen';
+import ProviderCommunicationsScreen from '../../../screens/provider/ProviderCommunicationsScreen';
 import ProviderAnalyticsScreen from '../../../screens/provider/ProviderAnalyticsScreen';
 import AddBookingScreen from '../../../screens/provider/AddBookingScreen';
 import ProviderProfileScreen from '../../../screens/client/ProviderProfileScreen';
@@ -162,6 +166,32 @@ export default function ProviderServicesNavigator() {
       <ProviderServicesStack.Screen
         name="Automations"
         component={ProviderAutomationsScreen}
+        options={{ headerShown: false, presentation: 'card' }}
+      />
+
+      {/* The Setup checklist page, opened from My Profile's setup card. */}
+      <ProviderServicesStack.Screen
+        name="SetupChecklist"
+        component={SetupChecklistScreen}
+        options={{ headerShown: false, presentation: 'card' }}
+      />
+
+      {/* Opened from the Setup checklist's Business Details and Business
+          Profile rows. Registered here (as well as on the Account stack) for
+          the same reason as ProviderSchedule above. */}
+      <ProviderServicesStack.Screen
+        name="ServicesPricing"
+        component={ServicesPricingScreen}
+        options={{ headerShown: false, presentation: 'card' }}
+      />
+      <ProviderServicesStack.Screen
+        name="AboutYou"
+        component={AboutYouScreen}
+        options={{ headerShown: false, presentation: 'card' }}
+      />
+      <ProviderServicesStack.Screen
+        name="Communications"
+        component={ProviderCommunicationsScreen}
         options={{ headerShown: false, presentation: 'card' }}
       />
 

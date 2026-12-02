@@ -5,9 +5,9 @@
 
 #generated
 
-**85 screens.** Curated overview: [[Screens & Navigation]].
+**86 screens.** Curated overview: [[Screens & Navigation]].
 
-## Provider (35)
+## Provider (36)
 - `src/screens/client/ProviderChatScreen.tsx`
 - `src/screens/client/ProviderProfileScreen.tsx`
 - `src/screens/provider/AboutYouScreen.tsx`
@@ -43,6 +43,7 @@
 - `src/screens/provider/ProviderScheduleScreen.tsx`
 - `src/screens/provider/SchedulingScreen.tsx`
 - `src/screens/provider/ServicesPricingScreen.tsx`
+- `src/screens/provider/SetupChecklistScreen.tsx`
 
 ## Client / shared (50)
 - `src/screens/auth/AuthScreen.tsx`
