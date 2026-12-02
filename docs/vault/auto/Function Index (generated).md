@@ -5,7 +5,7 @@
 
 #generated
 
-**4721 functions** across **755 files**.
+**4723 functions** across **755 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -330,7 +330,7 @@
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · lines · list · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**

@@ -67,6 +67,8 @@ import {
   SectionFrame,
   framesOwnSections,
   boxesServices,
+  inkRowBox,
+  inkRowBookWord,
 } from "./ProfilePageStyle";
 import { OutlineNumber } from "./heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "./heroes/DesktopHero";
@@ -349,7 +351,8 @@ export function ProfileStylePreview({
   const pageServiceInk = surface && servicesSitOnPage(pageStyle) ? (banded ? sheetInk(servicesPalette.background) : page) : { text: OP.text, sub: OP.sub };
   // Collage: each service on a box in their accent, in the ink that reads on it.
   const inkRows = pageStyle.serviceLayout === "inkRows";
-  const serviceInk = inkRows ? sheetInk(accent) : pageServiceInk;
+  const inkRowFill = inkRows ? inkRowBox(accent, OP.bg) : accent;
+  const serviceInk = inkRows ? sheetInk(inkRowFill) : pageServiceInk;
   const fontScale = resolveProviderFontScale(brandFont);
 
   const lines = (colour: string, widths: number[] = [100, 92, 64]) => (
@@ -755,7 +758,7 @@ export function ProfileStylePreview({
                   {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
                   {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
                   {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: accent }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
+                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
                   {arrowBook ? (
                     <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
                       <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
