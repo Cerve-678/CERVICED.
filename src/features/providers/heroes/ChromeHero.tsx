@@ -12,8 +12,9 @@
 // (2026-12-01: "more neon, the lines in section as well"), so every edge,
 // the name and the section lines are lit tubes, like Neon's sign. They glowed
 // in the provider's accent at first; the owner didn't like the colours that
-// made (2026-12-01), so they're a fixed silver and lilac (chromeGlow), the
-// lilac chrome of the template, whatever the accent.
+// made (2026-12-01), so they were a fixed silver and lilac; later the same
+// day the owner asked for "just chrome" (it read as stuck on purple), so
+// they're plain silver chrome now (chromeGlow), whatever the accent.
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewStyle } from "react-native";
@@ -55,21 +56,26 @@ export function neonHue(accent: string, lightness: number): string {
   return `#${[r1, g1, b1].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
-/** The lilac of Chrome's and Desktop's chrome (owner, 2026-12-01: fixed
- *  silver and lilac rather than the provider's accent). */
+/** The lilac of Desktop's chrome (owner, 2026-12-01: fixed rather than the
+ *  provider's accent). Chrome itself is plain silver (chromeGlow). */
 export const CHROME_LILAC = "#B7A2EE";
 /** The lilac deep enough to read on a pale page, and under white type. */
 export const CHROME_LILAC_DEEP = "#7E62CC";
 
+/** Chrome's silver: the glow round each tube, and the tube itself on a pale page. */
+export const CHROME_SILVER = "#C9CFD6";
+export const CHROME_SILVER_DEEP = "#5E6670";
+
 /**
- * Chrome's lit tube and its glow, in silver and lilac. On a dark ground the
- * tube is silvery white with lilac glowing round it, like Neon's sign; on a
- * pale one a near-white tube would vanish, so the tube is the deep lilac.
+ * Chrome's lit tube and its glow, in plain silver chrome (owner, 2026-12-01:
+ * "just chrome"). On a dark ground the tube is near-white with silver glowing
+ * round it, like Neon's sign; on a pale one a near-white tube would vanish,
+ * so the tube is a deep gunmetal with a soft grey glow.
  */
 export function chromeGlow(dark: boolean): { tube: string; glow: string } {
   return dark
-    ? { tube: blend(CHROME_LILAC, "#FFFFFF", 0.7), glow: CHROME_LILAC }
-    : { tube: CHROME_LILAC_DEEP, glow: withAlpha(CHROME_LILAC, 0.7) };
+    ? { tube: blend(CHROME_SILVER, "#FFFFFF", 0.7), glow: CHROME_SILVER }
+    : { tube: CHROME_SILVER_DEEP, glow: withAlpha(CHROME_SILVER_DEEP, 0.45) };
 }
 
 /** A glow round a lit tube or edge, as a box shadow. */
