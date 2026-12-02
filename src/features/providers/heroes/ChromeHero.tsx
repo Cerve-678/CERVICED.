@@ -14,9 +14,10 @@
 // in the provider's accent at first; the owner didn't like the colours that
 // made (2026-12-01), so they were a fixed silver and lilac, then silver; the
 // owner then asked why it was "stuck on purple" and chose for it to follow
-// their accent after all (2026-12-02), made vivid by neonHue. Later that day
-// they asked for the neon to complement the accent rather than match it, so
-// it's lit in the accent's opposite hue (chromeGlow).
+// their accent after all (2026-12-02), made vivid by neonHue. They then tried
+// the accent's complement, but those colours "don't really correlate or stand
+// out" (2026-12-02), so it's back to how it first lit up as neon (#911): the
+// accent's own hue, made vivid (chromeGlow).
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewStyle } from "react-native";
@@ -30,7 +31,7 @@ import { blend, withAlpha } from "../../../constants/providerThemes";
  * a dark or muted accent (a deep brown, a dusty rose) still lights up rather
  * than glowing mud. A grey stays grey and lights up white.
  */
-export function neonHue(accent: string, lightness: number, turn = 0): string {
+export function neonHue(accent: string, lightness: number): string {
   const hex = accent.replace("#", "");
   const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
   const r = channel(0);
@@ -45,8 +46,7 @@ export function neonHue(accent: string, lightness: number, turn = 0): string {
     else if (max === g) hue = (b - r) / chroma + 2;
     else hue = (r - g) / chroma + 4;
   }
-  // `turn` moves round the colour wheel: 180 is the accent's complement.
-  hue = (((hue * 60 + turn) % 360) + 360) % 360;
+  hue = ((hue * 60) + 360) % 360;
   const light = (max + min) / 2;
   const sat = chroma === 0 ? 0 : chroma / (1 - Math.abs(2 * light - 1));
   // Nearly grey: keep it grey. Otherwise as vivid as a lit tube.
@@ -66,19 +66,16 @@ export const CHROME_LILAC = "#B7A2EE";
 export const CHROME_LILAC_DEEP = "#7E62CC";
 
 /**
- * Chrome's lit tube and its glow, in the colour opposite the provider's accent
- * on the colour wheel, made vivid (neonHue), so the neon complements the page
- * rather than matching it (owner, 2026-12-02): a rose accent glows mint, a
- * brown one electric blue, a blue one amber, and a grey one stays
+ * Chrome's lit tube and its glow, in the provider's accent made vivid
+ * (neonHue), as it first lit up (#911; owner, 2026-12-02): a rose accent glows
+ * pink, a brown one amber, a blue one electric blue, and a grey one stays
  * silver-white. On a dark ground the tube is near-white with the colour
  * glowing round it, like Neon's sign; on a pale one a near-white tube would
- * vanish, so the tube is the colour, deep.
+ * vanish, so the tube is the colour itself.
  */
 export function chromeGlow(accent: string, dark: boolean): { tube: string; glow: string } {
-  const hue = neonHue(accent, 0.62, 180);
-  return dark
-    ? { tube: blend(hue, "#FFFFFF", 0.7), glow: hue }
-    : { tube: neonHue(accent, 0.38, 180), glow: withAlpha(hue, 0.6) };
+  const lit = neonHue(accent, dark ? 0.6 : 0.5);
+  return dark ? { tube: blend(lit, "#FFFFFF", 0.6), glow: lit } : { tube: lit, glow: withAlpha(lit, 0.6) };
 }
 
 /** A glow round a lit tube or edge, as a box shadow. */
