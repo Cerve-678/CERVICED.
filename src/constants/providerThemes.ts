@@ -59,6 +59,10 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
   // 2026-12-01, owner: a deep espresso brown, like the bylaideldn page
   // Velvet was drawn from. Dark like Black, so the page inks itself light.
   { key: 'brown',     name: 'Brown',     color: '#2B1A11' },
+  // 2026-12-02, owner: a dark red. Deep enough that the page inks itself
+  // light and both its main and quieter text clear 4.5:1 (see
+  // contentAreaReadability.test.ts), like Brown and Black.
+  { key: 'wine',      name: 'Wine',      color: '#3B0D14' },
   // 2026-11-19, for Poster, Hibiscus and Storefront (the owner's pink
   // reference boards): two pinks deeper than Blush, still pale enough for
   // the dark text.
