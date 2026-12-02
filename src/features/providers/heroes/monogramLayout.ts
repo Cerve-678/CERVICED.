@@ -6,9 +6,11 @@
 // across most of an M, and the pair sat off-centre (owner, 2026-12-01:
 // "better positioned, overlapping-wise and the way the letters sit").
 //
-// Every letter sits on one shared baseline (the script a touch lower, so it
-// hangs under the capital's foot), each script letter overlaps the capitals
-// by the same share of its own width, and the whole mark is centred on its ink.
+// The letters sit on stepped levels rather than one line (owner, 2026-12-02:
+// "slight overlap and a bit of levels to it"): with two, the script hangs
+// lower than the capital; with three, the first capital sits highest, the
+// script lowest and the last capital between them. Each script letter only
+// just overlaps the capitals, and the whole mark is centred on its ink.
 //
 // Text is placed by its baseline: each letter's line height is exactly the
 // font's ascent plus descent, so its baseline is `ascent × size` below the top
@@ -64,14 +66,18 @@ const THREE_CAPITAL_SIZE = 170;
 const THREE_SCRIPT_SIZE = 128;
 const ONE_CAPITAL_SIZE = 205;
 
-/** Two letters: the script starts this far across the capital's ink. */
-const TWO_OVERLAP = 0.5;
+/** Two letters: the script starts this far across the capital's ink, so it
+ *  covers only the last quarter of it. */
+const TWO_OVERLAP = 0.74;
 /** Three letters: the script reaches this share of its own width over each
  *  capital, but never more than THREE_MAX_COVER of that capital. */
-const THREE_OVERLAP = 0.22;
-const THREE_MAX_COVER = 0.45;
-/** How far below the capitals' baseline the script sits, as a share of the capital's size. */
-const SCRIPT_DROP = 0.04;
+const THREE_OVERLAP = 0.12;
+const THREE_MAX_COVER = 0.25;
+/** How far each letter sits below the first capital's baseline, as a share of
+ *  the capital's size: the levels. */
+const TWO_SCRIPT_DROP = 0.2;
+const THREE_SCRIPT_DROP = 0.2;
+const THREE_LAST_DROP = 0.1;
 
 /** The widest the mark may draw: inside a 375pt phone's 24pt margins, with a little to spare. */
 export const MONOGRAM_MAX_WIDTH = 300;
@@ -130,14 +136,14 @@ function arrange(letters: string[]): Placed[] {
   if (!third) {
     const capital = placed(first, "capital", TWO_CAPITAL_SIZE, 0, 0);
     const capitalWidth = inkRight(capital) - inkLeft(capital);
-    const script = placed(second, "script", TWO_SCRIPT_SIZE, 0, SCRIPT_DROP * TWO_CAPITAL_SIZE);
+    const script = placed(second, "script", TWO_SCRIPT_SIZE, 0, TWO_SCRIPT_DROP * TWO_CAPITAL_SIZE);
     script.x = inkLeft(capital) + TWO_OVERLAP * capitalWidth - script.m[0] * script.size;
     return [capital, script];
   }
 
   const left = placed(first, "capital", THREE_CAPITAL_SIZE, 0, 0);
-  const right = placed(third, "capital", THREE_CAPITAL_SIZE, 0, 0);
-  const script = placed(second, "script", THREE_SCRIPT_SIZE, 0, SCRIPT_DROP * THREE_CAPITAL_SIZE);
+  const right = placed(third, "capital", THREE_CAPITAL_SIZE, 0, THREE_LAST_DROP * THREE_CAPITAL_SIZE);
+  const script = placed(second, "script", THREE_SCRIPT_SIZE, 0, THREE_SCRIPT_DROP * THREE_CAPITAL_SIZE);
   const scriptWidth = (script.m[1] - script.m[0]) * script.size;
   const capitalWidth = (p: Placed) => (p.m[1] - p.m[0]) * p.size;
   const overLeft = Math.min(THREE_OVERLAP * scriptWidth, THREE_MAX_COVER * capitalWidth(left));

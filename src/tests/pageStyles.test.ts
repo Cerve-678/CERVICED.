@@ -974,20 +974,30 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     }
   });
 
+  /** A placed letter's baseline: its box top plus the font's ascent. */
+  const monogramBaseline = (g: { top: number; fontSize: number }, ascent: number) => g.top + ascent * g.fontSize;
+
   it('crosses the capital by the same share of it whatever the letters', () => {
-    // The script starts halfway across the capital's ink in every pair, so a
-    // narrow I and a wide M are crossed alike instead of by a fixed offset.
+    // The script starts the same share across the capital's ink in every
+    // pair, so a narrow I and a wide M are crossed alike instead of by a
+    // fixed offset, and only slightly: past the capital's middle.
     const scriptStart = (letters: string) => {
       const { glyphs } = monogramLayout(Array.from(letters));
       return glyphs[1]!.left + glyphs[1]!.paddingLeft - (glyphs[0]!.left + glyphs[0]!.paddingLeft);
     };
     expect(scriptStart('ML')).toBeGreaterThan(scriptStart('IL'));
-    // Both letters share a baseline, the script hanging just below the capital.
+    // Owner, 2026-12-02: "a bit of levels": the script hangs well below the capital.
     const { glyphs } = monogramLayout(['H', 'L']);
-    const baseline = (g: typeof glyphs[number], ascent: number) => g.top + ascent * g.fontSize;
-    const drop = baseline(glyphs[1]!, 0.86328125) - baseline(glyphs[0]!, 0.928);
-    expect(drop).toBeGreaterThan(0);
-    expect(drop).toBeLessThan(12);
+    const drop = monogramBaseline(glyphs[1]!, 0.86328125) - monogramBaseline(glyphs[0]!, 0.928);
+    expect(drop).toBeGreaterThan(25);
+  });
+
+  it('steps three letters down: first capital highest, script lowest, last capital between', () => {
+    const [left, script, right] = monogramLayout(['H', 'L', 'B']).glyphs;
+    const capitalLine = (g: typeof left) => monogramBaseline(g!, 0.928);
+    const scriptLine = monogramBaseline(script!, 0.86328125);
+    expect(capitalLine(right)).toBeGreaterThan(capitalLine(left));
+    expect(scriptLine).toBeGreaterThan(capitalLine(right));
   });
 
   it('puts a three-letter script between the capitals, over both', () => {
