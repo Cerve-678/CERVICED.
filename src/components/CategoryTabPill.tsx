@@ -43,9 +43,18 @@ const CategoryTabPill: React.FC<CategoryTabPillProps> = React.memo(
         tension: 300,
         friction: 10,
       }).start();
-      Haptics.selectionAsync();
+    }, [pressAnimatedValue]);
+
+    // The tab changes on onPress, never onPressOut. On the website
+    // (react-native-web) a tap released inside its 50ms press delay fires
+    // onPressIn/onPressOut only when the button also has an onPress, so a
+    // quick tap or a click on a pill without one did nothing. onPress also
+    // skips a press the rail's scroll cancelled, so swiping the tabs doesn't
+    // pick one by accident.
+    const handlePress = useCallback(() => {
+      Haptics.selectionAsync().catch(() => {});
       onPress();
-    }, [pressAnimatedValue, onPress]);
+    }, [onPress]);
 
     const animatedStyle = useMemo(
       () => ({ transform: [{ scale: pressAnimatedValue }] }),
@@ -53,7 +62,7 @@ const CategoryTabPill: React.FC<CategoryTabPillProps> = React.memo(
     );
 
     return (
-      <TouchableOpacity onPressIn={handlePressIn} onPressOut={handlePressOut} activeOpacity={1}>
+      <TouchableOpacity onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={handlePress} activeOpacity={1}>
         <Animated.View style={animatedStyle}>
           <View style={[styles.tab, { borderColor }, square && styles.tabSquare]}>
             <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.tabBlur, { backgroundColor: cardBg }]}>
