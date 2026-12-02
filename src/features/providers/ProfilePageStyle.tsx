@@ -948,7 +948,7 @@ export function PageSectionHeading({
       // breaks its box's top line, the whole title in script in the accent
       // (Duet's handwriting, as it reads on the page).
       return (
-        <View {...a11y} accessible style={[headingStyles.scriptPill, style?.cards !== "velvetTab" && headingStyles.scriptPillOpen, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
+        <View {...a11y} accessible style={[headingStyles.scriptPill, (style?.cards !== "velvetTab" || section === "services" && style.key === "serenade") && headingStyles.scriptPillOpen, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
           <Text style={[headingStyles.scriptTabText, { color: color ?? accent }]} numberOfLines={1}>{words}</Text>
         </View>
       );
@@ -1502,12 +1502,9 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
   return style?.cards === "rail" || style?.cards === "window";
 }
 
-/** Whether the price list goes in a PageSection box like every other section,
- *  rather than its heading sitting straight on the page: Velvet's outlined box
- *  with its pill in the top line (owner, 2026-12-02: services "in the same
- *  container as booking policies"). */
+/** Velvet frames the price list; Serenade places it straight on the page. */
 export function boxesServices(style: PageStyle | undefined): boolean {
-  return style?.cards === "velvetTab";
+  return style?.cards === "velvetTab" && style.key !== "serenade";
 }
 
 /**

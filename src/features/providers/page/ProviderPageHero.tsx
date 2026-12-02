@@ -51,10 +51,6 @@ const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
 const NAME_LINE_HEIGHT = HERO_NAME_LINE_HEIGHT;
 
-const StarIcon = ({ size, color }: { size: number; color: string }) => (
-  <Text style={{ fontSize: size, color }}>★</Text>
-);
-
 export interface ProviderPageHeroProps {
   provider: ProviderProfileData;
   palette: ProviderPagePalette;
@@ -305,7 +301,7 @@ export function ProviderPageHero({
               {!isLinkOnly && !detailsInOneRow(pageStyle) && (
               <View style={[styles.ratingRow, (detailsOnCard || detailsSideBySide(pageStyle)) && styles.detailsInline]}>
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <StarIcon key={star} size={12} color="#FFD700" />
+                  <Ionicons key={star} name={Number(provider.rating) >= star - 0.25 ? "star" : Number(provider.rating) >= star - 0.75 ? "star-half" : "star-outline"} size={12} color={Number(provider.rating) > 0 ? "#D7A900" : detailsSub} />
                 ))}
                 <Text
                   style={[

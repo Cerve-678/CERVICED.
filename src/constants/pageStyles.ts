@@ -1096,13 +1096,11 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
     nameFontPickable: true,
   },
-  // Owner, 2026-12-02: the cursive one, "Velvet and Duet merge", with no
-  // content area: Velvet's curtain, boxes and metal and Duet's policies,
-  // every section title in script, under a single line with the name.
+  // Serenade keeps Duet's policies and script section titles on a plain page.
   {
-    key: 'serenade', name: 'Serenade', description: 'No content area, straight to the point: one line with your name in brushed-metal script, then script titles in pills on a curtain of soft light, Duet\'s policies, and brushed-metal hours and Book buttons',
+    key: 'serenade', name: 'Serenade', description: 'A plain page with your name in script, script section titles, open services, and Duet\'s policies',
     heading: 'scriptTab', cards: 'velvetTab', policies: 'divided', logo: 'accentRing',
-    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, buttonShape: 'metalPill', curtainPage: true,
+    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 

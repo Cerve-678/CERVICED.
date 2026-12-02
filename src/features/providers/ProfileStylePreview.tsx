@@ -432,7 +432,7 @@ export function ProfileStylePreview({
           <ProfileHeroBackdrop colors={gradient} finish={finish} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
-        {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage} /> : null}
+        {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
       </View>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -504,7 +504,7 @@ export function ProfileStylePreview({
                 {detailsInOneRow(pageStyle) ? null : (
                 <View style={[styles.ratingRow, (detailsSitOnCard(pageStyle) || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
                   {[1, 2, 3, 4, 5].map(star => (
-                    <Ionicons key={star} name="star" size={12} color="#FFD700" />
+                    <Ionicons key={star} name={Number(rating) >= star - 0.25 ? "star" : Number(rating) >= star - 0.75 ? "star-half" : "star-outline"} size={12} color={Number(rating) > 0 ? "#D7A900" : heroSub} />
                   ))}
                   {rating !== undefined ? (
                     <Text style={[

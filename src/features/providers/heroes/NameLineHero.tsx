@@ -7,20 +7,16 @@
 // name, the tick) with the stars and the rest in a row under it, and no rule
 // after it; the sections follow straight away on the page.
 //
-// Typeset letters the name in Collage's thin, spaced capitals (or the
-// provider's picked font); Serenade in Velvet's brushed-metal script.
+// Typeset letters the name in thin, spaced capitals (or the provider's picked
+// font); Serenade uses plain script that follows the page's ink.
 
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
-import { ChromeText } from "./ChromeText";
-import { velvetLineWidth, velvetNameStops } from "./VelvetHero";
 
 export function NameLineHero({
   name,
   script,
   heroText,
-  heroIsDark,
-  accent,
   pickedNameStyle,
   pickedNameScript = false,
   renderLogo,
@@ -28,11 +24,9 @@ export function NameLineHero({
   details,
 }: {
   name: string;
-  /** Serenade: the name in brushed-metal script rather than spaced capitals. */
+  /** Serenade: the name in plain script rather than spaced capitals. */
   script: boolean;
   heroText: string;
-  heroIsDark: boolean;
-  accent: string;
   /** Their Business Name Font, once they pick one (Typeset). */
   pickedNameStyle: TextStyle | null;
   /** The picked font is a handwritten script: the name as they wrote it, without the spaced capitals. */
@@ -48,17 +42,9 @@ export function NameLineHero({
         {renderLogo(40)}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name}>
           {script ? (
-            <ChromeText
-              text={name.trim()}
-              fontFamily="GreatVibes_400Regular"
-              fontSize={34}
-              align="left"
-              measure={velvetLineWidth}
-              stops={velvetNameStops(accent, heroIsDark)}
-              depth={0}
-              lineRatio={1.6}
-              bleed={16}
-            />
+            <Text style={[styles.script, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {name.trim()}
+            </Text>
           ) : (
             <Text
               style={[
@@ -87,6 +73,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: 12 },
   name: { flex: 1, minWidth: 0 },
   caps: { fontFamily: "Jost-Light", fontSize: 19, lineHeight: 26, letterSpacing: 5 },
+  script: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52 },
   asTyped: { letterSpacing: 0, paddingHorizontal: 4 },
-  details: { marginTop: 12, alignItems: "flex-start" },
+  details: { marginTop: 12, flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 12, rowGap: 8 },
 });
