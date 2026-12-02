@@ -101,6 +101,39 @@ export async function signOutCurrentSession(): Promise<void> {
   forgetSavedCards();
 }
 
+/**
+ * Signs this phone out but leaves the session open on the server, for when
+ * Face ID sign-in is on. signOut() always ends the session on the server,
+ * even with scope 'local', and that also kills the refresh token saved
+ * behind Face ID, so the next Face ID sign-in failed with "Session expired"
+ * and the app asked to set Face ID up again. The kept token lives only in
+ * SecureStore, the app hands it over only after a Face ID check, and turning
+ * Face ID off or deleting the account still ends the session properly.
+ *
+ * auth-js has no public way to clear the local session alone, so this calls
+ * its own _removeSession() (what signOut() runs after the server call),
+ * inside its _acquireLock(). If a
+ * future auth-js drops it, this falls back to a normal sign-out, and
+ * src/tests/faceIdSurvivesLogout.test.tsx fails so the upgrade gets noticed.
+ */
+export async function signOutOnThisDeviceOnly(): Promise<void> {
+  const auth = supabase.auth as unknown as {
+    _removeSession?: () => Promise<void>;
+    _acquireLock?: (timeout: number, fn: () => Promise<void>) => Promise<void>;
+  };
+  const removeSession = auth._removeSession;
+  const acquireLock = auth._acquireLock;
+  if (typeof removeSession !== 'function' || typeof acquireLock !== 'function') {
+    await signOutCurrentSession();
+    return;
+  }
+  // Under auth-js's own lock, the way signOut() does it, so a token refresh
+  // already on its way can't finish afterwards and save the session again.
+  await acquireLock.call(auth, -1, () => removeSession.call(auth));
+  invalidateOwnProviderIds();
+  forgetSavedCards();
+}
+
 export async function clearUserStorageFolder(
   bucket: string,
   userId: string,

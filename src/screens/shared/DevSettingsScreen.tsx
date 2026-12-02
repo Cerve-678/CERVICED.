@@ -27,6 +27,7 @@ import { ThemedBackground } from '../../components/ThemedBackground';
 import { TypedConfirmDialog, type TypedConfirmRequest } from '../../components/TypedConfirmDialog';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { disableBiometric } from '../../services/biometricService';
 import { useCervicedAdminStatus } from '../../features/admin/useIsCervicedAdmin';
 import {
   getCurrentUserStoredPushToken,
@@ -252,6 +253,10 @@ function DevTools({ navigation }: { navigation: any }) {
           style: 'destructive',
           onPress: async () => {
             try {
+              // Face ID's saved sign-in is in SecureStore, which
+              // AsyncStorage.clear() doesn't reach; forgetting it first also
+              // makes logout end the session instead of keeping it for Face ID.
+              await disableBiometric().catch(() => {});
               await logout();
               await AsyncStorage.clear();
               setBookingCount(0);

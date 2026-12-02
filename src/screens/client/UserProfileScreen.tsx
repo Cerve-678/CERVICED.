@@ -131,11 +131,11 @@ export default function UserProfileScreen({ navigation }: any) {
       const authenticated = await authenticateWithBiometrics(biometricLabel);
       if (!authenticated) return;
       const token = await getCurrentRefreshToken();
-      if (!token) {
+      if (!token || !user) {
         Alert.alert(t('profile.error.title'), t('profile.error.biometric', { method: biometricLabel }));
         return;
       }
-      await enableBiometric(token);
+      await enableBiometric(token, user.id);
       setBiometricEnabled(true);
     } else {
       await disableBiometric();

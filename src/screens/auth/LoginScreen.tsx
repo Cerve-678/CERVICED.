@@ -16,7 +16,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { validateEmail } from '../../utils/validation';
 import {
-  refreshAuthSession,
   signInWithAppleIdToken,
   signInWithEmailPassword,
   signInWithGoogleIdToken,
@@ -46,7 +45,7 @@ type Props = StackScreenProps<RootStackParamList, 'Login'>;
 
 export default function LoginScreen({ navigation }: Props) {
   const { isDarkMode, palette: t } = useTheme();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, signInWithFaceIdToken } = useAuth();
   const insets = useSafeAreaInsets();
 
   const [email, setEmail] = useState('');
@@ -84,7 +83,7 @@ export default function LoginScreen({ navigation }: Props) {
 
   // Shared by every successful sign-in path (password, Apple) — offers to
   // remember this device via biometrics instead of typing credentials again.
-  const maybePromptEnableBiometric = useCallback((refreshToken: string | undefined) => {
+  const maybePromptEnableBiometric = useCallback((refreshToken: string | undefined, userId: string) => {
     if (!biometricAvailable || biometricEnabled || !refreshToken) return;
     Alert.alert(
       `Enable ${biometricLabel}?`,
@@ -94,7 +93,7 @@ export default function LoginScreen({ navigation }: Props) {
         {
           text: 'Enable',
           onPress: async () => {
-            await enableBiometric(refreshToken);
+            await enableBiometric(refreshToken, userId);
             setBiometricEnabled(true);
           },
         },
@@ -133,7 +132,7 @@ export default function LoginScreen({ navigation }: Props) {
 
     setIsLoading(true);
     try {
-      await refreshAuthSession(refreshToken);
+      await signInWithFaceIdToken(refreshToken);
     } catch {
       Alert.alert('Session expired', 'Please sign in with your password to reconnect Face ID.');
       await disableBiometric();
@@ -158,7 +157,7 @@ export default function LoginScreen({ navigation }: Props) {
     try {
       const session = await signInWithEmailPassword(email.trim(), password);
       logger.log('[Login] signInWithPassword result — session:', session.userId);
-      maybePromptEnableBiometric(session.refreshToken ?? undefined);
+      maybePromptEnableBiometric(session.refreshToken ?? undefined, session.userId);
       logger.log('[Login] Success — waiting for onAuthStateChange...');
     } catch (error) {
       // A 4xx (bad credentials / unconfirmed) is the user's details; a 5xx,
@@ -208,7 +207,7 @@ export default function LoginScreen({ navigation }: Props) {
       setIsLoading(true);
       const session = await signInWithGoogleIdToken(idToken);
       setIsLoading(false);
-      maybePromptEnableBiometric(session.refreshToken ?? undefined);
+      maybePromptEnableBiometric(session.refreshToken ?? undefined, session.userId);
       // On success, AuthContext.onAuthStateChange handles navigation
     } catch (e: any) {
       if (!isLoggedIn) {
@@ -245,7 +244,7 @@ export default function LoginScreen({ navigation }: Props) {
       setIsLoading(true);
       const session = await signInWithAppleIdToken(credential.identityToken, credential.fullName);
       setIsLoading(false);
-      maybePromptEnableBiometric(session.refreshToken ?? undefined);
+      maybePromptEnableBiometric(session.refreshToken ?? undefined, session.userId);
       // On success, AuthContext.onAuthStateChange handles navigation
     } catch (e: any) {
       // A concurrent/duplicate attempt (or one that lands after the user is

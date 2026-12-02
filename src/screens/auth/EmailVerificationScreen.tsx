@@ -247,6 +247,7 @@ export default function EmailVerificationScreen({ navigation, route }: Props) {
       // OS-level and survives that unmount, a React modal wouldn't.
       if (session.refreshToken) {
         const refreshToken = session.refreshToken;
+        const userId = session.userId;
         isBiometricAvailable().then(async (available) => {
           if (!available) return;
           const label = await getBiometricLabel();
@@ -255,7 +256,7 @@ export default function EmailVerificationScreen({ navigation, route }: Props) {
             `Sign in faster next time using ${label} instead of your password.`,
             [
               { text: 'Not now', style: 'cancel' },
-              { text: 'Enable', onPress: () => { enableBiometric(refreshToken).catch(() => {}); } },
+              { text: 'Enable', onPress: () => { enableBiometric(refreshToken, userId).catch(() => {}); } },
             ]
           );
         }).catch(() => {});
