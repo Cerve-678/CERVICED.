@@ -22,6 +22,8 @@ import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { CollageHero } from "./heroes/CollageHero";
+import { TypesetHero } from "./heroes/TypesetHero";
+import { SerenadeHero } from "./heroes/SerenadeHero";
 import { CrossoverHero } from "./heroes/CrossoverHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
@@ -1800,6 +1802,37 @@ function ProfileHeroLayoutBody({
         />
       );
 
+    case "typeTop":
+      // Typeset: Collage's name and tagline set straight on the page between rules, no photos (heroes/TypesetHero).
+      return (
+        <TypesetHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          pickedNameStyle={pickedName(34)}
+          pickedNameScript={isScriptFont(pickedNameFont)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "serenadeCard":
+      // Serenade: Duet's welcome card with the whole name in Velvet's metal script (heroes/SerenadeHero).
+      return (
+        <SerenadeHero
+          name={name}
+          location={location}
+          accent={accent}
+          cardColour={cardColour}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
+        />
+      );
+
     case "plannerCover":
       // Planner: a diary cover, the name in script by coloured tabs (heroes/PlannerHero).
       return (
@@ -2063,7 +2096,7 @@ export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: 
  * surface's ink.
  */
 export function detailsSitOnCard(pageStyle: PageStyle): boolean {
-  return pageStyle.hero === "duet" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
+  return pageStyle.hero === "duet" || pageStyle.hero === "serenadeCard" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
     || pageStyle.hero === "lounge" || pageStyle.hero === "stripes";
 }
 

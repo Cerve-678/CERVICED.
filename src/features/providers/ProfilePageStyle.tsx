@@ -943,6 +943,15 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "scriptTab":
+      // Serenade: Velvet's outlined pill, filled with the page colour so it
+      // breaks its box's top line, the whole title in script in the accent
+      // (Duet's handwriting, as it reads on the page).
+      return (
+        <View {...a11y} accessible style={[headingStyles.scriptPill, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
+          <Text style={[headingStyles.scriptTabText, { color: color ?? accent }]} numberOfLines={1}>{words}</Text>
+        </View>
+      );
     case "twoToneCaps": {
       // Poster: huge heavy caps on the left, the lead word in the ink and the
       // rest in the accent, lifted on a dark page so the pink still reads.
@@ -2954,6 +2963,9 @@ const headingStyles = StyleSheet.create({
   velvetText: { fontSize: 13, lineHeight: 18, letterSpacing: 1.2 },
   velvetLead: { fontFamily: "Jost-Light" },
   velvetName: { fontFamily: "Montserrat-Medium" },
+  // Serenade: the same pill, a little less padding so the script's loops keep it the same height.
+  scriptPill: { alignSelf: "center", borderWidth: 1.2, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 1 },
+  scriptTabText: { fontFamily: "GreatVibes_400Regular", fontSize: 21, lineHeight: 27, paddingHorizontal: 4 },
   // Raw, Lookbook and Cover Story (2026-11-29).
   rawRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12, alignSelf: "stretch" },
   rawTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: 0.2, flexShrink: 1 },
