@@ -92,7 +92,7 @@ import {
 } from '../../services/databaseService';
 import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
-import { accentOnSheet, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
+import { accentOnLightSurfaces, accentOnSheet, parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, readableInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
@@ -1575,7 +1575,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     [PP.isDark],
   );
   const rawAccentColor = providerData?.accentColor || PP.accent;
-  const accentColor = readableProfileAccent(rawAccentColor, PP.bg, PP.card);
+  const accentColor = accentOnLightSurfaces(rawAccentColor, PP.bg, PP.card);
   // Links drawn straight on the page (See all, Edit profile): a pale accent on
   // a pale page (pale gold on Milk) is deepened until it reads.
   const pageAccent = accentOnSheet(accentColor, PP.bg, isDarkColor(PP.bg) ? 7 : 4.5);
