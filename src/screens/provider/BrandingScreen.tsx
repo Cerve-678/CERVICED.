@@ -96,10 +96,11 @@ const DARK = {
 // Branding is split into parts, so a provider sees one group of related
 // settings at a time instead of every section in one long page. Custom is
 // where they make a plain page of their own (features/providers/CustomPageMaker).
-type BrandingPart = 'layout' | 'colours' | 'name' | 'custom';
+type BrandingPart = 'colours' | 'layout' | 'name' | 'custom';
 const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
-  { key: 'layout', get label() { return tr('providerProfile.ui.layout'); } },
+  // Owner, 2026-12-02: Colours before Layout, and Branding opens on it.
   { key: 'colours', get label() { return tr('providerProfile.ui.colours'); } },
+  { key: 'layout', get label() { return tr('providerProfile.ui.layout'); } },
   { key: 'name', get label() { return tr('providerProfile.ui.name'); } },
   { key: 'custom', get label() { return tr('providerProfile.themePicker.custom'); } },
 ];
@@ -204,7 +205,7 @@ export default function BrandingScreen({ navigation }: any) {
   // How each hero photo is framed, by portfolio item id (null = centred).
   const [heroFrames, setHeroFrames]             = useState<Record<string, HeroPhotoFrame | null>>({});
   const savedHeroFrames = useRef<Record<string, HeroPhotoFrame | null>>({});
-  const [part, setPart]                       = useState<BrandingPart>('layout');
+  const [part, setPart]                       = useState<BrandingPart>('colours');
 
   useEffect(() => {
     let active = true;
