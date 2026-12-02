@@ -17,7 +17,7 @@ import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyl
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
 import { GlowText } from "./NeonHero";
-import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 
@@ -91,9 +91,12 @@ export function CrossoverScript({
       <View style={containerStyle}>
         <GlowText
           style={[style, styles.glowPad, { paddingHorizontal: ownSide + GLOW_PAD }]}
-          tube={colour}
+          // On a dark page the letters are a near-white core in the colour, as
+          // a lit tube is, with a softer halo: a full-strength light glow round
+          // light letters smudged them ("Services" on Wine, Brown and Black).
+          tube={dark ? blend(colour, "#FFFFFF", 0.55) : colour}
           glow={colour}
-          strength={dark ? 1 : 1.2}
+          strength={dark ? 0.7 : 1.2}
           halos={CROSSOVER_HALOS}
           numberOfLines={1}
         >
