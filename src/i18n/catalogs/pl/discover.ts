@@ -360,7 +360,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.adjustHowTheySit': 'Dostosuj położenie',
   'discover.page.awayOnTraining': 'Na szkoleniu',
   'discover.page.beingMoved': 'W trakcie przenoszenia',
-  'discover.page.blockTheseBusyTimes': 'Zablokuj te zajęte godziny',
   'discover.page.bookNowGoToServices': 'Zarezerwuj teraz. Przejdź do usług',
   'discover.page.bookOnTheirPage': 'Zarezerwuj na ich stronie',
   'discover.page.bookingsAMonthTapAMonth':
@@ -369,16 +368,12 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.cervicedDoesnTHaveAccessTo':
     'CERVICED nie ma dostępu do kalendarza. Możesz to włączyć w Ustawieniach telefonu.',
   'discover.page.calendarSync': 'Synchronizacja kalendarza',
-  'discover.page.calendars': 'Kalendarze',
   'discover.page.cancellation': 'Odwołanie',
   'discover.page.category': 'Kategoria',
   'discover.page.checkingWhatSLeftBeforeYou': 'Sprawdzamy, co zostało przed publikacją',
   'discover.page.checkingYourSchedule': 'Sprawdzamy grafik',
-  'discover.page.chooseCalendars': 'Wybierz kalendarze',
   'discover.page.clearYourPickedPhotos': 'Wyczyść wybrane zdjęcia',
   'discover.page.clientsBookAndPayYouIn': 'Klienci rezerwują i płacą Ci w CERVICED.',
-  'discover.page.clientsCanTBookTimesYou':
-    'Klienci nie mogą rezerwować godzin, gdy jesteś zajęty(a) w wybranych kalendarzach. Aktualizuje się po otwarciu CERVICED, więc otwórz aplikację po przyjęciu rezerwacji gdzie indziej.',
   'discover.page.clientsCanTFindYouWhile':
     'Klienci nie znajdą Cię, gdy dodajesz usługi i ceny, adres firmy i zasady rezerwacji.',
   'discover.page.clientsJustSeeNotTakingBookings':
@@ -389,23 +384,15 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.closeYourScheduleToStopNew':
     'Zamknij grafik, aby wstrzymać nowe rezerwacje. Klienci widzą tylko „Nie przyjmuje rezerwacji”.',
   'discover.page.colours': 'Kolory',
-  'discover.page.connectCalendar': 'Połącz kalendarz',
-  'discover.page.couldnTCheckYourCalendarSync':
-    'Nie udało się teraz sprawdzić synchronizacji kalendarza.',
   'discover.page.couldnTCloseYourSchedulePlease':
     'Nie udało się zamknąć grafiku. Spróbuj ponownie.',
-  'discover.page.couldnTDisconnectJustNowYour':
-    'Nie udało się teraz rozłączyć. Zajęte godziny są nadal zablokowane; spróbuj za chwilę.',
   'discover.page.couldnTReadTheCalendarsOn': 'Nie udało się odczytać kalendarzy na tym telefonie.',
   'discover.page.couldnTReopenYourSchedulePlease':
     'Nie udało się ponownie otworzyć grafiku. Spróbuj ponownie.',
-  'discover.page.couldnTSyncJustNowCheck':
-    'Nie udało się teraz zsynchronizować. Sprawdź połączenie i spróbuj ponownie.',
   'discover.page.dashboardAndServices': 'Panel i usługi',
   'discover.page.dashboardShowsHowYourPageIs':
     'Panel pokazuje, jak radzi sobie Twoja strona. Usługi to cennik: dodaj usługę albo przesuń ją w lewo, aby ją ukryć.',
   'discover.page.deposit': 'Depozyt',
-  'discover.page.disconnectCalendarSync': 'Rozłącz synchronizację kalendarza',
   'discover.page.donTClose': 'Nie zamykaj',
   'discover.page.dragToMoveThePhotoPinch':
     'Przeciągnij, aby przesunąć zdjęcie. Uszczypnij, aby powiększyć.',
@@ -480,12 +467,9 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.showingYourNewest': 'Pokazujemy najnowsze',
   'discover.page.startFromALook': 'Zacznij od wyglądu',
   'discover.page.stayUpdated': 'Bądź na bieżąco',
-  'discover.page.switchOnTheCalendarsYourOther':
-    'Włącz kalendarze, do których trafiają inne rezerwacje. Klienci nie zarezerwują Cię, gdy jesteś w nich zajęty(a).',
   'discover.page.syncNow': 'Synchronizuj teraz',
+  'discover.page.syncMyBookings': 'Synchronizuj moje rezerwacje',
   'discover.page.bookingsInCalendar': 'Twoje rezerwacje w kalendarzu',
-  'discover.page.bookingsInCalendarBody': 'Dodaj swoje rezerwacje CERVICED do kalendarza na tym telefonie, np. iCloud, Google lub Outlook. Gdy rezerwacja się zmieni, zmieni się też tam, a odwołane znikną.',
-  'discover.page.addMyBookings': 'Dodaj moje rezerwacje',
   'discover.page.bookingsGoInto': 'Twoje rezerwacje trafiają do: {calendar}.',
   'discover.page.changeCalendar': 'Zmień',
   'discover.page.stopAddingBookings': 'Przestań dodawać rezerwacje',
@@ -496,8 +480,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.addBookingsHere': 'Dodaj tu moje rezerwacje',
   'discover.page.bookingsCalendarGone': 'Tego kalendarza nie ma już na tym telefonie. Wybierz inny.',
   'discover.page.couldntAddBookings': 'Nie udało się teraz dodać rezerwacji. Spróbuj za chwilę.',
-  'discover.page.takeBookingsSomewhereElseTooStop':
-    'Przyjmujesz rezerwacje także gdzie indziej? Unikaj podwójnych rezerwacji.',
   'discover.page.takingABreak': 'Robisz przerwę?',
   'discover.page.takingDownYourOwnBookingLink': 'Usuwamy Twój własny link do rezerwacji',
   'discover.page.takingSomeTimeOff': 'Biorę trochę wolnego',
@@ -535,8 +517,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.weCouldnTFinishSwitchingYou': 'Nie udało się dokończyć przełączenia.',
   'discover.page.weCouldnTLoadYourUpcoming':
     'Nie udało się wczytać nadchodzących rezerwacji, więc nie możesz jeszcze zamknąć.',
-  'discover.page.weOnlySendTheTimesYou':
-    'Wysyłamy tylko godziny zajętości, nigdy treść kalendarza.',
   'discover.page.whenIReopenIt': 'Gdy go ponownie otworzę',
   'discover.page.whereItHappens': 'Gdzie to się odbywa',
   'discover.page.whichCalendars': 'Które kalendarze?',
@@ -569,8 +549,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zoomOut': 'Pomniejsz',
   'discover.page.zoom': 'Powiększenie',
   'discover.page.becomeFullMember': 'Zostań pełnym członkiem',
-  'discover.page.connectCalendarBody':
-    'Połącz kalendarz w telefonie, do którego trafiają inne rezerwacje (Fresha, Booksy, Acuity i większość innych dodaje je do kalendarza iPhone’a lub Google). Klienci nie zarezerwują Cię tutaj, gdy jesteś tam zajęty(a).',
   'discover.page.autoClosed': 'Grafik się zapełnił, więc zamknął się sam.',
   'discover.page.clientsSee': 'Klienci widzą „Nie przyjmuje rezerwacji”.',
   'discover.page.clientsSeeReason': 'Klienci widzą „Nie przyjmuje rezerwacji: {reason}”.',

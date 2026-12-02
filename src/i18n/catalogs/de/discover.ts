@@ -356,7 +356,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.adjustHowTheySit': 'Passe an, wie sie sitzen',
   'discover.page.awayOnTraining': 'Auf Fortbildung',
   'discover.page.beingMoved': 'Wird verschoben',
-  'discover.page.blockTheseBusyTimes': 'Diese belegten Zeiten blockieren',
   'discover.page.bookNowGoToServices': 'Jetzt buchen. Zu den Services',
   'discover.page.bookOnTheirPage': 'Auf der eigenen Seite buchen',
   'discover.page.bookingsAMonthTapAMonth':
@@ -365,17 +364,13 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.cervicedDoesnTHaveAccessTo':
     'CERVICED hat keinen Zugriff auf deinen Kalender. Du kannst ihn in den Einstellungen deines Handys erlauben.',
   'discover.page.calendarSync': 'Kalender-Sync',
-  'discover.page.calendars': 'Kalender',
   'discover.page.cancellation': 'Absage',
   'discover.page.category': 'Kategorie',
   'discover.page.checkingWhatSLeftBeforeYou': 'Wir prüfen, was vor dem Livegang noch fehlt',
   'discover.page.checkingYourSchedule': 'Dein Plan wird geprüft',
-  'discover.page.chooseCalendars': 'Kalender wählen',
   'discover.page.clearYourPickedPhotos': 'Ausgewählte Fotos löschen',
   'discover.page.clientsBookAndPayYouIn':
     'Kundschaft bucht und bezahlt dich stattdessen in CERVICED.',
-  'discover.page.clientsCanTBookTimesYou':
-    'Kundschaft kann keine Zeiten buchen, in denen du in deinen gewählten Kalendern belegt bist. Das aktualisiert sich beim Öffnen von CERVICED, also öffne die App nach einer Buchung woanders.',
   'discover.page.clientsCanTFindYouWhile':
     'Kundschaft findet dich nicht, während du Services und Preise, Adresse und Buchungsregeln hinzufügst.',
   'discover.page.clientsJustSeeNotTakingBookings':
@@ -386,24 +381,16 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.closeYourScheduleToStopNew':
     'Schließe deinen Plan, um neue Buchungen zu stoppen. Kundschaft sieht nur „Nimmt keine Buchungen an“.',
   'discover.page.colours': 'Farben',
-  'discover.page.connectCalendar': 'Kalender verbinden',
-  'discover.page.couldnTCheckYourCalendarSync':
-    'Dein Kalender-Sync konnte gerade nicht geprüft werden.',
   'discover.page.couldnTCloseYourSchedulePlease':
     'Dein Plan konnte nicht geschlossen werden. Bitte versuche es erneut.',
-  'discover.page.couldnTDisconnectJustNowYour':
-    'Trennen gerade nicht möglich. Deine belegten Zeiten bleiben blockiert; versuch es gleich noch mal.',
   'discover.page.couldnTReadTheCalendarsOn':
     'Die Kalender auf diesem Handy konnten nicht gelesen werden.',
   'discover.page.couldnTReopenYourSchedulePlease':
     'Dein Plan konnte nicht wieder geöffnet werden. Bitte versuche es erneut.',
-  'discover.page.couldnTSyncJustNowCheck':
-    'Sync gerade nicht möglich. Prüfe deine Verbindung und versuche es erneut.',
   'discover.page.dashboardAndServices': 'Dashboard und Services',
   'discover.page.dashboardShowsHowYourPageIs':
     'Das Dashboard zeigt, wie deine Seite läuft. Services ist deine Preisliste: füge einen hinzu oder wische nach links, um ihn auszublenden.',
   'discover.page.deposit': 'Anzahlung',
-  'discover.page.disconnectCalendarSync': 'Kalender-Sync trennen',
   'discover.page.donTClose': 'Nicht schließen',
   'discover.page.dragToMoveThePhotoPinch': 'Ziehen zum Verschieben. Mit zwei Fingern zoomen.',
   'discover.page.eachOneSetsYourWholePage':
@@ -478,12 +465,9 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.showingYourNewest': 'Deine neuesten werden gezeigt',
   'discover.page.startFromALook': 'Mit einem Look starten',
   'discover.page.stayUpdated': 'Auf dem Laufenden bleiben',
-  'discover.page.switchOnTheCalendarsYourOther':
-    'Schalte die Kalender ein, in die deine anderen Buchungen gehen. Dann kann dich niemand buchen, wenn du dort belegt bist.',
   'discover.page.syncNow': 'Jetzt synchronisieren',
+  'discover.page.syncMyBookings': 'Meine Buchungen synchronisieren',
   'discover.page.bookingsInCalendar': 'Deine Buchungen in deinem Kalender',
-  'discover.page.bookingsInCalendarBody': 'Füge deine CERVICED-Buchungen einem Kalender auf diesem Handy hinzu, etwa iCloud, Google oder Outlook. Wird eine Buchung verschoben, verschiebt sie sich dort auch, und stornierte Buchungen verschwinden.',
-  'discover.page.addMyBookings': 'Meine Buchungen hinzufügen',
   'discover.page.bookingsGoInto': 'Deine Buchungen landen in {calendar}.',
   'discover.page.changeCalendar': 'Ändern',
   'discover.page.stopAddingBookings': 'Keine Buchungen mehr hinzufügen',
@@ -494,8 +478,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.addBookingsHere': 'Meine Buchungen hier hinzufügen',
   'discover.page.bookingsCalendarGone': 'Dieser Kalender ist nicht mehr auf diesem Handy. Wähle einen anderen.',
   'discover.page.couldntAddBookings': 'Deine Buchungen konnten gerade nicht hinzugefügt werden. Versuch es gleich noch mal.',
-  'discover.page.takeBookingsSomewhereElseTooStop':
-    'Nimmst du auch woanders Buchungen an? Vermeide Doppelbuchungen.',
   'discover.page.takingABreak': 'Machst du eine Pause?',
   'discover.page.takingDownYourOwnBookingLink': 'Dein eigener Buchungslink wird entfernt',
   'discover.page.takingSomeTimeOff': 'Ich nehme mir eine Auszeit',
@@ -537,8 +519,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.weCouldnTFinishSwitchingYou': 'Der Wechsel konnte nicht abgeschlossen werden.',
   'discover.page.weCouldnTLoadYourUpcoming':
     'Deine anstehenden Buchungen konnten nicht geladen werden, daher kannst du noch nicht schließen.',
-  'discover.page.weOnlySendTheTimesYou':
-    'Wir übertragen nur, wann du belegt bist, nie den Inhalt deines Kalenders.',
   'discover.page.whenIReopenIt': 'Wenn ich ihn wieder öffne',
   'discover.page.whereItHappens': 'Wo es stattfindet',
   'discover.page.whichCalendars': 'Welche Kalender?',
@@ -574,8 +554,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zoomOut': 'Verkleinern',
   'discover.page.zoom': 'Zoom',
   'discover.page.becomeFullMember': 'Volles Mitglied werden',
-  'discover.page.connectCalendarBody':
-    'Verbinde den Kalender auf deinem Handy, in den deine anderen Buchungen gehen (Fresha, Booksy, Acuity und die meisten anderen können sie in den iPhone- oder Google-Kalender eintragen). Dann kann dich hier niemand buchen, wenn du dort belegt bist.',
   'discover.page.autoClosed': 'Du warst ausgebucht, also hat er sich von selbst geschlossen.',
   'discover.page.clientsSee': 'Kundschaft sieht „Nimmt keine Buchungen an“.',
   'discover.page.clientsSeeReason': 'Kundschaft sieht „Nimmt keine Buchungen an: {reason}“.',

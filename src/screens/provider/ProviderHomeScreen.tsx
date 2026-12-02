@@ -57,7 +57,7 @@ import { findScheduleIssues, primaryIssue, type ScheduleIssue } from '../../util
 import { assignOverlapColumns, resolveTimelineRange } from '../../utils/dayTimelineRange';
 import { resolveWorkingWindows, type WorkingWindow } from '../../services/AvailabilityService';
 import { logger } from '../../utils/logger';
-import { useAutoCalendarSync } from '../../features/providers/calendarBusySync';
+import { useAutoBookingsCalendarSync } from '../../features/providers/bookingCalendarSync';
 import { useUnreadNotificationCount } from '../../features/notifications/useUnreadNotificationCount';
 import { withTimeout } from '../../utils/withTimeout';
 import type {
@@ -1473,11 +1473,9 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
       .catch(err => logger.error('[ProviderHome] service duration lookup failed:', err));
     return () => { cancelled = true; };
   }, [bookings]);
-  // Calendar sync: busy times in the calendars they chose on Scheduling &
-  // Availability stop clients booking those times. Does nothing until they
-  // connect one. Their CERVICED bookings are added to their own calendar too,
-  // when they've switched that on.
-  useAutoCalendarSync(myProviderId ?? null);
+  // Calendar Sync: their CERVICED bookings go into the phone calendar they
+  // picked on Scheduling & Availability. Does nothing until they switch it on.
+  useAutoBookingsCalendarSync(myProviderId ?? null);
 
   // Bookings + availability/blocked-dates, reloaded together on every focus
   // (e.g. after editing in ProviderScheduleScreen) from ONE profile fetch —

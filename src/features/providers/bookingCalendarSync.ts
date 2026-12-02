@@ -1,10 +1,13 @@
 // src/features/providers/bookingCalendarSync.ts
 // Keeps a full provider's CERVICED bookings in a calendar on their phone: the
 // one they picked on Calendar Sync, or a "CERVICED" calendar made for it. Runs
-// beside the busy-time sync (Home on focus and when the app comes back, and
-// "Sync now"); each run adds new bookings, moves changed ones and removes
-// upcoming ones that were cancelled. Which calendar, and which events it
+// on Home (on focus and when the app comes back) and from "Sync now"; each run
+// adds new bookings, moves changed ones and removes upcoming ones that were
+// cancelled. Which calendar, and which events it
 // wrote, are remembered per phone. Nothing here goes to the server.
+import { useCallback } from 'react';
+import { AppState } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createBookingEvent,
@@ -16,7 +19,7 @@ import {
 import { getProviderUpcomingBookings } from '../../services/databaseService';
 import { STORAGE_KEYS } from '../../utils/storageKeys';
 import { logger } from '../../utils/logger';
-import { ukTodayYmd } from './calendarBusyBlocks';
+import { ukTodayYmd } from '../../utils/ukDays';
 import {
   planBookingCalendarSync,
   toBookingCalendarEntries,
@@ -65,12 +68,6 @@ export async function getBookingsCalendar(): Promise<BookingsCalendarState | nul
 
 async function saveBookingsCalendar(state: BookingsCalendarState): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEYS.BOOKINGS_CALENDAR, JSON.stringify(state));
-}
-
-/** Ids of the events written for bookings, so the busy-time sync can skip them. */
-export async function getWrittenBookingEventIds(): Promise<Set<string>> {
-  const state = await getBookingsCalendar();
-  return new Set(Object.values(state?.events ?? {}).map(event => event.eventId));
 }
 
 /** Removes the upcoming events this phone wrote (past ones stay as a record). */
@@ -162,4 +159,21 @@ export async function stopAddingBookings(): Promise<void> {
   if (state) await removeUpcomingEvents(state);
   await AsyncStorage.removeItem(STORAGE_KEYS.BOOKINGS_CALENDAR);
   lastSyncedAt = 0;
+}
+
+/** A full provider's Home: keep the calendar up to date while it's on screen
+ *  and whenever the app comes back to the front. Silent: does nothing until
+ *  they switch it on, and failures are only logged. */
+export function useAutoBookingsCalendarSync(providerId: string | null): void {
+  useFocusEffect(useCallback(() => {
+    if (!providerId) return undefined;
+    const run = () => {
+      syncBookingsToCalendar({ providerId }).catch(error => logger.warn('[bookingCalendar] automatic sync failed', error));
+    };
+    run();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') run();
+    });
+    return () => subscription.remove();
+  }, [providerId]));
 }

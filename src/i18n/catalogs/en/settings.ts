@@ -103,9 +103,9 @@ export const settings = {
   'helpCentre.providerFaq.timeOff.q': 'How do I take time off?',
   'helpCentre.providerFaq.timeOff.a':
     "Use Close my schedule on your hours screen. Clients can't book until you reopen, and you choose what happens to the bookings you already have.",
-  'helpCentre.providerFaq.calendar.q': 'Can my phone calendar block out times?',
+  'helpCentre.providerFaq.calendar.q': 'Can my bookings go in my phone calendar?',
   'helpCentre.providerFaq.calendar.a':
-    "Yes. Turn on Calendar sync in Scheduling & Availability and pick your calendars. Clients can't book when you're busy there, and they never see what the event is.",
+    'Yes. In Scheduling & Availability, tap Sync my bookings and pick a calendar. New bookings are added, moved ones move and cancelled ones come off.',
   'helpCentre.providerFaq.waitlist.q': 'How does the waitlist work?',
   'helpCentre.providerFaq.waitlist.a':
     'Turn on Enable waitlist in Automations & Preferences. When a slot frees up, Auto offers it to the next person waiting. With Auto off, you offer it yourself from Bookings.',

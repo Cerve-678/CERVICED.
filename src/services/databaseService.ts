@@ -360,9 +360,6 @@ export {
   isProviderTakingBookings,
   getProviderBookingHorizon,
   getProviderBusySpans,
-  syncMyCalendarBusyBlocks,
-  clearMyCalendarBusyBlocks,
-  getMyCalendarSyncStatus,
   getProviderAvailability,
   getProviderAvailabilityWindows,
   replaceProviderAvailabilityWindows,
@@ -390,8 +387,6 @@ export type {
   ServiceOpenWithin,
   MyScheduleClosure,
   ProviderBusySpan,
-  CalendarBusyBlockInput,
-  CalendarSyncStatus,
 } from "./database/availability";
 export {
   requestRescheduleOwnBooking,
