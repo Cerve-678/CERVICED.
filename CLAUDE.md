@@ -243,6 +243,28 @@ visibly slow:
   variant have zero callers, delete it in the same pass rather than leaving
   it "just in case."
 
+## Copy & voice
+
+Any line a client or provider reads in the app, an email, a notification or
+on the web is written in CERVICED's own voice. Read the positioning and voice
+sections of `.agents/product-marketing.md` before writing it.
+
+- **Never write generic marketplace copy.** No "find providers near you", "book
+  in a few taps", "discover local services", "grow your business" or
+  anything else a Fresha, Booksy or Treatwell screen could also say. The user
+  rejected exactly this for the welcome notification on 2026-12-02: "we are
+  different".
+- Say what only CERVICED does: looks begin here (saw it, saved it, booked
+  it), and your beauty is remembered (Beauty Profile, your artist, when
+  you're due). For providers: a page that looks like their own brand, with its
+  own `cerviced.co` link.
+- Short, plain and warm, in UK English. No product jargon ("hat", "flow",
+  "user"), no exclamation-mark pile-ups and no AI tells.
+- Only claim what exists today. Health-adjacent wording goes past
+  `cerviced-legal-flagger`.
+- When the copy is new, show the user the exact wording before you build it
+  into a migration or a release.
+
 ## Legal & compliance
 
 There is no in-house legal review of this app. Product/copy decisions that
