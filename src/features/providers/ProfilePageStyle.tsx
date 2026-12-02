@@ -76,7 +76,7 @@ export function pourPalette(palette: PageStylePalette, section: PageSectionKey):
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
-  const ink = sheetInk(band);
+  const ink = readableInk(band);
   return {
     ...palette,
     pourSheet: sheet,
@@ -154,6 +154,9 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
   return style?.cards === "none" || style?.cards === "outline" || style?.cards === "open" || style?.cards === "oval" || style?.cards === "sheer" || style?.cards === "ruled" || style?.cards === "thickRule"
     // Stepped: straight on the page beside its rail.
     || style?.cards === "rail"
+    // Velvet: its boxes are outlines with nothing behind them, so what's in
+    // them is on the page (a Brown or Black page read dark-on-dark before).
+    || style?.cards === "velvetTab"
     // Latte and Torn Paper: straight on their band.
     || style?.cards === "pour" || style?.cards === "torn"
     // Riviera: content straight on its strip, with no box.
@@ -182,8 +185,35 @@ export function outlineInk(card: string): string {
 }
 
 /** The colours content inside a section should use under this style. */
+/** sheetInk, with the quieter line falling back to the main ink wherever it
+ *  wouldn't read (a mid-tone ground: a Latte band, a gold accent box). */
+export function readableInk(ground: string): { text: string; sub: string; border: string; separator: string } {
+  const ink = sheetInk(ground);
+  return contrastRatio(ink.sub, ground) >= 4.5 ? ink : { ...ink, sub: ink.text };
+}
+
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** True for a solid #RRGGBB colour (not a see-through or named one). */
+export function isSolidHex(colour: unknown): colour is string {
+  return typeof colour === "string" && HEX_COLOUR.test(colour);
+}
+
+/** What a section's content is drawn on: the page, or its solid card. A
+ *  see-through card stands in as white or black, whichever its ink reads on. */
+export function sectionGround(palette: PageStylePalette): string {
+  if (sectionsSitOnPage(palette.pageStyle) || !palette.pageStyle) return isSolidHex(palette.background) ? palette.background : "#FFFFFF";
+  if (isSolidHex(palette.cardBackground)) return palette.cardBackground;
+  return isDarkColor(palette.text) ? "#FFFFFF" : "#000000";
+}
+
+/** The accent for text drawn on a section (today's day, a number), moved until it reads there. */
+export function sectionAccent(palette: PageStylePalette): string {
+  return isSolidHex(palette.accent) ? accentOnSheet(palette.accent, sectionGround(palette), 3) : palette.accent;
+}
+
 export function sectionInk(palette: PageStylePalette): { text: string; sub: string; border: string; separator: string } {
-  if (sectionsSitOnPage(palette.pageStyle)) return sheetInk(palette.background);
+  if (sectionsSitOnPage(palette.pageStyle)) return isSolidHex(palette.background) ? readableInk(palette.background) : sheetInk(palette.background);
   return { text: palette.text, sub: palette.sub, border: palette.border, separator: palette.separator };
 }
 
@@ -355,7 +385,9 @@ export function PageSectionHeading({
   const pair: [string, string] = custom ? customHeadingPair(custom) : headingPair(section, style?.key);
   const words = pair.filter(Boolean).join(" ");
   const ink = color ?? sheetInk(palette.background).text;
-  const accent = accentColor ?? palette.accent;
+  // The accent as it reads on the same ground as the ink (a brown accent on
+  // the Brown content area, a gold one on Milk).
+  const accent = accentColor ?? (isSolidHex(palette.accent) && isSolidHex(palette.background) ? accentOnSheet(palette.accent, palette.background, 3) : palette.accent);
   const a11y = { accessibilityRole: "header" as const, accessibilityLabel: title };
 
   switch (style?.heading) {
@@ -1074,7 +1106,7 @@ export function PageSection(props: PageSectionProps) {
   if (!pageStyle?.divider || !showsDividerAbove(pageStyle, props.section)) return <PageSectionSurface {...props} />;
   return (
     <>
-      <SectionDivider divider={pageStyle.divider} accent={props.palette.accent} />
+      <SectionDivider divider={pageStyle.divider} accent={isSolidHex(props.palette.accent) && isSolidHex(props.palette.background) ? accentOnSheet(props.palette.accent, props.palette.background, 3) : props.palette.accent} />
       <PageSectionSurface {...props} />
     </>
   );
@@ -1210,7 +1242,7 @@ function PageSectionSurface({
     // Stripes: the section on a full-width strip, bled out of the sheet's
     // 20pt side padding. Every other section is tinted, with fine rules along
     // its edges, so the page reads as bands; the content sits in an outlined box.
-    const colours = stripeColours(palette.accent);
+    const colours = stripeColours(palette.accent, isSolidHex(palette.background) ? palette.background : undefined);
     const strip = STRIPE_TINT[section] === "soft" ? colours.soft : null;
     return (
       <View
@@ -2122,6 +2154,11 @@ export function StyledPolicyList({
   ink: { text: string; sub: string };
 }) {
   const layout = palette.pageStyle?.policies ?? "hairline";
+  // The accent for words in the list (a label, a numeral, a tag), moved until
+  // it reads on whatever the list's ink reads on (a brown accent on Brown).
+  const onPage = isSolidHex(palette.background) && isDarkColor(ink.text) === isDarkColor(sheetInk(palette.background).text);
+  const listGround = onPage ? palette.background : isDarkColor(ink.text) ? "#FFFFFF" : "#000000";
+  const accentText = isSolidHex(palette.accent) ? accentOnSheet(palette.accent, listGround, 3) : palette.accent;
   const square = !!palette.squareCards;
   const page = sheetInk(palette.background);
   // Custom's text font, on the policy layouts Custom uses.
@@ -2137,7 +2174,7 @@ export function StyledPolicyList({
             key={row.label}
             style={[policyStyles.numeralRow, { borderTopColor: page.separator }, index === 0 && policyStyles.hairFirst]}
           >
-            <Text style={[lower ? policyStyles.numeralLower : policyStyles.numeral, { color: palette.accent }]}>
+            <Text style={[lower ? policyStyles.numeralLower : policyStyles.numeral, { color: accentText }]}>
               {romanNumeral(index, lower)}
             </Text>
             <View style={policyStyles.numeralBody}>
@@ -2241,7 +2278,7 @@ export function StyledPolicyList({
               <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <Text style={[policyStyles.gentleLabel, { color: palette.accent }]}>{row.tag.toUpperCase()}</Text>
+              <Text style={[policyStyles.gentleLabel, { color: accentText }]}>{row.tag.toUpperCase()}</Text>
             ) : null}
           </View>
         ))}
@@ -2263,7 +2300,7 @@ export function StyledPolicyList({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
               {row.tag ? (
-                <Text style={[policyStyles.pearlLabel, { color: palette.accent }]}>{row.tag.toUpperCase()}</Text>
+                <Text style={[policyStyles.pearlLabel, { color: accentText }]}>{row.tag.toUpperCase()}</Text>
               ) : null}
             </View>
           </View>
@@ -2339,7 +2376,7 @@ export function StyledPolicyList({
       <View style={policyStyles.rulesList}>
         {rows.map((row, index) => (
           <View key={row.label} style={policyStyles.ruleRow}>
-            <Text style={[policyStyles.ruleNumber, { color: palette.accent }]}>{index + 1}</Text>
+            <Text style={[policyStyles.ruleNumber, { color: accentText }]}>{index + 1}</Text>
             <View style={policyStyles.numeralBody}>
               <Text style={[policyStyles.ruleText, { color: ink.sub }]}>
                 <Text style={[policyStyles.ruleLabel, { color: ink.text }]}>{row.label}. </Text>
@@ -2349,7 +2386,7 @@ export function StyledPolicyList({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
               {row.tag ? (
-                <Text style={[policyStyles.ruleTag, { color: palette.accent }]}>{row.tag}</Text>
+                <Text style={[policyStyles.ruleTag, { color: accentText }]}>{row.tag}</Text>
               ) : null}
             </View>
           </View>
@@ -2706,7 +2743,7 @@ export function StyledPolicyList({
               <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(palette.accent, 0.6) }]}>
                 <Ionicons name={row.icon} size={22} color={palette.accent} />
               </View>
-              <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: palette.accent }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: accentText }]}>{row.label.toUpperCase()}</Text>
               <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: ink.sub }]}>{row.value}</Text>
               {notes}
               {tag}
@@ -2805,7 +2842,7 @@ export function StyledPolicyList({
               square && policyStyles.square,
             ]}
           >
-            <Text style={[policyStyles.bubbleLabel, { color: palette.accent }]}>{row.label}</Text>
+            <Text style={[policyStyles.bubbleLabel, { color: accentText }]}>{row.label}</Text>
             <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: palette.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
               <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: palette.sub }]}>{note}</Text>

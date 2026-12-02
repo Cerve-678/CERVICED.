@@ -22,7 +22,8 @@ import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
-import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isBanded, onAccentInk, RAW_MONO, sheetInk } from "../ProfilePageStyle";
+import { capsuleTones } from "../heroes/CapsuleHero";
+import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -302,9 +303,10 @@ export function ProviderPageServices({
   // width, so the photo's size comes from the list's measured width rather
   // than a percentage.
   const serviceTiles = pageStyle.serviceLayout === "tiles";
-  // On a dark band (Torn Paper's services), an unpicked category chip is
-  // see-through rather than the pale card, so its light ink still reads.
-  const chipBg = isBanded(pageStyle) && !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
+  // Wherever the services sit on something dark (a dark content area like
+  // Black or Brown, or a dark band such as Torn Paper's), an unpicked category
+  // chip is see-through rather than the pale card, so its light ink still reads.
+  const chipBg = !isDarkColor(SV.text) ? "rgba(255,255,255,0.1)" : cardBg;
   // Noir's Book buttons are barely rounded, the word in spaced capitals.
   const squareButtons = pageStyle.buttonShape === "square";
   // Muse: no button, just "Book" underlined in the accent.
@@ -345,12 +347,6 @@ export function ProviderPageServices({
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
   const serviceInkRows = pageStyle.serviceLayout === "inkRows";
-  // What's drawn on a service's own box: the ink that reads on their accent.
-  const TV = useMemo(() => {
-    if (!serviceInkRows) return SV;
-    const onBox = sheetInk(adaptiveAccentColor);
-    return { ...SV, text: onBox.text, sub: onBox.sub, border: onBox.border, sep: onBox.separator };
-  }, [serviceInkRows, SV, adaptiveAccentColor]);
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
@@ -367,8 +363,34 @@ export function ProviderPageServices({
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
   const darkPillButtons = pageStyle.buttonShape === "darkPill";
-  const darkPillInk = isDarkColor(SV.text) ? "#FAF8F3" : "#26241F";
   const capsuleServices = pageStyle.cards === "capsule";
+  // What each service's card is filled with, when it's a solid colour: the
+  // style's card (Collage's accent box, Planner's white slot, Riviera's
+  // strip card), or Capsule's turn between two tones. Null when the card is
+  // see-through, so what's in it reads on the page (SV).
+  const serviceFill = useMemo(() => {
+    // A style's surface with no fill of its own, or no surface at all, shows
+    // the card colour, drawn nearly solid (Velvet's white cards on the Brown page).
+    const surface = serviceSurfaceStyle?.backgroundColor ?? OP.card;
+    const tones = capsuleServices ? capsuleTones(adaptiveAccentColor, OP.bg, OP.card) : null;
+    return (index: number): string | null => (tones ? tones[index % 2]! : isSolidHex(surface) ? surface : null);
+  }, [serviceSurfaceStyle, capsuleServices, adaptiveAccentColor, OP.bg, OP.card]);
+  // The ink for what's drawn on a service's card: the ink that reads on its
+  // fill (a pale card on the Brown page read light-on-light before), or the
+  // list's own ink when the card is see-through.
+  const serviceInkFor = useMemo(() => {
+    const byFill = new Map<string, typeof SV>();
+    return (index: number): typeof SV => {
+      const fill = serviceFill(index);
+      if (!fill) return SV;
+      const cached = byFill.get(fill);
+      if (cached) return cached;
+      const ink = readableInk(fill);
+      const made = { ...SV, text: ink.text, sub: ink.sub, border: ink.border, sep: ink.separator };
+      byFill.set(fill, made);
+      return made;
+    };
+  }, [serviceFill, SV]);
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
   // Mercury: a polished chrome pill, the word in dark caps.
@@ -532,7 +554,11 @@ export function ProviderPageServices({
         style={[styles.categoryServicesContainer, serviceTwoUp && styles.serviceTilesGrid, flush]}
         onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
-        {services.map((service, serviceIndex) => (
+        {services.map((service, serviceIndex) => {
+          const TV = serviceInkFor(serviceIndex);
+          // The placeholder letter or number, in the accent as it reads on the card.
+          const placeholderAccent = accentOnSheet(adaptiveAccentColor, serviceFill(serviceIndex) ?? (isDarkColor(TV.text) ? "#FFFFFF" : "#000000"), 3);
+          return (
           <BlurView
             key={service.id}
             // A page style other than Classic draws its own surface (see
@@ -615,7 +641,7 @@ export function ProviderPageServices({
                         <Text
                           style={[
                             styles.serviceImagePlaceholderText,
-                            { color: adaptiveAccentColor },
+                            { color: placeholderAccent },
                           ]}
                         >
                           {/* Spa numbers its menu (01, 02…) */}
@@ -876,7 +902,7 @@ export function ProviderPageServices({
                             arrowPillButtons && !fullyBooked && { color: pillInk },
                             shopBoxButtons && [styles.shopBoxButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
-                            darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: darkPillInk }],
+                            darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: isDarkColor(TV.text) ? "#FAF8F3" : "#26241F" }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -1019,7 +1045,8 @@ export function ProviderPageServices({
               </View>
             </View>
           </BlurView>
-        ))}
+          );
+        })}
         {showAll && (
           <TouchableOpacity
             style={styles.showAllServicesBtn}
