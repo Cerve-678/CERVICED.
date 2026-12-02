@@ -51,6 +51,9 @@ import type { WebBookingChoice } from './webBooking';
 import { WebAccountStep } from './WebAccountStep';
 import type { WebBookingAccount } from './WebAccountStep';
 import { WebCheckoutSheet } from './WebCheckoutSheet';
+
+/** The browser history entry each booking sheet adds, so back closes it. */
+type WebSheetEntry = 'booking' | 'checkout';
 import { WebPaymentStep } from './WebPaymentStep';
 import { useBrowserChromeColour, useHeroTopColour } from './browserChrome';
 
@@ -295,25 +298,51 @@ function ProviderWebPageContent({
   // The card is being confirmed (no closing or changing), and once it's booked.
   const [checkoutLocked, setCheckoutLocked] = useState(false);
   const [doneTitle, setDoneTitle] = useState<string | null>(null);
-  const closeCheckout = useCallback(() => {
+  // ── Back steps through the sheets ─────────────────────────────────────────
+  // Each sheet adds a browser history entry, so back (the swipe or the
+  // button) takes Your booking to the booking sheet and the booking sheet to
+  // the page, instead of leaving the page. The close and Change buttons go
+  // back through history too, and the popstate handler below moves the sheets.
+  const sheetDepthRef = useRef(0);
+  const pushSheetEntry = useCallback((sheet: WebSheetEntry) => {
+    window.history.pushState({ ...(window.history.state ?? {}), cervicedSheet: sheet }, '');
+    sheetDepthRef.current = sheet === 'checkout' ? 2 : 1;
+  }, []);
+  /** Back through our own entries. False when there are none to go back
+   *  through (the page was reloaded), so the caller moves the sheets itself. */
+  const goBackSheets = useCallback((count: number): boolean => {
+    const steps = Math.min(count, sheetDepthRef.current);
+    if (steps <= 0) return false;
+    window.history.go(-steps);
+    return true;
+  }, []);
+
+  const closeCheckoutNow = useCallback(() => {
     setHandingOver(false);
     setCheckoutVisible(false);
     setDoneTitle(null);
   }, []);
+  const closeCheckout = useCallback(() => {
+    if (!goBackSheets(sheetDepthRef.current)) closeCheckoutNow();
+  }, [goBackSheets, closeCheckoutNow]);
   const openBookingSheet = useCallback((service: ProviderProfileService) => {
     setHandingOver(false);
     setSheetInitial(undefined);
     setSheetService(service);
     setSheetVisible(true);
+    pushSheetEntry('booking');
+  }, [pushSheetEntry]);
+  const closeBookingSheetNow = useCallback(() => {
+    setHandingOver(false);
+    setSheetVisible(false);
   }, []);
   const closeBookingSheet = useCallback(() => {
     if (submittedRef.current) {
       submittedRef.current = false;
       return;
     }
-    setHandingOver(false);
-    setSheetVisible(false);
-  }, []);
+    if (!goBackSheets(sheetDepthRef.current)) closeBookingSheetNow();
+  }, [goBackSheets, closeBookingSheetNow]);
   const submitBookingSheet = useCallback((result: BookingSheetResult) => {
     if (!sheetService) return;
     submittedRef.current = true;
@@ -321,14 +350,49 @@ function ProviderWebPageContent({
     setDoneTitle(null);
     setChoice({ service: sheetService, result });
     setCheckoutVisible(true);
-  }, [sheetService]);
-  const changeBooking = useCallback(() => {
+    pushSheetEntry('checkout');
+  }, [sheetService, pushSheetEntry]);
+  const changeBookingNow = useCallback(() => {
     if (!choice) return;
     setHandingOver(true);
     setSheetInitial(sheetInitialFrom(choice.result));
     setSheetService(choice.service);
     setSheetVisible(true);
   }, [choice]);
+  const changeBooking = useCallback(() => {
+    if (!goBackSheets(1)) changeBookingNow();
+  }, [goBackSheets, changeBookingNow]);
+
+  // What back lands on, read from the entry's state. Kept in a ref so the one
+  // listener always sees the current sheets.
+  const onSheetHistoryRef = useRef<(target: WebSheetEntry | null) => void>(() => {});
+  onSheetHistoryRef.current = (target) => {
+    if (checkoutVisible && checkoutLocked) {
+      // The card is being confirmed: stay put.
+      pushSheetEntry('checkout');
+      return;
+    }
+    sheetDepthRef.current = target === 'checkout' ? 2 : target === 'booking' ? 1 : 0;
+    if (checkoutVisible) {
+      if (target === 'booking' && doneTitle === null) {
+        changeBookingNow();
+      } else if (target !== 'checkout') {
+        closeCheckoutNow();
+        // Booked: there's nothing to change, so back leaves the booking too.
+        if (target === 'booking') goBackSheets(1);
+      }
+    } else if (sheetVisible && target === null) {
+      closeBookingSheetNow();
+    }
+  };
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const state = event.state as { cervicedSheet?: WebSheetEntry } | null;
+      onSheetHistoryRef.current(state?.cervicedSheet ?? null);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   // The sheet handed over to is on screen: take the other one away.
   const checkoutShown = useCallback(() => {
     if (handingOver) setSheetVisible(false);

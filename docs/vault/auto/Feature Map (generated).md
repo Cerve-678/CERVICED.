@@ -361,11 +361,11 @@ Curated: [[Payments]] · **141 files**
 - `src/features/cart/presentation.ts` _(45)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/components/BookingSheet.tsx` _(38)_
+- `src/web/ProviderWebPage.tsx` _(36)_
 - `src/services/AvailabilityService.ts` _(33)_
 - `src/screens/client/PaymentMethodsScreen.tsx` _(32)_
 - `src/web/webCheckout.ts` _(31)_
 - `src/services/becca/capabilities/client.ts` _(28)_
-- `src/web/ProviderWebPage.tsx` _(23)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_
 - `src/services/databaseService.ts` _(19)_
 - `src/services/stripeService.ts` _(17)_

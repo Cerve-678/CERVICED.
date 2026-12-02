@@ -32,3 +32,27 @@ describe('website booking → checkout handover', () => {
     expect(checkout).toContain('visible={visible && summary !== null}');
   });
 });
+
+// Back (the swipe or the button) left the provider page from Your booking,
+// because the sheets added no history entry.
+describe('website back steps through the booking sheets', () => {
+  const page = read('web', 'ProviderWebPage.tsx');
+
+  it('adds one history entry per sheet and moves the sheets on popstate', () => {
+    expect(page).toContain("pushSheetEntry('booking');");
+    expect(page).toContain("pushSheetEntry('checkout');");
+    expect(page).toContain("window.addEventListener('popstate', onPop);");
+    expect(page).toContain("window.removeEventListener('popstate', onPop);");
+  });
+
+  it('takes Your booking back to the booking sheet, and holds still while paying', () => {
+    expect(page).toMatch(/if \(target === 'booking' && doneTitle === null\) \{\s+changeBookingNow\(\);/);
+    expect(page).toMatch(/if \(checkoutVisible && checkoutLocked\) \{[\s\S]*?pushSheetEntry\('checkout'\);\s+return;/);
+  });
+
+  it('closes and changes through history, never reloading when there is none', () => {
+    expect(page).toContain('if (steps <= 0) return false;');
+    expect(page).toContain('if (!goBackSheets(sheetDepthRef.current)) closeCheckoutNow();');
+    expect(page).toContain('if (!goBackSheets(1)) changeBookingNow();');
+  });
+});
