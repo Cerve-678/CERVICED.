@@ -49,8 +49,26 @@ describe("Becca reads asks with typos in them", () => {
     "can i rescedual my booking",
     "can i resched",
     "i need to re-schedule",
+    "can i rescehdual",
+    "can i rshedual",
+    "can i reshcedule",
+    "Can I Reschedual?",
   ])("%s → booking.reschedule", (message) => {
     expect(route(message).capabilityId).toBe("booking.reschedule");
+  });
+
+  // The live miss log, 2026-12-02: a provider tried three spellings in a row.
+  it.each(["Can I rescehdual", "Can I rshedual", "can i recshedual"])(
+    "provider: %s → pv.booking_action",
+    (message) => {
+      expect(route(message, "provider").capabilityId).toBe("pv.booking_action");
+    },
+  );
+
+  it("leaves real words that look a bit like reschedule alone", () => {
+    for (const word of ["residual", "rescheduled", "rescheduling", "reshuffle", "research", "schedule", "Rochdale"]) {
+      expect(normalizeAsk(`the ${word} one`)).toBe(`the ${word} one`);
+    }
   });
 
   it("is never fully sure of a reading that needed a typo fixed", () => {

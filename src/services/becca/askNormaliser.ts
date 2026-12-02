@@ -18,7 +18,11 @@
 //     folding case would delete the only signal it has.
 //
 // Every rewrite is therefore an explicit, reviewable pair, and anything not
-// listed here passes through untouched.
+// listed here passes through untouched. The one exception is "reschedule",
+// repaired word by word (see repairReschedule) because people misspell it
+// too many ways to list.
+
+import { typoDistance } from "../../utils/fuzzyMatch";
 
 /**
  * Applied in order. Earlier entries may feed later ones (curly apostrophes
@@ -79,12 +83,9 @@ const REWRITES: readonly (readonly [RegExp, string])[] = [
   [/\bbrow ?lam\b/gi, "brow lamination"],
   [/\bwaxin\b/gi, "waxing"],
 
-  // ── Booking words, misspelled ───────────────────────────────────────────
-  // "can i recshedual?" spells the word by sound: three slips from
-  // "reschedule", past the matcher's two-slip limit, so it fell through
-  // to "didn't catch that". Every match must start "re", have the "sh/sch"
-  // sound, then "d…l", which no real word does.
-  [/\bre(?:sch|csh|shc|sh|sc|sk)e?d(?:j?u|o)?(?:a|e)?ll?e?\b/gi, "reschedule"],
+  // ── Booking words, split or shortened ───────────────────────────────────
+  // Misspellings of "reschedule" are repaired word by word in
+  // repairReschedule below; no single pattern kept up with them.
   [/\bre[- ]schedule\b/gi, "reschedule"],
   [/\bresched\b/gi, "reschedule"],
 
@@ -105,5 +106,29 @@ export function normalizeAsk(message: string): string {
   for (const [pattern, replacement] of REWRITES) {
     out = out.replace(pattern, replacement);
   }
-  return out.trim();
+  return repairReschedule(out).trim();
+}
+
+/**
+ * "reschedule" is the word people misspell most, and every way differently:
+ * the live miss log had "recshedual", "rescehdual" and "rshedual" from one
+ * provider in a row. Each is two slips from "reschedule" or its sound-spelling
+ * "reschedual", which is past what the matcher's typo reader allows for a
+ * whole phrase, so the word is repaired here instead.
+ *
+ * A word is only repaired when it starts with "r", is two slips or fewer from
+ * one of those spellings, and isn't a correct form already ("rescheduled"
+ * means something "reschedule" doesn't). No real English word is that close:
+ * "residual" is three slips away.
+ */
+const RESCHEDULE_SPELLINGS = ["reschedule", "reschedual"] as const;
+
+function repairReschedule(text: string): string {
+  return text.replace(/\b[rR][a-zA-Z]{5,11}\b/g, (word) => {
+    const lower = word.toLowerCase();
+    if (/^reschedul(?:e|ed|es|ing)$/.test(lower)) return word;
+    return RESCHEDULE_SPELLINGS.some((spelling) => typoDistance(lower, spelling) <= 2)
+      ? "reschedule"
+      : word;
+  });
 }
