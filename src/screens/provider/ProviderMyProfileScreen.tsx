@@ -1717,10 +1717,10 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
       ? TONE_COLOR[headline.tone]
       : accentColor;
 
-  /* The go-live card. It leads the dashboard until setup is 80% done and
-     clients can book, then drops to the bottom: at that point it's a
-     receipt, not an instruction. While the profile is still loading it
-     stays on top, where it always used to be. */
+  /* The go-live card. It leads the dashboard (under Today's leading card)
+     until setup is 80% done and clients can book, then drops to the bottom:
+     at that point it's a receipt, not an instruction. While the profile is
+     still loading it stays on top, where it always used to be. */
   const statusLeads = goLiveCardLeads(setup.percent, goLive?.isLive ?? false);
   const todaySummaryCard = todaySchedule ? (
     <TodaySummaryCard
@@ -2084,15 +2084,17 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
 
               {tab === 'dashboard' ? (
                 <>
-                  {statusLeads ? statusSection : null}
-
                   {/* ── Today ──────────────────────────────────────────────────
                       Two cards around the rest of the dashboard: the summary
                       leads until 2pm and again once the last client is done,
                       the booking cards lead in between, and on a free day
                       with bookings coming up. Whichever isn't on top sits
-                      under Your work. */}
+                      under Your work. The leading one sits above the go-live
+                      card even while that card leads (owner, 2026-12-02:
+                      today's schedule / coming up "should be above checklist"). */}
                   {cardsOnTop ? todayBookingCards : todaySummaryCard}
+
+                  {statusLeads ? statusSection : null}
 
                   {/* ── What clients say ───────────────────────────────────── */}
                   <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.reviews.section')}</Text>
