@@ -32,6 +32,7 @@ import {
   policiesBringOwnSurface,
   pourBandStyle,
   ovalSheetStyle,
+  OvalInnerRing,
   TORN_SHEET_STYLE,
   bandEdge,
   isBanded,
@@ -41,10 +42,12 @@ import {
   AboutSignOff,
   SectionFrame,
   framesOwnSections,
+  boxesServices,
 } from "../ProfilePageStyle";
 import {
   ProviderAdditionalInfoSection,
   ProviderContactSection,
+  ProviderHoursContactPair,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -53,7 +56,7 @@ import {
 } from "../ProviderProfileSections";
 import { hasProviderPolicyInfo } from "../profilePresentation";
 import { PagePattern, SectionDivider } from "../pageParts";
-import { isDarkColor } from "../../../constants/providerThemes";
+import { accentOnSheet, isDarkColor } from "../../../constants/providerThemes";
 import type { ProviderProfileData } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -213,9 +216,10 @@ export function ProviderPageSheet({
         // the image rather than covering it edge to edge. A veil page
         // always floats: its sheet is a see-through glass card.
         provider.backgroundImage || veilTheme ? styles.contentSheetFloating : null,
-        veilTheme ? styles.contentSheetGlass : null,
-        // Artist: the whole content one tall oval of glass.
-        pageStyle.cards === "oval" ? ovalSheetStyle(adaptiveAccentColor) : null,
+        // Sheer Floating/Boxed: no glass, the content straight on the veil.
+        veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
+        // Artist: the whole content inside one tall double-lined ring.
+        pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
         pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
         // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
@@ -223,6 +227,8 @@ export function ProviderPageSheet({
       ]}
     >
       {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+      {/* Artist: the ring's second hairline. */}
+      {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
       {bandEdge(aboutPalette)}
       {/* Posy's gingham and the other printed pages: under everything on the sheet. */}
       {pageStyle.pagePattern ? (
@@ -517,11 +523,11 @@ export function ProviderPageSheet({
           ) : !pageStyle.aboutInHero ? (
             <View ref={aboutCardRef} collapsable={false}>
               <PageSection section="about" palette={aboutPalette}>
-                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text}>
+                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
                   <ExpandableAboutText
                     text={provider.aboutText}
                     translate
-                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
                     linkStyle={styles.moreButton}
                     linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
                     onCollapse={onAboutCollapse}
@@ -599,6 +605,16 @@ export function ProviderPageSheet({
             ) : null}
             {renderServices()}
           </SectionFrame>
+        ) : boxesServices(pageStyle) ? (
+          // Velvet: the price list in the same outlined box as the policies.
+          <PageSection section="services" palette={servicesPalette}>
+            {!takingBookings && closureReason ? (
+              <Text style={{ color: sheetInk(servicesPalette.background).sub, fontSize: 13, marginBottom: 10 }}>
+                {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
+              </Text>
+            ) : null}
+            {renderServices()}
+          </PageSection>
         ) : (
         <>
         {pageStyle.heading === "plain" ? (
@@ -681,19 +697,33 @@ export function ProviderPageSheet({
       </View>
       )}
 
-      <ProviderContactSection
-        contact={contactDetails}
-        palette={sectionPalette}
-        onOpenLink={onContactLink}
-        onOpenPublicLink={onPublicContactLink}
-        onGetInTouch={onGetInTouch}
-      />
+      {pageStyle.pairedHoursContact ? (
+        // Collage: Contact and Opening hours side by side in ink tiles.
+        <ProviderHoursContactPair
+          contact={contactDetails}
+          openingHours={openingHoursLoading ? null : openingHours}
+          palette={sectionPalette}
+          onOpenLink={onContactLink}
+          onOpenPublicLink={onPublicContactLink}
+          onGetInTouch={onGetInTouch}
+        />
+      ) : (
+        <>
+          <ProviderContactSection
+            contact={contactDetails}
+            palette={sectionPalette}
+            onOpenLink={onContactLink}
+            onOpenPublicLink={onPublicContactLink}
+            onGetInTouch={onGetInTouch}
+          />
 
-      <ProviderOpeningHoursSection
-        openingHours={openingHours}
-        loading={openingHoursLoading}
-        palette={sectionPalette}
-      />
+          <ProviderOpeningHoursSection
+            openingHours={openingHours}
+            loading={openingHoursLoading}
+            palette={sectionPalette}
+          />
+        </>
+      )}
 
       {pageStyle.portfolioFirst && pageStyle.key !== "classic" ? null : portfolio}
 
@@ -748,6 +778,9 @@ const styles = StyleSheet.create({
     paddingBottom: 10 + 44,
   },
   centredServicesHeading: { alignItems: "center" },
+  centredAbout: { textAlign: "center" },
+  // Crossover: bbukks's About, widely spaced in the accent.
+  spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",
@@ -801,6 +834,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     elevation: 0,
   },
+  // Sheer Floating/Boxed: nothing under the content but the veil.
+  contentSheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   infoTab: {
     flex: 1,
     alignItems: "center",

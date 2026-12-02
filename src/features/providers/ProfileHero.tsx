@@ -21,10 +21,13 @@ import { MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
+import { CollageHero } from "./heroes/CollageHero";
+import { CrossoverHero } from "./heroes/CrossoverHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
+import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
@@ -1315,6 +1318,7 @@ function ProfileHeroLayoutBody({
           renderLogo={renderLogo}
           details={details}
           tick={tick}
+          ring={!pageStyle.bareVeil}
         />
       );
 
@@ -1635,6 +1639,21 @@ function ProfileHeroLayoutBody({
         />
       );
 
+    case "velvetCurtain":
+      // Velvet: a curtain of light, the name in brushed metal (heroes/VelvetHero).
+      return (
+        <VelvetHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroIsDark={heroIsDark}
+          accent={heroAccent}
+          details={details}
+          tick={tick}
+        />
+      );
+
     case "stickerTop":
       // Torn Paper: the name as a chunky sticker with the logo small beside it (heroes/TornHero).
       return (
@@ -1715,6 +1734,7 @@ function ProfileHeroLayoutBody({
           name={name}
           heroText={heroText}
           heroIsDark={heroIsDark}
+          accent={heroAccent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
@@ -1739,6 +1759,43 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "crossoverTop":
+      // Crossover: the name in a big serif in the accent beside two circle photos (heroes/CrossoverHero).
+      return (
+        <CrossoverHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          groundColour={heroColour ?? sheetColour ?? cardColour}
+          heroText={heroText}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(44)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "mosaicTop":
+      // Collage: four chosen photos tiled edge to edge under the whole name
+      // in thin spaced caps (heroes/CollageHero).
+      return (
+        <CollageHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(30)}
+          renderLogo={renderLogo}
+          tick={tick}
+          details={details}
         />
       );
 
@@ -2014,6 +2071,13 @@ export function detailsSitOnCard(pageStyle: PageStyle): boolean {
  *  the rating (Cover Story, owner 2026-11-29). */
 export function detailsInOneRow(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "magCover";
+}
+
+/** Whether the stars, years and slots pill sit side by side in a row rather
+ *  than stacked, so each drops the space it keeps under itself (Crossover,
+ *  owner 2026-12-02). */
+export function detailsSideBySide(pageStyle: PageStyle): boolean {
+  return pageStyle.hero === "crossoverTop";
 }
 
 /**

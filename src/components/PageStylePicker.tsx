@@ -5,6 +5,7 @@
 // changes — the logo frame, the heading voice and the card surface — rather
 // than a screenshot, so it stays right for every colour set.
 
+import { velvetNameStops } from "../features/providers/heroes/VelvetHero";
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -21,7 +22,7 @@ import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero'
 import { OS_BUBBLES, OS_INK } from '../features/providers/heroes/DesktopHero';
 import { callingCardInk } from '../features/providers/heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
-import { dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
+import { PARISIENNE_DESCENT, dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
@@ -120,6 +121,8 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   signature: { lead: '03', get text() { return tr('shared.newc.theServices'); } },
   quiet: { text: 'THE SERVICES' },
   sheer: { text: 'THE SERVICES' },
+  sheerFloating: { text: 'THE SERVICES' },
+  sheerBoxed: { text: 'THE SERVICES' },
   embossed: { text: 'THE SERVICES' },
   callingCard: { text: 'THE SERVICES' },
   boutique: { get text() { return tr('shared.newc.theServices'); } },
@@ -171,6 +174,9 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   object: { text: 'Services' },
   stepped: { text: 'SERVICES' },
   desktop: { text: 'services.txt' },
+  collage: { text: 'BOOK A SERVICE' },
+  crossover: { lead: 'Menu', text: 'THE' },
+  velvet: { lead: 'THE', text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -484,6 +490,15 @@ function MiniProfile({
       case 'osBar':
         // Desktop: the title is in the window's bar round the services (below).
         return null;
+      case 'velvetTab':
+        // Velvet: the title in an outlined pill, light then bold caps.
+        return (
+          <View style={[mini.velvetPill, { borderColor: withAlpha(ink, 0.7) }]}>
+            <Text style={[mini.velvetText, { color: ink }]} numberOfLines={1}>
+              <Text style={mini.velvetLead}>{heading.lead} </Text>{heading.text}
+            </Text>
+          </View>
+        );
       case 'rawIndex':
         return (
           <View style={mini.rawRow}>
@@ -616,14 +631,14 @@ function MiniProfile({
         );
       case 'dollScript':
         // Chrome Doll: a script title in pale chrome tinted with the accent, rimmed in dark ink.
-        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
+        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} descent={PARISIENNE_DESCENT} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
       case 'mercuryTitle':
         // Mercury: the title in liquid chrome, on the left.
         return <ChromeText text={heading.text} fontFamily="LilitaOne-Regular" fontSize={13} advance={0.5} align="left" depth={1} />;
       case 'chromeRule':
       {
         // Chrome: an italic title between two lit neon lines.
-        const { tube, glow } = chromeGlow(veilPage || isDarkColor(sheet));
+        const { tube, glow } = chromeGlow(accent, veilPage || isDarkColor(sheet));
         const line = [mini.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.4)];
         return (
           <View style={mini.chromeRow}>
@@ -633,6 +648,17 @@ function MiniProfile({
           </View>
         );
       }
+      case 'crossCaps':
+        // Crossover: heavy caps with a script word in the accent written through them.
+        return (
+          <View style={mini.crossStack}>
+            <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>
+            <Text style={[mini.crossScript, { color: accent }]}>{heading.lead}</Text>
+          </View>
+        );
+      case 'heavyCaps':
+        // Collage: heavy wide caps, centred.
+        return <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>;
       case 'scriptLabel':
         // Established: a formal script word over tiny spaced caps.
         return (
@@ -785,6 +811,9 @@ function MiniProfile({
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'flat':
         return <View key={key} style={[mini.card, { backgroundColor: '#FFFFFF', borderRadius: 2 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'velvetTab':
+        // Velvet: a rounded outline.
+        return <View key={key} style={[mini.card, { borderWidth: 1, borderColor: withAlpha(ink, 0.6), borderRadius: 8, backgroundColor: 'transparent' }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'outline':
         return <View key={key} style={[mini.card, { borderWidth: 1, borderColor: withAlpha(accent, 0.6), borderRadius: 0 }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'paper':
@@ -815,8 +844,8 @@ function MiniProfile({
       case 'sheer':
         return <View key={key} style={[mini.card, mini.sheerCard, { borderColor: withAlpha(ink, 0.42) }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'oval':
-        // Artist: the content in one tall oval of glass, outlined in the accent.
-        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: accent }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+        // Artist: the content inside one tall ring of fine white line, no glass.
+        return <View key={key} style={[mini.card, mini.sheerCard, mini.archCard, { borderColor: ink, backgroundColor: 'transparent' }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'raised':
         return <View key={key} style={[mini.card, mini.raisedCard]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
       case 'clipped':
@@ -931,6 +960,24 @@ function MiniProfile({
               </View>
             </View>
           </View>
+        ) : style.hero === 'crossoverTop' ? (
+          // Crossover: the name in a big serif in the accent beside two overlapping circles.
+          <View style={mini.crossHero}>
+            <Text style={[mini.crossName, { color: accent }]} numberOfLines={2}>NA{'\n'}ME</Text>
+            <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#FFFFFF', 0.45), top: 6, right: 18 }]} />
+            <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#000000', 0.35), top: 34, right: 6 }]} />
+          </View>
+        ) : style.hero === 'mosaicTop' ? (
+          // Collage: two small photos stacked beside two tall ones, the name thin and spaced over them.
+          <View style={mini.mosaicHero}>
+            <View style={mini.mosaicSide}>
+              <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.45) }]} />
+              <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.62) }]} />
+            </View>
+            <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.55) }]} />
+            <View style={[mini.mosaicCell, { backgroundColor: blend(accent, '#000000', 0.38) }]} />
+            <Text style={mini.mosaicName} numberOfLines={1}>N A M E</Text>
+          </View>
         ) : style.hero === 'plannerCover' ? (
           // Planner: the name in script on the left, diary tabs down the right.
           <View style={mini.plannerHero}>
@@ -965,6 +1012,11 @@ function MiniProfile({
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={[mini.stickerName, { color: accent, textShadowColor: isDarkColor(heroColours[0]) ? '#000000' : '#1F1A1C' }]} numberOfLines={1}>NAME</Text>
           </View>
+        ) : style.hero === 'velvetCurtain' ? (
+          // Velvet: the name in brushed metal, lowercase, over the curtain's folds.
+          <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
+            <ChromeText text="name" fontFamily="BodoniModa-Regular" fontSize={30} advance={0.5} stops={velvetNameStops(accent, isDarkColor(heroColours[0]))} depth={0} letterSpacing={-0.5} />
+          </View>
         ) : style.hero === 'desktopWindow' ? (
           // Desktop: the name in silver bubble chrome inside a chrome window.
           <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 8 }}>
@@ -995,7 +1047,7 @@ function MiniProfile({
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two tilted polaroids with lit edges, the name glowing under them.
           (() => {
-            const { tube, glow } = chromeGlow(isDarkColor(heroColours[0]));
+            const { tube, glow } = chromeGlow(accent, isDarkColor(heroColours[0]));
             return (
               <View style={{ flex: 1, paddingTop: 4 }}>
                 <View style={mini.chromeFrames}>
@@ -1326,9 +1378,13 @@ function MiniProfile({
         ) : style.hero === 'veil' ? (
           // Sheer: an oval round the logo and spaced caps, on the page's veil.
           <View style={mini.veil}>
-            <View style={mini.veilOval}>
+            {style.bareVeil ? (
               <View style={[mini.veilLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
-            </View>
+            ) : (
+              <View style={mini.veilOval}>
+                <View style={[mini.veilLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
+              </View>
+            )}
             <Text style={mini.veilName} numberOfLines={1}>N A M E</Text>
           </View>
         ) : style.hero === 'pressed' ? (
@@ -1431,7 +1487,7 @@ function MiniProfile({
           </>
         ) : logo}
       </LinearGradient>
-      <View style={[mini.body, veilPage ? mini.veilGlass : backgroundImage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
+      <View style={[mini.body, veilPage ? (style.bareVeil ? mini.veilBare : mini.veilGlass) : backgroundImage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
         {style.pagePattern ? <PagePattern pattern={style.pagePattern} accent={accent} onDark={isDarkColor(sheet)} /> : null}
         {style.policies === 'band' ? (
           <View style={[mini.band, { backgroundColor: accent }]} />
@@ -1530,6 +1586,9 @@ const mini = StyleSheet.create({
   osBubble: { width: 4, height: 4, borderRadius: 2 },
   osTitle: { marginLeft: 2, fontFamily: 'Montserrat-ExtraBold', fontSize: 5, color: '#1B1E22' },
   osInner: { paddingHorizontal: 4 },
+  velvetPill: { alignSelf: 'center', borderWidth: 1, borderRadius: 999, paddingHorizontal: 5, paddingVertical: 1 },
+  velvetText: { fontFamily: 'Montserrat-Medium', fontSize: 7, letterSpacing: 0.6 },
+  velvetLead: { fontFamily: 'Jost-Light' },
   osPill: { width: 14, height: 6, borderRadius: 3, borderWidth: 1, borderColor: '#2B2F36', backgroundColor: '#D6DCE2' },
   railRow: { flexDirection: 'row', gap: 4, minHeight: 50 },
   rail: { width: 11, borderRadius: 2, overflow: 'hidden' },
@@ -1544,6 +1603,16 @@ const mini = StyleSheet.create({
   rawHero: { flex: 1, paddingTop: 8 },
   rawName: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 17, letterSpacing: -0.8, paddingHorizontal: 7, marginBottom: 4 },
   rawPhoto: { flex: 1, borderTopWidth: 1.5 },
+  crossStack: { alignItems: 'center' },
+  crossScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 16, lineHeight: 24, marginTop: -14, marginLeft: 16, paddingHorizontal: 4 },
+  crossHero: { flex: 1, paddingHorizontal: 8, paddingTop: 10 },
+  crossName: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 20, lineHeight: 20 },
+  crossCircle: { position: 'absolute', width: 34, height: 34, borderRadius: 17 },
+  mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
+  mosaicSide: { flex: 0.75, gap: 1 },
+  mosaicCell: { flex: 1 },
+  mosaicName: { position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, color: '#FFFFFF' },
+  collageTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9, textAlign: 'center' },
   lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   lookCell: { width: '49.5%', height: '49.5%' },
   lookPlateWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
@@ -1847,6 +1916,8 @@ const mini = StyleSheet.create({
   veil: { alignSelf: 'stretch', flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   // The profile's see-through glass (veilPageTheme's sheetFill), inset so the
   // veiled photo shows down its sides, edged in a hairline.
+  // Sheer Floating/Boxed: no glass, just the veil.
+  veilBare: { marginHorizontal: 5 },
   veilGlass: {
     marginHorizontal: 5, backgroundColor: 'rgba(18,14,14,0.42)',
     borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0, borderColor: 'rgba(255,255,255,0.3)',

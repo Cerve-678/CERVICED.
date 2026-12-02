@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-02 (hero photos show in the order they were picked)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261202100000 | `portfolio_hero_order` | **APPLIED 2026-12-02** on the user's choice of "New database column", via `supabase db query --linked -f` from the main folder, in one transaction with its `schema_migrations` row. Live max before was `20261201200000`, re-checked at apply time; lock `(none)`; no open PR has an unapplied migration above it. Additive only (one nullable `smallint` + `portfolio_items_hero_order_range` CHECK 1–4), nothing redefined, so no md5 guard. Forced-rollback dry run first: column and check created, 198 photos, 0 ordered; live unchanged after it. Verified live: version recorded (live max), `hero_order` smallint, check present, 198 photos, policies unchanged (`portfolio_owner_all`, `portfolio_owner_write`, `portfolio_public_read`), authenticated can update it and anon can read it. App change (PR feat/hero-photo-pick-order) merged right after. |
+
 ### Applied 2026-12-01 (a client cancels from the website's booking link)
 
 | Recorded version | Name | Verified live |

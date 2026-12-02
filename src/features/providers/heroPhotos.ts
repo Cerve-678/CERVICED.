@@ -13,14 +13,34 @@
 export const HERO_PHOTO_LIMIT = 4;
 
 /**
- * The photos for the hero, in the order they show. `items` come newest first
- * (getProviderPortfolio orders featured first, then by date), so the picked
- * photos keep that order among themselves, and the rest follow newest first.
+ * The photos for the hero, in the order they show: the picks in the order the
+ * provider tapped them (hero_order, owner 2026-12-02), then the rest newest
+ * first. `items` come newest first (getProviderPortfolio orders featured
+ * first, then by date), so a pick saved before hero_order existed keeps that
+ * order, after the ordered ones.
  */
-export function heroPhotos<T extends { is_featured?: boolean | null }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): T[] {
-  const picked = items.filter(item => item.is_featured);
+export function heroPhotos<T extends { is_featured?: boolean | null; hero_order?: number | null }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): T[] {
+  const picked = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => item.is_featured)
+    .sort((a, b) => (a.item.hero_order ?? Infinity) - (b.item.hero_order ?? Infinity) || a.index - b.index)
+    .map(({ item }) => item);
   const rest = items.filter(item => !item.is_featured);
   return [...picked, ...rest].slice(0, limit);
+}
+
+/** The photos marked as `picked` (ids in the order tapped), each with its slot,
+ *  so heroPhotos shows them in that order. Used while the provider is choosing. */
+export function markHeroPicks<T extends { id: string }>(items: readonly T[], picked: readonly string[]): (T & { is_featured: boolean; hero_order: number | null })[] {
+  return items.map(item => {
+    const slot = picked.indexOf(item.id);
+    return { ...item, is_featured: slot >= 0, hero_order: slot >= 0 ? slot + 1 : null };
+  });
+}
+
+/** The saved picks, in the order they show. */
+export function savedHeroPicks<T extends { id: string; is_featured?: boolean | null; hero_order?: number | null }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): string[] {
+  return heroPhotos(items, items.length).filter(item => item.is_featured).map(item => item.id).slice(0, limit);
 }
 
 /** Picks or un-picks a photo in Branding's picker; one past the limit is refused. */
@@ -37,7 +57,7 @@ export function toggleHeroPhotoPick(picked: readonly string[], id: string, limit
  * profile, its InfoReg preview and the website, so none of them shows a
  * different set.
  */
-export function heroPhotosForPage<T extends { is_featured?: boolean | null; image_url?: string | null }>(
+export function heroPhotosForPage<T extends { is_featured?: boolean | null; hero_order?: number | null; image_url?: string | null }>(
   items: readonly T[],
   pickLimit: number,
 ): T[] {
