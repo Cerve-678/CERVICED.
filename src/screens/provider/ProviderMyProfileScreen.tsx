@@ -138,12 +138,12 @@ import { descriptionProblem, hasNoTags, type DescriptionProblem } from '../../fe
 import {
   fetchGoLiveStatus,
   deriveAutomationsSet,
-  buildGoLiveHeadline,
   goLiveCardLeads,
   type GoLiveStatus,
 } from '../../features/providers/goLiveStatus';
 import {
   buildSetupChecklist,
+  buildSetupHeadline,
   deriveSetupExtras,
   firstMissingLine,
   type SetupExtras,
@@ -866,6 +866,10 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   // read fails: the card then leaves those rows out rather than showing them
   // as not done.
   const [setupExtras, setSetupExtras] = useState<SetupExtras | null>(null);
+  // The card waits for that read (success or failure) so its ring and its
+  // place on the page are worked out once, over all the rows, instead of
+  // jumping when the extras land.
+  const [extrasSettled, setExtrasSettled] = useState(false);
 
   // The cards below the fold (schedule, payouts, the rest of the portfolio
   // rail) wait for the top of the page; see the load below. Once released it
@@ -949,11 +953,15 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
 
             getProviderSpecialties(profile.id)
               .then(list => {
-                if (active) setSetupExtras(deriveSetupExtras(profile, list.length));
+                if (!active) return;
+                setSetupExtras(deriveSetupExtras(profile, list.length));
+                setExtrasSettled(true);
               })
               .catch(err => {
                 logger.error('[MyServices] specialties load failed:', err);
-                if (active) setSetupExtras(null);
+                if (!active) return;
+                setSetupExtras(null);
+                setExtrasSettled(true);
               }),
 
             getMyProviderTermsText()
@@ -1147,8 +1155,8 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
    *  Whether clients can actually book is the headline's job, taken straight
    *  from has_gone_live — never re-derived from this number. */
   const checklist = useMemo(
-    () => (goLiveWithHealth ? buildSetupChecklist(goLiveWithHealth, setupExtras) : null),
-    [goLiveWithHealth, setupExtras],
+    () => (goLiveWithHealth && extrasSettled ? buildSetupChecklist(goLiveWithHealth, setupExtras) : null),
+    [goLiveWithHealth, setupExtras, extrasSettled],
   );
   const setup = useMemo(() => {
     const ratio = checklist?.ratio ?? 0;
@@ -1701,7 +1709,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
     );
   }
 
-  const headline = goLiveWithHealth ? buildGoLiveHeadline(goLiveWithHealth) : null;
+  const headline = goLiveWithHealth && checklist ? buildSetupHeadline(goLiveWithHealth, checklist) : null;
   // 'liveWithExtras' reads the same as 'live' here — it's encouragement, not
   // a warning, since the provider is already bookable either way.
   const toneColor =

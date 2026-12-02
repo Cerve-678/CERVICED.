@@ -15,16 +15,20 @@
  * Link-only providers don't use this; they have buildLinkOnlyGoLiveSteps.
  */
 import {
+  buildGoLiveHeadline,
   buildGoLiveSteps,
   deriveAutomationsSet,
   fetchGoLiveStatus,
   OWNER_DETAILS_GO_LIVE_MESSAGE,
+  type GoLiveHeadline,
   type GoLiveStatus,
   type GoLiveStepKey,
 } from './goLiveStatus';
+import { parseThemeKey } from '../../constants/providerThemes';
+import { DEFAULT_PAGE_STYLE } from '../../constants/pageStyles';
 import { providerTravelsToClient } from '../business-details/options';
 import {
-  countProviderPortfolioItems,
+  countProviderWorkPortfolioItems,
   getMyProviderProfile,
   getMyProviderTermsText,
   getProviderSpecialties,
@@ -32,7 +36,7 @@ import {
 import type { ProviderServicesStackParamList } from '../../navigation/types';
 import type { DbProvider } from '../../types/database';
 import { logger } from '../../utils/logger';
-import { tr } from '../../i18n/translate';
+import { tr, trp } from '../../i18n/translate';
 import type { TranslationKey } from '../../i18n/types';
 
 export type SetupGroupKey = 'profile' | 'payments' | 'details' | 'brand';
@@ -171,13 +175,17 @@ export function deriveSetupExtras(profile: DbProvider, specialtyCount: number): 
       profile.slot_interval_mins !== 30 ||
       profile.buffer_mins !== 0 ||
       profile.min_booking_notice_hrs !== 0,
+    // Sign-up already asks for a colour theme and fills in an accent, so
+    // neither says the provider has been to Branding. A page style other
+    // than the default only comes from Branding.
     brandingSet:
       saved.brandingSaved === true ||
-      (!!profile.profile_theme && profile.profile_theme !== 'app') ||
-      !!profile.accent_color,
+      parseThemeKey(profile.profile_theme).pageStyle !== DEFAULT_PAGE_STYLE,
+    // In-app is always on, so an empty list (as many rows hold) and
+    // ['in_app'] both mean "never changed".
     commsSet:
       saved.commsSaved === true ||
-      !(methods?.length === 1 && methods[0] === 'in_app'),
+      (methods ?? []).some(m => m !== 'in_app'),
   };
 }
 
@@ -257,6 +265,22 @@ export function buildSetupChecklist(status: GoLiveStatus, extras: SetupExtras | 
   };
 }
 
+/** The card's headline, with the live case counting the checklist's own
+ *  outstanding rows so it can't disagree with the bar under it. Not live:
+ *  buildGoLiveHeadline, unchanged — only blocking rows decide that. */
+export function buildSetupHeadline(status: GoLiveStatus, c: SetupChecklist): GoLiveHeadline {
+  if (!status.isLive) return buildGoLiveHeadline(status);
+  // Required rows count too: the Stripe gate is held server-side, so a live
+  // provider can still have an undone required row.
+  const left = c.requiredLeft + c.suggestedLeft;
+  if (left === 0) return { tone: 'live', title: tr('providerProfile.goLive.live'), detail: null };
+  return {
+    tone: 'liveWithExtras',
+    title: tr('providerProfile.goLive.liveWithExtras'),
+    detail: trp('providerProfile.goLive.liveWithExtrasDetail', left),
+  };
+}
+
 /** The words above the setup bar. Counts only what's left — never "x/17"
  *  (user, 2026-12-02). */
 export function setupLeftWords(c: SetupChecklist): string {
@@ -314,7 +338,7 @@ export async function fetchSetupChecklist(): Promise<SetupChecklist | null> {
   if (!profile || profile.booking_mode === 'external') return null;
   const [status, portfolioCount, termsText, specialtyCount] = await Promise.all([
     fetchGoLiveStatus(profile),
-    countProviderPortfolioItems(profile.id),
+    countProviderWorkPortfolioItems(profile.id),
     getMyProviderTermsText(),
     getProviderSpecialties(profile.id).then(
       list => list.length,

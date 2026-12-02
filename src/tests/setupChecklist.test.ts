@@ -1,6 +1,7 @@
 import { buildGoLiveSteps, type GoLiveStatus } from '../features/providers/goLiveStatus';
 import {
   buildSetupChecklist,
+  buildSetupHeadline,
   deriveSetupExtras,
   firstMissingLine,
   setupLeftWords,
@@ -191,7 +192,7 @@ describe('deriveSetupExtras', () => {
 
   it('ticks branding and comms from customised values without the saved marker', () => {
     const e = deriveSetupExtras(
-      provider({ profile_theme: 'blush', preferred_contact_methods: ['in_app', 'phone'] }),
+      provider({ profile_theme: 'blush|#F9EEEA|blend|rounded|neon', preferred_contact_methods: ['in_app', 'phone'] }),
       0,
     );
     expect(e.brandingSet).toBe(true);
@@ -227,5 +228,34 @@ describe('setup checklist words', () => {
     const c = buildSetupChecklist({ ...status, addressSet: true, servicesSet: true, profileCompleteSet: true, portfolioSet: true }, { ...noExtras, contactGaps: [] });
     expect(firstMissingLine(group(c, 'profile')!)).toBe('Next: Add your logo · +1 more');
     expect(firstMissingLine(group(buildSetupChecklist(allDone, extrasDone), 'profile')!)).toBe('All done');
+  });
+});
+
+describe('review fixes', () => {
+  it('does not tick branding from the colour theme picked at sign-up alone', () => {
+    const e = deriveSetupExtras(provider({ profile_theme: 'linenink|#F5F1EC|glow|rounded', accent_color: '#4A2C1E' }), 0);
+    expect(e.brandingSet).toBe(false);
+  });
+
+  it('ticks branding once a page style other than the default is picked', () => {
+    const e = deriveSetupExtras(provider({ profile_theme: 'linenink|#F5F1EC|glow|rounded|neon' }), 0);
+    expect(e.brandingSet).toBe(true);
+  });
+
+  it('treats an empty contact-method list as the in-app default', () => {
+    expect(deriveSetupExtras(provider({ preferred_contact_methods: [] }), 0).commsSet).toBe(false);
+    expect(deriveSetupExtras(provider({ preferred_contact_methods: null }), 0).commsSet).toBe(false);
+  });
+
+  it('gives a live provider the checklist suggestion count in the headline', () => {
+    const c = buildSetupChecklist(allDone, { ...extrasDone, commsSet: false, brandingSet: false });
+    const h = buildSetupHeadline(allDone, c);
+    expect(h.tone).toBe('liveWithExtras');
+    expect(h.detail).toContain('2 more recommended steps');
+  });
+
+  it('keeps the plain live headline when nothing is left', () => {
+    const c = buildSetupChecklist(allDone, extrasDone);
+    expect(buildSetupHeadline(allDone, c).tone).toBe('live');
   });
 });

@@ -68,10 +68,12 @@ describe("venue photos are split from the work gallery", () => {
     // getSavedPortfolioDetails (Explore's Favourites tab) return
     // other providers' portfolio rows; getProviderPortfolio returns one
     // provider's, and a client reads it on their profile. getDiscoverFeedTotal
-    // counts Explore's feed, so it must skip the same rows. Each needs the
-    // is-null OR neq form: a bare .neq() drops NULL-category rows too.
+    // counts Explore's feed, so it must skip the same rows, and
+    // countProviderWorkPortfolioItems counts the same split for the setup
+    // checklist's portfolio row. Each needs the is-null OR neq form: a bare
+    // .neq() drops NULL-category rows too.
     const source = readDatabaseLayer();
     const clause = "category.is.null,category.neq.${VENUE_PORTFOLIO_CATEGORY}";
-    expect(source.split(clause).length - 1).toBe(6);
+    expect(source.split(clause).length - 1).toBe(7);
   });
 });

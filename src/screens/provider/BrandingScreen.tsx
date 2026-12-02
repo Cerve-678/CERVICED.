@@ -492,6 +492,12 @@ export default function BrandingScreen({ navigation }: any) {
 
       const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters);
 
+      // Ticks "Choose your page style & colours" on the setup checklist.
+      // Started alongside the real save and never fails it: a lost marker
+      // only leaves that suggestion unticked.
+      const brandingMarker = mergeProviderAutomationSettings(providerId, { brandingSaved: true })
+        .catch(err => logger.error('[Branding] setup marker save failed:', err));
+
       await updateProviderBranding(providerId, {
         gradient: resolvedGradient,
         accent_color: resolvedAccent,
@@ -500,9 +506,6 @@ export default function BrandingScreen({ navigation }: any) {
         profile_theme: resolvedProfileTheme,
         brand_font: brandFont,
       });
-      // Ticks "Choose your page style & colours" on the setup checklist.
-      await mergeProviderAutomationSettings(providerId, { brandingSaved: true });
-
       // The picked photos live on the portfolio rows, so they save on their own.
       const picksChanged = heroPicked.length !== savedHeroPicked.current.length
         || heroPicked.some(id => !savedHeroPicked.current.includes(id));
@@ -519,6 +522,7 @@ export default function BrandingScreen({ navigation }: any) {
         await setHeroPhotoFrames(providerId, changedFrames);
         savedHeroFrames.current = heroFrames;
       }
+      await brandingMarker;
 
       // Keep My Profile's render cache in step with the DB so returning to it
       // doesn't flash the previous colours/photo for a frame before the live

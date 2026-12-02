@@ -178,7 +178,7 @@ Curated: [[Notifications]] · **260 files**
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **131 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
-- `src/screens/provider/ProviderMyProfileScreen.tsx` _(56)_
+- `src/screens/provider/ProviderMyProfileScreen.tsx` _(54)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(44)_
 - `src/screens/provider/InfoRegScreen.tsx` _(37)_
@@ -186,10 +186,10 @@ Curated: [[Provider Onboarding & Go-Live]] · **131 files**
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_
+- `src/features/providers/setupChecklist.ts` _(27)_
 - `src/i18n/catalogs/de/providerProfile.ts` _(27)_
 - `src/i18n/catalogs/es/providerProfile.ts` _(27)_
 - `src/i18n/catalogs/fr/providerProfile.ts` _(27)_
-- `src/features/providers/setupChecklist.ts` _(18)_
 - `supabase/security_audit_2026-08-02_rls_and_hardening.sql` _(17)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(14)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(14)_

@@ -109,6 +109,7 @@ export type {
 } from "./database/providers";
 export {
   getProviderPortfolio,
+  countProviderWorkPortfolioItems,
   addPortfolioItem,
   setHeroPortfolioPhotos,
   setHeroPhotoFrames,
