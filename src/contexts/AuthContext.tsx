@@ -4,7 +4,7 @@ import { Alert, AppState } from 'react-native';
 import { Session } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { registerForPushNotifications, unregisterPushToken, startExpoGoNotificationBridge } from '../services/pushNotificationService';
-import { disableBiometric, isBiometricEnabledFor, updateBiometricToken } from '../services/biometricService';
+import { disableBiometric, isBiometricEnabledFor, saveBiometricSignIn } from '../services/biometricService';
 import { registerModeSetter, resolveModeChange } from '../navigation/modeController';
 import {
   getUserProfileById,
@@ -403,9 +403,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setIsLoggedIn(false);
           setSession(null);
           setIsLoading(false);
-        } else if (session.refresh_token) {
-          updateBiometricToken(session.refresh_token, session.user.id).catch(() => {});
         }
+        // The Face ID sign-in isn't saved on every refresh: log out saves the
+        // latest one, which is the only time it's needed.
         return;
       }
       // USER_UPDATED fires when auth metadata changes (e.g. beauty profile save).
@@ -437,10 +437,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setSession(session);
       if (session?.user) {
-        // The refresh used up the saved Face ID token; keep the new one.
-        if (isFaceIdSignIn && session.refresh_token) {
-          updateBiometricToken(session.refresh_token, session.user.id).catch(() => {});
-        }
         // verifyOtp emits SIGNED_IN before the verification screen has saved
         // the signup answers. Let that screen finish the write and open the app
         // from its confirmed data, without racing an extra profile read.
@@ -1005,13 +1001,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // session is gone from storage before this returns, so killing the app
     // straight after can't sign the user back in on next launch.
     // Only for the account Face ID belongs to, and only once its latest token
-    // is safely saved; anything else ends the session on the server as usual.
+    // is safely saved (signOutOnThisDeviceOnly saves it under auth-js's lock);
+    // anything else ends the session on the server as usual.
     const current = authSessionRef.current;
     let keptForFaceId = false;
-    if (current?.refresh_token && await isBiometricEnabledFor(current.user.id).catch(() => false)) {
+    if (current && await isBiometricEnabledFor(current.user.id).catch(() => false)) {
       try {
-        await updateBiometricToken(current.refresh_token, current.user.id);
-        await signOutOnThisDeviceOnly();
+        await signOutOnThisDeviceOnly(saveBiometricSignIn);
         keptForFaceId = true;
       } catch (err) {
         logger.warn('Face ID sign-out failed, signing out fully:', err);

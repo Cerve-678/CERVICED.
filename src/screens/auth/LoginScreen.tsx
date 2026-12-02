@@ -26,11 +26,12 @@ import {
   isBiometricAvailable,
   isBiometricEnabled,
   getBiometricLabel,
-  getBiometricRefreshToken,
-  enableBiometric,
-  authenticateWithBiometrics,
+  unlockBiometricSignIn,
+  forgetUsedBiometricSignIn,
+  turnOnBiometric,
   disableBiometric,
 } from '../../services/biometricService';
+import { endSavedSession } from '../../services/databaseService';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { RootStackParamList } from '../../navigation/types';
 import { ThemedBackground } from '../../components/ThemedBackground';
@@ -93,8 +94,8 @@ export default function LoginScreen({ navigation }: Props) {
         {
           text: 'Enable',
           onPress: async () => {
-            await enableBiometric(refreshToken, userId);
-            setBiometricEnabled(true);
+            const on = await turnOnBiometric(biometricLabel, refreshToken, userId).catch(() => false);
+            if (on) setBiometricEnabled(true);
           },
         },
       ]
@@ -119,24 +120,39 @@ export default function LoginScreen({ navigation }: Props) {
 
   const handleBiometricLogin = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    const authenticated = await authenticateWithBiometrics(biometricLabel);
-    if (!authenticated) return;
+    const saved = await unlockBiometricSignIn(biometricLabel);
+    if (saved.status === 'cancelled') return;
+    if (saved.status === 'unavailable') {
+      Alert.alert(`${biometricLabel} isn't available right now`, 'Please sign in with your password.');
+      return;
+    }
 
-    const refreshToken = await getBiometricRefreshToken();
-    if (!refreshToken) {
-      Alert.alert('Session expired', 'Please sign in with your password to reconnect Face ID.');
+    const reconnect = async () => {
+      Alert.alert('Session expired', `Please sign in with your password to reconnect ${biometricLabel}.`);
       await disableBiometric();
       setBiometricEnabled(false);
+    };
+    if (saved.status === 'missing') {
+      await reconnect();
+      return;
+    }
+    // Kept too long since logging out: end it rather than sign in with it.
+    // Offline, keep it so ending it can be tried again next time.
+    if (saved.expired) {
+      if (await endSavedSession(saved.refreshToken)) {
+        await reconnect();
+      } else {
+        Alert.alert("Couldn't connect", 'Please check your connection and try again.');
+      }
       return;
     }
 
     setIsLoading(true);
     try {
-      await signInWithFaceIdToken(refreshToken);
+      await signInWithFaceIdToken(saved.refreshToken);
+      forgetUsedBiometricSignIn().catch(() => {});
     } catch {
-      Alert.alert('Session expired', 'Please sign in with your password to reconnect Face ID.');
-      await disableBiometric();
-      setBiometricEnabled(false);
+      await reconnect();
     } finally {
       setIsLoading(false);
     }
