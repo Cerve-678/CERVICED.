@@ -90,6 +90,10 @@ export type PageStyleKey =
   // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
   | 'crossover'
   | 'velvet'
+  // 2026-12-02, the owner's ask for two more without a photo top: Collage in
+  // type only, and a cursive one from Velvet and Duet together.
+  | 'typeset'
+  | 'serenade'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -148,6 +152,7 @@ export type PageHeading =
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
   | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
   | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
+  | 'scriptTab' // the whole title in a flowing script inside an outlined pill, set into its box's top line (Serenade)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -299,6 +304,8 @@ export type PageHero =
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
+  | 'typeTop' // Collage with no photos: the whole name in thin, very widely spaced caps straight on the page between a heavy rule and a fine one, what they do and where in heavy caps, the logo on the right of the details (Typeset)
+  | 'serenadeCard' // Duet's welcome card, the logo in an accent ring beside the whole name in Velvet's brushed-metal script (Serenade)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -1073,6 +1080,25 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // Owner, 2026-12-02: no pattern on the content area, only the curtain
     // behind the whole page.
     curtainPage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+  },
+  // Owner, 2026-12-02: "one similar to collage, text". Collage's page with
+  // no photos in its top: the name in its thin spaced capitals between rules.
+  {
+    key: 'typeset', name: 'Typeset', description: 'Collage in type only: your name in thin spaced capitals between heavy rules, heavy capital titles, your contact and hours side by side in black boxes',
+    heading: 'heavyCaps', cards: 'open', policies: 'heavyColumns', logo: 'circle',
+    hero: 'typeTop', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
+    nameFontPickable: true,
+  },
+  // Owner, 2026-12-02: "another one cursive, Velvet and Duet merge". Duet's
+  // welcome card and policies with Velvet's curtain, boxes and metal, every
+  // title in script.
+  {
+    key: 'serenade', name: 'Serenade', description: 'Velvet and Duet together: a welcome card with your whole name in brushed-metal script, a curtain of soft light, script titles in pills, your hours and Book buttons in brushed metal',
+    heading: 'scriptTab', cards: 'velvetTab', policies: 'divided', logo: 'accentRing',
+    hero: 'serenadeCard', aboutInHero: false, metalRows: true, buttonShape: 'metalPill', curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 

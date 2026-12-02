@@ -178,6 +178,8 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   collage: { text: 'BOOK A SERVICE' },
   crossover: { lead: 'Menu', text: 'THE' },
   velvet: { lead: 'THE', text: 'SERVICES' },
+  typeset: { text: 'BOOK A SERVICE' },
+  serenade: { text: 'The Services' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -498,6 +500,13 @@ function MiniProfile({
             <Text style={[mini.velvetText, { color: ink }]} numberOfLines={1}>
               <Text style={mini.velvetLead}>{heading.lead} </Text>{heading.text}
             </Text>
+          </View>
+        );
+      case 'scriptTab':
+        // Serenade: the title in script in an outlined pill.
+        return (
+          <View style={[mini.velvetPill, { borderColor: withAlpha(ink, 0.7) }]}>
+            <Text style={[mini.scriptTabText, { color: accent }]} numberOfLines={1}>{heading.text}</Text>
           </View>
         );
       case 'rawIndex':
@@ -967,6 +976,21 @@ function MiniProfile({
             <Text style={[mini.crossName, { color: accent }]} numberOfLines={2}>NA{'\n'}ME</Text>
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#FFFFFF', 0.45), top: 6, right: 18 }]} />
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#000000', 0.35), top: 34, right: 6 }]} />
+          </View>
+        ) : style.hero === 'typeTop' ? (
+          // Typeset: the name thin and spaced between a heavy rule and a fine one, no photos.
+          <View style={mini.typeHero}>
+            <View style={[mini.typeHeavy, { backgroundColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} />
+            <Text style={[mini.typeName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
+            <View style={[mini.typeFine, { backgroundColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} />
+          </View>
+        ) : style.hero === 'serenadeCard' ? (
+          // Serenade: Duet's welcome card, the name in Velvet's brushed-metal script.
+          <View style={[mini.welcome, { backgroundColor: cardColour }]}>
+            <View style={[mini.welcomeLogo, { borderColor: accent }]} />
+            <View style={{ flex: 1 }}>
+              <ChromeText text="Name" fontFamily="GreatVibes_400Regular" fontSize={24} advance={0.42} lineRatio={1.6} stops={velvetNameStops(accent, isDarkColor(cardColour))} depth={0} />
+            </View>
           </View>
         ) : style.hero === 'mosaicTop' ? (
           // Collage: two small photos stacked beside two tall ones, the name thin and spaced over them.
@@ -1614,6 +1638,11 @@ const mini = StyleSheet.create({
   mosaicCell: { flex: 1 },
   mosaicName: { position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, color: '#FFFFFF' },
   collageTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9, textAlign: 'center' },
+  typeHero: { flex: 1, justifyContent: 'center', paddingHorizontal: 8 },
+  typeHeavy: { height: 2 },
+  typeName: { fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, textAlign: 'center', paddingVertical: 6 },
+  typeFine: { height: StyleSheet.hairlineWidth },
+  scriptTabText: { fontFamily: 'GreatVibes_400Regular', fontSize: 10, lineHeight: 13, paddingHorizontal: 2 },
   lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   lookCell: { width: '49.5%', height: '49.5%' },
   lookPlateWrap: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
