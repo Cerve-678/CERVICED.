@@ -1059,7 +1059,8 @@ export function showsDividerAbove(pageStyle: PageStyle | undefined, section: Pag
 /** Velvet: which side of its box each section's pill sits on, so they swap down the page. */
 const VELVET_TAB_SIDE: Partial<Record<PageSectionKey, "left" | "right">> = {
   about: "left",
-  services: "right",
+  // Owner, 2026-12-02: Services' pill on the left, after the policies' on the right.
+  services: "left",
   portfolio: "left",
   policies: "right",
   reviews: "left",
