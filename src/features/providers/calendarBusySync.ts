@@ -18,6 +18,7 @@ import { getBusyEvents, getCalendarAccess, getDiaryCalendarIds } from '../../ser
 import { syncMyCalendarBusyBlocks } from '../../services/databaseService';
 import { logger } from '../../utils/logger';
 import { addDaysYmd, toUkBusyBlocks, ukTodayYmd } from './calendarBusyBlocks';
+import { getWrittenBookingEventIds, syncBookingsToCalendar } from './bookingCalendarSync';
 
 /** How far ahead busy times are synced. Past any booking window a provider
  *  can pick, and inside the server's 400-day limit. */
@@ -49,7 +50,9 @@ async function runSync(): Promise<CalendarSyncResult> {
   // reads every event that touches it; toUkBusyBlocks trims to the range.
   const readFrom = new Date(Date.now() - 24 * 60 * 60_000);
   const readTo = new Date(Date.now() + (CALENDAR_SYNC_DAYS + 2) * 24 * 60 * 60_000);
-  const events = await getBusyEvents(ids, readFrom, readTo);
+  // The provider's own CERVICED bookings, if they're added to one of these
+  // calendars, aren't busy time from somewhere else.
+  const events = await getBusyEvents(ids, readFrom, readTo, await getWrittenBookingEventIds());
   const blocks = toUkBusyBlocks(events, fromYmd, toYmd);
 
   const { blockCount } = await syncMyCalendarBusyBlocks(fromYmd, toYmd, blocks);
@@ -86,16 +89,23 @@ export function resetCalendarSyncThrottle(): void {
 /** A full provider's Home: sync while it's on screen, and again whenever
  *  the app comes back to the front (after they've taken a booking in their
  *  other app, say). Silent; failures are logged, and the settings card shows
- *  the last sync time. */
-export function useAutoCalendarSync(): void {
+ *  the last sync time. Their CERVICED bookings go into their calendar first
+ *  (when that's switched on), so the busy read after it knows which events
+ *  are theirs. */
+export function useAutoCalendarSync(providerId: string | null): void {
   useFocusEffect(useCallback(() => {
     const run = () => {
-      syncCalendarBusyTimes().catch(error => logger.warn('[calendarSync] automatic sync failed', error));
+      const bookings = providerId
+        ? syncBookingsToCalendar({ providerId }).catch(error => logger.warn('[calendarSync] adding bookings failed', error))
+        : Promise.resolve();
+      void bookings.then(() =>
+        syncCalendarBusyTimes().catch(error => logger.warn('[calendarSync] automatic sync failed', error)),
+      );
     };
     run();
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') run();
     });
     return () => subscription.remove();
-  }, []));
+  }, [providerId]));
 }

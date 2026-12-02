@@ -179,7 +179,7 @@ _no named exports_
 _no named exports_
 
 ### `src/services/deviceCalendarService.ts`
-`addAppointmentToCalendar` · `clearDiaryCalendars` · `getBusyEvents` · `getCalendarAccess` · `getDeviceCalendars` · `getDiaryCalendarIds` · `getDiaryEvents` · `requestCalendarAccess` · `setDiaryCalendarIds`
+`addAppointmentToCalendar` · `clearDiaryCalendars` · `createBookingEvent` · `deleteBookingEvent` · `getBusyEvents` · `getCalendarAccess` · `getDeviceCalendars` · `getDiaryCalendarIds` · `getDiaryEvents` · `getOrCreateCervicedCalendar` · `getWritableCalendars` · `isWritableCalendar` · `requestCalendarAccess` · `setDiaryCalendarIds` · `updateBookingEvent`
 
 ### `src/services/directoryListingService.ts`
 `getDirectoryListingDetail`

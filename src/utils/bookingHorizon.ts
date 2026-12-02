@@ -96,6 +96,14 @@ function fromUkWall(year: number, month: number, day: number, minutes: number): 
   return ukOffsetMinutes(asBst) === 60 ? asBst : asGmt;
 }
 
+/** The instant a UK booking starts: `ymd` 'YYYY-MM-DD' at `time` 'HH:MM[:SS]'
+ *  on the UK clock, wherever the phone is. */
+export function ukWallToInstant(ymd: string, time: string): Date {
+  const [y, m, d] = ymd.split('-').map(Number) as [number, number, number];
+  const [h, min] = time.split(':').map(Number) as [number, number];
+  return fromUkWall(y, m - 1, d, h * 60 + min);
+}
+
 function releaseMinutes(time: string | null | undefined): number {
   const [h, m] = toReleaseTime(time).split(':').map(Number) as [number, number];
   return h * 60 + m;
