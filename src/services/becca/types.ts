@@ -251,7 +251,7 @@ export interface ServiceRef {
   specific?: string;
   /**
    * Detected from an audience phrase ("men's haircut", "for my daughter") —
-   * mirrors services.audience. Set independently of whether the phrase also
+   * mirrors services.audiences. Set independently of whether the phrase also
    * drove `category` to MALE/KIDS (see AUDIENCE_OVERRIDES in
    * entityResolver.ts), so a HAIR provider's individual audience='men'
    * service can be preferred without discarding a resolved `specific`.

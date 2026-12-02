@@ -280,7 +280,7 @@ export async function getProviderRegistrationDetails(providerId: string): Promis
         aftercare_notes,
         service_type,
         hair_types_suitable, skin_tones_suitable,
-        audience,
+        audiences,
         service_images ( url, sort_order, fit ),
         service_add_ons ( name, price )
       `)

@@ -107,9 +107,23 @@ describe('ServiceEditorSheet findability', () => {
     fireEvent.press(screen.getByText('Add service'));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Slick French',
-      audience: 'everyone',
+      audiences: ['everyone'],
       tags: expect.objectContaining({ techniqueTags: ['french'] }),
     }));
+  });
+
+  it('takes several answers for who it’s for, with Everyone standing alone', () => {
+    const onSave = open();
+    fireEvent.changeText(screen.getByPlaceholderText('e.g. Gel Overlay'), 'Slick French');
+    fireEvent.changeText(screen.getByPlaceholderText('35'), '30');
+    fireEvent.changeText(screen.getByLabelText('Minutes'), '45');
+    fireEvent.changeText(screen.getByPlaceholderText("What's included, what to expect"), 'Glossy gel with a crisp French edge.');
+    fireEvent.press(screen.getByText('Everyone'));
+    fireEvent.press(screen.getByText('Kids'));
+    fireEvent.press(screen.getByText('Women'));
+    expect(screen.getByRole('checkbox', { name: 'Everyone' }).props['accessibilityState']).toEqual({ checked: false });
+    fireEvent.press(screen.getByText('Add service'));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ audiences: ['women', 'kids'] }));
   });
 
   it('lets the provider untick a suggestion, and keeps it unticked as they type', () => {
@@ -148,7 +162,7 @@ describe('ServiceEditorSheet findability', () => {
       isNew: false,
       initial: toEditorValue({
         name: 'Classic French', price: 30, duration_minutes: 45, description: 'Any colour',
-        is_active: true, technique_tags: ['french'], audience: 'women',
+        is_active: true, technique_tags: ['french'], audiences: ['women'],
       }),
     });
     expect(screen.queryByText('HELP CLIENTS FIND IT')).toBeNull();
@@ -158,7 +172,7 @@ describe('ServiceEditorSheet findability', () => {
     fireEvent.press(screen.getByText('Save changes'));
     const draft = onSave.mock.calls[0][0];
     expect(draft).not.toHaveProperty('tags');
-    expect(draft).not.toHaveProperty('audience');
+    expect(draft).not.toHaveProperty('audiences');
   });
 
   it('offers tags and who-it’s-for on an existing service that has neither', () => {
@@ -182,7 +196,7 @@ describe('ServiceEditorSheet findability', () => {
       isNew: false,
       initial: toEditorValue({
         name: 'Knotless braids', price: 120, duration_minutes: 270, description: 'Waist length, hair included.',
-        is_active: true, technique_tags: ['knotless'], audience: 'women',
+        is_active: true, technique_tags: ['knotless'], audiences: ['women'],
       }),
     });
     expect(screen.getByLabelText('Hours').props['value']).toBe('4');
@@ -199,7 +213,7 @@ describe('ServiceEditorSheet findability', () => {
       isNew: false,
       initial: toEditorValue({
         name: 'Classic French', price: 30, duration_minutes: 45, description: 'Any colour',
-        is_active: true, technique_tags: ['french'], audience: 'women',
+        is_active: true, technique_tags: ['french'], audiences: ['women'],
       }),
     });
     fireEvent.changeText(screen.getByLabelText('Minutes'), '');

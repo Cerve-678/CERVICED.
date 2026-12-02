@@ -9,7 +9,7 @@ import {
 } from '../constants/serviceTypes';
 import { CATEGORY_KINDS } from '../features/providers/serviceTags';
 
-const MIGRATION = path.join(__dirname, '../../supabase/migrations/20261110190000_more_service_types.sql');
+const MIGRATION = path.join(__dirname, '../../supabase/migrations/20261202110000_service_audiences_and_more_types.sql');
 
 describe('service types', () => {
   it('match the values services_service_type_check allows', () => {
@@ -43,5 +43,19 @@ describe('service types', () => {
     const options = serviceTypeOptionsFor('MUA', 'infill');
     expect(options[options.length - 1]).toEqual({ value: 'infill', label: 'Infill / Refill' });
     expect(serviceTypeOptionsFor('MUA', '').map(o => o.value)).toEqual([...SERVICE_TYPES_BY_KIND.MUA]);
+  });
+});
+
+describe('appointment kinds offered for every service', () => {
+  const everyKind = ['signature', 'bespoke', 'corrective', 'transformation', 'preventative', 'relaxation', 'beginner_friendly', 'advanced'];
+
+  it('are offered for every kind, after its own choices, with Consultation last', () => {
+    for (const kind of CATEGORY_KINDS) {
+      const keys = SERVICE_TYPES_BY_KIND[kind];
+      expect(keys).toEqual(expect.arrayContaining(everyKind));
+      expect(keys[keys.length - 1]).toBe('consultation');
+      expect(new Set(keys).size).toBe(keys.length);
+    }
+    expect(SERVICE_TYPES_BY_KIND.LASHES[0]).toBe('full_set');
   });
 });

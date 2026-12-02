@@ -13,6 +13,7 @@ import { themeBrandingColours } from '../constants/providerThemes';
 import { toReleaseTime } from '../utils/bookingHorizon';
 import type { ServiceImageDraft, ServiceImageFit } from '../utils/serviceImageDraft';
 import type { ServiceTypeKey } from '../constants/serviceTypes';
+import { audiencesOfRow, type ServiceAudienceKey } from '../features/providers/serviceTags';
 import { normalizeServiceImages } from '../utils/serviceImageDraft';
 export type { ServiceImageDraft, ServiceImageFit } from '../utils/serviceImageDraft';
 import {
@@ -88,9 +89,9 @@ export interface ServiceData {
   // Hair types this service suits (HAIR_TYPES vocabulary). Empty = suits all.
   hairTypesSuitable: string[];
   skinTonesSuitable?: string[];
-  // Who this specific service is for. '' = not stated, read as "everyone" —
-  // mirrors the live services_audience_check constraint.
-  audience: 'women' | 'men' | 'kids' | 'everyone' | '';
+  // Who this specific service is for: any mix of women, men and kids, or
+  // everyone alone. Empty = not stated, read as "everyone".
+  audiences: ServiceAudienceKey[];
 }
 
 export interface ProviderRegistrationData {
@@ -920,7 +921,7 @@ export async function saveProviderToSupabase(
         service_type: svc.serviceType || null,
         hair_types_suitable: svc.hairTypesSuitable?.length ? svc.hairTypesSuitable : null,
         skin_tones_suitable: svc.skinTonesSuitable ?? null,
-        audience: svc.audience || null,
+        audiences: svc.audiences?.length ? svc.audiences : null,
         images,
         // No 'add_ons' key: add-ons are saved below as the provider's own
         // list, and replace_provider_services leaves them alone without it.
@@ -1215,7 +1216,7 @@ export async function loadProviderFromSupabase(
       serviceType: svc.service_type || '',
       hairTypesSuitable: svc.hair_types_suitable || [],
       skinTonesSuitable: svc.skin_tones_suitable || [],
-      audience: svc.audience || '',
+      audiences: audiencesOfRow(svc),
     });
   }
 

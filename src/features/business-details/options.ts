@@ -52,7 +52,7 @@ export const ALL_SPECIALTIES: string[] = [
  * stamped with a retired type must still see its proper label rather than the
  * raw DB code. The live CHECK constraint providers_service_category_check also permits
  * MALE and KIDS, which are deliberately NOT offered here: those describe an
- * audience, not a trade, and are set per-service (`services.audience`) and
+ * audience, not a trade, and are set per-service (`services.audiences`) and
  * per-promotion rather than as a whole business's type.
  *
  * Keys of SPECIALTIES_MAP must stay in step with these values — the specialty

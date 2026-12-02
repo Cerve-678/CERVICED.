@@ -1263,15 +1263,16 @@ const findProviders: Capability = {
       : null;
 
     // "men's haircut" / "for my daughter" — narrow to providers with at
-    // least one active service tagged services.audience for that audience,
+    // least one active service tagged services.audiences for that audience,
     // same "provider qualifies via any matching service" rule HomeScreen's
     // Male/Kids sections and the Search filter use. Distinct from the
     // category override above (MALE/KIDS as a whole-business category,
     // which almost no provider registers as) — this catches a HAIR
     // provider's individual "Men's Cut" service instead.
-    if (service.audience && facets) {
-      dbProviders = dbProviders.filter((p) => facets.services.get(p.id)?.some((s) => s.audience === service.audience));
-      work.push(`Kept those with services for ${service.audience}: ${dbProviders.length}`);
+    const wantedAudience = service.audience;
+    if (wantedAudience && facets) {
+      dbProviders = dbProviders.filter((p) => facets.services.get(p.id)?.some((s) => s.audiences.includes(wantedAudience)));
+      work.push(`Kept those with services for ${wantedAudience}: ${dbProviders.length}`);
     }
 
     // "someone who does volume lashes" asks for a person who offers THAT, not
