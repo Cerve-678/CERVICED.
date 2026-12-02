@@ -16,7 +16,7 @@ import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
-import { velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
+import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -1501,14 +1501,20 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     }
   });
 
-  it('runs its curtain down the whole page, the top and the content area alike', () => {
+  it('runs its curtain behind the whole page, with no pattern on the content area', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.curtainPage).toBe(true);
-    expect(velvet.pagePattern).toBe('curtain');
+    expect(velvet.pagePattern).toBeUndefined();
     for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
       expect(other.curtainPage).toBeUndefined();
-      expect(other.pagePattern).not.toBe('curtain');
     }
+  });
+
+  it('fits each line of the name by its own letters, so a line of capitals is not cut off', () => {
+    // Shared out by letter count, "BKN" got 3/10 of "BKN Studio"'s width and ran off the edge.
+    const name = velvetLineWidth('BKN Studio');
+    expect(velvetLineWidth('BKN')).toBeGreaterThan(name * 0.45);
+    expect(velvetLineWidth('Studio')).toBeLessThan(velvetLineWidth('BKN'));
   });
 
   it('works its metal out from the accent, with ink that reads on it', () => {

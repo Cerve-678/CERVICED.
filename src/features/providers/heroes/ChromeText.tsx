@@ -93,6 +93,13 @@ export interface ChromeTextProps {
   /** Lines it may break onto, at one shared size, when one line would shrink
    *  the letters below three quarters of `fontSize` (a long business name). */
   maxLines?: number;
+  /** How wide a line is, in sizes, when the face's letters differ too much
+   *  for one `advance` (a script's capitals against its small letters). */
+  measure?: (line: string) => number;
+  /** Points the drawing may run past its box on every side without being
+   *  cropped, for swashes and tails that reach beyond the letters. The box,
+   *  and so the layout, stays the same size. */
+  bleed?: number;
   accessibilityLabel?: string;
 }
 
@@ -114,6 +121,8 @@ export function ChromeText({
   glints = [],
   lineRatio = 1.3,
   maxLines = 1,
+  measure,
+  bleed = 0,
   accessibilityLabel,
 }: ChromeTextProps) {
   const [width, setWidth] = useState(0);
@@ -123,7 +132,9 @@ export function ChromeText({
   // Shrink to fit: the text's estimated width, plus the swell and the outline at each end.
   const room = Math.max(0, width - puff * 2 - 8);
   const fit = (line: string) => {
-    const estimate = line.length * (advance * fontSize + letterSpacing);
+    const estimate = measure
+      ? measure(line) * fontSize + line.length * letterSpacing
+      : line.length * (advance * fontSize + letterSpacing);
     return estimate > room && estimate > 0 ? Math.max(10, fontSize * (room / estimate)) : fontSize;
   };
   // A long name breaks onto more lines rather than shrinking to nothing.
@@ -176,7 +187,11 @@ export function ChromeText({
       accessibilityLabel={accessibilityLabel ?? text}
     >
       {width > 0 ? (
-        <Svg width={width} height={height} style={styles.svg}>
+        <Svg
+          width={width + bleed * 2}
+          height={height + bleed * 2}
+          style={[styles.svg, bleed > 0 && { position: "absolute", left: -bleed, top: -bleed }]}
+        >
           <Defs>
             {lines.map((_, l) => {
               const { top, foot } = bandsFor(l);
@@ -206,6 +221,7 @@ export function ChromeText({
               );
             })}
           </Defs>
+          <G transform={bleed > 0 ? `translate(${bleed} ${bleed})` : undefined}>
           {/* A soft shadow under the metal. */}
           {letters(() => ({ fill: "#000000", fillOpacity: 0.14, stroke: "#000000", strokeOpacity: 0.14, strokeWidth: puff + 2 }), "shadow", depth + Math.max(1, Math.round(size * 0.04)))}
           {side}
@@ -223,6 +239,7 @@ export function ChromeText({
               <Circle r={1.6} fill="#FFFFFF" />
             </G>
           ))}
+          </G>
         </Svg>
       ) : null}
     </View>
