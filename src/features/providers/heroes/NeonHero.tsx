@@ -45,6 +45,7 @@ export function GlowText({
   tube,
   glow,
   strength = 1,
+  halos = [34, 16],
   numberOfLines,
 }: {
   children: string;
@@ -53,10 +54,13 @@ export function GlowText({
   glow: string;
   /** Scales the halo: 1 for the sign, less for headings. */
   strength?: number;
+  /** The halo layers' blur radii, widest first: more layers glow brighter. */
+  halos?: number[];
   numberOfLines?: number;
 }) {
   const layer = (radius: number) => (
     <Text
+      key={radius}
       style={[style, styles.glowLayer, { color: glow, textShadowColor: glow, textShadowRadius: radius * strength }]}
       numberOfLines={numberOfLines}
       accessible={false}
@@ -67,8 +71,7 @@ export function GlowText({
   );
   return (
     <View>
-      {layer(34)}
-      {layer(16)}
+      {halos.map(layer)}
       <Text style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines}>
         {children}
       </Text>
