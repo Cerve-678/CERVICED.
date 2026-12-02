@@ -685,7 +685,7 @@ function findabilityGaps(service: DbService): string[] {
   })) gaps.push('No tags');
   const problem = descriptionProblem(service.description, service.name);
   if (problem) gaps.push(DESCRIPTION_PROBLEM_LABEL[problem]);
-  if (!service.audience) gaps.push('Who it’s for');
+  if (!service.audiences?.length) gaps.push('Who it’s for');
   return gaps;
 }
 

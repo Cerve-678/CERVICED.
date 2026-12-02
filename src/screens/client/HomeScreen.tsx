@@ -462,7 +462,7 @@ export default function HomeScreen() {
   useReshuffleWhenHidden(navigation, reshuffleBrowseRails);
   const [availabilityBySlug, setAvailabilityBySlug] = useState<Map<string, ProviderAvailabilityInfo>>(new Map());
 
-  // Per-service audience refinement (services.audience) for the Male/Kids
+  // Per-service audience refinement (services.audiences) for the Male/Kids
   // sections — a provider whose whole business isn't registered as MALE/KIDS
   // can still have one service tagged for that audience (e.g. a hair salon
   // with a "Men's Cut"). providerIds widens which providers qualify for the
@@ -1162,7 +1162,7 @@ export default function HomeScreen() {
         </ScrollView>
       )}
 
-      {/* Actual matching service listings (services.audience =
+      {/* Actual matching service listings (services.audiences holding
           'men'), not just provider tiles — a HAIR provider with one
           "Men's Cut" service shows that specific service here even
           though their whole business isn't registered as MALE. Pulled
@@ -1227,7 +1227,7 @@ export default function HomeScreen() {
         <ProviderRail providers={kidsProvidersDisplay} keyPrefix="kids" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
       )}
 
-      {/* Actual matching service listings (services.audience =
+      {/* Actual matching service listings (services.audiences holding
           'kids'), same reasoning as the Male section above. Pulled while
           AUDIENCE_SERVICE_PHOTOS_ENABLED is off, see FUTURE_LOGIC.md. */}
       {AUDIENCE_SERVICE_PHOTOS_ENABLED && kidsServiceCards.length > 0 && (

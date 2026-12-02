@@ -206,7 +206,7 @@ export interface FacetService {
   id: string;
   price: number | null;
   priceMax: number | null;
-  audience: string | null;
+  audiences: string[];
   skinTones: string[];
 }
 
@@ -296,7 +296,7 @@ export async function getProviderServiceFacets(
     supabase
       .from("services")
       .select(
-        "id, provider_id, price, price_max, audience, skin_tones_suitable, name, tags, technique_tags, outcome_tags, occasion_tags, trend_names, providers!inner(has_gone_live, is_active)",
+        "id, provider_id, price, price_max, audiences, skin_tones_suitable, name, tags, technique_tags, outcome_tags, occasion_tags, trend_names, providers!inner(has_gone_live, is_active)",
       )
       .eq("is_active", true)
       .eq("providers.has_gone_live", true)
@@ -334,7 +334,7 @@ export async function getProviderServiceFacets(
       id: row.id as string,
       price: (row.price as number | null) ?? null,
       priceMax: (row.price_max as number | null) ?? null,
-      audience: (row.audience as string | null) ?? null,
+      audiences: (row.audiences as string[] | null) ?? [],
       skinTones: (row.skin_tones_suitable as string[] | null) ?? [],
     });
     services.set(providerId, own);

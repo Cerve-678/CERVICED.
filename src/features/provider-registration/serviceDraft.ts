@@ -1,11 +1,9 @@
 import type { ServiceImageDraft } from '../../services/providerRegistrationService';
 import type { ServiceTypeKey } from '../../constants/serviceTypes';
+import type { ServiceAudienceKey } from '../providers/serviceTags';
 
 export type ProviderServiceType = ServiceTypeKey | '';
 
-// '' = not stated, read as "everyone" by the app — mirrors the live
-// services_audience_check constraint (NULL or one of these three values).
-export type ProviderServiceAudience = 'women' | 'men' | 'kids' | 'everyone' | '';
 
 export interface ServiceTemplateSeed {
   name?: string;
@@ -44,7 +42,8 @@ export interface ProviderServiceDraft {
   serviceType: ProviderServiceType;
   hairTypesSuitable: string[];
   skinTonesSuitable?: string[];
-  audience: ProviderServiceAudience;
+  /** Who it's for; empty = not stated, read as everyone. */
+  audiences: ServiceAudienceKey[];
 }
 
 // Date.now() alone can return the same millisecond for two drafts created in
@@ -88,7 +87,7 @@ export function createServiceDraft(template?: ServiceTemplateSeed | null): Provi
     serviceType: template?.serviceType ?? '',
     hairTypesSuitable: [],
     skinTonesSuitable: [],
-    audience: '',
+    audiences: [],
   };
 }
 

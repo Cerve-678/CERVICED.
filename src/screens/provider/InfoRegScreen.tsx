@@ -140,6 +140,7 @@ import {
   TREND_NAMES_BY_CATEGORY,
   DESCRIPTION_PROBLEM_COPY,
   TAG_GROUP_KEYS,
+  audiencesOfRow,
   descriptionProblem,
   hasNoTags,
   inferCategoryKind,
@@ -147,7 +148,9 @@ import {
   parseTypedTags,
   suggestServiceDetails,
   tagLabel,
+  toggleAudience,
   type CategoryKind,
+  type ServiceAudienceKey,
   type ServiceTagGroups,
   type ServiceTemplate,
 } from '../../features/providers/serviceTags';
@@ -350,9 +353,9 @@ interface ServiceData {
   // Hair types this service suits (HAIR_TYPES vocabulary). Empty = suits all.
   hairTypesSuitable: string[];
   skinTonesSuitable?: string[];
-  // Who this specific service is for. '' = not stated, read as "everyone" —
-  // mirrors the live services_audience_check constraint.
-  audience: 'women' | 'men' | 'kids' | 'everyone' | '';
+  // Who this specific service is for: any mix of women, men and kids, or
+  // everyone alone. Empty = not stated, read as "everyone".
+  audiences: ServiceAudienceKey[];
 }
 
 // Categories where a patch test is standard professional practice before the
@@ -362,6 +365,13 @@ interface ServiceData {
 // MUA aren't defaulted on: patch testing isn't standard practice for most
 // services in those categories. This only affects the default shown when
 // adding a new service — never overrides a value the provider already set.
+/** Who a draft is for. A draft kept on the phone from before "Who's it
+ *  for?" took several answers carries the single `audience` instead. */
+function audiencesOfDraft(service: ServiceData | null | undefined): ServiceAudienceKey[] {
+  if (!service) return [];
+  return audiencesOfRow(service as { audiences?: string[] | null; audience?: string | null });
+}
+
 const PATCH_TEST_DEFAULT_CATEGORIES: ReadonlySet<CategoryKind> = new Set(['HAIR', 'LASHES', 'BROWS', 'AESTHETICS']);
 
 
@@ -1037,7 +1047,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   const [trendNames, setTrendNames] = useState<string[]>(service?.trendNames || []);
   const [trendInput, setTrendInput] = useState('');
   const [serviceType, setServiceType] = useState<ServiceData['serviceType']>(service?.serviceType || '');
-  const [audience, setAudience] = useState<ServiceData['audience']>(service?.audience || '');
+  const [audiences, setAudiences] = useState<ServiceAudienceKey[]>(() => audiencesOfDraft(service));
   // Until the provider changes a tag (or who it's for) themselves, those
   // follow the name as it's typed — see the suggestion effect below. After
   // that they're the provider's and typing changes nothing.
@@ -1110,7 +1120,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
       setSelectedOccasions(merged.occasionTags);
       setTrendNames(merged.trendNames);
     }
-    if (who) setAudience(next.audience);
+    if (who) setAudiences(next.audiences);
   };
 
   React.useEffect(() => {
@@ -1133,13 +1143,14 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
     setTrendNames(service?.trendNames || []);
     setTrendInput('');
     setServiceType(service?.serviceType || '');
-    setAudience(service?.audience || '');
+    const openedAudiences = audiencesOfDraft(service);
+    setAudiences(openedAudiences);
     setTagsTouched(false);
     setAudienceTouched(false);
     const opened = tagGroupsOf(service);
     const offerTags = !isEditing || hasNoTags(opened);
-    if (offerTags || !service?.audience) {
-      applySuggestions(service?.name || '', opened, offerTags, !service?.audience);
+    if (offerTags || openedAudiences.length === 0) {
+      applySuggestions(service?.name || '', opened, offerTags, openedAudiences.length === 0);
     }
     setIsPregnancySafe(service?.isPregnancySafe ?? true);
     setPatchTestRequired(service?.patchTestRequired ?? (!service && PATCH_TEST_DEFAULT_CATEGORIES.has(catKey)));
@@ -1177,7 +1188,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   const handleNameChange = (text: string) => {
     setName(text);
     const tags = offerSuggestions && !tagsTouched;
-    const who = !audienceTouched && !service?.audience;
+    const who = !audienceTouched && audiencesOfDraft(service).length === 0;
     if (tags || who) applySuggestions(text, openedTags, tags, who);
   };
   // A suggestion outside a narrowed subcategory's list stays a chip after
@@ -1293,7 +1304,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
       : isEditing ? null
       : descriptionIssue ? DESCRIPTION_PROBLEM_COPY[descriptionIssue]
       : hasNoTags(tagsNow) ? 'Tick at least one tag below, so clients searching for it can find this service.'
-      : !audience ? 'Choose who this service is for.'
+      : audiences.length === 0 ? 'Choose who this service is for.'
       : null;
     if (problem) {
       tapWarn();
@@ -1336,7 +1347,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
         serviceType,
         hairTypesSuitable,
         skinTonesSuitable,
-        audience,
+        audiences,
       }, pendingAddOns);
       onClose();
       if (then) onOpenPackOrForm?.(then);
@@ -1368,7 +1379,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
   // Infill / Removal, a makeup one gets Event / Trial / Lesson.
   const serviceTypeOptions = useMemo(() => serviceTypeOptionsFor(catKey, serviceType), [catKey, serviceType]);
 
-  const SERVICE_AUDIENCE_OPTS: { value: ServiceData['audience']; label: string }[] = [
+  const SERVICE_AUDIENCE_OPTS: { value: ServiceAudienceKey; label: string }[] = [
     { value: 'everyone', label: tr('providerProfile.ui.everyone') },
     { value: 'women',    label: tr('providerProfile.opt.women') },
     { value: 'men',      label: tr('providerProfile.opt.men') },
@@ -1641,9 +1652,9 @@ const ServiceModal: React.FC<ServiceModalProps> = ({
                 <Text style={styles.serviceSheetHint}>{tr('providerSetup.service.audienceHint')}</Text>
                 <View style={styles.chipGrid}>
                   {SERVICE_AUDIENCE_OPTS.map(({ value, label }) => {
-                    const active = audience === value;
+                    const active = audiences.includes(value);
                     return (
-                      <TouchableOpacity key={value} style={[styles.chip, active && { backgroundColor: accentColor, borderColor: accentColor }]} onPress={() => { tapSelect(); setAudienceTouched(true); setAudience(active ? '' : value); }}>
+                      <TouchableOpacity key={value} style={[styles.chip, active && { backgroundColor: accentColor, borderColor: accentColor }]} onPress={() => { tapSelect(); setAudienceTouched(true); setAudiences(current => toggleAudience(current, value)); }} accessibilityRole="checkbox" accessibilityState={{ checked: active }}>
                         <Text style={[styles.chipText, active && styles.chipTextActive, active && { color: isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740' }]}>{label}</Text>
                       </TouchableOpacity>
                     );

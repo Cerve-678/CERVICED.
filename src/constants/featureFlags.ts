@@ -38,7 +38,7 @@ export const EMERGENCY_BOOKINGS_ENABLED = false;
 export const STRIPE_CONNECT_PAYOUTS_ENABLED = true;
 
 // The "Popular Men's/Kids' Services" photo rail on HomeScreen's Male/Kids
-// sections — actual matching services.audience-tagged services shown as
+// sections — actual matching services.audiences-tagged services shown as
 // PortfolioCard photo tiles (tap → that service's booking modal), fetched via
 // getDiscoverServices(undefined, 15, audience). Off pulls only this photo
 // rail and its fetch; the Male/Kids sections themselves (provider tiles,

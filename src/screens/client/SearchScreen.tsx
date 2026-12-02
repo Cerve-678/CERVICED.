@@ -154,7 +154,7 @@ interface FilterOptions {
   // suitable is the per-service refinement shown once a service is picked.
   hairType?: string;
   skinTone?: string;
-  // Matches against the per-service services.audience column, derived from the
+  // Matches against the per-service services.audiences column, derived from the
   // tags getProviderServiceFacets already fetched for the result set (no round
   // trip of its own) — a provider qualifies if ANY of
   // their active services is tagged for this audience, same "provider

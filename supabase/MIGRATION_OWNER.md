@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-02 (who a service is for takes several answers; more service types)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261202110000 | `service_audiences_and_more_types` | **APPLIED 2026-12-02** on the user's "Apply after a dry run", via `supabase db query --linked -f` from the main folder, in one transaction with its `schema_migrations` row. Live max before was `20261202100000`, re-checked at apply time; lock taken on branch feat/service-types-and-audience-multi; every open PR's migration is below the frontier (newest #415 `20261110130000`). Adds `services.audiences text[]` + `services_audiences_check` (women/men/kids, or everyone alone), backfills from `audience`, and the `services_sync_audiences` trigger that keeps the old single column in step for app builds already on phones. Redefines from live, each behind an md5 guard: `replace_provider_services` (`398ce5f2…`, stores `audiences` when the payload has it), `search_audience_words` (`4bc55714…`, matches each audience as a word), `search_services_ranked` (`8453d49a…`, passes the list joined). Widens `services_service_type_check` with signature, bespoke, corrective, transformation, preventative, relaxation, beginner_friendly, advanced. Forced-rollback dry runs first (trigger both ways, everyone+men refused, new type accepted, search unchanged for mens haircut / kids braids / womens lashes / facial; "nails" reorders tied rows after any rewrite of the rows, a no-op `UPDATE` alone does the same). Verified live: version recorded (live max), 68 services with a list, 0 out of step, trigger and both checks present, anon can read and authenticated can update `audiences`, RPC still SECURITY DEFINER. Note: open PR #230 redefines `search_services_ranked` from an older body; it would need rebasing onto this one. |
+
 ### Applied 2026-12-02 (hero photos show in the order they were picked)
 
 | Version | Name | Status |
