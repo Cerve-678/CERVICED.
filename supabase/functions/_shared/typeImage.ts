@@ -41,16 +41,26 @@ export const TYPE_MAX_LENGTH = 90;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** Reads and checks the query: anything out of range is refused, not fixed. */
+/** The only sizes, widths and spacings the emails use. */
+const SIZES = new Set([22, 27, 40, 46]);
+const WIDTHS = new Set([200, 340]);
+const SPACINGS = new Set([0.4, 1.6, 6]);
+const KNOWN_PARAMS = new Set(['t', 's', 'w', 'ls', 'v', 'sig']);
+
+/**
+ * Reads and checks the query: anything else is refused, not fixed. Only the
+ * exact numbers the emails use and no extra params, so the same picture has
+ * one link and the cache works (security review, 2026-12-02).
+ */
 export function parseTypeRequest(params: URLSearchParams): TypeRequest | null {
+  for (const key of params.keys()) if (!KNOWN_PARAMS.has(key)) return null;
   const text = (params.get('t') ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
   const size = Number(params.get('s'));
   const width = Number(params.get('w'));
   const letterSpacing = Number(params.get('ls') ?? '0');
   if (!text || text.length > TYPE_MAX_LENGTH || !TYPE_CHARSET.test(text)) return null;
-  if (!Number.isFinite(size) || size < 12 || size > 64) return null;
-  if (!Number.isFinite(width) || width < 60 || width > 440) return null;
-  if (!Number.isFinite(letterSpacing) || letterSpacing < 0 || letterSpacing > 10) return null;
+  if (!SIZES.has(size) || !WIDTHS.has(width) || !SPACINGS.has(letterSpacing)) return null;
+  if (!/^\d+(\.\d)?$/.test(params.get('s') ?? '') || !/^\d+$/.test(params.get('w') ?? '') || !/^\d+(\.\d)?$/.test(params.get('ls') ?? '')) return null;
   return { text, size, width, letterSpacing };
 }
 

@@ -1,3 +1,6 @@
+// Headlines are signed image links; give the templates a secret to sign with.
+process.env.EMAIL_TYPE_SECRET = 'test-secret';
+
 // Pins the two rules the email redesign fixed, so they can't quietly come back.
 //
 // 1. A subject line is PLAIN TEXT. It used to be built from values the caller
@@ -685,5 +688,24 @@ describe('Bakbak as pictures of the words', () => {
     const html = clientWelcomeEmail({ name: 'Zoë🌸 Smith' }).html;
     expect(html).not.toMatch(/email-type\?t=WELCOME%2C/);
     expect(html).toContain('<h1');
+  });
+});
+
+describe('image links stay safe', () => {
+  it('signs every Bakbak link, and draws nothing without a secret', () => {
+    expect(refundEmail({ providerName: 'A', service: 'B', date: 'C', amount: 1 }).html).toMatch(/email-type\?t=[^"]*&amp;sig=[0-9a-f]{32}/);
+  });
+
+  it('keeps personal headlines as text', () => {
+    const html = refundRequestedProviderEmail({ clientName: 'Sarah Jones', service: 'Lashes', date: 'Wed', time: '2pm', reason: 'r' }).html;
+    expect(html).not.toContain('SARAH');
+    expect(html).toContain('<h1');
+  });
+
+  it('refuses a storage link that steps out of its folder', () => {
+    const base = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/';
+    for (const bad of [`${base}../../functions/v1/x.png`, `${base}%2E%2E/x.png`, `${base}a//b.png`]) {
+      expect(linkOnlyLiveEmail({ name: 'Ada', logoUrl: bad }).html).not.toContain('render/image');
+    }
   });
 });

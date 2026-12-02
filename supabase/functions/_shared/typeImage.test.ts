@@ -19,8 +19,8 @@ const q = (o: Record<string, string>) => new URLSearchParams(o);
 
 describe('parseTypeRequest', () => {
   it('reads the text in capitals', () => {
-    expect(parseTypeRequest(q({ t: 'See you  Wednesday', s: '27', w: '340' }))).toEqual({
-      text: 'SEE YOU WEDNESDAY', size: 27, width: 340, letterSpacing: 0,
+    expect(parseTypeRequest(q({ t: 'See you  Wednesday', s: '27', w: '340', ls: '0.4' }))).toEqual({
+      text: 'SEE YOU WEDNESDAY', size: 27, width: 340, letterSpacing: 0.4,
     });
   });
 
@@ -29,7 +29,15 @@ describe('parseTypeRequest', () => {
     expect(parseTypeRequest(q({ t: 'x'.repeat(91), s: '27', w: '340' }))).toBeNull();
     expect(parseTypeRequest(q({ t: 'Hi', s: '200', w: '340' }))).toBeNull();
     expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '9999' }))).toBeNull();
-    expect(parseTypeRequest(q({ t: '', s: '27', w: '340' }))).toBeNull();
+    expect(parseTypeRequest(q({ t: '', s: '27', w: '340', ls: '0.4' }))).toBeNull();
+  });
+
+  it('only takes the exact numbers the emails use, and no extra params', () => {
+    // Otherwise s=27.0001 and friends make endless links for one picture.
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27.0001', w: '340', ls: '0.4' }))).toBeNull();
+    expect(parseTypeRequest(q({ t: 'Hi', s: '2.7e1', w: '340', ls: '0.4' }))).toBeNull();
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '341', ls: '0.4' }))).toBeNull();
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4', x: '1' }))).toBeNull();
   });
 });
 

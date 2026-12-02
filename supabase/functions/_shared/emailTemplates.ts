@@ -57,6 +57,7 @@
 
 import { escapeHtml as esc } from './escapeHtml.ts';
 import { TYPE_CHARSET, TYPE_MAX_LENGTH } from './typeImage.ts';
+import { signTypeLink, typeLinkPayload, typeSecret } from './typeSignature.ts';
 import type { MoneySummaryLine } from './payoutRetry.ts';
 
 // Every email is light only, whatever the reader's mail app is set to (user,
@@ -256,7 +257,10 @@ function bakbak(P: EmailPalette, html: string, opts: { size: number; width: numb
   const words = plainWords(html);
   const text = words.toUpperCase();
   if (!text || text.length > TYPE_MAX_LENGTH || !TYPE_CHARSET.test(text)) return null;
-  const src = `${TYPE_URL}?t=${encodeURIComponent(text)}&s=${opts.size}&w=${opts.width}&ls=${opts.spacing}&v=1`;
+  const secret = typeSecret();
+  if (!secret) return null;
+  const payload = typeLinkPayload(text, opts.size, opts.width, opts.spacing);
+  const src = `${TYPE_URL}?${payload}&sig=${signTypeLink(payload, secret)}`;
   // Alt in the words' own case, set in capitals by the style, so a screen
   // reader reads a sentence rather than shouting it.
   return `<img src="${esc(src)}" alt="${esc(words)}" width="${opts.width}" style="display:block;margin:0 auto;width:${opts.width}px;max-width:100%;height:auto;border:0;font-family:${DISPLAY};font-size:${opts.size}px;line-height:1.1;letter-spacing:${opts.spacing}px;text-transform:uppercase;color:${P.text};text-align:center;" />`;
@@ -268,11 +272,17 @@ function eyebrow(P: EmailPalette, label: string) {
       <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;text-align:center;line-height:1.4;padding-top:26px;">${label}</p>`;
 }
 
-function headline(P: EmailPalette, title: string) {
-  const picture = bakbak(P, title, { size: 27, width: 340, spacing: 0.4 });
-  return picture
+/**
+ * `picture: false` keeps a headline as text when it carries something personal
+ * we'd rather not put in an image link (a client's name in a refund request,
+ * a provider-written Info Pack title, our own inbox's reports): image links
+ * pass through mail providers' proxies and our logs.
+ */
+function headline(P: EmailPalette, title: string, picture = true) {
+  const picture_ = picture ? bakbak(P, title, { size: 27, width: 340, spacing: 0.4 }) : null;
+  return picture_
     ? `
-      <div style="padding-top:8px;">${picture}</div>`
+      <div style="padding-top:8px;">${picture_}</div>`
     : `
       <h1 style="font-family:${DISPLAY};font-weight:400;color:${P.text};font-size:27px;letter-spacing:0.4px;line-height:1.08;text-transform:uppercase;text-align:center;padding-top:8px;">${title}</h1>`;
 }
@@ -461,7 +471,11 @@ function croppedImage(url: string, width: number, height: number): string | null
   const u = url.trim().split('?')[0];
   if (!u.startsWith(STORAGE_PUBLIC)) return null;
   if (!/^[A-Za-z0-9:/._~%+=-]+$/.test(u)) return null;
-  return `${STORAGE_RENDER}${u.slice(STORAGE_PUBLIC.length)}?width=${width * 2}&height=${height * 2}&resize=cover`;
+  // Nothing that could step out of the storage folder once a mail client
+  // tidies the path: no dot segments, encoded or not, and no empty segments.
+  const rest = u.slice(STORAGE_PUBLIC.length);
+  if (/\.\.|%2e|\/\//i.test(rest)) return null;
+  return `${STORAGE_RENDER}${rest}?width=${width * 2}&height=${height * 2}&resize=cover`;
 }
 
 /**
@@ -1394,7 +1408,7 @@ export function infoPackEmail(params: {
       preview: `For your ${e.service} on ${e.date}.`,
       content:
         eyebrow(P, `Info Pack · from ${e.providerName}`) +
-        headline(P, e.title) +
+        headline(P, e.title, false) +
         standfirst(P, `${e.providerName} sent you this for your ${e.service} on ${e.date} at ${e.time}.`) +
         lede(P, plainTextHtml(params.content)) +
         manageInAppLine(P, e.providerName, params.manageUrl),
@@ -1486,7 +1500,7 @@ export function refundRequestedProviderEmail(params: {
       preview: `${e.clientName} has asked for a refund on ${e.service} (${e.date}).`,
       content:
         eyebrow(P, 'Refund requested') +
-        headline(P, `${e.clientName} has asked for a refund`) +
+        headline(P, `${e.clientName} has asked for a refund`, false) +
         standfirst(P, 'Read their note in the CERVICED app, then either refund it or pass it to Cerviced to review.') +
         rows(P, [
           ['Reason', e.reason],
@@ -1547,7 +1561,7 @@ export function supportRequestEmail(params: {
       preview: `${esc(params.category)} — ${esc(params.reporter)}`,
       content:
         eyebrow(P, `${esc(params.ticketRef)} &middot; ${esc(params.category)}`) +
-        headline(P, esc(params.reporter)) +
+        headline(P, esc(params.reporter), false) +
         `
       <div style="border-left:3px solid ${P.accent};padding:2px 0 2px 16px;margin-bottom:26px;">
         <p style="font-family:${BODY};color:${P.text};font-size:15px;line-height:1.75;white-space:pre-wrap;">${esc(params.description)}</p>
@@ -1608,7 +1622,7 @@ export function waitlistSignupEmail(params: {
       preview: `New ${who} on the waitlist in ${esc(params.postcodeArea)}`,
       content:
         eyebrow(P, `Waitlist &middot; ${who}`) +
-        headline(P, esc(name)) +
+        headline(P, esc(name), false) +
         panel(
           P,
           'Sign-up',
@@ -1705,7 +1719,7 @@ export function bankDisputeSupportEmail(params: {
       preview: `${esc(params.amount)}: ${esc(params.title)}`,
       content:
         eyebrow(P, 'Bank dispute') +
-        headline(P, esc(params.title)) +
+        headline(P, esc(params.title), false) +
         panel(
           P,
           'What we know',
