@@ -565,6 +565,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.chooseYourReleaseDayAndTime2':
     'Wähle Freigabetag und Uhrzeit. Nötig zum Speichern',
   'providerProfile.ui.cleanNeutralGrey': 'Klares neutrales Grau',
+  'providerProfile.ui.softGreyWithABlackAccent': 'Sanftes Grau mit schwarzem Akzent',
   'providerProfile.ui.cleanSansSerifsWithATwist': 'Klare serifenlose Schriften mit Twist',
   'providerProfile.ui.cleanWhiteWarmingIntoGoldWith':
     'Klares Weiß, das in Gold übergeht, mit poliertem Goldakzent',

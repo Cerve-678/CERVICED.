@@ -570,6 +570,7 @@ export const providerProfile = {
   'providerProfile.ui.chooseYourReleaseDayAndTime2':
     'Choose your release day and time. Needed before you can save',
   'providerProfile.ui.cleanNeutralGrey': 'Clean neutral grey',
+  'providerProfile.ui.softGreyWithABlackAccent': 'Soft grey with a black accent',
   'providerProfile.ui.cleanSansSerifsWithATwist': 'Clean sans-serifs with a twist',
   'providerProfile.ui.cleanWhiteWarmingIntoGoldWith':
     'Clean white warming into gold, with a polished-gold accent',
