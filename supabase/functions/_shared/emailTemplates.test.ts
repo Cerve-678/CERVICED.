@@ -644,3 +644,25 @@ describe('pictures in emails', () => {
     expect(html).not.toContain('evil.example');
   });
 });
+
+describe('the provider logo', () => {
+  const logo = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/p1/logo.png';
+
+  it('sits beside their page link in the live email', () => {
+    const html = linkOnlyLiveEmail({ name: 'Ada', businessName: 'Ada Lashes', logoUrl: logo, pageUrl: 'https://www.cerviced.co/@adalashes' }).html;
+    expect(html).toContain(`url('${logo}')`);
+    expect(html).toContain('cerviced.co/<br />@adalashes');
+    expect(html).toContain('Clients see');
+  });
+
+  it('falls back to the tiles when there is no logo an email can show', () => {
+    const html = linkOnlyLiveEmail({ name: 'Ada', logoUrl: null, pageUrl: 'https://www.cerviced.co/@adalashes' }).html;
+    expect(html).not.toContain('Clients see');
+    expect(html).toContain('Keep it fresh');
+  });
+
+  it('opens the welcome on our photos until they add a logo', () => {
+    expect(providerWelcomeEmail({ name: 'Ada', logoUrl: logo }).html).toContain(`url('${logo}')`);
+    expect(providerWelcomeEmail({ name: 'Ada' }).html).toContain('brand/cornrows.jpg');
+  });
+});
