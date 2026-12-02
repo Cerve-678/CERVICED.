@@ -5,7 +5,7 @@
 
 #generated
 
-**4658 functions** across **748 files**.
+**4659 functions** across **748 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -326,7 +326,7 @@
 - `policyImages.ts` — band · channelMedian · **edgeColoursFromPixels** · hex · **policyImageEdges** · **policyImageFields** · **policyImageUrls** · **prunePolicyImageEdges**
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
-- `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
+- `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `profileMapper.ts` — **mapProviderProfileData**
 - `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **RuledJumpBar** · **sectionBand** · **SectionFrame** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
@@ -362,7 +362,7 @@
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
 - `ChromeText.tsx` — **balancedLines** · bandsFor · **ChromeDrop** · **ChromeSheen** · **ChromeText** · fit · letters · onLayout · tryFrom
 - `CollageHero.tsx` — **CollageHero** · **collageTagline** · **collageTiles**
-- `CrossoverHero.tsx` — circle · **CrossoverHero** · **CrossoverTitle** · **crossoverWords** · scriptGlow
+- `CrossoverHero.tsx` — circle · **CrossoverHero** · **CrossoverScript** · **CrossoverTitle** · **crossoverWords**
 - `DemureHeroes.tsx` — **BowHero** · **HushBoxes** · **HushHero** · **LoungeHero** · **SoftFocusHero** · **StripesHero** · **stripesHeroColour**
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**

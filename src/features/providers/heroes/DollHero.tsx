@@ -37,6 +37,11 @@ export function dollStops(accent: string): readonly (readonly [number, string])[
   ];
 }
 
+/** How far Parisienne's y, g and j hang under the baseline (0.45 of the
+ *  size), plus the dark rim and the shadow round them, so ChromeText's box
+ *  reaches their tails (owner, 2026-12-02: the name's y and j were cut off). */
+export const PARISIENNE_DESCENT = 0.58;
+
 /** Polished silver without its black horizon line, for Chrome Doll's top. */
 export const DOLL_SILVER: readonly (readonly [number, string])[] = [
   [0, "#7D8894"], [0.2, "#E3E8ED"], [0.45, "#FFFFFF"], [0.62, "#B9C0C8"], [0.82, "#D2D8DE"], [1, "#FFFFFF"],
@@ -96,6 +101,7 @@ export function DollHero({
         // Parisienne's real letter width, so a long name breaks onto two lines instead of running off the edges.
         advance={0.52}
         lineRatio={1.55}
+        descent={PARISIENNE_DESCENT}
         stops={dollStops(accent)}
         // A dark ink rim, as the section titles have on the page.
         outline="#1C1E22"

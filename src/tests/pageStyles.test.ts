@@ -13,7 +13,7 @@ import { desktopProgramName, desktopWindowTitle } from '../features/providers/he
 import { antonWidth, objectNameLayout } from '../features/providers/heroes/ObjectHero';
 import { balancedLines } from '../features/providers/heroes/ChromeText';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
-import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
+import { PARISIENNE_DESCENT, dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
@@ -1578,5 +1578,11 @@ describe('Crossover (owner, 2026-12-01, from the bbukkstheebrand booking page)',
     expect(crossoverWords('custom', 'Before your appointment')).toEqual(['BEFORE YOUR', 'Appointment']);
     expect(crossoverWords('custom', 'Aftercare')).toEqual(['', 'Aftercare']);
     expect(crossoverWords('faq', null)).toEqual(['YOUR', 'Questions']);
+  });
+});
+
+describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut off)", () => {
+  it('leaves more room under the baseline than Parisienne’s 0.45 descenders', () => {
+    expect(PARISIENNE_DESCENT).toBeGreaterThan(0.45);
   });
 });

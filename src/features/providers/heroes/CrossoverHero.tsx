@@ -7,12 +7,16 @@
 // a dark page (heading 'crossCaps', CrossoverTitle). The top (hero
 // 'crossoverTop') has "THANK YOU FOR CHOOSING" over the whole name in a big
 // serif in the accent, what they do and their area in spaced caps, and up
-// to two chosen photos as overlapping circles on the right.
+// to two chosen photos as overlapping circles on the right with the logo as
+// a small third circle on them. The stars and Stay updated sit side by side
+// under it (owner, 2026-12-02: the logo, stars and Stay updated took a line
+// each).
 
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
+import { GlowText } from "./NeonHero";
 import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
@@ -22,7 +26,7 @@ export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
   about: ["THE ARTIST", "Meet"],
   policies: ["BOOKING", "Policies"],
   services: ["THE", "Menu"],
-  reviews: ["KIND", "Words"],
+  reviews: ["THE", "Reviews"],
   hours: ["BUSINESS", "Hours"],
   contact: ["CONTACT", "Me"],
   info: ["GOOD TO", "Know"],
@@ -46,9 +50,46 @@ export function crossoverWords(section: PageSectionKey, custom: string | null): 
   return [words.slice(0, -1).join(" ").toUpperCase(), last.charAt(0).toUpperCase() + last.slice(1)];
 }
 
-/** The handwritten word's soft glow, on a dark page only. */
-function scriptGlow(accent: string, dark: boolean): TextStyle | null {
-  return dark ? { textShadowColor: withAlpha(accent, 0.85), textShadowRadius: 12, textShadowOffset: { width: 0, height: 0 } } : null;
+/** Room above and below the handwritten word for its glow: iOS cuts a text
+ *  shadow off at the text's box, which showed as a square halo (owner,
+ *  2026-12-02). Padded in, then taken back with a margin, so layout is unchanged. */
+const GLOW_PAD = 18;
+
+/**
+ * Crossover's handwritten word, glowing on a light page as well as a dark one
+ * (owner, 2026-12-02: "more glowy"): Neon's layered halos (GlowText), with
+ * room round the letters so the glow fades out rather than stopping square.
+ */
+export function CrossoverScript({
+  text,
+  colour,
+  sheet,
+  style,
+  containerStyle,
+}: {
+  text: string;
+  colour: string;
+  /** The page's colour: a pale page takes a slightly softer halo. */
+  sheet: string;
+  style: StyleProp<TextStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  const dark = isDarkColor(sheet);
+  return (
+    <View style={styles.glowRoom}>
+      <View style={containerStyle}>
+        <GlowText
+          style={[style, styles.glowPad]}
+          tube={colour}
+          glow={dark ? colour : withAlpha(colour, 0.7)}
+          strength={dark ? 0.75 : 0.6}
+          numberOfLines={1}
+        >
+          {text}
+        </GlowText>
+      </View>
+    </View>
+  );
 }
 
 /**
@@ -80,24 +121,21 @@ export function CrossoverTitle({
   label?: string;
 }) {
   const [caps, script] = crossoverWords(section, custom);
-  const dark = isDarkColor(sheet);
   const scriptColour = accentOnSheet(accent, sheet, 3);
-  const scriptSize = Math.round(size * 2.5);
+  // A long word (a Custom section's own) drawn smaller to fit the page, at
+  // most 0.6 of the size down; the glow's layers must all be the same size,
+  // so it's sized here rather than with adjustsFontSizeToFit.
+  const fullSize = size * 2.5;
+  const scriptSize = Math.round(Math.max(fullSize * 0.6, Math.min(fullSize, SCRIPT_ROOM / Math.max(1, script.length * SCRIPT_ADVANCE))));
   const scriptFirst = section === "about" && !custom;
   const scriptText = script ? (
-    <Text
-      style={[
-        styles.script,
-        { color: scriptColour, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.5) },
-        scriptFirst ? { marginBottom: -Math.round(scriptSize * 0.72), marginRight: size * 3 } : { marginTop: caps ? -Math.round(scriptSize * 0.72) : 0, marginLeft: caps ? size * 2.2 : 0 },
-        scriptGlow(scriptColour, dark),
-      ]}
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.6}
-    >
-      {script}
-    </Text>
+    <CrossoverScript
+      text={script}
+      colour={scriptColour}
+      sheet={sheet}
+      style={[styles.script, { fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.5) }]}
+      containerStyle={scriptFirst ? { marginBottom: -Math.round(scriptSize * 0.72), marginRight: size * 3 } : { marginTop: caps ? -Math.round(scriptSize * 0.72) : 0, marginLeft: caps ? size * 2.2 : 0 }}
+    />
   ) : null;
   const capsText = caps ? (
     <Text
@@ -148,6 +186,8 @@ export function CrossoverHero({
   details: React.ReactNode;
 }) {
   const uris = photoUris.slice(0, 2);
+  // The circles' box: two photos overlap down it; the logo sits on its lower left.
+  const circlesHeight = uris.length > 1 ? CIRCLE + CIRCLE_DROP : CIRCLE + LOGO_CIRCLE * 0.45;
   // The name in the accent where it reads clearly on the top; where it
   // doesn't (a top in a shade of the accent), the top's own ink.
   const nameColour = contrastRatio(accent, groundColour) >= 3 ? accent : heroText;
@@ -185,26 +225,41 @@ export function CrossoverHero({
             {name.toUpperCase()}
           </Text>
           {phrase ? <Text style={[styles.what, { color: nameColour }]} numberOfLines={2}>{phrase.toUpperCase()}</Text> : null}
-          {area ? (
+          {area || tick ? (
             <View style={styles.pin}>
-              <Ionicons name="location-sharp" size={11} color={heroText} />
-              <Text style={[styles.pinText, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+              {area ? <Ionicons name="location-sharp" size={11} color={heroText} /> : null}
+              {area ? <Text style={[styles.pinText, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text> : null}
+              {tick}
             </View>
           ) : null}
         </View>
-        <View style={styles.circles}>
-          {uris.length > 0 ? uris.map((_, index) => circle(index)) : <View style={styles.logoOnly}>{renderLogo(112)}</View>}
-        </View>
+        {uris.length > 0 ? (
+          <View style={[styles.circles, { height: circlesHeight }]}>
+            {uris.map((_, index) => circle(index))}
+            {/* The logo as a third, smaller circle over the photos' lower left. */}
+            <View style={[styles.logoCircle, { top: circlesHeight - LOGO_CIRCLE - 6, backgroundColor: groundColour }]}>
+              <View style={styles.logoNoGap}>{renderLogo(LOGO_CIRCLE)}</View>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.logoOnly}><View style={styles.logoNoGap}>{renderLogo(112)}</View></View>
+        )}
       </View>
-      <View style={styles.foot}>
-        {uris.length > 0 ? <View style={styles.tickRow}>{renderLogo(40)}{tick}</View> : tick}
-        {details}
-      </View>
+      {/* The stars, years and Stay updated side by side, wrapping if they don't fit. */}
+      <View style={styles.foot}>{details}</View>
     </View>
   );
 }
 
-const CIRCLE = 124;
+/** The width a handwritten word has, and Mrs Saint Delafield's rough letter
+ *  width as a share of its size, for sizing a long word to fit. */
+const SCRIPT_ROOM = 290;
+const SCRIPT_ADVANCE = 0.42;
+
+const CIRCLE = 120;
+/** How far the second photo circle drops below the first. */
+const CIRCLE_DROP = CIRCLE * 0.7;
+const LOGO_CIRCLE = 60;
 
 const styles = StyleSheet.create({
   title: { alignItems: "center", alignSelf: "center", marginBottom: 16, maxWidth: "100%" },
@@ -212,19 +267,24 @@ const styles = StyleSheet.create({
   // The script's loops reach past its letters and RN clips outside the text
   // box (and iOS clips a text shadow at it): a 1.5x line and room either side.
   script: { fontFamily: "MrsSaintDelafield-Regular", paddingHorizontal: 18, textAlign: "center" },
-  wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 22 },
-  top: { flexDirection: "row", minHeight: 250 },
+  glowRoom: { marginVertical: -GLOW_PAD },
+  glowPad: { paddingVertical: GLOW_PAD },
+  wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 20 },
+  top: { flexDirection: "row", alignItems: "center" },
   left: { flex: 1, paddingTop: 8, paddingRight: 6, zIndex: 1 },
   kicker: { fontFamily: "Montserrat-ExtraBold", fontSize: 8, lineHeight: 12, letterSpacing: 2.6 },
-  name: { fontFamily: "DMSerifDisplay-Regular", marginTop: 18, letterSpacing: -0.4 },
+  name: { fontFamily: "DMSerifDisplay-Regular", marginTop: 16, letterSpacing: -0.4 },
   what: { fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 13, letterSpacing: 3, marginTop: 8 },
-  pin: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 20 },
+  pin: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 18 },
   pinText: { fontFamily: "Montserrat-ExtraBold", fontSize: 8, letterSpacing: 2.2, flexShrink: 1 },
-  circles: { width: CIRCLE + 40, height: CIRCLE * 1.8 },
+  circles: { width: CIRCLE + 40 },
   circle: { position: "absolute", width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, borderWidth: 3, overflow: "hidden" },
   circleOne: { top: 0, left: 0 },
-  circleTwo: { top: CIRCLE * 0.78, left: 40 },
-  logoOnly: { flex: 1, alignItems: "center", justifyContent: "center" },
-  foot: { alignItems: "center", marginTop: 10, gap: 8 },
-  tickRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  circleTwo: { top: CIRCLE_DROP, left: 40 },
+  // A ring of the top's own colour round the logo, so it reads as cut over the photos.
+  logoCircle: { position: "absolute", left: -6, padding: 3, borderRadius: LOGO_CIRCLE / 2 + 3 },
+  // HeroLogo keeps 20pt under itself; taken back so it sits where it's put.
+  logoNoGap: { marginBottom: -20 },
+  logoOnly: { width: 128, alignItems: "center", justifyContent: "center" },
+  foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 12, rowGap: 8, marginTop: 16 },
 });
