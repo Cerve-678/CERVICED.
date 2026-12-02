@@ -78,7 +78,10 @@ export function ProviderProfileQrSheet({
     if (!visible) setCopied(false);
   }, [visible]);
   const copyLink = useCallback(async () => {
-    if (!(await copyText(pageUrl))) {
+    // The short form, as Instagram shows links (owner, 2026-12-02): no
+    // https://www. Apps still make it tappable, and the bare domain sends
+    // visitors on to the www page.
+    if (!(await copyText(printedLink))) {
       await share();
       return;
     }
@@ -86,7 +89,7 @@ export function ProviderProfileQrSheet({
     setCopied(true);
     if (copiedTimer.current) clearTimeout(copiedTimer.current);
     copiedTimer.current = setTimeout(() => setCopied(false), 2000);
-  }, [pageUrl, share]);
+  }, [printedLink, share]);
 
   return (
     <Modal
