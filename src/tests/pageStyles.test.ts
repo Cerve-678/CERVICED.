@@ -4,7 +4,6 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
-import { typesetNameSize } from '../features/providers/heroes/TypesetHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
@@ -23,6 +22,8 @@ import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageSt
 import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
+import { buildProviderPagePalette } from '../features/providers/page/providerPagePalette';
+import { samplePageProvider } from '../web/dev/samplePageProvider';
 import {
   DEFAULT_PAGE_STYLE,
   romanNumeral,
@@ -60,7 +61,7 @@ import { LATTE_POUR, latteBand, latteGlass, latteInk, latteShade, latteStops } f
 import { moodboardNameLines, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
 import { heroPhotoSlotAspect } from '../constants/pageStyles';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
-import { detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
+import { detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
 
 describe('page style in the stored theme key', () => {
   it('reads keys saved before page styles existed as Classic', () => {
@@ -145,7 +146,9 @@ describe('page styles', () => {
     // its own face (heroNameFont), so no two tops look the same.
     // Sheer Floating and Sheer Boxed are Sheer's own top without the logo's
     // ring, on purpose (owner, 2026-12-01): they differ in what's under it.
-    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil)
+    // Typeset and Serenade share one line with the name (owner, 2026-12-02),
+    // lettered in spaced caps on one and metal script on the other.
+    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil && s.key !== 'serenade')
       .map(s => `${s.hero}:${s.heroNameFont?.fontFamily ?? ''}`);
     expect(new Set(heroes).size).toBe(heroes.length);
   });
@@ -1634,46 +1637,47 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
   });
 });
 
-describe('Typeset (owner, 2026-12-02: "one similar to collage, text")', () => {
-  it('is Collage\'s page with a top of type only, and no photos to pick', () => {
+describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
+  it('are the only styles with no content area, each opening on one line with the name', () => {
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade']);
+    expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
+    for (const key of ['typeset', 'serenade']) {
+      const style = getPageStyle(key);
+      expect(heroPhotoPickLimit(style)).toBe(0);
+      // The stars and the rest sit in a row under the name, in the page's ink, not on a card.
+      expect(detailsSideBySide(style)).toBe(true);
+      expect(detailsSitOnCard(style)).toBe(false);
+    }
+    // It opens on a line of type, so it keeps the usual start.
+    expect(heroTopPadding('nameLine', false, 140)).toBe(100);
+  });
+
+  it('gives Typeset Collage\'s sections', () => {
     const typeset = getPageStyle('typeset');
     const collage = getPageStyle('collage');
-    expect(typeset.hero).toBe('typeTop');
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'typeset')) expect(other.hero).not.toBe('typeTop');
     for (const part of ['heading', 'cards', 'policies', 'serviceLayout', 'buttonShape', 'pairedHoursContact', 'tallPortrait', 'nameFontPickable'] as const) {
       expect(typeset[part]).toBe(collage[part]);
     }
-    expect(heroPhotoPickLimit(typeset)).toBe(0);
-    // It opens on a rule, not an edge-to-edge photo, so it keeps the usual start.
-    expect(heroTopPadding('typeTop', false, 140)).toBe(100);
   });
 
-  it('sizes the name down as it gets longer', () => {
-    expect(typesetNameSize('Halo')).toBeGreaterThan(typesetNameSize('Halo Beauty Bar'));
-    expect(typesetNameSize('Halo Beauty Bar')).toBeGreaterThan(typesetNameSize('The Halo Beauty Studio'));
-  });
-});
-
-describe('Serenade (owner, 2026-12-02: cursive, "Velvet and Duet merge")', () => {
-  it('takes Duet\'s welcome-card policies and logo ring and Velvet\'s curtain, boxes and metal, with script titles of its own', () => {
+  it('gives Serenade script titles of its own, Duet\'s policies and logo ring, and Velvet\'s curtain, boxes and metal', () => {
     const serenade = getPageStyle('serenade');
     const duet = getPageStyle('duet');
     const velvet = getPageStyle('velvet');
-    expect(serenade.hero).toBe('serenadeCard');
     expect(serenade.heading).toBe('scriptTab');
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'serenade')) {
-      expect(other.hero).not.toBe('serenadeCard');
-      expect(other.heading).not.toBe('scriptTab');
-    }
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'serenade')) expect(other.heading).not.toBe('scriptTab');
     expect(serenade.policies).toBe(duet.policies);
     expect(serenade.logo).toBe(duet.logo);
     for (const part of ['cards', 'buttonShape', 'metalRows', 'curtainPage'] as const) {
       expect(serenade[part]).toBe(velvet[part]);
     }
-    expect(heroPhotoPickLimit(serenade)).toBe(0);
   });
 
-  it('draws its stars and slots on the welcome card, and says what they do under Additional Information as Duet does', () => {
-    expect(detailsSitOnCard(getPageStyle('serenade'))).toBe(true);
+  it('inks the name line for the page colour, since the whole page is that colour', () => {
+    const provider = (theme: string) => ({ ...samplePageProvider('typeset'), profileTheme: theme, hasCustomGradient: false, backgroundImage: null });
+    const pale = buildProviderPagePalette(provider(encodeThemeKey('app', '#FAF7F2', undefined, undefined, 'typeset')) as never);
+    expect(pale.heroText).toBe('#26201E');
+    const dark = buildProviderPagePalette(provider(encodeThemeKey('app', '#1A1513', undefined, undefined, 'typeset')) as never);
+    expect(dark.heroText).toBe('#FFFFFF');
   });
 });
