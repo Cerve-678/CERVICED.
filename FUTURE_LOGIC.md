@@ -1804,5 +1804,5 @@ phone able to use them.
 
 ### When to build this
 
-Before launch for 1 (it's a settings change, once the plan and length are
-decided). 2 can wait, or be covered by 1.
+1 whenever the plan and length are decided: it's a settings change, no
+code. 2 can wait, or be covered by 1.
