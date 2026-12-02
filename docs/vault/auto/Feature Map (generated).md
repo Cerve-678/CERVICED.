@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **174 files**
+Curated: [[Address Release]] · **175 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **174 files**
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
 - `src/i18n/catalogs/en/clientAccount.ts` _(21)_
-- … +144 more
+- … +145 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **306 files**
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **269 files**
 - … +239 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **518 files**
+Curated: [[Booking Flow]] · **519 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **518 files**
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
-- … +488 more
+- … +489 more
 
 ## Notifications
 Curated: [[Notifications]] · **259 files**
@@ -346,7 +346,7 @@ Curated: [[Services]] · **99 files**
 - … +69 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **140 files**
+Curated: [[Payments]] · **141 files**
 - `src/screens/client/CartScreen.tsx` _(571)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
@@ -377,4 +377,4 @@ Curated: [[Payments]] · **140 files**
 - `src/features/cart/checkoutIntent.ts` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
 - `src/features/cart/requestHolds.ts` _(9)_
-- … +110 more
+- … +111 more
