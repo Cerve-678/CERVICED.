@@ -897,9 +897,9 @@ export interface BookingConfirmationParams {
   manageUrl?: string | null;
 }
 
-/** What the CERVICED app gives a client, listed under every booking email the
- *  way the website's Booked screen lists them. Keep in step with APP_BENEFITS
- *  in src/web/WebPaymentStep.tsx (the edge functions can't import src/). */
+/** What the CERVICED app gives a client, listed under every booking email.
+ *  The website's Booked screen used to list the same; since 2026-12-02 the
+ *  website doesn't mention the app at all (owner), so only the emails do. */
 export const BOOKING_EMAIL_APP_BENEFITS = [
   'Ask Becca, your beauty assistant, anything',
   'Save your Beauty Profile so every provider knows your preferences',

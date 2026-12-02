@@ -498,15 +498,6 @@ describe('the app box in a booking email', () => {
     expect(html).toContain('What you’ll get in the app');
     for (const benefit of BOOKING_EMAIL_APP_BENEFITS) expect(html).toContain(benefit);
   });
-
-  it('lists the same benefits as the website’s Booked screen', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { readFileSync } = require('fs') as typeof import('fs');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { join } = require('path') as typeof import('path');
-    const screen = readFileSync(join(__dirname, '../../../src/web/WebPaymentStep.tsx'), 'utf8');
-    for (const benefit of BOOKING_EMAIL_APP_BENEFITS) expect(screen).toContain(`'${benefit}'`);
-  });
 });
 
 describe('a request that wasn’t accepted', () => {
