@@ -567,6 +567,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.chooseYourReleaseDayAndTime2':
     "Choisissez votre jour et heure d'ouverture. Nécessaire pour enregistrer",
   'providerProfile.ui.cleanNeutralGrey': 'Gris neutre et net',
+  'providerProfile.ui.softGreyWithABlackAccent': 'Gris doux avec une touche de noir',
   'providerProfile.ui.cleanSansSerifsWithATwist': "Sans-serif nettes avec une touche d'originalité",
   'providerProfile.ui.cleanWhiteWarmingIntoGoldWith':
     "Blanc net se réchauffant vers l'or, avec un accent or poli",

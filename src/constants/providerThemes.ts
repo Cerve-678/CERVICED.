@@ -312,6 +312,9 @@ const PRESET_DEFS: { key: string; name: string; description: string; backdrop: s
   { key: 'app',        name: 'App',         get description() { return tr('providerProfile.ui.matchesTheCervicedAppLook'); },        backdrop: '#4A2C20', card: '#FFFFFF', accent: '#4A2C1E', suggestedSheet: 'beige' },
   { key: 'blush',      name: 'Blush',       get description() { return tr('providerProfile.ui.softPinkCardsAndBackdrop'); },         backdrop: '#F2D4DE', card: '#FDF5F7', accent: '#E9799F', suggestedSheet: 'blush' },
   { key: 'grey',       name: 'Grey',        get description() { return tr('providerProfile.ui.cleanNeutralGrey'); },                   backdrop: '#D6D6DA', card: '#F7F7F8', accent: '#5F6068', suggestedSheet: 'mist' },
+  // Grey & Black: the same soft grey hero as Grey, with a true black accent
+  // for the buttons and small text (21:1 on the pale cards).
+  { key: 'greyblack',  name: 'Grey & Black', get description() { return tr('providerProfile.ui.softGreyWithABlackAccent'); }, backdrop: '#C9C9CE', card: NEUTRAL_CARD, accent: '#000000', gradient: ['#BDBDC3', '#DEDEE2'], suggestedSheet: 'mist' },
   // Charcoal keeps its dark hero but uses the shared neutral card like every
   // other theme, so About/Services/Reviews read the same clean off-white.
   { key: 'charcoal',   name: 'Charcoal',    get description() { return tr('providerProfile.ui.nearBlackHeroOverCleanNeutral'); }, backdrop: '#26262B', card: NEUTRAL_CARD, accent: '#4A4A52', suggestedSheet: 'mist' },
