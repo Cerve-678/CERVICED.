@@ -24,6 +24,11 @@ verify_jwt = true
 [functions.revoke-apple-sign-in]
 verify_jwt = true
 
+# Draws the emails' Bakbak headlines as PNGs. Public: Gmail's image proxy
+# fetches them with no sign-in. Draws text only, reads and writes nothing.
+[functions.email-type]
+verify_jwt = false
+
 [functions.send-account-email]
 verify_jwt = true
 
