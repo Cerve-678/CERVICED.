@@ -41,6 +41,18 @@ describe("Becca reads asks with typos in them", () => {
     expect(route(message, hat).capabilityId).toBe(capabilityId);
   });
 
+  // Spelt by sound, these are three slips from "reschedule", past what the
+  // typo reader allows, so the normaliser repairs them as an explicit pair.
+  it.each([
+    "can i recshedual?",
+    "can i reshedual",
+    "can i rescedual my booking",
+    "can i resched",
+    "i need to re-schedule",
+  ])("%s → booking.reschedule", (message) => {
+    expect(route(message).capabilityId).toBe("booking.reschedule");
+  });
+
   it("is never fully sure of a reading that needed a typo fixed", () => {
     expect(route("cancle my booking").confidence).not.toBe("high");
     expect(route("show my reveiws", "provider").confidence).not.toBe("high");

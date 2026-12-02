@@ -17,7 +17,7 @@ import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyl
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
 import { GlowText } from "./NeonHero";
-import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 
@@ -25,7 +25,7 @@ import { tr } from "../../../i18n";
 export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
   about: ["THE ARTIST", "Meet"],
   policies: ["BOOKING", "Policies"],
-  services: ["THE", "Menu"],
+  services: ["THE", "Services"], // owner, 2026-12-02: "Services", not "Menu"
   reviews: ["THE", "Reviews"],
   hours: ["BUSINESS", "Hours"],
   contact: ["CONTACT", "Me"],
@@ -50,14 +50,20 @@ export function crossoverWords(section: PageSectionKey, custom: string | null): 
   return [words.slice(0, -1).join(" ").toUpperCase(), last.charAt(0).toUpperCase() + last.slice(1)];
 }
 
-/** Room above and below the handwritten word for its glow: iOS cuts a text
- *  shadow off at the text's box, which showed as a square halo (owner,
- *  2026-12-02). Padded in, then taken back with a margin, so layout is unchanged. */
-const GLOW_PAD = 18;
+/** Room on every side of the handwritten word for its glow: a text shadow is
+ *  cut off at the text's box, which showed as a square halo (owner,
+ *  2026-12-02, twice: first top and bottom, then the sides). Padded in, then
+ *  taken back with a margin, so layout is unchanged. */
+const GLOW_PAD = 44; // past the widest halo's blur (26 × 1.2), or its edge shows square
+
+/** Four halos kept close to the letters, brighter than Neon's two (owner,
+ *  2026-12-02: "more glowy"). No wide one: a 40+ blur spreads a whole word
+ *  into one faint haze that reads as a box round it ("square outline"). */
+const CROSSOVER_HALOS = [26, 16, 9, 4];
 
 /**
  * Crossover's handwritten word, glowing on a light page as well as a dark one
- * (owner, 2026-12-02: "more glowy"): Neon's layered halos (GlowText), with
+ * (owner, 2026-12-02: "more glowy", twice): Neon's layered halos (GlowText), with
  * room round the letters so the glow fades out rather than stopping square.
  */
 export function CrossoverScript({
@@ -69,20 +75,29 @@ export function CrossoverScript({
 }: {
   text: string;
   colour: string;
-  /** The page's colour: a pale page takes a slightly softer halo. */
+  /** The page's colour: a pale page takes a stronger halo, since a glow
+   *  fades into white far sooner than into black (owner: "especially for
+   *  whiter content areas"). */
   sheet: string;
   style: StyleProp<TextStyle>;
   containerStyle?: StyleProp<ViewStyle>;
 }) {
   const dark = isDarkColor(sheet);
+  // The room goes on top of the word's own side padding (its swashes'),
+  // which would otherwise win over a plain `padding`.
+  const ownSide = Number(StyleSheet.flatten(style)?.paddingHorizontal ?? 0);
   return (
-    <View style={styles.glowRoom}>
+    <View style={styles.glowRoom} pointerEvents="none">
       <View style={containerStyle}>
         <GlowText
-          style={[style, styles.glowPad]}
-          tube={colour}
-          glow={dark ? colour : withAlpha(colour, 0.7)}
-          strength={dark ? 0.75 : 0.6}
+          style={[style, styles.glowPad, { paddingHorizontal: ownSide + GLOW_PAD }]}
+          // On a dark page the letters are a near-white core in the colour, as
+          // a lit tube is, with a softer halo: a full-strength light glow round
+          // light letters smudged them ("Services" on Wine, Brown and Black).
+          tube={dark ? blend(colour, "#FFFFFF", 0.55) : colour}
+          glow={colour}
+          strength={dark ? 0.7 : 1.2}
+          halos={CROSSOVER_HALOS}
           numberOfLines={1}
         >
           {text}
@@ -267,8 +282,8 @@ const styles = StyleSheet.create({
   // The script's loops reach past its letters and RN clips outside the text
   // box (and iOS clips a text shadow at it): a 1.5x line and room either side.
   script: { fontFamily: "MrsSaintDelafield-Regular", paddingHorizontal: 18, textAlign: "center" },
-  glowRoom: { marginVertical: -GLOW_PAD },
-  glowPad: { paddingVertical: GLOW_PAD },
+  glowRoom: { margin: -GLOW_PAD },
+  glowPad: { padding: GLOW_PAD },
   wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 20 },
   top: { flexDirection: "row", alignItems: "center" },
   left: { flex: 1, paddingTop: 8, paddingRight: 6, zIndex: 1 },
