@@ -1462,12 +1462,15 @@ const styles = StyleSheet.create({
   // transparent-overlay idiom as CartScreen's PaymentModal, instead of an
   // opaque full-screen pageSheet.
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end', alignItems: 'center' },
-  // On a computer's browser (the website's /@handle page) the sheet is as wide
-  // as the page under it rather than the whole window. A phone is narrower
-  // than this, so the app is unchanged.
+  // On the website (the /@handle page) the sheet fills the whole height, top
+  // to bottom, with square corners. On a computer it is as wide as the page
+  // under it rather than the whole window. The app keeps its rounded sheet
+  // with the page showing above it.
   sheet: {
-    flex: 1, width: '100%', marginTop: 100, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden',
-    ...(Platform.OS === 'web' ? { maxWidth: 480 } : readableSheet),
+    flex: 1, width: '100%', overflow: 'hidden',
+    ...(Platform.OS === 'web'
+      ? { maxWidth: 480 }
+      : { ...readableSheet, marginTop: 100, borderTopLeftRadius: 24, borderTopRightRadius: 24 }),
   },
   container: { flex: 1 },
   header: {
