@@ -31,6 +31,10 @@ export const STORAGE_KEYS = {
    *  Home, or the calendars a full provider's calendar sync reads busy times
    *  from. Per phone on purpose; the events themselves never leave it. */
   DIARY_CALENDAR_IDS:  '@cerviced_diary_calendar_ids',
+  /** The calendar a full provider's CERVICED bookings are added to on this
+   *  phone, and the events written there (features/providers/bookingCalendarSync.ts).
+   *  Per phone, like the diary calendars. */
+  BOOKINGS_CALENDAR:   '@cerviced_bookings_calendar',
   /** Prefix: the view a provider's Home calendar opens in, stored at
    *  `<this>:<userId>` (features/provider-bookings/calendarViewPreference.ts). */
   PROVIDER_CALENDAR_VIEW: '@cerviced_provider_calendar_view',

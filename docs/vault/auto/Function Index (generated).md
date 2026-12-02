@@ -5,7 +5,7 @@
 
 #generated
 
-**4691 functions** across **751 files**.
+**4715 functions** across **753 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -289,16 +289,18 @@
 - `signupAnswers.ts` — **fillProfileFromSignup** · **signupPricing**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (65)
+### `src/features/providers/` (67)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
 - `BecomeFullMemberSheet.tsx` — **BecomeFullMemberSheet** · close · confirm · onPhaseChange · onRequestClose
+- `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
+- `bookingCalendarSync.ts` — **getBookingsCalendar** · **getWrittenBookingEventIds** · isWritten · removeUpcomingEvents · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar**
 - `bookingCtaVisibility.ts` — **shouldShowBookingCta**
 - `calendarBusyBlocks.ts` — **addDaysYmd** · pad · timeFromMinutes · **toUkBusyBlocks** · **ukTodayYmd** · ukWallMs · ymdFromWallMs
 - `calendarBusySync.ts` — **resetCalendarSyncThrottle** · run · runSync · **syncCalendarBusyTimes** · **useAutoCalendarSync**
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
-- `CalendarSyncCard.tsx` — blockedLine · **CalendarSyncCard** · disconnect · load · openChooser · saveChoice · sync · toggleCalendar
+- `CalendarSyncCard.tsx` — blockedLine · BookingsCalendarSection · **CalendarSyncCard** · disconnect · load · openChooser · pick · refresh · save · saveChoice · stop · sync · toggleCalendar
 - `CloseScheduleSection.tsx` — CloseScheduleSection · handleClose · handleReopen · keepBooking · loadUpcoming · onDateChange · openBooking · openSheet · reopensLabel · tomorrow
 - `contactOptions.ts` — **providerContactOptions**
 - `conversionSteps.ts` — **buildConversionSteps** · **countLeftToGoLive**
@@ -565,7 +567,7 @@
 - `biometricService.ts` — **authenticateWithBiometrics** · **disableBiometric** · **enableBiometric** · **getBiometricLabel** · **getBiometricRefreshToken** · **isBiometricAvailable** · **isBiometricEnabled** · **isBiometricEnabledFor** · **updateBiometricToken**
 - `bookingService.ts` — **applyRescheduleRequestRow** · **fetchBookingsFromSupabase** · **readBookingVenue**
 - `clientLocationService.ts` — deviceLocation · **isNeighbourhood** · placeLocation · **planClientLocation** · readPhoneLocationChoice · **resolveClientLocation** · **savePhoneLocationChoice**
-- `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **getBusyEvents** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess
+- `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **createBookingEvent** · **deleteBookingEvent** · **getBusyEvents** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **getOrCreateCervicedCalendar** · **getWritableCalendars** · **isWritableCalendar** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess · **updateBookingEvent**
 - `directoryListingService.ts` — **getDirectoryListingDetail**
 - `dynamicTranslationService.ts` — **__clearDynamicTranslationCache** · cacheKey · **getCachedTranslation** · of · **translateDynamic**
 - `ImageLoader.ts` — **useImageLoader**
@@ -651,7 +653,7 @@
 - `appReviewSchedule.ts` — **isReviewPromptDue** · **isReviewPromptRoute**
 - `beautyProfileStats.ts` — **categoryLabel** · **computeBeautyProfileStats** · computeCategory · countSelections · isSet
 - `beautyProfileTodo.ts` — **beautyProfileTodo** · isBlank
-- `bookingHorizon.ts` — **bookableDayCount** · fromUkWall · **isBeyondHorizon** · **isMonthlyRelease** · **isReleaseTime** · **lastBookableDate** · lastSundayUtc · **nextReleaseMoment** · **parseBookingWindowDays** · releaseMinutes · releaseMomentFor · **releaseMomentInMonth** · **releaseSettingsPatch** · **releaseTimeLabel** · **rollingWindowExplainer** · **toReleaseDay** · **toReleaseTime** · **ukOffsetMinutes** · **ukTodayYMD** · ukWall · **whenDateOpens**
+- `bookingHorizon.ts` — **bookableDayCount** · fromUkWall · **isBeyondHorizon** · **isMonthlyRelease** · **isReleaseTime** · **lastBookableDate** · lastSundayUtc · **nextReleaseMoment** · **parseBookingWindowDays** · releaseMinutes · releaseMomentFor · **releaseMomentInMonth** · **releaseSettingsPatch** · **releaseTimeLabel** · **rollingWindowExplainer** · **toReleaseDay** · **toReleaseTime** · **ukOffsetMinutes** · **ukTodayYMD** · ukWall · **ukWallToInstant** · **whenDateOpens**
 - `bottomSafeGap.ts` — **useSystemBottomInset**
 - `bufferClash.ts` — **findBufferClash** · **minutesFromDay** · minutesToHHMMSS · timeToMinutes
 - `clientArea.ts` — **serviceLocationsFromArea** · **townOfArea**

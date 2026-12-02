@@ -1475,8 +1475,9 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
   }, [bookings]);
   // Calendar sync: busy times in the calendars they chose on Scheduling &
   // Availability stop clients booking those times. Does nothing until they
-  // connect one.
-  useAutoCalendarSync();
+  // connect one. Their CERVICED bookings are added to their own calendar too,
+  // when they've switched that on.
+  useAutoCalendarSync(myProviderId ?? null);
 
   // Bookings + availability/blocked-dates, reloaded together on every focus
   // (e.g. after editing in ProviderScheduleScreen) from ONE profile fetch —

@@ -108,7 +108,7 @@ Curated: [[Payments]] · **267 files**
 - … +237 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **513 files**
+Curated: [[Booking Flow]] · **516 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -117,7 +117,7 @@ Curated: [[Booking Flow]] · **513 files**
 - `src/screens/client/BookingDetailScreen.tsx` _(535)_
 - `src/screens/client/BookingsScreen.tsx` _(429)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
-- `src/screens/provider/ProviderHomeScreen.tsx` _(251)_
+- `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/becca/capabilities/provider.ts` _(215)_
 - `src/services/database/bookings.ts` _(201)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(196)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **513 files**
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +483 more
+- … +486 more
 
 ## Notifications
 Curated: [[Notifications]] · **261 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **130 files**
 - … +100 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **313 files**
+Curated: [[Booking Flow]] · **316 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,10 +275,10 @@ Curated: [[Booking Flow]] · **313 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
 - `supabase/fix_group_booking_reschedule.sql` _(56)_
-- … +283 more
+- … +286 more
 
 ## Auth
-Curated: [[Contexts]] · **286 files**
+Curated: [[Contexts]] · **287 files**
 - `src/contexts/AuthContext.tsx` _(254)_
 - `src/services/database/account.ts` _(188)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **286 files**
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `src/services/databaseService.ts` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
-- … +256 more
+- … +257 more
 
 ## Becca / AI
 Curated: [[Services]] · **99 files**
