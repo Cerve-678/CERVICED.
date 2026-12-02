@@ -108,7 +108,7 @@ Curated: [[Payments]] · **269 files**
 - … +239 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **516 files**
+Curated: [[Booking Flow]] · **517 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -122,6 +122,7 @@ Curated: [[Booking Flow]] · **516 files**
 - `src/services/database/bookings.ts` _(201)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(196)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
+- `supabase/import_beauty_providers_sheet.sql` _(181)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
 - `src/services/database/edgeFunctions.ts` _(165)_
@@ -138,8 +139,7 @@ Curated: [[Booking Flow]] · **516 files**
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
-- `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +486 more
+- … +487 more
 
 ## Notifications
 Curated: [[Notifications]] · **259 files**
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **287 files**
 - … +257 more
 
 ## Becca / AI
-Curated: [[Services]] · **98 files**
+Curated: [[Services]] · **99 files**
 - `src/screens/shared/BeccaScreen.tsx` _(149)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -335,6 +335,7 @@ Curated: [[Services]] · **98 files**
 - `src/services/becca/aiInterpreter.ts` _(18)_
 - `src/services/becca/nvidiaInterpreter.ts` _(18)_
 - `src/services/becca/missLog.ts` _(17)_
+- `supabase/import_beauty_providers_sheet.sql` _(15)_
 - `src/i18n/catalogs/en/clientAccount.ts` _(14)_
 - `src/services/becca/capabilities/provider.ts` _(14)_
 - `src/services/databaseService.ts` _(14)_
@@ -342,8 +343,7 @@ Curated: [[Services]] · **98 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- `src/i18n/catalogs/fr/settings.ts` _(11)_
-- … +68 more
+- … +69 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **140 files**
