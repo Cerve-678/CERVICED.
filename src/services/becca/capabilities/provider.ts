@@ -33,6 +33,7 @@ import {
   getProviderPortfolio,
   getProviderSpecialties,
   getProviderUpcomingBookings,
+  getBookingById,
   getProviderWaitlist,
   getMyProviderProfile,
 } from "../../databaseService";
@@ -40,10 +41,13 @@ import {
   DAY_NAMES_FULL,
   dateToYMD,
   formatTime12,
+  formatTime12Safe,
 } from "../../../utils/dateUtils";
 import type { Capability, CapabilityResult } from "../types";
 import { navChip, askChip, dayLabel, money, oneOf } from "./shared";
 import { providerDestination } from "../providerNavigation";
+import { AvailabilityService } from "../../AvailabilityService";
+import { spreadTimes, type RescheduleSlotDay } from "../../../features/bookings/suggestedRescheduleSlots";
 import { providerWebPageUrl } from "../../../utils/providerProfileLink";
 
 // Link-only providers (booking_mode 'external') take bookings on their own
@@ -1510,7 +1514,7 @@ type DiaryRow = Awaited<ReturnType<typeof getProviderUpcomingBookings>>[number];
 function bookingChip(row: DiaryRow, params: Record<string, unknown> = {}) {
   return navChip(
     `booking-${row.id}`,
-    `${dayLabel(row.booking_date)} · ${formatTime12(row.booking_time)} · ${row.customer_name ?? "Client"}`,
+    `${dayLabel(row.booking_date)} · ${formatTime12Safe(row.booking_time) ?? row.booking_time} · ${row.customer_name ?? "Client"}`,
     "BookingDetail",
     { bookingId: row.id, ...params },
   );
@@ -1521,6 +1525,98 @@ function startHasPassed(row: DiaryRow, now: Date): boolean {
   const [y, mo, d] = row.booking_date.split("-").map(Number);
   if (!y || !mo || !d || h === undefined || Number.isNaN(h)) return false;
   return new Date(y, mo - 1, d, h, m ?? 0).getTime() <= now.getTime();
+}
+
+/** Minutes from a booking's start to its end ("HH:MM:SS"); undefined if unknown. */
+function bookingMinutes(start: string, end: string | null): number | undefined {
+  if (!end) return undefined;
+  const toMinutes = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h === undefined || Number.isNaN(h) ? NaN : h * 60 + (m ?? 0);
+  };
+  const minutes = toMinutes(end) - toMinutes(start);
+  return Number.isFinite(minutes) && minutes > 0 ? minutes : undefined;
+}
+
+const SUGGEST_WINDOW_DAYS = 14;
+const SUGGEST_DAYS = 3;
+const SUGGEST_TIMES_PER_DAY = 3;
+
+/**
+ * Free times to move one booking to, found the way the reschedule sheet finds
+ * them (the same availability check clients book against), and handed to the
+ * sheet already filled in. The provider can still change them before sending.
+ */
+async function suggestRescheduleTimes(providerId: string, bookingId: string, now: Date): Promise<CapabilityResult> {
+  const booking = await getBookingById(bookingId);
+  const diaryChip = navChip("home", "See my diary", "home");
+  if (!booking || booking.provider_id !== providerId) {
+    return { text: "I couldn't find that booking just now.", suggestions: [diaryChip] };
+  }
+  const name = booking.customer_name ?? "your client";
+  const openChip = navChip("view", "Open booking", "BookingDetail", { bookingId });
+  if (booking.status !== "confirmed") {
+    return { text: `${name}'s booking can't be moved right now. Open it to see what you can do.`, suggestions: [openChip] };
+  }
+  const pickOwn = navChip("pick", "Pick my own times", "BookingDetail", { bookingId, openReschedule: true });
+  // A group booking moves as one, in its own sheet.
+  if (booking.group_booking_id) {
+    return {
+      text: `## Move ${name}'s booking\nThis one's a group booking, so pick the new times in its own sheet.`,
+      suggestions: [pickOwn],
+    };
+  }
+
+  const minutes = bookingMinutes(booking.booking_time, booking.end_time ?? null);
+  const currentTime = booking.booking_time.slice(0, 5);
+  const found: RescheduleSlotDay[] = [];
+  // A week at a time, in parallel, stopping once there's enough to offer:
+  // most diaries have room in the first week, so the second is rarely read.
+  for (let start = 0; start < SUGGEST_WINDOW_DAYS && found.length < SUGGEST_DAYS; start += 7) {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(now);
+      day.setDate(day.getDate() + start + i);
+      return dateToYMD(day);
+    });
+    const perDay = await Promise.all(
+      days.map((ymd) =>
+        AvailabilityService.getAvailableSlotTimes(providerId, ymd, minutes, booking.service_id ?? undefined),
+      ),
+    );
+    days.forEach((ymd, i) => {
+      if (found.length >= SUGGEST_DAYS) return;
+      const times = (perDay[i] ?? [])
+        .filter((t) => /^\d{2}:\d{2}$/.test(t) && !(ymd === booking.booking_date && t === currentTime));
+      if (times.length > 0) found.push({ date: ymd, times: spreadTimes(times, SUGGEST_TIMES_PER_DAY) });
+    });
+  }
+
+  const service = booking.service_name_snapshot ? ` ${booking.service_name_snapshot}` : "";
+  if (found.length === 0) {
+    return {
+      text: `## Move ${name}'s booking\nI couldn't find a free time in the next 2 weeks. You can still offer any time you like.`,
+      suggestions: [pickOwn],
+    };
+  }
+  return {
+    text:
+      `## Free times for ${name}\n` +
+      `Here's when you're free for their${service}. Tap **Offer these times** and ${name} picks the one that suits. ` +
+      "You can change them before you send.",
+    card: {
+      title: "FREE TIMES",
+      meta: `Now ${dayLabel(booking.booking_date)}, ${formatTime12Safe(booking.booking_time) ?? currentTime}`,
+      rows: found.map((day) => ({
+        title: dayLabel(day.date),
+        detail: day.times.map((t) => formatTime12Safe(t) ?? t).join(" · "),
+      })),
+    },
+    work: ["Checked your free times for the next 2 weeks"],
+    suggestions: [
+      navChip("offer", "Offer these times", "BookingDetail", { bookingId, openReschedule: true, suggestedSlots: found }),
+      pickOwn,
+    ],
+  };
 }
 
 const bookingAction: Capability = {
@@ -1539,7 +1635,7 @@ const bookingAction: Capability = {
     "accept a request", "accept a booking", "decline a request", "decline a booking",
     "confirm a booking", "approve a booking",
   ],
-  async run({ rawMessage, now }): Promise<CapabilityResult> {
+  async run({ rawMessage, now, selectedBookingId }): Promise<CapabilityResult> {
     const act = providerBookingAct(rawMessage);
     const historyChip = navChip("history", "Booking history", "history");
 
@@ -1601,7 +1697,7 @@ const bookingAction: Capability = {
           rows: requests.slice(0, 8).map((r) => ({
             title: r.customer_name ?? "Client",
             detail: `${r.service_name_snapshot ?? "Booking"} · ${dayLabel(r.booking_date)}`,
-            tag: formatTime12(r.booking_time),
+            tag: formatTime12Safe(r.booking_time) ?? r.booking_time,
           })),
         },
         work: ["Checked your diary for requests"],
@@ -1612,9 +1708,31 @@ const bookingAction: Capability = {
     // Reschedule and cancel act on bookings already accepted. A request is
     // answered, not moved, so it isn't offered here.
     const accepted = upcoming.filter((r) => r.status === "confirmed").slice(0, 4);
-    const text = act === "cancel"
-      ? "## Cancel a booking\nOpen the booking and tap **Cancel Booking**. If it's still a request, tap **Decline Booking**."
-      : "## Move a booking\nOpen the booking and tap **Reschedule**. Pick some times that work for you, and your client chooses one.";
+
+    if (act === "reschedule") {
+      // One booking (tapped, or the only one coming up) gets real free times.
+      const chosenId = selectedBookingId ?? (accepted.length === 1 ? accepted[0]!.id : undefined);
+      if (chosenId) return suggestRescheduleTimes(profile.id, chosenId, now);
+      if (accepted.length === 0) {
+        return { text: "## Move a booking\nYou've got nothing coming up to move right now.", suggestions: [historyChip] };
+      }
+      return {
+        text: "## Move a booking\nWhich one? I'll find you some free times.",
+        suggestions: [
+          ...accepted.map((r) =>
+            askChip(
+              `move-${r.id}`,
+              `${dayLabel(r.booking_date)} · ${formatTime12Safe(r.booking_time) ?? r.booking_time} · ${r.customer_name ?? "Client"}`,
+              `Reschedule ${r.customer_name ?? "this client"}'s booking`,
+              { bookingId: r.id },
+            ),
+          ),
+          navChip("home", "See my diary", "home"),
+        ],
+      };
+    }
+
+    const text = "## Cancel a booking\nOpen the booking and tap **Cancel Booking**. If it's still a request, tap **Decline Booking**.";
     if (accepted.length === 0) {
       return {
         text: `${text}\n\nYou've got nothing coming up right now.`,
@@ -1624,7 +1742,7 @@ const bookingAction: Capability = {
     return {
       text: `${text}\n\nYour next bookings:`,
       suggestions: [
-        ...accepted.map((r) => bookingChip(r, act === "reschedule" ? { openReschedule: true } : {})),
+        ...accepted.map((r) => bookingChip(r)),
         navChip("home", "See my diary", "home"),
       ],
     };

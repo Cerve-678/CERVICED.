@@ -4,6 +4,7 @@ import { StackScreenProps } from "@react-navigation/stack";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { ProviderReschedulePolicy } from '../services/databaseService';
+import type { RescheduleSlotDay } from '../features/bookings/suggestedRescheduleSlots';
 
 // ============================================================================
 // STACK PARAM LISTS
@@ -113,7 +114,7 @@ export type BeccaStackParamList = {
 export type ProviderBeccaStackParamList = {
   BeccaMain: { conversationId?: string };
   Notifications: undefined;
-  BookingDetail: { bookingId: string; booking?: any; groupSiblings?: any[] };
+  BookingDetail: { bookingId: string; booking?: any; groupSiblings?: any[]; openReschedule?: boolean; suggestedSlots?: RescheduleSlotDay[] };
   // Becca's OWN copies of the provider screens her chips route to.
   //
   // Deliberately duplicated from ProviderHome/Profile/MyServices rather than
@@ -280,7 +281,7 @@ export type ProviderHomeStackParamList = {
   // fromRescheduleRequest: set when opened from a reschedule-request notification,
   // so the screen can say so if that request is no longer open, instead of
   // quietly offering a fresh "propose new times" sheet for a request that's gone.
-  BookingDetail: { bookingId: string; booking?: any; openReschedule?: boolean; fromRescheduleRequest?: boolean; groupSiblings?: any[] };
+  BookingDetail: { bookingId: string; booking?: any; openReschedule?: boolean; fromRescheduleRequest?: boolean; groupSiblings?: any[]; suggestedSlots?: RescheduleSlotDay[] };
   ProviderIntakeForm:
     | {
         bookingId: string;
