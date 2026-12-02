@@ -21,8 +21,17 @@
 /** Ink and advance of one capital, in ems: [xMin, xMax, advance, yMin, yMax]. */
 type GlyphMetrics = readonly [number, number, number, number, number];
 
-/** Italiana capitals, measured from Italiana_400Regular.ttf with fontTools. */
+/** Italiana capitals and lowercase, measured from Italiana_400Regular.ttf with fontTools. */
 const ITALIANA: Record<string, GlyphMetrics> = {
+  a: [0.035, 0.484, 0.519, -0.004, 0.504], b: [0.04, 0.48, 0.52, -0.004, 0.749], c: [0.04, 0.451, 0.481, -0.004, 0.504],
+  d: [0.04, 0.558, 0.598, -0.002, 0.749], e: [0.04, 0.468, 0.499, -0.004, 0.504], f: [0.035, 0.255, 0.255, 0, 0.75],
+  g: [0.035, 0.476, 0.511, -0.25, 0.504], h: [0.05, 0.521, 0.556, 0, 0.749], i: [0.05, 0.203, 0.243, 0, 0.685],
+  j: [-0.06, 0.191, 0.231, -0.25, 0.685], k: [0.05, 0.402, 0.437, 0, 0.75], l: [0.051, 0.198, 0.233, 0, 0.749],
+  m: [0.04, 0.79, 0.8, 0, 0.504], n: [0.04, 0.516, 0.526, 0, 0.504], o: [0.04, 0.52, 0.56, -0.004, 0.504],
+  p: [0.05, 0.49, 0.53, -0.25, 0.504], q: [0.04, 0.481, 0.521, -0.25, 0.504], r: [0.04, 0.324, 0.359, 0, 0.504],
+  s: [0.035, 0.387, 0.422, -0.004, 0.504], t: [0.035, 0.299, 0.334, -0.003, 0.6], u: [0.04, 0.516, 0.526, -0.004, 0.5],
+  v: [0.035, 0.435, 0.47, 0, 0.5], w: [0.035, 0.755, 0.79, 0, 0.5], x: [0.035, 0.473, 0.508, 0, 0.5],
+  y: [0.035, 0.451, 0.486, -0.25, 0.5], z: [0.035, 0.433, 0.468, 0, 0.5],
   A: [0.03, 0.592, 0.622, 0, 0.705], B: [0.07, 0.535, 0.57, 0, 0.7], C: [0.05, 0.582, 0.617, -0.004, 0.701],
   D: [0.07, 0.572, 0.622, -0.004, 0.701], E: [0.07, 0.49, 0.525, 0, 0.7], F: [0.07, 0.468, 0.503, 0, 0.7],
   G: [0.05, 0.625, 0.649, -0.004, 0.701], H: [0.05, 0.541, 0.591, 0, 0.7], I: [0.07, 0.248, 0.318, 0, 0.7],
@@ -34,9 +43,18 @@ const ITALIANA: Record<string, GlyphMetrics> = {
   Y: [0.03, 0.503, 0.533, 0, 0.7], Z: [0.035, 0.51, 0.545, 0, 0.7],
 };
 
-/** Pinyon Script capitals, measured from PinyonScript_400Regular.ttf. They
- *  swing well past their advance (W draws to 1.47em but steps on 0.84em). */
+/** Pinyon Script capitals and lowercase, measured from PinyonScript_400Regular.ttf.
+ *  They swing well past their advance (W draws to 1.47em but steps on 0.84em). */
 const PINYON: Record<string, GlyphMetrics> = {
+  a: [-0.01, 0.483, 0.418, -0.001, 0.334], b: [0, 0.64, 0.384, -0.005, 0.771], c: [0, 0.4, 0.334, -0.003, 0.335],
+  d: [0, 0.759, 0.441, -0.001, 0.779], e: [0, 0.388, 0.323, -0.003, 0.334], f: [-0.192, 0.612, 0.333, -0.384, 0.771],
+  g: [-0.278, 0.514, 0.449, -0.384, 0.334], h: [-0.08, 0.529, 0.443, -0.001, 0.779], i: [-0.039, 0.326, 0.222, -0.001, 0.504],
+  j: [-0.562, 0.3, 0.188, -0.384, 0.504], k: [-0.08, 0.528, 0.42, -0.001, 0.779], l: [-0.028, 0.529, 0.223, -0.001, 0.779],
+  m: [-0.006, 0.766, 0.701, -0.002, 0.334], n: [-0.006, 0.574, 0.509, -0.001, 0.334], o: [0, 0.432, 0.367, -0.001, 0.334],
+  p: [-0.337, 0.486, 0.421, -0.346, 0.478], q: [-0.09, 0.52, 0.455, -0.384, 0.327], r: [0.016, 0.398, 0.333, -0.001, 0.392],
+  s: [-0.073, 0.356, 0.291, -0.011, 0.393], t: [-0.033, 0.42, 0.209, -0.001, 0.558], u: [-0.029, 0.497, 0.432, -0.001, 0.332],
+  v: [-0.036, 0.46, 0.396, -0.001, 0.346], w: [-0.039, 0.628, 0.563, -0.001, 0.351], x: [-0.043, 0.507, 0.442, -0.001, 0.334],
+  y: [-0.271, 0.509, 0.444, -0.384, 0.332], z: [-0.241, 0.417, 0.339, -0.384, 0.392],
   A: [0, 1.034, 0.795, -0.002, 0.686], B: [0, 1.006, 0.797, -0.001, 0.703], C: [0.146, 0.838, 0.628, -0.128, 0.716],
   D: [0, 0.985, 0.792, -0.003, 0.676], E: [0, 0.739, 0.485, -0.139, 0.684], F: [0, 1.092, 0.612, 0, 0.769],
   G: [0, 0.731, 0.527, -0.001, 0.703], H: [0, 1.183, 0.853, -0.001, 0.688], I: [0, 0.993, 0.651, -0.001, 0.68],
@@ -121,12 +139,27 @@ interface Placed {
 }
 
 function metricsFor(char: string, kind: FontKind): GlyphMetrics {
-  const plain = char.normalize("NFD").charAt(0).toUpperCase();
-  return FONTS[kind].glyphs[plain as keyof typeof ITALIANA] ?? FONTS[kind].unknown;
+  const plain = char.normalize("NFD").charAt(0);
+  const glyphs: Record<string, GlyphMetrics> = FONTS[kind].glyphs;
+  return glyphs[plain] ?? glyphs[plain.toUpperCase()] ?? FONTS[kind].unknown;
 }
 
+/** How tall a letter's ink should be at least, as a share of its size: a
+ *  capital's height. A short lowercase letter (a, e, m, o) is drawn bigger
+ *  so it doesn't look lost beside a tall capital; a tall one (l, h, b, k)
+ *  stays as it is (owner, 2026-12-02: "mix of capital and lowercase"). */
+const MIN_INK_HEIGHT = { capital: 0.7, script: 0.62 } as const;
+const MAX_LOWERCASE_GROWTH = 1.45;
+/** The most of a lowercase script letter's own width that crosses the capital. */
+const LOWERCASE_COVER = 0.3;
+
+const isLowercase = (char: string) => char !== char.toUpperCase();
+
 function placed(char: string, kind: FontKind, size: number, x: number, baseline: number): Placed {
-  return { char, kind, size, x, baseline, m: metricsFor(char, kind) };
+  const m = metricsFor(char, kind);
+  const inkHeight = m[4] - m[3];
+  const grow = Math.min(MAX_LOWERCASE_GROWTH, Math.max(1, MIN_INK_HEIGHT[kind] / inkHeight));
+  return { char, kind, size: size * grow, x, baseline, m };
 }
 
 const inkLeft = (p: Placed) => p.x + p.m[0] * p.size;
@@ -143,7 +176,12 @@ function arrange(letters: string[]): Placed[] {
     const capital = placed(first, "capital", TWO_CAPITAL_SIZE, 0, 0);
     const capitalWidth = inkRight(capital) - inkLeft(capital);
     const script = placed(second, "script", TWO_SCRIPT_SIZE, 0, TWO_SCRIPT_DROP * TWO_CAPITAL_SIZE);
-    script.x = inkLeft(capital) + TWO_OVERLAP * capitalWidth - script.m[0] * script.size;
+    // A lowercase script letter is compact, so crossing as far into the
+    // capital as a capital's swashes do would bury it; it covers at most
+    // LOWERCASE_COVER of its own width instead.
+    let cover = (1 - TWO_OVERLAP) * capitalWidth;
+    if (isLowercase(second)) cover = Math.min(cover, LOWERCASE_COVER * (script.m[1] - script.m[0]) * script.size);
+    script.x = inkRight(capital) - cover - script.m[0] * script.size;
     return [capital, script];
   }
 

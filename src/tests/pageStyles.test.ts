@@ -40,7 +40,7 @@ import {
 import { encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
-import { monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
+import { defaultMonogramLetters, monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
 import { MONOGRAM_MAX_WIDTH, monogramLayout } from '../features/providers/heroes/monogramLayout';
 import {
   policiesBringOwnSurface,
@@ -967,6 +967,18 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(monogramInitials('  3D brows by Zoë ')).toEqual(['D', 'B']);
     expect(monogramInitials('')).toEqual([]);
   });
+  it('makes the default a capital then a lowercase script letter (owner, 2026-12-02)', () => {
+    expect(defaultMonogramLetters('Halo Lash & Brow')).toEqual(['H', 'l']);
+    expect(defaultMonogramLetters('Abhairuk')).toEqual(['A']);
+  });
+
+  it('draws a short lowercase letter bigger, so it holds its own beside a capital', () => {
+    const size = (letters: string) => monogramLayout(Array.from(letters)).glyphs[1]!.fontSize;
+    // Before shrinking to fit, a short script "a" grows; a tall "l" doesn't.
+    expect(size('Ha') / size('HA')).toBeGreaterThan(1.2);
+    expect(monogramLayout(['H', 'l']).glyphs[1]!.char).toBe('l');
+  });
+
 
   it('lays every monogram out to fit a phone, centred, with no letter cut off (owner, 2026-12-01)', () => {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -1035,22 +1047,22 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
 });
 
 describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
-  it('keeps only letters, at most three, in capitals', () => {
-    expect(cleanMonogramLetters('ab')).toBe('AB');
-    expect(cleanMonogramLetters('a b|c')).toBe('ABC');
-    expect(cleanMonogramLetters('abcd')).toBe('ABC');
-    expect(cleanMonogramLetters('9z')).toBe('Z');
-    expect(cleanMonogramLetters('zoë')).toBe('ZOË');
+  it('keeps only letters, at most three, in the case they were typed (owner, 2026-12-02)', () => {
+    expect(cleanMonogramLetters('Ab')).toBe('Ab');
+    expect(cleanMonogramLetters('a B|c')).toBe('aBc');
+    expect(cleanMonogramLetters('ABCD')).toBe('ABC');
+    expect(cleanMonogramLetters('9z')).toBe('z');
+    expect(cleanMonogramLetters('Zoë')).toBe('Zoë');
     expect(cleanMonogramLetters(undefined)).toBe('');
   });
 
   it('saves them in the theme key on Monogram and reads them back', () => {
-    const key = encodeThemeKey('app', undefined, undefined, undefined, 'monogram', undefined, undefined, 'ab');
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'monogram', undefined, undefined, 'Ab');
     expect(key.split('|')).toHaveLength(7);
     const parts = parseThemeKey(key);
     expect(parts.pageStyle).toBe('monogram');
-    expect(parts.monogram).toBe('AB');
-    expect(getPageStyle(parts.pageStyle, parts.custom, parts.monogram).monogramLetters).toBe('AB');
+    expect(parts.monogram).toBe('Ab');
+    expect(getPageStyle(parts.pageStyle, parts.custom, parts.monogram).monogramLetters).toBe('Ab');
   });
 
   it('writes nothing extra without letters, or on any other style', () => {
