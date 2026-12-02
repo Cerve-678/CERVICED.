@@ -218,7 +218,7 @@ export function ProviderPageSheet({
         (provider.backgroundImage || veilTheme) && !pageStyle.barePage ? styles.contentSheetFloating : null,
         // Sheer Floating/Boxed: no glass, the content straight on the veil.
         veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
-        // Typeset and Serenade: no content area, the sections straight on the page (BarePageWash).
+        // Typeset and Serenade: no content area; sections sit on the background colour.
         pageStyle.barePage ? styles.contentSheetBare : null,
         // Artist: the whole content inside one tall double-lined ring.
         pageStyle.cards === "oval" ? ovalSheetStyle() : null,

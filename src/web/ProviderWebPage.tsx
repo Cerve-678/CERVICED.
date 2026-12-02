@@ -376,7 +376,7 @@ function ProviderWebPageContent({
             />
           )}
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
-          {pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage} /> : null}
+          {pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} /> : null}
           {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView
             ref={scrollRef}

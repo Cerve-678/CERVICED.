@@ -27,7 +27,7 @@ export function NameLineHero({
   /** Serenade: the name in plain script rather than spaced capitals. */
   script: boolean;
   heroText: string;
-  /** Their Business Name Font, once they pick one (Typeset). */
+  /** Their Business Name Font, once they pick one. */
   pickedNameStyle: TextStyle | null;
   /** The picked font is a handwritten script: the name as they wrote it, without the spaced capitals. */
   pickedNameScript?: boolean;
@@ -41,7 +41,7 @@ export function NameLineHero({
       <View style={styles.line}>
         {renderLogo(40)}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {script ? (
+          {script && !pickedNameStyle ? (
             <Text style={[styles.script, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name.trim()}
             </Text>
@@ -50,14 +50,14 @@ export function NameLineHero({
               style={[
                 styles.caps,
                 { color: heroText },
-                pickedNameStyle && (asTyped ? pickedNameStyle : { fontFamily: pickedNameStyle.fontFamily }),
-                asTyped && styles.asTyped,
+                pickedNameStyle && (asTyped || script ? pickedNameStyle : { fontFamily: pickedNameStyle.fontFamily }),
+                (asTyped || script) && styles.asTyped,
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.6}
             >
-              {asTyped ? name : name.toUpperCase()}
+              {asTyped || script ? name : name.toUpperCase()}
             </Text>
           )}
         </View>

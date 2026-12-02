@@ -204,7 +204,8 @@ function MiniProfile({
   // sits on dark glass (veilPageTheme), so the thumbnail draws it that way too,
   // not as a dark top over a pale page.
   const veilPage = style.veilPage === true;
-  const ink = veilPage || isDarkColor(sheet) ? '#F2EDEA' : '#26201E';
+  const pageColour = style.barePage ? gradient[0] ?? sheet : sheet;
+  const ink = veilPage || isDarkColor(pageColour) ? '#F2EDEA' : '#26201E';
   const gazetteInk = isDarkColor(cardColour) ? '#FFFFFF' : '#1F1D1A';
   const line = withAlpha(ink, 0.18);
   const heroColours = (gradient.length >= 2 ? [gradient[0], gradient[1]] : [accent, sheet]) as [string, string];
@@ -935,7 +936,7 @@ function MiniProfile({
   const pinnedInk = withAlpha(isDarkColor(cardColour) ? '#FFFFFF' : '#26201E', 0.25);
 
   return (
-    <View style={[mini.root, { backgroundColor: sheet }]}>
+    <View style={[mini.root, { backgroundColor: pageColour }]}>
       {/* As on the profile: their background photo fills the page behind the
           hero and down the sides of the inset sheet. */}
       {backgroundImage ? (
@@ -951,8 +952,8 @@ function MiniProfile({
         <LinearGradient colors={heroColours} style={StyleSheet.absoluteFill} />
       ) : null}
       {veilPage ? <VeilBackdrop /> : null}
-      {/* Typeset and Serenade: no content area, the whole page in the page colour. */}
-      {style.barePage ? <View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }]} /> : null}
+      {/* Typeset and Serenade: no content area, the background colour fills the page. */}
+      {style.barePage ? <View style={[StyleSheet.absoluteFill, { backgroundColor: pageColour }]} /> : null}
       <LinearGradient colors={veilPage || backgroundImage || style.barePage ? ['transparent', 'transparent'] : heroColours} style={[mini.hero, style.barePage && mini.nameLineHero]}>
         {style.hero === 'rawGrid' ? (
           // Raw: the name massive in heavy caps, a ruled row, a photo.

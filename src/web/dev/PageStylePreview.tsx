@@ -116,7 +116,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
             style={StyleSheet.absoluteFill}
           />
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
-          {palette.pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage} /> : null}
+          {palette.pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && palette.pageStyle.key !== 'serenade'} /> : null}
           {palette.pageStyle.curtainPage ? <VelvetCurtain heroColour={palette.pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView style={styles.flex}>
             <ProviderPageHero

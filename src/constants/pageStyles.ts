@@ -364,7 +364,7 @@ export interface PageStyle {
    *  logo, so everything sits straight on the veiled photo (Sheer Floating,
    *  Sheer Boxed, owner 2026-12-01). */
   bareVeil?: boolean;
-  /** No content area: the page is one surface in the theme's page colour
+  /** No content area: the page uses the chosen background colour
    *  (their photo under a wash of it), with no sheet, panel or rounded top,
    *  and the sections straight on it (Typeset, Serenade; owner 2026-12-02). */
   barePage?: boolean;
@@ -1100,7 +1100,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'serenade', name: 'Serenade', description: 'A plain page with your name in script, script section titles, open services, and Duet\'s policies',
     heading: 'scriptTab', cards: 'velvetTab', policies: 'divided', logo: 'accentRing',
-    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true,
+    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, nameFontPickable: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 

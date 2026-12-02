@@ -261,7 +261,7 @@ export function ProfileStylePreview({
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
   const veilTheme = pageStyle.veilPage ? veilPageTheme(baseTheme) : null;
-  const OP = veilTheme ?? baseTheme;
+  const OP = veilTheme ?? (pageStyle.barePage ? { ...baseTheme, bg: gradient[0] ?? baseTheme.hero } : baseTheme);
   const accentForStyle = veilTheme ? veilAccent(rawAccent) : rawAccent;
   const accent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   const squareCards = shape === "square";
@@ -269,9 +269,8 @@ export function ProfileStylePreview({
   // As ProviderProfileScreen works them out.
   // Latte's top is the first band of its pour, so its ink follows that band.
   const pourTop = pageStyle.hero === "pourTop" ? latteShade(accent, OP.bg, 0) : null;
-  // Typeset and Serenade cover the hero backdrop with the page colour, so
-  // their business name must follow that colour even when a dark photo or
-  // gradient sits underneath the solid page.
+  // Typeset and Serenade use their background colour across the whole page,
+  // so their business name follows that colour even over a background photo.
   const heroIsDark = pageStyle.barePage ? isDarkColor(OP.bg) : pourTop ? isDarkColor(pourTop) : heroIsDarkForStyle(pageStyle) || !!backgroundImage || isDarkColor(gradient[0] ?? OP.hero);
   const heroText = heroIsDark ? "#FFFFFF" : "#26201E";
   const heroSub = heroIsDark ? "rgba(255,255,255,0.96)" : "rgba(38,32,30,0.78)";

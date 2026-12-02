@@ -53,7 +53,13 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // content on see-through dark glass, so every section inks itself white.
   const baseTheme = resolveProviderTheme(provider?.profileTheme);
   const veilTheme = pageStyle.veilPage ? veilPageTheme(baseTheme) : null;
-  const OP = veilTheme ?? baseTheme;
+  // Typeset and Serenade have no content-area surface. Their single page
+  // takes the selected background colour, leaving the content-area choice
+  // out of the visible page and all of its contrast calculations.
+  const bareBackground = provider?.hasCustomGradient
+    ? provider.gradient[0] ?? baseTheme.hero
+    : baseTheme.hero;
+  const OP = veilTheme ?? (pageStyle.barePage ? { ...baseTheme, bg: bareBackground } : baseTheme);
   // Branding → Card Shape: square corners on the profile's cards (the service
   // cards and category pills, About/Policies, the sharing card, Reviews,
   // Contact, Opening hours, Additional info), or the rounded look it has
@@ -140,7 +146,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // Latte's top is the palest band of its pour (the deepest on a dark page),
   // drawn over whatever is behind, so its ink follows that band.
   const pourTop = pageStyle.hero === "pourTop" ? latteShade(adaptiveAccentColor, OP.bg, 0) : null;
-  // Typeset and Serenade: the whole page is the page colour (BarePageWash),
+  // Typeset and Serenade: the whole page is the background colour (BarePageWash),
   // the name's line included.
   const heroIsDark = pageStyle.barePage ? isDarkColor(OP.bg) : pourTop ? isDarkColor(pourTop) :
     heroIsDarkForStyle(pageStyle) ||

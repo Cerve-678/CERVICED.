@@ -2,7 +2,7 @@
 //
 // The backdrop of a page with no content area (pageStyles barePage: Typeset,
 // Serenade). The sections sit straight on the page, so the page itself is the
-// theme's page colour from top to foot: drawn over the theme's gradient, or
+// theme's background colour from top to foot: drawn over the theme's gradient, or
 // over their background photo as a wash that leaves it faintly showing. The
 // section inks are worked out from that colour, so they read all the way down.
 

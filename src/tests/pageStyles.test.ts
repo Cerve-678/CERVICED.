@@ -449,7 +449,7 @@ describe('which styles show the picked name font', () => {
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
       'raw', 'lookbook', 'coverStory',
-      'collage', 'typeset',
+      'collage', 'typeset', 'serenade',
     ].sort());
   });
 
@@ -633,7 +633,7 @@ describe('Collage with a picked name font (owner, 2026-12-02)', () => {
 });
 
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset', 'serenade'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -1677,12 +1677,22 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
     expect(boxesServices(serenade)).toBe(false);
   });
 
-  it('inks the name line for the page colour, since the whole page is that colour', () => {
-    const provider = (theme: string) => ({ ...samplePageProvider('typeset'), profileTheme: theme, hasCustomGradient: false, backgroundImage: null });
-    const pale = buildProviderPagePalette(provider(encodeThemeKey('app', '#FAF7F2', undefined, undefined, 'typeset')) as never);
-    expect(pale.heroText).toBe('#26201E');
-    const dark = buildProviderPagePalette(provider(encodeThemeKey('app', '#1A1513', undefined, undefined, 'typeset')) as never);
-    expect(dark.heroText).toBe('#FFFFFF');
+  it('colours both whole pages from the background choice, independent of the content-area colour', () => {
+    for (const style of ['typeset', 'serenade'] as const) {
+      const provider = (background: string, contentArea: string) => ({
+        ...samplePageProvider(style),
+        profileTheme: encodeThemeKey('app', contentArea, undefined, undefined, style),
+        gradient: [background, contentArea],
+        hasCustomGradient: true,
+        backgroundImage: null,
+      });
+      const pale = buildProviderPagePalette(provider('#FAF7F2', '#1A1513') as never);
+      expect(pale.OP.bg).toBe('#FAF7F2');
+      expect(pale.heroText).toBe('#26201E');
+      const dark = buildProviderPagePalette(provider('#1A1513', '#FAF7F2') as never);
+      expect(dark.OP.bg).toBe('#1A1513');
+      expect(dark.heroText).toBe('#FFFFFF');
+    }
   });
 });
 
