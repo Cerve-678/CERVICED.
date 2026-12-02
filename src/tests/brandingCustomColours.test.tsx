@@ -55,3 +55,21 @@ describe('Branding → Custom colours', () => {
     expect(screen.queryByText('FROM YOUR PHOTOS')).toBeNull();
   });
 });
+
+describe('Branding → content area', () => {
+  const ring = 'sheet-dark-selected-ring';
+
+  it.each([['Black', '#000000'], ['Brown', '#2B1A11'], ['Wine', '#3B0D14']])(
+    'outlines a picked %s area in white so the pick shows',
+    (_name, sheetColor) => {
+      renderPicker(<ProviderThemePicker value={{ ...custom, sheetColor }} onChange={jest.fn()} {...colours} />);
+      expect(screen.getAllByTestId(ring)).toHaveLength(1);
+    },
+  );
+
+  it('leaves pale areas with just the usual border', () => {
+    renderPicker(<ProviderThemePicker value={{ ...custom, sheetColor: '#CFCFCE' }} onChange={jest.fn()} {...colours} />);
+    expect(screen.queryByTestId(ring)).toBeNull();
+    expect(screen.getByLabelText('Smoke').props['accessibilityState']).toEqual({ selected: true });
+  });
+});
