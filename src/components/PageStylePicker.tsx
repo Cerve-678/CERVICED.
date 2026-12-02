@@ -638,7 +638,7 @@ function MiniProfile({
       case 'chromeRule':
       {
         // Chrome: an italic title between two lit neon lines.
-        const { tube, glow } = chromeGlow(veilPage || isDarkColor(sheet));
+        const { tube, glow } = chromeGlow(accent, veilPage || isDarkColor(sheet));
         const line = [mini.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.4)];
         return (
           <View style={mini.chromeRow}>
@@ -1047,7 +1047,7 @@ function MiniProfile({
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two tilted polaroids with lit edges, the name glowing under them.
           (() => {
-            const { tube, glow } = chromeGlow(isDarkColor(heroColours[0]));
+            const { tube, glow } = chromeGlow(accent, isDarkColor(heroColours[0]));
             return (
               <View style={{ flex: 1, paddingTop: 4 }}>
                 <View style={mini.chromeFrames}>
