@@ -1,3 +1,6 @@
+// Headlines are signed image links; give the templates a secret to sign with.
+process.env.EMAIL_TYPE_SECRET = 'test-secret';
+
 // Pins the two rules the email redesign fixed, so they can't quietly come back.
 //
 // 1. A subject line is PLAIN TEXT. It used to be built from values the caller
@@ -21,6 +24,7 @@ import {
   bookingConfirmationEmail,
   clientHatAddedEmail,
   clientWelcomeEmail,
+  refundEmail,
   feePaymentRequestEmail,
   generalWelcomeEmail,
   LINK_ONLY_GO_LIVE_STEPS,
@@ -414,8 +418,8 @@ describe('Supabase Auth code emails', () => {
   }
 
   it('makes signup and reset different at a glance', () => {
-    expect(signupCodeEmail().html).toContain("Here's your code");
-    expect(recoveryCodeEmail().html).toContain("Here's your reset code");
+    expect(signupCodeEmail().html).toContain('Here&#39;s your code');
+    expect(recoveryCodeEmail().html).toContain('Here&#39;s your reset code');
     expect(signupCodeEmail().html).not.toContain('reset');
   });
 
@@ -630,7 +634,10 @@ describe('pictures in emails', () => {
   };
 
   it('shows a photo from our own storage', () => {
-    expect(bookingConfirmationEmail({ ...booking, photoUrl: ours }).html).toContain(`url('${ours}')`);
+    // Cropped to the oval's shape by the storage transform, at three times the size.
+    expect(bookingConfirmationEmail({ ...booking, photoUrl: ours }).html).toContain(
+      'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/portfolio/p1/a.jpg?width=630&amp;height=1050&amp;resize=cover',
+    );
   });
 
   it('never loads a picture from anyone else\'s server', () => {
@@ -650,7 +657,7 @@ describe('the provider logo', () => {
 
   it('sits beside their page link in the live email', () => {
     const html = linkOnlyLiveEmail({ name: 'Ada', businessName: 'Ada Lashes', logoUrl: logo, pageUrl: 'https://www.cerviced.co/@adalashes' }).html;
-    expect(html).toContain(`url('${logo}')`);
+    expect(html).toContain('render/image/public/provider-logos/p1/logo.png?width=348&amp;height=348');
     expect(html).toContain('cerviced.co/<br />@adalashes');
     expect(html).toContain('Clients see');
   });
@@ -662,7 +669,66 @@ describe('the provider logo', () => {
   });
 
   it('opens the welcome on our photos until they add a logo', () => {
-    expect(providerWelcomeEmail({ name: 'Ada', logoUrl: logo }).html).toContain(`url('${logo}')`);
+    expect(providerWelcomeEmail({ name: 'Ada', logoUrl: logo }).html).toContain('render/image/public/provider-logos/p1/logo.png');
     expect(providerWelcomeEmail({ name: 'Ada' }).html).toContain('brand/cornrows.jpg');
+  });
+});
+
+describe('Bakbak as pictures of the words', () => {
+  it('draws the headline as an image, with the words as its alt text', () => {
+    const html = refundEmail({ providerName: 'Amara', service: 'Lashes', date: 'Wed 14 Oct', amount: 74.99 }).html;
+    expect(html).toContain('functions/v1/email-type?t=YOUR%20REFUND%20IS%20ON%20ITS%20WAY&amp;s=27');
+    expect(html).toContain('alt="Your refund is on its way"');
+    // The amount too, but never a code, which people need to copy.
+    expect(html).toContain('email-type?t=%C2%A374.99');
+    expect(signupCodeEmail().html).not.toContain('email-type?t=%7B%7B');
+  });
+
+  it('falls back to text for anything the font cannot draw', () => {
+    const html = clientWelcomeEmail({ name: 'Zoë🌸 Smith' }).html;
+    expect(html).not.toMatch(/email-type\?t=WELCOME%2C/);
+    expect(html).toContain('<h1');
+  });
+});
+
+describe('image links stay safe', () => {
+  it('signs every Bakbak link, and draws nothing without a secret', () => {
+    expect(refundEmail({ providerName: 'A', service: 'B', date: 'C', amount: 1 }).html).toMatch(/email-type\?t=[^"]*&amp;sig=[0-9a-f]{32}/);
+  });
+
+  it('keeps personal headlines as text', () => {
+    const html = refundRequestedProviderEmail({ clientName: 'Sarah Jones', service: 'Lashes', date: 'Wed', time: '2pm', reason: 'r' }).html;
+    expect(html).not.toContain('SARAH');
+    expect(html).toContain('<h1');
+  });
+
+  it('refuses a storage link that steps out of its folder', () => {
+    const base = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/';
+    for (const bad of [`${base}../../functions/v1/x.png`, `${base}%2E%2E/x.png`, `${base}a//b.png`]) {
+      expect(linkOnlyLiveEmail({ name: 'Ada', logoUrl: bad }).html).not.toContain('render/image');
+    }
+  });
+});
+
+describe('buttons that work in Gmail', () => {
+  it('never links a button straight to the app, which Gmail removes', () => {
+    for (const [name, mail] of every()) {
+      expect([name, mail.html.includes('href="cerviced://')]).toEqual([name, false]);
+    }
+  });
+
+  it('sends app buttons through the cerviced.co page that opens the app', () => {
+    expect(clientWelcomeEmail({ name: 'Ada' }).html).toContain('href="https://www.cerviced.co/open/?to=home"');
+    expect(providerWelcomeEmail({ name: 'Ada' }).html).toContain('href="https://www.cerviced.co/open/?to=provider/profile"');
+  });
+});
+
+describe('the welcome logo', () => {
+  const logo = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/p1/logo.png';
+  it('is just a circle at the top, with the step boxes under it', () => {
+    const html = linkOnlyWelcomeEmail({ name: 'Ada', logoUrl: logo }).html;
+    expect(html).toContain('logo.png?width=420&amp;height=420');
+    expect(html).not.toContain('By name, area and speciality');
+    expect(html.indexOf('logo.png')).toBeLessThan(html.indexOf('Step 1'));
   });
 });

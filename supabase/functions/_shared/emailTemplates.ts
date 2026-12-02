@@ -51,10 +51,13 @@
 // follow the reader's theme reliably renders worse than one that commits to a
 // single ground. Colours are solid hex: Outlook drops rgba() outright.
 //
-// generalWelcomeEmail at the bottom keeps its own aubergine editorial
-// treatment; nothing sends it yet (an open product decision).
+// Gmail never loads a custom font, so the wordmark, headlines and big amounts
+// are pictures of the words in Bakbak, drawn by the email-type edge function.
+// Photos are plain images already cropped to shape by the storage transform.
 
 import { escapeHtml as esc } from './escapeHtml.ts';
+import { TYPE_CHARSET, TYPE_MAX_LENGTH } from './typeImage.ts';
+import { signTypeLink, typeLinkPayload, typeSecret } from './typeSignature.ts';
 import type { MoneySummaryLine } from './payoutRetry.ts';
 
 // Every email is light only, whatever the reader's mail app is set to (user,
@@ -117,14 +120,20 @@ const FONT_LINK =
 
 const SUPPORT_ADDRESS = 'support@cerviced.co';
 
+/**
+ * Where the app buttons go. Gmail removes app links (cerviced://…) so a
+ * button pointing at one does nothing there; these go to a page on
+ * cerviced.co (waitlist/open/index.html) that opens the app. That page only
+ * opens the two places listed here.
+ */
+const OPEN_APP_HOME = 'https://www.cerviced.co/open/?to=home';
+const OPEN_APP_PROFILE = 'https://www.cerviced.co/open/?to=provider/profile';
+
 // Brand assets live in the `public` bucket rather than being attached or
 // inlined: Gmail strips data: URIs, and an attachment is a spam signal.
 // Hosted URLs are the only thing that reliably renders.
 const BRAND_ASSETS =
   'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/public/brand';
-
-/** The real mark — assets/CVD.png, resized to 400px. */
-const BRAND_MARK = `${BRAND_ASSETS}/cerviced-mark.png`;
 
 /** The CVD letters alone, black on transparent (assets/CVD.png with its pink
  *  ground cut away), 240×120. Signs off the foot of every email. */
@@ -204,7 +213,7 @@ function letter(
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:440px;">
 
         <!-- Wordmark -->
-        <tr><td align="center" style="font-family:${DISPLAY};font-size:22px;letter-spacing:1.6px;line-height:1;color:${P.text};">CERVICED</td></tr>
+        <tr><td align="center" style="font-family:${DISPLAY};font-size:22px;letter-spacing:1.6px;line-height:1;color:${P.text};">${bakbak(P, 'CERVICED', { size: 22, width: 200, spacing: 1.6 }) ?? 'CERVICED'}</td></tr>
 
         <tr><td>${opts.content}
         </td></tr>
@@ -229,14 +238,61 @@ function letter(
 // a notice reads as a short letter; a code or a refund leads with one big
 // number; a booking's details sit in a list with thin lines.
 
+// ---------------------------------------------------------------------------
+// Bakbak as pictures of the words
+// ---------------------------------------------------------------------------
+// Gmail never loads a custom font, so the wordmark, headlines and big amounts
+// are drawn as images in Bakbak by the email-type edge function (user,
+// 2026-12-02). The words go in the alt text, styled like the headline, so a
+// reader with images blocked still gets them. Codes and addresses stay real
+// text so they can be copied. Anything the font can't draw (an emoji in a
+// name, say) falls back to text.
+
+const TYPE_URL = 'https://ztrfpfvvejzaysrelmfm.supabase.co/functions/v1/email-type';
+
+/** HTML back to the plain words: the five entities esc() writes, and no tags. */
+function plainWords(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&middot;/g, '·').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** The words as a Bakbak image `width` CSS pixels wide, or null to fall back to text. */
+function bakbak(P: EmailPalette, html: string, opts: { size: number; width: number; spacing: number }): string | null {
+  const words = plainWords(html);
+  const text = words.toUpperCase();
+  if (!text || text.length > TYPE_MAX_LENGTH || !TYPE_CHARSET.test(text)) return null;
+  const secret = typeSecret();
+  if (!secret) return null;
+  const payload = typeLinkPayload(text, opts.size, opts.width, opts.spacing);
+  const src = `${TYPE_URL}?${payload}&sig=${signTypeLink(payload, secret)}`;
+  // Alt in the words' own case, set in capitals by the style, so a screen
+  // reader reads a sentence rather than shouting it.
+  return `<img src="${esc(src)}" alt="${esc(words)}" width="${opts.width}" style="display:block;margin:0 auto;width:${opts.width}px;max-width:100%;height:auto;border:0;font-family:${DISPLAY};font-size:${opts.size}px;line-height:1.1;letter-spacing:${opts.spacing}px;text-transform:uppercase;color:${P.text};text-align:center;" />`;
+}
+
 /** Classifies the email, small and lowercase. Always above the headline. */
 function eyebrow(P: EmailPalette, label: string) {
   return `
       <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;text-align:center;line-height:1.4;padding-top:26px;">${label}</p>`;
 }
 
-function headline(P: EmailPalette, title: string) {
-  return `
+/**
+ * `picture: false` keeps a headline as text when it carries something personal
+ * we'd rather not put in an image link (a client's name in a refund request,
+ * a provider-written Info Pack title, our own inbox's reports): image links
+ * pass through mail providers' proxies and our logs.
+ */
+function headline(P: EmailPalette, title: string, picture = true) {
+  const picture_ = picture ? bakbak(P, title, { size: 27, width: 340, spacing: 0.4 }) : null;
+  return picture_
+    ? `
+      <div style="padding-top:8px;">${picture_}</div>`
+    : `
       <h1 style="font-family:${DISPLAY};font-weight:400;color:${P.text};font-size:27px;letter-spacing:0.4px;line-height:1.08;text-transform:uppercase;text-align:center;padding-top:8px;">${title}</h1>`;
 }
 
@@ -341,11 +397,20 @@ function rows(P: EmailPalette, pairs: Array<[string, string]>) {
       </table>`;
 }
 
-/** One big thing, set large in Bakbak: a code, an amount, an address. */
-function bigType(P: EmailPalette, html: string, caption?: string, size = 46) {
-  return `
-      <p style="font-family:${DISPLAY};color:${P.text};font-size:${size}px;letter-spacing:${size >= 40 ? 6 : 0.5}px;line-height:1.08;text-align:center;padding-top:26px;">${html}</p>${caption ? `
-      <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;text-align:center;padding-top:10px;">${caption}</p>` : ''}`;
+/**
+ * One big thing, set large in Bakbak: a code, an amount, an address.
+ * `picture`: draw it as a Bakbak image (amounts, step counts). Leave it off
+ * for anything someone needs to copy, like a code or an address.
+ */
+function bigType(P: EmailPalette, html: string, caption?: string, size = 46, picture = false) {
+  const spacing = size >= 40 ? 6 : 0.5;
+  const image = picture ? bakbak(P, html, { size, width: 340, spacing }) : null;
+  return (image
+    ? `
+      <div style="padding-top:26px;">${image}</div>`
+    : `
+      <p style="font-family:${DISPLAY};color:${P.text};font-size:${size}px;letter-spacing:${spacing}px;line-height:1.08;text-align:center;padding-top:26px;">${html}</p>`) + (caption ? `
+      <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;text-align:center;padding-top:10px;">${caption}</p>` : '');
 }
 
 /** A white box with a thin edge: the one line in a notice not to skim past. */
@@ -399,53 +464,69 @@ function appHint(P: EmailPalette) {
 
 /** Our own public storage: the only place an email loads a picture from. */
 const STORAGE_PUBLIC = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/';
+/** The same files through Supabase's image transform, which crops to a size. */
+const STORAGE_RENDER = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/';
 
 /**
- * A picture link that is safe to put inside a style attribute, or null.
+ * A photo or logo link, cropped to exactly `width`×`height` (drawn at three
+ * times that, for iPhone screens), or null when it isn't one an email may load.
  *
- * Escaping isn't enough there: the HTML parser decodes &#39; back to a quote
- * before the CSS reads it, so a quote or bracket in the link could end the
- * url('…') and write CSS of its own. And the link must be ours: a provider can
- * set their own logo or photo link, and an image from anyone else's server
- * would tell them when, and from where, a client opened the email. So only
- * our storage, and only plain path characters.
+ * Only our own storage: a provider can set their own logo or photo link, and
+ * a picture from anyone else's server would tell them when, and from where, a
+ * client opened the email. Only plain path characters, and any query dropped,
+ * so the link can't carry anything but the file.
  */
-function emailImageUrl(url: string): string | null {
-  const u = url.trim();
+function croppedImage(url: string, width: number, height: number): string | null {
+  const u = url.trim().split('?')[0];
   if (!u.startsWith(STORAGE_PUBLIC)) return null;
-  if (!/^[A-Za-z0-9:/._~%+=?&-]+$/.test(u)) return null;
-  return esc(u);
+  if (!/^[A-Za-z0-9:/._~%+=-]+$/.test(u)) return null;
+  // Nothing that could step out of the storage folder once a mail client
+  // tidies the path: no dot segments, encoded or not, and no empty segments.
+  const rest = u.slice(STORAGE_PUBLIC.length);
+  if (/\.\.|%2e|\/\//i.test(rest)) return null;
+  return `${STORAGE_RENDER}${rest}?width=${width * 3}&height=${height * 3}&resize=cover`;
 }
 
 /**
- * A photo cut into a tall oval (photos only: user, 2026-12-02, "oval doesn't
- * mean everything should be oval"). A cell with the photo as its background
- * rather than an <img>, because Gmail ignores object-fit and would squash a
- * portrait into the oval; background-size: cover crops it instead. With
- * images blocked, or in Outlook on a computer, it falls back to a plain tile.
+ * A photo cut into an oval or circle (photos and logos only: user,
+ * 2026-12-02, "oval doesn't mean everything should be oval").
+ *
+ * A plain <img> with rounded corners, already cropped to the exact shape by
+ * the storage transform. Gmail keeps the rounding on an image, and an image
+ * cropped to size needs no object-fit, which Gmail ignores. (The first
+ * version painted the photo as a cell background; Gmail showed those as
+ * empty shapes.) Outlook on a computer squares the corners off.
  */
 function ovalPhoto(P: EmailPalette, url: string, width: number, height: number) {
-  const u = emailImageUrl(url);
-  if (!u) return '';
-  return `<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>
-          <td width="${width}" height="${height}" bgcolor="${P.surface}" background="${u}" style="width:${width}px;height:${height}px;background-color:${P.surface};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;font-size:0;line-height:0;">&nbsp;</td>
-        </tr></table>`;
+  const src = croppedImage(url, width, height);
+  if (!src) return '';
+  return `<img src="${esc(src)}" alt="" width="${width}" height="${height}" style="display:block;margin:0 auto;width:${width}px;height:${height}px;border-radius:50%;border:0;background:${P.surface};" />`;
 }
 
 /** One oval photo, centred above the headline. */
 function heroOval(P: EmailPalette, url: string) {
   return `
-      <div style="padding-top:22px;">${ovalPhoto(P, url, 220, 366)}</div>`;
+      <div style="padding-top:22px;">${ovalPhoto(P, url, 210, 350)}</div>`;
 }
 
-/** Three ovals, the middle one taller: the welcome emails' opening. */
+/** Three ovals, the middle one taller: the welcome emails' opening. Sized to
+ *  fit a small phone (343px of content) without squeezing. */
 function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
   return `
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr>
-        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[0], 112, 186)}</td>
-        <td align="center" valign="bottom">${ovalPhoto(P, urls[1], 136, 226)}</td>
-        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[2], 112, 186)}</td>
+        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[0], 98, 164)}</td>
+        <td align="center" valign="bottom">${ovalPhoto(P, urls[1], 122, 204)}</td>
+        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[2], 98, 164)}</td>
       </tr></table>`;
+}
+
+/** A provider's own logo, just in a circle, centred: the welcomes' opening
+ *  (user, 2026-12-02: "just in a circle and then the boxes under"). Empty
+ *  when the logo link isn't one an email may load, so the caller falls back. */
+function logoCircle(P: EmailPalette, url: string | null | undefined) {
+  const logo = url ? ovalPhoto(P, url, 140, 140) : '';
+  return logo ? `
+      <div style="padding-top:24px;">${logo}</div>` : '';
 }
 
 /**
@@ -455,11 +536,8 @@ function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
  * logo link isn't one an email may load, so the caller falls back.
  */
 function logoSplit(P: EmailPalette, url: string | null | undefined, right: [Tile, Tile]) {
-  const u = url ? emailImageUrl(url) : null;
-  if (!u) return '';
-  const logo = `<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>
-                <td width="116" height="116" bgcolor="${P.card}" background="${u}" style="width:116px;height:116px;background-color:${P.card};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;font-size:0;line-height:0;">&nbsp;</td>
-              </tr></table>`;
+  const logo = url ? ovalPhoto(P, url, 116, 116) : '';
+  if (!logo) return '';
   return `
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-top:20px;"><tr>
         <td valign="middle" width="50%" bgcolor="${P.card}" style="background:${P.card};border:1px solid ${P.border};border-radius:22px;padding:16px 10px;">${logo}
@@ -508,7 +586,7 @@ export function clientWelcomeEmail(params: { name: string }) {
           ],
           [{ tone: 'white', label: 'Reminders', html: tileText(P, 'We’ll tell you when you’re due again, and when your favourite providers release new slots.') }],
         ]) +
-        button(P, 'cerviced://home', 'Explore CERVICED'),
+        button(P, OPEN_APP_HOME, 'Explore CERVICED'),
     }),
   };
 }
@@ -527,26 +605,22 @@ export function providerWelcomeEmail(params: { name: string; businessName?: stri
   const P = PLATINUM;
   const [s1, s2, s3, s4] = PROVIDER_GO_LIVE_STEPS;
   const grid = BRAND_PHOTOS.grid;
-  const split = logoSplit(P, params.logoUrl, [
-    { tone: 'key', label: 'Your account', html: tileText(P, 'Set up and ready', true) },
-    { tone: 'mid', label: 'Next', html: tileText(P, 'Four steps, then clients can book you', true) },
-  ]);
+  const logo = logoCircle(P, params.logoUrl);
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — your profile is ready 🎉`,
     html: letter(P, {
       preview: 'Your provider account is set up. Four steps and clients can start booking you.',
       content:
-        (split ? '' : ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
+        (logo || ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(P, 'Your provider account is set up. Four steps and clients can start booking you.') +
-        split +
         tiles(P, [
           [{ tone: 'key', label: 'Step 1', html: tileText(P, s1, true) }, { tone: 'mid', label: 'Step 2', html: tileText(P, s2, true) }],
           [{ tone: 'soft', label: 'Step 3', html: tileText(P, s3, true) }, { tone: 'white', label: 'Step 4', html: tileText(P, s4, true) }],
           [{ tone: 'white', label: 'Good to know', html: tileText(P, 'Clients look at portfolio photos first. Five minutes adding your best work now goes a long way.') }],
         ]) +
-        button(P, 'cerviced://provider/profile', 'Set up my profile') +
+        button(P, OPEN_APP_PROFILE, 'Set up my profile') +
         appHint(P),
     }),
   };
@@ -575,7 +649,7 @@ export function clientHatAddedEmail(params: { name: string }) {
           P,
           'Switch between your two hats any time from your account screen. Your provider profile, services and bookings are untouched, and nothing you do as a client is visible to your own clients.',
         ) +
-        button(P, 'cerviced://home', 'Start browsing', true),
+        button(P, OPEN_APP_HOME, 'Start browsing', true),
     }),
   };
 }
@@ -596,7 +670,7 @@ export function providerHatAddedEmail(params: { name: string; businessName?: str
           `${first ? `Hi ${esc(first)}, your` : 'Your'} CERVICED account now has both hats. Your client side carries on exactly as before, with your bookings and saved providers as they were. Here’s what to do so clients can find and book you.`,
         ) +
         rows(P, PROVIDER_GO_LIVE_STEPS.map((step, i) => [`Step ${i + 1}`, step] as [string, string])) +
-        button(P, 'cerviced://provider/profile', 'Set up my profile') +
+        button(P, OPEN_APP_PROFILE, 'Set up my profile') +
         after(P, 'Switch between your two hats any time from your account screen.'),
     }),
   };
@@ -623,30 +697,30 @@ export function linkOnlyWelcomeEmail(params: { name: string; businessName?: stri
   const first = firstNameOf(params.name);
   const display = params.businessName || first;
   const P = PLATINUM;
-  const split = logoSplit(P, params.logoUrl, [
-    { tone: 'key', label: 'Clients find you', html: tileText(P, 'By name, area and speciality', true) },
-    { tone: 'mid', label: 'Book', html: tileText(P, 'Goes to your own booking page', true) },
-  ]);
+  const logo = logoCircle(P, params.logoUrl);
+  const [s1, s2, s3, s4] = LINK_ONLY_GO_LIVE_STEPS;
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — four steps to go live`,
     html: letter(P, {
       preview: 'Clients find you here and book on your own page. Four quick steps and your profile goes live.',
       content:
-        (split ? '' : heroOval(P, BRAND_PHOTOS.provider)) +
+        (logo || heroOval(P, BRAND_PHOTOS.provider)) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(
           P,
           'Clients find you on CERVICED and tap Book to go straight to your own booking page, so you keep taking bookings exactly where you do now.',
         ) +
-        split +
-        rows(P, LINK_ONLY_GO_LIVE_STEPS.map((step, i) => [`Step ${i + 1}`, step] as [string, string])) +
+        tiles(P, [
+          [{ tone: 'key', label: 'Step 1', html: tileText(P, s1, true) }, { tone: 'mid', label: 'Step 2', html: tileText(P, s2, true) }],
+          [{ tone: 'soft', label: 'Step 3', html: tileText(P, s3, true) }, { tone: 'white', label: 'Step 4', html: tileText(P, s4, true) }],
+        ]) +
         box(
           P,
           'Goes live by itself',
           'The moment all four are done, your profile goes live. Portfolio photos are what clients look at first, so add your best work.',
         ) +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         appHint(P),
     }),
   };
@@ -677,7 +751,7 @@ export function linkOnlyHatAddedEmail(params: { name: string; businessName?: str
           ['Analytics', 'Book taps, profile views and saves'],
         ]) +
         box(P, 'To go live', 'Add your logo, an About, your opening hours and at least one portfolio photo.') +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         appHint(P),
     }),
   };
@@ -701,7 +775,7 @@ export function linkOnlyClientHatAddedEmail(params: { name: string }) {
           `${first ? `Hi ${esc(first)}, you` : 'You'} can now book other beauty professionals for yourself. Your professional profile, portfolio and booking link carry on as before, and nothing you do as a client is shown to your own clients.`,
         ) +
         lede(P, 'Switch between your two hats any time from your account screen. Booked a pro on their own page? Add it to Upcoming so everything stays in one place.') +
-        button(P, 'cerviced://home', 'Start browsing', true),
+        button(P, OPEN_APP_HOME, 'Start browsing', true),
     }),
   };
 }
@@ -750,7 +824,7 @@ export function linkOnlyLiveEmail(params: {
           ? split + after(P, 'Clients who save you hear your announcements. Analytics shows your Book taps, profile views and saves.')
           : standfirst(P, 'Clients can find you by name, category, speciality and area, see your work in Explore, and tap Book to go straight to your own booking page.') +
             fallbackTiles) +
-        button(P, 'cerviced://provider/profile', 'See my profile') +
+        button(P, OPEN_APP_PROFILE, 'See my profile') +
         appHint(P),
     }),
   };
@@ -776,9 +850,9 @@ export function linkOnlyGoLiveReminderEmail(params: {
       content:
         eyebrow(P, 'Almost there') +
         headline(P, `${display ? `${esc(display)}, you're` : "You're"} nearly live`) +
-        bigType(P, count === 1 ? '1 STEP' : `${count} STEPS`, 'left to go live', 40) +
+        bigType(P, count === 1 ? '1 STEP' : `${count} STEPS`, 'left to go live', 40, true) +
         rows(P, params.remaining.map((step) => ['To do', esc(step)] as [string, string])) +
-        button(P, 'cerviced://provider/profile', 'Finish my profile') +
+        button(P, OPEN_APP_PROFILE, 'Finish my profile') +
         after(P, "Your profile isn't showing to clients yet. It goes live by itself once these are done, so clients can find you and tap Book to go straight to your booking page."),
     }),
   };
@@ -1313,7 +1387,7 @@ export function refundEmail(params: {
       content:
         eyebrow(P, 'Refund') +
         headline(P, 'Your refund is on its way') +
-        bigType(P, amount, 'back to the card you paid with') +
+        bigType(P, amount, 'back to the card you paid with', 46, true) +
         rows(P, [
           ['For', e.service],
           ['With', e.providerName],
@@ -1348,7 +1422,7 @@ export function infoPackEmail(params: {
       preview: `For your ${e.service} on ${e.date}.`,
       content:
         eyebrow(P, `Info Pack · from ${e.providerName}`) +
-        headline(P, e.title) +
+        headline(P, e.title, false) +
         standfirst(P, `${e.providerName} sent you this for your ${e.service} on ${e.date} at ${e.time}.`) +
         lede(P, plainTextHtml(params.content)) +
         manageInAppLine(P, e.providerName, params.manageUrl),
@@ -1440,7 +1514,7 @@ export function refundRequestedProviderEmail(params: {
       preview: `${e.clientName} has asked for a refund on ${e.service} (${e.date}).`,
       content:
         eyebrow(P, 'Refund requested') +
-        headline(P, `${e.clientName} has asked for a refund`) +
+        headline(P, `${e.clientName} has asked for a refund`, false) +
         standfirst(P, 'Read their note in the CERVICED app, then either refund it or pass it to Cerviced to review.') +
         rows(P, [
           ['Reason', e.reason],
@@ -1453,7 +1527,7 @@ export function refundRequestedProviderEmail(params: {
           "Nothing has been refunded yet. If you don't reply within 3 days, it goes to Cerviced to review. If you pass it to Cerviced, tell us why and we'll review it against your policy." +
             (held ? ` Your ${held} for this booking is on hold until it's settled.` : ''),
         ) +
-        button(P, 'cerviced://home', 'Open CERVICED') +
+        button(P, OPEN_APP_HOME, 'Open CERVICED') +
         appHint(P),
     }),
   };
@@ -1501,7 +1575,7 @@ export function supportRequestEmail(params: {
       preview: `${esc(params.category)} — ${esc(params.reporter)}`,
       content:
         eyebrow(P, `${esc(params.ticketRef)} &middot; ${esc(params.category)}`) +
-        headline(P, esc(params.reporter)) +
+        headline(P, esc(params.reporter), false) +
         `
       <div style="border-left:3px solid ${P.accent};padding:2px 0 2px 16px;margin-bottom:26px;">
         <p style="font-family:${BODY};color:${P.text};font-size:15px;line-height:1.75;white-space:pre-wrap;">${esc(params.description)}</p>
@@ -1562,7 +1636,7 @@ export function waitlistSignupEmail(params: {
       preview: `New ${who} on the waitlist in ${esc(params.postcodeArea)}`,
       content:
         eyebrow(P, `Waitlist &middot; ${who}`) +
-        headline(P, esc(name)) +
+        headline(P, esc(name), false) +
         panel(
           P,
           'Sign-up',
@@ -1659,7 +1733,7 @@ export function bankDisputeSupportEmail(params: {
       preview: `${esc(params.amount)}: ${esc(params.title)}`,
       content:
         eyebrow(P, 'Bank dispute') +
-        headline(P, esc(params.title)) +
+        headline(P, esc(params.title), false) +
         panel(
           P,
           'What we know',
@@ -1720,34 +1794,12 @@ export function moneySummaryEmail(params: {
 // ---------------------------------------------------------------------------
 // General welcome — the brand email
 // ---------------------------------------------------------------------------
-// Everything above is transactional: it confirms a thing that just happened,
-// on the palette of the hat it happened to. This one is different in kind. It
-// says what CERVICED *is* and what it offers, to someone who may have only
-// just heard of it, so it gets its own editorial treatment rather than a
-// fifth variation on the light transactional sheet.
-//
-// It runs on a deep aubergine ground with the real brand mark, and alternates
-// dark and light panels so the two hats each get their own section in their
-// own colour. Both hats are covered on purpose: a general welcome that only
-// described booking would be selling half the product.
-
-const BRAND = {
-  ink:       '#2A1325', // deep aubergine — the ground
-  onInk:     '#F7F1F4', // warm white — body text on the dark ground
-  onInkSub:  '#C6A6BA', // muted plum-pink — secondary text on the dark ground
-  rule:      '#4E2E45', // hairline on the dark ground
-  blush:     '#FBF7F8', // client-side light panel (clientLightTheme bg)
-  cream:     '#F5F1EC', // provider-side light panel (lightTheme bg)
-  plum:      '#4A2340', // client accent — text on the light panels
-  choc:      '#5C4033', // provider accent — text on the cream panel
-  onLight:   '#000000',
-  subLight:  '#8F7789',
-  // Hairlines inside the light panels. Pre-flattened per panel because Outlook
-  // drops rgba() and would render these as no rule at all — the same reason
-  // the transactional palette above carries flattened tokens.
-  ruleBlush: '#EAE3E6',
-  ruleCream: '#E5DFD8',
-};
+// Everything above is transactional: it confirms a thing that just happened.
+// This one says what CERVICED *is* and what it offers, to someone who may have
+// only just heard of it, and covers both hats on purpose: a general welcome
+// that only described booking would be selling half the product. Since
+// 2026-12-02 it's on the same platinum shell as everything else, opening on
+// the three ovals like the client welcome.
 
 /**
  * The brand photography. Tiles are all cropped to 4:5 so the two grid columns
@@ -1764,188 +1816,58 @@ const BRAND_PHOTOS = {
   ],
 };
 
-const CATEGORIES = ['Hair', 'Nails', 'Lashes', 'Brows', 'Makeup', 'Skin'];
-
-/** Blush pill on the dark ground — the primary call to action. */
-function brandButton(href: string, label: string) {
-  return `
-      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-        <tr><td align="center">
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-            <tr><td align="center" bgcolor="${BRAND.blush}" style="background:${BRAND.blush};border-radius:100px;">
-              <a href="${href}" style="display:inline-block;color:${BRAND.plum};font-family:${DISPLAY};font-size:14px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:17px 42px;">${label}</a>
-            </td></tr>
-          </table>
-        </td></tr>
-      </table>`;
-}
-
-/** Filled pill on a light panel — the secondary call to action. */
-function brandButtonOnLight(href: string, label: string, colour: string) {
-  return `
-      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
-        <tr><td align="center">
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-            <tr><td align="center" bgcolor="${colour}" style="background:${colour};border-radius:100px;">
-              <a href="${href}" style="display:inline-block;color:#FFFFFF;font-family:${DISPLAY};font-size:13px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:15px 34px;">${label}</a>
-            </td></tr>
-          </table>
-        </td></tr>
-      </table>`;
-}
-
-/** A labelled offer line: bold term, then the plain-English explanation. */
-function offerRow(term: string, copy: string, accent: string, rule: string) {
-  return `
-          <tr><td style="padding:11px 0;border-bottom:1px solid ${rule};">
-            <div style="font-family:${DISPLAY};color:${accent};font-size:13px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.4;margin-bottom:5px;">${term}</div>
-            <div style="font-family:${BODY};color:${BRAND.subLight};font-size:14px;line-height:1.6;">${copy}</div>
-          </td></tr>`;
-}
-
 /**
- * The general brand welcome.
+ * The general brand welcome. Sent from Dev Settings only for now: when to send
+ * it to real people is still an open product decision.
  *
- * `images` is optional and every slot degrades to simply not being there:
- * a good half of mail clients block remote images by default, so the email
- * has to carry itself on type and colour alone regardless. Pass hosted URLs
- * (Supabase public storage) — never a data: URI, which Gmail strips.
+ * `images` is optional and every slot degrades to simply not being there. Pass
+ * hosted URLs in our public storage — anything else isn't shown.
  */
 export function generalWelcomeEmail(params: {
   name?: string;
   images?: { hero?: string; provider?: string; grid?: { url: string; label: string }[] };
 } = {}) {
   const first = firstNameOf(params.name);
-  const greeting = first ? `Welcome, ${esc(first)}.` : 'Welcome.';
+  const P = PLATINUM;
   const img = { ...BRAND_PHOTOS, ...(params.images ?? {}) };
-
-  const heroImage = img.hero
-    ? `
-          <img src="${esc(img.hero)}" alt="" width="544" style="display:block;width:100%;max-width:544px;height:auto;border-radius:16px;margin:34px 0 0;" />`
-    : '';
-
-  const providerImage = img.provider
-    ? `
-            <img src="${esc(img.provider)}" alt="" width="500" style="display:block;width:100%;max-width:500px;height:auto;border-radius:12px;margin:0 0 24px;" />`
-    : '';
-
-  // Two columns of labelled tiles. The label is real text under each image,
-  // not burnt into it, so a reader whose client blocks images still learns
-  // what CERVICED covers — which is the whole job of this section.
-  const tile = (t: { url: string; label: string }) => `
-              <img src="${esc(t.url)}" alt="${esc(t.label)}" width="274" style="display:block;width:100%;height:auto;border-radius:12px;" />
-              <p style="font-family:${DISPLAY};color:${BRAND.onInkSub};font-size:11px;letter-spacing:2px;text-transform:uppercase;line-height:1.4;padding-top:9px;">${esc(t.label)}</p>`;
   const grid = img.grid ?? [];
-  const gridRows: string[] = [];
-  for (let i = 0; i < grid.length; i += 2) {
-    const left = grid[i];
-    const right = grid[i + 1];
-    gridRows.push(`
-            <tr>
-              <td width="50%" valign="top" style="padding:0 6px 18px 0;">${tile(left)}
-              </td>
-              <td width="50%" valign="top" style="padding:0 0 18px 6px;">${right ? tile(right) : ''}
-              </td>
-            </tr>`);
-  }
-
-  const chips = CATEGORIES.map(
-    (c) => `<td style="padding:5px 4px;"><span style="display:inline-block;border:1px solid ${BRAND.rule};color:${BRAND.onInkSub};font-family:${BODY};font-size:12px;letter-spacing:1.2px;padding:8px 15px;border-radius:100px;white-space:nowrap;">${c}</span></td>`,
-  ).join('');
-
-  // The tiles say it better when they load; the chips are the fallback for
-  // when there is no photography configured at all.
-  const whatYoullFind = gridRows.length
-    ? `
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">${gridRows.join('')}
-          </table>`
-    : `
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center"><tr>${chips}</tr></table>`;
-
+  const trio: [string, string, string] | null =
+    img.hero && grid.length >= 2 ? [grid[0].url, img.hero, grid[1].url] : null;
   return {
     subject: 'Welcome to CERVICED — beauty at your fingertips',
-    html: `<!DOCTYPE html>
-<html lang="en" style="color-scheme:light only;">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light only" />
-  <meta name="supported-color-schemes" content="light only" />
-  <link href="${FONT_LINK}" rel="stylesheet" />
-  <style>
-    @import url('${FONT_LINK}');
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    ${LIGHT_ONLY_CSS}
-    body { background-color: ${BRAND.ink}; font-family: ${BODY}; }
-  </style>
-</head>
-<body style="background:${BRAND.ink};margin:0;padding:0;font-family:${BODY};">${preheader(
-      'Find, book and keep the beauty professionals worth going back to — or run your own business on it.',
-    )}
-  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background:${BRAND.ink};">
-    <tr><td align="center" style="padding:36px 16px 48px;">
-      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:560px;">
+    html: letter(P, {
+      preview: 'Find, book and keep the beauty professionals worth going back to — or run your own business on it.',
+      content:
+        (trio ? ovalTrio(P, trio) : '') +
+        eyebrow(P, first ? `Welcome, ${esc(first)}` : 'Welcome') +
+        headline(P, 'Beauty at your fingertips') +
+        standfirst(P, 'CERVICED is where you find, book and keep the beauty professionals worth going back to — hair, nails, lashes, brows, makeup and skin, all in one place.') +
+        button(P, OPEN_APP_HOME, 'Explore CERVICED') +
 
-        <!-- Mark -->
-        <tr><td align="center" style="padding-bottom:34px;">
-          <img src="${BRAND_MARK}" alt="CERVICED" width="84" height="84" style="display:block;width:84px;height:84px;border-radius:20px;" />
-        </td></tr>
+        eyebrow(P, 'For booking') +
+        headline(P, 'Find someone brilliant, then keep them') +
+        tiles(P, [
+          [
+            { tone: 'key', label: 'Discover', html: tileText(P, 'Search by service, area and availability, and see who can fit you in.') },
+            { tone: 'mid', label: 'Real work', html: tileText(P, 'Every provider has a portfolio of what they’ve actually done.') },
+          ],
+          [
+            { tone: 'soft', label: 'Book &amp; manage', html: tileText(P, 'Book, reschedule or cancel in the app. Your provider is told either way.') },
+            { tone: 'white', label: 'Your people', html: tileText(P, 'Save the ones you love and rebook them in a couple of taps.') },
+          ],
+        ]) +
 
-        <!-- Hero -->
-        <tr><td align="center" style="padding:0 8px 44px;">
-          <p style="font-family:${BODY};color:${BRAND.onInkSub};font-size:11px;letter-spacing:3px;text-transform:uppercase;line-height:1.4;margin-bottom:18px;">${greeting}</p>
-          <h1 style="font-family:${DISPLAY};color:${BRAND.onInk};font-size:40px;line-height:1.12;letter-spacing:0.5px;margin-bottom:20px;">Beauty at your<br />fingertips</h1>
-          <p style="font-family:${BODY};color:${BRAND.onInkSub};font-size:15px;line-height:1.75;max-width:420px;margin:0 auto 30px;">CERVICED is where you find, book and keep the beauty professionals worth going back to — hair, nails, lashes, brows, makeup and skin, all in one place.</p>
-          ${brandButton('cerviced://home', 'Explore CERVICED')}${heroImage}
-        </td></tr>
-
-        <!-- What you'll find -->
-        <tr><td align="center" style="padding:0 0 34px;">
-          <p style="font-family:${DISPLAY};color:${BRAND.onInkSub};font-size:11px;letter-spacing:2.5px;text-transform:uppercase;line-height:1.4;padding-bottom:18px;">What you'll find</p>
-          ${whatYoullFind}
-        </td></tr>
-
-        <!-- Client side -->
-        <tr><td style="padding-bottom:20px;">
-          <div style="background:${BRAND.blush};border-radius:18px;padding:34px 30px;">
-            <p style="font-family:${DISPLAY};color:${BRAND.plum};font-size:11px;letter-spacing:2.5px;text-transform:uppercase;line-height:1.4;margin-bottom:10px;">For booking</p>
-            <h2 style="font-family:${DISPLAY};color:${BRAND.onLight};font-size:24px;line-height:1.25;letter-spacing:0.5px;margin-bottom:22px;">Find someone brilliant, then keep them</h2>
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
-              ${offerRow('Discover', 'Search by service, area and availability — and see who can actually fit you in.', BRAND.plum, BRAND.ruleBlush)}
-              ${offerRow('Real work', 'Every provider has a portfolio of what they have actually done, not stock photos.', BRAND.plum, BRAND.ruleBlush)}
-              ${offerRow('Book &amp; manage', 'Book, reschedule or cancel in the app. Your provider is told either way.', BRAND.plum, BRAND.ruleBlush)}
-              ${offerRow('Your people', 'Save the ones you love and rebook them in a couple of taps.', BRAND.plum, BRAND.ruleBlush)}
-            </table>
-          </div>
-        </td></tr>
-
-        <!-- Provider side -->
-        <tr><td style="padding-bottom:40px;">
-          <div style="background:${BRAND.cream};border-radius:18px;padding:34px 30px;">
-            ${providerImage}<p style="font-family:${DISPLAY};color:${BRAND.choc};font-size:11px;letter-spacing:2.5px;text-transform:uppercase;line-height:1.4;margin-bottom:10px;">For working</p>
-            <h2 style="font-family:${DISPLAY};color:${BRAND.onLight};font-size:24px;line-height:1.25;letter-spacing:0.5px;margin-bottom:16px;">Or run your whole business on it</h2>
-            <p style="font-family:${BODY};color:${BRAND.subLight};font-size:14px;line-height:1.7;margin-bottom:22px;">CERVICED is both sides of the chair. If you take clients yourself, your profile, portfolio, prices, diary and bookings all live here — and you can wear both hats on one account.</p>
-            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:24px;">
-              ${offerRow('Your profile', 'Logo, portfolio, services and pricing — the shopfront clients actually see.', BRAND.choc, BRAND.ruleCream)}
-              ${offerRow('Your diary', 'Set your hours and notice period. Bookings land straight in your schedule.', BRAND.choc, BRAND.ruleCream)}
-              ${offerRow('Your terms', 'Deposits, cancellation windows and policies, applied for you at booking.', BRAND.choc, BRAND.ruleCream)}
-            </table>
-            ${brandButtonOnLight('cerviced://provider/profile', 'Become a provider', BRAND.choc)}
-          </div>
-        </td></tr>
-
-        <!-- Footer -->
-        <tr><td align="center" style="border-top:1px solid ${BRAND.rule};padding-top:28px;">
-          <p style="font-family:${DISPLAY};color:${BRAND.onInk};font-size:15px;letter-spacing:5px;line-height:1.4;margin-bottom:10px;">CERVICED</p>
-          <p style="font-family:${BODY};color:${BRAND.onInkSub};font-size:12px;line-height:1.7;margin-bottom:10px;">Questions? <a href="mailto:${SUPPORT_ADDRESS}" style="color:${BRAND.onInk};text-decoration:underline;">${SUPPORT_ADDRESS}</a></p>
-          <p style="font-family:${BODY};color:${BRAND.onInkSub};font-size:11px;line-height:1.7;">You're receiving this because you joined CERVICED.<br />&copy; CERVICED &middot; cerviced.co</p>
-        </td></tr>
-
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`,
+        (img.provider ? heroOval(P, img.provider) : '') +
+        eyebrow(P, 'For working') +
+        headline(P, 'Or run your whole business on it') +
+        lede(P, 'CERVICED is both sides of the chair. If you take clients yourself, your profile, portfolio, prices, diary and bookings all live here, and you can wear both hats on one account.') +
+        rows(P, [
+          ['Your profile', 'Logo, portfolio, services and prices'],
+          ['Your diary', 'Your hours and notice, bookings straight in'],
+          ['Your terms', 'Deposits and policies, applied at booking'],
+        ]) +
+        button(P, OPEN_APP_PROFILE, 'Become a provider', true),
+    }),
   };
 }
 

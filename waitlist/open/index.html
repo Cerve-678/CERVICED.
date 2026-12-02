@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open CERVICED</title>
+<meta name="robots" content="noindex">
+<!-- Where the emails' buttons go. Gmail removes app links (cerviced://), so
+     every email button points here instead, and this page opens the app.
+     Only the two places the emails send people can be opened: anything else
+     in ?to= goes to the app's home, so this can't be used to open other apps
+     or sites. Platinum and black like the emails, light only on purpose. -->
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bakbak+One&family=Jura:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F6F4;--ink:#161616;--sub:#8B8A87;--tile:#ECEBE8;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Jura','Trebuchet MS',Verdana,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+main{width:100%;max-width:400px;text-align:center}
+.mark{font-family:'Bakbak One','Arial Black',Impact,sans-serif;font-size:22px;letter-spacing:1.6px}
+h1{font-family:'Bakbak One','Arial Black',Impact,sans-serif;font-weight:400;font-size:27px;line-height:1.08;letter-spacing:.4px;text-transform:uppercase;margin-top:40px}
+p{color:var(--sub);font-size:14px;font-weight:600;line-height:1.55;margin-top:10px}
+a.btn{display:block;margin-top:26px;background:var(--ink);color:var(--bg);border-radius:100px;padding:16px 20px;font-size:14px;font-weight:700;text-decoration:none;text-transform:lowercase;letter-spacing:.3px}
+a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.note{margin-top:22px;background:var(--tile);border-radius:20px;padding:14px 16px;font-size:13px;color:var(--ink);font-weight:600;line-height:1.55}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">CERVICED</div>
+  <h1>Opening CERVICED</h1>
+  <p>If the app doesn’t open by itself, tap below.</p>
+  <a class="btn" id="open" href="cerviced://home">open the cerviced app</a>
+  <div class="note">Opening on a computer? CERVICED is an app for your phone. Open this email on the phone you use CERVICED on.</div>
+</main>
+<script>
+(function(){
+  // The only places an email button sends people.
+  var allowed = { 'home': 'home', 'provider/profile': 'provider/profile' };
+  var to = new URLSearchParams(location.search).get('to') || 'home';
+  var url = 'cerviced://' + (allowed[to] || 'home');
+  document.getElementById('open').setAttribute('href', url);
+  // Try straight away; the button stays for browsers that wait for a tap.
+  location.href = url;
+})();
+</script>
+</body>
+</html>
