@@ -36,7 +36,7 @@ import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { VelvetCurtain } from "./heroes/VelvetHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
-import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
+import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
 import {
   GlossShine,
   onAccentInk,
@@ -66,6 +66,7 @@ import {
   isBanded,
   SectionFrame,
   framesOwnSections,
+  boxesServices,
 } from "./ProfilePageStyle";
 import { OutlineNumber } from "./heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "./heroes/DesktopHero";
@@ -496,7 +497,7 @@ export function ProfileStylePreview({
                 {/* On Duet's card they lead the line, as on the profile. */}
                 {/* Cover Story leaves them off: its cover prints the rating. */}
                 {detailsInOneRow(pageStyle) ? null : (
-                <View style={[styles.ratingRow, detailsSitOnCard(pageStyle) && styles.ratingRowInline]}>
+                <View style={[styles.ratingRow, (detailsSitOnCard(pageStyle) || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
                   {[1, 2, 3, 4, 5].map(star => (
                     <Ionicons key={star} name="star" size={12} color="#FFD700" />
                   ))}
@@ -614,7 +615,7 @@ export function ProfileStylePreview({
           {/* Services (on Latte, all of it on the services band) */}
           <View style={pourBandStyle(servicesPalette)}>
             {bandEdge(servicesPalette)}
-          {framesOwnSections(pageStyle) ? null : pageStyle.heading === "plain" ? (
+          {framesOwnSections(pageStyle) || boxesServices(pageStyle) ? null : pageStyle.heading === "plain" ? (
             <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
           ) : zone("headingStyle", "Headings", (
             <View>
@@ -778,8 +779,11 @@ export function ProfileStylePreview({
             </BlurView>
           ))}</View>)}
           </>);
-          // Stepped's rail and Desktop's window round the price list.
-          return framesOwnSections(pageStyle) ? <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame> : list;
+          // Stepped's rail and Desktop's window round the price list; Velvet's
+          // outlined box, as the policies have.
+          if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
+          if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
+          return list;
           })()}
           </View>
 

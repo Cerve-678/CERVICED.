@@ -5,7 +5,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
-import { CHROME_SILVER, CHROME_SILVER_DEEP, chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
+import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
 import { CHROME_STOPS } from '../features/providers/heroes/ChromeText';
 import { railTitleLength } from '../features/providers/heroes/SteppedRail';
@@ -13,10 +13,10 @@ import { desktopProgramName, desktopWindowTitle } from '../features/providers/he
 import { antonWidth, objectNameLayout } from '../features/providers/heroes/ObjectHero';
 import { balancedLines } from '../features/providers/heroes/ChromeText';
 import { framesOwnSections } from '../features/providers/ProfilePageStyle';
-import { dollSheen, dollStops } from '../features/providers/heroes/DollHero';
+import { PARISIENNE_DESCENT, dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
-import { velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
+import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -974,20 +974,30 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     }
   });
 
+  /** A placed letter's baseline: its box top plus the font's ascent. */
+  const monogramBaseline = (g: { top: number; fontSize: number }, ascent: number) => g.top + ascent * g.fontSize;
+
   it('crosses the capital by the same share of it whatever the letters', () => {
-    // The script starts halfway across the capital's ink in every pair, so a
-    // narrow I and a wide M are crossed alike instead of by a fixed offset.
+    // The script starts the same share across the capital's ink in every
+    // pair, so a narrow I and a wide M are crossed alike instead of by a
+    // fixed offset, and only slightly: past the capital's middle.
     const scriptStart = (letters: string) => {
       const { glyphs } = monogramLayout(Array.from(letters));
       return glyphs[1]!.left + glyphs[1]!.paddingLeft - (glyphs[0]!.left + glyphs[0]!.paddingLeft);
     };
     expect(scriptStart('ML')).toBeGreaterThan(scriptStart('IL'));
-    // Both letters share a baseline, the script hanging just below the capital.
+    // Owner, 2026-12-02: "a bit of levels": the script hangs well below the capital.
     const { glyphs } = monogramLayout(['H', 'L']);
-    const baseline = (g: typeof glyphs[number], ascent: number) => g.top + ascent * g.fontSize;
-    const drop = baseline(glyphs[1]!, 0.86328125) - baseline(glyphs[0]!, 0.928);
-    expect(drop).toBeGreaterThan(0);
-    expect(drop).toBeLessThan(12);
+    const drop = monogramBaseline(glyphs[1]!, 0.86328125) - monogramBaseline(glyphs[0]!, 0.928);
+    expect(drop).toBeGreaterThan(25);
+  });
+
+  it('steps three letters down: first capital highest, script lowest, last capital between', () => {
+    const [left, script, right] = monogramLayout(['H', 'L', 'B']).glyphs;
+    const capitalLine = (g: typeof left) => monogramBaseline(g!, 0.928);
+    const scriptLine = monogramBaseline(script!, 0.86328125);
+    expect(capitalLine(right)).toBeGreaterThan(capitalLine(left));
+    expect(scriptLine).toBeGreaterThan(capitalLine(right));
   });
 
   it('puts a three-letter script between the capitals, over both', () => {
@@ -1197,13 +1207,23 @@ describe('Chrome (owner, 2026-12-01, from the Acuity templates)', () => {
     expect(neonHue('#808080', 0.5)).toBe('#808080');
   });
 
-  it('lights Chrome in plain silver chrome, no lilac, whatever the accent (owner, 2026-12-01: "just chrome")', () => {
-    const dark = chromeGlow(true);
-    const pale = chromeGlow(false);
-    expect(dark.tube).toMatch(/^#[0-9A-F]{6}$/i);
-    expect(dark.tube).not.toBe(pale.tube);
-    expect(dark.glow).toBe(CHROME_SILVER);
-    expect(pale.tube).toBe(CHROME_SILVER_DEEP);
+  it('lights Chrome in the complement of the accent, made vivid (owner, 2026-12-02)', () => {
+    const rose = chromeGlow('#B76E79', true);
+    const blue = chromeGlow('#3A5A8C', true);
+    expect(rose.glow).toBe(neonHue('#B76E79', 0.62, 180));
+    expect(rose.glow).not.toBe(neonHue('#B76E79', 0.62));
+    expect(rose.glow).not.toBe(blue.glow);
+    expect(chromeGlow('#B76E79', false).tube).toBe(neonHue('#B76E79', 0.38, 180));
+    // A grey accent stays grey rather than turning a colour.
+    expect(chromeGlow('#808080', true).glow).toBe(neonHue('#808080', 0.62));
+  });
+
+  it('turns the hue round the wheel for the complement: red lights cyan, blue lights yellow', () => {
+    const cyan = neonHue('#FF0000', 0.5, 180);
+    expect(parseInt(cyan.slice(1, 3), 16)).toBeLessThan(0x20);
+    expect(parseInt(cyan.slice(3, 5), 16)).toBeGreaterThan(0xE0);
+    const yellow = neonHue('#0000FF', 0.5, 180);
+    expect(parseInt(yellow.slice(5, 7), 16)).toBeLessThan(0x20);
   });
 });
 
@@ -1501,14 +1521,20 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     }
   });
 
-  it('runs its curtain down the whole page, the top and the content area alike', () => {
+  it('runs its curtain behind the whole page, with no pattern on the content area', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.curtainPage).toBe(true);
-    expect(velvet.pagePattern).toBe('curtain');
+    expect(velvet.pagePattern).toBeUndefined();
     for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
       expect(other.curtainPage).toBeUndefined();
-      expect(other.pagePattern).not.toBe('curtain');
     }
+  });
+
+  it('fits each line of the name by its own letters, so a line of capitals is not cut off', () => {
+    // Shared out by letter count, "BKN" got 3/10 of "BKN Studio"'s width and ran off the edge.
+    const name = velvetLineWidth('BKN Studio');
+    expect(velvetLineWidth('BKN')).toBeGreaterThan(name * 0.45);
+    expect(velvetLineWidth('Studio')).toBeLessThan(velvetLineWidth('BKN'));
   });
 
   it('works its metal out from the accent, with ink that reads on it', () => {
@@ -1552,5 +1578,11 @@ describe('Crossover (owner, 2026-12-01, from the bbukkstheebrand booking page)',
     expect(crossoverWords('custom', 'Before your appointment')).toEqual(['BEFORE YOUR', 'Appointment']);
     expect(crossoverWords('custom', 'Aftercare')).toEqual(['', 'Aftercare']);
     expect(crossoverWords('faq', null)).toEqual(['YOUR', 'Questions']);
+  });
+});
+
+describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut off)", () => {
+  it('leaves more room under the baseline than Parisienne’s 0.45 descenders', () => {
+    expect(PARISIENNE_DESCENT).toBeGreaterThan(0.45);
   });
 });

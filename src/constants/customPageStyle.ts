@@ -162,7 +162,9 @@ export const CUSTOM_HEADING_STYLES: readonly CustomPartOption<CustomHeadingStyle
 export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] = [
   { key: 'rows', name: 'Rows', description: 'An icon, the title and your policy' },
   { key: 'lines', name: 'Lines', description: 'Quiet rows between fine lines' },
-  { key: 'side', name: 'Side by Side', description: 'A small title beside each policy' },
+  // Owner, 2026-12-01: it read as plain rows, not side by side, so it's now
+  // two policies across, each under a small title (Lounge's columns).
+  { key: 'side', name: 'Side by Side', description: 'Two across, a small title over each policy' },
   { key: 'boxes', name: 'Boxes', description: 'Two across, in outlined boxes' },
   { key: 'tiles', name: 'Tiles', description: 'Two across, tinted round tiles' },
   { key: 'discs', name: 'Icons', description: 'Two across, each icon in a circle' },
@@ -402,7 +404,7 @@ const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
 };
 
 const POLICY_LAYOUTS: Record<CustomPolicies, PagePolicies> = {
-  rows: 'rows', lines: 'hairline', side: 'definition', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion',
+  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion',
 };
 
 /** The page switches each service layout sets: the layout, and the Book

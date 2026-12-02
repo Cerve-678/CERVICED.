@@ -73,8 +73,6 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   lined: { pale: 0.12, dark: 0.14 },
   dotGrid: { pale: 0.3, dark: 0.24 },
   osGrid: { pale: 0.12, dark: 0.08 },
-  // Velvet: the folds' shadows, in black or white rather than the accent.
-  curtain: { pale: 0.05, dark: 0.2 },
 };
 
 /**
@@ -121,15 +119,6 @@ export function PagePattern({
             <Pattern id={id} patternUnits="userSpaceOnUse" width={26} height={26}>
               <Rect x={0} y={25} width={26} height={1} fill={ink} />
               <Rect x={25} y={0} width={1} height={26} fill={ink} />
-            </Pattern>
-          ) : pattern === "curtain" ? (
-            // Velvet: a fold every 44pt, its shadow softened by steps, a thin
-            // lit edge beside it, so the top's curtain carries on down the page.
-            <Pattern id={id} patternUnits="userSpaceOnUse" width={44} height={44}>
-              {[0.35, 0.7, 1, 0.7, 0.35].map((step, i) => (
-                <Rect key={`fold-${i}`} x={8 + i * 4} y={0} width={4} height={44} fill={onDark ? "#000000" : "#5A3C28"} fillOpacity={strength * step} />
-              ))}
-              <Rect x={34} y={0} width={4} height={44} fill="#FFF3E4" fillOpacity={onDark ? 0.05 : 0.35} />
             </Pattern>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized

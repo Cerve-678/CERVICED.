@@ -34,11 +34,11 @@ import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
-import { CrossoverTitle } from "./heroes/CrossoverHero";
+import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
-import { dollStops } from "./heroes/DollHero";
+import { PARISIENNE_DESCENT, dollStops } from "./heroes/DollHero";
 import { VEIL_INK } from "./heroes/SheerHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -600,6 +600,7 @@ export function PageSectionHeading({
             fontSize={46}
             advance={0.42}
             lineRatio={1.55}
+            descent={PARISIENNE_DESCENT}
             stops={dollStops(accent)}
             // A dark ink rim, as the name in the top has.
             outline="#1C1E22"
@@ -618,9 +619,9 @@ export function PageSectionHeading({
       );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
-      // between two lit neon tubes in silver (owner, 12-01: "the
-      // lines in section as well").
-      const { tube, glow } = chromeGlow(isDarkColor(palette.background));
+      // between two lit neon tubes in the accent's complement (owner,
+      // 12-01: "the lines in section as well"; 12-02: complementary)
+      const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
       const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
         <View {...a11y} accessible style={headingStyles.chromeRow}>
@@ -1091,7 +1092,8 @@ export function showsDividerAbove(pageStyle: PageStyle | undefined, section: Pag
 /** Velvet: which side of its box each section's pill sits on, so they swap down the page. */
 const VELVET_TAB_SIDE: Partial<Record<PageSectionKey, "left" | "right">> = {
   about: "left",
-  services: "right",
+  // Owner, 2026-12-02: Services' pill on the left, after the policies' on the right.
+  services: "left",
   portfolio: "left",
   policies: "right",
   reviews: "left",
@@ -1474,6 +1476,14 @@ function PageSectionSurface({
  *  SectionFrame instead. */
 export function framesOwnSections(style: PageStyle | undefined): boolean {
   return style?.cards === "rail" || style?.cards === "window";
+}
+
+/** Whether the price list goes in a PageSection box like every other section,
+ *  rather than its heading sitting straight on the page: Velvet's outlined box
+ *  with its pill in the top line (owner, 2026-12-02: services "in the same
+ *  container as booking policies"). */
+export function boxesServices(style: PageStyle | undefined): boolean {
+  return style?.cards === "velvetTab";
 }
 
 /**
@@ -2112,8 +2122,7 @@ export function AboutSignOff({ name, palette }: { name: string; palette: PageSty
   if (palette.pageStyle?.heading === "crossCaps") {
     // Crossover: "Love, Halo xx" in its handwritten face in the accent, like bbukks's "Love Bukola xx".
     const colour = accentOnSheet(palette.accent, palette.background, 3);
-    const glow = isDarkColor(palette.background) ? { textShadowColor: withAlpha(colour, 0.85), textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
-    return <Text style={[signOffStyles.love, { color: colour }, glow]}>{tr("discover.page.loveSignOff", { name: signer })}</Text>;
+    return <CrossoverScript text={tr("discover.page.loveSignOff", { name: signer })} colour={colour} sheet={palette.background} style={signOffStyles.love} />;
   }
   return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
 }

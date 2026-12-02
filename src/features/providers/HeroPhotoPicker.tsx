@@ -15,7 +15,7 @@ import * as Haptics from 'expo-haptics';
 
 import { isDarkColor } from '../../constants/providerThemes';
 import type { DbPortfolioItem } from '../../types/database';
-import { heroPhotos, toggleHeroPhotoPick } from './heroPhotos';
+import { heroPhotos, markHeroPicks, toggleHeroPhotoPick } from './heroPhotos';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -39,10 +39,10 @@ export function HeroPhotoPicker({
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  // The slot each picked photo fills: the hero shows the picks in portfolio
-  // order (heroPhotos), not the order they were tapped.
+  // The slot each picked photo fills: the hero shows the picks in the order
+  // they were tapped (owner, 2026-12-02).
   const slotOf = useMemo(() => {
-    const marked = items.map(item => ({ ...item, is_featured: picked.includes(item.id) }));
+    const marked = markHeroPicks(items, picked);
     const slots = new Map<string, number>();
     heroPhotos(marked, limit).forEach((item, index) => {
       if (item.is_featured) slots.set(item.id, index + 1);

@@ -1734,6 +1734,7 @@ function ProfileHeroLayoutBody({
           name={name}
           heroText={heroText}
           heroIsDark={heroIsDark}
+          accent={heroAccent}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
@@ -2070,6 +2071,13 @@ export function detailsSitOnCard(pageStyle: PageStyle): boolean {
  *  the rating (Cover Story, owner 2026-11-29). */
 export function detailsInOneRow(pageStyle: PageStyle): boolean {
   return pageStyle.hero === "magCover";
+}
+
+/** Whether the stars, years and slots pill sit side by side in a row rather
+ *  than stacked, so each drops the space it keeps under itself (Crossover,
+ *  owner 2026-12-02). */
+export function detailsSideBySide(pageStyle: PageStyle): boolean {
+  return pageStyle.hero === "crossoverTop";
 }
 
 /**

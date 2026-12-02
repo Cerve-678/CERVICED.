@@ -19,7 +19,7 @@ describe('provider screen performance contracts', () => {
       'Promise.all([fetchBookings(), fetchConversations()]).finally(() => setLoading(false))',
     );
     expect(analytics).not.toContain('getProviderBookings(Infinity),');
-    expect(analytics).toContain("range === 'all' ? Infinity : 182");
+    expect(analytics).toContain("range === 'all' ? Infinity : 210");
     expect(analytics).toContain("navigation.navigate('Payments')");
     expect(analytics).not.toContain("navigation.navigate('Clientele')");
     // The calendar waits for Auth's provider-id lookup, then uses that id for
