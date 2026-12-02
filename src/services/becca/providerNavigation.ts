@@ -51,7 +51,7 @@ const destinations: { topic: RegExp; destination: ProviderDestination }[] = [
     destination: { title: "Info Packs", path: "Info Packs", screen: "infopacks", detail: "Manage client information and forms there.", fullBookingOnly: true },
   },
   {
-    topic: /\b(?:payment settings?|payouts?|bank details?|get paid|paid out)\b/i,
+    topic: /\b(?:payment settings?|payouts?|bank details?|get paid|paid out|where(?: is|'s) my money)\b/i,
     destination: { title: "Payments", path: "Business Profile → Payments & payouts", screen: "payments", detail: "Review or update your payment details there.", fullBookingOnly: true },
   },
   {

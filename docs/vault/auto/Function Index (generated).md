@@ -5,7 +5,7 @@
 
 #generated
 
-**4670 functions** across **749 files**.
+**4675 functions** across **749 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -592,8 +592,8 @@
 - `types.ts` — **hasUsefulHistory** · **scoreToConfidence**
 
 ### `src/services/becca/capabilities/` (3)
-- `client.ts` — addToCartAndSay · availabilityThinking · bookingChoiceMessage · bookingChoices · bookingTicket · categoryWords · providerRow · soleUpcoming · sortUpcoming · ticketStamp
-- `provider.ts` — cutoff · inRange
+- `client.ts` — addToCartAndSay · availabilityThinking · bookingChoiceMessage · bookingChoices · bookingTicket · categoryWords · paymentsTopic · providerRow · soleUpcoming · sortUpcoming · ticketStamp
+- `provider.ts` — accountTopic · bookingChip · cutoff · inRange · **providerBookingAct** · startHasPassed
 - `shared.ts` — **askChip** · **chip** · **dayLabel** · **money** · **navChip** · **oneOf** · **possessive** · **providerFromDb** · **providerWords** · **resolveProviderDbId** · **serviceWords** · **sortByProximity**
 
 ### `src/services/database/` (28)

@@ -624,6 +624,7 @@ const bookingPrep: Capability = {
   phrases: [
     "do i need to", "anything to fill", "forms", "intake form", "patch test",
     "before my appointment", "anything i need", "prepare", "aftercare",
+    "do before", "before i go", "what should i do before",
   ],
   async run({ bookings, entities }): Promise<CapabilityResult> {
     // A prep question immediately after an appointment card should answer for
@@ -758,6 +759,7 @@ const rebook: Capability = {
     // unambiguously mean "book that same thing again" belong here.
     "book my usual", "repeat my last", "rebook my last",
     "book what i had last", "same thing again", "book that in again",
+    "same person", "same provider", "book with the same",
     "get that booked again", "have that again",
     // "book my last appointment again" and friends: the words around "last"
     // vary, so these anchor on the part that doesn't.
@@ -1568,6 +1570,7 @@ const findAvailable: Capability = {
   phrases: [
     "free on", "available on", "who's free", "whos free", "who is free",
     "availability", "any openings", "got space", "fit me in", "free this",
+    "who's open", "whos open", "who is open", "open today", "open now",
   ],
   // Service is helpful but not required: “Who's free this week?” is a valid
   // availability search in its own right. Treating it as missing data sent
@@ -2433,7 +2436,7 @@ const myProviders: Capability = {
   hat: "client",
   describe: "Who are my saved providers",
   thinking: ["Opening your saved providers…"],
-  phrases: ["my providers", "saved providers", "bookmarked", "my usual", "my regulars", "favourites", "favorites", "have i saved", "i've saved", "ive saved"],
+  phrases: ["my providers", "saved providers", "bookmarked", "my usual", "my regulars", "favourites", "favorites", "have i saved", "i've saved", "ive saved", "my saved"],
   async run(): Promise<CapabilityResult> {
     const rows = await getBookmarkedProviders();
     if (rows.length === 0) {
@@ -4270,6 +4273,111 @@ function bookingChoices(
   });
 }
 
+// ==================== EVERYDAY ASKS ====================
+//
+// Asks that got "I didn't catch that" on 2026-12-02. Each answer is the
+// Help Centre's own (helpCentre.faq.*) or names the button that does it, so
+// Becca and the Help Centre can't tell a client two different things.
+
+const runningLate: Capability = {
+  id: "booking.running_late",
+  hat: "client",
+  describe: "I'm running late for my appointment",
+  thinking: ["Finding your next appointment…"],
+  phrases: [
+    "running late", "going to be late", "be late", "late for my", "running behind",
+    "stuck in traffic", "won't make it on time", "wont make it on time",
+  ],
+  async run({ bookings }): Promise<CapabilityResult> {
+    const next = sortUpcoming(bookings)[0];
+    if (!next) {
+      return {
+        text: "You haven’t got anything booked, so you’re all good.",
+        suggestions: [navChip("all", "Open bookings", "Bookings")],
+      };
+    }
+    // ProviderChat needs the provider's real id; older bookings may not
+    // carry it, and the booking page has its own way to get in touch.
+    const chat = next.providerId
+      ? [navChip("chat", `Message ${next.providerName}`, "ProviderChat", {
+          providerDbId: next.providerId,
+          providerName: next.providerName,
+        })]
+      : [];
+    return {
+      text:
+        `No problem, let ${next.providerName} know. In your chat, tap **Running late** to send a quick message.`,
+      card: bookingTicket(next, "YOUR NEXT"),
+      suggestions: [
+        ...chat,
+        navChip("view", "Open booking", "BookingDetail", { bookingId: next.id }),
+      ],
+    };
+  },
+};
+
+type PaymentsTopic = "receipt" | "tip" | "gift" | "friend" | "pay";
+
+function paymentsTopic(message: string): PaymentsTopic {
+  const m = message.toLowerCase();
+  if (/\breceipts?\b/.test(m)) return "receipt";
+  if (/\btip(?:s|ping)?\b/.test(m)) return "tip";
+  if (/\bgift\b|\bvouchers?\b/.test(m)) return "gift";
+  if (/\bfriend|\bsomeone\b|\bplus one\b|\btwo people\b|\bbring\b/.test(m)) return "friend";
+  return "pay";
+}
+
+const paymentsHelp: Capability = {
+  id: "account.payments_help",
+  hat: "client",
+  describe: "Paying, tips, receipts and booking for someone else",
+  thinking: ["Finding that for you…"],
+  phrases: [
+    "how do i pay", "how to pay", "how does paying work", "pay in cash", "pay cash", "pay by card",
+    "can i tip", "tip", "tipping", "leave a tip", "tip my provider",
+    "receipt", "receipts", "my receipts",
+    "gift card", "gift cards", "gift voucher",
+    "bring a friend", "book for a friend", "book for someone", "bring someone", "plus one",
+  ],
+  async run({ rawMessage }): Promise<CapabilityResult> {
+    const bookingsChip = navChip("bookings", "Open bookings", "Bookings");
+    switch (paymentsTopic(rawMessage)) {
+      case "receipt":
+        return {
+          text: "## Receipts\nOpen your booking and tap **View Receipt**. You can share it from there too.",
+          suggestions: [bookingsChip],
+        };
+      case "tip":
+        return {
+          text: "## Tipping\nYes! Open your booking and tap **Tip**. You can tip for 2 days after your appointment, and your provider gets all of it.",
+          suggestions: [bookingsChip],
+        };
+      case "gift":
+        return {
+          text: "We don't have gift cards yet.",
+          suggestions: [askChip("find", "Find someone", "Find me a provider")],
+        };
+      case "friend":
+        return {
+          text:
+            "Each booking is just for you, so your friend can book their own. " +
+            "Going together? Message the provider and they’ll let you know if they can fit you both in.",
+          suggestions: [askChip("find", "Find someone", "Find me a provider")],
+        };
+      default:
+        return {
+          text:
+            "## Paying\nYou pay in the app when you check out. " +
+            "If a provider only takes a deposit, you sort the rest out with them directly.",
+          suggestions: [
+            navChip("cards", "Payment methods", "Profile", { profileScreen: "PaymentMethods" }),
+            navChip("cart", "Open cart", "CartMain"),
+          ],
+        };
+    }
+  },
+};
+
 export const CLIENT_CAPABILITIES: Capability[] = [
   currentTime,
   nextBooking,
@@ -4284,6 +4392,7 @@ export const CLIENT_CAPABILITIES: Capability[] = [
   // another one on a booking that already has a request open.
   rescheduleStatus,
   rescheduleBooking,
+  runningLate,
   bookingPrep,
   bookingLocation,
   bookingRoutine,
@@ -4356,6 +4465,7 @@ export const CLIENT_CAPABILITIES: Capability[] = [
   nearbyProviders,
   topRated,
   browse,
+  paymentsHelp,
   appNavigation,
   help,
 ];

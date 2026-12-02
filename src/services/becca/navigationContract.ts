@@ -53,11 +53,13 @@ export const PROVIDER_PUSH_NAV: Record<string, string> = {
   payments: "Payments",
   policies: "Policies",
   branding: "Branding",
+  addBooking: "AddBooking",
 };
 
 export const PROVIDER_TAB_NAV: Record<string, { tab: string; screen: string }> = {
   home: { tab: "ProviderHome", screen: "ProviderHomeMain" },
   services: { tab: "MyServices", screen: "ProviderServicesMain" },
+  account: { tab: "Profile", screen: "ProviderAccountMain" },
 };
 
 /**

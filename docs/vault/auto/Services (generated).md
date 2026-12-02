@@ -38,7 +38,7 @@ _no named exports_
 `CLIENT_CAPABILITIES`
 
 ### `src/services/becca/capabilities/provider.ts`
-`PROVIDER_CAPABILITIES`
+`PROVIDER_CAPABILITIES` · `providerBookingAct`
 
 ### `src/services/becca/capabilities/shared.ts`
 `askChip` · `chip` · `dayLabel` · `money` · `navChip` · `NEAR_ME_RE` · `oneOf` · `possessive` · `providerFromDb` · `providerWords` · `resolveProviderDbId` · `serviceWords` · `sortByProximity`
