@@ -23,7 +23,7 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
 import { capsuleTones } from "../heroes/CapsuleHero";
-import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
+import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -920,7 +920,7 @@ export function ProviderPageServices({
                             osButtons && !fullyBooked && styles.osButtonText,
                             metalButtons && !fullyBooked && [styles.metalButtonText, { color: velvetMetalInk(adaptiveAccentColor) }],
                             visitButtons && [styles.visitButtonText, { color: fullyBooked ? TV.sub : TV.text }],
-                            serviceInkRows && !fullyBooked && { color: adaptiveAccentColor },
+                            serviceInkRows && !fullyBooked && { color: inkRowBookWord(adaptiveAccentColor, TV.text, fill ?? OP.bg) },
                             // Last, over every style's size and spacing: Neon's and
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).

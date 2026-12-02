@@ -1783,6 +1783,25 @@ export function LatteBookBar({
 /** Raw's typewriter type: the phone's own monospaced face, so nothing new is bundled. */
 export const RAW_MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 
+/** Below this contrast with the page, an accent box doesn't read as a box. */
+const INK_ROW_BOX_MIN_CONTRAST = 1.5;
+
+/** Collage's service box: their accent, or black when the accent all but
+ *  vanishes into a pale page (owner, 2026-12-02: on an all-white Collage
+ *  "should make the service area black"). */
+export function inkRowBox(accent: string, sheet: string): string {
+  if (!isSolidHex(accent) || !isSolidHex(sheet)) return accent;
+  return !isDarkColor(sheet) && contrastRatio(accent, sheet) < INK_ROW_BOX_MIN_CONTRAST ? "#000000" : accent;
+}
+
+/** The word on Collage's square Book, which is drawn in the box's ink: their
+ *  accent where it reads on that ink, or the box's own colour where it
+ *  doesn't (a white accent on the white Book of a black box). */
+export function inkRowBookWord(accent: string, bookFill: string, box: string): string {
+  if (!isSolidHex(accent) || !isSolidHex(bookFill)) return accent;
+  return contrastRatio(accent, bookFill) >= 3 ? accent : box;
+}
+
 export function serviceCardSurface(
   style: PageStyle,
   colours: { card: string; accent: string; sheet: string },
@@ -1790,7 +1809,7 @@ export function serviceCardSurface(
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
   if (style.serviceLayout === "inkRows") {
     // Collage: each service a rounded box in their accent.
-    return { ...flat, backgroundColor: colours.accent, borderRadius: 12, elevation: 0 };
+    return { ...flat, backgroundColor: inkRowBox(colours.accent, colours.sheet), borderRadius: 12, elevation: 0 };
   }
   if (style.serviceLayout === "insertCards") {
     // Custom's Cards: each service on a small card in their card colour,
@@ -2245,18 +2264,22 @@ export function StyledPolicyList({
   if (layout === "loungeGrid" || layout === "heavyColumns") {
     // Lounge: two-up columns straight on the page, a condensed caps label over
     // each. Collage: the same columns under a heavy wide caps label.
-    const labelStyle = layout === "heavyColumns" ? policyStyles.heavyLabel : policyStyles.loungeLabel;
+    // Collage centres each column under its centred title (owner,
+    // 2026-12-02: "centre the policies a bit more"); Lounge stays left.
+    const heavy = layout === "heavyColumns";
+    const labelStyle = heavy ? policyStyles.heavyLabel : policyStyles.loungeLabel;
+    const centre = heavy ? policyStyles.centredText : null;
     return (
       <View style={policyStyles.grid}>
         {rows.map(row => (
-          <View key={row.label} style={[policyStyles.cell, policyStyles.loungeCell]}>
-            <Text style={[labelStyle, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
-            <Text style={[policyStyles.smallValue, { color: ink.sub }]}>{row.value}</Text>
+          <View key={row.label} style={[policyStyles.cell, policyStyles.loungeCell, heavy && policyStyles.centredCell]}>
+            <Text style={[labelStyle, { color: ink.text }, centre]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.smallValue, { color: ink.sub }, centre]}>{row.value}</Text>
             {row.notes?.map(note => (
-              <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
+              <Text key={note} style={[policyStyles.note, { color: ink.sub }, centre]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
+              <View style={[policyStyles.tag, heavy ? null : policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
                 <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
               </View>
             ) : null}
@@ -3312,6 +3335,8 @@ const policyStyles = StyleSheet.create({
   tagLeft: { alignSelf: "flex-start" },
   // The demure set (2026-11-16).
   loungeCell: { gap: 2, paddingVertical: 4 },
+  centredCell: { alignItems: "center" },
+  centredText: { textAlign: "center" },
   iconPairCell: { alignItems: "center", gap: 8, paddingVertical: 6 },
   iconPairLabel: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, letterSpacing: 2.2, textAlign: "center" },
   iconPairBody: { flexDirection: "row", alignItems: "center", gap: 8 },

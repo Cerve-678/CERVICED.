@@ -19,6 +19,7 @@ import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
 import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
+import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import {
@@ -1475,6 +1476,21 @@ describe('Sheer Floating and Sheer Boxed (owner, 2026-12-01)', () => {
 });
 
 describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () => {
+  it('turns the service boxes black when the accent vanishes into a white page (owner, 2026-12-02)', () => {
+    expect(inkRowBox('#FFFFFF', '#FFFFFF')).toBe('#000000');
+    expect(inkRowBox('#F8F6F3', '#FFFFFF')).toBe('#000000');
+    // A colour that shows on the page keeps its own box.
+    expect(inkRowBox('#9E6A66', '#FFFFFF')).toBe('#9E6A66');
+    expect(inkRowBox('#4A2C1E', '#F3EFEA')).toBe('#4A2C1E');
+  });
+
+  it('writes Book in the box colour when the accent would vanish on the Book square', () => {
+    // White accent, black box, white Book square: the word goes black.
+    expect(inkRowBookWord('#FFFFFF', '#FFFFFF', '#000000')).toBe('#000000');
+    // An accent that reads on the square stays the accent.
+    expect(inkRowBookWord('#9E6A66', '#FFFFFF', '#9E6A66')).toBe('#9E6A66');
+  });
+
   it('has its own top, heavy caps titles and policy columns, used by no other fixed style', () => {
     const collage = getPageStyle('collage');
     const own = { hero: 'mosaicTop', heading: 'heavyCaps', policies: 'heavyColumns' } as const;
