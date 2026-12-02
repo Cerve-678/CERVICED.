@@ -21,10 +21,11 @@
  *    supabase/MIGRATION_OWNER.md, "go-live now requires policies + payment"
  *    / "go-live now also requires a logo"). Never add anything here that
  *    the server doesn't also gate on, or the checklist starts lying again.
- *    When STRIPE_CONNECT_PAYOUTS_ENABLED is on, the `payment` row is replaced
- *    by a `stripe` row (Stripe Connect payouts / KYC complete AND the deposit
- *    choice saved — both live on the Payments screen, so the user asked for
- *    one row, 2026-11-16). That row is emitted ONLY when the flag is on —
+ *    When STRIPE_CONNECT_PAYOUTS_ENABLED is on, the `payment` row is
+ *    joined by a `stripe` row (Stripe Connect payouts / KYC complete), placed
+ *    just before it. They were one combined row from 2026-11-16 and were
+ *    split again on 2026-12-02 so the grouped setup checklist can say which
+ *    half is missing. The stripe row is emitted ONLY when the flag is on —
  *    because its matching server gate (stripe_charges_enabled in
  *    check_and_set_provider_live, DRAFT_stripe_connect_gate_go_live.sql) is
  *    deliberately HELD until providers have onboarded (applying it darks
@@ -177,27 +178,28 @@ export function buildGoLiveSteps(status: GoLiveStatus): GoLiveStep[] {
       required: true,
       blocking: true,
     },
-    // With Stripe payouts on, the deposit choice and the payouts set-up are
-    // both on the Payments screen, so they're one row, "Set up Stripe
-    // payouts", ticked only once BOTH are done. The server still gates on
-    // the deposit choice, so it can't simply be dropped: that would leave a
-    // provider stuck on "Almost live" with no row telling them why. With
-    // Stripe off, the deposit row stands alone, as it did before Stripe.
-    status.stripeSet === undefined
-      ? {
-          key: 'payment',
-          label: tr('providerProfile.goLive.step.payment'),
-          done: status.paymentSet,
-          required: true,
-          blocking: true,
-        }
-      : {
-          key: 'stripe',
+    // With Stripe payouts on, connecting Stripe and choosing how deposits
+    // are taken are two separate rows (user, 2026-12-02; they were one
+    // combined row from 2026-11-16). The setup checklist groups both under
+    // Payments, so two rows can say which half is missing. The server still
+    // gates on the deposit choice, so that row stays whether Stripe is on or
+    // not. With Stripe off, the deposit row stands alone, as before Stripe.
+    ...(status.stripeSet === undefined
+      ? []
+      : [{
+          key: 'stripe' as const,
           label: tr('providerProfile.goLive.step.stripe'),
-          done: status.stripeSet && status.paymentSet,
+          done: status.stripeSet,
           required: true,
           blocking: true,
-        },
+        }]),
+    {
+      key: 'payment',
+      label: tr('providerProfile.goLive.step.payment'),
+      done: status.paymentSet,
+      required: true,
+      blocking: true,
+    },
     {
       key: 'logo',
       label: tr('providerProfile.goLive.step.logo'),

@@ -30,23 +30,23 @@ describe('go-live Stripe step', () => {
     expect(steps.filter(s => s.blocking)).toHaveLength(6);
   });
 
-  it('replaces the deposit row with one blocking Stripe row when the feature is on', () => {
+  it('adds a blocking Stripe row beside the deposit row when the feature is on', () => {
     const steps = buildGoLiveSteps({ ...base, stripeSet: false });
     const step = stripeStep({ ...base, stripeSet: false });
     expect(step?.blocking).toBe(true);
     expect(step?.done).toBe(false);
-    expect(steps.find(s => s.key === 'payment')).toBeUndefined();
-    // Still six blocking steps: the deposit row became the Stripe row.
-    expect(steps.filter(s => s.blocking)).toHaveLength(6);
+    expect(steps.find(s => s.key === 'payment')?.blocking).toBe(true);
+    // Seven blocking steps: Stripe and the deposit choice are separate rows.
+    expect(steps.filter(s => s.blocking)).toHaveLength(7);
   });
 
-  it('is done only once Stripe AND the deposit choice are both set', () => {
-    expect(stripeStep({ ...base, stripeSet: true })?.done).toBe(true);
-    // The server still gates on the deposit choice, so Stripe alone can't tick it.
-    expect(stripeStep({ ...base, stripeSet: true, paymentSet: false })?.done).toBe(false);
+  it('ticks Stripe and the deposit choice separately', () => {
+    const steps = buildGoLiveSteps({ ...base, stripeSet: true, paymentSet: false });
+    expect(steps.find(s => s.key === 'stripe')?.done).toBe(true);
+    expect(steps.find(s => s.key === 'payment')?.done).toBe(false);
   });
 
-  it('sits where the deposit row was, after policies and before the logo', () => {
+  it('sits after policies, with the deposit row straight after it', () => {
     const keys = buildGoLiveSteps({
       ...base,
       stripeSet: false,
@@ -54,6 +54,6 @@ describe('go-live Stripe step', () => {
       termsSet: false,
     }).map(s => s.key);
     expect(keys.indexOf('stripe')).toBe(keys.indexOf('policies') + 1);
-    expect(keys.indexOf('stripe')).toBeLessThan(keys.indexOf('logo'));
+    expect(keys.indexOf('payment')).toBe(keys.indexOf('stripe') + 1);
   });
 });
