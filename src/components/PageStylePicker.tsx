@@ -984,9 +984,7 @@ function MiniProfile({
           <View style={mini.nameLine}>
             <View style={[mini.nameLineLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
             {style.key === 'serenade' ? (
-              <View style={{ flex: 1 }}>
-                <ChromeText text="Name" fontFamily="GreatVibes_400Regular" fontSize={20} advance={0.42} align="left" lineRatio={1.6} stops={velvetNameStops(accent, isDarkColor(sheet))} depth={0} />
-              </View>
+              <Text style={{ flex: 1, color: ink, fontFamily: 'GreatVibes_400Regular', fontSize: 22, lineHeight: 31 }} numberOfLines={1}>Name</Text>
             ) : (
               <Text style={[mini.typeName, { color: ink }]} numberOfLines={1}>N A M E</Text>
             )}

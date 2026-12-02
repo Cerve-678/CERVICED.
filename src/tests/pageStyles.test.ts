@@ -49,6 +49,7 @@ import {
   policiesBringOwnSurface,
   sectionsSitOnPage,
   serviceCardSurface,
+  boxesServices,
   sheetInk,
   showsDividerAbove,
   STRIPE_TINT,
@@ -1553,7 +1554,7 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
 });
 
 describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
-  it('has its own top and pill titles; its boxes and metal are shared only with Serenade', () => {
+  it('has its own top, pill titles and metal Book buttons', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.hero).toBe('velvetCurtain');
     expect(velvet.heading).toBe('velvetTab');
@@ -1566,16 +1567,16 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     }
     for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet' && s.key !== 'serenade')) {
       expect(other.cards).not.toBe('velvetTab');
-      expect(other.buttonShape).not.toBe('metalPill');
       expect(other.metalRows).toBeUndefined();
     }
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) expect(other.buttonShape).not.toBe('metalPill');
   });
 
   it('runs its curtain behind the whole page, with no pattern on the content area', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.curtainPage).toBe(true);
     expect(velvet.pagePattern).toBeUndefined();
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet' && s.key !== 'serenade')) {
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
       expect(other.curtainPage).toBeUndefined();
     }
   });
@@ -1660,7 +1661,7 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
     }
   });
 
-  it('gives Serenade script titles of its own, Duet\'s policies and logo ring, and Velvet\'s curtain, boxes and metal', () => {
+  it('gives Serenade script titles, Duet\'s policies, and a plain page with open services', () => {
     const serenade = getPageStyle('serenade');
     const duet = getPageStyle('duet');
     const velvet = getPageStyle('velvet');
@@ -1668,9 +1669,12 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
     for (const other of PAGE_STYLES.filter(s => s.key !== 'serenade')) expect(other.heading).not.toBe('scriptTab');
     expect(serenade.policies).toBe(duet.policies);
     expect(serenade.logo).toBe(duet.logo);
-    for (const part of ['cards', 'buttonShape', 'metalRows', 'curtainPage'] as const) {
+    for (const part of ['cards', 'metalRows'] as const) {
       expect(serenade[part]).toBe(velvet[part]);
     }
+    expect(serenade.curtainPage).toBeUndefined();
+    expect(serenade.buttonShape).toBeUndefined();
+    expect(boxesServices(serenade)).toBe(false);
   });
 
   it('inks the name line for the page colour, since the whole page is that colour', () => {

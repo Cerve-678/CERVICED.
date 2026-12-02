@@ -782,9 +782,9 @@ export function ProviderPageServices({
                       )}
                     </View>
                   )}
-                  <View style={[styles.serviceDetails, serviceWorks && styles.worksDetails]}>
+                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, serviceWorks && styles.worksDetails]}>
                     {serviceSlots ? null : (
-                    <Text style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText]}>
                       {service.duration}
                     </Text>
                     )}
@@ -1209,6 +1209,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     columnGap: 8,
   },
+  nameLineServiceDetails: { flexWrap: "nowrap" },
   serviceDuration: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",
