@@ -38,6 +38,12 @@ export function neonColours(accent: string): { tube: string; glow: string } {
  * faint for a sign on its own (owner, 2026-11-23: "it isn't glowing that
  * much"), so two copies in the glow colour with wide shadows sit behind the
  * crisp one. Android draws the crisp copy and its own shadow.
+ *
+ * A phone only draws a text shadow inside the Text's own box, so a wide halo
+ * in a tight box was cut off in straight lines: a square outline round the
+ * glow (owner, 2026-12-02, on Artist). Each halo copy is grown by room for
+ * its blur on every side and moved back by the same, so the letters sit
+ * exactly over the crisp copy and the glow fades out before the edge.
  */
 export function GlowText({
   children,
@@ -58,17 +64,40 @@ export function GlowText({
   halos?: number[];
   numberOfLines?: number;
 }) {
-  const layer = (radius: number) => (
-    <Text
-      key={radius}
-      style={[style, styles.glowLayer, { color: glow, textShadowColor: glow, textShadowRadius: radius * strength }]}
-      numberOfLines={numberOfLines}
-      accessible={false}
-      importantForAccessibility="no"
-    >
-      {children}
-    </Text>
-  );
+  const flat = StyleSheet.flatten(style) ?? {};
+  const basePad = (side: unknown, axis: unknown): number =>
+    typeof side === "number" ? side : typeof axis === "number" ? axis : typeof flat.padding === "number" ? flat.padding : 0;
+  const layer = (radius: number) => {
+    const blur = radius * strength;
+    // Room for the whole blur, so it fades out before the box clips it.
+    const room = Math.ceil(blur * 1.5) + 2;
+    return (
+      <Text
+        key={radius}
+        style={[
+          style,
+          styles.glowLayer,
+          {
+            color: glow,
+            textShadowColor: glow,
+            textShadowRadius: blur,
+            top: -room,
+            left: -room,
+            right: -room,
+            paddingTop: basePad(flat.paddingTop, flat.paddingVertical) + room,
+            paddingBottom: basePad(flat.paddingBottom, flat.paddingVertical) + room,
+            paddingLeft: basePad(flat.paddingLeft ?? flat.paddingStart, flat.paddingHorizontal) + room,
+            paddingRight: basePad(flat.paddingRight ?? flat.paddingEnd, flat.paddingHorizontal) + room,
+          },
+        ]}
+        numberOfLines={numberOfLines}
+        accessible={false}
+        importantForAccessibility="no"
+      >
+        {children}
+      </Text>
+    );
+  };
   return (
     <View>
       {halos.map(layer)}
