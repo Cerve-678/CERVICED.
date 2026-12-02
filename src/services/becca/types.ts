@@ -598,6 +598,12 @@ export interface CapabilityContext {
    * link-only pro actually has.
    */
   linkOnly?: boolean;
+  /**
+   * Provider hat only: the booking a tapped booking card named. A provider's
+   * diary isn't preloaded the way a client's `bookings` are, so the
+   * capability loads the booking itself and checks it's theirs.
+   */
+  selectedBookingId?: string;
   /** Today, injected so date logic is testable and never reads the clock directly. */
   now: Date;
   /**

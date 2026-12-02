@@ -1,4 +1,5 @@
 import { providerRequestNote, requestAnswerDeadline } from '../../features/bookings/requestWindow';
+import { parseSuggestedSlots } from '../../features/bookings/suggestedRescheduleSlots';
 import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
 import {
@@ -150,7 +151,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
   useTranslation();
   const { user, hatState } = useAuth();
   const activeMode = hatState.active;
-  const { bookingId, booking: passedBooking, groupSiblings: passedGroupSiblings, openReschedule, fromRescheduleRequest } = route.params;
+  const { bookingId, booking: passedBooking, groupSiblings: passedGroupSiblings, openReschedule, fromRescheduleRequest, suggestedSlots } = route.params;
   const { isDarkMode } = useTheme();
   const P = isDarkMode ? DARK : LIGHT;
   const insets = useSafeAreaInsets();
@@ -608,7 +609,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
     // open request" can't be told apart from "not loaded yet" until it returns.
     if (fromRescheduleRequest && rescheduleLookup === 'loading') return;
     openRescheduleHandled.current = true;
-    navigation.setParams({ openReschedule: undefined, fromRescheduleRequest: undefined } as never);
+    navigation.setParams({ openReschedule: undefined, fromRescheduleRequest: undefined, suggestedSlots: undefined } as never);
     // An old notification can outlive the booking it pointed at, and the
     // request it was about. Say what actually happened — cancelled, finished,
     // date passed, or the request already answered/closed — rather than a
@@ -629,8 +630,13 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
       return;
     }
     const openGroup = groupSiblings.length > 1;
+    // Free times Becca found for this booking arrive already in the sheet,
+    // ready to send or change. A group booking has its own sheet, so they're
+    // only used for a single booking.
+    const prefill = parseSuggestedSlots(suggestedSlots);
+    if (!openGroup && prefill.length > 0) setInitRescheduleSlots(prefill);
     setTimeout(() => (openGroup ? setShowGroupRescheduleModal(true) : setShowInitRescheduleModal(true)), 260);
-  }, [openReschedule, fromRescheduleRequest, rescheduleLookup, dbReschedule, booking, groupSiblings.length, navigation, showAlert]);
+  }, [openReschedule, fromRescheduleRequest, suggestedSlots, rescheduleLookup, dbReschedule, booking, groupSiblings.length, navigation, showAlert]);
 
   const updateBookingStatus = useCallback(async (id: string, status: BookingStatus) => {
     const dbStatus = PROVIDER_BOOKING_DB_STATUS[status];

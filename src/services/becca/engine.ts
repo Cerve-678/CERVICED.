@@ -722,6 +722,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     ...(hat === "client" && input.addToCart ? { addToCart: input.addToCart } : {}),
     ...(userId ? { userId } : {}),
     ...(hat === "client" && input.clientArea ? { clientArea: input.clientArea } : {}),
+    ...(hat === "provider" && input.selectedBookingId ? { selectedBookingId: input.selectedBookingId } : {}),
     ...(personal ? { personal } : {}),
   };
 

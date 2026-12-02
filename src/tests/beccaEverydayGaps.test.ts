@@ -5,20 +5,29 @@ import { isBeccaNavigationSuggestion } from "../services/becca/navigationContrac
 import type { BeccaHat, CapabilityContext, ChatSuggestion } from "../services/becca/types";
 import { BookingStatus, type ConfirmedBooking } from "../types/booking";
 import {
+  getBookingById,
   getMyProviderProfile,
   getProviderBookingsByDateRange,
   getProviderUpcomingBookings,
 } from "../services/databaseService";
+import { AvailabilityService } from "../services/AvailabilityService";
+import { converse } from "../services/becca/engine";
 
 jest.mock("../services/databaseService", () => ({
   getMyProviderProfile: jest.fn(),
   getProviderUpcomingBookings: jest.fn(),
   getProviderBookingsByDateRange: jest.fn(),
+  getBookingById: jest.fn(),
+}));
+jest.mock("../services/AvailabilityService", () => ({
+  AvailabilityService: { getAvailableSlotTimes: jest.fn() },
 }));
 
 const mockedProfile = getMyProviderProfile as jest.Mock;
 const mockedUpcoming = getProviderUpcomingBookings as jest.Mock;
 const mockedRange = getProviderBookingsByDateRange as jest.Mock;
+const mockedBooking = getBookingById as jest.Mock;
+const mockedSlots = AvailabilityService.getAvailableSlotTimes as jest.Mock;
 
 /**
  * Everyday asks that got "I didn't catch that" on 2026-12-02, starting with a
@@ -118,7 +127,12 @@ describe("a client's everyday asks", () => {
 
 const NOW = new Date("2026-12-02T15:00:00");
 
-function ctx(hat: BeccaHat, message: string, bookings: ConfirmedBooking[] = []): CapabilityContext {
+function ctx(
+  hat: BeccaHat,
+  message: string,
+  bookings: ConfirmedBooking[] = [],
+  extra: Partial<CapabilityContext> = {},
+): CapabilityContext {
   return {
     entities: {},
     hat,
@@ -126,6 +140,7 @@ function ctx(hat: BeccaHat, message: string, bookings: ConfirmedBooking[] = []):
     verbatimMessage: message,
     bookings,
     now: NOW,
+    ...extra,
   } as unknown as CapabilityContext;
 }
 
@@ -137,26 +152,107 @@ const navTargetsValid = (hat: BeccaHat, suggestions: ChatSuggestion[] = []) =>
   suggestions.every((s) => isBeccaNavigationSuggestion(hat, s));
 
 describe("pv.booking_action", () => {
-  const run = (message: string) => getCapability("pv.booking_action", "provider")!.run(ctx("provider", message));
+  const run = (message: string, extra: Partial<CapabilityContext> = {}) =>
+    getCapability("pv.booking_action", "provider")!.run(ctx("provider", message, [], extra));
 
   beforeEach(() => {
     jest.resetAllMocks();
     mockedProfile.mockResolvedValue({ id: "prov-1" });
   });
 
-  it("opens each upcoming booking straight into its reschedule sheet", async () => {
-    mockedUpcoming.mockResolvedValue([
-      row("b1", "confirmed", "2026-12-03", "10:00:00", "Amara"),
-      row("b2", "pending", "2026-12-04", "11:00:00", "Jo"),
-    ]);
-    const result = await run("can i reschedule");
-    expect(result.text).toMatch(/Reschedule/);
-    const chips = result.suggestions ?? [];
-    const amara = chips.find((s) => s.id === "booking-b1");
-    expect(amara?.data).toMatchObject({ screen: "BookingDetail", params: { bookingId: "b1", openReschedule: true } });
-    // A request nobody has accepted yet can't be moved, only answered.
-    expect(chips.some((s) => s.id === "booking-b2")).toBe(false);
-    expect(navTargetsValid("provider", chips)).toBe(true);
+  describe("moving a booking", () => {
+    const amara = {
+      id: "b1", provider_id: "prov-1", status: "confirmed", booking_date: "2026-12-03",
+      booking_time: "10:00:00", end_time: "11:30:00", service_id: "svc-1",
+      customer_name: "Amara", service_name_snapshot: "Lash lift", group_booking_id: null,
+    };
+
+    it("asks which booking when there's more than one, and never offers a request", async () => {
+      mockedUpcoming.mockResolvedValue([
+        row("b1", "confirmed", "2026-12-03", "10:00:00", "Amara"),
+        row("b3", "confirmed", "2026-12-05", "12:00:00", "Kemi"),
+        row("b2", "pending", "2026-12-04", "11:00:00", "Jo"),
+      ]);
+      const result = await run("can i reschedule");
+      expect(result.text).toMatch(/Which one/);
+      const chips = result.suggestions ?? [];
+      const choice = chips.find((s) => s.id === "move-b1");
+      expect(choice?.data).toMatchObject({ bookingId: "b1" });
+      // Tapping it comes back here, to the same booking.
+      expect(route(String(choice?.data?.message), "provider")).toBe("pv.booking_action");
+      expect(chips.some((s) => s.id === "move-b2")).toBe(false);
+      expect(navTargetsValid("provider", chips)).toBe(true);
+    });
+
+    it("finds free times for the chosen booking and puts them in the sheet", async () => {
+      mockedUpcoming.mockResolvedValue([]);
+      mockedBooking.mockResolvedValue(amara);
+      mockedSlots.mockImplementation(async (_p: string, ymd: string) =>
+        ymd === "2026-12-03" ? ["09:00", "10:00", "12:00", "14:00", "16:00"]
+          : ymd === "2026-12-05" ? ["11:00"]
+          : ymd === "2026-12-06" ? ["13:00", "15:00"]
+          : []);
+      const result = await run("Reschedule Amara's booking", { selectedBookingId: "b1" });
+
+      expect(mockedSlots).toHaveBeenCalledWith("prov-1", "2026-12-03", 90, "svc-1");
+      expect(result.text).toMatch(/Free times for Amara/);
+      const offer = (result.suggestions ?? []).find((s) => s.id === "offer");
+      const slots = (offer?.data?.params as { suggestedSlots: { date: string; times: string[] }[] }).suggestedSlots;
+      // Its own current time is never suggested, and times are spread out.
+      expect(slots[0]).toEqual({ date: "2026-12-03", times: ["09:00", "14:00", "16:00"] });
+      expect(slots.map((d) => d.date)).toEqual(["2026-12-03", "2026-12-05", "2026-12-06"]);
+      expect(offer?.data).toMatchObject({ screen: "BookingDetail", params: { bookingId: "b1", openReschedule: true } });
+      expect(navTargetsValid("provider", result.suggestions)).toBe(true);
+    });
+
+    it("goes straight to free times when only one booking is coming up", async () => {
+      mockedUpcoming.mockResolvedValue([row("b1", "confirmed", "2026-12-03", "10:00:00", "Amara")]);
+      mockedBooking.mockResolvedValue(amara);
+      mockedSlots.mockResolvedValue(["15:00"]);
+      const result = await run("can i reschedule");
+      expect(mockedBooking).toHaveBeenCalledWith("b1");
+      expect(result.text).toMatch(/Free times for Amara/);
+    });
+
+    it("never reads another provider's booking", async () => {
+      mockedUpcoming.mockResolvedValue([]);
+      mockedBooking.mockResolvedValue({ ...amara, provider_id: "someone-else" });
+      const result = await run("Reschedule Amara's booking", { selectedBookingId: "b1" });
+      expect(result.text).toMatch(/couldn't find that booking/);
+      expect(mockedSlots).not.toHaveBeenCalled();
+    });
+
+    it("says so when the next 2 weeks are full, and still lets them pick", async () => {
+      mockedUpcoming.mockResolvedValue([]);
+      mockedBooking.mockResolvedValue(amara);
+      mockedSlots.mockResolvedValue([]);
+      const result = await run("Reschedule Amara's booking", { selectedBookingId: "b1" });
+      expect(result.text).toMatch(/couldn't find a free time/);
+      expect(mockedSlots).toHaveBeenCalledTimes(14);
+      expect((result.suggestions ?? []).map((s) => s.id)).toEqual(["pick"]);
+    });
+
+    it("leaves a group booking to its own sheet", async () => {
+      mockedUpcoming.mockResolvedValue([]);
+      mockedBooking.mockResolvedValue({ ...amara, group_booking_id: "g1" });
+      const result = await run("Reschedule Amara's booking", { selectedBookingId: "b1" });
+      expect(result.text).toMatch(/group booking/);
+      expect(mockedSlots).not.toHaveBeenCalled();
+    });
+
+    it("hands a tapped booking through to the provider's answer", async () => {
+      mockedUpcoming.mockResolvedValue([]);
+      mockedBooking.mockResolvedValue(amara);
+      mockedSlots.mockResolvedValue(["15:00"]);
+      await converse({
+        message: "Reschedule Amara's booking",
+        hat: "provider",
+        bookings: [],
+        selectedBookingId: "b1",
+        conversation: { entities: {} },
+      } as Parameters<typeof converse>[0]);
+      expect(mockedBooking).toHaveBeenCalledWith("b1");
+    });
   });
 
   it("lists only the requests still waiting for an answer", async () => {

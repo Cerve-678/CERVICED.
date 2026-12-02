@@ -5,7 +5,7 @@
 
 #generated
 
-**4676 functions** across **749 files**.
+**4681 functions** across **750 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -153,7 +153,7 @@
 - `tailoredOptions.ts` — fromPicks · hairBecause · hairFamily · joinLower · split · **tailoredOptions**
 - `useBeautyProfileTodo.ts` — **useBeautyProfileTodo**
 
-### `src/features/bookings/` (35)
+### `src/features/bookings/` (36)
 - `activityCentre.ts` — **activityTimeline** · appointmentMs · beforeDay · **bookingTodoCounts** · **buildClientActivity** · byDueDate · isoMs · isStillAhead · localDayKey · names · needsYouPulse · pounds · shortDay · when
 - `ActivityLive.tsx` — **ActivityTile** · **LiveDot** · remember · **StatusPill** · **TimelineGroup** · **TimelineRail** · useEntrance · **useReduceMotion**
 - `addOnTime.ts` — **addOnExtraMinutes** · **durationWithAddOns** · **formatAddOnExtraTime**
@@ -181,6 +181,7 @@
 - `requestWindow.ts` — **clientRequestNote** · day · **formatAnswerBy** · **providerRequestNote** · **requestAnswerDeadline**
 - `reviewState.ts` — **mergeBookingReviewStates**
 - `statusPresentation.ts` — **isDeclinedRequest**
+- `suggestedRescheduleSlots.ts` — **parseSuggestedSlots** · **spreadTimes**
 - `timelineBookings.ts` — **withoutReplacedCancellations**
 - `tipWindow.ts` — enforces · **isTipWindowOpen** · **minutesOfDay** · **tipWindowClosesAt**
 - `useClientActivity.ts` — activity · allBookings · refresh · todoCounts · **useClientActivity**
@@ -593,7 +594,7 @@
 
 ### `src/services/becca/capabilities/` (3)
 - `client.ts` — addToCartAndSay · availabilityThinking · bookingChoiceMessage · bookingChoices · bookingTicket · categoryWords · paymentsTopic · providerRow · soleUpcoming · sortUpcoming · ticketStamp
-- `provider.ts` — accountTopic · bookingChip · cutoff · inRange · **providerBookingAct** · startHasPassed
+- `provider.ts` — accountTopic · bookingChip · bookingMinutes · cutoff · inRange · **providerBookingAct** · startHasPassed · suggestRescheduleTimes · toMinutes
 - `shared.ts` — **askChip** · **chip** · **dayLabel** · **money** · **navChip** · **oneOf** · **possessive** · **providerFromDb** · **providerWords** · **resolveProviderDbId** · **serviceWords** · **sortByProximity**
 
 ### `src/services/database/` (28)
