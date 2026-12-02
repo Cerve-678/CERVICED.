@@ -5,7 +5,7 @@
  * sheet's own colours, the provider's card and accent, so it reads as the
  * next step of the same flow.
  */
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { buildThemeTokens, isDarkColor } from '../constants/providerThemes';
@@ -16,7 +16,15 @@ import type { WebBookingChoice } from './webBooking';
 const SHEET_MAX_WIDTH = 480;
 
 interface WebCheckoutSheetProps {
+  visible: boolean;
+  /** What's being booked. Kept by the page after closing, so the sheet still
+   *  shows it while it slides away. */
   choice: WebBookingChoice | null;
+  /** 'none' when the page swaps the booking sheet for this one, or back: one
+   *  full-screen sheet replaces the other in place. Slide otherwise. */
+  animationType?: 'slide' | 'none';
+  /** Called once the sheet is on screen. */
+  onShow?: () => void;
   providerName: string;
   accentColor: string;
   backgroundColor: string;
@@ -32,18 +40,24 @@ interface WebCheckoutSheetProps {
 }
 
 export function WebCheckoutSheet({
-  choice, providerName, accentColor, backgroundColor, onChange, onClose, locked = false, doneTitle = null, children,
+  visible, choice, animationType = 'slide', onShow,
+  providerName, accentColor, backgroundColor, onChange, onClose, locked = false, doneTitle = null, children,
 }: WebCheckoutSheetProps) {
   const tokens = useMemo(
     () => buildThemeTokens(backgroundColor, backgroundColor, accentColor, backgroundColor),
     [backgroundColor, accentColor],
   );
-  const summary = useMemo(() => (choice ? summarizeWebBooking(choice) : null), [choice]);
+  const latest = useMemo(() => (choice ? summarizeWebBooking(choice) : null), [choice]);
+  // Keep drawing the last booking while the sheet slides away, rather than an
+  // empty sheet.
+  const lastSummary = useRef(latest);
+  if (latest) lastSummary.current = latest;
+  const summary = latest ?? lastSummary.current;
   // The same ink the booking sheet puts on its accent buttons.
   const onAccent = isDarkColor(accentColor) ? '#fff' : '#1B2740';
 
   return (
-    <Modal visible={summary !== null} animationType="slide" transparent onRequestClose={locked ? undefined : onClose}>
+    <Modal visible={visible && summary !== null} animationType={animationType} onShow={onShow} transparent onRequestClose={locked ? undefined : onClose}>
       <View style={styles.overlay}>
         {summary ? (
           <View style={[styles.sheet, { backgroundColor }]}>

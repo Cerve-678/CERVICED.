@@ -274,33 +274,68 @@ function ProviderWebPageContent({
   // A provider is bookable here once their Stripe setup is finished: a
   // booking can't be paid for before then.
   const canBook = WEB_BOOKING_ENABLED && !isLinkOnly && provider.takesOnlinePayment;
+  // The service and the booking stay set after their sheet closes, so each
+  // sheet still has its content while it slides away.
   const [sheetService, setSheetService] = useState<ProviderProfileService | null>(null);
+  const [sheetVisible, setSheetVisible] = useState(false);
   const [sheetInitial, setSheetInitial] = useState<BookingSheetProps['initial']>(undefined);
   const [choice, setChoice] = useState<WebBookingChoice | null>(null);
+  const [checkoutVisible, setCheckoutVisible] = useState(false);
+  // Both sheets fill the screen in the same colour. When one hands over to the
+  // other (Continue, or Change), the new one opens without sliding and the old
+  // one goes once the new one is on screen, so the page never shows between.
+  const [handingOver, setHandingOver] = useState(false);
+  const sheetAnimation = handingOver ? 'none' : 'slide';
+  // BookingSheet calls onClose straight after onSubmit. On Continue that close
+  // is the handover's, not the client's, so it's skipped: checkoutShown takes
+  // the sheet away once the checkout is on screen.
+  const submittedRef = useRef(false);
   // Who is booking, once signed in with an email code and their details saved.
   const [bookingAccount, setBookingAccount] = useState<WebBookingAccount | null>(null);
   // The card is being confirmed (no closing or changing), and once it's booked.
   const [checkoutLocked, setCheckoutLocked] = useState(false);
   const [doneTitle, setDoneTitle] = useState<string | null>(null);
   const closeCheckout = useCallback(() => {
-    setChoice(null);
+    setHandingOver(false);
+    setCheckoutVisible(false);
     setDoneTitle(null);
   }, []);
   const openBookingSheet = useCallback((service: ProviderProfileService) => {
+    setHandingOver(false);
     setSheetInitial(undefined);
     setSheetService(service);
+    setSheetVisible(true);
+  }, []);
+  const closeBookingSheet = useCallback(() => {
+    if (submittedRef.current) {
+      submittedRef.current = false;
+      return;
+    }
+    setHandingOver(false);
+    setSheetVisible(false);
   }, []);
   const submitBookingSheet = useCallback((result: BookingSheetResult) => {
+    if (!sheetService) return;
+    submittedRef.current = true;
+    setHandingOver(true);
     setDoneTitle(null);
-    if (sheetService) setChoice({ service: sheetService, result });
-    setSheetService(null);
+    setChoice({ service: sheetService, result });
+    setCheckoutVisible(true);
   }, [sheetService]);
   const changeBooking = useCallback(() => {
     if (!choice) return;
+    setHandingOver(true);
     setSheetInitial(sheetInitialFrom(choice.result));
     setSheetService(choice.service);
-    setChoice(null);
+    setSheetVisible(true);
   }, [choice]);
+  // The sheet handed over to is on screen: take the other one away.
+  const checkoutShown = useCallback(() => {
+    if (handingOver) setSheetVisible(false);
+  }, [handingOver]);
+  const bookingSheetShown = useCallback(() => {
+    if (handingOver) setCheckoutVisible(false);
+  }, [handingOver]);
 
   const renderServices = () => (
     <ProviderPageServices
@@ -453,8 +488,10 @@ function ProviderWebPageContent({
       {canBook ? (
         <>
           <BookingSheet
-            isVisible={sheetService !== null}
-            onClose={() => setSheetService(null)}
+            isVisible={sheetVisible && sheetService !== null}
+            onClose={closeBookingSheet}
+            animationType={sheetAnimation}
+            onShow={bookingSheetShown}
             mode="add"
             service={sheetService}
             initial={sheetInitial}
@@ -470,7 +507,10 @@ function ProviderWebPageContent({
             submitLabel="Continue"
           />
           <WebCheckoutSheet
+            visible={checkoutVisible}
             choice={choice}
+            animationType={sheetAnimation}
+            onShow={checkoutShown}
             providerName={provider.displayName || provider.providerName}
             accentColor={adaptiveAccentColor}
             backgroundColor={OP.card}
