@@ -66,6 +66,17 @@ const PINYON: Record<string, GlyphMetrics> = {
   Y: [0.015, 0.913, 0.63, -0.112, 0.701], Z: [0.02, 0.875, 0.779, -0.023, 0.688],
 };
 
+/** Where a Pinyon letter's ink reaches above the baseline, for the letters
+ *  whose tail swings far left beneath it (j draws from -0.56em). The part
+ *  above the line is what reads as the letter, so that is what is placed;
+ *  the tail just tucks under the letter before it. Placing by the whole ink
+ *  left f, g, j, p, q, y and z (and a script J) standing well off the capital
+ *  (owner, 2026-12-02: "f and j", while "g and i is fine"). */
+const PINYON_BODY: Record<string, readonly [number, number]> = {
+  f: [-0.011, 0.612], g: [0.003, 0.514], j: [-0.109, 0.3], p: [-0.085, 0.486], q: [-0.001, 0.52],
+  y: [-0.026, 0.509], z: [0.014, 0.417], J: [0.134, 0.945],
+};
+
 /** A letter neither table knows: as wide and as deep as the widest, so its
  *  box never cuts it off. */
 const UNKNOWN_CAPITAL: GlyphMetrics = [-0.02, 0.86, 0.85, -0.21, 0.71];
@@ -136,10 +147,14 @@ interface Placed {
   x: number;
   baseline: number;
   m: GlyphMetrics;
+  /** Left and right of the ink above the baseline (a script letter without its tail). */
+  body: readonly [number, number];
 }
 
+const plainChar = (char: string) => char.normalize("NFD").charAt(0);
+
 function metricsFor(char: string, kind: FontKind): GlyphMetrics {
-  const plain = char.normalize("NFD").charAt(0);
+  const plain = plainChar(char);
   const glyphs: Record<string, GlyphMetrics> = FONTS[kind].glyphs;
   return glyphs[plain] ?? glyphs[plain.toUpperCase()] ?? FONTS[kind].unknown;
 }
@@ -159,11 +174,14 @@ function placed(char: string, kind: FontKind, size: number, x: number, baseline:
   const m = metricsFor(char, kind);
   const inkHeight = m[4] - m[3];
   const grow = Math.min(MAX_LOWERCASE_GROWTH, Math.max(1, MIN_INK_HEIGHT[kind] / inkHeight));
-  return { char, kind, size: size * grow, x, baseline, m };
+  const body = (kind === "script" ? PINYON_BODY[plainChar(char)] : undefined) ?? ([m[0], m[1]] as const);
+  return { char, kind, size: size * grow, x, baseline, m, body };
 }
 
 const inkLeft = (p: Placed) => p.x + p.m[0] * p.size;
 const inkRight = (p: Placed) => p.x + p.m[1] * p.size;
+const bodyRight = (p: Placed) => p.x + p.body[1] * p.size;
+const bodyWidth = (p: Placed) => (p.body[1] - p.body[0]) * p.size;
 const inkTop = (p: Placed) => p.baseline - p.m[4] * p.size;
 const inkBottom = (p: Placed) => p.baseline - p.m[3] * p.size;
 
@@ -180,21 +198,20 @@ function arrange(letters: string[]): Placed[] {
     // capital as a capital's swashes do would bury it; it covers at most
     // LOWERCASE_COVER of its own width instead.
     let cover = (1 - TWO_OVERLAP) * capitalWidth;
-    if (isLowercase(second)) cover = Math.min(cover, LOWERCASE_COVER * (script.m[1] - script.m[0]) * script.size);
-    script.x = inkRight(capital) - cover - script.m[0] * script.size;
+    if (isLowercase(second)) cover = Math.min(cover, LOWERCASE_COVER * bodyWidth(script));
+    script.x = inkRight(capital) - cover - script.body[0] * script.size;
     return [capital, script];
   }
 
   const left = placed(first, "capital", THREE_CAPITAL_SIZE, 0, 0);
   const right = placed(third, "capital", THREE_CAPITAL_SIZE, 0, THREE_LAST_DROP * THREE_CAPITAL_SIZE);
   const script = placed(second, "script", THREE_SCRIPT_SIZE, 0, THREE_SCRIPT_DROP * THREE_CAPITAL_SIZE);
-  const scriptWidth = (script.m[1] - script.m[0]) * script.size;
+  const scriptWidth = bodyWidth(script);
   const capitalWidth = (p: Placed) => (p.m[1] - p.m[0]) * p.size;
   const overLeft = Math.min(THREE_OVERLAP_FIRST * scriptWidth, THREE_MAX_COVER_FIRST * capitalWidth(left));
   const overRight = Math.min(THREE_OVERLAP * scriptWidth, THREE_MAX_COVER * capitalWidth(right));
-  const gap = scriptWidth - overLeft - overRight;
-  script.x = inkRight(left) - overLeft - script.m[0] * script.size;
-  right.x = inkRight(left) + gap - right.m[0] * right.size;
+  script.x = inkRight(left) - overLeft - script.body[0] * script.size;
+  right.x = bodyRight(script) - overRight - right.m[0] * right.size;
   return [left, script, right];
 }
 
