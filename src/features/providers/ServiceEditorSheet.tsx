@@ -32,7 +32,8 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { isDarkColor, withAlpha } from '../../constants/providerThemes';
+import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
+import { onAccentInk, sheetInk } from './ProfilePageStyle';
 import * as Haptics from 'expo-haptics';
 import type { MyServiceDraft } from '../../services/databaseService';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
@@ -244,6 +245,9 @@ export default function ServiceEditorSheet({
   const bottomInset = useSystemBottomInset();
   const { t } = useTranslation();
   const [value, setValue] = useState<ServiceEditorValue>(initial);
+  const pageInk = sheetInk(palette.bg);
+  const pageAccent = accentOnSheet(palette.accent, palette.bg);
+  const accentInk = onAccentInk(palette.accent).text;
   const [error, setError] = useState<string | null>(null);
   // Until the provider taps a chip, the ticked tags follow the name as it's
   // typed. After that they're the provider's, and typing changes nothing.
@@ -384,15 +388,15 @@ export default function ServiceEditorSheet({
 
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.eyebrow, { color: palette.sub }]}>
+              <Text style={[styles.eyebrow, { color: pageInk.sub }]}>
                 {categoryName.toUpperCase()}
               </Text>
-              <Text style={[styles.title, { color: palette.text }]}>
+              <Text style={[styles.title, { color: pageInk.text }]}>
                 {isNew ? t('providerProfile.serviceEditor.newTitle') : t('providerProfile.serviceEditor.editTitle')}
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="close" size={22} color={palette.sub} />
+              <Ionicons name="close" size={22} color={pageInk.sub} />
             </TouchableOpacity>
           </View>
 
@@ -430,7 +434,7 @@ export default function ServiceEditorSheet({
               </View>
             )}
 
-            <Text style={[styles.label, { color: palette.sub }]}>{t('providerProfile.serviceEditor.name')}</Text>
+            <Text style={[styles.label, { color: pageInk.sub }]}>{t('providerProfile.serviceEditor.name')}</Text>
             <TextInput
               value={value.name}
               onChangeText={name => setValue(v => ({ ...v, name }))}
@@ -441,7 +445,7 @@ export default function ServiceEditorSheet({
 
             <View style={styles.pairRow}>
               <View style={styles.pairItem}>
-                <Text style={[styles.label, { color: palette.sub }]}>{t('providerProfile.serviceEditor.price')}</Text>
+                <Text style={[styles.label, { color: pageInk.sub }]}>{t('providerProfile.serviceEditor.price')}</Text>
                 <TextInput
                   value={value.price}
                   onChangeText={price => setValue(v => ({ ...v, price }))}
@@ -452,7 +456,7 @@ export default function ServiceEditorSheet({
                 />
               </View>
               <View style={styles.pairItem}>
-                <Text style={[styles.label, { color: palette.sub }]}>HOW LONG</Text>
+                <Text style={[styles.label, { color: pageInk.sub }]}>HOW LONG</Text>
                 <View style={styles.durationRow}>
                   <TextInput
                     value={value.hours}
@@ -463,7 +467,7 @@ export default function ServiceEditorSheet({
                     accessibilityLabel={t('providerProfile.home.hours')}
                     style={[styles.input, styles.durationInput, { color: palette.text, backgroundColor: palette.card, borderColor: palette.border }]}
                   />
-                  <Text style={[styles.durationUnit, { color: palette.sub }]}>hr</Text>
+                  <Text style={[styles.durationUnit, { color: pageInk.sub }]}>hr</Text>
                   <TextInput
                     value={value.minutes}
                     onChangeText={minutes => setValue(v => ({ ...v, minutes }))}
@@ -473,12 +477,12 @@ export default function ServiceEditorSheet({
                     accessibilityLabel={t('providerProfile.ui.minutes')}
                     style={[styles.input, styles.durationInput, { color: palette.text, backgroundColor: palette.card, borderColor: palette.border }]}
                   />
-                  <Text style={[styles.durationUnit, { color: palette.sub }]}>min</Text>
+                  <Text style={[styles.durationUnit, { color: pageInk.sub }]}>min</Text>
                 </View>
               </View>
             </View>
 
-            <Text style={[styles.label, { color: palette.sub }]}>LATEST START</Text>
+            <Text style={[styles.label, { color: pageInk.sub }]}>LATEST START</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -502,20 +506,20 @@ export default function ServiceEditorSheet({
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
                   >
-                    <Text style={[styles.chipText, { color: on ? (isDarkColor(palette.accent) ? '#FFFFFF' : '#1B2740') : palette.text }]}>
+                    <Text style={[styles.chipText, { color: on ? accentInk : palette.text }]}>
                       {time ? formatLatestStart(time) : t('providerProfile.opt.anyTime')}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
-            <Text style={[styles.hint, { color: palette.sub }]}>
+            <Text style={[styles.hint, { color: pageInk.sub }]}>
               {value.latestStart
                 ? tr('providerProfile.ui.latestStart', { time: formatLatestStart(value.latestStart) })
                 : t('providerProfile.ui.clientsCanBookItToStart')}
             </Text>
 
-            <Text style={[styles.label, { color: palette.sub }]}>{t('providerProfile.serviceEditor.description')}</Text>
+            <Text style={[styles.label, { color: pageInk.sub }]}>{t('providerProfile.serviceEditor.description')}</Text>
             <TextInput
               value={value.description}
               onChangeText={description => setValue(v => ({ ...v, description }))}
@@ -532,7 +536,7 @@ export default function ServiceEditorSheet({
             {!value.description.trim() && suggestion.descriptionIdeas.map(idea => (
               <TouchableOpacity
                 key={idea}
-                style={[styles.suggestRow, { borderColor: palette.border }]}
+                style={[styles.suggestRow, { borderColor: pageInk.border }]}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
                   setValue(v => ({ ...v, description: idea }));
@@ -541,19 +545,19 @@ export default function ServiceEditorSheet({
                 accessibilityRole="button"
                 accessibilityLabel={tr('providerProfile.ui.useSuggestionA11y', { idea })}
               >
-                <Ionicons name="sparkles-outline" size={14} color={palette.accent} />
-                <Text style={[styles.suggestText, { color: palette.text }]} numberOfLines={2}>
+                <Ionicons name="sparkles-outline" size={14} color={pageAccent} />
+                <Text style={[styles.suggestText, { color: pageInk.text }]} numberOfLines={2}>
                   {tr('providerProfile.ui.useSuggestion', { idea })}
                 </Text>
               </TouchableOpacity>
             ))}
             {descriptionTopics.length > 0 ? (
-              <Text style={[styles.hint, { color: palette.sub }]}>
+              <Text style={[styles.hint, { color: pageInk.sub }]}>
                 {t('providerProfile.ui.othersOfferingThisOftenMention')} {descriptionTopics.join(', ')}.
               </Text>
             ) : null}
             {descriptionHint ? (
-              <Text style={[styles.hint, { color: palette.sub }]}>{descriptionHint}</Text>
+              <Text style={[styles.hint, { color: pageInk.sub }]}>{descriptionHint}</Text>
             ) : null}
             {onSaveAndOpen ? (
               <PackFormHint
@@ -561,15 +565,15 @@ export default function ServiceEditorSheet({
                 title={t('providerProfile.ui.aftercareOrQuestionsBeforeTheyCome')}
                 body={t('providerProfile.ui.putThemInAnInfoPack')}
                 note="Saves this service first."
-                palette={palette}
+                palette={{ ...palette, pageSub: pageInk.sub, pageAccent }}
                 onOpen={saveAndOpen}
               />
             ) : null}
 
             {offerTags ? (
               <>
-                <Text style={[styles.label, { color: palette.sub }]}>HELP CLIENTS FIND IT</Text>
-                <Text style={[styles.hint, styles.hintTight, { color: palette.sub }]}>
+                <Text style={[styles.label, { color: pageInk.sub }]}>HELP CLIENTS FIND IT</Text>
+                <Text style={[styles.hint, styles.hintTight, { color: pageInk.sub }]}>
                   {hasNoTags(tags)
                     ? t('providerProfile.ui.tickTheWordsClientsWouldSearch')
                     : t('providerProfile.ui.tickedFromTheNameUntickAnything')}
@@ -614,7 +618,7 @@ export default function ServiceEditorSheet({
                     accessibilityRole="button"
                     accessibilityLabel={t('providerProfile.ui.addTag')}
                   >
-                    <Ionicons name="add" size={20} color={ownTag.trim() ? (isDarkColor(palette.accent) ? '#FFFFFF' : '#1B2740') : palette.sub} />
+                    <Ionicons name="add" size={20} color={ownTag.trim() ? accentInk : palette.sub} />
                   </TouchableOpacity>
                 </View>
               </>
@@ -622,7 +626,7 @@ export default function ServiceEditorSheet({
 
             {offerAudience ? (
               <>
-                <Text style={[styles.label, { color: palette.sub }]}>WHO’S IT FOR?</Text>
+                <Text style={[styles.label, { color: pageInk.sub }]}>WHO’S IT FOR?</Text>
                 <View style={styles.chipGrid}>
                   {AUDIENCE_OPTIONS.map(option => {
                     const on = audience === option.value;
@@ -642,7 +646,7 @@ export default function ServiceEditorSheet({
                         accessibilityRole="radio"
                         accessibilityState={{ selected: on }}
                       >
-                        <Text style={[styles.chipText, { color: on ? '#FFFFFF' : palette.text }]}>{option.label}</Text>
+                        <Text style={[styles.chipText, { color: on ? accentInk : palette.text }]}>{option.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -652,7 +656,7 @@ export default function ServiceEditorSheet({
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
 
-            <Text style={[styles.footnote, { color: palette.sub }]}>
+            <Text style={[styles.footnote, { color: pageInk.sub }]}>
               {t('providerProfile.ui.photosAddOnsSafetyDetailsAnd')}
             </Text>
           </ScrollView>
@@ -663,7 +667,7 @@ export default function ServiceEditorSheet({
             disabled={saving}
             activeOpacity={0.85}
           >
-            <Text style={[styles.saveButtonText, { color: isDarkColor(palette.accent) ? '#FFFFFF' : '#1B2740' }]}>
+            <Text style={[styles.saveButtonText, { color: accentInk }]}>
               {saving ? t('common.saving') : isNew ? 'Add service' : 'Save changes'}
             </Text>
           </TouchableOpacity>

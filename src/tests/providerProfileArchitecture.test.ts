@@ -94,13 +94,13 @@ describe("ProviderProfileScreen data architecture", () => {
     expect(source).not.toContain("useDarkTopArea");
 
     // Only My Profile has the black hero/safe-area requirement. Base the
-    // decision on the rendered hero, not the pale card palette used by Black.
-    // Matched loosely: the claim also has to drop once pale content scrolls
-    // under the status bar, or the clock vanishes into it, so the condition
-    // carries more than these three terms. The terms are the contract.
+    // decision on the rendered hero, then on the content area's actual colour
+    // once the sheet scrolls behind the clock.
     expect(myProfileSource).toMatch(
       /useDarkTopArea\([^;]*!isLoading[^;]*providerData[^;]*heroIsDark/,
     );
+    expect(myProfileSource.match(/useDarkTopArea\(/g)).toHaveLength(1);
+    expect(myProfileSource).toContain('contentUnderStatusBar ? isDarkColor(PP.bg) : heroIsDark');
 
     // A focused-screen claim must be released when the screen blurs/unmounts,
     // otherwise the next screen inherits a stale black status-bar strip.
