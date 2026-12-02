@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { invokeSendSupportRequest, passRefundRequestToCerviced, requestBookingRefund } from '../../services/databaseService';
 import { formatBookingRef } from './presentation';
-import { addDaysYmd, ukTodayYmd } from '../providers/calendarBusyBlocks';
+import { addDaysYmd, ukTodayYmd } from '../../utils/ukDays';
 import { formatLongDateNoYear } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { PaymentStatus, type ConfirmedBooking, type RefundRequest } from '../../types/booking';

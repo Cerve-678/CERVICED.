@@ -27,9 +27,8 @@ export const STORAGE_KEYS = {
   CART_ITEMS:          '@cerviced_cart',
   /** Set once the Welcome screen's full intro animation has played on this device */
   WELCOME_INTRO_SEEN:  '@cerviced_welcome_intro_seen',
-  /** Device calendar ids a provider chose: a link-only provider's diary on
-   *  Home, or the calendars a full provider's calendar sync reads busy times
-   *  from. Per phone on purpose; the events themselves never leave it. */
+  /** Device calendar ids a link-only provider chose for their diary on Home.
+   *  Per phone on purpose; the events themselves never leave it. */
   DIARY_CALENDAR_IDS:  '@cerviced_diary_calendar_ids',
   /** The calendar a full provider's CERVICED bookings are added to on this
    *  phone, and the events written there (features/providers/bookingCalendarSync.ts).

@@ -225,9 +225,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.timeOff.q': 'Wie nehme ich mir frei?',
   'helpCentre.providerFaq.timeOff.a':
     'Nutze auf dem Zeiten-Bildschirm Meinen Plan schließen. Bis du wieder öffnest, kann niemand buchen, und du entscheidest, was mit bestehenden Buchungen passiert.',
-  'helpCentre.providerFaq.calendar.q': 'Kann mein Handykalender Zeiten blockieren?',
+  'helpCentre.providerFaq.calendar.q': 'Können meine Buchungen in meinen Handykalender?',
   'helpCentre.providerFaq.calendar.a':
-    'Ja. Schalte unter Planung & Verfügbarkeit den Kalender-Sync ein und wähle deine Kalender. Dann kann niemand buchen, wenn du dort belegt bist, und niemand sieht, was eingetragen ist.',
+    'Ja. Tippe unter Planung & Verfügbarkeit auf Meine Buchungen synchronisieren und wähle einen Kalender. Neue Buchungen kommen dazu, verschobene werden verschoben und stornierte verschwinden.',
   'helpCentre.providerFaq.waitlist.q': 'Wie funktioniert die Warteliste?',
   'helpCentre.providerFaq.waitlist.a':
     'Schalte unter Automationen & Einstellungen die Warteliste ein. Wird ein Termin frei, bietet Automatisch ihn der nächsten Person an. Ohne Automatisch bietest du ihn selbst unter Buchungen an.',

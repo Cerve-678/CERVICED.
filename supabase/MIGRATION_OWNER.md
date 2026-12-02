@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-02 (calendar busy-time sync removed for everyone)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261202120000 | `calendar_busy_sync_removed` | **APPLIED 2026-12-02** on the owner's "Remove for everyone" (their blocked times cleared), via `supabase db query --linked -f` from the main folder, in one transaction with its `schema_migrations` row. Live max before was `20261202110000`, re-checked at apply time; lock taken on feat/calendar-sync-bookings-only; open PRs' migrations all far below (newest #415 `20261110130000`). Deletes every `provider_calendar_busy_blocks` row (144: 138 for 11 live providers, 6 for 6 not live) and every `provider_calendar_sync` row. Redefines `sync_my_calendar_busy_blocks` from live behind an md5 guard (`81402aa3…`, matched) to clear the caller's rows and store nothing, so builds already on phones can't put busy times back; new md5 `542d4e91…`. Table, `get_provider_busy_spans` and `enforce_booking_bookability` untouched (no rows, nothing blocked). Forced-rollback dry run first (0 rows, SECURITY DEFINER, version row); live unchanged after it. Verified live: version recorded (live max), 0 blocks, 0 sync rows, SECURITY DEFINER, execute for authenticated not anon. |
+
 ### Applied 2026-12-02 (who a service is for takes several answers; more service types)
 
 | Version | Name | Status |

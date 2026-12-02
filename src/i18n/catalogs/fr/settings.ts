@@ -229,10 +229,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.timeOff.q': 'Comment prendre des congés ?',
   'helpCentre.providerFaq.timeOff.a':
     'Utilisez Fermer mon planning sur l’écran des horaires. Les clients ne peuvent pas réserver avant la réouverture, et vous choisissez quoi faire des réservations existantes.',
-  'helpCentre.providerFaq.calendar.q':
-    'Le calendrier de mon téléphone peut-il bloquer des créneaux ?',
+  'helpCentre.providerFaq.calendar.q': 'Mes réservations peuvent-elles aller dans le calendrier de mon téléphone ?',
   'helpCentre.providerFaq.calendar.a':
-    'Oui. Activez la synchronisation dans Planning et disponibilités et choisissez vos calendriers. Les clients ne peuvent pas réserver quand vous y êtes occupé, et ne voient jamais l’événement.',
+    'Oui. Dans Planning et disponibilités, touchez Synchroniser mes réservations et choisissez un calendrier. Les nouvelles réservations sont ajoutées, celles qui changent sont déplacées et celles annulées disparaissent.',
   'helpCentre.providerFaq.waitlist.q': 'Comment fonctionne la liste d’attente ?',
   'helpCentre.providerFaq.waitlist.a':
     'Activez la liste d’attente dans Automatisations et préférences. Quand un créneau se libère, Auto le propose à la personne suivante. Sans Auto, vous le proposez vous-même depuis Réservations.',
