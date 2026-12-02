@@ -634,9 +634,9 @@ describe('pictures in emails', () => {
   };
 
   it('shows a photo from our own storage', () => {
-    // Cropped to the oval's shape by the storage transform, at twice the size.
+    // Cropped to the oval's shape by the storage transform, at three times the size.
     expect(bookingConfirmationEmail({ ...booking, photoUrl: ours }).html).toContain(
-      'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/portfolio/p1/a.jpg?width=420&amp;height=700&amp;resize=cover',
+      'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/portfolio/p1/a.jpg?width=630&amp;height=1050&amp;resize=cover',
     );
   });
 
@@ -657,7 +657,7 @@ describe('the provider logo', () => {
 
   it('sits beside their page link in the live email', () => {
     const html = linkOnlyLiveEmail({ name: 'Ada', businessName: 'Ada Lashes', logoUrl: logo, pageUrl: 'https://www.cerviced.co/@adalashes' }).html;
-    expect(html).toContain('render/image/public/provider-logos/p1/logo.png?width=232&amp;height=232');
+    expect(html).toContain('render/image/public/provider-logos/p1/logo.png?width=348&amp;height=348');
     expect(html).toContain('cerviced.co/<br />@adalashes');
     expect(html).toContain('Clients see');
   });
@@ -707,5 +707,28 @@ describe('image links stay safe', () => {
     for (const bad of [`${base}../../functions/v1/x.png`, `${base}%2E%2E/x.png`, `${base}a//b.png`]) {
       expect(linkOnlyLiveEmail({ name: 'Ada', logoUrl: bad }).html).not.toContain('render/image');
     }
+  });
+});
+
+describe('buttons that work in Gmail', () => {
+  it('never links a button straight to the app, which Gmail removes', () => {
+    for (const [name, mail] of every()) {
+      expect([name, mail.html.includes('href="cerviced://')]).toEqual([name, false]);
+    }
+  });
+
+  it('sends app buttons through the cerviced.co page that opens the app', () => {
+    expect(clientWelcomeEmail({ name: 'Ada' }).html).toContain('href="https://www.cerviced.co/open/?to=home"');
+    expect(providerWelcomeEmail({ name: 'Ada' }).html).toContain('href="https://www.cerviced.co/open/?to=provider/profile"');
+  });
+});
+
+describe('the welcome logo', () => {
+  const logo = 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/p1/logo.png';
+  it('is just a circle at the top, with the step boxes under it', () => {
+    const html = linkOnlyWelcomeEmail({ name: 'Ada', logoUrl: logo }).html;
+    expect(html).toContain('logo.png?width=420&amp;height=420');
+    expect(html).not.toContain('By name, area and speciality');
+    expect(html.indexOf('logo.png')).toBeLessThan(html.indexOf('Step 1'));
   });
 });
