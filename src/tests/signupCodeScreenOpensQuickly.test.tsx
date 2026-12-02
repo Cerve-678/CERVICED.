@@ -32,7 +32,7 @@ jest.mock('../components/ThemedBackground', () => ({
 jest.mock('../services/biometricService', () => ({
   isBiometricAvailable: jest.fn(async () => false),
   getBiometricLabel: jest.fn(),
-  enableBiometric: jest.fn(),
+  turnOnBiometric: jest.fn(),
 }));
 jest.mock('../utils/logger', () => ({ logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn() } }));
 jest.mock('expo-haptics', () => ({

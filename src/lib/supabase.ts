@@ -57,6 +57,20 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
+/** A throwaway Auth client that remembers nothing and shares no storage or
+ *  lock with the app's own, for ending a saved sign-in that isn't the one in
+ *  use (see endSavedSession) without touching the session this phone is on. */
+export function createDetachedAuthClient() {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'cerviced-detached-auth',
+    },
+  });
+}
+
 // A different person, or nobody, is now signed in. Entries are keyed by the
 // Authorization header already, so this is belt and braces.
 supabase.auth.onAuthStateChange((event) => {

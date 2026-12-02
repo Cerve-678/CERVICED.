@@ -12,7 +12,10 @@ import { GoTrueClient } from '@supabase/auth-js';
 let mockListener: (event: AuthChangeEvent, session: Session | null) => Promise<void>;
 const mockProfile = jest.fn();
 const mockSignOut = jest.fn(async () => {});
-const mockSignOutThisDevice = jest.fn(async () => {});
+// Like the real one: reads the session under the lock and saves it first.
+const mockSignOutThisDevice = jest.fn(async (save: (token: string, userId: string) => Promise<void>) => {
+  await save('latest', 'naomi');
+});
 const mockRefresh = jest.fn(async (_token: string) => {});
 jest.mock('../services/databaseService', () => ({
   subscribeToAuthStateChanges: (listener: typeof mockListener) => {
@@ -24,7 +27,7 @@ jest.mock('../services/databaseService', () => ({
   getProviderOwnershipForUserId: jest.fn().mockResolvedValue({ providerId: null, bookingMode: null }),
   setAuthAutoRefresh: jest.fn(),
   signOutCurrentSession: () => mockSignOut(),
-  signOutOnThisDeviceOnly: () => mockSignOutThisDevice(),
+  signOutOnThisDeviceOnly: (save: (token: string, userId: string) => Promise<void>) => mockSignOutThisDevice(save),
   refreshAuthSession: (token: string) => mockRefresh(token),
 }));
 jest.mock('../services/pushNotificationService', () => ({
@@ -34,9 +37,9 @@ jest.mock('../services/pushNotificationService', () => ({
 }));
 // Which account Face ID is on for, or null when it's off.
 const mockFaceIdOwner = { value: null as string | null };
-const mockUpdateToken = jest.fn(async (_token: string, _userId: string) => {});
+const mockSaveSignIn = jest.fn(async (_token: string, _userId: string) => {});
 jest.mock('../services/biometricService', () => ({
-  updateBiometricToken: (token: string, userId: string) => mockUpdateToken(token, userId),
+  saveBiometricSignIn: (token: string, userId: string) => mockSaveSignIn(token, userId),
   isBiometricEnabledFor: jest.fn(async (userId: string) => mockFaceIdOwner.value === userId),
   disableBiometric: jest.fn(async () => {}),
 }));
@@ -60,13 +63,13 @@ const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{
 beforeEach(() => {
   jest.clearAllMocks();
   mockFaceIdOwner.value = null;
-  mockUpdateToken.mockImplementation(async () => {});
+  mockSaveSignIn.mockImplementation(async () => {});
   mockProfile.mockImplementation(async (id: string) => profile(id));
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 afterEach(() => jest.restoreAllMocks());
 
-test('a Face ID sign-in from the login screen signs the user in and keeps the new token', async () => {
+test('a Face ID sign-in from the login screen signs the user in', async () => {
   // refreshSession reports the new session as TOKEN_REFRESHED before it returns.
   mockRefresh.mockImplementation(async () => { await mockListener('TOKEN_REFRESHED', session('naomi', 'rotated-token')); });
   const { result } = renderHook(useAuth, { wrapper });
@@ -77,7 +80,6 @@ test('a Face ID sign-in from the login screen signs the user in and keeps the ne
   expect(mockRefresh).toHaveBeenCalledWith('saved-token');
   expect(mockProfile).toHaveBeenCalledWith('naomi');
   expect(result.current.isLoggedIn).toBe(true);
-  expect(mockUpdateToken).toHaveBeenCalledWith('rotated-token', 'naomi');
 });
 
 test('a token refresh that lands after logging out does not sign the user back in', async () => {
@@ -100,7 +102,8 @@ test('an ordinary token refresh while signed in does not load the profile again'
 
   await act(async () => { await mockListener('TOKEN_REFRESHED', session('naomi', 't2')); });
   expect(mockProfile).not.toHaveBeenCalled();
-  expect(mockUpdateToken).toHaveBeenCalledWith('t2', 'naomi');
+  // Saved at log out instead, under the lock.
+  expect(mockSaveSignIn).not.toHaveBeenCalled();
 });
 
 test('with Face ID on, log out signs out this phone only and saves the latest token', async () => {
@@ -109,7 +112,7 @@ test('with Face ID on, log out signs out this phone only and saves the latest to
   await act(async () => { await mockListener('INITIAL_SESSION', session('naomi', 'latest')); });
 
   await act(async () => { await result.current.logout(); });
-  expect(mockUpdateToken).toHaveBeenCalledWith('latest', 'naomi');
+  expect(mockSaveSignIn).toHaveBeenCalledWith('latest', 'naomi');
   expect(mockSignOutThisDevice).toHaveBeenCalledTimes(1);
   expect(mockSignOut).not.toHaveBeenCalled();
   expect(result.current.isLoggedIn).toBe(false);
@@ -136,19 +139,19 @@ test('when Face ID belongs to another account, log out ends this one on the serv
 
 test('if the token cannot be saved, log out ends the session on the server instead of orphaning it', async () => {
   mockFaceIdOwner.value = 'naomi';
-  mockUpdateToken.mockRejectedValue(new Error('keychain unavailable'));
+  mockSaveSignIn.mockRejectedValue(new Error('keychain unavailable'));
   const { result } = renderHook(useAuth, { wrapper });
   await act(async () => { await mockListener('INITIAL_SESSION', session('naomi', 'latest')); });
 
   await act(async () => { await result.current.logout(); });
-  expect(mockSignOutThisDevice).not.toHaveBeenCalled();
   expect(mockSignOut).toHaveBeenCalledTimes(1);
 });
 
 test('auth-js still has the locked, local-only session clear that signOutOnThisDeviceOnly relies on', () => {
   // If an auth-js upgrade removes it, log out falls back to a full sign-out
   // and Face ID breaks after every log out again.
-  const proto = GoTrueClient.prototype as unknown as { _removeSession?: unknown; _acquireLock?: unknown };
+  const proto = GoTrueClient.prototype as unknown as { _removeSession?: unknown; _acquireLock?: unknown; _useSession?: unknown };
   expect(typeof proto._removeSession).toBe('function');
   expect(typeof proto._acquireLock).toBe('function');
+  expect(typeof proto._useSession).toBe('function');
 });

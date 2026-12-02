@@ -3,7 +3,7 @@
 // ../databaseService, never from this file directly.
 import { getPaymentRequestError } from "../../utils/paymentRequestError";
 import type { SavedCard } from "../../features/payments/savedCards";
-import { clearCachedReads, supabase } from "../../lib/supabase";
+import { clearCachedReads, createDetachedAuthClient, supabase } from "../../lib/supabase";
 import type { AuthChangeEvent, AuthError, Session, User } from "@supabase/supabase-js";
 import type { DbBookingRescheduleRequest } from "../../types/database";
 import { logger, reportError } from "../../utils/logger";
@@ -107,31 +107,64 @@ export async function signOutCurrentSession(): Promise<void> {
  * even with scope 'local', and that also kills the refresh token saved
  * behind Face ID, so the next Face ID sign-in failed with "Session expired"
  * and the app asked to set Face ID up again. The kept token lives only in
- * SecureStore, the app hands it over only after a Face ID check, and turning
- * Face ID off or deleting the account still ends the session properly.
+ * SecureStore (on iPhone, locked behind Face ID by the keychain), its latest
+ * value is saved by saveSignIn under the same lock, and turning Face ID off
+ * or deleting the account still ends the session properly.
  *
- * auth-js has no public way to clear the local session alone, so this calls
+ * auth-js has no public way to clear the local session alone, so this uses
  * its own _removeSession() (what signOut() runs after the server call),
- * inside its _acquireLock(). If a
- * future auth-js drops it, this falls back to a normal sign-out, and
- * src/tests/faceIdSurvivesLogout.test.tsx fails so the upgrade gets noticed.
+ * inside its _acquireLock(), reading the session with _useSession(). It
+ * throws if those are gone or the sign-in can't be saved, and the caller
+ * signs out fully instead; src/tests/faceIdSurvivesLogout.test.tsx fails if
+ * an auth-js upgrade drops them, so it gets noticed.
  */
-export async function signOutOnThisDeviceOnly(): Promise<void> {
+export async function signOutOnThisDeviceOnly(
+  saveSignIn: (refreshToken: string, userId: string) => Promise<void>,
+): Promise<void> {
+  type LoadedSession = { data: { session: Session | null } };
   const auth = supabase.auth as unknown as {
     _removeSession?: () => Promise<void>;
     _acquireLock?: (timeout: number, fn: () => Promise<void>) => Promise<void>;
+    _useSession?: (fn: (result: LoadedSession) => Promise<Session | null>) => Promise<Session | null>;
   };
-  const removeSession = auth._removeSession;
-  const acquireLock = auth._acquireLock;
-  if (typeof removeSession !== 'function' || typeof acquireLock !== 'function') {
-    await signOutCurrentSession();
-    return;
+  const { _removeSession: removeSession, _acquireLock: acquireLock, _useSession: useSession } = auth;
+  if (typeof removeSession !== 'function' || typeof acquireLock !== 'function' || typeof useSession !== 'function') {
+    throw new Error('auth-js can no longer sign out this device only');
   }
-  // Under auth-js's own lock, the way signOut() does it, so a token refresh
-  // already on its way can't finish afterwards and save the session again.
-  await acquireLock.call(auth, -1, () => removeSession.call(auth));
+  // All under auth-js's own lock, the way signOut() does it: a token refresh
+  // already on its way can't rotate the token between reading and saving it,
+  // or finish afterwards and save the session again.
+  await acquireLock.call(auth, -1, async () => {
+    const session = await useSession.call(auth, async result => result.data.session);
+    if (!session?.refresh_token) throw new Error('No session to keep for Face ID');
+    await saveSignIn(session.refresh_token, session.user.id);
+    await removeSession.call(auth);
+  });
   invalidateOwnProviderIds();
   forgetSavedCards();
+}
+
+/**
+ * Ends a saved Face ID sign-in on the server: one past its time limit, or
+ * another account's when this one takes Face ID over. Uses a throwaway client,
+ * so the session this phone is on is untouched. Never throws. Returns false
+ * when it couldn't reach the server (offline, or a server error), so the
+ * caller keeps the token and can try again; a token the server turns down
+ * (4xx) has nothing left to end, and counts as ended.
+ */
+export async function endSavedSession(refreshToken: string): Promise<boolean> {
+  const reachedServer = (error: AuthError | null) =>
+    !error || (!!error.status && error.status >= 400 && error.status < 500);
+  try {
+    const client = createDetachedAuthClient();
+    const refreshed = await client.auth.refreshSession({ refresh_token: refreshToken });
+    if (refreshed.error) return reachedServer(refreshed.error);
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    return reachedServer(error);
+  } catch (err) {
+    logger.warn('[account] could not end a saved sign-in:', err);
+    return false;
+  }
 }
 
 export async function clearUserStorageFolder(

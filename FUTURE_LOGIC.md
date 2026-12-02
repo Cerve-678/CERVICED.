@@ -1750,3 +1750,59 @@ Not now. It isn't on any loading path: only the client Search screen calls
 it, and only once someone types. Revisit it at around 1,000 to 2,000 live
 services, or sooner if a search ever takes more than about 100 ms in the
 database. Found by the scalability review of PR #841.
+
+---
+
+## Face ID sign-ins left open on the server (2026-12-02)
+
+### What it means
+
+Since PR #996, logging out with Face ID on signs out only the phone. The
+sign-in stays open on Supabase's side, so Face ID can open it again next
+time. PR #1000 locked it behind Face ID on iPhone, ended it after 30 days
+unused, and ended it when another account takes Face ID over. Two gaps are
+left, both about sign-ins that stay open on the server with nothing on the
+phone able to use them.
+
+### What's still open
+
+**1. A server-wide limit on how long a sign-in lasts.**
+- Supabase keeps a sign-in open indefinitely by default. Setting a time-box
+  and/or an inactivity timeout (Dashboard → Authentication → Sessions)
+  closes anything left open, on any phone.
+- It applies to every user, not just Face ID: everyone would have to sign in
+  again once the limit passes. Pick a length that suits a booking app people
+  open every few weeks (an inactivity timeout of 60–90 days is gentler than
+  a hard time-box).
+- It may need a paid Supabase plan. Check before turning it on.
+- The app already handles a sign-in the server has ended: the next refresh
+  fails, AuthContext's SIGNED_OUT shows "Signed out", and Face ID's
+  "Session expired" asks for the password and turns Face ID off.
+
+**2. This account's own older kept sign-in isn't ended when it's replaced.**
+- Example: log out with Face ID on (sign-in S1 kept), then sign in with the
+  password instead of Face ID (S2). The next log out saves S2 over S1, and
+  S1 stays open on the server with its token gone from the phone.
+- It isn't ended on purpose. Ending it means using its refresh token again,
+  and if that token belongs to the session in use now, Supabase's reuse
+  detection ends the whole session and signs the phone out.
+- A fix would need to tell the two apart, e.g. save the session id
+  (`session_id` in the access token's claims) next to the token, and end
+  the old one only when it differs from the current session's. Or this is
+  covered by the server-wide limit in 1.
+
+### Also noted
+
+- Android saves the Face ID sign-in in plain SecureStore (hardware-encrypted,
+  behind the app's own Face ID check), not locked by the system. Saving a
+  locked item there shows a fingerprint prompt, which would happen at every
+  log out. Worth revisiting if Android gets a way to save without a prompt.
+- `signOutOnThisDeviceOnly` uses auth-js's private `_removeSession`,
+  `_acquireLock` and `_useSession`. `faceIdSurvivesLogout.test.tsx` fails if
+  an upgrade removes them; if it does, log out falls back to a full sign-out
+  and Face ID breaks after every log out again until it's reworked.
+
+### When to build this
+
+1 whenever the plan and length are decided: it's a settings change, no
+code. 2 can wait, or be covered by 1.
