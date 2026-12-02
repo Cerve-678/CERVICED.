@@ -1819,7 +1819,8 @@ function ProfileHeroLayoutBody({
       return (
         <NameLineHero
           name={name}
-          script={pageStyle.heading === "scriptTab"}
+          // Serenade letters the name in metal script; Typeset keeps its caps even with script titles.
+          script={pageStyle.key === "serenade"}
           heroText={heroText}
           heroIsDark={heroIsDark}
           accent={accent}

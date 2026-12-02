@@ -496,6 +496,9 @@ export function decodeCustomTheme(key: string | null | undefined): { backdrop: s
 /** Compose the stored profile_theme value from a base key, a sheet colour, a
  *  hero finish, a card shape and a page style (constants/pageStyles). Every part before a non-default one is
  *  written out, so the parts never shift position. */
+/** The seventh theme part on Typeset when its section titles are in script. */
+const SCRIPT_TITLES_PART = 'script';
+
 export function encodeThemeKey(
   base: string,
   sheet?: string,
@@ -507,12 +510,15 @@ export function encodeThemeKey(
   custom: CustomChoices = DEFAULT_CUSTOM_CHOICES,
   /** Branding → Name's monogram letters, written only while the page style is Monogram. */
   monogram = '',
+  /** Branding → Layout's section titles in Serenade's script, written only while the page style is Typeset. */
+  scriptTitles = false,
 ): string {
   if (pageStyle === 'custom') {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${encodeCustomChoices(custom)}`;
   }
   const letters = pageStyle === 'monogram' ? cleanMonogramLetters(monogram) : '';
   if (letters) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${letters}`;
+  if (pageStyle === 'typeset' && scriptTitles) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${SCRIPT_TITLES_PART}`;
   if (policyLook !== DEFAULT_POLICY_PICTURE_LOOK) {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}`;
   }
@@ -534,12 +540,14 @@ export function parseThemeKey(key: string | null | undefined): {
   custom: CustomChoices;
   /** Monogram's letters, '' when none were typed (or the style isn't Monogram). */
   monogram: string;
+  /** Typeset's section titles in Serenade's script rather than heavy caps. */
+  scriptTitles: boolean;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '',
+      monogram: '', scriptTitles: false,
     };
   }
   const [base, sheet, finish, shape, pageStyle, policyLook, custom] = key.split('|');
@@ -553,8 +561,10 @@ export function parseThemeKey(key: string | null | undefined): {
     pageStyle: isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE,
     policyLook: isPolicyPictureLook(policyLook) ? policyLook : DEFAULT_POLICY_PICTURE_LOOK,
     custom: parseCustomChoices(custom),
-    // The seventh part is Custom's picks on Custom and the letters on Monogram.
+    // The seventh part is Custom's picks on Custom, the letters on Monogram,
+    // and "script" on Typeset when its section titles are in script.
     monogram: validPageStyle === 'monogram' ? cleanMonogramLetters(custom) : '',
+    scriptTitles: validPageStyle === 'typeset' && custom === SCRIPT_TITLES_PART,
   };
 }
 

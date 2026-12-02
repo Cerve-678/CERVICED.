@@ -1189,9 +1189,12 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, scriptTitles = false): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
   const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
+  // Typeset can take Serenade's script titles in place of its heavy caps
+  // (owner, 2026-12-02: "the Serenade text choice for the sections").
+  if (style.key === 'typeset' && scriptTitles) return { ...style, heading: 'scriptTab' };
   const letters = style.key === 'monogram' ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
 }
