@@ -34,7 +34,7 @@ import { PlannerHero } from "./heroes/PlannerHero";
 import { outlineInk, RAW_MONO } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
-import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
+import { DEFAULT_PROVIDER_FONT, isScriptFont, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import type { LogoFraming } from "../../types/database";
 import { HeroPhoto, HeroPhotoFramesContext, type HeroPhotoFrames } from "./HeroPhoto";
 import { SheerHero } from "./heroes/SheerHero";
@@ -1793,6 +1793,7 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(30)}
+          pickedNameScript={isScriptFont(pickedNameFont)}
           renderLogo={renderLogo}
           tick={tick}
           details={details}

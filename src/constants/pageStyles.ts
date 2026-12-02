@@ -1050,6 +1050,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'mosaicTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
+    // Owner, 2026-12-02: "allow font change for collage".
+    nameFontPickable: true,
   },
   // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
   {
