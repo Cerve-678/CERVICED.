@@ -571,6 +571,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.chooseYourReleaseDayAndTime2':
     'Wybierz dzień i godzinę otwarcia. Wymagane do zapisania',
   'providerProfile.ui.cleanNeutralGrey': 'Czysta neutralna szarość',
+  'providerProfile.ui.softGreyWithABlackAccent': 'Delikatna szarość z czarnym akcentem',
   'providerProfile.ui.cleanSansSerifsWithATwist': 'Czyste bezszeryfowe z charakterem',
   'providerProfile.ui.cleanWhiteWarmingIntoGoldWith':
     'Czysta biel ocieplająca się w złoto z akcentem polerowanego złota',
