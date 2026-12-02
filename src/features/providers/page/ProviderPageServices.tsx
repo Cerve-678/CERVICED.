@@ -556,8 +556,18 @@ export function ProviderPageServices({
       >
         {services.map((service, serviceIndex) => {
           const TV = serviceInkFor(serviceIndex);
-          // The placeholder letter or number, in the accent as it reads on the card.
-          const placeholderAccent = accentOnSheet(adaptiveAccentColor, serviceFill(serviceIndex) ?? (isDarkColor(TV.text) ? "#FFFFFF" : "#000000"), 3);
+          // The placeholder letter or number, in the accent as it reads on the
+          // card. A see-through card on a dark page is read against the page
+          // at 4.5, leaving room for the card's own lift: against black, the
+          // "C" on Wine's red cards came out at 2.5:1.
+          const fill = serviceFill(serviceIndex);
+          const placeholderAccent = fill
+            ? accentOnSheet(adaptiveAccentColor, fill, 3)
+            : isDarkColor(TV.text)
+              ? accentOnSheet(adaptiveAccentColor, "#FFFFFF", 3)
+              : isDarkColor(OP.bg)
+                ? accentOnSheet(adaptiveAccentColor, OP.bg, 4.5)
+                : accentOnSheet(adaptiveAccentColor, "#000000", 3);
           return (
           <BlurView
             key={service.id}
