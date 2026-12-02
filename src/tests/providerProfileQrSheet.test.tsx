@@ -39,7 +39,7 @@ describe('profile QR sheet: copy link', () => {
     expect(screen.getByLabelText("QR code for Amara Lashes's CERVICED profile, cerviced.co/@amara-lashes")).toBeTruthy();
   });
 
-  it('copies the full page link, then says it was copied', async () => {
+  it('copies the short page link, as Instagram shows it, then says it was copied', async () => {
     (copyText as jest.Mock).mockResolvedValue(true);
     renderSheet();
 
@@ -47,7 +47,7 @@ describe('profile QR sheet: copy link', () => {
       fireEvent.press(screen.getByLabelText('Copy link'));
     });
 
-    expect(copyText).toHaveBeenCalledWith('https://www.cerviced.co/@amara-lashes');
+    expect(copyText).toHaveBeenCalledWith('cerviced.co/@amara-lashes');
     expect(screen.getByText('COPIED')).toBeTruthy();
     expect(Share.share).not.toHaveBeenCalled();
   });

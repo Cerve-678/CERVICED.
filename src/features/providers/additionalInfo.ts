@@ -43,9 +43,9 @@ export function additionalInfoGroups(
   if (provider.specialties.length > 0 && !provider.isLinkOnly) {
     groups.push({ label: tr('discover.profile.specialities'), chips: [...provider.specialties] });
   }
-  // What they do (Nails, Lashes…). Cover and Duet leave it out of the top
-  // of the page, so it's said here instead (owner, 2026-11-15).
-  if (pageStyle.hero === 'cover' || pageStyle.hero === 'duet') {
+  // What they do (Nails, Lashes…). Cover, Duet and Serenade leave it out of
+  // the top of the page, so it's said here instead (owner, 2026-11-15).
+  if (pageStyle.hero === 'cover' || pageStyle.hero === 'duet' || pageStyle.hero === 'serenadeCard') {
     const types = provider.serviceTypes.length ? provider.serviceTypes : [provider.providerService];
     const chips = [...new Set(types.map((type) => {
       const label = type === 'OTHER' ? provider.customServiceType || 'Service' : type;

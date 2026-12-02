@@ -4,6 +4,7 @@ import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
+import { typesetNameSize } from '../features/providers/heroes/TypesetHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
@@ -59,7 +60,7 @@ import { LATTE_POUR, latteBand, latteGlass, latteInk, latteShade, latteStops } f
 import { moodboardNameLines, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
 import { heroPhotoSlotAspect } from '../constants/pageStyles';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
-import { heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
+import { detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
 
 describe('page style in the stored theme key', () => {
   it('reads keys saved before page styles existed as Classic', () => {
@@ -102,7 +103,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade',
     ]);
   });
 
@@ -444,7 +445,7 @@ describe('which styles show the picked name font', () => {
       'orbit', 'typeblock', 'filmstrip',
       'neon', 'moodboard',
       'raw', 'lookbook', 'coverStory',
-      'collage',
+      'collage', 'typeset',
     ].sort());
   });
 
@@ -628,7 +629,7 @@ describe('Collage with a picked name font (owner, 2026-12-02)', () => {
 });
 
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -1491,18 +1492,18 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(inkRowBookWord('#9E6A66', '#FFFFFF', '#9E6A66')).toBe('#9E6A66');
   });
 
-  it('has its own top, heavy caps titles and policy columns, used by no other fixed style', () => {
+  it('has its own top, heavy caps titles and policy columns, shared only with Typeset (Collage in type)', () => {
     const collage = getPageStyle('collage');
-    const own = { hero: 'mosaicTop', heading: 'heavyCaps', policies: 'heavyColumns' } as const;
+    expect(collage.hero).toBe('mosaicTop');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) expect(other.hero).not.toBe('mosaicTop');
+    const own = { heading: 'heavyCaps', policies: 'heavyColumns', serviceLayout: 'inkRows' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(collage[part as keyof typeof collage]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) {
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'collage' && s.key !== 'typeset')) {
         expect(other[part as keyof typeof other]).not.toBe(value);
       }
     }
     expect(collage.pairedHoursContact).toBe(true);
-    expect(collage.serviceLayout).toBe('inkRows');
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'collage')) expect(other.serviceLayout).not.toBe('inkRows');
     expect(collage.tallPortrait).toBe(true);
   });
 
@@ -1549,7 +1550,7 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
 });
 
 describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
-  it('has its own top, pill titles, tabbed boxes and metal buttons, used by no other fixed style', () => {
+  it('has its own top and pill titles; its boxes and metal are shared only with Serenade', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.hero).toBe('velvetCurtain');
     expect(velvet.heading).toBe('velvetTab');
@@ -1559,6 +1560,8 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
       expect(other.hero).not.toBe('velvetCurtain');
       expect(other.heading).not.toBe('velvetTab');
+    }
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet' && s.key !== 'serenade')) {
       expect(other.cards).not.toBe('velvetTab');
       expect(other.buttonShape).not.toBe('metalPill');
       expect(other.metalRows).toBeUndefined();
@@ -1569,7 +1572,7 @@ describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => 
     const velvet = getPageStyle('velvet');
     expect(velvet.curtainPage).toBe(true);
     expect(velvet.pagePattern).toBeUndefined();
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet')) {
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'velvet' && s.key !== 'serenade')) {
       expect(other.curtainPage).toBeUndefined();
     }
   });
@@ -1628,5 +1631,49 @@ describe('Crossover (owner, 2026-12-01, from the bbukkstheebrand booking page)',
 describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut off)", () => {
   it('leaves more room under the baseline than Parisienne’s 0.45 descenders', () => {
     expect(PARISIENNE_DESCENT).toBeGreaterThan(0.45);
+  });
+});
+
+describe('Typeset (owner, 2026-12-02: "one similar to collage, text")', () => {
+  it('is Collage\'s page with a top of type only, and no photos to pick', () => {
+    const typeset = getPageStyle('typeset');
+    const collage = getPageStyle('collage');
+    expect(typeset.hero).toBe('typeTop');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'typeset')) expect(other.hero).not.toBe('typeTop');
+    for (const part of ['heading', 'cards', 'policies', 'serviceLayout', 'buttonShape', 'pairedHoursContact', 'tallPortrait', 'nameFontPickable'] as const) {
+      expect(typeset[part]).toBe(collage[part]);
+    }
+    expect(heroPhotoPickLimit(typeset)).toBe(0);
+    // It opens on a rule, not an edge-to-edge photo, so it keeps the usual start.
+    expect(heroTopPadding('typeTop', false, 140)).toBe(100);
+  });
+
+  it('sizes the name down as it gets longer', () => {
+    expect(typesetNameSize('Halo')).toBeGreaterThan(typesetNameSize('Halo Beauty Bar'));
+    expect(typesetNameSize('Halo Beauty Bar')).toBeGreaterThan(typesetNameSize('The Halo Beauty Studio'));
+  });
+});
+
+describe('Serenade (owner, 2026-12-02: cursive, "Velvet and Duet merge")', () => {
+  it('takes Duet\'s welcome-card policies and logo ring and Velvet\'s curtain, boxes and metal, with script titles of its own', () => {
+    const serenade = getPageStyle('serenade');
+    const duet = getPageStyle('duet');
+    const velvet = getPageStyle('velvet');
+    expect(serenade.hero).toBe('serenadeCard');
+    expect(serenade.heading).toBe('scriptTab');
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'serenade')) {
+      expect(other.hero).not.toBe('serenadeCard');
+      expect(other.heading).not.toBe('scriptTab');
+    }
+    expect(serenade.policies).toBe(duet.policies);
+    expect(serenade.logo).toBe(duet.logo);
+    for (const part of ['cards', 'buttonShape', 'metalRows', 'curtainPage'] as const) {
+      expect(serenade[part]).toBe(velvet[part]);
+    }
+    expect(heroPhotoPickLimit(serenade)).toBe(0);
+  });
+
+  it('draws its stars and slots on the welcome card, and says what they do under Additional Information as Duet does', () => {
+    expect(detailsSitOnCard(getPageStyle('serenade'))).toBe(true);
   });
 });
