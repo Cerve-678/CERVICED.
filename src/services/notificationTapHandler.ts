@@ -205,6 +205,13 @@ export async function handleNotificationTap(data: NotificationTapData): Promise<
     return;
   }
 
+  // ── Welcome (both hats) ──────────────────────────────────────────────────────
+  // Only a notice, sent once when someone joins.
+  if (type === 'welcome') {
+    openNotifications();
+    return;
+  }
+
   // ── Failed payout (provider-only) ────────────────────────────────────────────
   // The fix is on Payments (Stripe account, bank details), not on the booking.
   if (type === 'payout_failed') {

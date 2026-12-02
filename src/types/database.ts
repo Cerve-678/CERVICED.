@@ -97,6 +97,8 @@ export type NotificationType =
   | "payout_failed"
   /** One-off notice that Terms people already accepted have changed (send_terms_updated_notice). */
   | "terms_updated"
+  /** Sent once per hat when someone joins (send_welcome_notification). A plain notice. */
+  | "welcome"
   | "new_provider"
   | "reschedule_request"
   | "reschedule_provider_response"

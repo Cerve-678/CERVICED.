@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-02 (a welcome notification for each new client and provider)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261202200000 | `welcome_notifications` | **APPLIED 2026-12-02** on the owner's "apply", via `supabase db query --linked -f` from the main folder, in one transaction with its `schema_migrations` row. Live max before was `20261202120000`, re-checked at apply time; lock `(none)`; no other open PR has a December migration. Additive: widens `notifications_type_check` from the live list with `welcome`, adds `send_welcome_notification(uuid,text)` (SECURITY DEFINER, no anon/authenticated execute, once per user per hat, failure is only a WARNING) and the triggers `users_welcome_client` (has_client_profile becomes true) and `providers_welcome_provider` (user_id set, covering claims). Nothing redefined, so no md5 guard. Forced-rollback dry runs first, with the final wording: client hat on/off/on gave 1 row, a claimed listing gave 1 provider row. Verified live: version recorded (live max), both triggers, type allowed, 0 welcome rows (nothing sent to existing accounts), SECURITY DEFINER, anon can't execute. |
+
 ### Applied 2026-12-02 (calendar busy-time sync removed for everyone)
 
 | Version | Name | Status |

@@ -156,8 +156,8 @@ Curated: [[Notifications]] · **259 files**
 - `src/i18n/catalogs/fr/shared.ts` _(61)_
 - `supabase/fix_reschedule_flow_completion.sql` _(61)_
 - `supabase/client_automation_jobs.sql` _(56)_
+- `src/services/notificationTapHandler.ts` _(54)_
 - `src/services/pushNotificationService.ts` _(54)_
-- `src/services/notificationTapHandler.ts` _(53)_
 - `supabase/automation_jobs.sql` _(51)_
 - `src/services/becca/capabilities/client.ts` _(48)_
 - `src/i18n/catalogs/de/shared.ts` _(47)_
