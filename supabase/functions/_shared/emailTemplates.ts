@@ -448,15 +448,25 @@ function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
       </tr></table>`;
 }
 
-/** A provider's own logo, blown up (user, 2026-12-02): the opening of the
- *  provider emails that are about their business going up. Round, as the app
- *  shows logos everywhere. */
-function logoHero(P: EmailPalette, url: string) {
-  const u = emailImageUrl(url);
+/**
+ * A provider's own logo beside two facts (user, 2026-12-02, option C of four):
+ * the logo on the left in a plain white tile, two tiles stacked on the right.
+ * Minimal on purpose: no card shapes or frames around the logo. Empty when the
+ * logo link isn't one an email may load, so the caller falls back.
+ */
+function logoSplit(P: EmailPalette, url: string | null | undefined, right: [Tile, Tile]) {
+  const u = url ? emailImageUrl(url) : null;
   if (!u) return '';
+  const logo = `<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>
+                <td width="116" height="116" bgcolor="${P.card}" background="${u}" style="width:116px;height:116px;background-color:${P.card};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;font-size:0;line-height:0;">&nbsp;</td>
+              </tr></table>`;
   return `
-      <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:24px auto 0;"><tr>
-        <td width="176" height="176" bgcolor="${P.card}" background="${u}" style="width:176px;height:176px;background-color:${P.card};background-image:url('${u}');background-size:cover;background-position:center;border-radius:50%;border:1px solid ${P.border};font-size:0;line-height:0;">&nbsp;</td>
+      <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-top:20px;"><tr>
+        <td valign="middle" width="50%" bgcolor="${P.card}" style="background:${P.card};border:1px solid ${P.border};border-radius:22px;padding:16px 10px;">${logo}
+        </td>
+        <td width="8" style="font-size:0;line-height:0;">&nbsp;</td>
+        <td valign="top" width="50%" style="padding:0;">${tileStack(P, right)}
+        </td>
       </tr></table>`;
 }
 
@@ -517,15 +527,20 @@ export function providerWelcomeEmail(params: { name: string; businessName?: stri
   const P = PLATINUM;
   const [s1, s2, s3, s4] = PROVIDER_GO_LIVE_STEPS;
   const grid = BRAND_PHOTOS.grid;
+  const split = logoSplit(P, params.logoUrl, [
+    { tone: 'key', label: 'Your account', html: tileText(P, 'Set up and ready', true) },
+    { tone: 'mid', label: 'Next', html: tileText(P, 'Four steps, then clients can book you', true) },
+  ]);
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — your profile is ready 🎉`,
     html: letter(P, {
       preview: 'Your provider account is set up. Four steps and clients can start booking you.',
       content:
-        (params.logoUrl ? logoHero(P, params.logoUrl) : ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
+        (split ? '' : ovalTrio(P, [grid[0].url, BRAND_PHOTOS.provider, grid[2].url])) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(P, 'Your provider account is set up. Four steps and clients can start booking you.') +
+        split +
         tiles(P, [
           [{ tone: 'key', label: 'Step 1', html: tileText(P, s1, true) }, { tone: 'mid', label: 'Step 2', html: tileText(P, s2, true) }],
           [{ tone: 'soft', label: 'Step 3', html: tileText(P, s3, true) }, { tone: 'white', label: 'Step 4', html: tileText(P, s4, true) }],
@@ -565,7 +580,7 @@ export function clientHatAddedEmail(params: { name: string }) {
   };
 }
 
-export function providerHatAddedEmail(params: { name: string; businessName?: string; logoUrl?: string | null }) {
+export function providerHatAddedEmail(params: { name: string; businessName?: string }) {
   const first = firstNameOf(params.name);
   const display = params.businessName || first;
   const P = PLATINUM;
@@ -574,7 +589,6 @@ export function providerHatAddedEmail(params: { name: string; businessName?: str
     html: letter(P, {
       preview: 'Same login, second hat. Set up your profile and clients can start booking you.',
       content:
-        (params.logoUrl ? logoHero(P, params.logoUrl) : '') +
         eyebrow(P, 'Both hats, one account') +
         headline(P, "You're a provider now too") +
         lede(
@@ -609,18 +623,23 @@ export function linkOnlyWelcomeEmail(params: { name: string; businessName?: stri
   const first = firstNameOf(params.name);
   const display = params.businessName || first;
   const P = PLATINUM;
+  const split = logoSplit(P, params.logoUrl, [
+    { tone: 'key', label: 'Clients find you', html: tileText(P, 'By name, area and speciality', true) },
+    { tone: 'mid', label: 'Book', html: tileText(P, 'Goes to your own booking page', true) },
+  ]);
   return {
     subject: `Welcome to CERVICED${display ? `, ${display}` : ''} — four steps to go live`,
     html: letter(P, {
       preview: 'Clients find you here and book on your own page. Four quick steps and your profile goes live.',
       content:
-        (params.logoUrl ? logoHero(P, params.logoUrl) : heroOval(P, BRAND_PHOTOS.provider)) +
+        (split ? '' : heroOval(P, BRAND_PHOTOS.provider)) +
         eyebrow(P, 'Welcome') +
         headline(P, `Welcome${display ? `, ${esc(display)}` : ''}`) +
         standfirst(
           P,
           'Clients find you on CERVICED and tap Book to go straight to your own booking page, so you keep taking bookings exactly where you do now.',
         ) +
+        split +
         rows(P, LINK_ONLY_GO_LIVE_STEPS.map((step, i) => [`Step ${i + 1}`, step] as [string, string])) +
         box(
           P,
@@ -636,7 +655,7 @@ export function linkOnlyWelcomeEmail(params: { name: string; businessName?: stri
 /** An existing client account adding a link-only provider hat. Leads with
  *  how the two hats work, then what's new on the professional side — not the
  *  welcome's go-live steps again. */
-export function linkOnlyHatAddedEmail(params: { name: string; businessName?: string; logoUrl?: string | null }) {
+export function linkOnlyHatAddedEmail(params: { name: string; businessName?: string }) {
   const first = firstNameOf(params.name);
   const display = params.businessName || first;
   const P = PLATINUM;
@@ -645,7 +664,6 @@ export function linkOnlyHatAddedEmail(params: { name: string; businessName?: str
     html: letter(P, {
       preview: 'Same login, two hats. Here is how they work, and what clients will see.',
       content:
-        (params.logoUrl ? logoHero(P, params.logoUrl) : '') +
         eyebrow(P, 'Both hats, one account') +
         headline(P, "You're a professional now too") +
         lede(
@@ -688,8 +706,8 @@ export function linkOnlyClientHatAddedEmail(params: { name: string }) {
   };
 }
 
-/** Sent once, when a link-only profile first goes live. Opens on their own
- *  logo, blown up (user, 2026-12-02): it's their business going up. */
+/** Sent once, when a link-only profile first goes live. Their logo sits
+ *  beside their page link (user, 2026-12-02): it's their business going up. */
 export function linkOnlyLiveEmail(params: {
   name: string;
   businessName?: string;
@@ -701,25 +719,37 @@ export function linkOnlyLiveEmail(params: {
   const display = params.businessName || first;
   const P = PLATINUM;
   const page = params.pageUrl?.trim();
+  const pageText = page ? esc(page.replace(/^https?:\/\/(www\.)?/, '')) : '';
+  const split = logoSplit(P, params.logoUrl, [
+    page
+      // The handle on its own line, and free to wrap: the tile is half the
+      // email's width, and a long handle would otherwise push it wider.
+      ? { tone: 'key', label: 'Your page', html: tileText(P, `<span style="word-break:break-all;">${pageText.replace('/@', '/<br />@')}</span>`, true) }
+      : { tone: 'key', label: 'Found by', html: tileText(P, 'Name, category, speciality and area', true) },
+    { tone: 'mid', label: 'Clients see', html: tileText(P, 'Your work in Explore, and a Book button') },
+  ]);
+  // No logo an email can show: the tiles alone.
+  const fallbackTiles = tiles(P, [
+    ...(page
+      ? [[{ tone: 'key', label: 'Your page', html: tileMid(P, pageText) + tileText(P, 'Share it wherever clients find you now.') } as Tile]]
+      : []),
+    [
+      { tone: 'soft', label: 'Saves', html: tileText(P, 'Clients who save you hear your announcements', true) },
+      { tone: 'mid', label: 'Analytics', html: tileText(P, 'Book taps, profile views and saves', true) },
+    ],
+    [{ tone: 'white', label: 'Keep it fresh', html: tileText(P, 'New portfolio photos also appear in Explore, which is where most clients discover someone new.') }],
+  ]);
   return {
     subject: `You're live on CERVICED${display ? `, ${display}` : ''} 🎉`,
     html: letter(P, {
       preview: 'Clients can now find you on CERVICED and tap Book to reach your booking page.',
       content:
-        (params.logoUrl ? logoHero(P, params.logoUrl) : '') +
         eyebrow(P, "You're live") +
         headline(P, `${display ? `${esc(display)} is` : "You're"} live`) +
-        standfirst(P, 'Clients can find you by name, category, speciality and area, see your work in Explore, and tap Book to go straight to your own booking page.') +
-        tiles(P, [
-          ...(page
-            ? [[{ tone: 'key', label: 'Your page', html: tileMid(P, esc(page.replace(/^https?:\/\/(www\.)?/, ''))) + tileText(P, 'Share it wherever clients find you now.') } as Tile]]
-            : []),
-          [
-            { tone: 'soft', label: 'Saves', html: tileText(P, 'Clients who save you hear your announcements', true) },
-            { tone: 'mid', label: 'Analytics', html: tileText(P, 'Book taps, profile views and saves', true) },
-          ],
-          [{ tone: 'white', label: 'Keep it fresh', html: tileText(P, 'New portfolio photos also appear in Explore, which is where most clients discover someone new.') }],
-        ]) +
+        (split
+          ? split + after(P, 'Clients who save you hear your announcements. Analytics shows your Book taps, profile views and saves.')
+          : standfirst(P, 'Clients can find you by name, category, speciality and area, see your work in Explore, and tap Book to go straight to your own booking page.') +
+            fallbackTiles) +
         button(P, 'cerviced://provider/profile', 'See my profile') +
         appHint(P),
     }),
