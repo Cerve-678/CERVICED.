@@ -365,7 +365,7 @@ export default function PaymentsScreen({ navigation, route }: any) {
               <View style={st.previewRow}>
                 {CLIENT_SEES[depositMode].map(label => (
                   <View key={label} style={[st.previewBtn, { backgroundColor: C.surface }]}>
-                    <Text style={[st.previewLabel, { color: C.text }]}>{label}</Text>
+                    <Text style={[st.previewLabel, { color: C.text }]}>{t(label)}</Text>
                   </View>
                 ))}
               </View>
