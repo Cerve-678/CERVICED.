@@ -8,6 +8,8 @@
  * A full provider's busy TIMES (start and end only, via getBusyEvents and
  * features/providers/calendarBusySync) go to CERVICED so clients can't book
  * them; titles, locations and notes never do.
+ * A full provider can also have their CERVICED bookings written into a
+ * calendar of their choice here (features/providers/bookingCalendarSync).
  *
  * Uses expo-calendar's legacy API on purpose: the newer object API is a stub
  * in Expo Go, and the legacy one works in both Expo Go and a dev build.
@@ -143,13 +145,21 @@ const MAX_BUSY_EVENTS = 5000;
 
 /** Every event in the chosen calendars between `start` and `end`, for
  *  calendar sync. Repeating events come back as one entry per occurrence. */
-export async function getBusyEvents(calendarIds: readonly string[], start: Date, end: Date): Promise<BusyCalendarEvent[]> {
+export async function getBusyEvents(
+  calendarIds: readonly string[],
+  start: Date,
+  end: Date,
+  /** Events CERVICED wrote itself (the provider's own bookings): never read
+   *  back as busy, or a cancelled booking would keep blocking its slot until
+   *  the provider next opened the app. */
+  skipEventIds: ReadonlySet<string> = new Set(),
+): Promise<BusyCalendarEvent[]> {
   if (calendarIds.length === 0) return [];
   const known = new Set((await getDeviceCalendars()).map(calendar => calendar.id));
   const ids = calendarIds.filter(id => known.has(id));
   if (ids.length === 0) return [];
   const events = await Calendar.getEventsAsync(ids, start, end);
-  return events.slice(0, MAX_BUSY_EVENTS).map(event => ({
+  return events.filter(event => !skipEventIds.has(event.id)).slice(0, MAX_BUSY_EVENTS).map(event => ({
     start: new Date(event.startDate),
     end: new Date(event.endDate),
     allDay: event.allDay,
@@ -188,4 +198,96 @@ export async function addAppointmentToCalendar(appointment: AppointmentForCalend
   });
   logger.log('[deviceCalendar] add-event sheet closed:', result.action);
   return result.action === 'saved' || result.action === 'done';
+}
+
+// ── The provider's own bookings, written into a calendar ────────────────────
+
+/** Calendars on this phone that events can be added to. Needs access. */
+export async function getWritableCalendars(): Promise<DeviceCalendar[]> {
+  const calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
+  return calendars
+    .filter(calendar => calendar.isVisible !== false && calendar.allowsModifications)
+    .map(calendar => ({
+      id: calendar.id,
+      title: calendar.title,
+      color: calendar.color,
+      sourceName: calendar.source?.name ?? '',
+    }))
+    .sort((a, b) => a.sourceName.localeCompare(b.sourceName) || a.title.localeCompare(b.title));
+}
+
+/** True while `calendarId` is still on the phone and can take events. */
+export async function isWritableCalendar(calendarId: string): Promise<boolean> {
+  return (await getWritableCalendars()).some(calendar => calendar.id === calendarId);
+}
+
+const CERVICED_CALENDAR_TITLE = 'CERVICED';
+const CERVICED_CALENDAR_COLOUR = '#AF9197';
+
+/** A calendar called "CERVICED" for the bookings, made once and reused. On
+ *  iPhone it sits in the same account as the phone's default calendar
+ *  (usually iCloud), so it shows on their other devices too; on Android it's
+ *  kept on the phone. */
+export async function getOrCreateCervicedCalendar(): Promise<string> {
+  const existing = (await getWritableCalendars()).find(calendar => calendar.title === CERVICED_CALENDAR_TITLE);
+  if (existing) return existing.id;
+  if (Platform.OS === 'ios') {
+    const fallback = await Calendar.getDefaultCalendarAsync();
+    return Calendar.createCalendarAsync({
+      title: CERVICED_CALENDAR_TITLE,
+      color: CERVICED_CALENDAR_COLOUR,
+      entityType: Calendar.EntityTypes.EVENT,
+      ...(fallback.source.id ? { sourceId: fallback.source.id } : {}),
+      source: fallback.source,
+      name: CERVICED_CALENDAR_TITLE,
+    });
+  }
+  return Calendar.createCalendarAsync({
+    title: CERVICED_CALENDAR_TITLE,
+    color: CERVICED_CALENDAR_COLOUR,
+    entityType: Calendar.EntityTypes.EVENT,
+    source: { isLocalAccount: true, name: CERVICED_CALENDAR_TITLE, type: Calendar.SourceType.LOCAL },
+    name: CERVICED_CALENDAR_TITLE,
+    ownerAccount: 'personal',
+    accessLevel: Calendar.CalendarAccessLevel.OWNER,
+  });
+}
+
+export interface BookingEventDetails {
+  title: string;
+  start: Date;
+  end: Date;
+  notes: string;
+}
+
+/** Adds one booking; resolves the new event's id. */
+export async function createBookingEvent(calendarId: string, details: BookingEventDetails): Promise<string> {
+  return Calendar.createEventAsync(calendarId, {
+    title: details.title,
+    startDate: details.start,
+    endDate: details.end,
+    notes: details.notes,
+    timeZone: 'Europe/London',
+    availability: Calendar.Availability.BUSY,
+  });
+}
+
+export async function updateBookingEvent(eventId: string, details: BookingEventDetails): Promise<void> {
+  await Calendar.updateEventAsync(eventId, {
+    title: details.title,
+    startDate: details.start,
+    endDate: details.end,
+    notes: details.notes,
+    timeZone: 'Europe/London',
+  });
+}
+
+/** Removes one booking's event. One already deleted by hand is not an error. */
+export async function deleteBookingEvent(eventId: string): Promise<void> {
+  try {
+    await Calendar.deleteEventAsync(eventId);
+  } catch (error) {
+    const gone = await Calendar.getEventAsync(eventId).then(() => false, () => true);
+    if (!gone) throw error;
+  }
 }

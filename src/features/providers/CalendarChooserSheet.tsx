@@ -20,7 +20,7 @@ export interface ChooserPalette {
 }
 
 export function CalendarChooserSheet({
-  P, visible, calendars, chosen, onToggle, onSave, onClose, onDisconnect, body, saveLabel, disconnectLabel,
+  P, visible, calendars, chosen, onToggle, onSave, onClose, onDisconnect, body, saveLabel, disconnectLabel, title,
 }: {
   P: ChooserPalette;
   visible: boolean;
@@ -34,6 +34,8 @@ export function CalendarChooserSheet({
   body: string;
   saveLabel: string;
   disconnectLabel: string;
+  /** Defaults to "Which calendars?". */
+  title?: string;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -43,7 +45,7 @@ export function CalendarChooserSheet({
       <Pressable style={styles.overlay} onPress={onClose}>
         <Pressable style={[styles.sheet, { backgroundColor: P.bg, paddingBottom: bottomInset + 20 }]} onPress={e => e.stopPropagation()}>
           <View style={[styles.grabber, { backgroundColor: P.border }]} />
-          <Text style={[styles.sheetTitle, { color: P.text }]}>{tr('discover.page.whichCalendars')}</Text>
+          <Text style={[styles.sheetTitle, { color: P.text }]}>{title ?? tr('discover.page.whichCalendars')}</Text>
           <Text style={[styles.body, { color: P.sub }]}>{body}</Text>
           <ScrollView style={styles.sheetList}>
             {calendars.length === 0 ? (
