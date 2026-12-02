@@ -126,7 +126,7 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
       {reviews.slice(0, 5).map(review => (
         <View key={review.id} style={[styles.review, { borderBottomColor: ink.separator }]}>
           <View style={styles.reviewHeader}>
-            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: palette.accent }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
+            <Text style={[styles.reviewer, { color: ink.text }, chat && [styles.chatName, { color: sectionAccent(palette, 4.5) }]]}>{chat ? `${review.name.toLowerCase()}:` : review.name}</Text>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map(star => (
                 <TabIcon
@@ -202,7 +202,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
             index === openingHours.length - 1 && styles.lastRow,
           ]}
         >
-          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? sectionAccent(palette) : ink.sub }]}>
+          <Text style={[styles.hoursLabel, { color: day.dayOfWeek === today ? sectionAccent(palette, 4.5) : ink.sub }]}>
             {day.label}
           </Text>
           <Text style={[styles.hoursValue, { color: day.isOpen ? ink.text : ink.sub }]}>

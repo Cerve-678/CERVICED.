@@ -26,7 +26,8 @@ import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, useWindowDime
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Path } from "react-native-svg";
 
-import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { isSolidHex } from "../ProfilePageStyle";
 import { cardInk } from "./BoutiqueHero";
 import { BowGlyph, PearlRing, ribbonColours, stripeColours } from "./demureOrnaments";
 import { HeroPhoto } from "../HeroPhoto";
@@ -131,13 +132,17 @@ export function LoungeHero({
   // League Gothic is narrow: a cap is about 0.38 of its size across. Fill the
   // panel's width, never past 112pt.
   const size = Math.round(Math.max(48, Math.min(112, (width - 44) / Math.max(upper.length * 0.38, 1))));
+  // The name is cut out of the panel in the page's colour, so the panel moves
+  // off a page colour close to it (a brown accent on the Brown page) until the
+  // cut-out reads at 3:1.
+  const panel = isSolidHex(accent) && isSolidHex(sheetColour) ? accentOnSheet(accent, sheetColour, 3) : accent;
   return (
     <View style={lounge.wrap}>
-      <View style={[lounge.panel, { backgroundColor: accent }]}>
+      <View style={[lounge.panel, { backgroundColor: panel }]}>
         <View style={lounge.logo}>{renderLogo(52)}</View>
         {first ? (
           <View style={[lounge.byRow, { bottom: size * LOUNGE_BY_LIFT }]}>
-            <Text style={[lounge.by, { color: cardInk(accent).text }]}>BY {first}</Text>
+            <Text style={[lounge.by, { color: cardInk(panel).text }]}>BY {first}</Text>
             {tick}
           </View>
         ) : null}

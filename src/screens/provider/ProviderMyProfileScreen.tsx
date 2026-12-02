@@ -93,7 +93,7 @@ import FullyBookedCertificate from '../../components/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
 import type { ProviderServicesStackParamList } from '../../navigation/types';
 import { accentOnSheet, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
-import { onAccentInk, sheetInk } from '../../features/providers/ProfilePageStyle';
+import { onAccentInk, readableInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
 import AvailabilityCard from '../../components/AvailabilityCard';
@@ -1579,7 +1579,8 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   // Cards sit on the solid content sheet, where blurring adds nothing, so
   // cardBg's visible colour is just the card and the sheet blended.
   const cardSolid = blend(PP.card, PP.bg, 1 - cardAlpha);
-  const pageInk = sheetInk(PP.bg);
+  // The quieter line falls back to the main ink wherever it wouldn't read (Smoke).
+  const pageInk = readableInk(PP.bg);
   const cardBlurTint = PP.isDark ? ('dark' as const) : ('light' as const);
   const cardBlurIntensity = PP.isDark ? 35 : 25;
   const cardHighlightColors = useMemo(
@@ -1591,7 +1592,9 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   );
   const rawAccentColor = providerData?.accentColor || PP.accent;
   const accentColor = readableProfileAccent(rawAccentColor, PP.bg, PP.card);
-  const pageAccent = isDarkColor(PP.bg) ? accentOnSheet(accentColor, PP.bg, 7) : accentColor;
+  // Links drawn straight on the page (See all, Edit profile): a pale accent on
+  // a pale page (pale gold on Milk) is deepened until it reads.
+  const pageAccent = accentOnSheet(accentColor, PP.bg, isDarkColor(PP.bg) ? 7 : 4.5);
   // The reference's black pill, flipped on dark themes so it stays the
   // highest-contrast thing on the card instead of sinking into it.
   const inkBg = PP.isDark ? '#F2F0F0' : '#101010';

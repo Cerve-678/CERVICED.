@@ -28,7 +28,7 @@ import {
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
-import { EmbossedText, pressEdges } from "./heroes/EmbossedHero";
+import { EmbossedText, pressEdges, pressedFace } from "./heroes/EmbossedHero";
 import { BowGlyph, Pearl, ribbonColours, stripeColours } from "./heroes/demureOrnaments";
 import { SectionDivider } from "./pageParts";
 import { capsuleTones } from "./heroes/CapsuleHero";
@@ -207,9 +207,18 @@ export function sectionGround(palette: PageStylePalette): string {
   return isDarkColor(palette.text) ? "#FFFFFF" : "#000000";
 }
 
-/** The accent for text drawn on a section (today's day, a number), moved until it reads there. */
-export function sectionAccent(palette: PageStylePalette): string {
-  return isSolidHex(palette.accent) ? accentOnSheet(palette.accent, sectionGround(palette), 3) : palette.accent;
+/** The accent for text drawn on a section (today's day, a number), moved until it reads there:
+ *  3:1 for display type, 4.5:1 (pass it) for a line of body text. */
+export function sectionAccent(palette: PageStylePalette, minContrast = 3): string {
+  return isSolidHex(palette.accent) ? accentOnSheet(palette.accent, sectionGround(palette), minContrast) : palette.accent;
+}
+
+/** Storefront's quiet overline: the ink half way to the page, deepened until
+ *  it reads at 3:1 (at half strength it was about 2.9:1). With no solid page
+ *  to measure against (a heading on the accent band), the ink at half. */
+export function slantOverInk(ink: string, ground: string | null): string {
+  if (!ground || !isSolidHex(ground) || !isSolidHex(ink)) return withAlpha(ink, 0.5);
+  return accentOnSheet(blend(ground, ink, 0.5), ground, 3);
 }
 
 export function sectionInk(palette: PageStylePalette): { text: string; sub: string; border: string; separator: string } {
@@ -362,6 +371,7 @@ export function PageSectionHeading({
   section,
   palette,
   color,
+  ground,
   accentColor,
   align,
   title: ownTitle,
@@ -370,6 +380,8 @@ export function PageSectionHeading({
   palette: PageStylePalette;
   /** Overrides the ink (the Scrapbook band draws its heading on the accent). */
   color?: string;
+  /** What the heading is drawn on, when it isn't the page (a Stripes strip). */
+  ground?: string;
   accentColor?: string;
   align?: "left" | "center";
   /** A Custom section's own name, drawn in place of the style's wording. */
@@ -613,8 +625,10 @@ export function PageSectionHeading({
       return (
         <View {...a11y} style={headingStyles.mercuryTitle}>
           <ChromeText text={words.toLowerCase()} fontFamily="LilitaOne-Regular" fontSize={38} advance={0.5} align="left" metal="mercury" depth={1}
-            // A fine dark outline on a pale card, or the pale bands melt into it.
-            outline={isDarkColor(palette.background) ? null : "#1C1E22"} />
+            // A fine dark outline on a pale card, or the pale bands melt into it:
+            // that's the card the title sits in as well as the page (a pale card
+            // on the Brown page read washed out without it).
+            outline={isDarkColor(palette.background) && isDarkColor(sectionGround(palette)) ? null : "#1C1E22"} />
         </View>
       );
     case "chromeRule": {
@@ -683,10 +697,11 @@ export function PageSectionHeading({
         </Text>
       );
     case "embossCaps":
-      // Embossed: the title pressed up out of the page, in the page's own colour.
+      // Embossed: the title pressed up out of the page, its face a shade off
+      // the page's own colour so it still reads on Brown or Milk.
       return (
         <View {...a11y} accessible style={headingStyles.embossWrap}>
-          <EmbossedText paper={palette.background} style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <EmbossedText paper={palette.background} face={isSolidHex(palette.background) ? pressedFace(palette.background) : undefined} style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {words.toUpperCase()}
           </EmbossedText>
         </View>
@@ -956,7 +971,7 @@ export function PageSectionHeading({
       const [lead, rest] = pair;
       return (
         <View {...a11y} accessible style={headingStyles.slantWrap}>
-          {lead ? <Text style={[headingStyles.slantOver, { color: withAlpha(ink, 0.5) }]}>{lead.toUpperCase()}</Text> : null}
+          {lead ? <Text style={[headingStyles.slantOver, { color: slantOverInk(ink, ground ?? (color ? null : palette.background)) }]}>{lead.toUpperCase()}</Text> : null}
           <Text style={[headingStyles.slantTitle, { color: color ?? ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{rest.toUpperCase()}</Text>
         </View>
       );
@@ -1255,7 +1270,7 @@ function PageSectionSurface({
         ]}
       >
         <HeadingLine headingRight={headingRight} centered>
-          <PageSectionHeading section={section} palette={palette} title={title} color={sheetInk(strip ?? palette.background).text} />
+          <PageSectionHeading section={section} palette={palette} title={title} color={sheetInk(strip ?? palette.background).text} ground={strip ?? palette.background} />
         </HeadingLine>
         {bare || pageStyle.openStrips ? children : (
           <View style={[surfaceStyles.solid, surfaceStyles.stripeBox, { backgroundColor: palette.cardBackground, borderColor: colours.line }]}>

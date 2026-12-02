@@ -1363,7 +1363,9 @@ const styles = StyleSheet.create({
   specText: { fontFamily: RAW_MONO, fontWeight: "400", fontSize: 12 },
   specPrice: { fontWeight: "700" },
   serviceNameLook: { fontFamily: "Bellefair-Regular", fontSize: 19, letterSpacing: 2.5, fontWeight: "400" },
-  lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, letterSpacing: 3, color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 6 },
+  // On a small dark scrim, so the white reads over a pale photo too (white on
+  // 55% black over white is about 4.7:1).
+  lookOverlay: { position: "absolute", left: SERVICE_CARD_PADDING + 12, fontFamily: "HankenGrotesk-Medium", fontSize: 9, lineHeight: 12, letterSpacing: 3, color: "#FFFFFF", backgroundColor: "rgba(0,0,0,0.55)", paddingLeft: 7, paddingRight: 4, paddingVertical: 3, borderRadius: 3, overflow: "hidden" },
   slotTime: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10, lineHeight: 14, letterSpacing: 0.8, width: 64, alignSelf: "flex-start", paddingTop: 3 },
   contentsNumber: { fontFamily: "Gloock-Regular", fontSize: 26, lineHeight: 32, width: 44, alignSelf: "flex-start" },
   serviceNameContents: { fontFamily: "Figtree-SemiBold", fontSize: 15 },

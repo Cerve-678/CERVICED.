@@ -31,7 +31,7 @@ import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
 import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
-import { outlineInk, RAW_MONO } from "./ProfilePageStyle";
+import { isSolidHex, onAccentInk, outlineInk, RAW_MONO, slantOverInk } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
@@ -122,7 +122,7 @@ export function HeroLogo({
     <LogoCircle uri={uri} framing={framing} style={[styles.logo, box, frame]} />
   ) : (
     <View style={[styles.logo, box, frame, styles.initialsWrap, { backgroundColor: fallbackColor }]}>
-      <Text style={[styles.initials, { fontSize: 28 * (size / 148) }]}>{logoInitials(name)}</Text>
+      <Text style={[styles.initials, { fontSize: 28 * (size / 148), color: isSolidHex(fallbackColor) ? onAccentInk(fallbackColor).text : "#FFFFFF" }]}>{logoInitials(name)}</Text>
     </View>
   );
 
@@ -771,7 +771,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.storeLogo}>{renderLogo(52)}</View>
           </TouchableOpacity>
           <View style={[layout.storeBand, { backgroundColor: band }]}>
-            {phrase ? <Text style={[layout.storeOver, { color: withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
+            {phrase ? <Text style={[layout.storeOver, { color: isSolidHex(band) ? slantOverInk(bandInk, band) : withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.storeName, pickedName(30), { color: bandInk }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{name.toUpperCase()}</Text>
               {isVerified ? <Ionicons name="checkmark-circle" size={17} color={bandDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} /> : null}
@@ -2493,7 +2493,7 @@ const styles = StyleSheet.create({
   gloss: { position: "absolute", top: 0, left: 0, width: 148, height: 148, borderRadius: 74 },
   badge: { position: "absolute" },
   initialsWrap: { alignItems: "center", justifyContent: "center" },
-  initials: { color: "#fff", fontSize: 28, fontWeight: "800" },
+  initials: { fontSize: 28, fontWeight: "800" },
   arch: { borderRadius: 10, borderTopLeftRadius: 74, borderTopRightRadius: 74 },
   polaroidPhoto: { borderRadius: 0, borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   thinRim: { borderWidth: 2 },

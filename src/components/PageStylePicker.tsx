@@ -14,7 +14,7 @@ import * as Haptics from 'expo-haptics';
 
 import Svg, { Path } from 'react-native-svg';
 import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../constants/pageStyles';
-import { blend, isDarkColor, withAlpha } from '../constants/providerThemes';
+import { accentOnSheet, blend, isDarkColor, withAlpha } from '../constants/providerThemes';
 import { BowGlyph, ribbonColours, stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonColours, neonWallColour } from '../features/providers/heroes/NeonHero';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
@@ -23,7 +23,8 @@ import { OS_BUBBLES, OS_INK } from '../features/providers/heroes/DesktopHero';
 import { callingCardInk } from '../features/providers/heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
 import { PARISIENNE_DESCENT, dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
-import { RAW_MONO } from '../features/providers/ProfilePageStyle';
+import { RAW_MONO, slantOverInk } from '../features/providers/ProfilePageStyle';
+import { pressedFace } from '../features/providers/heroes/EmbossedHero';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
 import { PagePattern } from '../features/providers/pageParts';
@@ -606,9 +607,9 @@ function MiniProfile({
       case 'sheerCaps':
         return <Text style={[mini.sheerCaps, { color: ink }]}>{heading.text}</Text>;
       case 'embossCaps':
-        // Paper-coloured caps with a shaded edge, as on the profile.
+        // Caps a shade off the paper with a shaded edge, as on the profile.
         return (
-          <Text style={[mini.embossCaps, { color: sheet, textShadowColor: withAlpha(isDarkColor(sheet) ? '#000000' : '#463428', 0.45) }]}>
+          <Text style={[mini.embossCaps, { color: pressedFace(sheet), textShadowColor: withAlpha(isDarkColor(sheet) ? '#000000' : '#463428', 0.45) }]}>
             {heading.text}
           </Text>
         );
@@ -746,7 +747,7 @@ function MiniProfile({
       case 'slantCaps':
         return (
           <View style={mini.stack}>
-            <Text style={[mini.enjoyLead, { color: withAlpha(ink, 0.5) }]}>{(heading.lead ?? '').toUpperCase()}</Text>
+            <Text style={[mini.enjoyLead, { color: slantOverInk(ink, sheet) }]}>{(heading.lead ?? '').toUpperCase()}</Text>
             <Text style={[mini.slantTitle, { color: ink }]}>{heading.text.toUpperCase()}</Text>
           </View>
         );
@@ -1431,12 +1432,12 @@ function MiniProfile({
             </View>
             <View style={[mini.studioPhoto, { backgroundColor: accent }]}>
               <View style={mini.studioLogo}>{logo}</View>
-              <Text style={[mini.studioWordmark, { color: blend(accent, '#000000', isDarkColor(accent) ? 0.3 : 0.18) }]} numberOfLines={1}>amara.</Text>
+              <Text style={[mini.studioWordmark, { color: pressedFace(accent) }]} numberOfLines={1}>amara.</Text>
             </View>
           </View>
         ) : style.hero === 'lounge' ? (
           // Lounge: a rounded-top panel of their colour, the name in tall caps cut out of the page near its foot.
-          <View style={[mini.loungePanel, { backgroundColor: accent }]}>
+          <View style={[mini.loungePanel, { backgroundColor: accentOnSheet(accent, sheet, 3) }]}>
             <Text style={[mini.loungeName, { color: sheet }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'softCard' ? (
