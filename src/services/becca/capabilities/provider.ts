@@ -32,6 +32,7 @@ import {
   getProviderFormLibrary,
   getProviderPortfolio,
   getProviderSpecialties,
+  getProviderUpcomingBookings,
   getProviderWaitlist,
   getMyProviderProfile,
 } from "../../databaseService";
@@ -61,7 +62,12 @@ const appNavigation: Capability = {
   hat: "provider",
   describe: "Where do I set or change a business setting in the app",
   thinking: ["Finding the right setting…"],
-  phrases: ["where do i set", "where can i change", "how do i change", "how can i set", "take me to", "show me where", "payouts", "payout", "get paid", "bank details", "branding", "page style", "my logo"],
+  phrases: [
+    "where do i set", "where can i change", "how do i change", "how can i set", "take me to", "show me where",
+    "payouts", "payout", "get paid", "bank details", "where is my money", "where's my money",
+    "branding", "page style", "my logo",
+    "promo code", "promo codes", "promotion", "promotions", "discount", "discounts",
+  ],
   fitsLinkOnly: true,
   async run({ rawMessage, linkOnly }): Promise<CapabilityResult> {
     const destination = providerDestination(rawMessage);
@@ -418,6 +424,7 @@ const inbox: Capability = {
     "any messages", "unread messages", "has anyone messaged", "my inbox",
     "client messages", "anyone got in touch", "new messages",
     "enquiries", "enquiry", "inquiries",
+    "message a client", "message my client", "message a customer", "text a client",
   ],
   fitsLinkOnly: true,
   async run({ linkOnly }): Promise<CapabilityResult> {
@@ -519,6 +526,7 @@ const lapsedClients: Capability = {
   phrases: [
     "hasn't been back", "havent been back", "lapsed", "haven't seen",
     "havent seen", "win back", "not returned", "stopped coming", "quiet clients",
+    "hasnt been back", "not been back",
   ],
   async run({ now }): Promise<CapabilityResult> {
     const members = await getProviderClientele();
@@ -757,12 +765,18 @@ const myReviews: Capability = {
   phrases: [
     "my reviews", "my rating", "what are clients saying", "my feedback",
     "how am i rated", "my stars", "any new reviews", "what do clients say",
+    // There's no way to reply to a review in the app, so these get that
+    // said plainly, ahead of the reviews themselves.
+    "reply to a review", "reply to reviews", "respond to a review", "reply to my reviews",
   ],
-  async run(): Promise<CapabilityResult> {
+  async run({ rawMessage }): Promise<CapabilityResult> {
+    const replyNote = /\b(?:reply|respond)\b/i.test(rawMessage)
+      ? "You can't reply to reviews in CERVICED yet. "
+      : "";
     const rows = await getMyProviderReviews();
     if (rows.length === 0) {
       return {
-        text: "No reviews yet — they'll show up here once clients start leaving them.",
+        text: `${replyNote}No reviews yet — they'll show up here once clients start leaving them.`,
         suggestions: [
           askChip("clients", "How many clients have I got?", "How many clients have I got?"),
           navChip("services", "Check my services", "services"),
@@ -772,7 +786,7 @@ const myReviews: Capability = {
     const avg = rows.reduce((sum, r) => sum + (r.rating ?? 0), 0) / rows.length;
     const recent = rows.slice(0, 3).filter((r) => r.comment);
     return {
-      text: oneOf(
+      text: replyNote + oneOf(
         `You're rated **${avg.toFixed(1)}★** from ${rows.length} review${rows.length !== 1 ? "s" : ""}.`,
         `Clients give you ${avg.toFixed(1)} out of 5, across ${rows.length} review${rows.length !== 1 ? "s" : ""}.`,
         `${avg.toFixed(1)}★ on average, from ${rows.length} review${rows.length !== 1 ? "s" : ""}.`,
@@ -1170,6 +1184,7 @@ const analytics: Capability = {
     "my busiest", "how many appointments",
     // Money, the same question "earnings" above already routes here.
     "how much did i make", "how much have i made", "made this month", "takings",
+    "how much have i earned", "earned",
   ],
   async run({ now }): Promise<CapabilityResult> {
     // MONEY BOUNDARY: this answers booking VOLUME and patterns only, and
@@ -1447,6 +1462,7 @@ const help: Capability = {
         "## Your business assistant\n" +
         "I’m not perfect yet, but I can help with:\n" +
         "- **Diary & capacity** — today’s bookings, quieter days, working hours, days off and daily limits\n" +
+        "- **Bookings** — requests waiting for you, and how to move, cancel, refund or add one\n" +
         "- **Clients** — client list, lapsed clients, waitlist and outstanding forms\n" +
         "- **Communication** — unread messages and notifications\n" +
         "- **Business setup** — services, prices, address, reviews, automations and info packs\n" +
@@ -1454,6 +1470,7 @@ const help: Capability = {
         "Ask a question, or choose a shortcut below.",
       suggestions: [
         askChip("today", "What's on today?", "What's on today?"),
+        askChip("requests", "Any requests waiting?", "Any pending requests?"),
         askChip("week", "How's my week?", "How busy am I this week?"),
         askChip("gaps", "Where are my gaps?", "Where are my gaps this week?"),
         askChip("waitlist", "Who's on my waitlist?", "Who's on my waitlist?"),
@@ -1462,6 +1479,254 @@ const help: Capability = {
         navChip("analytics", "Open Analytics", "analytics"),
       ],
     };
+  },
+};
+
+// ==================== ACTING ON A BOOKING ====================
+//
+// "can i reschedule" was the first provider ask in the live miss log: Becca
+// could describe a provider's diary but not help them change anything in it.
+// These answer with the control that really does it, and open the bookings
+// it applies to rather than a bare screen. Every label quoted here is the
+// one on the provider's booking page (providerBookings.ts), and the money
+// rules are the Help Centre's (helpCentre.providerFaq.lateFees/payouts).
+
+type ProviderBookingAct = "reschedule" | "cancel" | "noShow" | "fee" | "refund" | "requests";
+
+/** Which of the booking actions the ask is about. */
+export function providerBookingAct(message: string): ProviderBookingAct {
+  const m = message.toLowerCase();
+  const noShow = /\bno[- ]?shows?\b|\b(?:did ?n[o']?t|never|not) (?:show|turn|come)|\bdidnt (?:show|turn|come)/.test(m);
+  if (/\b(?:fees?|charge)\b/.test(m)) return "fee";
+  if (noShow) return "noShow";
+  if (/\brefund/.test(m)) return "refund";
+  if (/\b(?:requests?|accept|decline|approve|pending)\b/.test(m)) return "requests";
+  if (/\bcancel/.test(m)) return "cancel";
+  return "reschedule";
+}
+
+type DiaryRow = Awaited<ReturnType<typeof getProviderUpcomingBookings>>[number];
+
+function bookingChip(row: DiaryRow, params: Record<string, unknown> = {}) {
+  return navChip(
+    `booking-${row.id}`,
+    `${dayLabel(row.booking_date)} · ${formatTime12(row.booking_time)} · ${row.customer_name ?? "Client"}`,
+    "BookingDetail",
+    { bookingId: row.id, ...params },
+  );
+}
+
+function startHasPassed(row: DiaryRow, now: Date): boolean {
+  const [h, m] = row.booking_time.split(":").map(Number);
+  const [y, mo, d] = row.booking_date.split("-").map(Number);
+  if (!y || !mo || !d || h === undefined || Number.isNaN(h)) return false;
+  return new Date(y, mo - 1, d, h, m ?? 0).getTime() <= now.getTime();
+}
+
+const bookingAction: Capability = {
+  id: "pv.booking_action",
+  hat: "provider",
+  describe: "Reschedule, cancel, refund or answer a booking",
+  thinking: ["Checking your diary…"],
+  phrases: [
+    "reschedule", "move a booking", "move * booking", "move * appointment", "move a client",
+    "change a booking", "change * booking",
+    "cancel a booking", "cancel * booking", "cancel * appointment", "cancel on a client", "cancel a client",
+    "no show", "no-show", "didnt show", "didn't show", "didnt turn up", "didn't turn up", "never showed",
+    "late fee", "cancellation fee", "no show fee", "charge a client", "charge the client",
+    "refund", "issue a refund", "refund a client",
+    "pending requests", "booking requests", "any requests", "new requests",
+    "accept a request", "accept a booking", "decline a request", "decline a booking",
+    "confirm a booking", "approve a booking",
+  ],
+  async run({ rawMessage, now }): Promise<CapabilityResult> {
+    const act = providerBookingAct(rawMessage);
+    const historyChip = navChip("history", "Booking history", "history");
+
+    if (act === "refund") {
+      return {
+        text:
+          "## Issue a refund\n" +
+          "Open the booking, tap **⋯** at the top and choose **Issue a refund**. " +
+          "You can give back some or all of what the client paid in the app. " +
+          "Past bookings are in your booking history.",
+        suggestions: [historyChip, navChip("payments", "Payments & payouts", "payments")],
+      };
+    }
+
+    const profile = await getMyProviderProfile();
+    if (!profile) return { text: "I couldn't load your provider profile just now." };
+    const today = dateToYMD(now);
+
+    if (act === "noShow" || act === "fee") {
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const rows = (await getProviderBookingsByDateRange(profile.id, dateToYMD(yesterday), today, 20))
+        .filter((r) => (r.status === "confirmed" || r.status === "in_progress" || r.status === "no_show") && startHasPassed(r, now))
+        .reverse()
+        .slice(0, 4);
+      const text = act === "noShow"
+        ? "## Mark a no-show\nOnce their start time has passed, open the booking and tap **No Show**. " +
+          "If your policy has a no-show fee, a **Charge** button then shows on that booking."
+        : "## Charge a late or no-show fee\nIf a client cancels late or doesn't turn up, open that booking and tap **Charge**. " +
+          "It only shows when your policy has that fee, and it's charged to the card the client booked with, within 24 hours of the appointment.";
+      return {
+        text: rows.length > 0 ? `${text}\n\nYour latest appointments:` : text,
+        suggestions: [
+          ...rows.map((r) => bookingChip(r)),
+          historyChip,
+          navChip("policies", "Policies & Info", "policies"),
+        ],
+      };
+    }
+
+    const upcoming = await getProviderUpcomingBookings(profile.id, today, 30);
+
+    if (act === "requests") {
+      const requests = upcoming.filter((r) => r.status === "pending" && !startHasPassed(r, now));
+      if (requests.length === 0) {
+        return {
+          text: "No booking requests waiting for you right now.",
+          suggestions: [
+            askChip("today", "What's on today?", "What's on today?"),
+            navChip("automations", "Auto-confirm settings", "automations"),
+          ],
+        };
+      }
+      const n = requests.length;
+      return {
+        text:
+          `You've got **${n}** request${n === 1 ? "" : "s"} waiting. ` +
+          `Open ${n === 1 ? "it" : "each one"} to **Confirm Booking** or **Decline Booking**.`,
+        card: {
+          title: "REQUESTS",
+          meta: `${n} waiting`,
+          rows: requests.slice(0, 8).map((r) => ({
+            title: r.customer_name ?? "Client",
+            detail: `${r.service_name_snapshot ?? "Booking"} · ${dayLabel(r.booking_date)}`,
+            tag: formatTime12(r.booking_time),
+          })),
+        },
+        work: ["Checked your diary for requests"],
+        suggestions: requests.slice(0, 4).map((r) => bookingChip(r)),
+      };
+    }
+
+    // Reschedule and cancel act on bookings already accepted. A request is
+    // answered, not moved, so it isn't offered here.
+    const accepted = upcoming.filter((r) => r.status === "confirmed").slice(0, 4);
+    const text = act === "cancel"
+      ? "## Cancel a booking\nOpen the booking and tap **Cancel Booking**. " +
+        "For a request you haven't accepted yet, tap **Decline Booking** instead."
+      : "## Move a booking\nOpen the booking and tap **Reschedule**. " +
+        "Add the dates and times you can do, and your client picks one to confirm.";
+    if (accepted.length === 0) {
+      return {
+        text: `${text}\n\nYou don't have any upcoming bookings right now.`,
+        suggestions: [historyChip],
+      };
+    }
+    return {
+      text: `${text}\n\nYour next bookings:`,
+      suggestions: [
+        ...accepted.map((r) => bookingChip(r, act === "reschedule" ? { openReschedule: true } : {})),
+        navChip("home", "See my diary", "home"),
+      ],
+    };
+  },
+};
+
+const addBooking: Capability = {
+  id: "pv.add_booking",
+  hat: "provider",
+  describe: "Add a booking myself, like a walk-in",
+  thinking: ["Opening Add Booking…"],
+  phrases: [
+    "add a booking", "add booking", "add an appointment", "new booking for", "manual booking",
+    "book a client in", "book in a client", "book someone in", "book a client", "book them in",
+    "walk in", "walk-in", "walkin",
+  ],
+  async run({ rawMessage }): Promise<CapabilityResult> {
+    const walkIn = /\bwalk[ -]?ins?\b/i.test(rawMessage);
+    return {
+      text:
+        "## Add a booking\nOpen **Add Booking** to book a client in yourself, like a walk-in or someone who got in touch another way." +
+        (walkIn ? "\n\nTo show clients you take walk-ins, switch on **Walk-ins welcome** in Scheduling & Availability." : ""),
+      suggestions: [
+        navChip("addBooking", "Add a booking", "addBooking"),
+        ...(walkIn ? [navChip("walk-ins", "Walk-ins setting", "bookingRules")] : []),
+      ],
+    };
+  },
+};
+
+type AccountTopic = "password" | "logout" | "delete" | "live" | "verify" | "tax";
+
+function accountTopic(message: string): AccountTopic {
+  const m = message.toLowerCase();
+  if (/\bpassword\b/.test(m)) return "password";
+  if (/\b(?:delete|close|remove)\b.*\baccount\b/.test(m)) return "delete";
+  if (/\blog ?out\b|\bsign ?out\b/.test(m)) return "logout";
+  if (/\btax|\bhmrc\b|self[- ]assessment/.test(m)) return "tax";
+  if (/\bverif|\bidentity\b|\bid\b/.test(m)) return "verify";
+  return "live";
+}
+
+const account: Capability = {
+  id: "pv.account",
+  hat: "provider",
+  describe: "My account: password, log out, going live, ID checks and tax",
+  thinking: ["Finding that for you…"],
+  fitsLinkOnly: true,
+  phrases: [
+    "change my password", "change password", "reset my password", "my password",
+    "log out", "logout", "sign out",
+    "delete my account", "delete account", "close my account",
+    "go live", "going live", "get live", "am i live",
+    "verify my id", "verify my identity", "id check", "identity check", "verification",
+    "tax", "taxes", "hmrc", "self assessment",
+  ],
+  async run({ rawMessage, linkOnly }): Promise<CapabilityResult> {
+    const topic = accountTopic(rawMessage);
+    // Link-only pros get the directions without a button: the Profile tab is
+    // theirs too, but only the full app's tab switch is covered by tests.
+    const profileChip = linkOnly ? [] : [navChip("account", "Open Profile", "account")];
+    switch (topic) {
+      case "password":
+        return { text: "## Change your password\nGo to **Profile → Change Password**.", suggestions: profileChip };
+      case "logout":
+        return { text: "## Log out\nGo to **Profile** and tap **Log Out** at the bottom.", suggestions: profileChip };
+      case "delete":
+        return {
+          text:
+            "## Delete your account\nGo to **Profile → Account Info** and tap **Delete Account**. " +
+            "It tells you exactly what's removed before you confirm.",
+          suggestions: profileChip,
+        };
+      case "verify":
+        return {
+          text:
+            "## Checking your ID\nStripe checks who you are when you connect your bank account to get paid. " +
+            "If it needs anything else from you, **Payments & payouts** says so.",
+          suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
+        };
+      case "tax":
+        return {
+          text:
+            "## Tax\nCERVICED doesn't work out or file your tax. " +
+            (linkOnly
+              ? "Bookings on your own booking site aren't seen by CERVICED at all."
+              : "What you've been paid through the app is in **Payments & payouts** if you need it for your records."),
+          suggestions: linkOnly ? [] : [navChip("payments", "Payments & payouts", "payments")],
+        };
+      default:
+        return {
+          text: linkOnly
+            ? "## Going live\nYour Home screen shows what's left to do: your logo, your About, your opening hours and at least one portfolio photo. Once they're done, clients can find you in Search."
+            : "## Going live\nYour Home screen shows what's left to do. Once every step is done, clients can find you in Search.",
+          suggestions: linkOnly ? [] : [navChip("home", "Open Home", "home")],
+        };
+    }
   },
 };
 
@@ -1497,5 +1762,8 @@ export const PROVIDER_CAPABILITIES: Capability[] = [
   analytics,
   automations,
   infoPacks,
+  bookingAction,
+  addBooking,
+  account,
   help,
 ];

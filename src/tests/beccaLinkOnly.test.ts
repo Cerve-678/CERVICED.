@@ -8,7 +8,8 @@ import type { ChatSuggestion } from "../services/becca/types";
 // capabilities marked `fitsLinkOnly`; anything else is "not part of your
 // setup" (user decision 2026-10-20, FUTURE_LOGIC "Link-only pros still see
 // full-service features", item 5).
-const FITS_LINK_ONLY = ["pv.inbox", "pv.notifications", "pv.hours", "pv.reach", "pv.availability", "pv.app_navigation", "pv.share_link", "pv.help"];
+// pv.account: a password, logging out and going live are theirs too.
+const FITS_LINK_ONLY = ["pv.inbox", "pv.notifications", "pv.hours", "pv.reach", "pv.availability", "pv.app_navigation", "pv.share_link", "pv.account", "pv.help"];
 
 const linkOnly = (message: string) =>
   converse({ message, hat: "provider", bookings: [], linkOnly: true, conversation: { entities: {} } });
@@ -44,6 +45,17 @@ describe("Becca for link-only pros", () => {
     expect(reply.content).toContain("live on your own booking site");
     expect(reply.content).not.toMatch(/waitlist|reviews|automations|info packs/i);
     expectChipsFit(reply.suggestions);
+  });
+
+  it("tells them how to log out and go live, without a button they can't use", async () => {
+    const { message: logout } = await linkOnly("log out");
+    expect(logout.content).toContain("Log Out");
+    const { message: live } = await linkOnly("go live");
+    expect(live.content).toContain("opening hours");
+    for (const reply of [logout, live]) {
+      expect((reply.suggestions ?? []).filter((s) => s.action === "navigate")).toEqual([]);
+      expectChipsFit(reply.suggestions);
+    }
   });
 
   it("offers only fitting chips when she doesn't understand", async () => {

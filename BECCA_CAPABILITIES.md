@@ -185,6 +185,7 @@ already reachable.
 | "Can I still cancel free?" | `getProviderCancellationPolicyById` | real policy hours, real answer |
 | "Reschedule my nail appointment" | → deep-link `RescheduleScreen` preloaded | |
 | "Has my reschedule been accepted?" | `getActiveRescheduleRequest` | |
+| "I'm running late" | `bookings` (already loaded) | ✅ built 2026-12-02 (`booking.running_late`): opens the chat with the next booking's provider, where **Running late** is a ready-made message |
 | "Do I need to fill anything in?" | `getPendingIntakeFormsForMe`, `getMyBookingActionItems` | **genuinely useful, entirely unreachable today** |
 | "What did they send me to read?" | `getInfoPacksByBooking` | aftercare/prep packs |
 | "Remind me what I booked last time" | `getRebookableService` | |
@@ -237,8 +238,11 @@ it isn't hers to make.
 
 #### Navigation & help
 "How do I change my password / see my saved photos / turn off notifications"
-→ deep-link. Becca as a **searchable index of the app itself** is the cheapest
-high-value capability here and needs no data access at all. **Not yet built.**
+→ deep-link (`meta.app_navigation`). "How do I pay / can I tip / where's my
+receipt / gift cards / can I bring a friend" → `account.payments_help`
+(2026-12-02), worded from the Help Centre's own answers so the two can't
+disagree. Gift cards don't exist, and a booking is for one person; Becca
+says so rather than "I didn't catch that".
 
 ### 2.2 PROVIDER hat
 
@@ -262,6 +266,10 @@ existing:
 | "How are my promos doing?" | `getMyPromotions` |
 | "What's my cancellation policy?" | `getProviderCancellationPolicy` |
 | "Send my regulars an offer" | → deep-link Promotions |
+| "Can I reschedule / cancel / refund / mark a no-show / charge a late fee?" | `getProviderUpcomingBookings`, `getProviderBookingsByDateRange` | ✅ built 2026-12-02 (`pv.booking_action`): names the button on the booking page and opens the bookings it applies to (reschedule opens straight into the sheet). Becca never does the action herself |
+| "Any requests waiting?" | `getProviderUpcomingBookings` (pending, not yet started) | ✅ built 2026-12-02, same capability |
+| "Add a booking / a walk-in" | → deep-link Add Booking | ✅ built 2026-12-02 (`pv.add_booking`) |
+| "Change my password / log out / delete my account / go live / ID check / tax" | → deep-link Profile tab, Home, Payments | ✅ built 2026-12-02 (`pv.account`). Tax: says CERVICED doesn't work it out or file it, and points at Payments & payouts for the figures |
 | Proactive: "3 clients haven't filled forms for tomorrow" | daily digest |
 
 💰 **Hard boundary:** Becca must never report, total, or attest to money that
@@ -283,7 +291,9 @@ what the app actually processed.
 - **Link-only pros get a narrower provider hat** (2026-10-20). A provider
   with `booking_mode = 'external'` takes bookings on their own site, so only
   capabilities marked `fitsLinkOnly` run for them: `pv.inbox`,
-  `pv.notifications`, `pv.hours`, `pv.reach`, `pv.availability`, `pv.help`.
+  `pv.notifications`, `pv.hours`, `pv.reach`, `pv.availability`,
+  `pv.app_navigation`, `pv.share_link`, `pv.account` (directions only, no
+  buttons), `pv.help`.
   `pv.timeoff` is left out because their Opening Hours screen has no blocked
   dates. Understanding still sees the whole hat, so the matcher, or a model
   reading `toToolSchema`, recognises "what's on today?" as a bookings
@@ -505,7 +515,7 @@ day in a search ("who can do lashes this saturday") is handed from
 | "What's my event plan / group booking?" | Entire event-plan feature unreachable | `getMyEventPlans`, `getEventPlanDetails` |
 | "How do I contact them?" | Provider phone/email not surfaced | `getProviderContactByDisplayName` |
 | "Do they need a consultation first?" | Named in §2.1 but never wired | `getConsultationRequiredProviderIds` |
-| "Add a tip to my booking" | Tip read/write both exist | `getBookingTip`, `setBookingTip` |
+| "Add a tip to my booking" | Becca explains tipping (`account.payments_help`) but can't take one; the tip is paid on the booking page | `getBookingTip`, `setBookingTip` |
 
 ### Not built yet — provider
 
