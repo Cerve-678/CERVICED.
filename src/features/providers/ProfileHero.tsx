@@ -23,8 +23,7 @@ import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
 import { CollageHero } from "./heroes/CollageHero";
-import { TypesetHero } from "./heroes/TypesetHero";
-import { SerenadeHero } from "./heroes/SerenadeHero";
+import { NameLineHero } from "./heroes/NameLineHero";
 import { CrossoverHero } from "./heroes/CrossoverHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
@@ -1815,31 +1814,17 @@ function ProfileHeroLayoutBody({
         />
       );
 
-    case "typeTop":
-      // Typeset: Collage's name and tagline set straight on the page between rules, no photos (heroes/TypesetHero).
+    case "nameLine":
+      // Typeset and Serenade: one small line with the name, straight into the sections (heroes/NameLineHero).
       return (
-        <TypesetHero
+        <NameLineHero
           name={name}
-          phrase={kickerPhrase(kicker)}
-          location={location}
+          script={pageStyle.heading === "scriptTab"}
           heroText={heroText}
-          heroSub={heroSub}
-          pickedNameStyle={pickedName(34)}
-          pickedNameScript={isScriptFont(pickedNameFont)}
-          renderLogo={renderLogo}
-          tick={tick}
-          details={details}
-        />
-      );
-
-    case "serenadeCard":
-      // Serenade: Duet's welcome card with the whole name in Velvet's metal script (heroes/SerenadeHero).
-      return (
-        <SerenadeHero
-          name={name}
-          location={location}
+          heroIsDark={heroIsDark}
           accent={accent}
-          cardColour={cardColour}
+          pickedNameStyle={pickedName(19)}
+          pickedNameScript={isScriptFont(pickedNameFont)}
           renderLogo={renderLogo}
           tick={tick}
           details={details}
@@ -2109,7 +2094,7 @@ export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: 
  * surface's ink.
  */
 export function detailsSitOnCard(pageStyle: PageStyle): boolean {
-  return pageStyle.hero === "duet" || pageStyle.hero === "serenadeCard" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
+  return pageStyle.hero === "duet" || pageStyle.hero === "callingCard" || pageStyle.hero === "productPage"
     || pageStyle.hero === "lounge" || pageStyle.hero === "stripes";
 }
 
@@ -2124,7 +2109,7 @@ export function detailsInOneRow(pageStyle: PageStyle): boolean {
  *  than stacked, so each drops the space it keeps under itself (Crossover,
  *  owner 2026-12-02). */
 export function detailsSideBySide(pageStyle: PageStyle): boolean {
-  return pageStyle.hero === "crossoverTop";
+  return pageStyle.hero === "crossoverTop" || pageStyle.hero === "nameLine";
 }
 
 /**

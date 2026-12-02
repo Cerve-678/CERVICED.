@@ -26,6 +26,7 @@ import { heroPhotoFramesOf } from '../features/providers/HeroPhoto';
 import { heroPhotosForPage } from '../features/providers/heroPhotos';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
 import { VelvetCurtain } from '../features/providers/heroes/VelvetHero';
+import { BarePageWash } from '../features/providers/page/BarePageWash';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
@@ -375,7 +376,8 @@ function ProviderWebPageContent({
             />
           )}
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
-          {pageStyle.curtainPage ? <VelvetCurtain heroColour={provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
+          {pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage} /> : null}
+          {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           <ScrollView
             ref={scrollRef}
             style={styles.flex}

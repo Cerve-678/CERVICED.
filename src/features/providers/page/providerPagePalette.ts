@@ -140,7 +140,9 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // Latte's top is the palest band of its pour (the deepest on a dark page),
   // drawn over whatever is behind, so its ink follows that band.
   const pourTop = pageStyle.hero === "pourTop" ? latteShade(adaptiveAccentColor, OP.bg, 0) : null;
-  const heroIsDark = pourTop ? isDarkColor(pourTop) :
+  // Typeset and Serenade: the whole page is the page colour (BarePageWash),
+  // the name's line included.
+  const heroIsDark = pageStyle.barePage ? isDarkColor(OP.bg) : pourTop ? isDarkColor(pourTop) :
     heroIsDarkForStyle(pageStyle) ||
     !!provider?.backgroundImage ||
     (heroBgColor ? isDarkColor(heroBgColor) : true);

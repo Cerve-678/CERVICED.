@@ -5,7 +5,7 @@
 
 #generated
 
-**4731 functions** across **757 files**.
+**4730 functions** across **757 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -357,7 +357,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (32)
+### `src/features/providers/heroes/` (31)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -379,20 +379,20 @@
 - `MonogramHero.tsx` — **defaultMonogramLetters** · **MonogramHero** · **monogramInitials** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
+- `NameLineHero.tsx` — **NameLineHero**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · **scriptWidth**
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
-- `SerenadeHero.tsx` — **SerenadeHero**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
-- `TypesetHero.tsx` — **TypesetHero** · **typesetNameSize**
 - `VelvetHero.tsx` — curtainColours · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
-### `src/features/providers/page/` (9)
+### `src/features/providers/page/` (10)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
+- `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · **wantsSectionLinks**

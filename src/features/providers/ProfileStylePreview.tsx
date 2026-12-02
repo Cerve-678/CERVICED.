@@ -34,6 +34,7 @@ import { formatAddOnExtraTime } from "../bookings/addOnTime";
 import { VelvetSheen, velvetMetalInk } from "./heroes/VelvetHero";
 import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { VelvetCurtain } from "./heroes/VelvetHero";
+import { BarePageWash } from "./page/BarePageWash";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
 import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
@@ -431,7 +432,8 @@ export function ProfileStylePreview({
           <ProfileHeroBackdrop colors={gradient} finish={finish} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
-        {pageStyle.curtainPage ? <VelvetCurtain heroColour={gradient[0] ?? OP.hero} /> : null}
+        {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage} /> : null}
+        {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
       </View>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
@@ -532,8 +534,10 @@ export function ProfileStylePreview({
             { backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
             // As on the profile: over a background photo the sheet is pulled
             // in so the photo shows down its sides.
-            backgroundImage || veilTheme ? styles.sheetFloating : null,
+            (backgroundImage || veilTheme) && !pageStyle.barePage ? styles.sheetFloating : null,
             veilTheme && (pageStyle.bareVeil ? styles.sheetBare : styles.sheetGlass),
+            // Typeset and Serenade: no content area, as on the profile.
+            pageStyle.barePage && styles.sheetBare,
             // Artist: the whole content inside one tall double-lined ring.
             pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.

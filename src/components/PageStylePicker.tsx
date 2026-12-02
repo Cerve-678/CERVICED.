@@ -951,7 +951,9 @@ function MiniProfile({
         <LinearGradient colors={heroColours} style={StyleSheet.absoluteFill} />
       ) : null}
       {veilPage ? <VeilBackdrop /> : null}
-      <LinearGradient colors={veilPage || backgroundImage ? ['transparent', 'transparent'] : heroColours} style={mini.hero}>
+      {/* Typeset and Serenade: no content area, the whole page in the page colour. */}
+      {style.barePage ? <View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }]} /> : null}
+      <LinearGradient colors={veilPage || backgroundImage || style.barePage ? ['transparent', 'transparent'] : heroColours} style={[mini.hero, style.barePage && mini.nameLineHero]}>
         {style.hero === 'rawGrid' ? (
           // Raw: the name massive in heavy caps, a ruled row, a photo.
           <View style={mini.rawHero}>
@@ -977,20 +979,17 @@ function MiniProfile({
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#FFFFFF', 0.45), top: 6, right: 18 }]} />
             <View style={[mini.crossCircle, { backgroundColor: blend(accent, '#000000', 0.35), top: 34, right: 6 }]} />
           </View>
-        ) : style.hero === 'typeTop' ? (
-          // Typeset: the name thin and spaced between a heavy rule and a fine one, no photos.
-          <View style={mini.typeHero}>
-            <View style={[mini.typeHeavy, { backgroundColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} />
-            <Text style={[mini.typeName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
-            <View style={[mini.typeFine, { backgroundColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} />
-          </View>
-        ) : style.hero === 'serenadeCard' ? (
-          // Serenade: Duet's welcome card, the name in Velvet's brushed-metal script.
-          <View style={[mini.welcome, { backgroundColor: cardColour }]}>
-            <View style={[mini.welcomeLogo, { borderColor: accent }]} />
-            <View style={{ flex: 1 }}>
-              <ChromeText text="Name" fontFamily="GreatVibes_400Regular" fontSize={24} advance={0.42} lineRatio={1.6} stops={velvetNameStops(accent, isDarkColor(cardColour))} depth={0} />
-            </View>
+        ) : style.hero === 'nameLine' ? (
+          // Typeset and Serenade: one small line with the logo and the name, then straight into the sections.
+          <View style={mini.nameLine}>
+            <View style={[mini.nameLineLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
+            {style.heading === 'scriptTab' ? (
+              <View style={{ flex: 1 }}>
+                <ChromeText text="Name" fontFamily="GreatVibes_400Regular" fontSize={20} advance={0.42} align="left" lineRatio={1.6} stops={velvetNameStops(accent, isDarkColor(sheet))} depth={0} />
+              </View>
+            ) : (
+              <Text style={[mini.typeName, { color: ink }]} numberOfLines={1}>N A M E</Text>
+            )}
           </View>
         ) : style.hero === 'mosaicTop' ? (
           // Collage: two small photos stacked beside two tall ones, the name thin and spaced over them.
@@ -1512,7 +1511,7 @@ function MiniProfile({
           </>
         ) : logo}
       </LinearGradient>
-      <View style={[mini.body, veilPage ? (style.bareVeil ? mini.veilBare : mini.veilGlass) : backgroundImage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
+      <View style={[mini.body, veilPage ? (style.bareVeil ? mini.veilBare : mini.veilGlass) : backgroundImage && !style.barePage ? [mini.floatingBody, { backgroundColor: sheet }] : null]}>
         {style.pagePattern ? <PagePattern pattern={style.pagePattern} accent={accent} onDark={isDarkColor(sheet)} /> : null}
         {style.policies === 'band' ? (
           <View style={[mini.band, { backgroundColor: accent }]} />
@@ -1638,10 +1637,10 @@ const mini = StyleSheet.create({
   mosaicCell: { flex: 1 },
   mosaicName: { position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, color: '#FFFFFF' },
   collageTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 9, textAlign: 'center' },
-  typeHero: { flex: 1, justifyContent: 'center', paddingHorizontal: 8 },
-  typeHeavy: { height: 2 },
-  typeName: { fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 2, textAlign: 'center', paddingVertical: 6 },
-  typeFine: { height: StyleSheet.hairlineWidth },
+  nameLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7 },
+  nameLineLogo: { width: 14, height: 14, borderRadius: 7 },
+  nameLineHero: { flex: 0, height: 34 },
+  typeName: { fontFamily: 'Jost-Light', fontSize: 10, letterSpacing: 2 },
   scriptTabText: { fontFamily: 'GreatVibes_400Regular', fontSize: 10, lineHeight: 13, paddingHorizontal: 2 },
   lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   lookCell: { width: '49.5%', height: '49.5%' },
