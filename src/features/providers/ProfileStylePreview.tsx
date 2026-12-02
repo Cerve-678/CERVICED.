@@ -36,7 +36,7 @@ import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { VelvetCurtain } from "./heroes/VelvetHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
-import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
+import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
 import {
   GlossShine,
   onAccentInk,
@@ -497,7 +497,7 @@ export function ProfileStylePreview({
                 {/* On Duet's card they lead the line, as on the profile. */}
                 {/* Cover Story leaves them off: its cover prints the rating. */}
                 {detailsInOneRow(pageStyle) ? null : (
-                <View style={[styles.ratingRow, detailsSitOnCard(pageStyle) && styles.ratingRowInline]}>
+                <View style={[styles.ratingRow, (detailsSitOnCard(pageStyle) || detailsSideBySide(pageStyle)) && styles.ratingRowInline]}>
                   {[1, 2, 3, 4, 5].map(star => (
                     <Ionicons key={star} name="star" size={12} color="#FFD700" />
                   ))}
