@@ -9,8 +9,9 @@
 // The letters sit on stepped levels rather than one line (owner, 2026-12-02:
 // "slight overlap and a bit of levels to it"): with two, the script hangs
 // lower than the capital; with three, the first capital sits highest, the
-// script lowest and the last capital between them. Each script letter only
-// just overlaps the capitals, and the whole mark is centred on its ink.
+// script lowest and the last capital between them. Each script letter crosses
+// into the capitals beside it, closer than a touch (owner, 2026-12-02: "closer
+// together"), and the whole mark is centred on its ink.
 //
 // Text is placed by its baseline: each letter's line height is exactly the
 // font's ascent plus descent, so its baseline is `ascent × size` below the top
@@ -67,12 +68,13 @@ const THREE_SCRIPT_SIZE = 128;
 const ONE_CAPITAL_SIZE = 205;
 
 /** Two letters: the script starts this far across the capital's ink, so it
- *  covers only the last quarter of it. */
-const TWO_OVERLAP = 0.74;
+ *  covers the last 40% or so of it (owner, 2026-12-02: the letters "closer
+ *  together" than #966's last quarter). */
+const TWO_OVERLAP = 0.58;
 /** Three letters: the script reaches this share of its own width over each
  *  capital, but never more than THREE_MAX_COVER of that capital. */
-const THREE_OVERLAP = 0.12;
-const THREE_MAX_COVER = 0.25;
+const THREE_OVERLAP = 0.24;
+const THREE_MAX_COVER = 0.42;
 /** How far each letter sits below the first capital's baseline, as a share of
  *  the capital's size: the levels. */
 const TWO_SCRIPT_DROP = 0.2;
