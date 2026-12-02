@@ -1,6 +1,7 @@
-import { contrastRatio, SHEET_OPTIONS } from '../constants/providerThemes';
+import { accentOnSheet, contrastRatio, SHEET_OPTIONS, PROVIDER_THEMES } from '../constants/providerThemes';
 import { getPageStyle } from '../constants/pageStyles';
-import { readableInk, sectionAccent, sectionGround, isSolidHex, sheetInk } from '../features/providers/ProfilePageStyle';
+import { onAccentInk, readableInk, sectionAccent, sectionGround, isSolidHex, sheetInk, slantOverInk } from '../features/providers/ProfilePageStyle';
+import { pressedFace } from '../features/providers/heroes/EmbossedHero';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import type { PageStylePalette } from '../features/providers/ProfilePageStyle';
 
@@ -63,5 +64,51 @@ describe('content area readability (Brown, Black, Milk)', () => {
     expect(isSolidHex('rgba(0,0,0,0.5)')).toBe(false);
     expect(isSolidHex('transparent')).toBe(false);
     expect(isSolidHex(undefined)).toBe(false);
+  });
+
+  // Pale and mid accents a provider might pick: a pale gold, the app's dusty
+  // rose, and the dark brown and gold that hid Studio's pressed name.
+  const ACCENTS = ['#E3CB8F', '#AF9197', '#4A2C1E', '#9C7633', '#2B1A11'];
+
+  it('gives pressed letters a face that reads at 3:1 on every content area and accent', () => {
+    // Embossed's section titles on the page, Studio's name on its accent panel.
+    for (const paper of [...SHEET_OPTIONS.map(o => o.color), ...ACCENTS]) {
+      expect(contrastRatio(pressedFace(paper), paper)).toBeGreaterThanOrEqual(3);
+    }
+    // Still tone on tone: no further from the paper than it needs to be.
+    expect(contrastRatio(pressedFace(MILK), MILK)).toBeLessThan(3.4);
+    expect(contrastRatio(pressedFace(BROWN), BROWN)).toBeLessThan(3.4);
+  });
+
+  it('moves Lounge\'s panel off the page colour so the cut-out name reads at 3:1', () => {
+    for (const { color: sheet } of SHEET_OPTIONS) {
+      for (const accent of ACCENTS) {
+        expect(contrastRatio(sheet, accentOnSheet(accent, sheet, 3))).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('keeps Storefront\'s quiet overline at 3:1 on every content area', () => {
+    for (const { color: sheet } of SHEET_OPTIONS) {
+      const over = slantOverInk(sheetInk(sheet).text, sheet);
+      expect(contrastRatio(over, sheet)).toBeGreaterThanOrEqual(3);
+    }
+    // With no solid page under it, it stays the ink at half strength.
+    expect(slantOverInk('#26201E', null)).toBe('rgba(38,32,30,0.5)');
+  });
+
+  it('draws the logo\'s fallback initials in an ink that reads on a pale accent', () => {
+    for (const accent of [...ACCENTS, ...PROVIDER_THEMES.map(t => t.tokens.accent)]) {
+      expect(contrastRatio(onAccentInk(accent).text, accent)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('reads today\'s day and chat names at 4.5:1, as body text', () => {
+    for (const { color: sheet } of SHEET_OPTIONS) {
+      for (const accent of ACCENTS) {
+        const p = palette({ background: sheet, accent, pageStyle: getPageStyle('custom') });
+        expect(contrastRatio(sectionAccent(p, 4.5), sectionGround(p))).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

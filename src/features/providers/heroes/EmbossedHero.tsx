@@ -8,13 +8,31 @@
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 
-import { blend, isDarkColor } from "../../../constants/providerThemes";
+import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 
 /** The lit and shaded edges for a press into paper of this colour. */
 export function pressEdges(paper: string): { high: string; shade: string; drop: string } {
   return isDarkColor(paper)
     ? { high: "rgba(255,255,255,0.14)", shade: "rgba(0,0,0,0.65)", drop: "rgba(0,0,0,0.3)" }
     : { high: "rgba(255,255,255,0.95)", shade: "rgba(70,52,40,0.34)", drop: "rgba(70,52,40,0.12)" };
+}
+
+/** How finely pressedFace steps from the paper toward the ink. */
+const FACE_STEPS = 50;
+
+/**
+ * The face of letters pressed into paper of this colour: a shade off the
+ * paper toward its ink, just far enough to read at 3:1 (display type). The
+ * face used to be the paper itself, so only the edges showed, and on the
+ * Brown or Milk content area the words all but disappeared.
+ */
+export function pressedFace(paper: string, minContrast = 3): string {
+  const ink = isDarkColor(paper) ? "#F2EDEA" : "#26201E";
+  for (let step = 1; step <= FACE_STEPS; step++) {
+    const face = blend(paper, ink, step / FACE_STEPS);
+    if (contrastRatio(face, paper) >= minContrast) return face;
+  }
+  return ink;
 }
 
 /** A plate mark: the dip a printing plate leaves round a print, shaded along
@@ -56,7 +74,7 @@ export function EmbossedText({
   /** Stronger edges than the paper's own, for a press that has to read from a distance (the hero). */
   edges?: { high: string; shade: string; drop: string };
   /** The letters' own face, when it should sit a shade off the paper so they read more clearly. */
-  face?: string;
+  face?: string | undefined;
   /** How far the edges stand off the letter, in points. */
   depth?: number;
 }) {
@@ -140,7 +158,11 @@ export function PressedHero({
   details: React.ReactNode;
   tick: React.ReactNode;
 }) {
-  const { edges, face } = heroPress(backdrop);
+  const press = heroPress(backdrop);
+  const { edges } = press;
+  // A face that doesn't reach 3:1 (a lifted face on a white backdrop is white
+  // on white) takes the content area's pressed face instead.
+  const face = /^#[0-9a-f]{6}$/i.test(backdrop) && contrastRatio(press.face, backdrop) < 3 ? pressedFace(backdrop) : press.face;
   return (
     <View style={pressStyles.wrap}>
       <View style={pressStyles.stamp}>
