@@ -90,6 +90,10 @@ export interface ChromeTextProps {
   glints?: readonly Glint[];
   /** How tall the box is as a share of the size (taller for scripts with long tails). */
   lineRatio?: number;
+  /** How far under the last line's baseline the box reaches, as a share of
+   *  the size. 0.3 suits most faces; a script whose y, g and j hang lower
+   *  needs more or their tails are cut off (Chrome Doll's Parisienne: 0.45). */
+  descent?: number;
   /** Lines it may break onto, at one shared size, when one line would shrink
    *  the letters below three quarters of `fontSize` (a long business name). */
   maxLines?: number;
@@ -120,6 +124,7 @@ export function ChromeText({
   letterSpacing = 0,
   glints = [],
   lineRatio = 1.3,
+  descent = 0.3,
   maxLines = 1,
   measure,
   bleed = 0,
@@ -142,8 +147,9 @@ export function ChromeText({
   const size = Math.min(...lines.map(fit));
   // Each further line sits a little under one size below the last.
   const lineStep = Math.round(size * (lineRatio - 0.32));
-  const height = Math.ceil(size * lineRatio + lineStep * (lines.length - 1) + depth + puff);
   const baseline = Math.round(size * (lineRatio - 0.3) + puff / 2);
+  // Down to the last line's descenders, and the outline, side and shadow under them.
+  const height = Math.ceil(baseline + lineStep * (lines.length - 1) + size * descent + depth + puff / 2);
   const x = align === "center" ? width / 2 : puff + 4;
   const anchor = align === "center" ? "middle" : "start";
   const metalStops = stops ?? CHROME_STOPS[metal];
