@@ -103,7 +103,7 @@ describe('Custom page style', () => {
     // The six old layouts, each with what they set back then.
     expect(customPageStyle(parseCustomChoices('plain~prata~jura~0'))).toMatchObject({ hero: 'stacked', cards: 'none', policies: 'hairline', logo: 'circle' });
     expect(customPageStyle(parseCustomChoices('cards~prata~jura~0'))).toMatchObject({ hero: 'customLeft', cards: 'flat', policies: 'rows', logo: 'circle' });
-    expect(customPageStyle(parseCustomChoices('bigName~prata~jura~0'))).toMatchObject({ hero: 'customBig', cards: 'none', policies: 'definition' });
+    expect(customPageStyle(parseCustomChoices('bigName~prata~jura~0'))).toMatchObject({ hero: 'customBig', cards: 'none', policies: 'loungeGrid' }); // Side by Side, two across since 2026-12-01
     expect(customPageStyle(parseCustomChoices('banner~prata~jura~1'))).toMatchObject({ hero: 'stacked', cards: 'outline', policies: 'boxes', logo: 'doubleRing' });
     expect(customPageStyle(parseCustomChoices('banner~prata~jura~1')).custom?.headingStyle).toBe('caps');
   });
@@ -319,6 +319,12 @@ describe("Velvet's sections in Custom (owner, 2026-12-01)", () => {
 
   it('keeps the picked heading font on Tabbed boxes unless Pill Titles is chosen', () => {
     expect(customPageStyle({ ...DEFAULT_CUSTOM_CHOICES, surface: 'tabbed' }).heading).toBe('custom');
+  });
+});
+
+describe('Side by Side policies in Custom (owner, 2026-12-01)', () => {
+  it('lays the policies two across, not as rows', () => {
+    expect(customPageStyle({ ...DEFAULT_CUSTOM_CHOICES, policies: 'side' }).policies).toBe('loungeGrid');
   });
 });
 
