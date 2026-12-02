@@ -586,8 +586,8 @@ export function PageSectionHeading({
       );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
-      // between two lit neon tubes in silver (owner, 12-01: "the
-      // lines in section as well").
+      // between two lit neon tubes in the accent's complement (owner,
+      // 12-01: "the lines in section as well"; 12-02: complementary)
       const { tube, glow } = chromeGlow(accent, isDarkColor(palette.background));
       const line = [headingStyles.chromeLine, { backgroundColor: tube }, glowShadow(glow, 0.7)];
       return (
@@ -1442,6 +1442,14 @@ function PageSectionSurface({
  *  SectionFrame instead. */
 export function framesOwnSections(style: PageStyle | undefined): boolean {
   return style?.cards === "rail" || style?.cards === "window";
+}
+
+/** Whether the price list goes in a PageSection box like every other section,
+ *  rather than its heading sitting straight on the page: Velvet's outlined box
+ *  with its pill in the top line (owner, 2026-12-02: services "in the same
+ *  container as booking policies"). */
+export function boxesServices(style: PageStyle | undefined): boolean {
+  return style?.cards === "velvetTab";
 }
 
 /**

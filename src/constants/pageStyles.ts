@@ -142,7 +142,7 @@ export type PageHeading =
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
   | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
-  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in your accent (Chrome)
+  | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in your accent's complementary colour (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
   | 'scriptLegend' // a handwritten title set into the top line of a fine outlined box (Monogram)
@@ -492,8 +492,7 @@ export type PagePattern =
   | 'glow'    // a soft wash of the accent from the top left corner (Retreat)
   | 'lined'  // ruled lines across the page, like a ledger (Ledger)
   | 'dotGrid' // a faint dot grid, like planner paper (Planner)
-  | 'osGrid' // a fine square grid of lines, like a computer desktop (Desktop)
-  | 'curtain'; // soft folds of a curtain, dark and lit stripes down the page (Velvet)
+  | 'osGrid'; // a fine square grid of lines, like a computer desktop (Desktop)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -987,7 +986,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
-    key: 'chrome', name: 'Chrome', description: 'Neon-lit in your colour: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
+    key: 'chrome', name: 'Chrome', description: 'Neon-lit in a colour that complements yours: two of your photos as tilted polaroids, your name in lit capitals, neon lines between sections',
     heading: 'chromeRule', cards: 'open', policies: 'divided', logo: 'circle',
     hero: 'chromeFrames', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -1069,7 +1068,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'velvetTab', cards: 'velvetTab', policies: 'hairline', logo: 'circle',
     hero: 'velvetCurtain', aboutInHero: false, metalRows: true, buttonShape: 'metalPill',
     // Owner, 2026-12-01: the curtain "all the way down", not just the top.
-    curtainPage: true, pagePattern: 'curtain',
+    // Owner, 2026-12-02: no pattern on the content area, only the curtain
+    // behind the whole page.
+    curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 
