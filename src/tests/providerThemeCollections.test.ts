@@ -170,14 +170,14 @@ describe('hero finish in profile_theme', () => {
       finish: 'split',
       shape: 'rounded',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '',
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
     });
   });
 
   it('reads keys saved before the finish existed as a blend', () => {
-    expect(parseThemeKey('clay|#F8ECF0')).toEqual({ base: 'clay', sheet: '#F8ECF0', finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '' });
-    expect(parseThemeKey('app')).toEqual({ base: 'app', sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '' });
-    expect(parseThemeKey(null)).toEqual({ base: null, sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '' });
+    expect(parseThemeKey('clay|#F8ECF0')).toEqual({ base: 'clay', sheet: '#F8ECF0', finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
+    expect(parseThemeKey('app')).toEqual({ base: 'app', sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
+    expect(parseThemeKey(null)).toEqual({ base: null, sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
   });
 
   it('round-trips Sheen, which builds before it read as a blend', () => {
@@ -187,7 +187,7 @@ describe('hero finish in profile_theme', () => {
       finish: 'sheen',
       shape: 'rounded',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '',
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
     });
   });
 
@@ -198,7 +198,7 @@ describe('hero finish in profile_theme', () => {
   it('keeps a custom set readable with a finish on the end', () => {
     const base = encodeCustomTheme('#1D4A3C', '#FCFBFA', '#A98235');
     const key = encodeThemeKey(base, '#FBF6EC', 'solid');
-    expect(parseThemeKey(key)).toEqual({ base, sheet: '#FBF6EC', finish: 'solid', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '' });
+    expect(parseThemeKey(key)).toEqual({ base, sheet: '#FBF6EC', finish: 'solid', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
     expect(resolveProviderTheme(key).accent).toBe('#A98235');
   });
 
@@ -306,7 +306,7 @@ describe('card shape in profile_theme', () => {
       finish: 'glow',
       shape: 'square',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '',
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
     });
   });
 

@@ -74,7 +74,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '',
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
     });
   });
 
@@ -1679,5 +1679,32 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
     expect(pale.heroText).toBe('#26201E');
     const dark = buildProviderPagePalette(provider(encodeThemeKey('app', '#1A1513', undefined, undefined, 'typeset')) as never);
     expect(dark.heroText).toBe('#FFFFFF');
+  });
+});
+
+describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
+  it('saves the choice in the theme key on Typeset only, and reads it back', () => {
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true);
+    expect(key.split('|')[6]).toBe('script');
+    expect(parseThemeKey(key).scriptTitles).toBe(true);
+    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'typeset')).scriptTitles).toBe(false);
+    // Any other style ignores it, and Monogram's letters are never read as it.
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'collage', undefined, undefined, undefined, true)).not.toContain('script');
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|monogram|melt|script`).scriptTitles).toBe(false);
+  });
+
+  it('swaps Typeset\'s heavy caps for Serenade\'s script pill and leaves the rest of the page as it was', () => {
+    const plain = getPageStyle('typeset');
+    const script = getPageStyle('typeset', undefined, undefined, true);
+    expect(plain.heading).toBe('heavyCaps');
+    expect(script.heading).toBe(getPageStyle('serenade').heading);
+    expect({ ...script, heading: plain.heading }).toEqual(plain);
+    // Other styles keep their own titles whatever is passed.
+    expect(getPageStyle('collage', undefined, undefined, true).heading).toBe('heavyCaps');
+  });
+
+  it('reaches the page through the palette', () => {
+    const provider = { ...samplePageProvider('typeset'), profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true) };
+    expect(buildProviderPagePalette(provider as never).pageStyle.heading).toBe('scriptTab');
   });
 });

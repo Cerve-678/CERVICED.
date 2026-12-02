@@ -162,6 +162,8 @@ export default function BrandingScreen({ navigation }: any) {
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
   // Monogram's letters (Name tab); '' takes the initials of their name.
   const [monogramLetters, setMonogramLetters] = useState('');
+  // Typeset's section titles in Serenade's script (Layout tab).
+  const [scriptTitles, setScriptTitles]       = useState(false);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -236,12 +238,13 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
+        setScriptTitles(cachedScriptTitles);
         setSheetColor(sheet);
         setHeroFinish(finish);
         finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
@@ -270,12 +273,13 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
+          setScriptTitles(savedScriptTitles);
           setSheetColor(sheet);
           setHeroFinish(finish);
           finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
@@ -490,7 +494,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -543,7 +547,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -555,6 +559,7 @@ export default function BrandingScreen({ navigation }: any) {
     policyLook,
     customChoices,
     monogramLetters,
+    scriptTitles,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -1067,6 +1072,41 @@ export default function BrandingScreen({ navigation }: any) {
             />
           )}
 
+          {part === 'layout' && pageStyle === 'typeset' && (
+            // Typeset's section titles: its own heavy capitals, or Serenade's
+            // script in a pill (owner, 2026-12-02).
+            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+              <Text style={[styles.sectionTitle, { color: P.text }]}>Section titles</Text>
+              <Text style={[styles.sectionSub, { color: P.sub }]}>
+                How the titles of your sections are written: About, Policies, Services and the rest.
+              </Text>
+              <View style={styles.titleChoiceRow}>
+                {([false, true] as const).map(script => {
+                  const on = scriptTitles === script;
+                  return (
+                    <TouchableOpacity
+                      key={script ? 'script' : 'caps'}
+                      style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        setScriptTitles(script);
+                      }}
+                      activeOpacity={0.85}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={script ? 'Script, as on Serenade' : 'Heavy capitals'}
+                    >
+                      <Text style={[script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }]} numberOfLines={1}>
+                        {script ? 'Book a Service' : 'BOOK A SERVICE'}
+                      </Text>
+                      <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{script ? 'Script' : 'Heavy capitals'}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
           {part === 'name' && pageStyle === 'monogram' && (
             // Monogram's top draws these letters: the first as a tall capital,
             // the second in script across it. Empty takes their initials.
@@ -1333,6 +1373,11 @@ const styles = StyleSheet.create({
   portraitPlus: { fontSize: 30, lineHeight: 34 },
   portraitActions: { gap: 12 },
   portraitAction: { fontFamily: 'BakbakOne-Regular', fontSize: 14 },
+  titleChoiceRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  titleChoice: { flex: 1, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 4 },
+  titleChoiceCaps: { fontFamily: 'Archivo-ExtraBold', fontSize: 13 },
+  titleChoiceScript: { fontFamily: 'GreatVibes_400Regular', fontSize: 20, lineHeight: 26, paddingHorizontal: 4 },
+  titleChoiceLabel: { fontSize: 11 },
   monogramInput: {
     borderWidth: 1,
     borderRadius: 12,
