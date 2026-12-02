@@ -13,7 +13,7 @@ describe('GlowText halo room', () => {
         Lash & Brow
       </GlowText>,
     );
-    const texts = UNSAFE_getAllByType(Text).map(t => StyleSheet.flatten(t.props.style));
+    const texts = UNSAFE_getAllByType(Text).map(t => StyleSheet.flatten(t.props['style']));
     const crisp = texts[texts.length - 1]!;
     const halos = texts.slice(0, -1);
     expect(halos).toHaveLength(2);
