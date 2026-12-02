@@ -1385,11 +1385,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // (user, 2026-11-23).
   // Booking needs the provider's Stripe setup finished: a booking can't be
   // paid for before then. Link-only providers take bookings on their own
-  // site, so their Book stays.
+  // site, so their Book stays. The owner's own preview shows Book either way
+  // (user, 2026-12-02: "I can't see the book button" in the preview), since
+  // it's there to show how the page looks, and its Book can't be tapped.
   const onlineBookingOpen = provider ? provider.isLinkOnly || provider.takesOnlinePayment : false;
   const canBookNow = canBookProvider && onlineBookingOpen;
   const showBookButtons =
-    (canBookProvider || (asOwnPreview && viewerChecked && providerDbId !== null)) && onlineBookingOpen;
+    (canBookProvider && onlineBookingOpen) || (asOwnPreview && viewerChecked && providerDbId !== null);
 
   // A provider-only account reaches this screen by scanning someone's QR code.
   // It sees what clients see, but Bookings, Cart and Chat don't exist in the
@@ -3646,7 +3648,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       onToggleExpanded={toggleServiceExpanded}
       onOpenImages={openImageViewer}
       canBook={showBookButtons}
-      onlineBookingPending={provider ? !onlineBookingOpen : false}
+      onlineBookingPending={provider && !asOwnPreview ? !onlineBookingOpen : false}
       bookDisplayOnly={asOwnPreview}
       takingBookings={takingBookings}
       serviceFullyBooked={serviceFullyBooked}

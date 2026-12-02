@@ -178,7 +178,7 @@ Curated: [[Notifications]] · **259 files**
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **131 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
-- `src/screens/provider/ProviderMyProfileScreen.tsx` _(54)_
+- `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(44)_
 - `src/screens/provider/InfoRegScreen.tsx` _(37)_

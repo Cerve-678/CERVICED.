@@ -281,10 +281,10 @@ export const COLLAGE_TITLES: Record<PageSectionKey, string> = {
   disclaimer: "DISCLAIMER",
 };
 
-/** Collage's thin spaced overline, over the titles that had one ("ALL ABOUT OUR"). */
+/** Collage's thin spaced overline, over the titles that had one ("ALL ABOUT OUR").
+ *  Reviews has none (owner, 2026-12-02: that line came off every style). */
 export const COLLAGE_OVERLINES: Partial<Record<PageSectionKey, string>> = {
   policies: "ALL ABOUT OUR",
-  reviews: "KIND WORDS",
   faq: "FREQUENTLY ASKED",
   aftercare: "LOOKING AFTER IT",
 };
@@ -294,7 +294,7 @@ export const ESTABLISHED_WORDS: Record<PageSectionKey, string> = {
   about: "Hello",
   policies: "Important",
   services: "Treatments",
-  reviews: "Kind Words",
+  reviews: "Reviews",
   hours: "Hours",
   contact: "Find Me",
   info: "Good to Know",
