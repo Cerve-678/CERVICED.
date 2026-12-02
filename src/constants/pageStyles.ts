@@ -492,8 +492,7 @@ export type PagePattern =
   | 'glow'    // a soft wash of the accent from the top left corner (Retreat)
   | 'lined'  // ruled lines across the page, like a ledger (Ledger)
   | 'dotGrid' // a faint dot grid, like planner paper (Planner)
-  | 'osGrid' // a fine square grid of lines, like a computer desktop (Desktop)
-  | 'curtain'; // soft folds of a curtain, dark and lit stripes down the page (Velvet)
+  | 'osGrid'; // a fine square grid of lines, like a computer desktop (Desktop)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -1069,7 +1068,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'velvetTab', cards: 'velvetTab', policies: 'hairline', logo: 'circle',
     hero: 'velvetCurtain', aboutInHero: false, metalRows: true, buttonShape: 'metalPill',
     // Owner, 2026-12-01: the curtain "all the way down", not just the top.
-    curtainPage: true, pagePattern: 'curtain',
+    // Owner, 2026-12-02: no pattern on the content area, only the curtain
+    // behind the whole page.
+    curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
 

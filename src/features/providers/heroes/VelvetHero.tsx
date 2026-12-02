@@ -3,8 +3,8 @@
 // The Velvet page style (pageStyles hero 'velvetCurtain', heading 'velvetTab',
 // cards 'velvetTab', buttonShape 'metalPill', metalRows), after the owner's
 // bylaideldn booking page (2026-12-01, mockup Velvet.html): a curtain of soft
-// light down the whole page (VelvetCurtain behind everything, and the
-// 'curtain' page pattern over the content area), the whole name together in
+// light down the whole page (VelvetCurtain behind everything; the content
+// area itself is plain, owner 2026-12-02), the whole name together in
 // a big script filled with brushed metal (owner, 2026-12-01: "the business
 // name should be together", in cursive), and the hours, contact and Book
 // buttons as brushed-metal pills. The metal
@@ -82,6 +82,15 @@ export function VelvetCurtain({ heroColour, style }: { heroColour: string; style
   );
 }
 
+/** How wide a line of the name is in Great Vibes, in sizes, with room for its swashes. */
+export function velvetLineWidth(line: string): number {
+  return scriptWidth(line) * 1.12;
+}
+
+/** Room round the name for the swashes and tails past its letters, which the
+ *  phone's SVG would otherwise crop (owner, 2026-12-02: the name "is cut off"). */
+const NAME_BLEED = 28;
+
 export function VelvetHero({
   name,
   kicker,
@@ -106,10 +115,10 @@ export function VelvetHero({
 }) {
   const stops = velvetNameStops(accent, heroIsDark);
   // Great Vibes' capitals are swashes about a size wide and its small letters
-  // a third, so the fit works from this name's own measured width (Object's
-  // table), with room for the swashes at each end.
+  // a third, so each line is fitted from its own measured width (Object's
+  // table), with room for the swashes at each end. Measuring the whole name
+  // once and sharing it out let a line of capitals ("BKN") run off the edge.
   const text = name.trim();
-  const advance = text.length > 0 ? (scriptWidth(text) / text.length) * 1.12 : 0.4;
   return (
     <View style={styles.wrap}>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
@@ -118,11 +127,12 @@ export function VelvetHero({
             text={text}
             fontFamily="GreatVibes_400Regular"
             fontSize={70}
-            advance={advance}
+            measure={velvetLineWidth}
             stops={stops}
             depth={0}
             lineRatio={1.7}
             maxLines={2}
+            bleed={NAME_BLEED}
           />
         </View>
         {tick}

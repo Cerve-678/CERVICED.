@@ -42,6 +42,7 @@ import {
   AboutSignOff,
   SectionFrame,
   framesOwnSections,
+  boxesServices,
 } from "../ProfilePageStyle";
 import {
   ProviderAdditionalInfoSection,
@@ -604,6 +605,16 @@ export function ProviderPageSheet({
             ) : null}
             {renderServices()}
           </SectionFrame>
+        ) : boxesServices(pageStyle) ? (
+          // Velvet: the price list in the same outlined box as the policies.
+          <PageSection section="services" palette={servicesPalette}>
+            {!takingBookings && closureReason ? (
+              <Text style={{ color: sheetInk(servicesPalette.background).sub, fontSize: 13, marginBottom: 10 }}>
+                {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
+              </Text>
+            ) : null}
+            {renderServices()}
+          </PageSection>
         ) : (
         <>
         {pageStyle.heading === "plain" ? (

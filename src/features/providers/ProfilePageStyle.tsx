@@ -1444,6 +1444,14 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
   return style?.cards === "rail" || style?.cards === "window";
 }
 
+/** Whether the price list goes in a PageSection box like every other section,
+ *  rather than its heading sitting straight on the page: Velvet's outlined box
+ *  with its pill in the top line (owner, 2026-12-02: services "in the same
+ *  container as booking policies"). */
+export function boxesServices(style: PageStyle | undefined): boolean {
+  return style?.cards === "velvetTab";
+}
+
 /**
  * The frame round a section on a style that framesOwnSections:
  *   - Stepped: beside a solid rail in the page's ink, its title turned on its
