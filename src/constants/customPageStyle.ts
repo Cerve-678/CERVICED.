@@ -87,12 +87,12 @@ export const CUSTOM_TEXT_FONTS: readonly CustomFont[] = [
   { key: 'varela', name: 'Varela', fontFamily: 'VarelaRound_400Regular' },
 ];
 
-export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver' | 'pill';
+export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver' | 'pill' | 'heavyCaps';
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory'
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -157,6 +157,8 @@ export const CUSTOM_HEADING_STYLES: readonly CustomPartOption<CustomHeadingStyle
   { key: 'silver', name: 'Silver Caps', description: 'Engraved capitals in polished silver chrome' },
   // Owner, 2026-12-01: Velvet's titles.
   { key: 'pill', name: 'Pill Titles', description: 'In an outlined pill, light then bold capitals' },
+  // Owner, 2026-12-02: "add collage heading to custom".
+  { key: 'heavyCaps', name: 'Heavy Caps', description: 'Heavy wide capitals, centred, a fine line over some' },
 ];
 
 export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] = [
@@ -188,6 +190,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'works', name: 'The Works', description: 'Two across, no photos: a number, the name in italics, a big price' },
   // Owner, 2026-12-01: Velvet's brushed-metal Book buttons.
   { key: 'metal', name: 'Metal Buttons', description: 'Each service with its photo, a brushed-metal Book' },
+  // Owner, 2026-12-02: Collage's services.
+  { key: 'inkBoxes', name: 'Colour Boxes', description: 'No photos: each in a round box of your colour, a square Book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -331,7 +335,7 @@ function pick<K extends string>(options: readonly CustomPartOption<K>[], value: 
 
 /** The heading style's one-letter code. '0' and '1' are what "as typed" and
  *  "spaced caps" were saved as before there were more. */
-const HEADING_CODES: Record<CustomHeadingStyle, string> = { typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's', silver: 'm', pill: 'p' };
+const HEADING_CODES: Record<CustomHeadingStyle, string> = { typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's', silver: 'm', pill: 'p', heavyCaps: 'h' };
 
 /**
  * "plain~prata~jura~0" while the parts are still the look's own (so a page
@@ -421,6 +425,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   cards: { serviceLayout: 'insertCards' },        // the Insert Cards mockup
   works: { serviceLayout: 'works', buttonShape: 'visit' }, // Exhibition (removed 2026-12-01)
   metal: { buttonShape: 'metalPill' },            // Velvet
+  inkBoxes: { serviceLayout: 'inkRows', buttonShape: 'square' }, // Collage
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
@@ -444,8 +449,9 @@ export function customPageStyle(choices: CustomChoices): PageStyle {
     key: 'custom',
     name: 'Custom',
     description: 'Your own layout and fonts',
-    // Pill Titles are Velvet's own pills; every other style draws the title in the picked font.
-    heading: choices.headingStyle === 'pill' ? 'velvetTab' : 'custom',
+    // Pill Titles are Velvet's own pills and Heavy Caps are Collage's own
+    // titles; every other style draws the title in the picked font.
+    heading: choices.headingStyle === 'pill' ? 'velvetTab' : choices.headingStyle === 'heavyCaps' ? 'heavyCaps' : 'custom',
     ...TOP_SWITCHES[choices.top],
     cards: SURFACE_CARDS[choices.surface],
     policies: POLICY_LAYOUTS[choices.policies],

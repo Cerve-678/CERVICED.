@@ -328,3 +328,20 @@ describe('Side by Side policies in Custom (owner, 2026-12-01)', () => {
   });
 });
 
+
+describe('Collage\'s headings and services in Custom (owner, 2026-12-02: "add collage heading to custom and service area")', () => {
+  it('Heavy Caps draws Collage\'s own titles, and saves', () => {
+    const choices = { ...DEFAULT_CUSTOM_CHOICES, headingStyle: 'heavyCaps' as const };
+    expect(customPageStyle(choices).heading).toBe(getPageStyle('collage').heading);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it('Colour Boxes lays services out as Collage does, with its square Book, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'inkBoxes');
+    const style = customPageStyle(choices);
+    const collage = getPageStyle('collage');
+    expect(style.serviceLayout).toBe(collage.serviceLayout);
+    expect(style.buttonShape).toBe(collage.buttonShape);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});
