@@ -45,10 +45,12 @@ import {
   emptyTagGroups,
   hasNoTags,
   mergeTagGroups,
+  normalizeAudiences,
   parseTypedTags,
   suggestServiceDetails,
   tagLabel,
-  type ServiceAudienceValue,
+  toggleAudience,
+  type ServiceAudienceKey,
   type ServiceTagGroups,
 } from './serviceTags';
 import { formatLatestStart, latestStartToEditor } from '../../utils/latestStart';
@@ -80,7 +82,7 @@ export interface ServiceEditorValue {
   isActive: boolean;
   /** As stored. Only offered here while the service has none (see above). */
   tags: ServiceTagGroups;
-  audience: ServiceAudienceValue;
+  audiences: ServiceAudienceKey[];
 }
 
 /** What a service row looks like coming in. Strings, because that's what the
@@ -97,7 +99,7 @@ export function toEditorValue(service: {
   outcome_tags?: string[] | null;
   occasion_tags?: string[] | null;
   trend_names?: string[] | null;
-  audience?: Exclude<ServiceAudienceValue, ''> | null;
+  audiences?: readonly string[] | null;
 }): ServiceEditorValue {
   return {
     name: service.name,
@@ -113,7 +115,7 @@ export function toEditorValue(service: {
       occasionTags: service.occasion_tags ?? [],
       trendNames: service.trend_names ?? [],
     },
-    audience: service.audience ?? '',
+    audiences: normalizeAudiences(service.audiences),
   };
 }
 
@@ -144,7 +146,7 @@ export const EMPTY_SERVICE_VALUE: ServiceEditorValue = {
   description: '',
   isActive: true,
   tags: emptyTagGroups(),
-  audience: '',
+  audiences: [],
 };
 
 /** Latest-start choices: on the hour, 9am to 8pm. A stored time off this grid
@@ -156,7 +158,7 @@ function latestStartChoices(current: string): string[] {
   return [...LATEST_START_HOURS, current].sort();
 }
 
-const AUDIENCE_OPTIONS: { value: Exclude<ServiceAudienceValue, ''>; label: string }[] = [
+const AUDIENCE_OPTIONS: { value: ServiceAudienceKey; label: string }[] = [
   { value: 'everyone', get label() { return tr('providerProfile.ui.everyone'); } },
   { value: 'women', get label() { return tr('providerProfile.opt.women'); } },
   { value: 'men', get label() { return tr('providerProfile.opt.men'); } },
@@ -187,18 +189,18 @@ function validateServiceValue(value: ServiceEditorValue): string | null {
  *  know what it is and for Search to find it. Existing services are never
  *  blocked on these, so a price change can't be held up by an old service's
  *  missing tags; the My Services review card asks for those instead. */
-function findabilityProblem(value: ServiceEditorValue, tags: ServiceTagGroups, audience: ServiceAudienceValue): string | null {
+function findabilityProblem(value: ServiceEditorValue, tags: ServiceTagGroups, audiences: readonly ServiceAudienceKey[]): string | null {
   const problem = descriptionProblem(value.description, value.name);
   if (problem) return DESCRIPTION_PROBLEM_COPY[problem];
   if (hasNoTags(tags)) return 'Tick at least one tag, so clients searching for it can find this service.';
-  if (!audience) return 'Choose who this service is for.';
+  if (audiences.length === 0) return 'Choose who this service is for.';
   return null;
 }
 
 function toDraft(
   value: ServiceEditorValue,
   isNew: boolean,
-  findability: { tags: ServiceTagGroups | null; audience: ServiceAudienceValue },
+  findability: { tags: ServiceTagGroups | null; audiences: ServiceAudienceKey[] },
 ): MyServiceDraft {
   return {
     name: value.name.trim(),
@@ -209,7 +211,7 @@ function toDraft(
     description: value.description.trim() || null,
     ...(isNew ? {} : { isActive: value.isActive }),
     ...(findability.tags ? { tags: findability.tags } : {}),
-    ...(findability.audience ? { audience: findability.audience } : {}),
+    ...(findability.audiences.length ? { audiences: findability.audiences } : {}),
   };
 }
 
@@ -268,7 +270,7 @@ export default function ServiceEditorSheet({
   }, [visible, initial]);
 
   const offerTags = isNew || hasNoTags(initial.tags);
-  const offerAudience = isNew || !initial.audience;
+  const offerAudience = isNew || initial.audiences.length === 0;
 
   const suggestion = useMemo(
     () => suggestServiceDetails({ name: value.name, categoryName, fallbackKind }),
@@ -278,9 +280,10 @@ export default function ServiceEditorSheet({
     () => (tagsTouched ? value.tags : mergeTagGroups(initial.tags, suggestion)),
     [tagsTouched, value.tags, initial.tags, suggestion],
   );
-  const audience: ServiceAudienceValue = audienceTouched
-    ? value.audience
-    : initial.audience || suggestion.audience;
+  const audiences = useMemo<ServiceAudienceKey[]>(() => {
+    if (audienceTouched) return value.audiences;
+    return initial.audiences.length > 0 ? initial.audiences : suggestion.audiences;
+  }, [audienceTouched, value.audiences, initial.audiences, suggestion.audiences]);
 
   // Ticked first, then what's worth a tap, then (only when nothing could be
   // read from the name) the category's first few technique tags to start
@@ -348,7 +351,7 @@ export default function ServiceEditorSheet({
   const readyDraft = useCallback((): MyServiceDraft | null => {
     const problem =
       validateServiceValue(value) ??
-      (isNew ? findabilityProblem(value, tags, audience) : null);
+      (isNew ? findabilityProblem(value, tags, audiences) : null);
     if (problem) {
       setError(problem);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
@@ -357,9 +360,9 @@ export default function ServiceEditorSheet({
     setError(null);
     return toDraft(value, isNew, {
       tags: offerTags && !hasNoTags(tags) ? tags : null,
-      audience: offerAudience ? audience : '',
+      audiences: offerAudience ? audiences : [],
     });
-  }, [value, isNew, tags, audience, offerTags, offerAudience]);
+  }, [value, isNew, tags, audiences, offerTags, offerAudience]);
 
   const handleSave = useCallback(() => {
     const draft = readyDraft();
@@ -629,7 +632,7 @@ export default function ServiceEditorSheet({
                 <Text style={[styles.label, { color: pageInk.sub }]}>WHO’S IT FOR?</Text>
                 <View style={styles.chipGrid}>
                   {AUDIENCE_OPTIONS.map(option => {
-                    const on = audience === option.value;
+                    const on = audiences.includes(option.value);
                     return (
                       <TouchableOpacity
                         key={option.value}
@@ -640,11 +643,12 @@ export default function ServiceEditorSheet({
                         onPress={() => {
                           Haptics.selectionAsync().catch(() => {});
                           setAudienceTouched(true);
-                          setValue(v => ({ ...v, audience: on ? '' : option.value }));
+                          const next = toggleAudience(audiences, option.value);
+                          setValue(v => ({ ...v, audiences: next }));
                         }}
                         activeOpacity={0.75}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: on }}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
                       >
                         <Text style={[styles.chipText, { color: on ? accentInk : palette.text }]}>{option.label}</Text>
                       </TouchableOpacity>

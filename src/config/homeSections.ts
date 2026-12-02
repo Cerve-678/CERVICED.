@@ -55,7 +55,7 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     id: 'male-services',
     title: 'MALE SERVICES',
     // maleProviders is providers with service_category === 'MALE' widened by
-    // any provider with at least one service tagged services.audience ===
+    // any provider with at least one service tagged services.audiences containing
     // 'men' — see HomeScreen.tsx's maleServiceProviderIds. Not gated here on
     // that widening directly since data.maleProviders already reflects it.
     //
