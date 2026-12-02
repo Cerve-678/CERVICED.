@@ -217,6 +217,12 @@ export interface BookingSheetProps {
   /** The last step's button in mode="add". The app adds to its Cart; the
    *  website has no cart and goes straight on to paying (src/web). */
   submitLabel?: string;
+  /** How the sheet comes and goes (default slide). The website passes 'none'
+   *  when it swaps this sheet for its checkout, or back, so one full-screen
+   *  sheet replaces the other in place instead of sliding over the page. */
+  animationType?: 'slide' | 'none';
+  /** Called once the sheet is on screen. */
+  onShow?: () => void;
   onSubmit: (result: BookingSheetResult) => void;
 }
 
@@ -236,6 +242,8 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   initial,
   consultationRequired,
   submitLabel,
+  animationType = 'slide',
+  onShow,
   onSubmit,
 }) => {
   const insets = useSafeAreaInsets();
@@ -752,7 +760,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   const showFullPaymentOption = !depositPolicy?.depositOnly;
 
   return (
-    <Modal visible={isVisible} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent={true} onRequestClose={onClose}>
+    <Modal visible={isVisible} animationType={animationType} onShow={onShow} transparent statusBarTranslucent navigationBarTranslucent={true} onRequestClose={onClose}>
       {/* The keyboard overlays the lower payment summary. Promo code stays
           put; Notes gets only a small local nudge for typing comfort. */}
       <View style={styles.overlay}>

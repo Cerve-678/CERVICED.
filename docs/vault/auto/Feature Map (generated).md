@@ -360,11 +360,12 @@ Curated: [[Payments]] · **140 files**
 - `src/contexts/CartContext.tsx` _(48)_
 - `src/features/cart/presentation.ts` _(45)_
 - `src/services/database/edgeFunctions.ts` _(43)_
-- `src/components/BookingSheet.tsx` _(37)_
+- `src/components/BookingSheet.tsx` _(38)_
 - `src/services/AvailabilityService.ts` _(33)_
 - `src/screens/client/PaymentMethodsScreen.tsx` _(32)_
 - `src/web/webCheckout.ts` _(31)_
 - `src/services/becca/capabilities/client.ts` _(28)_
+- `src/web/ProviderWebPage.tsx` _(23)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_
 - `src/services/databaseService.ts` _(19)_
 - `src/services/stripeService.ts` _(17)_
@@ -374,7 +375,6 @@ Curated: [[Payments]] · **140 files**
 - `src/screens/client/BookingDetailScreen.tsx` _(14)_
 - `src/screens/client/BookingsScreen.tsx` _(14)_
 - `src/features/cart/checkoutIntent.ts` _(13)_
-- `src/web/ProviderWebPage.tsx` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
 - `src/features/cart/requestHolds.ts` _(9)_
 - … +110 more

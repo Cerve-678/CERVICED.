@@ -5,7 +5,7 @@
 
 #generated
 
-**4730 functions** across **757 files**.
+**4733 functions** across **757 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -726,7 +726,7 @@
 ### `src/web/` (16)
 - `browserChrome.ts` — toHex · **useBrowserChromeColour** · **useHeroTopColour**
 - `ManageBookingPage.tsx` — cancel · cancelRefund · confirmCopy · gbp · **ManageBookingPage** · Notice · problemFor · read · Row · sendCode · useLinkKey
-- `ProviderWebPage.tsx` — additionalInfo · changeBooking · closeCheckout · contactDetails · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
+- `ProviderWebPage.tsx` — additionalInfo · bookingSheetShown · changeBooking · checkoutShown · closeBookingSheet · closeCheckout · contactDetails · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
 - `SiteApp.tsx` — page · SiteApp · SitePage
 - `SiteMessagePage.tsx` — **SiteLoadingPage** · **SiteMessagePage**
 - `sitePath.ts` — **parseSitePath**
@@ -736,7 +736,7 @@
 - `WebBlurView.tsx` — **BlurView** · webBackdropFilter
 - `webBooking.ts` — **sheetInitialFrom** · **summarizeWebBooking**
 - `webCheckout.ts` — **bookedMoneyLine** · **depositIsNonRefundable** · **dueNowLine** · **feeGroups** · **isRequestCheckout** · **serviceNeedsSafetyAck** · **sheetAmountPence** · **unsettledMessage** · **webCheckoutItem** · **webPayButtonLabel**
-- `WebCheckoutSheet.tsx` — summary · tokens · **WebCheckoutSheet**
+- `WebCheckoutSheet.tsx` — latest · tokens · **WebCheckoutSheet**
 - `webFonts.ts` — **declareAppFontsForBrowser** · **fontFaceCss** · fontUri
 - `WebPaymentStep.tsx` — backToReview · button · groups · holdTime · markInFlight · onWalletClick · pay · PayForm · PayPhase · release · setInFlight · settle · stripePromise · termsToggle · tick · **WebPaymentStep**
 - `webStripe.ts` — **getWebStripe**
