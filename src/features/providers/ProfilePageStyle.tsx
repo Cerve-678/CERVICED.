@@ -38,7 +38,7 @@ import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
-import { dollStops } from "./heroes/DollHero";
+import { PARISIENNE_DESCENT, dollStops } from "./heroes/DollHero";
 import { VEIL_INK } from "./heroes/SheerHero";
 import { signOffName } from "./heroes/MonogramHero";
 import { FlourishSwash } from "./heroes/FlourishHero";
@@ -568,6 +568,7 @@ export function PageSectionHeading({
             fontSize={46}
             advance={0.42}
             lineRatio={1.55}
+            descent={PARISIENNE_DESCENT}
             stops={dollStops(accent)}
             // A dark ink rim, as the name in the top has.
             outline="#1C1E22"
