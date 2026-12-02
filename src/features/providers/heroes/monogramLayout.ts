@@ -68,11 +68,15 @@ const THREE_SCRIPT_SIZE = 128;
 const ONE_CAPITAL_SIZE = 205;
 
 /** Two letters: the script starts this far across the capital's ink, so it
- *  covers the last 40% or so of it (owner, 2026-12-02: the letters "closer
- *  together" than #966's last quarter). */
-const TWO_OVERLAP = 0.58;
+ *  covers about half of it (owner, 2026-12-02: "closer together", then "the
+ *  second letter should overlap the first one a bit more"). */
+const TWO_OVERLAP = 0.48;
 /** Three letters: the script reaches this share of its own width over each
- *  capital, but never more than THREE_MAX_COVER of that capital. */
+ *  capital, but never more than its cap of that capital. It crosses the first
+ *  capital further than the last (owner, 2026-12-02: "overlap the first one a
+ *  bit more"). */
+const THREE_OVERLAP_FIRST = 0.32;
+const THREE_MAX_COVER_FIRST = 0.55;
 const THREE_OVERLAP = 0.24;
 const THREE_MAX_COVER = 0.42;
 /** How far each letter sits below the first capital's baseline, as a share of
@@ -148,7 +152,7 @@ function arrange(letters: string[]): Placed[] {
   const script = placed(second, "script", THREE_SCRIPT_SIZE, 0, THREE_SCRIPT_DROP * THREE_CAPITAL_SIZE);
   const scriptWidth = (script.m[1] - script.m[0]) * script.size;
   const capitalWidth = (p: Placed) => (p.m[1] - p.m[0]) * p.size;
-  const overLeft = Math.min(THREE_OVERLAP * scriptWidth, THREE_MAX_COVER * capitalWidth(left));
+  const overLeft = Math.min(THREE_OVERLAP_FIRST * scriptWidth, THREE_MAX_COVER_FIRST * capitalWidth(left));
   const overRight = Math.min(THREE_OVERLAP * scriptWidth, THREE_MAX_COVER * capitalWidth(right));
   const gap = scriptWidth - overLeft - overRight;
   script.x = inkRight(left) - overLeft - script.m[0] * script.size;
