@@ -279,10 +279,10 @@ Curated: [[Booking Flow]] · **313 files**
 
 ## Auth
 Curated: [[Contexts]] · **286 files**
-- `src/contexts/AuthContext.tsx` _(216)_
-- `src/services/database/account.ts` _(158)_
+- `src/contexts/AuthContext.tsx` _(254)_
+- `src/services/database/account.ts` _(188)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
-- `src/screens/auth/LoginScreen.tsx` _(140)_
+- `src/screens/auth/LoginScreen.tsx` _(143)_
 - `src/screens/shared/BeccaScreen.tsx` _(77)_
 - `supabase/storage_policies.sql` _(63)_
 - `src/screens/shared/AdminCreateAccountScreen.tsx` _(52)_
@@ -292,23 +292,23 @@ Curated: [[Contexts]] · **286 files**
 - `src/screens/auth/NewPasswordScreen.tsx` _(42)_
 - `src/i18n/catalogs/en/shared.ts` _(41)_
 - `src/screens/provider/ProviderAccountScreen.tsx` _(41)_
+- `src/services/biometricService.ts` _(40)_
 - `src/screens/auth/SignUpStep2Screen.tsx` _(39)_
 - `src/screens/shared/ChangePasswordScreen.tsx` _(38)_
 - `src/navigation/RootNavigation.tsx` _(36)_
 - `src/services/database/services.ts` _(36)_
 - `supabase/phase1_schema.sql` _(32)_
+- `src/screens/auth/EmailVerificationScreen.tsx` _(31)_
 - `src/services/database/becca.ts` _(31)_
 - `src/services/database/providers.ts` _(31)_
-- `src/screens/auth/EmailVerificationScreen.tsx` _(30)_
 - `src/services/beccaStorageService.ts` _(30)_
 - `src/screens/auth/WelcomeScreen.tsx` _(29)_
-- `src/services/biometricService.ts` _(29)_
 - `src/services/appleSignInRevocation.ts` _(27)_
 - `src/web/WebAccountStep.tsx` _(24)_
 - `src/services/database/adminMoney.ts` _(23)_
-- `src/services/databaseService.ts` _(21)_
+- `src/screens/shared/DevSettingsScreen.tsx` _(22)_
+- `src/services/databaseService.ts` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
-- `src/i18n/catalogs/fr/shared.ts` _(20)_
 - … +256 more
 
 ## Becca / AI

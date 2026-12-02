@@ -4,7 +4,7 @@ import { Alert, AppState } from 'react-native';
 import { Session } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { registerForPushNotifications, unregisterPushToken, startExpoGoNotificationBridge } from '../services/pushNotificationService';
-import { updateBiometricToken } from '../services/biometricService';
+import { disableBiometric, isBiometricEnabledFor, updateBiometricToken } from '../services/biometricService';
 import { registerModeSetter, resolveModeChange } from '../navigation/modeController';
 import {
   getUserProfileById,
@@ -18,6 +18,8 @@ import {
   clearUserStorageFolder,
   setAuthAutoRefresh,
   signOutCurrentSession,
+  signOutOnThisDeviceOnly,
+  refreshAuthSession,
   subscribeToAuthStateChanges,
   getProviderOwnershipForUserId,
   becomeFullMember as becomeFullMemberRpc,
@@ -150,6 +152,9 @@ interface AuthContextType {
   completeVerifiedSignup: (userData: UserData, verifiedSession: Session) => void;
   cancelSignupVerification: () => void;
   logout: () => Promise<void>;
+  /** Face ID sign-in: swaps the token saved behind Face ID for a session.
+   *  Throws if the token no longer works. */
+  signInWithFaceIdToken: (refreshToken: string) => Promise<void>;
   deleteClientProfile: () => Promise<void>;
   deleteProviderProfile: () => Promise<void>;
   updateUser: (partial: Partial<UserData>) => Promise<void>;
@@ -296,6 +301,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // When the sign-up code check started, or null when none is in progress.
   const signupVerificationRef = useRef<number | null>(null);
   const authSessionRef = useRef<Session | null>(null);
+  // True while the login screen's Face ID sign-in is running. That sign-in
+  // arrives as TOKEN_REFRESHED, not SIGNED_IN, so this is how the event tells
+  // it from an ordinary refresh (which must never sign anyone in).
+  const faceIdSignInRef = useRef(false);
 
   // Keep the saved copy current with every confirmed change to `user`,
   // including edits made in the app after launch.
@@ -382,7 +391,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // TOKEN_REFRESHED: session is already updated. Don't re-run loadUserProfile —
       // a concurrent second call races with INITIAL_SESSION and whichever finishes
       // last would overwrite activeMode non-deterministically.
-      if (event === 'TOKEN_REFRESHED') {
+      // Exception: the refresh signInWithFaceIdToken asked for is a sign-in,
+      // so it falls through below and loads the profile like any other.
+      const isFaceIdSignIn = event === 'TOKEN_REFRESHED' && !!session && faceIdSignInRef.current;
+      if (event === 'TOKEN_REFRESHED' && !isFaceIdSignIn) {
         if (!session) {
           profileLoadVersion.current += 1;
           intentionalLogoutRef.current = true;
@@ -392,7 +404,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(null);
           setIsLoading(false);
         } else if (session.refresh_token) {
-          updateBiometricToken(session.refresh_token).catch(() => {});
+          updateBiometricToken(session.refresh_token, session.user.id).catch(() => {});
         }
         return;
       }
@@ -425,6 +437,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setSession(session);
       if (session?.user) {
+        // The refresh used up the saved Face ID token; keep the new one.
+        if (isFaceIdSignIn && session.refresh_token) {
+          updateBiometricToken(session.refresh_token, session.user.id).catch(() => {});
+        }
         // verifyOtp emits SIGNED_IN before the verification screen has saved
         // the signup answers. Let that screen finish the write and open the app
         // from its confirmed data, without racing an extra profile read.
@@ -931,6 +947,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updated);
   }, [user, session]);
 
+  const signInWithFaceIdToken = useCallback(async (refreshToken: string) => {
+    faceIdSignInRef.current = true;
+    try {
+      await refreshAuthSession(refreshToken);
+    } finally {
+      faceIdSignInRef.current = false;
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     // Mark as intentional so the SIGNED_OUT event handler suppresses the alert
     intentionalLogoutRef.current = true;
@@ -972,14 +997,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await unregisterPushToken().catch(() => {});
     // Biometric enrollment intentionally survives logout — the entire point
     // of enabling Face ID is to skip password re-entry on the NEXT sign-in,
-    // and Face ID itself (not this flag) is the actual security gate. Wiping
-    // it here would erase it before that next sign-in ever happens. It's
+    // and Face ID itself (not this flag) is the actual security gate. It's
     // still cleared explicitly via the Settings toggle, and self-heals in
     // handleBiometricLogin if the stored token ever turns out to be invalid.
-    // Await signOut so the session is fully cleared in AsyncStorage before the
-    // function returns. If the app is killed immediately after logout, the session
-    // won't linger and re-log the user in on next launch.
-    await signOutCurrentSession().catch(err => logger.warn('signOut error:', err));
+    // With Face ID on, only this phone signs out: ending the session on the
+    // server would kill the token Face ID signs back in with. Either way the
+    // session is gone from storage before this returns, so killing the app
+    // straight after can't sign the user back in on next launch.
+    // Only for the account Face ID belongs to, and only once its latest token
+    // is safely saved; anything else ends the session on the server as usual.
+    const current = authSessionRef.current;
+    let keptForFaceId = false;
+    if (current?.refresh_token && await isBiometricEnabledFor(current.user.id).catch(() => false)) {
+      try {
+        await updateBiometricToken(current.refresh_token, current.user.id);
+        await signOutOnThisDeviceOnly();
+        keptForFaceId = true;
+      } catch (err) {
+        logger.warn('Face ID sign-out failed, signing out fully:', err);
+      }
+    }
+    if (!keptForFaceId) {
+      await signOutCurrentSession().catch(err => logger.warn('signOut error:', err));
+    }
   }, [user]);
 
   // Called from ReactivateAccountScreen when someone mid-grace-period logs
@@ -1029,6 +1069,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The session is still valid here (deletion only stamps the account), so
       // the revoke call can prove who is asking. Never throws.
       if (shouldRevokeAppleSignIn(session?.user)) await revokeAppleSignInForDeletion();
+      // Forget Face ID first, so logout ends the session rather than keeping it.
+      await disableBiometric().catch(() => {});
       await logout();
       return;
     }
@@ -1057,6 +1099,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The session is still valid here (deletion only stamps the account), so
       // the revoke call can prove who is asking. Never throws.
       if (shouldRevokeAppleSignIn(session?.user)) await revokeAppleSignInForDeletion();
+      // Forget Face ID first, so logout ends the session rather than keeping it.
+      await disableBiometric().catch(() => {});
       await logout();
       return;
     }
@@ -1070,14 +1114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoggedIn, isLoading, isSwitching, switchingTo, user, session, hatState,
     myProviderId, myProviderIdStatus, myBookingMode, becomeFullMember, enterFullMemberMode,
     switchMode, upgradeToProvider, addClientProfile, login,
-    beginSignupVerification, completeVerifiedSignup, cancelSignupVerification, logout,
+    beginSignupVerification, completeVerifiedSignup, cancelSignupVerification, logout, signInWithFaceIdToken,
     deleteClientProfile, deleteProviderProfile, updateUser,
     pendingReactivation, isReactivating, reactivateAccount, declineReactivation,
   }), [
     isLoggedIn, isLoading, isSwitching, switchingTo, user, session, hatState,
     myProviderId, myProviderIdStatus, myBookingMode, becomeFullMember, enterFullMemberMode,
     switchMode, upgradeToProvider, addClientProfile, login,
-    beginSignupVerification, completeVerifiedSignup, cancelSignupVerification, logout,
+    beginSignupVerification, completeVerifiedSignup, cancelSignupVerification, logout, signInWithFaceIdToken,
     deleteClientProfile, deleteProviderProfile, updateUser,
     pendingReactivation, isReactivating, reactivateAccount, declineReactivation,
   ]);

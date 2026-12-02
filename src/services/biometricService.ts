@@ -6,6 +6,9 @@ import * as SecureStore from 'expo-secure-store';
 // outright, which made every enableBiometric() call throw silently.
 const BIOMETRIC_ENABLED_KEY = 'biometric_enabled';
 const BIOMETRIC_TOKEN_KEY = 'biometric_refresh_token';
+// Whose sign-in the saved token is. Face ID belongs to one account: another
+// account signing in on the same phone must not overwrite it or keep it.
+const BIOMETRIC_USER_KEY = 'biometric_user_id';
 
 export async function isBiometricAvailable(): Promise<boolean> {
   try {
@@ -29,19 +32,32 @@ export async function isBiometricEnabled(): Promise<boolean> {
   return val === 'true';
 }
 
-export async function enableBiometric(refreshToken: string): Promise<void> {
+export async function enableBiometric(refreshToken: string, userId: string): Promise<void> {
   await SecureStore.setItemAsync(BIOMETRIC_TOKEN_KEY, refreshToken);
+  await SecureStore.setItemAsync(BIOMETRIC_USER_KEY, userId);
   await SecureStore.setItemAsync(BIOMETRIC_ENABLED_KEY, 'true');
 }
 
-export async function updateBiometricToken(refreshToken: string): Promise<void> {
-  const enabled = await isBiometricEnabled();
-  if (!enabled) return;
+/** True when Face ID is on and belongs to this account. Set-ups from before
+ *  the account was saved alongside have none; they count as this account's
+ *  and get it saved on the next updateBiometricToken. */
+export async function isBiometricEnabledFor(userId: string): Promise<boolean> {
+  if (!(await isBiometricEnabled())) return false;
+  const owner = await SecureStore.getItemAsync(BIOMETRIC_USER_KEY);
+  return owner === null || owner === userId;
+}
+
+/** Keeps the saved token current. Does nothing when Face ID is off or
+ *  belongs to another account. Throws if SecureStore can't save it. */
+export async function updateBiometricToken(refreshToken: string, userId: string): Promise<void> {
+  if (!(await isBiometricEnabledFor(userId))) return;
   await SecureStore.setItemAsync(BIOMETRIC_TOKEN_KEY, refreshToken);
+  await SecureStore.setItemAsync(BIOMETRIC_USER_KEY, userId);
 }
 
 export async function disableBiometric(): Promise<void> {
   await SecureStore.deleteItemAsync(BIOMETRIC_TOKEN_KEY);
+  await SecureStore.deleteItemAsync(BIOMETRIC_USER_KEY);
   await SecureStore.deleteItemAsync(BIOMETRIC_ENABLED_KEY);
 }
 
