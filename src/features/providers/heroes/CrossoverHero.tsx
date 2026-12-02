@@ -209,7 +209,7 @@ export function CrossoverHero({
             </View>
           </View>
         ) : (
-          <View style={styles.logoOnly}><View style={styles.logoNoGap}>{renderLogo(104)}</View></View>
+          <View style={styles.logoOnly}><View style={styles.logoNoGap}>{renderLogo(112)}</View></View>
         )}
       </View>
       {/* The stars, years and Stay updated side by side, wrapping if they don't fit. */}
@@ -218,10 +218,10 @@ export function CrossoverHero({
   );
 }
 
-const CIRCLE = 108;
+const CIRCLE = 120;
 /** How far the second photo circle drops below the first. */
-const CIRCLE_DROP = CIRCLE * 0.62;
-const LOGO_CIRCLE = 54;
+const CIRCLE_DROP = CIRCLE * 0.7;
+const LOGO_CIRCLE = 60;
 
 const styles = StyleSheet.create({
   title: { alignItems: "center", alignSelf: "center", marginBottom: 16, maxWidth: "100%" },
@@ -229,22 +229,22 @@ const styles = StyleSheet.create({
   // The script's loops reach past its letters and RN clips outside the text
   // box (and iOS clips a text shadow at it): a 1.5x line and room either side.
   script: { fontFamily: "MrsSaintDelafield-Regular", paddingHorizontal: 18, textAlign: "center" },
-  wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 16 },
+  wrap: { width: "100%", paddingHorizontal: 18, paddingBottom: 20 },
   top: { flexDirection: "row", alignItems: "center" },
-  left: { flex: 1, paddingTop: 4, paddingRight: 6, zIndex: 1 },
+  left: { flex: 1, paddingTop: 8, paddingRight: 6, zIndex: 1 },
   kicker: { fontFamily: "Montserrat-ExtraBold", fontSize: 8, lineHeight: 12, letterSpacing: 2.6 },
-  name: { fontFamily: "DMSerifDisplay-Regular", marginTop: 10, letterSpacing: -0.4 },
-  what: { fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 13, letterSpacing: 3, marginTop: 6 },
-  pin: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 12 },
+  name: { fontFamily: "DMSerifDisplay-Regular", marginTop: 16, letterSpacing: -0.4 },
+  what: { fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 13, letterSpacing: 3, marginTop: 8 },
+  pin: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 18 },
   pinText: { fontFamily: "Montserrat-ExtraBold", fontSize: 8, letterSpacing: 2.2, flexShrink: 1 },
-  circles: { width: CIRCLE + 36 },
+  circles: { width: CIRCLE + 40 },
   circle: { position: "absolute", width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, borderWidth: 3, overflow: "hidden" },
   circleOne: { top: 0, left: 0 },
-  circleTwo: { top: CIRCLE_DROP, left: 36 },
+  circleTwo: { top: CIRCLE_DROP, left: 40 },
   // A ring of the top's own colour round the logo, so it reads as cut over the photos.
   logoCircle: { position: "absolute", left: -6, padding: 3, borderRadius: LOGO_CIRCLE / 2 + 3 },
   // HeroLogo keeps 20pt under itself; taken back so it sits where it's put.
   logoNoGap: { marginBottom: -20 },
-  logoOnly: { width: 120, alignItems: "center", justifyContent: "center" },
-  foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 12, rowGap: 6, marginTop: 12 },
+  logoOnly: { width: 128, alignItems: "center", justifyContent: "center" },
+  foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 12, rowGap: 8, marginTop: 16 },
 });
