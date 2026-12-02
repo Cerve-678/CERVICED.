@@ -21,6 +21,7 @@ import { bookingConfirmationEmail, requestNotAcceptedEmail } from '../_shared/em
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { manageBookingUrl } from '../_shared/manageLink.ts';
+import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -62,7 +63,7 @@ serve(async (req) => {
       .from('bookings')
       .select(
         'id, user_id, customer_email, provider_name_snapshot, service_name_snapshot, ' +
-        'client_address, booking_date, booking_time, provider_id, ' +
+        'client_address, booking_date, booking_time, provider_id, service_id, ' +
         'booking_ref, base_price, promo_discount, service_charge, deposit_amount, amount_paid, payment_type, payment_status, status, is_emergency_request, declined_at',
       )
       .eq('id', bookingId)
@@ -126,13 +127,25 @@ serve(async (req) => {
       { data: provider },
       { data: addOns, error: addOnsError },
       { data: venueRows, error: venueError },
+      { data: photos },
     ] = await Promise.all([
       supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
       supabase.from('booking_add_ons').select('name_snapshot, price_snapshot').eq('booking_id', booking.id).limit(50),
       supabase.rpc('booking_released_venue', { p_booking_id: booking.id }),
+      // The photo in the email's oval: the provider's own work, from the
+      // same public portfolio their page shows. Decoration only, so a failed
+      // read just means no photo, never no email.
+      supabase
+        .from('portfolio_items')
+        .select('image_url, service_id, hero_order, is_featured')
+        .eq('provider_id', booking.provider_id)
+        .order('created_at', { ascending: false })
+        .limit(30),
     ]);
     if (addOnsError) throw addOnsError;
     if (venueError) throw venueError;
+
+    const photoUrl = pickBookingPhoto(photos ?? [], booking.service_id);
 
     const isMobile = provider?.business_type === 'mobile';
     const releasedAddress: string | null =
@@ -171,6 +184,7 @@ serve(async (req) => {
       manageUrl: booking.user_id
         ? await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id)
         : null,
+      photoUrl,
     });
 
     const res = await fetch('https://api.resend.com/emails', {

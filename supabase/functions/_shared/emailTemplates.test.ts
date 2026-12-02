@@ -398,18 +398,13 @@ describe('Supabase Auth code emails', () => {
       expect(email.html).toMatch(/\{\{ \.Token \}\} is your CERVICED/);
     });
 
-    it(`${name}: draws six boxes, and shows the code whole if it is not six digits`, () => {
-      for (let i = 0; i < 6; i++) {
-        expect(email.html).toContain(`{{ slice .Token ${i} ${i + 1} }}`);
-      }
-      // Slicing a shorter token fails the render, and Supabase then sends nothing.
-      const guard = email.html.indexOf('{{ if eq (len .Token) 6 }}');
-      const fallback = email.html.indexOf('{{ else }}');
-      expect(guard).toBeGreaterThan(-1);
-      expect(email.html.indexOf('{{ slice .Token 0 1 }}')).toBeGreaterThan(guard);
-      expect(email.html.indexOf('{{ slice .Token 5 6 }}')).toBeLessThan(fallback);
-      expect(email.html.indexOf('{{ .Token }}', fallback)).toBeGreaterThan(fallback);
-      expect(email.html.indexOf('{{ end }}')).toBeGreaterThan(fallback);
+    it(`${name}: shows the code whole, with nothing in it that can fail to render`, () => {
+      // Supabase has no fallback for a template that fails while rendering:
+      // the old per-digit boxes needed `slice` on the token, which fails on a
+      // token of another length, and then no email goes out at all.
+      expect(email.html).toContain('>{{ .Token }}<');
+      expect(email.html).not.toContain('slice .Token');
+      expect(email.html).not.toMatch(/\{\{ if /);
     });
 
     it(`${name}: names the address and has no script`, () => {
@@ -419,9 +414,9 @@ describe('Supabase Auth code emails', () => {
   }
 
   it('makes signup and reset different at a glance', () => {
-    const accentBox = 'bgcolor="#5C4033"';
-    expect(recoveryCodeEmail().html).toContain(accentBox);
-    expect(signupCodeEmail().html).not.toContain(accentBox);
+    expect(signupCodeEmail().html).toContain("Here's your code");
+    expect(recoveryCodeEmail().html).toContain("Here's your reset code");
+    expect(signupCodeEmail().html).not.toContain('reset');
   });
 
   it('does not tell someone they have an account when they may not', () => {
@@ -557,7 +552,7 @@ describe('the reminder email', () => {
       ...base, daysAhead: 1, where: { kind: 'venue', address: '12 Rose Street' }, dueAtAppointment: 53,
     });
     expect(subject).toBe('Tomorrow: Classic lash full set with Amara Lash Studio at 2:30pm');
-    expect(html).toContain('Your appointment is tomorrow');
+    expect(html).toContain('See you tomorrow');
     expect(html).toContain('12 Rose Street');
     expect(html).toContain('Due at appointment');
     expect(html).toContain('£53.00');
@@ -569,7 +564,7 @@ describe('the reminder email', () => {
     const { html } = appointmentReminderEmail({
       ...base, daysAhead: 2, where: { kind: 'not_yet' }, instructions: '  Come with clean lashes.\n No caffeine. ',
     });
-    expect(html).toContain('Your appointment is in 2 days');
+    expect(html).toContain('See you in 2 days');
     expect(html).toContain('Come with clean lashes. No caffeine.');
     expect(html).toContain('Shared before your appointment');
     expect(html).not.toContain('Due at appointment');

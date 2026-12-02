@@ -91,7 +91,9 @@ serve(async (req) => {
         .from('providers')
         // No email — the provider email is deliberately no longer a recipient,
         // so fetching it would just be dead weight.
-        .select('display_name, booking_mode')
+        // logo_url: the provider emails open on the provider's own logo when
+        // they have one (user, 2026-12-02). A public storage link.
+        .select('display_name, booking_mode, logo_url')
         .eq('user_id', user.id)
         .maybeSingle(),
     ]);
@@ -130,9 +132,11 @@ serve(async (req) => {
     // Raw, not escaped: the templates escape their own HTML interpolations and
     // keep the subject line as plain text. Escaping here escaped the subject
     // too, so a business with "&" in its name got "&amp;" in the inbox.
+    const logoUrl = provider?.logo_url?.trim().startsWith('https://') ? provider.logo_url.trim() : null;
     const providerParams = {
       name,
       ...(businessName ? { businessName } : {}),
+      logoUrl,
     };
 
     const { subject, html } = kind === 'provider_welcome'
