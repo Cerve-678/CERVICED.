@@ -662,12 +662,18 @@ Pay or PayPal.
   `after_refund_notify_client` on `booking_refunds`), unless a late-cancel
   notice or a refund-request update already gave them the amount. *Live since
   3 November (migration `20261102200000`).*
-- A client is never charged more than they originally paid.
-- **The most a provider can keep on a late cancellation** depends on what was
-  paid in the app: the whole deposit if the client paid a deposit, half the
-  service price if they paid in full. Policies and bookings saved as "Full
-  charge" now count as half, including bookings already made. Client Terms §13
-  and the provider Terms say so.
+- Settling a cancellation never takes more than the client originally paid.
+  The only charges on top are the fees in 2.5 and 2.5.1, which the client
+  agreed to at checkout and the provider charges by pressing a button.
+- **The most a provider can get on a late cancellation** is measured against
+  half the service price (plus add-ons), never against what was paid in the
+  app. Paid in full: at most half is kept and the rest refunded. Paid only a
+  deposit: the whole deposit is kept, and under **Half the price** the
+  provider may also charge the saved card the rest up to half (2.5.1; nothing
+  more if the deposit is already half or more). Under **Deposit kept** it's
+  the deposit alone. Policies and bookings saved as "Full charge" now count
+  as half, including bookings already made. Client Terms §12, §13 and §16 and
+  Provider Terms §8 say so.
 - **Cancellation window:** set by the provider (none, or 12, 24, 48 or 72
   hours before the appointment), from Policies or Automations; both now set
   the same window (`providers.cancellation_notice_hours`, from the next
