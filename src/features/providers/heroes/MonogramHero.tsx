@@ -3,8 +3,9 @@
 // The Monogram page style's hero (pageStyles hero 'monogram'), from the
 // owner's reference on 2026-11-30: a hair stylist's booking page in black ink
 // that opens on a calligraphic "AB" monogram over "HAIR UK". The provider
-// types their own one to three letters in Branding → Name (owner, 2026-11-30);
-// until they do, the initials of their name make it. One letter is a tall thin
+// types their own one to three letters in Branding → Name (owner, 2026-11-30),
+// in capitals or lowercase as they like; until they do, the initials of their
+// name make it, a capital then a lowercase script letter (2026-12-02). One letter is a tall thin
 // capital. Two: the capital, and a script one crossing its right side. Three,
 // like a classic monogram: the first and last as tall capitals, the middle in
 // script crossing between them (placed by ./monogramLayout). The full name follows in
@@ -33,6 +34,16 @@ export function monogramInitials(name: string): string[] {
     if (letters.length === 2) break;
   }
   return letters;
+}
+
+/**
+ * The monogram when they haven't typed their own: their initials, the first
+ * a capital and the script one lowercase ("Halo Lash" → H, l), a mix of
+ * capital and lowercase (owner, 2026-12-02). Letters they type keep the case
+ * they type them in.
+ */
+export function defaultMonogramLetters(name: string): string[] {
+  return monogramInitials(name).map((letter, index) => (index === 0 ? letter : letter.toLowerCase()));
 }
 
 /**
@@ -76,7 +87,7 @@ export function MonogramHero({
   /** Their Business Name Font for the name line, on Custom's Monogram top once they pick one. */
   pickedNameStyle?: TextStyle | null;
 }) {
-  const layout = monogramLayout(letters ? Array.from(letters) : monogramInitials(name));
+  const layout = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
     <View style={styles.wrap}>

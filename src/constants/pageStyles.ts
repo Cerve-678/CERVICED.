@@ -1171,13 +1171,13 @@ export function getPageStyle(key: string | null | undefined, custom?: CustomChoi
 export const MONOGRAM_MAX_LETTERS = 3;
 
 /** What a provider typed for their monogram, kept to letters (no spaces,
- *  numbers or the | the theme key is split on), at most three, in capitals. */
+ *  numbers or the | the theme key is split on), at most three, in the case
+ *  they typed: capitals, lowercase or a mix (owner, 2026-12-02). */
 export function cleanMonogramLetters(raw: string | null | undefined): string {
   return Array.from(raw ?? '')
     .filter(ch => /\p{L}/u.test(ch))
     .slice(0, MONOGRAM_MAX_LETTERS)
-    .join('')
-    .toUpperCase();
+    .join('');
 }
 
 /** Which section a heading belongs to, so a two-part heading can say something better than the bare title. */
