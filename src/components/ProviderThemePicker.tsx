@@ -7,6 +7,7 @@ import {
   PROVIDER_THEMES,
   SHEET_OPTIONS,
   THEME_COLLECTIONS,
+  isDarkColor,
 } from '../constants/providerThemes';
 import ColourWheelPicker from './ColourWheelPicker';
 import { tr } from '../i18n';
@@ -280,7 +281,9 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
       <View style={[styles.customPanel, { borderTopColor: sepColor }]}>
         <Text style={[styles.rowLabel, { color: subColor }]}>{tr('providerProfile.themePicker.contentArea')}</Text>
         <View style={styles.swatchRow}>
-          {SHEET_OPTIONS.map(opt => (
+          {SHEET_OPTIONS.map(opt => {
+            const selected = sheetColor === opt.color;
+            return (
             <TouchableOpacity
               key={opt.key}
               onPress={() => select(
@@ -290,17 +293,28 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
               )}
               style={styles.sheetOption}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={opt.name}
             >
               <View style={[
                 styles.sheetSwatch,
                 { backgroundColor: opt.color, borderColor },
-                sheetColor === opt.color && { borderColor: textColor, borderWidth: 2.5 },
-              ]} />
-              <Text style={[styles.optionName, { color: sheetColor === opt.color ? textColor : subColor }]}>
+                selected && { borderColor: textColor, borderWidth: 2.5 },
+              ]}>
+                {/* On Black, Brown, Wine and other dark areas the text-coloured
+                    border can vanish into the swatch, so the pick also gets a
+                    white ring inside it. */}
+                {selected && isDarkColor(opt.color) && (
+                  <View testID="sheet-dark-selected-ring" style={styles.sheetDarkRing} />
+                )}
+              </View>
+              <Text style={[styles.optionName, { color: selected ? textColor : subColor }]}>
                 {opt.name}
               </Text>
             </TouchableOpacity>
-          ))}
+            );
+          })}
         </View>
       </View>
     </View>
@@ -450,6 +464,13 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
+  },
+  sheetDarkRing: {
+    position: 'absolute',
+    top: 1.5, left: 1.5, right: 1.5, bottom: 1.5,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
 });
 
