@@ -746,7 +746,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.firedTerracottaWithADeepClay': 'Terre cuite avec un accent argile profond',
   'providerProfile.ui.warmSaffronIntoSandWithBakedClay': 'Safran chaud fondu dans le sable, avec un accent argile cuite',
   'providerProfile.ui.burntRustWithAnOliveAccent': 'Rouille brûlée avec un accent olive',
-  'providerProfile.ui.sunDriedAdobeWithARedEarth': 'Adobe séché au soleil avec un accent terre rouge',
   'providerProfile.ui.goldenOchreWithADarkUmber': 'Ocre doré avec un accent terre d’ombre foncé',
   'providerProfile.ui.deepCinnamonWithASoftSage': 'Cannelle profonde avec un accent sauge douce',
   'providerProfile.ui.seeAllRecentBookings': 'Voir toutes les réservations récentes',

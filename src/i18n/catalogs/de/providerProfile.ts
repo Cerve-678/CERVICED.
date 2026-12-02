@@ -741,7 +741,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.firedTerracottaWithADeepClay': 'Gebrannte Terrakotta mit tiefem Tonakzent',
   'providerProfile.ui.warmSaffronIntoSandWithBakedClay': 'Warmer Safran, der in Sand übergeht, mit gebranntem Tonakzent',
   'providerProfile.ui.burntRustWithAnOliveAccent': 'Gebrannter Rost mit Olivakzent',
-  'providerProfile.ui.sunDriedAdobeWithARedEarth': 'Sonnengetrockneter Lehm mit roter Erde als Akzent',
   'providerProfile.ui.goldenOchreWithADarkUmber': 'Goldener Ocker mit dunklem Umbraakzent',
   'providerProfile.ui.deepCinnamonWithASoftSage': 'Tiefer Zimt mit sanftem Salbeiakzent',
   'providerProfile.ui.seeAllRecentBookings': 'Alle letzten Buchungen ansehen',

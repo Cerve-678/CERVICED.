@@ -754,7 +754,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.firedTerracottaWithADeepClay': 'Wypalana terakota z akcentem głębokiej gliny',
   'providerProfile.ui.warmSaffronIntoSandWithBakedClay': 'Ciepły szafran przechodzący w piasek z akcentem wypalanej gliny',
   'providerProfile.ui.burntRustWithAnOliveAccent': 'Przypalona rdza z akcentem oliwki',
-  'providerProfile.ui.sunDriedAdobeWithARedEarth': 'Suszona w słońcu glina z akcentem czerwonej ziemi',
   'providerProfile.ui.goldenOchreWithADarkUmber': 'Złota ochra z akcentem ciemnej umbry',
   'providerProfile.ui.deepCinnamonWithASoftSage': 'Głęboki cynamon z akcentem łagodnej szałwii',
   'providerProfile.ui.seeAllRecentBookings': 'Zobacz wszystkie ostatnie rezerwacje',
