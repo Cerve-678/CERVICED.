@@ -1034,6 +1034,20 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     }
   });
 
+  it('places a script letter with a long tail by its letter, not its tail (owner, 2026-12-02: "f and j")', () => {
+    // Italiana's ink right and Pinyon's ink left above the baseline, in ems.
+    const capitalRight: Record<string, number> = { F: 0.468, G: 0.625, J: 0.223, P: 0.522 };
+    const scriptBodyLeft: Record<string, number> = { j: -0.109, f: -0.011, y: -0.026, g: 0.003 };
+    for (const letters of ['Fj', 'Gj', 'Jf', 'Py', 'Fg']) {
+      const [capital, script] = monogramLayout(Array.from(letters)).glyphs;
+      const start = (g: typeof capital) => g!.left + g!.paddingLeft;
+      const capitalEnd = start(capital) + capitalRight[letters[0]!]! * capital!.fontSize;
+      const letterStart = start(script) + scriptBodyLeft[letters[1]!]! * script!.fontSize;
+      // The letter itself crosses into the capital; only its tail used to.
+      expect(letterStart).toBeLessThan(capitalEnd);
+    }
+  });
+
   it('has nothing to draw with no letters', () => {
     expect(monogramLayout([])).toEqual({ width: 0, height: 0, glyphs: [] });
   });
