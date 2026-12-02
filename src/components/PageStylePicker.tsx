@@ -22,7 +22,7 @@ import { chromeGlow, glowShadow } from '../features/providers/heroes/ChromeHero'
 import { OS_BUBBLES, OS_INK } from '../features/providers/heroes/DesktopHero';
 import { callingCardInk } from '../features/providers/heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from '../features/providers/heroes/ChromeText';
-import { dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
+import { PARISIENNE_DESCENT, dollStops, SpikeStar } from '../features/providers/heroes/DollHero';
 import { RAW_MONO } from '../features/providers/ProfilePageStyle';
 import { latteInk, latteShade } from '../features/providers/heroes/LatteHero';
 import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
@@ -631,7 +631,7 @@ function MiniProfile({
         );
       case 'dollScript':
         // Chrome Doll: a script title in pale chrome tinted with the accent, rimmed in dark ink.
-        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
+        return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} descent={PARISIENNE_DESCENT} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
       case 'mercuryTitle':
         // Mercury: the title in liquid chrome, on the left.
         return <ChromeText text={heading.text} fontFamily="LilitaOne-Regular" fontSize={13} advance={0.5} align="left" depth={1} />;
