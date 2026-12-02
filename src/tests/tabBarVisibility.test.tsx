@@ -70,6 +70,13 @@ describe("screens that never show the bar", () => {
     }
   });
 
+  it("hides it on the Setup checklist and the screens it opens", () => {
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "SetupChecklist"])).toBe(true);
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "SetupChecklist", "AboutYou"])).toBe(true);
+    // My Profile itself keeps it.
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain"])).toBe(false);
+  });
+
   it("hides it on Payments, including when My Profile's Payouts card opens it", () => {
     expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "Payments"])).toBe(true);
     expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "Payments"])).toBe(true);
