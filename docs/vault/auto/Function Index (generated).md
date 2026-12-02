@@ -5,7 +5,7 @@
 
 #generated
 
-**4721 functions** across **753 files**.
+**4704 functions** across **752 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -289,18 +289,16 @@
 - `signupAnswers.ts` — **fillProfileFromSignup** · **signupPricing**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (67)
+### `src/features/providers/` (65)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
 - `BecomeFullMemberSheet.tsx` — **BecomeFullMemberSheet** · close · confirm · onPhaseChange · onRequestClose
 - `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
-- `bookingCalendarSync.ts` — **getBookingsCalendar** · **getWrittenBookingEventIds** · isWritten · removeUpcomingEvents · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar**
+- `bookingCalendarSync.ts` — **getBookingsCalendar** · isWritten · removeUpcomingEvents · run · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar** · **useAutoBookingsCalendarSync**
 - `bookingCtaVisibility.ts` — **shouldShowBookingCta**
-- `calendarBusyBlocks.ts` — **addDaysYmd** · pad · timeFromMinutes · **toUkBusyBlocks** · **ukTodayYmd** · ukWallMs · ymdFromWallMs
-- `calendarBusySync.ts` — **resetCalendarSyncThrottle** · run · runSync · **syncCalendarBusyTimes** · **useAutoCalendarSync**
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
-- `CalendarSyncCard.tsx` — blockedLine · BookingsCalendarSection · **CalendarSyncCard** · disconnect · load · openChooser · pick · refresh · save · saveChoice · stop · sync · toggleCalendar
+- `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
 - `CloseScheduleSection.tsx` — CloseScheduleSection · handleClose · handleReopen · keepBooking · loadUpcoming · onDateChange · openBooking · openSheet · reopensLabel · tomorrow
 - `contactOptions.ts` — **providerContactOptions**
 - `conversionSteps.ts` — **buildConversionSteps** · **countLeftToGoLive**
@@ -568,7 +566,7 @@
 - `biometricService.ts` — **authenticateWithBiometrics** · **disableBiometric** · **forgetUsedBiometricSignIn** · **getBiometricLabel** · **isBiometricAvailable** · **isBiometricEnabled** · **isBiometricEnabledFor** · isFaceIdCancelOrFail · **saveBiometricSignIn** · **turnOnBiometric** · **unlockBiometricSignIn**
 - `bookingService.ts` — **applyRescheduleRequestRow** · **fetchBookingsFromSupabase** · **readBookingVenue**
 - `clientLocationService.ts` — deviceLocation · **isNeighbourhood** · placeLocation · **planClientLocation** · readPhoneLocationChoice · **resolveClientLocation** · **savePhoneLocationChoice**
-- `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **createBookingEvent** · **deleteBookingEvent** · **getBusyEvents** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **getOrCreateCervicedCalendar** · **getWritableCalendars** · **isWritableCalendar** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess · **updateBookingEvent**
+- `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **createBookingEvent** · **deleteBookingEvent** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **getOrCreateCervicedCalendar** · **getWritableCalendars** · **isWritableCalendar** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess · **updateBookingEvent**
 - `directoryListingService.ts` — **getDirectoryListingDetail**
 - `dynamicTranslationService.ts` — **__clearDynamicTranslationCache** · cacheKey · **getCachedTranslation** · of · **translateDynamic**
 - `ImageLoader.ts` — **useImageLoader**
@@ -606,7 +604,7 @@
 - `addressRelease.ts` — **getBookingAddressReleasedAt** · **getClientBookingsForAddressShare** · **getMyLastClientAddress** · **getMyProviderFullAddress** · **getProviderAddressPolicy** · **getProviderAddressPolicyByDisplayName** · **getPublicProviderAddress** · **hasMyProviderGoLiveAddress** · **releaseBookingAddress** · **setBookingClientAddress** · **setMyProviderFullAddress**
 - `adminMoney.ts` — **adminAddAccountDetails** · **adminCreateAccount** · **adminDeclineRefundRequest** · **adminOpenBlankAccount** · **adminRetryPayout** · **adminStartBlankProvider** · **applyCancellationRefund** · **assignBankDispute** · **completeMyBlankProviderDetails** · **getAdminBankDisputes** · **getAdminDashboardOverview** · **getAdminMoneyOverview** · **getProviderRefundState** · **getRefundRequestsForBooking** · invokeAdminAccountAction · **isCervicedAdmin** · **listAdminCreatedAccounts** · mapRefundRequest · **passRefundRequestToCerviced** · **requestBookingRefund** · toAccountLogin · toCreateAccountResult
 - `analytics.ts` — **getAdminListingNudges** · **getListingNudgeCount** · **getMyLinkOnlyDashboardExtras** · **getMyProviderDailyStats** · **getMyProviderSaverCount** · **recordProviderStat** · **trackUserInteraction**
-- `availability.ts` — **addProviderAvailabilityOverride** · **addProviderBlockedDate** · availabilityHorizonRange · **clearMyCalendarBusyBlocks** · **closeMySchedule** · fetchAvailabilityDateExceptionsRange · fetchAvailabilityProviderCore · fetchProviderBusySpansRange · **getAvailabilityDateBundle** · **getAvailabilityDateExceptions** · **getAvailabilityEmergencyPolicyRow** · getAvailabilityExceptionsHorizon · **getAvailabilityNoticeSettings** · **getAvailabilityProviderCore** · **getAvailabilityServiceBufferRows** · **getAvailabilityWeeklyScheduleRows** · **getBookableServiceIds** · **getMyCalendarSyncStatus** · **getMyProviderRelease** · **getMyScheduleClosure** · **getProviderAvailability** · **getProviderAvailabilityOverrides** · **getProviderAvailabilityWindows** · **getProviderBlockedDates** · **getProviderBookingHorizon** · **getProviderBusySpans** · getProviderBusySpansHorizon · **getProviderCancellationPolicy** · **getProviderCancellationPolicyById** · **getProviderClosureReason** · **getProviderSchedulingConstraints** · **getServicesOpenWithin** · **invalidateAvailabilityProviderCore** · **invalidateProviderAvailabilityRanges** · **isProviderTakingBookings** · **mapCancellationPolicyRow** · **mergeProviderAutomationSettings** · not · rangeWithinAvailabilityHorizon · **removeProviderAvailabilityOverride** · **removeProviderBlockedDate** · **reopenMySchedule** · **replaceProviderAvailabilityWindows** · request · **resolveActiveProviderIdByDisplayName** · **saveProviderWeeklySchedule** · selectProviderColumns · **syncMyCalendarBusyBlocks** · **updateProviderAutoAccept** · **updateProviderCancellationPolicy** · **updateProviderProfileSections** · **updateProviderRequestSettings** · **updateProviderScheduleSettings** · **upsertProviderAvailability** · was
+- `availability.ts` — **addProviderAvailabilityOverride** · **addProviderBlockedDate** · availabilityHorizonRange · **closeMySchedule** · fetchAvailabilityDateExceptionsRange · fetchAvailabilityProviderCore · fetchProviderBusySpansRange · **getAvailabilityDateBundle** · **getAvailabilityDateExceptions** · **getAvailabilityEmergencyPolicyRow** · getAvailabilityExceptionsHorizon · **getAvailabilityNoticeSettings** · **getAvailabilityProviderCore** · **getAvailabilityServiceBufferRows** · **getAvailabilityWeeklyScheduleRows** · **getBookableServiceIds** · **getMyProviderRelease** · **getMyScheduleClosure** · **getProviderAvailability** · **getProviderAvailabilityOverrides** · **getProviderAvailabilityWindows** · **getProviderBlockedDates** · **getProviderBookingHorizon** · **getProviderBusySpans** · getProviderBusySpansHorizon · **getProviderCancellationPolicy** · **getProviderCancellationPolicyById** · **getProviderClosureReason** · **getProviderSchedulingConstraints** · **getServicesOpenWithin** · **invalidateAvailabilityProviderCore** · **invalidateProviderAvailabilityRanges** · **isProviderTakingBookings** · **mapCancellationPolicyRow** · **mergeProviderAutomationSettings** · not · rangeWithinAvailabilityHorizon · **removeProviderAvailabilityOverride** · **removeProviderBlockedDate** · **reopenMySchedule** · **replaceProviderAvailabilityWindows** · request · **resolveActiveProviderIdByDisplayName** · **saveProviderWeeklySchedule** · selectProviderColumns · **updateProviderAutoAccept** · **updateProviderCancellationPolicy** · **updateProviderProfileSections** · **updateProviderRequestSettings** · **updateProviderScheduleSettings** · **upsertProviderAvailability** · was
 - `beautyProfile.ts` — **getClientBeautyProfileForBooking** · **getClientBeautyProfileForProvider** · **getMyClientNote** · **saveMyClientNote** · toClientBeautyProfile
 - `becca.ts` — **clearBeccaSessions** · **createBeccaSession** · **deleteBeccaSession** · **getBeccaMessages** · **getBeccaSessions** · **recordBeccaMiss** · **setPushTokenIfChanged** · **updateBeccaSession** · **upsertBeccaMessage**
 - `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyClientsSeenBefore** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyProviderWrappedBookings** · **getMyUpcomingBookedSpans** · **getMyWrappedBookings** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · mapExternalBookingRow · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
@@ -645,7 +643,7 @@
 - `booking.ts` — **canDisputeNoShow** · **hasDirectionsDestination** · **hasMapDestination** · is · **isAddressPending** · **isMobileBooking** · **isTerminalBookingStatus** · **mapDbBookingStatus** · **pendingRescheduleStatusOverride**
 - `database.ts` — and
 
-### `src/utils/` (73)
+### `src/utils/` (74)
 - `aboutPage.ts` — **openAboutPage**
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
@@ -715,6 +713,7 @@
 - `telemetryScrub.ts` — **scrubBreadcrumb** · scrubData · **scrubSpan** · **scrubTransaction** · **scrubUrl**
 - `textAppearanceStore.ts` — **getTextAppearance** · **setTextAppearance** · **subscribeTextAppearance**
 - `textInputSuggestions.ts` — **suggestionProps**
+- `ukDays.ts` — **addDaysYmd** · pad · **ukTodayYmd** · ymdFromWallMs
 - `useMeasuredAspectRatios.ts` — **getCachedAspectRatio** · resolveRatio · settle · **useMeasuredAspectRatios**
 - `userFacingError.ts` — **toUserMessage** · **toUserMessageAllowingDbGuard**
 - `validation.ts` — **getPasswordStrength**

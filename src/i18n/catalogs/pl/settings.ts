@@ -225,9 +225,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.timeOff.q': 'Jak wziąć wolne?',
   'helpCentre.providerFaq.timeOff.a':
     'Użyj Zamknij grafik na ekranie godzin. Klienci nie zarezerwują, dopóki go nie otworzysz, a Ty decydujesz o istniejących rezerwacjach.',
-  'helpCentre.providerFaq.calendar.q': 'Czy kalendarz w telefonie może blokować godziny?',
+  'helpCentre.providerFaq.calendar.q': 'Czy moje rezerwacje mogą trafiać do kalendarza w telefonie?',
   'helpCentre.providerFaq.calendar.a':
-    'Tak. Włącz synchronizację kalendarza w Harmonogramie i dostępności i wybierz kalendarze. Klienci nie zarezerwują, gdy jesteś tam zajęty(a), i nigdy nie widzą, co to za wydarzenie.',
+    'Tak. Na ekranie Harmonogram i dostępność stuknij Synchronizuj moje rezerwacje i wybierz kalendarz. Nowe rezerwacje się dodają, zmienione przesuwają, a odwołane znikają.',
   'helpCentre.providerFaq.waitlist.q': 'Jak działa lista oczekujących?',
   'helpCentre.providerFaq.waitlist.a':
     'Włącz listę oczekujących w Automatyzacjach i preferencjach. Gdy zwolni się termin, Automatycznie zaproponuje go następnej osobie. Bez tego proponujesz go sam(a) w Rezerwacjach.',

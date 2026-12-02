@@ -230,9 +230,9 @@ export const settings: AreaCatalog<typeof en> = {
   'helpCentre.providerFaq.timeOff.q': '¿Cómo me tomo tiempo libre?',
   'helpCentre.providerFaq.timeOff.a':
     'Usa Cerrar mi agenda en la pantalla de horario. Los clientes no pueden reservar hasta que la reabras, y tú decides qué pasa con las reservas que ya tienes.',
-  'helpCentre.providerFaq.calendar.q': '¿Puede mi calendario del móvil bloquear horas?',
+  'helpCentre.providerFaq.calendar.q': '¿Pueden mis reservas ir al calendario del móvil?',
   'helpCentre.providerFaq.calendar.a':
-    'Sí. Activa Sincronizar calendario en Horarios y disponibilidad y elige tus calendarios. Los clientes no pueden reservar cuando estás ocupado allí y nunca ven de qué se trata.',
+    'Sí. En Horarios y disponibilidad, toca Sincronizar mis reservas y elige un calendario. Las reservas nuevas se añaden, las que cambian se mueven y las canceladas desaparecen.',
   'helpCentre.providerFaq.waitlist.q': '¿Cómo funciona la lista de espera?',
   'helpCentre.providerFaq.waitlist.a':
     'Activa la lista de espera en Automatizaciones y preferencias. Cuando se libera un hueco, Automático se lo ofrece a la siguiente persona. Sin Automático, lo ofreces tú desde Reservas.',

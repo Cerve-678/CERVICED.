@@ -4,11 +4,8 @@
  * when a client taps "Add to my calendar".
  *
  * The chosen calendars live in AsyncStorage, not on the provider's row: the
- * choice is per phone. A link-only provider's events never leave the phone.
- * A full provider's busy TIMES (start and end only, via getBusyEvents and
- * features/providers/calendarBusySync) go to CERVICED so clients can't book
- * them; titles, locations and notes never do.
- * A full provider can also have their CERVICED bookings written into a
+ * choice is per phone. Nothing read from the phone's calendars is sent to
+ * CERVICED. A full provider can have their CERVICED bookings written into a
  * calendar of their choice here (features/providers/bookingCalendarSync).
  *
  * Uses expo-calendar's legacy API on purpose: the newer object API is a stub
@@ -130,41 +127,6 @@ export async function getDiaryEvents(calendarIds: readonly string[], days: numbe
     }))
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .slice(0, MAX_DIARY_EVENTS);
-}
-
-/** An event reduced to what calendar sync needs: when, and whether it
- *  counts as busy. Nothing that says what or who it is. */
-export interface BusyCalendarEvent {
-  start: Date;
-  end: Date;
-  allDay: boolean;
-  free: boolean;
-}
-
-const MAX_BUSY_EVENTS = 5000;
-
-/** Every event in the chosen calendars between `start` and `end`, for
- *  calendar sync. Repeating events come back as one entry per occurrence. */
-export async function getBusyEvents(
-  calendarIds: readonly string[],
-  start: Date,
-  end: Date,
-  /** Events CERVICED wrote itself (the provider's own bookings): never read
-   *  back as busy, or a cancelled booking would keep blocking its slot until
-   *  the provider next opened the app. */
-  skipEventIds: ReadonlySet<string> = new Set(),
-): Promise<BusyCalendarEvent[]> {
-  if (calendarIds.length === 0) return [];
-  const known = new Set((await getDeviceCalendars()).map(calendar => calendar.id));
-  const ids = calendarIds.filter(id => known.has(id));
-  if (ids.length === 0) return [];
-  const events = await Calendar.getEventsAsync(ids, start, end);
-  return events.filter(event => !skipEventIds.has(event.id)).slice(0, MAX_BUSY_EVENTS).map(event => ({
-    start: new Date(event.startDate),
-    end: new Date(event.endDate),
-    allDay: event.allDay,
-    free: event.availability === Calendar.Availability.FREE,
-  }));
 }
 
 export interface AppointmentForCalendar {

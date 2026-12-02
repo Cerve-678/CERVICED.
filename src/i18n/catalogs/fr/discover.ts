@@ -356,7 +356,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.adjustHowTheySit': 'Ajustez leur position',
   'discover.page.awayOnTraining': 'En formation',
   'discover.page.beingMoved': 'En cours de déplacement',
-  'discover.page.blockTheseBusyTimes': 'Bloquer ces créneaux occupés',
   'discover.page.bookNowGoToServices': 'Réserver maintenant. Aller aux prestations',
   'discover.page.bookOnTheirPage': 'Réserver sur sa page',
   'discover.page.bookingsAMonthTapAMonth': 'Réservations par mois. Touchez un mois pour le voir.',
@@ -364,18 +363,14 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.cervicedDoesnTHaveAccessTo':
     "CERVICED n'a pas accès à votre calendrier. Vous pouvez l'activer dans les Réglages de votre téléphone.",
   'discover.page.calendarSync': 'Synchronisation du calendrier',
-  'discover.page.calendars': 'Calendriers',
   'discover.page.cancellation': 'Annulation',
   'discover.page.category': 'Catégorie',
   'discover.page.checkingWhatSLeftBeforeYou':
     "Vérification de ce qu'il reste avant la mise en ligne",
   'discover.page.checkingYourSchedule': 'Vérification de votre planning',
-  'discover.page.chooseCalendars': 'Choisir les calendriers',
   'discover.page.clearYourPickedPhotos': 'Effacer les photos choisies',
   'discover.page.clientsBookAndPayYouIn':
     'Les clients réservent et vous paient dans CERVICED à la place.',
-  'discover.page.clientsCanTBookTimesYou':
-    "Les clients ne peuvent pas réserver les créneaux occupés de vos calendriers choisis. La mise à jour se fait à l'ouverture de CERVICED : ouvrez l'app après une réservation prise ailleurs.",
   'discover.page.clientsCanTFindYouWhile':
     'Les clients ne peuvent pas vous trouver pendant que vous ajoutez vos prestations et tarifs, votre adresse et vos politiques de réservation.',
   'discover.page.clientsJustSeeNotTakingBookings':
@@ -386,23 +381,15 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.closeYourScheduleToStopNew':
     "Fermez votre planning pour arrêter les nouvelles réservations. Les clients voient simplement « N'accepte pas de réservations ».",
   'discover.page.colours': 'Couleurs',
-  'discover.page.connectCalendar': 'Connecter le calendrier',
-  'discover.page.couldnTCheckYourCalendarSync':
-    'Impossible de vérifier la synchronisation du calendrier pour le moment.',
   'discover.page.couldnTCloseYourSchedulePlease':
     'Impossible de fermer votre planning. Veuillez réessayer.',
-  'discover.page.couldnTDisconnectJustNowYour':
-    'Impossible de déconnecter pour le moment. Vos créneaux occupés restent bloqués ; réessayez dans un instant.',
   'discover.page.couldnTReadTheCalendarsOn': 'Impossible de lire les calendriers de ce téléphone.',
   'discover.page.couldnTReopenYourSchedulePlease':
     'Impossible de rouvrir votre planning. Veuillez réessayer.',
-  'discover.page.couldnTSyncJustNowCheck':
-    'Synchronisation impossible pour le moment. Vérifiez votre connexion et réessayez.',
   'discover.page.dashboardAndServices': 'Tableau de bord et prestations',
   'discover.page.dashboardShowsHowYourPageIs':
     'Le tableau de bord montre comment se porte votre page. Prestations est votre grille tarifaire : ajoutez-en une, ou balayez-la vers la gauche pour la masquer.',
   'discover.page.deposit': 'Acompte',
-  'discover.page.disconnectCalendarSync': 'Déconnecter la synchronisation',
   'discover.page.donTClose': 'Ne pas fermer',
   'discover.page.dragToMoveThePhotoPinch':
     'Faites glisser pour déplacer la photo. Pincez pour zoomer.',
@@ -479,12 +466,9 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.showingYourNewest': 'Affichage des plus récentes',
   'discover.page.startFromALook': "Partir d'un style",
   'discover.page.stayUpdated': 'Restez informé',
-  'discover.page.switchOnTheCalendarsYourOther':
-    'Activez les calendriers où vont vos autres réservations. Les clients ne pourront pas vous réserver quand vous y êtes occupé.',
   'discover.page.syncNow': 'Synchroniser maintenant',
+  'discover.page.syncMyBookings': 'Synchroniser mes réservations',
   'discover.page.bookingsInCalendar': 'Vos réservations dans votre calendrier',
-  'discover.page.bookingsInCalendarBody': 'Ajoutez vos réservations CERVICED à un calendrier de ce téléphone, comme iCloud, Google ou Outlook. Si une réservation change, elle change aussi là-bas, et les réservations annulées disparaissent.',
-  'discover.page.addMyBookings': 'Ajouter mes réservations',
   'discover.page.bookingsGoInto': 'Vos réservations vont dans {calendar}.',
   'discover.page.changeCalendar': 'Changer',
   'discover.page.stopAddingBookings': 'Ne plus ajouter les réservations',
@@ -495,8 +479,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.addBookingsHere': 'Ajouter mes réservations ici',
   'discover.page.bookingsCalendarGone': 'Ce calendrier n\'est plus sur ce téléphone. Choisissez-en un autre.',
   'discover.page.couldntAddBookings': 'Impossible d\'ajouter vos réservations pour le moment. Réessayez dans un instant.',
-  'discover.page.takeBookingsSomewhereElseTooStop':
-    'Vous prenez aussi des réservations ailleurs ? Évitez les doublons.',
   'discover.page.takingABreak': 'Une pause ?',
   'discover.page.takingDownYourOwnBookingLink': 'Retrait de votre propre lien de réservation',
   'discover.page.takingSomeTimeOff': 'Je prends un peu de temps',
@@ -536,8 +518,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.weCouldnTFinishSwitchingYou': 'Impossible de terminer votre passage.',
   'discover.page.weCouldnTLoadYourUpcoming':
     'Impossible de charger vos réservations à venir : vous ne pouvez pas encore fermer.',
-  'discover.page.weOnlySendTheTimesYou':
-    "Nous n'envoyons que vos créneaux occupés, jamais le contenu de votre calendrier.",
   'discover.page.whenIReopenIt': 'Quand je le rouvre',
   'discover.page.whereItHappens': 'Où ça se passe',
   'discover.page.whichCalendars': 'Quels calendriers ?',
@@ -573,8 +553,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zoomOut': 'Zoom arrière',
   'discover.page.zoom': 'Zoom',
   'discover.page.becomeFullMember': 'Devenez membre complet',
-  'discover.page.connectCalendarBody':
-    'Connectez le calendrier de votre téléphone où arrivent vos autres réservations (Fresha, Booksy, Acuity et la plupart peuvent les ajouter au calendrier iPhone ou à Google Agenda). Les clients ne pourront pas vous réserver ici quand vous êtes occupé là-bas.',
   'discover.page.autoClosed': 'Vous étiez complet, il s’est donc fermé tout seul.',
   'discover.page.clientsSee': 'Les clients voient « N’accepte pas de réservations ».',
   'discover.page.clientsSeeReason':

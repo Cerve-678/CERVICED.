@@ -377,7 +377,6 @@ export const discover = {
   'discover.page.adjustHowTheySit': 'Adjust how they sit',
   'discover.page.awayOnTraining': 'Away on training',
   'discover.page.beingMoved': 'Being moved',
-  'discover.page.blockTheseBusyTimes': 'Block these busy times',
   'discover.page.bookNowGoToServices': 'Book now. Go to services',
   'discover.page.bookOnTheirPage': 'Book on their page',
   'discover.page.bookingsAMonthTapAMonth': 'Bookings a month. Tap a month to see it.',
@@ -385,16 +384,12 @@ export const discover = {
   'discover.page.cervicedDoesnTHaveAccessTo':
     "CERVICED doesn't have access to your calendar. You can turn it on in your phone's Settings.",
   'discover.page.calendarSync': 'Calendar Sync',
-  'discover.page.calendars': 'Calendars',
   'discover.page.cancellation': 'Cancellation',
   'discover.page.category': 'Category',
   'discover.page.checkingWhatSLeftBeforeYou': "Checking what's left before you go live",
   'discover.page.checkingYourSchedule': 'Checking your schedule',
-  'discover.page.chooseCalendars': 'Choose calendars',
   'discover.page.clearYourPickedPhotos': 'Clear your picked photos',
   'discover.page.clientsBookAndPayYouIn': 'Clients book and pay you in CERVICED instead.',
-  'discover.page.clientsCanTBookTimesYou':
-    "Clients can't book times you're busy in your chosen calendars. It updates when you open CERVICED, so open the app after taking a booking somewhere else.",
   'discover.page.clientsCanTFindYouWhile':
     "Clients can't find you while you add your services and prices, business address and booking policies.",
   'discover.page.clientsJustSeeNotTakingBookings': 'Clients just see "Not taking bookings".',
@@ -404,21 +399,14 @@ export const discover = {
   'discover.page.closeYourScheduleToStopNew':
     'Close your schedule to stop new bookings. Clients just see "Not taking bookings".',
   'discover.page.colours': 'Colours',
-  'discover.page.connectCalendar': 'Connect calendar',
-  'discover.page.couldnTCheckYourCalendarSync': "Couldn't check your calendar sync just now.",
   'discover.page.couldnTCloseYourSchedulePlease': "Couldn't close your schedule. Please try again.",
-  'discover.page.couldnTDisconnectJustNowYour':
-    "Couldn't disconnect just now. Your busy times are still blocked; try again in a moment.",
   'discover.page.couldnTReadTheCalendarsOn': "Couldn't read the calendars on this phone.",
   'discover.page.couldnTReopenYourSchedulePlease':
     "Couldn't reopen your schedule. Please try again.",
-  'discover.page.couldnTSyncJustNowCheck':
-    "Couldn't sync just now. Check your connection and try again.",
   'discover.page.dashboardAndServices': 'Dashboard and Services',
   'discover.page.dashboardShowsHowYourPageIs':
     'Dashboard shows how your page is doing. Services is your price list: add a service, or swipe one left to hide it from clients.',
   'discover.page.deposit': 'Deposit',
-  'discover.page.disconnectCalendarSync': 'Disconnect calendar sync',
   'discover.page.donTClose': "Don't close",
   'discover.page.dragToMoveThePhotoPinch': 'Drag to move the photo. Pinch to zoom in.',
   'discover.page.eachOneSetsYourWholePage':
@@ -493,12 +481,9 @@ export const discover = {
   'discover.page.showingYourNewest': 'Showing your newest',
   'discover.page.startFromALook': 'Start From a Look',
   'discover.page.stayUpdated': 'Stay updated',
-  'discover.page.switchOnTheCalendarsYourOther':
-    "Switch on the calendars your other bookings go into. Clients won't be able to book you when you're busy in them.",
   'discover.page.syncNow': 'Sync now',
+  'discover.page.syncMyBookings': 'Sync my bookings',
   'discover.page.bookingsInCalendar': 'Your bookings in your calendar',
-  'discover.page.bookingsInCalendarBody': 'Add your CERVICED bookings to a calendar on this phone, like iCloud, Google or Outlook. If a booking moves, it moves there too, and cancelled bookings come off.',
-  'discover.page.addMyBookings': 'Add my bookings',
   'discover.page.bookingsGoInto': 'Your bookings go into {calendar}.',
   'discover.page.changeCalendar': 'Change',
   'discover.page.stopAddingBookings': 'Stop adding bookings',
@@ -509,8 +494,6 @@ export const discover = {
   'discover.page.addBookingsHere': 'Add my bookings here',
   'discover.page.bookingsCalendarGone': 'That calendar isn\'t on this phone any more. Choose another one.',
   'discover.page.couldntAddBookings': 'Couldn\'t add your bookings just now. Try again in a moment.',
-  'discover.page.takeBookingsSomewhereElseTooStop':
-    'Take bookings somewhere else too? Stop double bookings.',
   'discover.page.takingABreak': 'Taking a break?',
   'discover.page.takingDownYourOwnBookingLink': 'Taking down your own booking link',
   'discover.page.takingSomeTimeOff': 'Taking some time off',
@@ -551,8 +534,6 @@ export const discover = {
   'discover.page.weCouldnTFinishSwitchingYou': "We couldn't finish switching you over.",
   'discover.page.weCouldnTLoadYourUpcoming':
     "We couldn't load your upcoming bookings, so you can't close yet.",
-  'discover.page.weOnlySendTheTimesYou':
-    "We only send the times you're busy, never what's in your calendar.",
   'discover.page.whenIReopenIt': 'When I reopen it',
   'discover.page.whereItHappens': 'Where it happens',
   'discover.page.whichCalendars': 'Which calendars?',
@@ -584,8 +565,6 @@ export const discover = {
   'discover.page.zoomOut': 'Zoom out',
   'discover.page.zoom': 'Zoom',
   'discover.page.becomeFullMember': 'Become a full member',
-  'discover.page.connectCalendarBody':
-    "Connect the calendar on your phone that your other bookings go into (Fresha, Booksy, Acuity and most others can add them to iPhone or Google Calendar). Clients won't be able to book you here when you're busy there.",
   'discover.page.autoClosed': 'You filled up, so it closed by itself.',
   'discover.page.clientsSee': 'Clients see "Not taking bookings".',
   'discover.page.clientsSeeReason': 'Clients see "Not taking bookings: {reason}".',
