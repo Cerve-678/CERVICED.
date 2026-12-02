@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **173 files**
 - … +143 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **305 files**
+Curated: [[Availability & Slots]] · **306 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(182)_
@@ -59,9 +59,9 @@ Curated: [[Availability & Slots]] · **305 files**
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/screens/client/HomeScreen.tsx` _(48)_
 - `src/i18n/catalogs/en/discover.ts` _(46)_
-- `src/screens/client/RescheduleScreen.tsx` _(46)_
 - `src/screens/client/CartScreen.tsx` _(45)_
 - `supabase/waitlist_holds.sql` _(43)_
+- `src/screens/client/RescheduleScreen.tsx` _(41)_
 - `src/screens/provider/SchedulingScreen.tsx` _(40)_
 - `supabase/prevent_overlapping_bookings.sql` _(40)_
 - `src/components/AvailabilityCard.tsx` _(31)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **305 files**
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
-- … +275 more
+- … +276 more
 
 ## Payments
 Curated: [[Payments]] · **267 files**
@@ -108,9 +108,9 @@ Curated: [[Payments]] · **267 files**
 - … +237 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **512 files**
+Curated: [[Booking Flow]] · **513 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
-- `src/services/becca/capabilities/client.ts` _(649)_
+- `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
 - `src/screens/client/CartScreen.tsx` _(576)_
 - `src/contexts/BookingContext.tsx` _(541)_
@@ -121,7 +121,7 @@ Curated: [[Booking Flow]] · **512 files**
 - `src/services/becca/capabilities/provider.ts` _(215)_
 - `src/services/database/bookings.ts` _(201)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(196)_
-- `src/screens/client/RescheduleScreen.tsx` _(192)_
+- `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
 - `src/services/database/edgeFunctions.ts` _(165)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **512 files**
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +482 more
+- … +483 more
 
 ## Notifications
 Curated: [[Notifications]] · **261 files**
@@ -244,14 +244,14 @@ Curated: [[Booking Flow]] · **130 files**
 - … +100 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **312 files**
+Curated: [[Booking Flow]] · **313 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
-- `src/screens/client/RescheduleScreen.tsx` _(213)_
+- `src/screens/client/RescheduleScreen.tsx` _(209)_
 - `supabase/fix_reschedule_flow_completion.sql` _(195)_
+- `src/services/becca/capabilities/client.ts` _(190)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(187)_
-- `src/services/becca/capabilities/client.ts` _(175)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(164)_
 - `src/services/database/reschedule.ts` _(138)_
 - `src/screens/client/CartScreen.tsx` _(118)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **312 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
 - `supabase/fix_group_booking_reschedule.sql` _(56)_
-- … +282 more
+- … +283 more
 
 ## Auth
 Curated: [[Contexts]] · **286 files**
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **286 files**
 - … +256 more
 
 ## Becca / AI
-Curated: [[Services]] · **98 files**
+Curated: [[Services]] · **99 files**
 - `src/screens/shared/BeccaScreen.tsx` _(149)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **98 files**
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
 - `src/i18n/catalogs/fr/settings.ts` _(11)_
-- … +68 more
+- … +69 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **140 files**

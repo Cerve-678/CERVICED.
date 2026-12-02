@@ -54,7 +54,7 @@ export type HomeStackParamList = {
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
   // knownPolicy: the booking screen already has it, so the picker needn't wait to re-read it.
-  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined };
+  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined; preselect?: { date: string; time: string } };
   BookmarkedProviders: undefined;
   Notifications: undefined;
   CartMain: undefined;
@@ -102,7 +102,7 @@ export type BeccaStackParamList = {
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
   // knownPolicy: the booking screen already has it, so the picker needn't wait to re-read it.
-  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined };
+  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined; preselect?: { date: string; time: string } };
   ClientIntakeForm: { formId: string; bookingId: string; serviceName?: string };
   CartMain: undefined;
 };
@@ -174,7 +174,7 @@ export type CartStackParamList = {
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
   // knownPolicy: the booking screen already has it, so the picker needn't wait to re-read it.
-  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined };
+  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined; preselect?: { date: string; time: string } };
   ClientIntakeForm: { formId: string; bookingId: string; serviceName?: string };
   Notifications: undefined;
 };
@@ -236,7 +236,7 @@ export type ProfileStackParamList = {
   ActivityCentre: undefined;
   ExternalBookingDetail: { externalBookingId: string };
   // knownPolicy: the booking screen already has it, so the picker needn't wait to re-read it.
-  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined };
+  Reschedule: { bookingId: string; knownPolicy?: ProviderReschedulePolicy | undefined; preselect?: { date: string; time: string } };
   BookmarkedProviders: undefined;
   Notifications: undefined;
   CartMain: undefined;

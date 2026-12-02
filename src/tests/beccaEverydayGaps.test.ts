@@ -4,8 +4,10 @@ import { getCapability } from "../services/becca/registry";
 import { isBeccaNavigationSuggestion } from "../services/becca/navigationContract";
 import type { BeccaHat, CapabilityContext, ChatSuggestion } from "../services/becca/types";
 import { BookingStatus, type ConfirmedBooking } from "../types/booking";
+import { rescheduleCandidateDates } from "../utils/rescheduleWindow";
 import {
   getBookingById,
+  getProviderReschedulePolicyById,
   getMyProviderProfile,
   getProviderBookingsByDateRange,
   getProviderUpcomingBookings,
@@ -18,6 +20,8 @@ jest.mock("../services/databaseService", () => ({
   getProviderUpcomingBookings: jest.fn(),
   getProviderBookingsByDateRange: jest.fn(),
   getBookingById: jest.fn(),
+  getProviderReschedulePolicyById: jest.fn(),
+  getProviderReschedulePolicyByDisplayName: jest.fn(),
 }));
 jest.mock("../services/AvailabilityService", () => ({
   AvailabilityService: { getAvailableSlotTimes: jest.fn() },
@@ -28,6 +32,7 @@ const mockedUpcoming = getProviderUpcomingBookings as jest.Mock;
 const mockedRange = getProviderBookingsByDateRange as jest.Mock;
 const mockedBooking = getBookingById as jest.Mock;
 const mockedSlots = AvailabilityService.getAvailableSlotTimes as jest.Mock;
+const mockedPolicy = getProviderReschedulePolicyById as jest.Mock;
 
 /**
  * Everyday asks that got "I didn't catch that" on 2026-12-02, starting with a
@@ -348,5 +353,67 @@ describe("booking.running_late and account.payments_help", () => {
     const result = await getCapability("account.payments_help", "client")!.run(ctx("client", message));
     expect(result.text).toMatch(expected);
     expect(navTargetsValid("client", result.suggestions)).toBe(true);
+  });
+});
+
+describe("booking.reschedule suggests the client's free times", () => {
+  const lashLift = {
+    id: "bk-1",
+    providerId: "prov-uuid",
+    providerName: "Lola Studio",
+    serviceName: "Lash lift",
+    serviceId: "svc-1",
+    status: BookingStatus.UPCOMING,
+    bookingDate: "2026-12-10",
+    bookingTime: "10:00",
+    price: 40,
+  } as unknown as ConfirmedBooking;
+  const run = (booking: ConfirmedBooking) =>
+    getCapability("booking.reschedule", "client")!.run(ctx("client", "can i reschedule", [booking]));
+  // The days the reschedule screen itself would check, in order.
+  const days = rescheduleCandidateDates(lashLift.bookingDate, NOW);
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockedPolicy.mockResolvedValue(null);
+  });
+
+  it("offers free times that open the reschedule screen with that time picked", async () => {
+    mockedSlots.mockImplementation(async (_p: string, ymd: string) =>
+      ymd === days[0] ? ["09:00", "11:00", "13:00", "15:00", "17:00"] : ymd === days[2] ? ["12:00"] : []);
+    const result = await run(lashLift);
+    expect(result.text).toMatch(/Free times with Lola Studio/);
+    const first = (result.suggestions ?? []).find((s) => s.id === `time-${days[0]}`);
+    expect(first?.data).toMatchObject({
+      screen: "Reschedule",
+      params: { bookingId: "bk-1", preselect: { date: days[0], time: "09:00" } },
+    });
+    expect(result.card?.rows?.[0]?.detail).toBe("09:00am · 1:00pm · 5:00pm");
+    expect((result.suggestions ?? []).map((s) => s.id)).toContain("resched");
+    expect(navTargetsValid("client", result.suggestions)).toBe(true);
+  });
+
+  it("keeps to the provider's same-month rule", async () => {
+    mockedPolicy.mockResolvedValue({ sameMonthOnly: true });
+    const nextMonth = days.find((d) => d.slice(0, 7) !== lashLift.bookingDate.slice(0, 7));
+    const sameMonth = days.find((d) => d.slice(0, 7) === lashLift.bookingDate.slice(0, 7));
+    mockedSlots.mockImplementation(async (_p: string, ymd: string) =>
+      ymd === nextMonth || ymd === sameMonth ? ["10:30"] : []);
+    const result = await run(lashLift);
+    const dates = (result.card?.rows ?? []).map((r) => r.title);
+    expect(dates).toHaveLength(sameMonth ? 1 : 0);
+  });
+
+  it("leaves a move that's already been asked for alone", async () => {
+    const result = await run({ ...lashLift, rescheduleRequest: { status: "pending" } } as unknown as ConfirmedBooking);
+    expect(result.text).toMatch(/already asked to move/);
+    expect(mockedSlots).not.toHaveBeenCalled();
+  });
+
+  it("still lets them see every option when nothing's free soon", async () => {
+    mockedSlots.mockResolvedValue([]);
+    const result = await run(lashLift);
+    expect(result.text).toMatch(/couldn.t see a free time/);
+    expect((result.suggestions ?? [])[0]?.data).toMatchObject({ screen: "Reschedule", params: { bookingId: "bk-1" } });
   });
 });
