@@ -15,6 +15,7 @@ export {
   subscribeToAuthStateChanges,
   signOutCurrentSession,
   signOutOnThisDeviceOnly,
+  endSavedSession,
   clearUserStorageFolder,
   forgetCachedReads,
   subscribeToUserBookingChanges,

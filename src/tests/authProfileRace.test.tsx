@@ -19,7 +19,7 @@ jest.mock('../services/pushNotificationService', () => ({
   registerForPushNotifications: jest.fn().mockResolvedValue(null),
   startExpoGoNotificationBridge: () => () => {},
 }));
-jest.mock('../services/biometricService', () => ({ updateBiometricToken: jest.fn() }));
+jest.mock('../services/biometricService', () => ({ saveBiometricSignIn: jest.fn(), isBiometricEnabledFor: jest.fn(async () => false), disableBiometric: jest.fn() }));
 jest.mock('../navigation/modeController', () => ({ registerModeSetter: jest.fn() }));
 jest.mock('../utils/logger', () => ({ logger: { log: jest.fn(), warn: jest.fn(), error: jest.fn() } }));
 const mockSnapshot = { saved: null as unknown };

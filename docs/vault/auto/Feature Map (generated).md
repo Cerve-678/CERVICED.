@@ -279,22 +279,22 @@ Curated: [[Booking Flow]] · **315 files**
 
 ## Auth
 Curated: [[Contexts]] · **287 files**
-- `src/contexts/AuthContext.tsx` _(254)_
-- `src/services/database/account.ts` _(188)_
+- `src/contexts/AuthContext.tsx` _(250)_
+- `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
-- `src/screens/auth/LoginScreen.tsx` _(143)_
+- `src/screens/auth/LoginScreen.tsx` _(146)_
+- `src/services/biometricService.ts` _(105)_
 - `src/screens/shared/BeccaScreen.tsx` _(77)_
 - `supabase/storage_policies.sql` _(63)_
 - `src/screens/shared/AdminCreateAccountScreen.tsx` _(52)_
 - `src/screens/shared/ChangeCredentialsScreen.tsx` _(50)_
-- `src/screens/client/UserProfileScreen.tsx` _(44)_
 - `src/screens/auth/AuthScreen.tsx` _(42)_
 - `src/screens/auth/NewPasswordScreen.tsx` _(42)_
 - `src/i18n/catalogs/en/shared.ts` _(41)_
-- `src/screens/provider/ProviderAccountScreen.tsx` _(41)_
-- `src/services/biometricService.ts` _(40)_
+- `src/screens/client/UserProfileScreen.tsx` _(40)_
 - `src/screens/auth/SignUpStep2Screen.tsx` _(39)_
 - `src/screens/shared/ChangePasswordScreen.tsx` _(38)_
+- `src/screens/provider/ProviderAccountScreen.tsx` _(37)_
 - `src/navigation/RootNavigation.tsx` _(36)_
 - `src/services/database/services.ts` _(36)_
 - `supabase/phase1_schema.sql` _(32)_
@@ -306,8 +306,8 @@ Curated: [[Contexts]] · **287 files**
 - `src/services/appleSignInRevocation.ts` _(27)_
 - `src/web/WebAccountStep.tsx` _(24)_
 - `src/services/database/adminMoney.ts` _(23)_
+- `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
-- `src/services/databaseService.ts` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - … +257 more
 

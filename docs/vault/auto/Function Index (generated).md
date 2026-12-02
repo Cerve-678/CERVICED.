@@ -5,7 +5,7 @@
 
 #generated
 
-**4698 functions** across **752 files**.
+**4704 functions** across **752 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -428,8 +428,9 @@
 - `useDynamicTranslation.ts` — **useDynamicTranslation**
 - `useTranslation.ts` — t · tp · **useTranslation**
 
-### `src/lib/` (1)
+### `src/lib/` (2)
 - `sentry.ts` — **initSentry**
+- `supabase.ts` — **createDetachedAuthClient**
 
 ### `src/navigation/` (9)
 - `AppNavigator.tsx` — AppNavigator
@@ -468,7 +469,7 @@
 - `ClaimProviderScreen.tsx` — ClaimProviderScreen · friendlyClaimError · handleContinueToSignUp · handlePickResult · handleThisIsMine
 - `EmailVerificationScreen.tsx` — EmailVerificationScreen · handleKeyPress · handleOtpChange · handleResend · handleVerify
 - `ForgotPasswordScreen.tsx` — ForgotPasswordScreen · handleSend
-- `LoginScreen.tsx` — fieldError · handleAppleLogin · handleBiometricLogin · handleGoogleLogin · handleLogin · LoginScreen · markTouched · maybePromptEnableBiometric · validate
+- `LoginScreen.tsx` — fieldError · handleAppleLogin · handleBiometricLogin · handleGoogleLogin · handleLogin · LoginScreen · markTouched · maybePromptEnableBiometric · reconnect · validate
 - `NewPasswordScreen.tsx` — handleSave · NewPasswordScreen
 - `ReactivateAccountScreen.tsx` — formatDeletionDate · handleDecline · handleReactivate · ReactivateAccountScreen
 - `ResetPasswordOTPScreen.tsx` — handleKeyPress · handleOtpChange · handleResend · handleVerify · ResetPasswordOTPScreen
@@ -562,7 +563,7 @@
 - `appleSignInRevocation.ts` — **accountUsesAppleSignIn** · **revokeAppleSignInForDeletion** · **shouldRevokeAppleSignIn** · trades
 - `authProfileSnapshot.ts` — **clearAuthProfileSnapshot** · **readAuthProfileSnapshot** · **saveAuthProfileSnapshot**
 - `AvailabilityService.ts` — findBackToBackSlotsForDate · firstOpen · offer · rather
-- `biometricService.ts` — **authenticateWithBiometrics** · **disableBiometric** · **enableBiometric** · **getBiometricLabel** · **getBiometricRefreshToken** · **isBiometricAvailable** · **isBiometricEnabled** · **isBiometricEnabledFor** · **updateBiometricToken**
+- `biometricService.ts` — **authenticateWithBiometrics** · **disableBiometric** · **forgetUsedBiometricSignIn** · **getBiometricLabel** · **isBiometricAvailable** · **isBiometricEnabled** · **isBiometricEnabledFor** · isFaceIdCancelOrFail · **saveBiometricSignIn** · **turnOnBiometric** · **unlockBiometricSignIn**
 - `bookingService.ts` — **applyRescheduleRequestRow** · **fetchBookingsFromSupabase** · **readBookingVenue**
 - `clientLocationService.ts` — deviceLocation · **isNeighbourhood** · placeLocation · **planClientLocation** · readPhoneLocationChoice · **resolveClientLocation** · **savePhoneLocationChoice**
 - `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **createBookingEvent** · **deleteBookingEvent** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **getOrCreateCervicedCalendar** · **getWritableCalendars** · **isWritableCalendar** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess · **updateBookingEvent**
@@ -599,7 +600,7 @@
 - `shared.ts` — **askChip** · **chip** · **dayLabel** · **money** · **navChip** · **oneOf** · **possessive** · **providerFromDb** · **providerWords** · **resolveProviderDbId** · **serviceWords** · **sortByProximity**
 
 ### `src/services/database/` (28)
-- `account.ts` — behind · **cancelAccountDeletionRequest** · **clearUserStorageFolder** · **createSavedCardSetup** · **createSocialProfileIfMissing** · **deleteClientAccountProfile** · **deleteProviderAccountProfile** · fetchSavedCards · **forgetCachedReads** · **forgetSavedCards** · **getCachedSavedCards** · **getClientPointsBalance** · **getClientPointsHistory** · **getCurrentAccountDetailsPending** · **getCurrentAuthUserId** · **getCurrentUserStoredPushToken** · **getOwnProviderIds** · **getSessionUser** · **getSignedInAccount** · **invalidateOwnProviderIds** · **listSavedCards** · **ownProviderIdExclusion** · **refreshAuthSession** · **removePortfolioStorageObject** · **removeSavedCard** · **resendSignupOtp** · **runDevReset** · **sanitizeIlikeTerm** · **sendEmailSignInCode** · **sendPasswordReset** · **setAuthAutoRefresh** · **signInWithAppleIdToken** · **signInWithEmailPassword** · **signInWithGoogleIdToken** · **signOutCurrentSession** · **signOutOnThisDeviceOnly** · **signUpWithEmail** · **subscribeToAuthStateChanges** · **subscribeToNotificationInserts** · **subscribeToRescheduleRequestChanges** · **subscribeToUserBookingChanges** · summarizeAuthSession · **updateClientProfileFields** · **updateCurrentPassword** · **updatePasswordAndSignOut** · **upsertVerifiedUserProfile** · **verifyRecoveryOtp** · **verifySignupOtp**
+- `account.ts` — behind · **cancelAccountDeletionRequest** · **clearUserStorageFolder** · **createSavedCardSetup** · **createSocialProfileIfMissing** · **deleteClientAccountProfile** · **deleteProviderAccountProfile** · **endSavedSession** · fetchSavedCards · **forgetCachedReads** · **forgetSavedCards** · **getCachedSavedCards** · **getClientPointsBalance** · **getClientPointsHistory** · **getCurrentAccountDetailsPending** · **getCurrentAuthUserId** · **getCurrentUserStoredPushToken** · **getOwnProviderIds** · **getSessionUser** · **getSignedInAccount** · **invalidateOwnProviderIds** · **listSavedCards** · **ownProviderIdExclusion** · reachedServer · **refreshAuthSession** · **removePortfolioStorageObject** · **removeSavedCard** · **resendSignupOtp** · **runDevReset** · **sanitizeIlikeTerm** · **sendEmailSignInCode** · **sendPasswordReset** · **setAuthAutoRefresh** · **signInWithAppleIdToken** · **signInWithEmailPassword** · **signInWithGoogleIdToken** · **signOutCurrentSession** · **signOutOnThisDeviceOnly** · **signUpWithEmail** · **subscribeToAuthStateChanges** · **subscribeToNotificationInserts** · **subscribeToRescheduleRequestChanges** · **subscribeToUserBookingChanges** · summarizeAuthSession · **updateClientProfileFields** · **updateCurrentPassword** · **updatePasswordAndSignOut** · **upsertVerifiedUserProfile** · **verifyRecoveryOtp** · **verifySignupOtp**
 - `addressRelease.ts` — **getBookingAddressReleasedAt** · **getClientBookingsForAddressShare** · **getMyLastClientAddress** · **getMyProviderFullAddress** · **getProviderAddressPolicy** · **getProviderAddressPolicyByDisplayName** · **getPublicProviderAddress** · **hasMyProviderGoLiveAddress** · **releaseBookingAddress** · **setBookingClientAddress** · **setMyProviderFullAddress**
 - `adminMoney.ts` — **adminAddAccountDetails** · **adminCreateAccount** · **adminDeclineRefundRequest** · **adminOpenBlankAccount** · **adminRetryPayout** · **adminStartBlankProvider** · **applyCancellationRefund** · **assignBankDispute** · **completeMyBlankProviderDetails** · **getAdminBankDisputes** · **getAdminDashboardOverview** · **getAdminMoneyOverview** · **getProviderRefundState** · **getRefundRequestsForBooking** · invokeAdminAccountAction · **isCervicedAdmin** · **listAdminCreatedAccounts** · mapRefundRequest · **passRefundRequestToCerviced** · **requestBookingRefund** · toAccountLogin · toCreateAccountResult
 - `analytics.ts` — **getAdminListingNudges** · **getListingNudgeCount** · **getMyLinkOnlyDashboardExtras** · **getMyProviderDailyStats** · **getMyProviderSaverCount** · **recordProviderStat** · **trackUserInteraction**

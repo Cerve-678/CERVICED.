@@ -22,7 +22,7 @@ import {
   upsertVerifiedUserProfile,
   verifySignupOtp,
 } from '../../services/databaseService';
-import { isBiometricAvailable, getBiometricLabel, enableBiometric } from '../../services/biometricService';
+import { isBiometricAvailable, getBiometricLabel, turnOnBiometric } from '../../services/biometricService';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { RootStackParamList } from '../../navigation/types';
 import { ThemedBackground } from '../../components/ThemedBackground';
@@ -256,7 +256,7 @@ export default function EmailVerificationScreen({ navigation, route }: Props) {
             `Sign in faster next time using ${label} instead of your password.`,
             [
               { text: 'Not now', style: 'cancel' },
-              { text: 'Enable', onPress: () => { enableBiometric(refreshToken, userId).catch(() => {}); } },
+              { text: 'Enable', onPress: () => { turnOnBiometric(label, refreshToken, userId).catch(() => {}); } },
             ]
           );
         }).catch(() => {});

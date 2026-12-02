@@ -25,11 +25,10 @@ import { useRegistration } from '../../contexts/RegistrationContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   isBiometricAvailable,
-  isBiometricEnabled,
+  isBiometricEnabledFor,
   getBiometricLabel,
-  enableBiometric,
+  turnOnBiometric,
   disableBiometric,
-  authenticateWithBiometrics,
 } from '../../services/biometricService';
 import { getCurrentRefreshToken, getProviderDisplayNameByUserId, providerHasBookingsToDo } from '../../services/databaseService';
 import { TodoMark } from '../../components/TodoMark';
@@ -154,6 +153,7 @@ CarouselCard.displayName = 'CarouselCard';
 
 export default function ProviderAccountScreen({ navigation }: any) {
   const { user, logout, switchMode, hatState, myBookingMode } = useAuth();
+  const userId = user?.id;
   const isAdmin = useIsCervicedAdmin(user?.id);
   // This screen is a link-only provider's Profile tab. The CERVICED-booking
   // shortcuts (Analytics, Offers, Clientele, Payouts, Booking history) don't
@@ -191,13 +191,17 @@ export default function ProviderAccountScreen({ navigation }: any) {
       if (cancelled) return;
       setBiometricAvailable(available);
       if (!available) return;
-      const [enabled, label] = await Promise.all([isBiometricEnabled(), getBiometricLabel()]);
+      // Shown on only for the account Face ID belongs to.
+      const [enabled, label] = await Promise.all([
+        userId ? isBiometricEnabledFor(userId) : Promise.resolve(false),
+        getBiometricLabel(),
+      ]);
       if (cancelled) return;
       setBiometricEnabled(enabled);
       setBiometricLabel(label);
     })();
     return () => { cancelled = true; };
-  }, []));
+  }, [userId]));
 
   // Booking History gets a "!" while its To Do tab has anything in it.
   // Re-read on focus, so answering a request there clears it on the way back.
@@ -229,14 +233,19 @@ export default function ProviderAccountScreen({ navigation }: any) {
   const handleBiometricToggle = async (value: boolean) => {
     Haptics.selectionAsync().catch(() => {});
     if (value) {
-      const authenticated = await authenticateWithBiometrics(biometricLabel);
-      if (!authenticated) return;
       const token = await getCurrentRefreshToken();
       if (!token || !user) {
         Alert.alert(t('providerAccount.error.title'), t('providerAccount.error.biometric', { method: biometricLabel }));
         return;
       }
-      await enableBiometric(token, user.id);
+      let on: boolean;
+      try {
+        on = await turnOnBiometric(biometricLabel, token, user.id);
+      } catch {
+        Alert.alert(t('providerAccount.error.title'), t('providerAccount.error.biometric', { method: biometricLabel }));
+        return;
+      }
+      if (!on) return;
       setBiometricEnabled(true);
     } else {
       await disableBiometric();
