@@ -39,7 +39,10 @@ execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', OUT]
 renameSync(join(OUT, 'index.html'), join(OUT, 'app.html'));
 
 for (const entry of readdirSync(STATIC_PAGES)) {
-  if (NOT_PUBLISHED.has(entry) || entry.startsWith('.')) continue;
+  // Dot entries stay out, except .well-known: Apple checks
+  // /.well-known/apple-developer-merchantid-domain-association (Stripe's file)
+  // before Apple Pay can stay switched on for www.cerviced.co.
+  if (NOT_PUBLISHED.has(entry) || (entry.startsWith('.') && entry !== '.well-known')) continue;
   const target = join(OUT, entry);
   // A clash would silently replace one page with another.
   if (existsSync(target)) throw new Error(`${STATIC_PAGES}/${entry} clashes with the web app's ${target}`);
