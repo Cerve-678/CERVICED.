@@ -81,7 +81,7 @@ Curated: [[Payments]] · **272 files**
 - `src/components/ProviderStripePayments.tsx` _(125)_
 - `src/components/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
-- `src/web/WebPaymentStep.tsx` _(112)_
+- `src/web/WebPaymentStep.tsx` _(113)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
 - `src/screens/client/BookingDetailScreen.tsx` _(107)_
 - `src/features/bookings/receipt.ts` _(103)_

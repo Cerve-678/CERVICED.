@@ -535,7 +535,9 @@ function PayForm({
     buttonTheme: { applePay: dark ? 'white' : 'black', googlePay: dark ? 'white' : 'black' },
     buttonType: { applePay: 'plain', googlePay: 'plain' },
     layout: { maxColumns: 1, maxRows: 2, overflow: 'never' },
-    paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
+    // Stripe requires `always` to offer Apple Pay in desktop Chromium on macOS.
+    // It still filters out unsupported platforms and currencies itself.
+    paymentMethods: { applePay: 'always', googlePay: 'auto', link: 'never', paypal: 'never', amazonPay: 'never', klarna: 'never' },
   }), [dark]);
 
   // Stripe's React wrapper swallows an error thrown while it sets the form up
