@@ -1806,3 +1806,49 @@ phone able to use them.
 
 1 whenever the plan and length are decided: it's a settings change, no
 code. 2 can wait, or be covered by 1.
+
+---
+
+## Openings for provider pages: three picked, not built (2026-12-04)
+
+### What it means
+
+A short, calm animation when a client opens a provider's page, so the page
+arrives instead of just appearing. The user picked three from a set of
+mockups, for the app's provider pages (the page styles a provider chooses
+in Branding). Parked here until there's time to build them.
+
+1. **Soft focus.** The whole page comes in out of a soft blur, like a camera
+   finding focus, with a slight settle in size (about 1.2s). One movement,
+   nothing travels, so it works with every page style. The same idea is
+   already live on cerviced.co's home page, with the cvd mark (#1051).
+2. **Name first.** Only the provider's name shows, large and centred, for a
+   moment. Then it glides down into its place on the page and everything
+   else gathers around it (about 2.3s). The most personal of the three.
+   Better for a first visit than for every visit.
+3. **Tap to open.** A move between pages, not an opening. The service a
+   client taps grows out of its own row into the service's page, and shrinks
+   back into the row when they close it (about 0.65s open, 0.5s close).
+
+### What needs to happen when we build it
+
+- Decide where each one plays: in the app's ProviderProfileScreen, on the web
+  page at `/@handle`, or both. Both draw from the shared components in
+  `src/features/providers/page/`, so building it there covers both.
+- Decide whether the provider picks one in Branding or one is used for
+  everyone. Name first has to fit every page style's name treatment
+  (Monogram, Typeset, Headline and others draw the name differently), so it
+  needs checking style by style.
+- Skip all three when Reduce Motion is on, and play an opening once per visit,
+  not every time a client comes back to the page from a booking sheet.
+- Tap to open needs the service's row and its page to share position and
+  size (a shared-element move), so the service page must open from the row
+  it was tapped on, not as a plain sheet from the bottom.
+- In the app, Reanimated handles all three. On the web, CSS and the Web
+  Animations API are enough. No new packages are needed.
+
+### Related
+
+The mockups are local only, in `.claude/mockups/` (git-ignored):
+`provider-page-openings.html` for these three, and `website-openings.html`
+for the cerviced.co logo openings.
