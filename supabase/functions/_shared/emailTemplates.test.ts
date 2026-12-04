@@ -413,6 +413,11 @@ describe('Supabase Auth code emails', () => {
       expect(email.html).not.toMatch(/\{\{ if /);
     });
 
+    it(`${name}: doesn't send someone to the app, since codes are entered on the website too`, () => {
+      expect(email.html).toContain('Enter it on CERVICED');
+      expect(email.html).not.toMatch(/\bapp\b/i);
+    });
+
     it(`${name}: names the address and has no script`, () => {
       expect(email.html).toContain('{{ .Email }}');
       expect(email.html).not.toMatch(/<script/i);

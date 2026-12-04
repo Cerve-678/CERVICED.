@@ -936,7 +936,7 @@ export function signupCodeEmail() {
     preview: `${AUTH_TOKEN} is your CERVICED verification code. ${AUTH_CODE_EXPIRY}.`,
     kicker: 'Last step',
     title: "Here's your code",
-    instruction: `Enter it in the CERVICED app to confirm <span style="color:${P.text};font-weight:700;word-break:break-word;">${AUTH_EMAIL}</span>`,
+    instruction: `Enter it on CERVICED to confirm <span style="color:${P.text};font-weight:700;word-break:break-word;">${AUTH_EMAIL}</span>`,
     ignore: "Didn't sign up? You can ignore this email. This address won't be verified without the code.",
     sentBecause: 'Sent because this address was entered on CERVICED.',
   });
@@ -949,7 +949,7 @@ export function recoveryCodeEmail() {
     preview: `${AUTH_TOKEN} is your CERVICED password reset code. ${AUTH_CODE_EXPIRY}.`,
     kicker: 'Reset your password',
     title: "Here's your reset code",
-    instruction: `Enter it in the CERVICED app, then choose a new password for <span style="color:${P.text};font-weight:700;word-break:break-word;">${AUTH_EMAIL}</span>`,
+    instruction: `Enter it on CERVICED, then choose a new password for <span style="color:${P.text};font-weight:700;word-break:break-word;">${AUTH_EMAIL}</span>`,
     ignore: "Didn't ask for this? You can ignore this email and your password stays exactly as it is.",
     sentBecause: 'Sent because a password reset was requested for this address.',
   });
