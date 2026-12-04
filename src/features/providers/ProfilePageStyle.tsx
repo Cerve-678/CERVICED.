@@ -36,6 +36,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { headlineTitle } from "./heroes/HeadlineHero";
+import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./heroes/ChromeText";
@@ -648,6 +649,9 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "spotlightScript":
+      // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
+      return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;
     case "headlineCaps":
       // Headline: a short accent dash, then the title in Anton capitals with a full stop.
       return (

@@ -6,6 +6,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
@@ -106,7 +107,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight',
     ]);
   });
 
@@ -379,7 +380,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1641,7 +1642,8 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade']);
+    // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);
@@ -1769,5 +1771,54 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
   it('sets every title in capitals with one full stop', () => {
     expect(headlineTitle('Services')).toBe('SERVICES.');
     expect(headlineTitle('Before you come.')).toBe('BEFORE YOU COME.');
+  });
+});
+
+describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the same videos)', () => {
+  it('has its own top, titles, menu and Work rail, used by no other fixed style', () => {
+    const spotlight = getPageStyle('spotlight');
+    const own = { hero: 'spotlightTop', heading: 'spotlightScript', serviceLayout: 'satinMenu', photoLayout: 'spotlightRail' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(spotlight[part as keyof typeof spotlight]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'spotlight')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // Satin down the whole page, with no content area over it.
+    expect(spotlight.barePage).toBe(true);
+    expect(PAGE_STYLES.filter(s => s.satinPage).map(s => s.key)).toEqual(['spotlight']);
+    expect(spotlight.aboutInHero).toBe(true);
+  });
+
+  it('lets the provider pick the photo that lights its top', () => {
+    expect(heroPhotoPickLimit(getPageStyle('spotlight'))).toBe(1);
+  });
+
+  it('writes the first word in script over the rest in capitals', () => {
+    expect(spotlightName("Stella's Nails")).toEqual({ script: "Stella's", caps: 'NAILS' });
+    expect(spotlightName('Halo Lash & Brow')).toEqual({ script: 'Halo', caps: 'LASH & BROW' });
+    expect(spotlightName('Halo')).toEqual({ script: '', caps: 'HALO' });
+  });
+
+  it('sizes the capitals to fit, on two lines when they are long', () => {
+    expect(spotlightCapsSize('NAILS', 354)).toBe(66);
+    const long = spotlightCapsSize('LASH & BROW STUDIO', 354);
+    expect(long).toBeGreaterThanOrEqual(30);
+    expect(long * 'BROW STUDIO'.length * 0.7).toBeLessThanOrEqual(354);
+  });
+
+  it('gives every section a script word over capitals, a Custom section its own name', () => {
+    expect(SPOTLIGHT_WORDS.services).toEqual(['the', 'MENU']);
+    for (const [, caps] of Object.values(SPOTLIGHT_WORDS)) expect(caps).toBe(caps.toUpperCase());
+    expect(spotlightWords('custom', 'Before you come')).toEqual(['', 'BEFORE YOU COME']);
+  });
+
+  it('counts the rail and shows a photo\'s own price', () => {
+    expect(spotlightCount(1, 12)).toBe('02 / 12');
+    expect(spotlightCount(20, 12)).toBe('12 / 12');
+    expect(spotlightPrice(110)).toBe('£110');
+    expect(spotlightPrice(52.5)).toBe('£52.50');
+    expect(spotlightPrice(null)).toBe('');
+    expect(spotlightPrice(0)).toBe('');
   });
 });
