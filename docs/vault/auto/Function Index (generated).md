@@ -5,7 +5,7 @@
 
 #generated
 
-**4766 functions** across **759 files**.
+**4768 functions** across **759 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -374,7 +374,7 @@
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
-- `HeadlineHero.tsx` — arch · DriftingArches · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineSizes** · **headlineTitle** · onLayout · row
+- `HeadlineHero.tsx` — arch · DriftingArches · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · row
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
 - `MonogramHero.tsx` — **defaultMonogramLetters** · **MonogramHero** · **monogramInitials** · **signOffName**
