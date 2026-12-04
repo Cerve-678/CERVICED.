@@ -71,6 +71,10 @@ import type { MoneySummaryLine } from './payoutRetry.ts';
 //   draws it black, on a dark ground white (GMAIL_INK_CSS).
 // - Outlook darkens and marks what it changed with data-ogsc, which swaps in
 //   the white pictures.
+// The <body> itself is transparent, and the platinum ground is the outer
+// table (and <html>, for apps that show the page past the end of the email).
+// Gmail's iPhone app lays its own grey behind an email whose body has a solid
+// colour (user saw it, 2026-12-04), instead of the black we want.
 const COLOR_SCHEME_CSS = ':root { color-scheme: light dark; supported-color-schemes: light dark; }';
 
 interface EmailPalette {
@@ -151,7 +155,7 @@ function darkModeCss(P: EmailPalette, D: EmailPalette): string {
   for (const key of ['text', 'accent', 'body', 'sub', 'onAccent'] as const) add(inks, P[key], D[key]);
   add(inks, KEY_LABEL_INK, KEY_LABEL_INK_DARK);
   const rules = [
-    `body, .body { background:${D.bg} !important; }`,
+    `html, body, .body { background:${D.bg} !important; }`,
     ...fills.map(([l, d]) => `[bgcolor="${l}"], [style*="background:${l}"] { background:${d} !important; }`),
     ...inks.map(([l, d]) => `[style*="color:${l}"] { color:${d} !important; }`),
     `[style*="solid ${P.border}"] { border-color:${D.border} !important; }`,
@@ -283,12 +287,13 @@ function letter(
     @import url('${FONT_LINK}');
     * { margin: 0; padding: 0; box-sizing: border-box; }
     ${COLOR_SCHEME_CSS}
-    body { background-color: ${P.bg}; font-family: ${BODY}; }
+    html { background-color: ${P.bg}; }
+    body { background-color: transparent; font-family: ${BODY}; }
     a { color: ${P.accent}; }
     ${darkModeCss(P, PLATINUM_DARK)}
   </style>
 </head>
-<body class="body" style="background:${P.bg};margin:0;padding:0;font-family:${BODY};">${preheader(opts.preview)}
+<body class="body" style="background-color:transparent;margin:0;padding:0;font-family:${BODY};">${preheader(opts.preview)}
   <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="${P.bg}" style="background:${P.bg};">
     <tr><td align="center" style="padding:34px 16px 40px;">
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:440px;">

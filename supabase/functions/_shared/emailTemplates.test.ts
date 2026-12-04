@@ -184,7 +184,9 @@ describe('email templates', () => {
     expect(mail.html).toMatch(/prefers-color-scheme:\s*dark/);
     expect(mail.html).toContain('[style*="background:#F6F6F4"] { background:#000000 !important; }');
     expect(mail.html).toContain('[style*="color:#161616"] { color:#FFFFFF !important; }');
-    expect(mail.html).toContain('<body class="body"');
+    // A solid body colour makes Gmail's iPhone app lay grey behind the email.
+    expect(mail.html).toContain('<body class="body" style="background-color:transparent;');
+    expect(mail.html).toContain('body { background-color: transparent;');
   });
 
   // A black picture of words vanishes on a dark ground, and Gmail never
