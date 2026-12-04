@@ -955,6 +955,22 @@ export function recoveryCodeEmail() {
   });
 }
 
+// Supabase sends this one, its "Magic Link" template, for a code to an address
+// that already has an account: signing in on the website, and the code that
+// confirms a late cancel from a Manage booking link.
+export function signInCodeEmail() {
+  const P = PLATINUM;
+  return authCodeEmail({
+    subject: `Your CERVICED sign-in code: ${AUTH_TOKEN}`,
+    preview: `${AUTH_TOKEN} is your CERVICED sign-in code. ${AUTH_CODE_EXPIRY}.`,
+    kicker: 'Sign in',
+    title: "Here's your sign-in code",
+    instruction: `Enter it on CERVICED to carry on as <span style="color:${P.text};font-weight:700;word-break:break-word;">${AUTH_EMAIL}</span>`,
+    ignore: "Didn't ask for this? You can ignore this email. No one can sign in without the code.",
+    sentBecause: 'Sent because this address was entered on CERVICED.',
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Booking confirmation — and the request that comes before it
 // ---------------------------------------------------------------------------
