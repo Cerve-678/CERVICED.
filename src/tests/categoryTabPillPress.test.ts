@@ -20,3 +20,22 @@ describe('CategoryTabPill', () => {
     expect(source).toContain('Haptics.selectionAsync().catch(() => {})');
   });
 });
+
+// On an iPhone, Safari cancelled react-native-web's touch tracking at the
+// slightest finger movement in the sideways-scrolling row, so taps had to be
+// repeated. The website switches tab on the browser's own click instead.
+describe('CategoryTabPill on the website', () => {
+  const source = readFileSync(join(__dirname, '..', 'components', 'CategoryTabPill.tsx'), 'utf8');
+
+  it("switches tab on the browser's click, not the touch responder", () => {
+    const web = source.slice(source.indexOf("if (Platform.OS === 'web')"), source.indexOf('return (\n      <TouchableOpacity'));
+    expect(web).toContain('{...webPress}');
+    expect(web).not.toContain('TouchableOpacity');
+    expect(source).toMatch(/onClick: \(\) => \{\s+setPressing\(false\);\s+handlePress\(\);/);
+  });
+
+  it('answers a touch straight away and keeps the row scrollable', () => {
+    expect(source).toContain('onPointerDown: () => setPressing(true)');
+    expect(source).toContain("touchAction: 'manipulation'");
+  });
+});

@@ -4,8 +4,9 @@
 // provider profile's original service-category tab treatment
 // (was a local component there), now shared so Offers and Search use the
 // exact same look instead of their own flatter, differently-animated tabs.
-import React, { useCallback, useMemo, useRef } from 'react';
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Animated, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { ViewProps } from 'react-native';
 import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -61,9 +62,27 @@ const CategoryTabPill: React.FC<CategoryTabPillProps> = React.memo(
       [pressAnimatedValue],
     );
 
-    return (
-      <TouchableOpacity onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={handlePress} activeOpacity={1}>
-        <Animated.View style={animatedStyle}>
+    // ── The website ───────────────────────────────────────────────────────
+    // On an iPhone, Safari cancels react-native-web's own touch tracking the
+    // moment a finger moves even slightly in this sideways-scrolling row, so
+    // taps were lost and had to be repeated. The browser's own click fires
+    // for every real tap and never for a swipe, so the website switches tab
+    // on that, and dims the pill under the finger straight away.
+    const [pressing, setPressing] = useState(false);
+    // react-native-web passes these to the page; React Native's types don't
+    // list them.
+    const webPress = useMemo(() => ({
+      onClick: () => {
+        setPressing(false);
+        handlePress();
+      },
+      onPointerDown: () => setPressing(true),
+      onPointerUp: () => setPressing(false),
+      onPointerCancel: () => setPressing(false),
+      onPointerLeave: () => setPressing(false),
+    }) as unknown as ViewProps, [handlePress]);
+
+    const pill = (
           <View style={[styles.tab, { borderColor }, square && styles.tabSquare]}>
             <BlurView intensity={blurIntensity} tint={blurTint} style={[styles.tabBlur, { backgroundColor: cardBg }]}>
               {isSelected && (
@@ -83,6 +102,25 @@ const CategoryTabPill: React.FC<CategoryTabPillProps> = React.memo(
               </Text>
             </BlurView>
           </View>
+    );
+
+    if (Platform.OS === 'web') {
+      return (
+        <View
+          {...webPress}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isSelected }}
+          style={[styles.webTarget, pressing && styles.webPressing]}
+        >
+          {pill}
+        </View>
+      );
+    }
+
+    return (
+      <TouchableOpacity onPressIn={handlePressIn} onPressOut={handlePressOut} onPress={handlePress} activeOpacity={1}>
+        <Animated.View style={animatedStyle}>
+          {pill}
         </Animated.View>
       </TouchableOpacity>
     );
@@ -93,6 +131,15 @@ CategoryTabPill.displayName = 'CategoryTabPill';
 export default CategoryTabPill;
 
 const styles = StyleSheet.create({
+  // The website's tap target: a pointer, no grey tap flash on iPhone, and no
+  // double-tap zoom wait.
+  webTarget: {
+    cursor: 'pointer',
+    // @ts-expect-error web-only CSS properties react-native-web passes through
+    WebkitTapHighlightColor: 'transparent',
+    touchAction: 'manipulation',
+  },
+  webPressing: { opacity: 0.6 },
   tab: {
     borderRadius: 22,
     overflow: 'hidden',
