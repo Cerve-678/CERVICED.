@@ -16,7 +16,7 @@ const ISLAND_HEADER = 59 + 44;
 
 describe('heroTopPadding', () => {
   it('starts a top that reaches the buttons a gap under them', () => {
-    for (const key of ['snapshot', 'posy', 'riviera', 'storefront', 'stripes', 'portfolio', 'hibiscus', 'moodboard', 'hush', 'capsule', 'poster', 'spotlight']) {
+    for (const key of ['snapshot', 'posy', 'riviera', 'storefront', 'stripes', 'portfolio', 'hibiscus', 'moodboard', 'hush', 'capsule', 'poster', 'spotlight', 'backdrop']) {
       expect(heroTopPadding(heroOf(key), false, ISLAND_HEADER)).toBe(ISLAND_HEADER + HERO_GAP_UNDER_BUTTONS);
     }
   });
