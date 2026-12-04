@@ -349,10 +349,12 @@ export function ProviderPageServices({
   const serviceInkRows = pageStyle.serviceLayout === "inkRows";
   // Headline: no photos, the name and the price in Anton capitals, the length in spaced caps.
   const serviceHeadline = pageStyle.serviceLayout === "headlineRows";
+  // Spotlight: no photos, the name in a serif, the price in italic in the accent.
+  const serviceSatin = pageStyle.serviceLayout === "satinMenu";
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -717,7 +719,7 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline]}>
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
@@ -792,7 +794,7 @@ export function ProviderPageServices({
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice]}>
+                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: adaptiveAccentColor }]]}>
                       £{service.price}
                     </Text>
                     )}
@@ -1412,6 +1414,8 @@ const styles = StyleSheet.create({
   railFlush: { paddingHorizontal: 0 },
   // Custom's The Works (from Exhibition, 2026-12-01). Bodoni has no italic here, so the italics are Cormorant's.
   // Anton's full line height or iOS clips its tops; the room is taken back with margins.
+  serviceNameSatin: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24 },
+  satinPrice: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 20, lineHeight: 30, marginTop: -4, marginBottom: -4, letterSpacing: 0.2 },
   headlineLength: { fontSize: 10.5, letterSpacing: 1.6 },
   headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 18, lineHeight: 27, marginVertical: -4 },

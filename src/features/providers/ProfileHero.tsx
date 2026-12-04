@@ -26,6 +26,7 @@ import { CollageHero } from "./heroes/CollageHero";
 import { NameLineHero } from "./heroes/NameLineHero";
 import { CrossoverHero } from "./heroes/CrossoverHero";
 import { HeadlineHero } from "./heroes/HeadlineHero";
+import { SpotlightHero } from "./heroes/SpotlightHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
@@ -1774,6 +1775,27 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "spotlightTop":
+      // Spotlight: the first chosen photo lighting the right of the top beside
+      // the name in script and serif capitals, on satin (heroes/SpotlightHero).
+      return (
+        <SpotlightHero
+          name={name}
+          accent={accent}
+          groundColour={sheetColour ?? heroColour ?? cardColour}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUri={photoUris?.[0]}
+          caption={photoCaptions?.[0] || undefined}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          renderLogo={renderLogo}
+          tick={tick}
+          about={about}
+          details={details}
+          onBookNow={onBookNow}
         />
       );
 

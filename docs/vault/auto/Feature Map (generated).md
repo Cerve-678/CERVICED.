@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **307 files**
 - … +277 more
 
 ## Payments
-Curated: [[Payments]] · **271 files**
+Curated: [[Payments]] · **272 files**
 - `src/screens/client/CartScreen.tsx` _(340)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,10 +105,10 @@ Curated: [[Payments]] · **271 files**
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - `src/utils/policyDisplay.ts` _(42)_
-- … +241 more
+- … +242 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **522 files**
+Curated: [[Booking Flow]] · **523 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **522 files**
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
-- … +492 more
+- … +493 more
 
 ## Notifications
 Curated: [[Notifications]] · **259 files**

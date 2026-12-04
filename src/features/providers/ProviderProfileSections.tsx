@@ -42,6 +42,7 @@ import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
 import { groupOpeningHours } from "./page/groupOpeningHours";
 import { CrossoverTitle } from "./heroes/CrossoverHero";
+import { SpotlightRail } from "./heroes/SpotlightHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
@@ -666,6 +667,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";
   // Muse: one row of tall photos that scrolls sideways, every photo in it.
   const swipe = palette.pageStyle?.photoLayout === "swipe";
+  // Spotlight: a counted swipe row of big frames, each with its tag, caption and price.
+  const spotlightRail = palette.pageStyle?.photoLayout === "spotlightRail";
   // Poster: two across as white-bordered prints, each held on by a strip of tape.
   const taped = palette.pageStyle?.photoLayout === "taped";
   // Capsule: four across as tall capsules at different heights, feet level.
@@ -691,7 +694,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette.pageStyle, "portfolio") ? palette.pageStyle.divider : null;
   const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : INLINE_PORTFOLIO_LIMIT;
-  const seeAll = !swipe && items.length > inlineLimit ? (
+  const seeAll = !swipe && !spotlightRail && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
@@ -809,6 +812,16 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             </TouchableOpacity>
           ))}
         </View>
+      ) : spotlightRail ? (
+        <SpotlightRail
+          items={items}
+          ink={pageInk.text}
+          sub={pageInk.sub}
+          rule={pageInk.border}
+          chipGround={palette.background}
+          onOpen={index => onOpenImage(images, index)}
+          interactive={interactiveImages}
+        />
       ) : swipe ? (
         <>
           {/* A list, not a ScrollView: the whole portfolio is in this row, so
