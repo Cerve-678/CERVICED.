@@ -5,7 +5,7 @@
 
 #generated
 
-**4740 functions** across **757 files**.
+**4749 functions** across **758 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -357,7 +357,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (31)
+### `src/features/providers/heroes/` (32)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
@@ -374,6 +374,7 @@
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
+- `HeadlineHero.tsx` — arch · DriftingArches · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineSizes** · **headlineTitle** · onLayout · row
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
 - `MonogramHero.tsx` — **defaultMonogramLetters** · **MonogramHero** · **monogramInitials** · **signOffName**

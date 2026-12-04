@@ -94,6 +94,8 @@ export type PageStyleKey =
   // top, straight into the sections: Collage's, and a cursive Velvet and Duet.
   | 'typeset'
   | 'serenade'
+  // 2026-12-04, from the "POV: I designed your booking site" videos the owner sent.
+  | 'headline'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -153,6 +155,7 @@ export type PageHeading =
   | 'heavyCaps' // the title in heavy wide caps, centred, a thin spaced overline over some ("ALL ABOUT OUR" over BOOKING POLICIES) (Collage)
   | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
   | 'scriptTab' // the whole title in a flowing script inside an outlined pill, set into its box's top line (Serenade)
+  | 'headlineCaps' // a short accent dash, then the title in Anton capitals with a full stop ("SERVICES.") (Headline)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -305,6 +308,7 @@ export type PageHero =
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
+  | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -448,6 +452,7 @@ export type ServiceLayout =
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
   | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
+  | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -1103,6 +1108,16 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, nameFontPickable: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
+  // Owner, 2026-12-04: "let me get both", from the "POV: I designed your
+  // booking site" videos (Stacy's NAILS.), with the top's photos moving and
+  // the portfolio left still (heroes/HeadlineHero).
+  {
+    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in arches, bold capital titles',
+    heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
+    hero: 'headlineTop', aboutInHero: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'headlineRows', buttonShape: 'outline',
+  },
 
 ];
 
@@ -1136,6 +1151,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'estStrip': return 3; // Established's strip
     case 'mosaicTop': return 4; // Collage's mosaic
     case 'crossoverTop': return 2; // Crossover's two circles
+    case 'headlineTop': return 4; // Headline's drifting arches
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1167,6 +1183,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Collage's mosaic: two small on the left and two tall, or fewer side by side.
     case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
     case 'crossoverTop': return 1; // Crossover's circles
+    case 'headlineTop': return 112 / 170; // one of Headline's arches
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);

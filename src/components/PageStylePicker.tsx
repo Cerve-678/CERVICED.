@@ -180,6 +180,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   velvet: { lead: 'THE', text: 'SERVICES' },
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
+  headline: { text: 'SERVICES.' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -429,6 +430,14 @@ function MiniProfile({
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: line }]} />
           </View>
         );
+      case 'headlineRows':
+        // Headline: a condensed caps name, the price beside it, a fine rule under.
+        return (
+          <View style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.2), paddingBottom: 3 }]}>
+            <View style={[mini.bar, { flex: 1, height: 5, backgroundColor: withAlpha(ink, 0.75) }]} />
+            <View style={[mini.bar, mini.menuPrice, { height: 5, backgroundColor: withAlpha(ink, 0.75) }]} />
+          </View>
+        );
       case 'menu':
         return (
           <View style={mini.menuLine}>
@@ -659,6 +668,14 @@ function MiniProfile({
           </View>
         );
       }
+      case 'headlineCaps':
+        // Headline: a short accent dash, then heavy condensed caps with a full stop.
+        return (
+          <View style={mini.headlineTitleRow}>
+            <View style={[mini.headlineDash, { backgroundColor: accent }]} />
+            <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'crossCaps':
         // Crossover: heavy caps with a script word in the accent written through them.
         return (
@@ -971,6 +988,17 @@ function MiniProfile({
               <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'headlineTop' ? (
+          // Headline: the last word huge in condensed caps, a script in the accent across it, arches along the foot.
+          <View style={mini.headlineHero}>
+            <Text style={[mini.headlineCaps, { color: ink }]} numberOfLines={1}>NAME.</Text>
+            <Text style={[mini.headlineScript, { color: accent }]} numberOfLines={1}>Your</Text>
+            <View style={mini.headlineArches}>
+              {[22, 32, 18, 28].map((height, i) => (
+                <View key={i} style={[mini.headlineArch, { height, backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
+              ))}
             </View>
           </View>
         ) : style.hero === 'crossoverTop' ? (
@@ -1631,6 +1659,14 @@ const mini = StyleSheet.create({
   crossHero: { flex: 1, paddingHorizontal: 8, paddingTop: 10 },
   crossName: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 20, lineHeight: 20 },
   crossCircle: { position: 'absolute', width: 34, height: 34, borderRadius: 17 },
+  headlineHero: { flex: 1, alignItems: 'center', paddingTop: 10, overflow: 'hidden' },
+  headlineCaps: { fontFamily: 'Anton-Regular', fontSize: 30, lineHeight: 44, marginTop: -8, marginBottom: -8 },
+  headlineScript: { position: 'absolute', top: 6, left: 22, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 34, paddingHorizontal: 4, transform: [{ rotate: '-7deg' }] },
+  headlineArches: { position: 'absolute', bottom: 0, left: 4, right: 4, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  headlineArch: { flex: 1, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headlineDash: { width: 8, height: 2 },
+  headlineTitle: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 20 },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },

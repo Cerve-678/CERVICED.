@@ -25,6 +25,7 @@ import { EstablishedHero } from "./heroes/EstablishedHero";
 import { CollageHero } from "./heroes/CollageHero";
 import { NameLineHero } from "./heroes/NameLineHero";
 import { CrossoverHero } from "./heroes/CrossoverHero";
+import { HeadlineHero } from "./heroes/HeadlineHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
@@ -1773,6 +1774,29 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "headlineTop":
+      // Headline: the last word of the name huge with a full stop, the rest in
+      // script across it, the chosen photos drifting past in arches (heroes/HeadlineHero).
+      return (
+        <HeadlineHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          groundColour={heroColour ?? sheetColour ?? cardColour}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          pickedNameStyle={pickedName(110)}
+          renderLogo={renderLogo}
+          tick={tick}
+          about={about}
+          details={details}
+          onBookNow={onBookNow}
         />
       );
 
