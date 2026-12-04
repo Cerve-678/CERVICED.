@@ -40,12 +40,17 @@ The server and cerviced.co take real payments. The first live booking was
 - [ ] **Providers finishing Stripe.** Ready on 2026-11-30: Glo Installs, Nails
       by Ellie. Started, not finished: Rose Haus, Aestheticsby N. Nobody else
       can be paid for until they set up Stripe in Payments.
-- [ ] **Apple Pay on the website:** add `www.cerviced.co` (the site runs on
-      www) under Stripe → Payment method domains, in live mode.
+- [ ] **Apple Pay on the website:** `www.cerviced.co` was added under Stripe →
+      Payment method domains (live) on 2026-11-30, but Apple Pay wouldn't stay
+      switched on: Apple's domain file was a 404. #1033 ships it at
+      `/.well-known/apple-developer-merchantid-domain-association`. Once that
+      URL returns the file, switch Apple Pay on again for www in Stripe live and
+      check the button shows on the payment step in Safari.
 - [ ] **Stripe branding:** upload the CERVICED icon and logo under Stripe →
       Settings → Branding, so Stripe's setup screens stop showing a placeholder.
-- [ ] **Decide:** hide Book (website and app) for a provider who hasn't
-      finished Stripe? Today a client only learns at the payment step.
+- [x] **Decide:** hide Book (website and app) for a provider who hasn't
+      finished Stripe. Done in #863: such a provider shows "Online booking opens
+      soon." instead (website live; the app from its next build).
 - [ ] **Legal:** no solicitor has checked the money terms (late-cancel and
       no-show charges, non-refundable deposits), and the website's
       LEGAL-COMPLIANCE-NOTES §30 gaps are open. Booking was switched on
