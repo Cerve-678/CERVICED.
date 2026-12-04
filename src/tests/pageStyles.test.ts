@@ -19,7 +19,7 @@ import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { PARISIENNE_DESCENT, dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
-import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
+import { curtainColours, velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
@@ -1556,6 +1556,15 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
 });
 
 describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
+  it('draws the curtain on a pale page in its own colour, with no bright white stripes (user, 12-04)', () => {
+    const pale = curtainColours('#F2D4DE');
+    const alphaOf = (c: string) => Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(c)?.[1] ?? 1);
+    for (const c of pale.filter(c => c.startsWith('rgba(255,255,255'))) expect(alphaOf(c)).toBeLessThanOrEqual(0.3);
+    // The folds are a deeper pink, not the brown every pale page used to get.
+    expect(pale.some(c => c !== 'rgba(0,0,0,0)' && !c.startsWith('rgba(255') && !c.startsWith('rgba(90,60,40'))).toBe(true);
+    expect(curtainColours('#1A1512')).toContain('rgba(0,0,0,0.22)');
+  });
+
   it('has its own top, pill titles and metal Book buttons', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.hero).toBe('velvetCurtain');
