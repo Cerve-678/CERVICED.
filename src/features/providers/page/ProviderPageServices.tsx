@@ -374,6 +374,11 @@ export function ProviderPageServices({
   const glowPillButtons = pageStyle.buttonShape === "glowPill";
   const glowDark = isDarkColor(OP.bg);
   const sheetAccent = accentOnSheet(adaptiveAccentColor, OP.bg);
+  // Spotlight's price, in the accent straight on the satin: moved until it
+  // reads there at 4.5:1, since it's a line of text, not a heading. Drawn
+  // raw, a brown accent on a red satin (Terracotta) was about 2:1 (user,
+  // 2026-12-04: "price in brown fonts in red background isn't visible").
+  const satinPriceColour = isSolidHex(adaptiveAccentColor) && isSolidHex(OP.bg) ? accentOnSheet(adaptiveAccentColor, OP.bg, 4.5) : adaptiveAccentColor;
   const glowLine = glowDark ? sheetAccent : adaptiveAccentColor;
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
@@ -689,7 +694,7 @@ export function ProviderPageServices({
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: adaptiveAccentColor }], serviceBackdrop && styles.backdropPrice]}>
+                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
                     )}
