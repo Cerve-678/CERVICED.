@@ -29,7 +29,7 @@ import {
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { HeroPhoto } from "../HeroPhoto";
-import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 
@@ -48,8 +48,10 @@ export function spotlightAccent(accent: string, ground: string): string {
  */
 export function SpotlightSatin({ colour, style }: { colour: string; style?: object }) {
   const dark = SOLID_HEX.test(colour) ? isDarkColor(colour) : true;
-  const fold = dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.6)";
-  const shade = dark ? "rgba(0,0,0,0.5)" : "rgba(90,60,40,0.14)";
+  // On a pale page the folds stay faint, a sheen rather than streaks of
+  // white and patches of brown (user, 12-04: good in dark, adjust light).
+  const fold = dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.34)";
+  const shade = dark ? "rgba(0,0,0,0.5)" : withAlpha(SOLID_HEX.test(colour) ? blend(colour, "#000000", 0.45) : "#5A3C28", 0.12);
   const clear = "rgba(0,0,0,0)";
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colour }, style]} pointerEvents="none">
@@ -111,12 +113,14 @@ function balancedHalves(text: string): string[] {
   return best;
 }
 
-/** Each section's two words: the script word, then the capitals under it. */
-export const SPOTLIGHT_WORDS: Record<PageSectionKey, [string, string]> = {
+/** Each section's two words: the script word, then the capitals under it.
+ *  Null leaves the section untitled: the reviews read on their own (user,
+ *  12-04: "remove kind words text"). */
+export const SPOTLIGHT_WORDS: Record<PageSectionKey, [string, string] | null> = {
   about: ["meet", "THE ARTIST"],
   policies: ["the", "RULES"],
   services: ["the", "MENU"],
-  reviews: ["kind", "WORDS"],
+  reviews: null,
   hours: ["open", "HOURS"],
   contact: ["say", "HELLO"],
   info: ["good to", "KNOW"],
@@ -131,7 +135,7 @@ export const SPOTLIGHT_WORDS: Record<PageSectionKey, [string, string]> = {
 };
 
 /** A section's words, a Custom section's own name standing in as capitals. */
-export function spotlightWords(section: PageSectionKey, custom: string | null): [string, string] {
+export function spotlightWords(section: PageSectionKey, custom: string | null): [string, string] | null {
   return custom ? ["", custom.trim().toUpperCase()] : SPOTLIGHT_WORDS[section];
 }
 
@@ -164,7 +168,10 @@ export function SpotlightTitle({
       </View>
     );
   }
-  const [script, caps] = spotlightWords(section, custom);
+  const words = spotlightWords(section, custom);
+  // Untitled on the page, but a screen reader still hears the section's name.
+  if (!words) return <View accessible accessibilityRole="header" accessibilityLabel={label} style={styles.untitled} />;
+  const [script, caps] = words;
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={label} style={styles.titleWrap}>
       {script ? <Text style={[styles.titleScript, { color: accent }]} numberOfLines={1}>{script}</Text> : null}
@@ -359,7 +366,6 @@ export function SpotlightHero({
           <View style={styles.logo}><View style={styles.logoNoGap}>{renderLogo(30)}</View></View>
           <Text style={[styles.markText, { color: heroText }]} numberOfLines={1}>{name.toUpperCase()}</Text>
         </View>
-        {book}
       </View>
       <View style={styles.stage} onLayout={onStageLayout}>
         {photoUri ? (
@@ -398,6 +404,7 @@ export function SpotlightHero({
 }
 
 const styles = StyleSheet.create({
+  untitled: { height: 1 },
   wrap: { width: "100%", paddingBottom: 8 },
   plate: { position: "absolute", left: 0, right: 0, top: -PLATE_REACH },
   plateFade: { position: "absolute", left: 0, right: 0, height: 180 },
