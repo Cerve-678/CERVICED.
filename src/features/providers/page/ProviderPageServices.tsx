@@ -571,11 +571,12 @@ export function ProviderPageServices({
                 ? accentOnSheet(adaptiveAccentColor, OP.bg, 4.5)
                 : accentOnSheet(adaptiveAccentColor, "#000000", 3);
           return (
-          <BlurView
+          <ServiceCardShell
             key={service.id}
             // A page style other than Classic draws its own surface (see
             // serviceCardSurface), so the frosted blur and its highlight go.
-            intensity={serviceSurfaceStyle ? 0 : cardBlurIntensity}
+            plain={!!serviceSurfaceStyle}
+            intensity={cardBlurIntensity}
             tint={cardBlurTint}
             style={[
               styles.serviceItemCard,
@@ -1056,7 +1057,7 @@ export function ProviderPageServices({
                 )}
               </View>
             </View>
-          </BlurView>
+          </ServiceCardShell>
           );
         })}
         {showAll && (
@@ -1076,6 +1077,29 @@ export function ProviderPageServices({
       </View>
     </>
   );
+}
+
+/**
+ * A service's card: frosted glass on Classic, a plain view when the page style
+ * draws its own surface. Not a BlurView at intensity 0 for those, because on
+ * the web expo-blur still lays saturate(1.8) over the card, which turned the
+ * page colour behind an open row into a brighter box on a light page.
+ */
+function ServiceCardShell({
+  plain,
+  intensity,
+  tint,
+  style,
+  children,
+}: {
+  plain: boolean;
+  intensity: number;
+  tint: NonNullable<React.ComponentProps<typeof BlurView>["tint"]>;
+  style: React.ComponentProps<typeof View>["style"];
+  children: React.ReactNode;
+}) {
+  if (plain) return <View style={style}>{children}</View>;
+  return <BlurView intensity={intensity} tint={tint} style={style}>{children}</BlurView>;
 }
 
 const styles = StyleSheet.create({
