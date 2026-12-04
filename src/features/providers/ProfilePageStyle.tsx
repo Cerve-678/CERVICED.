@@ -35,7 +35,7 @@ import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
-import { headlineTitle } from "./heroes/HeadlineHero";
+import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -657,13 +657,8 @@ export function PageSectionHeading({
       // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
       return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;
     case "headlineCaps":
-      // Headline: a short accent dash, then the title in Anton capitals with a full stop.
-      return (
-        <View {...a11y} accessible style={headingStyles.headlineRow}>
-          <View style={[headingStyles.headlineDash, { backgroundColor: accent }]} />
-          <Text style={[headingStyles.headlineTitle, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{headlineTitle(title)}</Text>
-        </View>
-      );
+      // Headline: an accent dash, the title in Anton capitals with a full stop, a pen word across it.
+      return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
     case "crossCaps":
       // Crossover: heavy caps with a handwritten word in the accent written through them.
       return <CrossoverTitle section={section} custom={custom} ink={ink} accent={accent} sheet={palette.background} label={title} />;
@@ -3114,9 +3109,6 @@ const headingStyles = StyleSheet.create({
   osTitle: { fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 22, letterSpacing: 0.6, marginBottom: 12 },
   railCaps: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: 1.6, marginBottom: 12 },
   // Anton's full line (1.51) or iOS clips its tops; the room is taken back with margins.
-  headlineRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
-  headlineDash: { width: 18, height: 3 },
-  headlineTitle: { flexShrink: 1, fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 61, marginTop: -12, marginBottom: -10, letterSpacing: -0.2 },
   objectRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10, paddingBottom: 8, marginBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   objectTitle: { flex: 1, fontFamily: "Anton-Regular", fontSize: 34, lineHeight: 42 },
   objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },

@@ -5,7 +5,7 @@ import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../featur
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
-import { headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
 import { backdropName, backdropNameSize, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
@@ -1770,6 +1770,21 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
     const long = headlineSizes('Studio Extensions', 354);
     expect(long.capsSize * antonWidth('EXTENSIONS.')).toBeLessThanOrEqual(354);
     expect(headlineSizes('Halo', 354).scriptSize).toBe(0);
+  });
+
+  it('draws the pen line big, but never wider than the page (user, 12-04)', () => {
+    // A short script part is drawn large, well past the old 84pt ceiling's share.
+    expect(headlineSizes("Stacy's Nails", 354).scriptSize).toBeGreaterThanOrEqual(100);
+    // A long one fits the width at the widest measured letters (0.365 of the size).
+    const long = headlineSizes('Halo Lash & Brow', 354);
+    expect(long.scriptSize * 'Halo Lash &'.length * 0.365).toBeLessThanOrEqual(354 * 0.99 - 12);
+  });
+
+  it('writes a pen word across every section title but a Custom one', () => {
+    for (const [section, word] of Object.entries(HEADLINE_SCRIPT_WORDS)) {
+      if (section === 'custom') expect(word).toBe('');
+      else expect(word.length).toBeGreaterThan(0);
+    }
   });
 
   it('says what they do by appointment, and where', () => {

@@ -345,6 +345,10 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "Your CERVICED password reset code: {{ .Token }}"
 content_path = "./supabase/templates/recovery.html"
 
+[auth.email.template.magic_link]
+subject = "Your CERVICED sign-in code: {{ .Token }}"
+content_path = "./supabase/templates/magic_link.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

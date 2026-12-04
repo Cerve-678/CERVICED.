@@ -42,6 +42,7 @@ import {
   payoutFailedSupportEmail,
   bankDisputeSupportEmail,
   moneySummaryEmail,
+  signInCodeEmail,
   signupCodeEmail,
   mapsUrl,
   supportRequestEmail,
@@ -416,6 +417,7 @@ describe('Supabase Auth code emails', () => {
   for (const [name, email] of [
     ['signup', signupCodeEmail()],
     ['recovery', recoveryCodeEmail()],
+    ['sign-in', signInCodeEmail()],
   ] as const) {
     it(`${name}: puts the code in the subject and the inbox preview`, () => {
       expect(email.subject).toContain('{{ .Token }}');
@@ -431,6 +433,11 @@ describe('Supabase Auth code emails', () => {
       expect(email.html).not.toMatch(/\{\{ if /);
     });
 
+    it(`${name}: doesn't send someone to the app, since codes are entered on the website too`, () => {
+      expect(email.html).toContain('Enter it on CERVICED');
+      expect(email.html).not.toMatch(/\bapp\b/i);
+    });
+
     it(`${name}: names the address and has no script`, () => {
       expect(email.html).toContain('{{ .Email }}');
       expect(email.html).not.toMatch(/<script/i);
@@ -441,11 +448,14 @@ describe('Supabase Auth code emails', () => {
     expect(signupCodeEmail().html).toContain('Here&#39;s your code');
     expect(recoveryCodeEmail().html).toContain('Here&#39;s your reset code');
     expect(signupCodeEmail().html).not.toContain('reset');
+    expect(signInCodeEmail().html).toContain('Here&#39;s your sign-in code');
+    expect(signInCodeEmail().html).not.toContain('reset');
   });
 
   it('does not tell someone they have an account when they may not', () => {
     expect(signupCodeEmail().html).not.toContain('you have a CERVICED account');
     expect(recoveryCodeEmail().html).not.toContain('you have a CERVICED account');
+    expect(signInCodeEmail().html).not.toContain('you have a CERVICED account');
   });
 });
 

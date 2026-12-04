@@ -180,7 +180,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   velvet: { lead: 'THE', text: 'SERVICES' },
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
-  headline: { text: 'SERVICES.' },
+  headline: { lead: 'the menu', text: 'SERVICES.' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -704,11 +704,14 @@ function MiniProfile({
           </View>
         );
       case 'headlineCaps':
-        // Headline: a short accent dash, then heavy condensed caps with a full stop.
+        // Headline: a short accent dash, heavy condensed caps with a full stop, a pen word across them.
         return (
           <View style={mini.headlineTitleRow}>
             <View style={[mini.headlineDash, { backgroundColor: accent }]} />
-            <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
+            <View>
+              <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
+              {heading.lead ? <Text style={[mini.headlinePen, { color: accent }]}>{heading.lead}</Text> : null}
+            </View>
           </View>
         );
       case 'crossCaps':
@@ -1729,6 +1732,7 @@ const mini = StyleSheet.create({
   headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headlineDash: { width: 8, height: 2 },
   headlineTitle: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 20 },
+  headlinePen: { position: 'absolute', left: 6, top: -4, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 15, lineHeight: 24, transform: [{ rotate: '-7deg' }] },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },

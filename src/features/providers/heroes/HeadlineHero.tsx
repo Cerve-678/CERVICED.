@@ -34,14 +34,21 @@ import { accentOnSheet, contrastRatio, isDarkColor } from "../../../constants/pr
 import { neonHue } from "./ChromeHero";
 
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
+import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 
 /** The biggest the capitals are drawn. */
 const CAPS_MAX = 150;
 /** Anton's ascent plus descent, as a share of the size. */
 const ANTON_LINE = 1.51;
-/** Mrs Saint Delafield's rough letter width as a share of its size. */
-const SCRIPT_ADVANCE = 0.36;
+/** Mrs Saint Delafield's letter width as a share of its size, with room to
+ *  spare: measured in the browser at 0.26 to 0.37 ("Halo Lash &" 0.365), so a
+ *  smaller guess ran a long name past the page and cut it off with "…". */
+const SCRIPT_ADVANCE = 0.38;
+/** Where the pen line starts across the capitals, as a share of the width. */
+const SCRIPT_LEFT = 0.01;
+/** Room each side of the pen line for its swashes. */
+const SCRIPT_PAD = 6;
 /** Its swashes reach well past its line, so it gets this much room each way. */
 const SCRIPT_LINE = 1.6;
 
@@ -58,8 +65,11 @@ export function headlineName(name: string): { script: string; caps: string } {
 export function headlineSizes(name: string, width: number): { capsSize: number; scriptSize: number } {
   const { script, caps } = headlineName(name);
   const capsSize = Math.floor(Math.min(CAPS_MAX, width / Math.max(0.01, antonWidth(caps))));
-  const scriptFit = (width * 0.86) / Math.max(1, script.length * SCRIPT_ADVANCE);
-  const scriptSize = script ? Math.floor(Math.max(30, Math.min(capsSize * 0.62, scriptFit, 84))) : 0;
+  // Big, as in the video: the pen line about as tall as the capitals' top
+  // half and nearly the page's width (user, 12-04: "needs to be bigger").
+  const room = width * (1 - SCRIPT_LEFT) - SCRIPT_PAD * 2;
+  const scriptFit = room / Math.max(1, script.length * SCRIPT_ADVANCE);
+  const scriptSize = script ? Math.floor(Math.max(34, Math.min(capsSize * 0.85, scriptFit, 120))) : 0;
   return { capsSize, scriptSize };
 }
 
@@ -73,8 +83,8 @@ export function headlineEyebrow(kicker: string, location: string): string {
   return [lead, area].filter(Boolean).join(" · ").toUpperCase();
 }
 
-/** The arches' heights in turn, so their tops step like the hands in the video. */
-const ARCH_HEIGHTS = [150, 196, 128, 176];
+/** Every arch is the same size (user, 12-04: "all the images ... the same size"). */
+export const ARCH_HEIGHT = 176;
 const ARCH_WIDTH = 112;
 const ARCH_GAP = 8;
 /** How slowly the row drifts: milliseconds per point. */
@@ -131,7 +141,7 @@ function DriftingArches({
       importantForAccessibility={copy > 0 || slot >= uris.length ? "no-hide-descendants" : "auto"}
       accessibilityRole={onOpenPhoto ? "imagebutton" : "image"}
       accessibilityLabel={tr("discover.page.featuredWork", { name })}
-      style={[styles.arch, { height: ARCH_HEIGHTS[slot % ARCH_HEIGHTS.length], backgroundColor: tint }]}
+      style={[styles.arch, { backgroundColor: tint }]}
     >
       <HeroPhoto uri={item.uri} />
     </TouchableOpacity>
@@ -191,13 +201,7 @@ export function HeadlineHero({
   // The pen line in the accent where it reads on the top. Over a dark top
   // the capitals are white, so a pale accent would melt into them: the
   // accent's own hue made vivid instead, like the red pen in the video.
-  const scriptColour = !SOLID_HEX.test(accent) || !SOLID_HEX.test(groundColour)
-    ? accent
-    : contrastRatio(accent, groundColour) >= 3
-    ? accent
-    : isDarkColor(groundColour)
-    ? neonHue(accent, 0.62)
-    : accentOnSheet(accent, groundColour, 3);
+  const scriptColour = headlineScriptColour(accent, groundColour);
   const capsLine = Math.ceil(capsSize * ANTON_LINE);
   const scriptLine = Math.ceil(scriptSize * SCRIPT_LINE);
   const eyebrow = headlineEyebrow(kicker, location);
@@ -236,7 +240,7 @@ export function HeadlineHero({
               <Text
                 style={[
                   styles.script,
-                  { color: scriptColour, fontSize: scriptSize, lineHeight: scriptLine, top: Math.round(capsSize * 0.24) - Math.round(scriptLine * 0.2), left: Math.round(width * 0.06) },
+                  { color: scriptColour, fontSize: scriptSize, lineHeight: scriptLine, top: Math.round(capsSize * 0.24) - Math.round(scriptLine * 0.2), left: Math.round(width * SCRIPT_LEFT) },
                 ]}
                 numberOfLines={1}
               >
@@ -260,6 +264,72 @@ export function headlineTitle(title: string): string {
   return `${title.trim().replace(/[.!]+$/, "").toUpperCase()}.`;
 }
 
+/** The pen line's colour: the accent where it reads on the ground; over a
+ *  dark ground, where the capitals are white and a pale accent would melt
+ *  into them, the accent's own hue made vivid, like the red pen in the video. */
+export function headlineScriptColour(accent: string, ground: string): string {
+  if (!SOLID_HEX.test(accent) || !SOLID_HEX.test(ground)) return accent;
+  if (contrastRatio(accent, ground) >= 3) return accent;
+  return isDarkColor(ground) ? neonHue(accent, 0.62) : accentOnSheet(accent, ground, 3);
+}
+
+/** The word written across each section's capitals, as the name has one
+ *  (user, 12-04). A Custom section has none: its own name is the title. */
+export const HEADLINE_SCRIPT_WORDS: Record<PageSectionKey, string> = {
+  about: "meet me",
+  services: "the menu",
+  policies: "the rules",
+  reviews: "loved",
+  hours: "open",
+  contact: "say hi",
+  info: "good to know",
+  portfolio: "the work",
+  specialities: "my loves",
+  policyPages: "in full",
+  keyInfo: "the details",
+  faq: "you asked",
+  aftercare: "after",
+  custom: "",
+  disclaimer: "please note",
+};
+
+/** Headline's section title: an accent dash, the title in Anton capitals with
+ *  a full stop, and a word in the pen script written across them. */
+export function HeadlineTitle({
+  section,
+  custom,
+  title,
+  ink,
+  accent,
+  ground,
+}: {
+  section: PageSectionKey;
+  custom: string | null;
+  /** The plain title ("Services"), which screen readers hear. */
+  title: string;
+  ink: string;
+  accent: string;
+  /** The page's colour, which the pen line has to read on. */
+  ground: string;
+}) {
+  const word = custom ? "" : HEADLINE_SCRIPT_WORDS[section];
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleRow}>
+      <View style={[styles.titleDash, { backgroundColor: accent }]} />
+      <View style={styles.titleWords}>
+        <Text style={[styles.titleCaps, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+          {headlineTitle(title)}
+        </Text>
+        {word ? (
+          <Text style={[styles.titleScript, { color: headlineScriptColour(accent, ground) }]} numberOfLines={1}>
+            {word}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   wrap: { width: "100%", paddingTop: 4, paddingBottom: 0, overflow: "hidden" },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, minHeight: 38 },
@@ -277,16 +347,32 @@ const styles = StyleSheet.create({
   script: {
     position: "absolute",
     fontFamily: "MrsSaintDelafield-Regular",
-    paddingHorizontal: 14,
+    paddingHorizontal: SCRIPT_PAD,
     zIndex: 1,
     includeFontPadding: false,
     transform: [{ rotate: "-7deg" }],
   },
   tick: { alignItems: "center", marginTop: 6 },
+  // Section titles: room above for the pen line's swashes.
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingTop: 10 },
+  titleDash: { width: 18, height: 3 },
+  titleWords: { flexShrink: 1 },
+  titleCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 61, marginTop: -12, marginBottom: -10, letterSpacing: -0.2, includeFontPadding: false },
+  titleScript: {
+    position: "absolute",
+    left: 22,
+    top: -20,
+    fontFamily: "MrsSaintDelafield-Regular",
+    fontSize: 48,
+    lineHeight: 76,
+    paddingHorizontal: 10,
+    includeFontPadding: false,
+    transform: [{ rotate: "-7deg" }],
+  },
   about: { paddingHorizontal: 34, marginTop: 14, alignItems: "center" },
   details: { alignItems: "center", marginTop: 12, paddingHorizontal: 18 },
   // The arches stand on the foot of the top, cut off by its edge.
-  archWindow: { marginTop: 24, height: ARCH_HEIGHTS.reduce((a, b) => Math.max(a, b), 0), overflow: "hidden" },
+  archWindow: { marginTop: 24, height: ARCH_HEIGHT, overflow: "hidden" },
   archRow: { flexDirection: "row", alignItems: "flex-end", height: "100%", gap: ARCH_GAP, paddingLeft: ARCH_GAP },
-  arch: { width: ARCH_WIDTH, borderTopLeftRadius: ARCH_WIDTH / 2, borderTopRightRadius: ARCH_WIDTH / 2, overflow: "hidden" },
+  arch: { width: ARCH_WIDTH, height: ARCH_HEIGHT, borderTopLeftRadius: ARCH_WIDTH / 2, borderTopRightRadius: ARCH_WIDTH / 2, overflow: "hidden" },
 });
