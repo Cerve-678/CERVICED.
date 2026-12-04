@@ -18,6 +18,7 @@ import {
   parseThemeKey,
   readableProfileAccent,
   accentOnLightSurfaces,
+  accentOnHero,
   resolveProviderTheme,
 } from '../constants/providerThemes';
 import { finishHeightShare, sheenColors } from '../components/ProfileHeroBackdrop';
@@ -278,6 +279,21 @@ describe('content areas', () => {
     expect(accentOnLightSurfaces('#7A2E3B', '#F7F3EF', '#FFFFFF')).toBe('#7A2E3B');
     // A white accent on a dark theme already shows.
     expect(accentOnLightSurfaces('#FFFFFF', '#141212', '#201C1B')).toBe('#FFFFFF');
+  });
+
+  it('moves a brown accent until it reads on a red top and its fade, and leaves one that reads alone', () => {
+    const page = '#F7F3EF';
+    // Terracotta, Burgundy & Blush and Rust & Olive: brown or olive accents on red tops.
+    for (const [accent, top] of [['#5C2E1E', '#A04A2E'], ['#4A3028', '#5C1A25'], ['#5E6B34', '#7E3420']] as const) {
+      const shown = accentOnHero(accent, top, page, isDarkColor(top));
+      expect(contrast(shown, top)).toBeGreaterThanOrEqual(3);
+      expect(contrast(shown, blend(top, page, 0.35))).toBeGreaterThanOrEqual(3);
+    }
+    // Already readable: the old lift on a near-black top, the accent as picked on a pale one.
+    expect(accentOnHero('#7D6155', '#220D0C', page, true)).toBe(blend('#7D6155', '#FFFFFF', 0.55));
+    expect(accentOnHero('#5C2E1E', '#F2D4DE', page, false)).toBe('#5C2E1E');
+    // A photo makes the top dark over a pale colour: nothing solid to measure.
+    expect(accentOnHero('#5C2E1E', '#F2D4DE', page, true)).toBe(blend('#5C2E1E', '#FFFFFF', 0.55));
   });
 
   it('can blend a translucent card colour for Soft Focus policy tiles', () => {

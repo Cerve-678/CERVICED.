@@ -259,6 +259,29 @@ export function accentOnSheet(accent: string, sheet: string, minContrast = 4.5):
   return target;
 }
 
+/** The accent for words and marks drawn straight on the top of the page.
+ *  On a dark top it used to be lifted a fixed way toward white and never
+ *  measured, so a brown accent on a red top (Terracotta) stayed about 2:1
+ *  (user, 2026-12-04: "brown accents dont show too well with redish
+ *  backgrounds"). It now starts from that look and keeps moving the same
+ *  way until it reads at 3:1 on the top colour and on the top a third of
+ *  the way into its fade to the page, where names and lines sit; one that
+ *  already reads is left as it is. When the top isn't that colour (a
+ *  background photo under a pale colour) there is nothing to measure, so
+ *  the old lift stays. */
+export function accentOnHero(accent: string, heroColour: string, pageColour: string, heroIsDark: boolean, lift = 0.55): string {
+  const lifted = heroIsDark ? blend(accent, '#FFFFFF', lift) : accent;
+  const solid = /^#[0-9a-f]{6}$/i;
+  if (!solid.test(accent) || !solid.test(heroColour) || isDarkColor(heroColour) !== heroIsDark) return lifted;
+  const grounds = solid.test(pageColour) ? [heroColour, blend(heroColour, pageColour, 0.35)] : [heroColour];
+  const target = heroIsDark ? '#FFFFFF' : '#000000';
+  for (let step = 0; step <= 10; step++) {
+    const candidate = blend(lifted, target, step / 10);
+    if (grounds.every(ground => contrastRatio(candidate, ground) >= 3)) return step === 0 ? lifted : candidate;
+  }
+  return target;
+}
+
 /** A dark accent needs lifting when both the page and its cards are dark.
  * Seven-to-one against the page also leaves room for dark ink on filled controls. */
 export function readableProfileAccent(accent: string, sheet: string, card: string): string {

@@ -38,7 +38,7 @@ import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { isSolidHex, onAccentInk, outlineInk, RAW_MONO, slantOverInk } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
-import { blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { accentOnHero, blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, isScriptFont, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import type { LogoFraming } from "../../types/database";
 import { HeroPhoto, HeroPhotoFramesContext, type HeroPhotoFrames } from "./HeroPhoto";
@@ -328,9 +328,15 @@ function ProfileHeroLayoutBody({
   const tick = isVerified ? (
     <Ionicons name="checkmark-circle" size={18} color={heroIsDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} />
   ) : null;
-  // The accent stays the accent on a pale hero; over a dark photo it is lifted
-  // so it still reads.
-  const heroAccent = heroIsDark ? blend(accent, "#FFFFFF", 0.55) : accent;
+  // The accent stays the accent on a pale hero; over a dark one it is lifted,
+  // and on any solid top it is moved until it reads there (a brown accent on
+  // a red top, 2026-12-04).
+  const heroAccent = accentOnHero(accent, heroColour, sheetColour ?? cardColour, heroIsDark);
+  // Chrome, Chrome Doll, Velvet and Artist make their own neon, metal or
+  // glow from the accent's hue and shade it themselves (Artist on its own
+  // dark veil, not the top colour), so they keep the plain lift: moved all
+  // the way to white, the accent would leave them no colour to work from.
+  const heroTint = heroIsDark ? blend(accent, "#FFFFFF", 0.55) : accent;
 
   switch (pageStyle.hero) {
     case "neonSign":
@@ -507,7 +513,7 @@ function ProfileHeroLayoutBody({
       // pill, the name in huge two-tone caps, a handwritten line in a
       // sparkle loop beside one of their photos taped on like a print.
       const [first, last] = splitLast(name);
-      const pop = heroIsDark ? blend(accent, "#FFFFFF", 0.5) : accent;
+      const pop = accentOnHero(accent, heroColour, sheetColour ?? cardColour, heroIsDark, 0.5);
       const popInk = isDarkColor(pop) ? "#FFFFFF" : "#1F1214";
       const label = kickerPhrase(kicker);
       const photo = photoUris?.[0];
@@ -1648,7 +1654,7 @@ function ProfileHeroLayoutBody({
           location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
-          accent={heroAccent}
+          accent={heroTint}
           shadow={shadow}
           details={details}
           tick={tick}
@@ -1665,7 +1671,7 @@ function ProfileHeroLayoutBody({
           location={location}
           heroText={heroText}
           heroIsDark={heroIsDark}
-          accent={heroAccent}
+          accent={heroTint}
           details={details}
           tick={tick}
         />
@@ -1723,7 +1729,7 @@ function ProfileHeroLayoutBody({
           name={name}
           kicker={kicker}
           heroText={heroText}
-          accent={heroAccent}
+          accent={heroTint}
           renderLogo={renderLogo}
           details={details}
           tick={tick}
@@ -1751,7 +1757,7 @@ function ProfileHeroLayoutBody({
           name={name}
           heroText={heroText}
           heroIsDark={heroIsDark}
-          accent={heroAccent}
+          accent={heroTint}
           details={details}
           tick={tick}
           photoUris={photoUris ?? []}
