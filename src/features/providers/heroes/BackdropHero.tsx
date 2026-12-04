@@ -9,8 +9,8 @@
 // second ("BY NARA"), one spaced line of what they do and where, and their
 // About. Section titles (heading 'backdropRule') are small spaced capitals
 // over a fine rule. Services (serviceLayout 'backdropRows', drawn by
-// ProviderPageServices) are one labelled row per group, each scrolling
-// sideways (owner, 12-04).
+// ProviderPageServices) keep the group tabs, the chosen group's services
+// split into up to four rows that each scroll sideways (owner, 12-04).
 
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
@@ -41,6 +41,29 @@ export function backdropName(name: string): { first: string; joiner: string; sec
     }
   }
   return { first: words.slice(0, -1).join(" ").toUpperCase(), joiner: "", second: words[words.length - 1]!.toUpperCase() };
+}
+
+/** Most rows the chosen group's services are split into. */
+export const BACKDROP_MAX_ROWS = 4;
+
+/**
+ * The chosen group's services split into Backdrop's rows, in order: up to
+ * four rows, at least two cards a row where there are enough, the rows as
+ * even as they can be (10 services: 3, 3, 2, 2).
+ */
+export function backdropRowSplit<T>(services: readonly T[]): T[][] {
+  if (services.length === 0) return [];
+  const rows = Math.min(BACKDROP_MAX_ROWS, Math.ceil(services.length / 2));
+  const base = Math.floor(services.length / rows);
+  const extra = services.length % rows;
+  const out: T[][] = [];
+  let start = 0;
+  for (let r = 0; r < rows; r++) {
+    const size = base + (r < extra ? 1 : 0);
+    out.push(services.slice(start, start + size));
+    start += size;
+  }
+  return out;
 }
 
 /** Instrument Serif's capitals, as a share of the size, with room to spare. */

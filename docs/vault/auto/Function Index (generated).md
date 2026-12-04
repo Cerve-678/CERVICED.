@@ -5,7 +5,7 @@
 
 #generated
 
-**4779 functions** across **760 files**.
+**4780 functions** across **760 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -359,7 +359,7 @@
 
 ### `src/features/providers/heroes/` (34)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
-- `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropTagLine** · **BackdropTitle** · ease · melt · onLayout
+- `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · ease · melt · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**

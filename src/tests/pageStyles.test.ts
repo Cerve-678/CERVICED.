@@ -6,7 +6,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlinePenColour, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
-import { backdropName, backdropNameSize, backdropTagLine } from '../features/providers/heroes/BackdropHero';
+import { backdropName, backdropNameSize, backdropRowSplit, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
@@ -1889,6 +1889,18 @@ describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)'
     const long = backdropNameSize('Extensions Atelier by Abigail', 358);
     expect(long).toBeGreaterThanOrEqual(30);
     expect(long).toBeLessThan(64);
+  });
+
+  it("splits the chosen group's services into up to four even rows, two or more a row", () => {
+    const sizes = (n: number) => backdropRowSplit(Array.from({ length: n }, (_, i) => i)).map(r => r.length);
+    expect(sizes(0)).toEqual([]);
+    expect(sizes(1)).toEqual([1]);
+    expect(sizes(2)).toEqual([2]);
+    expect(sizes(5)).toEqual([2, 2, 1]);
+    expect(sizes(10)).toEqual([3, 3, 2, 2]);
+    expect(sizes(20)).toEqual([5, 5, 5, 5]);
+    // In order, nothing dropped.
+    expect(backdropRowSplit([1, 2, 3, 4, 5]).flat()).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('says what they do and where on one line', () => {
