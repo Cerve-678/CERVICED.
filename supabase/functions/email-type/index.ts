@@ -9,8 +9,9 @@
 // Public on purpose (verify_jwt = false in config.toml): Gmail's image proxy
 // fetches these with no sign-in. Each link is signed by the email that made it
 // (EMAIL_TYPE_SECRET), so nobody else can have pictures drawn. It only ever
-// draws black capitals in our own font, from a short list of characters, at
-// the few sizes the emails use, and it reads and writes nothing.
+// draws black or white capitals in our own font, from a short list of characters, at
+// the few sizes the emails use, and it reads and writes nothing. White capitals
+// are the dark-mode copy (`k=w`), shown instead of black when the mail app is dark.
 import opentype from 'npm:opentype.js@1.3.4';
 import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
 import { layoutTypeSvg, parseTypeRequest, type TypeFont } from '../_shared/typeImage.ts';
@@ -45,13 +46,13 @@ Deno.serve(async (req) => {
   if (!request) return new Response('Bad request', { status: 400 });
   // Only links our own emails signed: see _shared/typeSignature.ts.
   const secret = typeSecret();
-  const payload = typeLinkPayload(params.get('t') ?? '', request.size, request.width, request.letterSpacing);
+  const payload = typeLinkPayload(params.get('t') ?? '', request.size, request.width, request.letterSpacing, request.ink);
   if (!secret || !typeLinkSignatureOk(payload, params.get('sig') ?? '', secret)) {
     return new Response('Forbidden', { status: 403 });
   }
   try {
     const font = await load();
-    const drawn = layoutTypeSvg(font, request);
+    const drawn = layoutTypeSvg(font, request, request.ink === 'white' ? '#FFFFFF' : '#161616');
     if (!drawn) return new Response('Bad request', { status: 400 });
     const png = new Resvg(drawn.svg).render().asPng();
     return new Response(req.method === 'HEAD' ? null : png, {

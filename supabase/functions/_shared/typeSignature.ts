@@ -10,9 +10,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  *  instead of a copy they cached for a year. 2: drawn at 3x (2026-12-02). */
 export const TYPE_LINK_VERSION = 2;
 
-/** The exact query an email-type link carries, in this order, minus `sig`. */
-export function typeLinkPayload(text: string, size: number, width: number, spacing: number): string {
-  return `t=${encodeURIComponent(text)}&s=${size}&w=${width}&ls=${spacing}&v=${TYPE_LINK_VERSION}`;
+/** Black, or white for the dark-mode copy of the same words. */
+export type TypeInk = 'black' | 'white';
+
+/** The exact query an email-type link carries, in this order, minus `sig`.
+ *  White adds `k=w`; black adds nothing, so links already sent stay valid. */
+export function typeLinkPayload(text: string, size: number, width: number, spacing: number, ink: TypeInk = 'black'): string {
+  return `t=${encodeURIComponent(text)}&s=${size}&w=${width}&ls=${spacing}${ink === 'white' ? '&k=w' : ''}&v=${TYPE_LINK_VERSION}`;
 }
 
 export function signTypeLink(payload: string, secret: string): string {
