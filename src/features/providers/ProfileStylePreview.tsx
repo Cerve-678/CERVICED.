@@ -13,6 +13,7 @@ import { CHROME_INK, ChromeSheen } from "./heroes/ChromeText";
 import { dollSheen } from "./heroes/DollHero";
 import React, { useEffect, useMemo, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { backdropRowSplit } from "./heroes/BackdropHero";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -333,6 +334,9 @@ export function ProfileStylePreview({
   const headlineRows = pageStyle.serviceLayout === "headlineRows";
   // Spotlight: no photos, the name in a serif.
   const satinMenu = pageStyle.serviceLayout === "satinMenu";
+  // Backdrop: the chosen group's services in up to four rows of tall cards,
+  // each row running sideways, as on the profile (ProviderPageServices).
+  const backdropCards = pageStyle.serviceLayout === "backdropRows";
   const osBook = pageStyle.buttonShape === "osPill";
   // Velvet: brushed metal from the accent.
   const metalBook = pageStyle.buttonShape === "metalPill";
@@ -695,7 +699,49 @@ export function ProfileStylePreview({
           {categoryDescription ? (
             <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
           ) : null}
-          {zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
+          {backdropCards ? zone("services", "Services", (
+            <View>
+              {(services.length > 0 ? backdropRowSplit(services) : [[null, null, null]]).map((row, rowIndex) => (
+                <ScrollView
+                  key={`backdrop-row-${rowIndex}`}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  nestedScrollEnabled
+                  style={styles.backdropRow}
+                  contentContainerStyle={styles.backdropRowContent}
+                >
+                  {row.map((service, index) => (
+                    <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.backdropCard, { borderBottomColor: OP.border }]}>
+                      <View style={[styles.backdropFrame, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: OP.border }]}>
+                        {service?.imageUri ? (
+                          <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} />
+                        ) : (
+                          <Text style={[styles.backdropLetter, { color: serviceInk.sub }]}>{service?.name.trim().charAt(0).toUpperCase() || "S"}</Text>
+                        )}
+                      </View>
+                      {service ? (
+                        <>
+                          <Text style={[styles.backdropName, { color: serviceInk.text }]} numberOfLines={1}>{service.name}</Text>
+                          <View style={styles.backdropMeta}>
+                            <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>{formatDurationMinutes(service.minutes)}</Text>
+                            <Text style={[styles.backdropPrice, { color: serviceInk.text }]}>{previewPrice(service.price)}</Text>
+                          </View>
+                        </>
+                      ) : (
+                        <>
+                          <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
+                          <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
+                        </>
+                      )}
+                      <View style={[styles.bookPill, styles.bookOutline, styles.backdropBook, { borderColor: serviceInk.text, backgroundColor: "transparent" }]}>
+                        <Text style={[styles.bookText, { color: serviceInk.text }]}>{pageStyle.bookLabel ?? "Book"}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </ScrollView>
+              ))}
+            </View>
+          )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
             <BlurView
               key={index}
               intensity={surface ? 0 : blurIntensity}
@@ -1027,6 +1073,16 @@ const styles = StyleSheet.create({
   bookVisit: { backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 1.5, borderBottomWidth: 1.5 },
   bookVisitText: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 15 },
   satinName: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 16, lineHeight: 21 },
+  // Backdrop: rows of tall cards that run off the preview's edge.
+  backdropRow: { marginRight: -16, marginBottom: 14 },
+  backdropRowContent: { gap: 8, paddingRight: 16 },
+  backdropCard: { width: 132, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  backdropFrame: { width: 132, height: 176, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 8 },
+  backdropLetter: { fontFamily: "InstrumentSerif-Regular", fontSize: 36 },
+  backdropName: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 17, lineHeight: 21 },
+  backdropMeta: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 6, marginTop: 2 },
+  backdropPrice: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },
+  backdropBook: { alignSelf: "flex-start", marginTop: 8 },
   headlineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 24, marginVertical: -3, letterSpacing: 0.2 },
   inkName: { fontFamily: "Archivo-ExtraBold", fontSize: 12, letterSpacing: 0.2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
