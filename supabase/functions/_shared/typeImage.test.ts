@@ -1,4 +1,5 @@
 import { layoutTypeSvg, parseTypeRequest, type TypeFont, type TypeGlyph } from './typeImage.ts';
+import { TYPE_LINK_VERSION, typeLinkPayload } from './typeSignature.ts';
 
 // A stand-in font: every glyph 500 units wide on a 1000-unit em, no kerning,
 // and no glyph for "~" (index 0), like a real font missing a character.
@@ -20,7 +21,7 @@ const q = (o: Record<string, string>) => new URLSearchParams(o);
 describe('parseTypeRequest', () => {
   it('reads the text in capitals', () => {
     expect(parseTypeRequest(q({ t: 'See you  Wednesday', s: '27', w: '340', ls: '0.4' }))).toEqual({
-      text: 'SEE YOU WEDNESDAY', size: 27, width: 340, letterSpacing: 0.4,
+      text: 'SEE YOU WEDNESDAY', size: 27, width: 340, letterSpacing: 0.4, ink: 'black',
     });
   });
 
@@ -38,6 +39,22 @@ describe('parseTypeRequest', () => {
     expect(parseTypeRequest(q({ t: 'Hi', s: '2.7e1', w: '340', ls: '0.4' }))).toBeNull();
     expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '341', ls: '0.4' }))).toBeNull();
     expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4', x: '1' }))).toBeNull();
+  });
+});
+
+describe('parseTypeRequest ink', () => {
+  it('draws black by default and white only for k=w', () => {
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4' }))?.ink).toBe('black');
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4', k: 'w' }))?.ink).toBe('white');
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4', k: 'red' }))).toBeNull();
+    expect(parseTypeRequest(q({ t: 'Hi', s: '27', w: '340', ls: '0.4', k: '' }))).toBeNull();
+    expect(parseTypeRequest(new URLSearchParams('t=Hi&s=27&w=340&ls=0.4&k=w&k=w'))).toBeNull();
+    expect(parseTypeRequest(new URLSearchParams('t=Hi&s=27&w=340&ls=0.4&t=Other'))).toBeNull();
+  });
+
+  it('keeps black links exactly as already sent, and signs white ones apart', () => {
+    expect(typeLinkPayload('HI', 27, 340, 0.4)).toBe(`t=HI&s=27&w=340&ls=0.4&v=${TYPE_LINK_VERSION}`);
+    expect(typeLinkPayload('HI', 27, 340, 0.4, 'white')).toBe(`t=HI&s=27&w=340&ls=0.4&k=w&v=${TYPE_LINK_VERSION}`);
   });
 });
 
