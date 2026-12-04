@@ -180,8 +180,9 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   velvet: { lead: 'THE', text: 'SERVICES' },
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
-  headline: { text: 'SERVICES.' },
+  headline: { lead: 'the menu', text: 'SERVICES.' },
   spotlight: { lead: 'the', text: 'MENU' },
+  backdrop: { text: 'SERVICES' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -431,6 +432,15 @@ function MiniProfile({
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: line }]} />
           </View>
         );
+      case 'backdropRows':
+        // Backdrop: a row of tall cards running off the edge.
+        return (
+          <View style={mini.backdropCards}>
+            {[0, 1, 2].map(i => (
+              <View key={i} style={[mini.backdropCard, { backgroundColor: blend(accent, '#FFFFFF', 0.45 + i * 0.12) }]} />
+            ))}
+          </View>
+        );
       case 'satinMenu':
         // Spotlight: a serif name, the price in the accent, a square Book.
         return (
@@ -678,6 +688,13 @@ function MiniProfile({
           </View>
         );
       }
+      case 'backdropRule':
+        // Backdrop: small spaced capitals over a fine rule.
+        return (
+          <View style={[mini.backdropTitle, { borderBottomColor: withAlpha(ink, 0.25) }]}>
+            <Text style={[mini.backdropTitleText, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'spotlightScript':
         // Spotlight: a script word in the accent over serif capitals.
         return (
@@ -687,11 +704,14 @@ function MiniProfile({
           </View>
         );
       case 'headlineCaps':
-        // Headline: a short accent dash, then heavy condensed caps with a full stop.
+        // Headline: a short accent dash, heavy condensed caps with a full stop, a pen word across them.
         return (
           <View style={mini.headlineTitleRow}>
             <View style={[mini.headlineDash, { backgroundColor: accent }]} />
-            <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
+            <View>
+              <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
+              {heading.lead ? <Text style={[mini.headlinePen, { color: accent }]}>{heading.lead}</Text> : null}
+            </View>
           </View>
         );
       case 'crossCaps':
@@ -1007,6 +1027,12 @@ function MiniProfile({
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
             </View>
+          </View>
+        ) : style.hero === 'backdropTop' ? (
+          // Backdrop: one photo melting into the page, the name under it in tall serif capitals.
+          <View style={[mini.backdropHero, { backgroundColor: sheet }]}>
+            <View style={[mini.backdropPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
+            <Text style={[mini.backdropName, { color: ink }]}>NAME</Text>
           </View>
         ) : style.hero === 'spotlightTop' ? (
           // Spotlight: a lit photo on the right fading into satin, the name in script over serif caps.
@@ -1686,6 +1712,13 @@ const mini = StyleSheet.create({
   crossHero: { flex: 1, paddingHorizontal: 8, paddingTop: 10 },
   crossName: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 20, lineHeight: 20 },
   crossCircle: { position: 'absolute', width: 34, height: 34, borderRadius: 17 },
+  backdropHero: { flex: 1, alignItems: 'center', overflow: 'hidden', paddingTop: 8 },
+  backdropPhoto: { width: '62%', height: 48, borderRadius: 18, opacity: 0.8 },
+  backdropName: { fontFamily: 'InstrumentSerif-Regular', fontSize: 20, lineHeight: 22, marginTop: -6, transform: [{ scaleY: 1.12 }] },
+  backdropTitle: { borderBottomWidth: 1, paddingBottom: 2, alignSelf: 'stretch' },
+  backdropTitleText: { fontFamily: 'Montserrat-Medium', fontSize: 7, letterSpacing: 1.6 },
+  backdropCards: { flexDirection: 'row', gap: 3, overflow: 'hidden' },
+  backdropCard: { width: 22, height: 28, borderRadius: 1 },
   spotHero: { flex: 1, overflow: 'hidden' },
   spotPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '60%', opacity: 0.85 },
   spotName: { position: 'absolute', left: 8, bottom: 8 },
@@ -1699,6 +1732,7 @@ const mini = StyleSheet.create({
   headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headlineDash: { width: 8, height: 2 },
   headlineTitle: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 20 },
+  headlinePen: { position: 'absolute', left: 6, top: -4, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 15, lineHeight: 24, transform: [{ rotate: '-7deg' }] },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },

@@ -5,7 +5,8 @@ import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../featur
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
-import { headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { backdropName, backdropNameSize, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
@@ -19,7 +20,7 @@ import { framesOwnSections } from '../features/providers/ProfilePageStyle';
 import { PARISIENNE_DESCENT, dollSheen, dollStops } from '../features/providers/heroes/DollHero';
 import { isBanded, sectionBand } from '../features/providers/ProfilePageStyle';
 import { artistNameParts } from '../features/providers/heroes/ArtistHero';
-import { velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
+import { curtainColours, velvetLineWidth, velvetMetal, velvetMetalInk } from '../features/providers/heroes/VelvetHero';
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
@@ -107,7 +108,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop',
     ]);
   });
 
@@ -380,7 +381,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1556,6 +1557,15 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
 });
 
 describe('Velvet (owner, 2026-12-01, after the bylaideldn booking page)', () => {
+  it('draws the curtain on a pale page in its own colour, with no bright white stripes (user, 12-04)', () => {
+    const pale = curtainColours('#F2D4DE');
+    const alphaOf = (c: string) => Number(/rgba\([^)]*,\s*([\d.]+)\)/.exec(c)?.[1] ?? 1);
+    for (const c of pale.filter(c => c.startsWith('rgba(255,255,255'))) expect(alphaOf(c)).toBeLessThanOrEqual(0.3);
+    // The folds are a deeper pink, not the brown every pale page used to get.
+    expect(pale.some(c => c !== 'rgba(0,0,0,0)' && !c.startsWith('rgba(255') && !c.startsWith('rgba(90,60,40'))).toBe(true);
+    expect(curtainColours('#1A1512')).toContain('rgba(0,0,0,0.22)');
+  });
+
   it('has its own top, pill titles and metal Book buttons', () => {
     const velvet = getPageStyle('velvet');
     expect(velvet.hero).toBe('velvetCurtain');
@@ -1643,7 +1653,7 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
     // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight']);
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight', 'backdrop']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);
@@ -1762,6 +1772,21 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
     expect(headlineSizes('Halo', 354).scriptSize).toBe(0);
   });
 
+  it('draws the pen line big, but never wider than the page (user, 12-04)', () => {
+    // A short script part is drawn large, well past the old 84pt ceiling's share.
+    expect(headlineSizes("Stacy's Nails", 354).scriptSize).toBeGreaterThanOrEqual(100);
+    // A long one fits the width at the widest measured letters (0.365 of the size).
+    const long = headlineSizes('Halo Lash & Brow', 354);
+    expect(long.scriptSize * 'Halo Lash &'.length * 0.365).toBeLessThanOrEqual(354 * 0.99 - 12);
+  });
+
+  it('writes a pen word across every section title but a Custom one', () => {
+    for (const [section, word] of Object.entries(HEADLINE_SCRIPT_WORDS)) {
+      if (section === 'custom') expect(word).toBe('');
+      else expect(word.length).toBeGreaterThan(0);
+    }
+  });
+
   it('says what they do by appointment, and where', () => {
     expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY');
     expect(headlineEyebrow('LASHES · BROWS', '')).toBe('LASHES & BROWS BY APPOINTMENT');
@@ -1809,7 +1834,9 @@ describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the s
 
   it('gives every section a script word over capitals, a Custom section its own name', () => {
     expect(SPOTLIGHT_WORDS.services).toEqual(['the', 'MENU']);
-    for (const [, caps] of Object.values(SPOTLIGHT_WORDS)) expect(caps).toBe(caps.toUpperCase());
+    for (const words of Object.values(SPOTLIGHT_WORDS)) if (words) expect(words[1]).toBe(words[1].toUpperCase());
+    // The reviews read on their own, untitled; a Custom section still gets its name.
+    expect(spotlightWords('reviews', null)).toBeNull();
     expect(spotlightWords('custom', 'Before you come')).toEqual(['', 'BEFORE YOU COME']);
   });
 
@@ -1820,5 +1847,45 @@ describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the s
     expect(spotlightPrice(52.5)).toBe('£52.50');
     expect(spotlightPrice(null)).toBe('');
     expect(spotlightPrice(0)).toBe('');
+  });
+});
+
+describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)', () => {
+  it('has its own top, titles and services rows, used by no other fixed style', () => {
+    const backdrop = getPageStyle('backdrop');
+    const own = { hero: 'backdropTop', heading: 'backdropRule', serviceLayout: 'backdropRows' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(backdrop[part as keyof typeof backdrop]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'backdrop')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // A plain page the photo melts into: no content area, no satin.
+    expect(backdrop.barePage).toBe(true);
+    expect(backdrop.satinPage).toBeFalsy();
+    expect(heroPhotoPickLimit(backdrop)).toBe(1);
+  });
+
+  it('sets the name on two lines with a small joining word beside the second', () => {
+    expect(backdropName('Nails by Nara')).toEqual({ first: 'NAILS', joiner: 'BY', second: 'NARA' });
+    expect(backdropName('Halo Lash & Brow')).toEqual({ first: 'HALO LASH', joiner: '&', second: 'BROW' });
+    // No joining word: the last word is the second line.
+    expect(backdropName('Studio Kemi')).toEqual({ first: 'STUDIO', joiner: '', second: 'KEMI' });
+    expect(backdropName('Halo')).toEqual({ first: 'HALO', joiner: '', second: '' });
+    // A joining word at either end isn't one.
+    expect(backdropName('The Lash Room')).toEqual({ first: 'THE LASH', joiner: '', second: 'ROOM' });
+  });
+
+  it('fits the longer line to the page, between its smallest and largest size', () => {
+    expect(backdropNameSize('Nails by Nara', 358)).toBe(64);
+    const long = backdropNameSize('Extensions Atelier by Abigail', 358);
+    expect(long).toBeGreaterThanOrEqual(30);
+    expect(long).toBeLessThan(64);
+  });
+
+  it('says what they do and where on one line', () => {
+    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY');
+    expect(backdropTagLine('', 'Peckham')).toBe('PECKHAM');
+    expect(backdropTagLine('Lashes', '')).toBe('LASHES');
   });
 });

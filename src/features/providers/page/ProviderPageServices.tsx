@@ -342,7 +342,11 @@ export function ProviderPageServices({
   const serviceSpotlight = pageStyle.serviceLayout === "spotlight";
   // Storefront: two across, each photo standing in a soft arched frame.
   const serviceArches = pageStyle.serviceLayout === "archTiles";
-  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks;
+  // Backdrop: each group of the chosen type its own labelled row of tall
+  // cards that scrolls sideways (user, 12-04: "rows each scrollable
+  // horizontal ways of viewing the services"), so no group tabs.
+  const serviceBackdrop = pageStyle.serviceLayout === "backdropRows";
+  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
@@ -354,6 +358,11 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
+  // Every group of the chosen type, in the provider's order, for Backdrop's rows.
+  const backdropRows = useMemo(
+    () => (serviceBackdrop ? Object.entries(provider.categoriesByType[selectedServiceType] ?? provider.categories).filter(([, list]) => list.length > 0) : []),
+    [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType],
+  );
   const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
@@ -415,7 +424,8 @@ export function ProviderPageServices({
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
-  const serviceTileWidth = cardsWidth > 0 ? Math.floor((cardsWidth - SERVICE_TILE_GAP) / 2) : 0;
+  // Backdrop's cards are wider than half, so the next one peeks in from the edge.
+  const serviceTileWidth = cardsWidth > 0 ? Math.floor(serviceBackdrop ? cardsWidth * BACKDROP_CARD_SHARE : (cardsWidth - SERVICE_TILE_GAP) / 2) : 0;
   const serviceTileImageWidth = serviceTileWidth > 0 ? serviceTileWidth - SERVICE_TILE_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 132;
   const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 280;
   // Storefront's arch sits inside its frame, which takes the tile photo's width.
@@ -424,6 +434,8 @@ export function ProviderPageServices({
     ? { width: serviceArchWidth, height: Math.round(serviceArchWidth * 1.25), borderTopLeftRadius: 999, borderTopRightRadius: 999, borderRadius: 4 }
     : serviceTiles
     ? { width: serviceTileImageWidth, height: Math.round(serviceTileImageWidth * 0.82), borderRadius: 14 }
+    : serviceBackdrop
+    ? { width: serviceTileImageWidth, height: Math.round(serviceTileImageWidth * (4 / 3)), borderRadius: 2 }
     : { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * 0.5), borderRadius: 16 };
   // Storefront's arch frame round each photo: a soft wash of the accent.
   const archFrame = serviceArches
@@ -437,128 +449,8 @@ export function ProviderPageServices({
       ]
     : null;
 
-  return (
-    <>
-      {/* ── Service-type switch ───────────────────────────────────────────
-          Only when the provider genuinely offers more than one macro type —
-          a single-type provider's menu opens straight onto the category
-          tabs, exactly as it did before this existed.
-
-          Deliberately a plain underline row, NOT a filled pill: the category
-          tabs immediately below are already filled pills, and two filled
-          controls stacked read as one confused level instead of two. Same
-          treatment (and same reasoning) as the History / To Do switch on
-          ProviderBookingHistoryScreen. */}
-      {provider.serviceTypes.length > 1 ? (
-        <View style={[styles.serviceTypeSwitch, { borderBottomColor: serviceInk.border }, flush && styles.railFlushMargin]}>
-          {provider.serviceTypes.map((serviceType) => {
-            const active = serviceType === selectedServiceType;
-            const count = serviceCountsByType[serviceType] ?? 0;
-            return (
-              <TouchableOpacity
-                key={serviceType}
-                style={[
-                  styles.serviceTypeTab,
-                  active && { borderBottomColor: sheetAccent },
-                ]}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {});
-                  onSelectServiceType(serviceType);
-                }}
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={[
-                    styles.serviceTypeTabText,
-                    {
-                      color: active ? serviceInk.text : serviceInk.sub,
-                      fontWeight: active ? "700" : "600",
-                    },
-                  ]}
-                >
-                  {serviceType}
-                  {count > 0 ? `  ${count}` : ""}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      ) : null}
-
-      {/* Enhanced Category Tabs */}
-      {categoryNames.length > 0 ? (
-        <FlatList
-          data={categoryNames}
-          renderItem={({ item: category }) => (
-            <CategoryTabItem
-              category={category}
-              isSelected={selectedCategory === category}
-              onPress={() => onSelectCategory(category)}
-              cardBg={
-                selectedCategory === category ? sheetAccent : chipBg
-              }
-              blurIntensity={cardBlurIntensity}
-              blurTint={cardBlurTint}
-              borderColor={
-                selectedCategory === category ? "transparent" : SV.border
-              }
-              textColor={selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
-              square={squareCards}
-            />
-          )}
-          keyExtractor={(item) => `cat-${item}`}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={[styles.categoryTabs, flush]}
-          contentContainerStyle={styles.categoryTabsContent}
-          nestedScrollEnabled={true}
-        />
-      ) : (
-        <Text style={[styles.emptyServiceTypeText, { color: serviceInk.sub }, flush]}>
-          {tr('discover.page.comingSoon', { type: selectedServiceType })}
-        </Text>
-      )}
-
-      {/* Selected category's description — what it includes, benefits, etc. */}
-      {provider.categoryDescriptions[selectedCategory] ? (
-        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont, flush]}>
-          {provider.categoryDescriptions[selectedCategory]}
-        </Text>
-      ) : null}
-
-      {/* Small text link, not a pill/icon — sits below the category tabs,
-          away from the "Services" title. Shared here (not per call site) so
-          it appears identically in the inline list and the "All Services"
-          sheet without a second control. */}
-      {/* Multi-service select flow is gated off (MULTI_SERVICE_BOOKING_ENABLED)
-          — with the "Select" entry point hidden, select mode can never be
-          entered, so the floating bar and MultiBookingSheet below never show
-          either. Single-service "Book" is unaffected. See FUTURE_LOGIC.md. */}
-      {canBook && MULTI_SERVICE_BOOKING_ENABLED && !provider.isLinkOnly && (
-        <TouchableOpacity
-          onPress={onToggleSelectMode}
-          activeOpacity={0.6}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          style={[styles.selectModeLinkRow, flush]}
-        >
-          <Text style={[styles.selectModeLinkText, { color: sheetAccent }]}>
-            {selectMode ? tr('common.cancel') : tr('common.select')}
-          </Text>
-        </TouchableOpacity>
-      )}
-
-      {onlineBookingPending && !provider.isLinkOnly ? (
-        <Text style={[styles.bookingPendingNote, { color: SV.sub }]}>
-          {tr('discover.profile.onlineBookingSoon')}
-        </Text>
-      ) : null}
-
-      {/* Services List */}
-      <View
-        style={[styles.categoryServicesContainer, serviceTwoUp && styles.serviceTilesGrid, flush]}
-        onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
-      >
-        {services.map((service, serviceIndex) => {
+  // One service's card, drawn the same whichever way the list is laid out.
+  const renderServiceCard = (service: ServiceData, serviceIndex: number) => {
           const TV = serviceInkFor(serviceIndex);
           // The placeholder letter or number, in the accent as it reads on the
           // card. A see-through card on a dark page is read against the page
@@ -573,11 +465,12 @@ export function ProviderPageServices({
                 ? accentOnSheet(adaptiveAccentColor, OP.bg, 4.5)
                 : accentOnSheet(adaptiveAccentColor, "#000000", 3);
           return (
-          <BlurView
+          <ServiceCardShell
             key={service.id}
             // A page style other than Classic draws its own surface (see
             // serviceCardSurface), so the frosted blur and its highlight go.
-            intensity={serviceSurfaceStyle ? 0 : cardBlurIntensity}
+            plain={!!serviceSurfaceStyle}
+            intensity={cardBlurIntensity}
             tint={cardBlurTint}
             style={[
               styles.serviceItemCard,
@@ -647,15 +540,16 @@ export function ProviderPageServices({
                           serviceStacked && [serviceTopImage, styles.serviceImageTileGap, styles.serviceImageCentred],
                           styles.serviceImagePlaceholder,
                           archFrame,
-                          {
-                            backgroundColor: adaptiveAccentColor + "1C",
-                          },
+                          serviceBackdrop
+                            ? [styles.backdropPlaceholder, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: serviceInk.border }]
+                            : { backgroundColor: adaptiveAccentColor + "1C" },
                         ]}
                       >
                         <Text
                           style={[
                             styles.serviceImagePlaceholderText,
                             { color: placeholderAccent },
+                            serviceBackdrop && [styles.backdropPlaceholderText, { color: serviceInk.sub }],
                           ]}
                         >
                           {/* Spa numbers its menu (01, 02…) */}
@@ -718,7 +612,7 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin]}>
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
@@ -793,7 +687,7 @@ export function ProviderPageServices({
                     </Text>
                     )}
                     {serviceMenu || serviceTagged ? null : (
-                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: adaptiveAccentColor }]]}>
+                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: adaptiveAccentColor }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
                     )}
@@ -1058,10 +952,157 @@ export function ProviderPageServices({
                 )}
               </View>
             </View>
-          </BlurView>
+          </ServiceCardShell>
           );
-        })}
-        {showAll && (
+  };
+
+  return (
+    <>
+      {/* ── Service-type switch ───────────────────────────────────────────
+          Only when the provider genuinely offers more than one macro type —
+          a single-type provider's menu opens straight onto the category
+          tabs, exactly as it did before this existed.
+
+          Deliberately a plain underline row, NOT a filled pill: the category
+          tabs immediately below are already filled pills, and two filled
+          controls stacked read as one confused level instead of two. Same
+          treatment (and same reasoning) as the History / To Do switch on
+          ProviderBookingHistoryScreen. */}
+      {provider.serviceTypes.length > 1 ? (
+        <View style={[styles.serviceTypeSwitch, { borderBottomColor: serviceInk.border }, flush && styles.railFlushMargin]}>
+          {provider.serviceTypes.map((serviceType) => {
+            const active = serviceType === selectedServiceType;
+            const count = serviceCountsByType[serviceType] ?? 0;
+            return (
+              <TouchableOpacity
+                key={serviceType}
+                style={[
+                  styles.serviceTypeTab,
+                  active && { borderBottomColor: sheetAccent },
+                ]}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  onSelectServiceType(serviceType);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.serviceTypeTabText,
+                    {
+                      color: active ? serviceInk.text : serviceInk.sub,
+                      fontWeight: active ? "700" : "600",
+                    },
+                  ]}
+                >
+                  {serviceType}
+                  {count > 0 ? `  ${count}` : ""}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {/* Enhanced Category Tabs */}
+      {serviceBackdrop && categoryNames.length > 0 ? null : categoryNames.length > 0 ? (
+        <FlatList
+          data={categoryNames}
+          renderItem={({ item: category }) => (
+            <CategoryTabItem
+              category={category}
+              isSelected={selectedCategory === category}
+              onPress={() => onSelectCategory(category)}
+              cardBg={
+                selectedCategory === category ? sheetAccent : chipBg
+              }
+              blurIntensity={cardBlurIntensity}
+              blurTint={cardBlurTint}
+              borderColor={
+                selectedCategory === category ? "transparent" : SV.border
+              }
+              textColor={selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
+              square={squareCards}
+            />
+          )}
+          keyExtractor={(item) => `cat-${item}`}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={[styles.categoryTabs, flush]}
+          contentContainerStyle={styles.categoryTabsContent}
+          nestedScrollEnabled={true}
+        />
+      ) : (
+        <Text style={[styles.emptyServiceTypeText, { color: serviceInk.sub }, flush]}>
+          {tr('discover.page.comingSoon', { type: selectedServiceType })}
+        </Text>
+      )}
+
+      {/* Selected category's description — what it includes, benefits, etc. */}
+      {!serviceBackdrop && provider.categoryDescriptions[selectedCategory] ? (
+        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont, flush]}>
+          {provider.categoryDescriptions[selectedCategory]}
+        </Text>
+      ) : null}
+
+      {/* Small text link, not a pill/icon — sits below the category tabs,
+          away from the "Services" title. Shared here (not per call site) so
+          it appears identically in the inline list and the "All Services"
+          sheet without a second control. */}
+      {/* Multi-service select flow is gated off (MULTI_SERVICE_BOOKING_ENABLED)
+          — with the "Select" entry point hidden, select mode can never be
+          entered, so the floating bar and MultiBookingSheet below never show
+          either. Single-service "Book" is unaffected. See FUTURE_LOGIC.md. */}
+      {canBook && MULTI_SERVICE_BOOKING_ENABLED && !provider.isLinkOnly && (
+        <TouchableOpacity
+          onPress={onToggleSelectMode}
+          activeOpacity={0.6}
+          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+          style={[styles.selectModeLinkRow, flush]}
+        >
+          <Text style={[styles.selectModeLinkText, { color: sheetAccent }]}>
+            {selectMode ? tr('common.cancel') : tr('common.select')}
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {onlineBookingPending && !provider.isLinkOnly ? (
+        <Text style={[styles.bookingPendingNote, { color: SV.sub }]}>
+          {tr('discover.profile.onlineBookingSoon')}
+        </Text>
+      ) : null}
+
+      {/* Services List */}
+      <View
+        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, flush]}
+        onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
+      >
+        {serviceBackdrop
+          ? backdropRows.map(([category, rowServices]) => (
+              <View key={`row-${category}`} style={styles.backdropRow}>
+                <View style={[styles.backdropRowHead, { borderBottomColor: serviceInk.border }]}>
+                  <Text style={[styles.backdropRowName, { color: serviceInk.text }]} numberOfLines={1}>{category.toUpperCase()}</Text>
+                  <Text style={[styles.backdropRowCount, { color: serviceInk.sub }]}>{rowServices.length}</Text>
+                </View>
+                {provider.categoryDescriptions[category] ? (
+                  <Text style={[styles.categoryDescriptionText, styles.backdropRowNote, { color: serviceInk.sub }, bodyFont]}>
+                    {provider.categoryDescriptions[category]}
+                  </Text>
+                ) : null}
+                <FlatList
+                  data={rowServices}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  nestedScrollEnabled
+                  keyExtractor={service => `svc-${service.id}`}
+                  style={styles.backdropRowList}
+                  contentContainerStyle={styles.backdropRowContent}
+                  renderItem={({ item, index }) => renderServiceCard(item, index)}
+                />
+              </View>
+            ))
+          : services.map(renderServiceCard)}
+        {showAll && !serviceBackdrop && (
           <TouchableOpacity
             style={styles.showAllServicesBtn}
             activeOpacity={0.7}
@@ -1080,7 +1121,48 @@ export function ProviderPageServices({
   );
 }
 
+/**
+ * A service's card: frosted glass on Classic, a plain view when the page style
+ * draws its own surface. Not a BlurView at intensity 0 for those, because on
+ * the web expo-blur still lays saturate(1.8) over the card, which turned the
+ * page colour behind an open row into a brighter box on a light page.
+ */
+function ServiceCardShell({
+  plain,
+  intensity,
+  tint,
+  style,
+  children,
+}: {
+  plain: boolean;
+  intensity: number;
+  tint: NonNullable<React.ComponentProps<typeof BlurView>["tint"]>;
+  style: React.ComponentProps<typeof View>["style"];
+  children: React.ReactNode;
+}) {
+  if (plain) return <View style={style}>{children}</View>;
+  return <BlurView intensity={intensity} tint={tint} style={style}>{children}</BlurView>;
+}
+
+/** How much of the list's width each of Backdrop's cards takes. */
+const BACKDROP_CARD_SHARE = 0.6;
+/** From the list's edge to the page's: its own padding and the section's. */
+const BACKDROP_ROW_BLEED = SERVICE_LIST_SIDE_PADDING * 2;
+
 const styles = StyleSheet.create({
+  backdropRow: { marginBottom: 26 },
+  backdropRowHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8, marginBottom: 12 },
+  backdropRowName: { fontFamily: "Montserrat-Medium", fontSize: 10, letterSpacing: 2.6, flexShrink: 1 },
+  backdropRowCount: { fontFamily: "Montserrat-Medium", fontSize: 10, letterSpacing: 1.6 },
+  backdropRowNote: { marginTop: 0, marginBottom: 10, paddingHorizontal: 0 },
+  // The row runs on to the page's edge, so the next card is cut by the
+  // screen rather than by the list's padding; the first sits under the label.
+  backdropRowList: { marginRight: -BACKDROP_ROW_BLEED },
+  backdropRowContent: { gap: SERVICE_TILE_GAP, paddingRight: BACKDROP_ROW_BLEED },
+  backdropPlaceholder: { borderWidth: StyleSheet.hairlineWidth },
+  backdropPlaceholderText: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 44 },
+  serviceNameBackdrop: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 21, lineHeight: 25 },
+  backdropPrice: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 19, lineHeight: 23 },
   bookButton: {
     borderRadius: 20,
     paddingHorizontal: 18,
