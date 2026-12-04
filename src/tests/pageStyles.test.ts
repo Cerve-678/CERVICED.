@@ -1114,10 +1114,15 @@ describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
 describe('Monogram Rows (owner, 2026-12-04: "another version of monogram but like backdrop with its service area")', () => {
   it('is Monogram with Backdrop\'s services rows', () => {
     const monogram = getPageStyle('monogramRows');
-    const { key: _k, name: _n, description: _d, serviceLayout, buttonShape: _b, ...rest } = monogram;
+    const { key: _k, name: _n, description: _d, serviceLayout, buttonShape: _b, legendScriptFont: _f, ...rest } = monogram;
     const { key: _k2, name: _n2, description: _d2, serviceLayout: _s2, buttonShape: _b2, ...monogramRest } = getPageStyle('monogram');
     expect(rest).toEqual(monogramRest);
     expect(serviceLayout).toBe(getPageStyle('backdrop').serviceLayout);
+  });
+
+  it('sets its titles in Pinyon Script, while Monogram keeps Great Vibes', () => {
+    expect(getPageStyle('monogramRows').legendScriptFont).toBe('PinyonScript_400Regular');
+    expect(getPageStyle('monogram').legendScriptFont).toBeUndefined();
   });
 });
 

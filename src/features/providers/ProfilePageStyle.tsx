@@ -473,7 +473,7 @@ export function PageSectionHeading({
       // Monogram: a handwritten title in the ink, set into the box's top line
       // with the page colour behind it to break the line.
       return (
-        <Text {...a11y} style={[headingStyles.scriptLegend, { color: ink, backgroundColor: palette.background }]} numberOfLines={1}>
+        <Text {...a11y} style={[headingStyles.scriptLegend, palette.pageStyle?.legendScriptFont && { fontFamily: palette.pageStyle.legendScriptFont, fontSize: LEGEND_PINYON_SIZE }, { color: ink, backgroundColor: palette.background }]} numberOfLines={1}>
           {title}
         </Text>
       );
@@ -2163,6 +2163,10 @@ const bandStyles = StyleSheet.create({
   band: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 14, marginVertical: -1 },
   straight: { paddingTop: 22, paddingBottom: 22, marginVertical: 0 },
 });
+
+/** Pinyon Script's lowercase stands taller than Great Vibes' (x-height 0.37
+ *  of the size against 0.33), so its titles are set a touch smaller to match. */
+const LEGEND_PINYON_SIZE = 31;
 
 // ── About sign-off ───────────────────────────────────────────────────────────
 

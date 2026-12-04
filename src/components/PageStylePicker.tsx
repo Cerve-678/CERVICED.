@@ -1599,7 +1599,7 @@ function MiniProfile({
         ) : null}
         {style.heading === 'legend' || style.heading === 'scriptLegend' ? (
           <View style={[mini.legendBox, { borderColor: withAlpha(accent, 0.6) }]}>
-            <Text style={[mini.legend, style.heading === 'scriptLegend' && [mini.scriptLegend, { color: ink }], style.heading === 'legend' && { color: accent }, { backgroundColor: sheet }]}>{tr('shared.newc.services')}</Text>
+            <Text style={[mini.legend, style.heading === 'scriptLegend' && [mini.scriptLegend, style.legendScriptFont && { fontFamily: style.legendScriptFont, fontSize: 14 }, { color: ink }], style.heading === 'legend' && { color: accent }, { backgroundColor: sheet }]}>{tr('shared.newc.services')}</Text>
             <View style={[mini.bar, { backgroundColor: line, marginTop: 6 }]} />
             <View style={[mini.bar, mini.barShort, { backgroundColor: line }]} />
           </View>

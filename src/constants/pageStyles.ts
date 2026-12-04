@@ -415,6 +415,9 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
+  /** The script for Monogram's boxed titles (heading 'scriptLegend') when it
+   *  isn't Great Vibes: Monogram Rows' are in Pinyon Script (owner, 2026-12-04). */
+  legendScriptFont?: 'PinyonScript_400Regular';
   /** Contact and Opening hours side by side under heavy caps, a fine rule
    *  between them, each in a rounded tile in the page's ink (Collage). */
   pairedHoursContact?: boolean;
@@ -987,6 +990,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'monogram', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'backdropRows', buttonShape: 'square', signOff: true,
+    // Owner, 2026-12-04: "a different font, still script", then picked
+    // Pinyon Script, the face of the monogram's script letter and the sign-off.
+    legendScriptFont: 'PinyonScript_400Regular',
   },
   {
     key: 'flourish', name: 'Flourish', description: 'Pen and ink: your name in a big script over a pen swash, three of your photos in fine frames, no boxes',
