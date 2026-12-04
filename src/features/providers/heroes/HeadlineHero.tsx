@@ -273,6 +273,15 @@ export function headlineScriptColour(accent: string, ground: string): string {
   return isDarkColor(ground) ? neonHue(accent, 0.62) : accentOnSheet(accent, ground, 3);
 }
 
+/** The pen colour for a section title: the name's pen colour, unless it's
+ *  too close to the capitals' ink it crosses (a black accent on black caps
+ *  vanished), then the accent's own hue at a middle lightness. */
+export function headlinePenColour(accent: string, ground: string, ink: string): string {
+  const pen = headlineScriptColour(accent, ground);
+  if (!SOLID_HEX.test(pen) || !SOLID_HEX.test(ink) || contrastRatio(pen, ink) >= 2.5) return pen;
+  return neonHue(accent, isDarkColor(ground) ? 0.62 : 0.45);
+}
+
 /** The word written across each section's capitals, as the name has one
  *  (user, 12-04). A Custom section has none: its own name is the title. */
 export const HEADLINE_SCRIPT_WORDS: Record<PageSectionKey, string> = {
@@ -321,7 +330,9 @@ export function HeadlineTitle({
           {headlineTitle(title)}
         </Text>
         {word ? (
-          <Text style={[styles.titleScript, { color: headlineScriptColour(accent, ground) }]} numberOfLines={1}>
+          // A halo in the page colour lifts the thin pen line off the black
+          // capitals it crosses (user, 12-04: "can't really see it").
+          <Text style={[styles.titleScript, { color: headlinePenColour(accent, ground, ink), textShadowColor: ground }]}>
             {word}
           </Text>
         ) : null}
@@ -354,17 +365,22 @@ const styles = StyleSheet.create({
   },
   tick: { alignItems: "center", marginTop: 6 },
   // Section titles: room above for the pen line's swashes.
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingTop: 10 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingTop: 22 },
   titleDash: { width: 18, height: 3 },
   titleWords: { flexShrink: 1 },
   titleCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 61, marginTop: -12, marginBottom: -10, letterSpacing: -0.2, includeFontPadding: false },
   titleScript: {
     position: "absolute",
-    left: 22,
-    top: -20,
+    left: 18,
+    // Half over the capitals, half above them, so the pen line reads.
+    top: -42,
+    // Its own width, and no line limit: the capitals' box cut "the menu" off at "the m…".
+    width: 320,
     fontFamily: "MrsSaintDelafield-Regular",
-    fontSize: 48,
-    lineHeight: 76,
+    fontSize: 60,
+    lineHeight: 96,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 5,
     paddingHorizontal: 10,
     includeFontPadding: false,
     transform: [{ rotate: "-7deg" }],
