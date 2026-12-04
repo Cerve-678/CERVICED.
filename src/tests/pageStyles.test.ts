@@ -6,6 +6,7 @@ import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
 import { headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { backdropName, backdropNameSize, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
@@ -107,7 +108,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop',
     ]);
   });
 
@@ -380,7 +381,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1652,7 +1653,7 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
     // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight']);
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight', 'backdrop']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);
@@ -1831,5 +1832,45 @@ describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the s
     expect(spotlightPrice(52.5)).toBe('£52.50');
     expect(spotlightPrice(null)).toBe('');
     expect(spotlightPrice(0)).toBe('');
+  });
+});
+
+describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)', () => {
+  it('has its own top, titles and services rows, used by no other fixed style', () => {
+    const backdrop = getPageStyle('backdrop');
+    const own = { hero: 'backdropTop', heading: 'backdropRule', serviceLayout: 'backdropRows' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(backdrop[part as keyof typeof backdrop]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'backdrop')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // A plain page the photo melts into: no content area, no satin.
+    expect(backdrop.barePage).toBe(true);
+    expect(backdrop.satinPage).toBeFalsy();
+    expect(heroPhotoPickLimit(backdrop)).toBe(1);
+  });
+
+  it('sets the name on two lines with a small joining word beside the second', () => {
+    expect(backdropName('Nails by Nara')).toEqual({ first: 'NAILS', joiner: 'BY', second: 'NARA' });
+    expect(backdropName('Halo Lash & Brow')).toEqual({ first: 'HALO LASH', joiner: '&', second: 'BROW' });
+    // No joining word: the last word is the second line.
+    expect(backdropName('Studio Kemi')).toEqual({ first: 'STUDIO', joiner: '', second: 'KEMI' });
+    expect(backdropName('Halo')).toEqual({ first: 'HALO', joiner: '', second: '' });
+    // A joining word at either end isn't one.
+    expect(backdropName('The Lash Room')).toEqual({ first: 'THE LASH', joiner: '', second: 'ROOM' });
+  });
+
+  it('fits the longer line to the page, between its smallest and largest size', () => {
+    expect(backdropNameSize('Nails by Nara', 358)).toBe(64);
+    const long = backdropNameSize('Extensions Atelier by Abigail', 358);
+    expect(long).toBeGreaterThanOrEqual(30);
+    expect(long).toBeLessThan(64);
+  });
+
+  it('says what they do and where on one line', () => {
+    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY');
+    expect(backdropTagLine('', 'Peckham')).toBe('PECKHAM');
+    expect(backdropTagLine('Lashes', '')).toBe('LASHES');
   });
 });

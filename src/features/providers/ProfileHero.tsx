@@ -27,6 +27,7 @@ import { NameLineHero } from "./heroes/NameLineHero";
 import { CrossoverHero } from "./heroes/CrossoverHero";
 import { HeadlineHero } from "./heroes/HeadlineHero";
 import { SpotlightHero } from "./heroes/SpotlightHero";
+import { BackdropHero } from "./heroes/BackdropHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
 import { MercuryHero } from "./heroes/MercuryHero";
@@ -1775,6 +1776,25 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "backdropTop":
+      // Backdrop: one photo melting into the page, the name under it in tall serif capitals (heroes/BackdropHero).
+      return (
+        <BackdropHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          groundColour={sheetColour ?? heroColour ?? cardColour}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          renderLogo={renderLogo}
+          tick={tick}
+          about={about}
+          details={details}
         />
       );
 

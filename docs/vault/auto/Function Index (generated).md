@@ -5,7 +5,7 @@
 
 #generated
 
-**4766 functions** across **759 files**.
+**4776 functions** across **760 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -357,8 +357,9 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (33)
+### `src/features/providers/heroes/` (34)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
+- `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropTagLine** · **BackdropTitle** · ease · melt · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
@@ -401,7 +402,7 @@
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — **ProviderPageHero** · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — dotWindow · **ProviderPageServices** · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
+- `ProviderPageServices.tsx` — backdropRows · dotWindow · **ProviderPageServices** · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
 - `ProviderPageSheet.tsx` — cheapest · footer · **ProviderPageSheet**
 
 ### `src/features/safety/` (3)
