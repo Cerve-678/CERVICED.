@@ -5,6 +5,7 @@ import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../featur
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
+import { headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
 import { chromeGlow, neonHue } from '../features/providers/heroes/ChromeHero';
 import { TORN_BANDS, tornBand } from '../features/providers/heroes/TornHero';
@@ -105,7 +106,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline',
     ]);
   });
 
@@ -378,7 +379,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1720,5 +1721,53 @@ describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
   it('reaches the page through the palette', () => {
     const provider = { ...samplePageProvider('typeset'), profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true) };
     expect(buildProviderPagePalette(provider as never).pageStyle.heading).toBe('scriptTab');
+  });
+});
+
+describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking site" videos)', () => {
+  it('has its own top, titles and service rows, used by no other fixed style', () => {
+    const headline = getPageStyle('headline');
+    const own = { hero: 'headlineTop', heading: 'headlineCaps', serviceLayout: 'headlineRows' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(headline[part as keyof typeof headline]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'headline')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    // Its About is in the top.
+    expect(headline.aboutInHero).toBe(true);
+  });
+
+  it('lets the provider pick the four photos that drift along its top', () => {
+    expect(heroPhotoPickLimit(getPageStyle('headline'))).toBe(4);
+  });
+
+  it('writes all but the last word in script, the last in capitals with a full stop', () => {
+    expect(headlineName("Stacy's Nails")).toEqual({ script: "Stacy's", caps: 'NAILS.' });
+    expect(headlineName('Halo Lash & Brow')).toEqual({ script: 'Halo Lash &', caps: 'BROW.' });
+    expect(headlineName('Halo')).toEqual({ script: '', caps: 'HALO.' });
+    // No double full stop on a name that already ends in one.
+    expect(headlineName('Lashes by Jo.')).toEqual({ script: 'Lashes by', caps: 'JO.' });
+  });
+
+  it('sizes the capitals to the page and keeps the script smaller', () => {
+    const { capsSize, scriptSize } = headlineSizes("Stacy's Nails", 354);
+    expect(capsSize * antonWidth('NAILS.')).toBeLessThanOrEqual(354);
+    expect(scriptSize).toBeLessThan(capsSize);
+    // A long last word shrinks rather than running off.
+    const long = headlineSizes('Studio Extensions', 354);
+    expect(long.capsSize * antonWidth('EXTENSIONS.')).toBeLessThanOrEqual(354);
+    expect(headlineSizes('Halo', 354).scriptSize).toBe(0);
+  });
+
+  it('says what they do by appointment, and where', () => {
+    expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY');
+    expect(headlineEyebrow('LASHES · BROWS', '')).toBe('LASHES & BROWS BY APPOINTMENT');
+    expect(headlineEyebrow('', 'Hackney')).toBe('BY APPOINTMENT · HACKNEY');
+  });
+
+  it('sets every title in capitals with one full stop', () => {
+    expect(headlineTitle('Services')).toBe('SERVICES.');
+    expect(headlineTitle('Before you come.')).toBe('BEFORE YOU COME.');
   });
 });
