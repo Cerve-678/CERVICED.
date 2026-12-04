@@ -5,7 +5,7 @@ import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../featur
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
-import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlinePenColour, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
 import { backdropName, backdropNameSize, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
@@ -43,7 +43,7 @@ import {
   policyPicturePlacement,
   type PageSectionKey,
 } from '../constants/pageStyles';
-import { encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
+import { contrastRatio, encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
 import { defaultMonogramLetters, monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
@@ -1778,6 +1778,14 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
     // A long one fits the width at the widest measured letters (0.365 of the size).
     const long = headlineSizes('Halo Lash & Brow', 354);
     expect(long.scriptSize * 'Halo Lash &'.length * 0.365).toBeLessThanOrEqual(354 * 0.99 - 12);
+  });
+
+  it('keeps the section pen readable over the black capitals it crosses (user, 12-04)', () => {
+    // A black accent on a pale page would be black on black.
+    const pen = headlinePenColour('#111111', '#F4F0EB', '#1C1A18');
+    expect(contrastRatio(pen, '#1C1A18')).toBeGreaterThanOrEqual(2.5);
+    // An accent that already reads on both is kept.
+    expect(headlinePenColour('#C2185B', '#F4F0EB', '#1C1A18')).toBe('#C2185B');
   });
 
   it('writes a pen word across every section title but a Custom one', () => {
