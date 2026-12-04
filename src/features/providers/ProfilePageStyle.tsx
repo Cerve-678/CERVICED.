@@ -36,6 +36,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
+import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
 import { chromeGlow, glowShadow } from "./heroes/ChromeHero";
@@ -649,6 +650,9 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "backdropRule":
+      // Backdrop: small spaced capitals over a fine rule.
+      return <BackdropTitle title={title} ink={ink} rule={sheetInk(palette.background).border} />;
     case "spotlightScript":
       // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
       return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;

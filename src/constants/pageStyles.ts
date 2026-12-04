@@ -97,6 +97,7 @@ export type PageStyleKey =
   // 2026-12-04, from the "POV: I designed your booking site" videos the owner sent.
   | 'headline'
   | 'spotlight'
+  | 'backdrop'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -157,6 +158,7 @@ export type PageHeading =
   | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
   | 'scriptTab' // the whole title in a flowing script inside an outlined pill, set into its box's top line (Serenade)
   | 'spotlightScript' // a script word in the accent over serif capitals ("the" over MENU); the Work's a serif line ending in italic in the accent (Spotlight)
+  | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
   | 'headlineCaps' // a short accent dash, then the title in Anton capitals with a full stop ("SERVICES.") (Headline)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
@@ -311,6 +313,7 @@ export type PageHero =
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
   | 'spotlightTop' // the name as a mark beside a square Book, the first chosen photo lighting the right and fading into the satin, the first word of the name in script stacked on the rest in serif capitals, the photo's caption and their About (Spotlight)
+  | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
@@ -458,6 +461,7 @@ export type ServiceLayout =
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
   | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'satinMenu' // no photos: the name in a serif, its length under, the price in italic in the accent, a square Book, a fine rule between rows (Spotlight)
+  | 'backdropRows' // one labelled row per group of the chosen type, each a sideways row of tall cards: the photo, the name, length, price and Book (Backdrop)
   | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
@@ -1135,6 +1139,16 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'satinMenu', photoLayout: 'spotlightRail', buttonShape: 'square',
   },
+  // Owner, 2026-12-04: "yes i want nails by nara design", from the same videos:
+  // one photo on a seamless backdrop, the name in tall serif capitals, and the
+  // services as rows that each scroll sideways (heroes/BackdropHero).
+  {
+    key: 'backdrop', name: 'Backdrop', description: 'One photo of yours melting into a plain page, your name under it in tall serif capitals, and your services in rows that each scroll sideways',
+    heading: 'backdropRule', cards: 'open', policies: 'hairline', logo: 'circle',
+    hero: 'backdropTop', aboutInHero: true, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'backdropRows', buttonShape: 'outline',
+  },
 
 ];
 
@@ -1170,6 +1184,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'crossoverTop': return 2; // Crossover's two circles
     case 'headlineTop': return 4; // Headline's drifting arches
     case 'spotlightTop': return 1; // Spotlight's lit photo
+    case 'backdropTop': return 1; // Backdrop's one photo on the backdrop
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1203,6 +1218,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'crossoverTop': return 1; // Crossover's circles
     case 'headlineTop': return 112 / 176; // one of Headline's arches, all one size
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
+    case 'backdropTop': return 378 / 400; // Backdrop's photo, the page's width
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);

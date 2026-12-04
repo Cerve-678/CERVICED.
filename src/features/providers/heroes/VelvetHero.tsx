@@ -13,7 +13,7 @@
 import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { blend, isDarkColor } from "../../../constants/providerThemes";
+import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { ChromeText } from "./ChromeText";
 import { scriptWidth } from "./ObjectHero";
 
@@ -56,10 +56,14 @@ export function VelvetSheen({ accent, radius = 999 }: { accent: string; radius?:
   );
 }
 
-/** The curtain's folds: dark and lit stripes, repeated across the page. */
-function curtainColours(onDark: boolean): [string, string, ...string[]] {
-  const fold = onDark ? "rgba(0,0,0,0.22)" : "rgba(90,60,40,0.08)";
-  const lit = onDark ? "rgba(255,226,190,0.07)" : "rgba(255,255,255,0.5)";
+/** The curtain's folds: dark and lit stripes, repeated across the page. On a
+ *  pale page the folds are a deeper tone of the page's own colour and the lit
+ *  edges a soft sheen, so it reads as velvet rather than white stripes on a
+ *  washed-out page (user, 12-04: "adjust for light colours"). */
+export function curtainColours(heroColour: string): [string, string, ...string[]] {
+  const onDark = isDarkColor(heroColour);
+  const fold = onDark ? "rgba(0,0,0,0.22)" : /^#[0-9a-f]{6}$/i.test(heroColour) ? withAlpha(blend(heroColour, "#000000", 0.42), 0.16) : "rgba(90,60,40,0.1)";
+  const lit = onDark ? "rgba(255,226,190,0.07)" : "rgba(255,255,255,0.24)";
   const clear = "rgba(0,0,0,0)";
   const one = [clear, fold, clear, lit];
   return [clear, clear, ...Array.from({ length: 9 }, () => one).flat()];
@@ -71,10 +75,10 @@ export function VelvetCurtain({ heroColour, style }: { heroColour: string; style
   const onDark = isDarkColor(heroColour);
   return (
     <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-      <LinearGradient colors={curtainColours(onDark)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={curtainColours(heroColour)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       {/* A soft light from above. */}
       <LinearGradient
-        colors={onDark ? ["rgba(214,170,120,0.18)", "rgba(0,0,0,0)"] : ["rgba(255,255,255,0.55)", "rgba(255,255,255,0)"]}
+        colors={onDark ? ["rgba(214,170,120,0.18)", "rgba(0,0,0,0)"] : ["rgba(255,255,255,0.26)", "rgba(255,255,255,0)"]}
         locations={[0, 0.5]}
         style={StyleSheet.absoluteFill}
       />
