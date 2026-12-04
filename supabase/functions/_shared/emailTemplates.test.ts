@@ -175,11 +175,31 @@ describe('email templates', () => {
     expect(mail.html).toContain('&lt;script&gt;');
   });
 
-  // Emails never follow the reader's dark mode (user, 2026-10-19).
-  it.each(every())('%s asks mail apps to keep it light', (_name, mail) => {
-    expect(mail.html).toContain('<meta name="color-scheme" content="light only" />');
-    expect(mail.html).toContain('color-scheme: light only');
-    expect(mail.html).not.toMatch(/prefers-color-scheme:\s*dark/);
+  // Black with white words in dark mode (user, 2026-12-04), replacing the old
+  // light-only rule (2026-10-19).
+  it.each(every())('%s follows the reader into dark mode', (_name, mail) => {
+    expect(mail.html).toContain('<meta name="color-scheme" content="light dark" />');
+    expect(mail.html).toContain('color-scheme: light dark');
+    expect(mail.html).not.toContain('light only');
+    expect(mail.html).toMatch(/prefers-color-scheme:\s*dark/);
+    expect(mail.html).toContain('[style*="background:#F6F6F4"] { background:#000000 !important; }');
+    expect(mail.html).toContain('[style*="color:#161616"] { color:#FFFFFF !important; }');
+    expect(mail.html).toContain('<body class="body"');
+  });
+
+  // A black picture of words vanishes on a dark ground, and Gmail never
+  // inverts a picture: each one has a white twin, hidden until dark.
+  it.each(every())('%s gives every picture of words a hidden white twin', (_name, mail) => {
+    const black = mail.html.match(/<img class="ink-b"[^>]*>/g) ?? [];
+    const white = mail.html.match(/<img class="ink-w"[^>]*>/g) ?? [];
+    expect(white.length).toBe(black.length);
+    for (const img of white) {
+      expect(img).toContain('display:none;mso-hide:all;');
+      expect(img).toContain('alt=""');
+    }
+    const typeLinks = mail.html.match(/email-type\?[^"]*/g) ?? [];
+    expect(typeLinks.filter((l) => l.includes('&amp;k=w&amp;')).length).toBe(typeLinks.length / 2);
+    expect(mail.html).toContain('u + .body .ink-w { display:block !important; mix-blend-mode:difference; }');
   });
 
   it.each(every())('%s emits a subject and a body', (_name, mail) => {

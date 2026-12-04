@@ -33,6 +33,8 @@ export interface TypeRequest {
   width: number;
   /** CSS pixels between letters. */
   letterSpacing: number;
+  /** White is the dark-mode copy (`k=w`); anything else in `k` is refused. */
+  ink: 'black' | 'white';
 }
 
 /** Every character the email-type font file carries (Latin, £, €, curly quotes). */
@@ -45,7 +47,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const SIZES = new Set([22, 27, 40, 46]);
 const WIDTHS = new Set([200, 340]);
 const SPACINGS = new Set([0.4, 1.6, 6]);
-const KNOWN_PARAMS = new Set(['t', 's', 'w', 'ls', 'v', 'sig']);
+const KNOWN_PARAMS = new Set(['t', 's', 'w', 'ls', 'k', 'v', 'sig']);
 
 /**
  * Reads and checks the query: anything else is refused, not fixed. Only the
@@ -53,7 +55,9 @@ const KNOWN_PARAMS = new Set(['t', 's', 'w', 'ls', 'v', 'sig']);
  * one link and the cache works (security review, 2026-12-02).
  */
 export function parseTypeRequest(params: URLSearchParams): TypeRequest | null {
-  for (const key of params.keys()) if (!KNOWN_PARAMS.has(key)) return null;
+  // Each param once: a repeat would be ignored by get(), letting one signed
+  // picture be fetched under endless links (security review, 2026-12-04).
+  for (const key of params.keys()) if (!KNOWN_PARAMS.has(key) || params.getAll(key).length > 1) return null;
   const text = (params.get('t') ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
   const size = Number(params.get('s'));
   const width = Number(params.get('w'));
@@ -61,7 +65,9 @@ export function parseTypeRequest(params: URLSearchParams): TypeRequest | null {
   if (!text || text.length > TYPE_MAX_LENGTH || !TYPE_CHARSET.test(text)) return null;
   if (!SIZES.has(size) || !WIDTHS.has(width) || !SPACINGS.has(letterSpacing)) return null;
   if (!/^\d+(\.\d)?$/.test(params.get('s') ?? '') || !/^\d+$/.test(params.get('w') ?? '') || !/^\d+(\.\d)?$/.test(params.get('ls') ?? '')) return null;
-  return { text, size, width, letterSpacing };
+  const k = params.get('k');
+  if (k !== null && k !== 'w') return null;
+  return { text, size, width, letterSpacing, ink: k === 'w' ? 'white' : 'black' };
 }
 
 interface Placed { glyph: TypeGlyph; x: number }
