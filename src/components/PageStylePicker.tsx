@@ -181,6 +181,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
   headline: { text: 'SERVICES.' },
+  spotlight: { lead: 'the', text: 'MENU' },
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
@@ -430,6 +431,15 @@ function MiniProfile({
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: line }]} />
           </View>
         );
+      case 'satinMenu':
+        // Spotlight: a serif name, the price in the accent, a square Book.
+        return (
+          <View style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.2), paddingBottom: 3 }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
+            <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
+            <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
       case 'headlineRows':
         // Headline: a condensed caps name, the price beside it, a fine rule under.
         return (
@@ -668,6 +678,14 @@ function MiniProfile({
           </View>
         );
       }
+      case 'spotlightScript':
+        // Spotlight: a script word in the accent over serif capitals.
+        return (
+          <View>
+            <Text style={[mini.spotScript, { color: accent }]}>{heading.lead}</Text>
+            <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'headlineCaps':
         // Headline: a short accent dash, then heavy condensed caps with a full stop.
         return (
@@ -988,6 +1006,15 @@ function MiniProfile({
               <View style={[mini.lookPlate, { backgroundColor: sheet }]}>
                 <Text style={[mini.lookName, { color: ink }]}>N A M E</Text>
               </View>
+            </View>
+          </View>
+        ) : style.hero === 'spotlightTop' ? (
+          // Spotlight: a lit photo on the right fading into satin, the name in script over serif caps.
+          <View style={[mini.spotHero, { backgroundColor: sheet }]}>
+            <View style={[mini.spotPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.45) }]} />
+            <View style={mini.spotName}>
+              <Text style={[mini.spotScript, { color: ink }]}>Name</Text>
+              <Text style={[mini.spotCaps, { color: ink }]}>NAME</Text>
             </View>
           </View>
         ) : style.hero === 'headlineTop' ? (
@@ -1659,6 +1686,11 @@ const mini = StyleSheet.create({
   crossHero: { flex: 1, paddingHorizontal: 8, paddingTop: 10 },
   crossName: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 20, lineHeight: 20 },
   crossCircle: { position: 'absolute', width: 34, height: 34, borderRadius: 17 },
+  spotHero: { flex: 1, overflow: 'hidden' },
+  spotPhoto: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '60%', opacity: 0.85 },
+  spotName: { position: 'absolute', left: 8, bottom: 8 },
+  spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
+  spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   headlineHero: { flex: 1, alignItems: 'center', paddingTop: 10, overflow: 'hidden' },
   headlineCaps: { fontFamily: 'Anton-Regular', fontSize: 30, lineHeight: 44, marginTop: -8, marginBottom: -8 },
   headlineScript: { position: 'absolute', top: 6, left: 22, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 34, paddingHorizontal: 4, transform: [{ rotate: '-7deg' }] },
