@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **177 files**
 - … +147 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **307 files**
+Curated: [[Availability & Slots]] · **306 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **307 files**
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
-- … +277 more
+- … +276 more
 
 ## Payments
 Curated: [[Payments]] · **272 files**
@@ -80,12 +80,12 @@ Curated: [[Payments]] · **272 files**
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
 - `src/components/ProviderStripePayments.tsx` _(125)_
 - `src/components/BookingSheet.tsx` _(118)_
-- `src/web/WebPaymentStep.tsx` _(117)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
 - `src/screens/client/BookingDetailScreen.tsx` _(107)_
 - `src/features/bookings/receipt.ts` _(103)_
 - `src/components/MultiBookingSheet.tsx` _(99)_
+- `src/web/WebPaymentStep.tsx` _(97)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
@@ -134,11 +134,11 @@ Curated: [[Booking Flow]] · **524 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
-- `src/web/WebPaymentStep.tsx` _(121)_
 - `src/services/database/registration.ts` _(116)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
+- `src/i18n/catalogs/en/clientBooking.ts` _(109)_
 - … +494 more
 
 ## Notifications
@@ -354,7 +354,7 @@ Curated: [[Payments]] · **141 files**
 - `src/i18n/catalogs/es/cart.ts` _(241)_
 - `src/i18n/catalogs/fr/cart.ts` _(241)_
 - `src/features/cart/StripePaymentSheet.tsx` _(119)_
-- `src/web/WebPaymentStep.tsx` _(93)_
+- `src/web/WebPaymentStep.tsx` _(84)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(63)_
 - `src/services/database/services.ts` _(59)_
 - `src/contexts/CartContext.tsx` _(48)_

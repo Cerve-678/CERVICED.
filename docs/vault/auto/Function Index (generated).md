@@ -5,7 +5,7 @@
 
 #generated
 
-**4781 functions** across **760 files**.
+**4780 functions** across **760 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -741,7 +741,7 @@
 - `webCheckout.ts` — **bookedMoneyLine** · **depositIsNonRefundable** · **dueNowLine** · **feeGroups** · **isRequestCheckout** · **serviceNeedsSafetyAck** · **sheetAmountPence** · **unsettledMessage** · **webCheckoutItem** · **webPayButtonLabel**
 - `WebCheckoutSheet.tsx` — latest · tokens · **WebCheckoutSheet**
 - `webFonts.ts` — **declareAppFontsForBrowser** · **fontFaceCss** · fontUri
-- `WebPaymentStep.tsx` — backToReview · button · groups · holdTime · markInFlight · onWalletClick · pay · PayForm · PayPhase · release · setInFlight · settle · stripePromise · termsToggle · tick · **WebPaymentStep**
+- `WebPaymentStep.tsx` — backToReview · button · groups · holdTime · markInFlight · pay · PayForm · PayPhase · release · setInFlight · settle · stripePromise · termsToggle · tick · **WebPaymentStep**
 - `webStripe.ts` — **getWebStripe**
 
 ### `src/web/dev/` (2)
