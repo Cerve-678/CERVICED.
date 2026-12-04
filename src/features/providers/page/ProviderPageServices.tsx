@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
+import { backdropRowSplit } from "../heroes/BackdropHero";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -342,9 +343,9 @@ export function ProviderPageServices({
   const serviceSpotlight = pageStyle.serviceLayout === "spotlight";
   // Storefront: two across, each photo standing in a soft arched frame.
   const serviceArches = pageStyle.serviceLayout === "archTiles";
-  // Backdrop: each group of the chosen type its own labelled row of tall
-  // cards that scrolls sideways (user, 12-04: "rows each scrollable
-  // horizontal ways of viewing the services"), so no group tabs.
+  // Backdrop: the group tabs as usual, then the chosen group's services in
+  // up to four rows of tall cards, each row scrolling sideways (user, 12-04:
+  // "should still have individual tabs", "up to 4 rows").
   const serviceBackdrop = pageStyle.serviceLayout === "backdropRows";
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop;
   // Collage: no photos, each service a rounded box in their accent (owner,
@@ -358,10 +359,11 @@ export function ProviderPageServices({
   // Moodboard: no photos; the name in a serif and the price in light type, a
   // hairline under. No service-type tag (owner, 2026-11-24).
   const serviceTagged = pageStyle.serviceLayout === "taggedRows";
-  // Every group of the chosen type, in the provider's order, for Backdrop's rows.
+  // The chosen group's services, every one (not the collapsed few), split
+  // into Backdrop's rows.
   const backdropRows = useMemo(
-    () => (serviceBackdrop ? Object.entries(provider.categoriesByType[selectedServiceType] ?? provider.categories).filter(([, list]) => list.length > 0) : []),
-    [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType],
+    () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
+    [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
   const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
@@ -1005,7 +1007,7 @@ export function ProviderPageServices({
       ) : null}
 
       {/* Enhanced Category Tabs */}
-      {serviceBackdrop && categoryNames.length > 0 ? null : categoryNames.length > 0 ? (
+      {categoryNames.length > 0 ? (
         <FlatList
           data={categoryNames}
           renderItem={({ item: category }) => (
@@ -1039,7 +1041,7 @@ export function ProviderPageServices({
       )}
 
       {/* Selected category's description — what it includes, benefits, etc. */}
-      {!serviceBackdrop && provider.categoryDescriptions[selectedCategory] ? (
+      {provider.categoryDescriptions[selectedCategory] ? (
         <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont, flush]}>
           {provider.categoryDescriptions[selectedCategory]}
         </Text>
@@ -1078,17 +1080,8 @@ export function ProviderPageServices({
         onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
         {serviceBackdrop
-          ? backdropRows.map(([category, rowServices]) => (
-              <View key={`row-${category}`} style={styles.backdropRow}>
-                <View style={[styles.backdropRowHead, { borderBottomColor: serviceInk.border }]}>
-                  <Text style={[styles.backdropRowName, { color: serviceInk.text }]} numberOfLines={1}>{category.toUpperCase()}</Text>
-                  <Text style={[styles.backdropRowCount, { color: serviceInk.sub }]}>{rowServices.length}</Text>
-                </View>
-                {provider.categoryDescriptions[category] ? (
-                  <Text style={[styles.categoryDescriptionText, styles.backdropRowNote, { color: serviceInk.sub }, bodyFont]}>
-                    {provider.categoryDescriptions[category]}
-                  </Text>
-                ) : null}
+          ? backdropRows.map((rowServices, row) => (
+              <View key={`row-${selectedCategory}-${rowServices[0]?.id ?? row}`} style={styles.backdropRow}>
                 <FlatList
                   data={rowServices}
                   horizontal
@@ -1150,11 +1143,7 @@ const BACKDROP_CARD_SHARE = 0.6;
 const BACKDROP_ROW_BLEED = SERVICE_LIST_SIDE_PADDING * 2;
 
 const styles = StyleSheet.create({
-  backdropRow: { marginBottom: 26 },
-  backdropRowHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8, marginBottom: 12 },
-  backdropRowName: { fontFamily: "Montserrat-Medium", fontSize: 10, letterSpacing: 2.6, flexShrink: 1 },
-  backdropRowCount: { fontFamily: "Montserrat-Medium", fontSize: 10, letterSpacing: 1.6 },
-  backdropRowNote: { marginTop: 0, marginBottom: 10, paddingHorizontal: 0 },
+  backdropRow: { marginBottom: 22 },
   // The row runs on to the page's edge, so the next card is cut by the
   // screen rather than by the list's padding; the first sits under the label.
   backdropRowList: { marginRight: -BACKDROP_ROW_BLEED },
