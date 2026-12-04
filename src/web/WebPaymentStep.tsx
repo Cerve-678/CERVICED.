@@ -525,8 +525,17 @@ function PayForm({
   const [payError, setPayError] = useState<string | null>(null);
   // Apple Pay / Google Pay get their own full-width button above the card
   // form; "or pay by card" shows only when this device offers one.
-  const [walletShown, setWalletShown] = useState(false);
+  const [expressAvailable, setExpressAvailable] = useState<boolean | null>(null);
   const payingRef = useRef(false);
+  const walletShown = expressAvailable === true;
+
+  // If Stripe cannot load an express wallet, let the Payment Element offer
+  // wallets itself. Stripe hides wallets there while Express Checkout is mounted.
+  useEffect(() => {
+    if (expressAvailable !== null) return;
+    const timer = setTimeout(() => setExpressAvailable(false), 8_000);
+    return () => clearTimeout(timer);
+  }, [expressAvailable]);
 
   // Apple's and Google's own button styles: black (white on a dark page),
   // the plain logo, as tall as the Pay button.
@@ -660,18 +669,25 @@ function PayForm({
   const disabled = !stripe || !ready || !canPay || paying;
   return (
     <View style={styles.section}>
-      <ExpressCheckoutElement
-        options={expressOptions}
-        onReady={({ availablePaymentMethods }) => setWalletShown(Boolean(availablePaymentMethods))}
-        onClick={onWalletClick}
-        onCancel={() => { if (!payingRef.current) onInFlight(false); }}
-        onConfirm={event => void pay(event)}
-        onLoadError={({ error }) => {
-          // The card form below still works; only the wallet button is missing.
-          logger.error('[WebPaymentStep] Stripe’s Apple Pay / Google Pay button failed to load:', error);
-          setWalletShown(false);
-        }}
-      />
+      {expressAvailable !== false ? (
+        <ExpressCheckoutElement
+          options={expressOptions}
+          onReady={({ availablePaymentMethods }) => {
+            const available = Boolean(availablePaymentMethods
+              && Object.values(availablePaymentMethods).some(Boolean));
+            if (!available) setReady(false);
+            setExpressAvailable(available);
+          }}
+          onClick={onWalletClick}
+          onCancel={() => { if (!payingRef.current) onInFlight(false); }}
+          onConfirm={event => void pay(event)}
+          onLoadError={({ error }) => {
+            logger.error('[WebPaymentStep] Stripe’s Apple Pay / Google Pay button failed to load:', error);
+            setReady(false);
+            setExpressAvailable(false);
+          }}
+        />
+      ) : null}
       {walletShown ? (
         <View style={styles.orRow}>
           <View style={[styles.orLine, { backgroundColor: tokens.border }]} />
@@ -681,7 +697,12 @@ function PayForm({
       ) : null}
       <View style={styles.stripeForm}>
         <PaymentElement
-          options={{ layout: 'tabs', wallets: { applePay: 'never', googlePay: 'never', link: 'never' } }}
+          key={expressAvailable === false ? 'wallet-fallback' : 'card-with-express'}
+          options={{ layout: 'tabs', wallets: {
+            applePay: expressAvailable === false ? 'auto' : 'never',
+            googlePay: expressAvailable === false ? 'auto' : 'never',
+            link: 'never',
+          } }}
           onReady={() => { setReady(true); setPayError(null); }}
           onLoadError={({ error }) => {
             // Without this the form just never appears and Pay stays grey.
