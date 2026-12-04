@@ -71,6 +71,9 @@ export type PageStyleKey =
   // 2026-11-30, from the owner's reference: a hair stylist's booking page
   // in black ink, a calligraphic monogram and script titles in fine boxes.
   | 'monogram'
+  // 2026-12-04: Monogram with Backdrop's services (owner: "another version
+  // of monogram but like backdrop with its service area").
+  | 'monogramRows'
   // 2026-12-01, the owner's next pick from the same stationery mockups.
   | 'flourish'
   | 'planner'
@@ -974,6 +977,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', buttonShape: 'square', signOff: true,
   },
+  // Owner, 2026-12-04: "another version of monogram but like backdrop with
+  // its service area". Monogram's own top, titles, boxes and sign-off, with
+  // Backdrop's services: the group tabs, then rows of tall cards that each
+  // scroll sideways (serviceLayout 'backdropRows').
+  {
+    key: 'monogramRows', name: 'Monogram Rows', description: 'Monogram with your services in rows of tall photo cards that each scroll sideways',
+    heading: 'scriptLegend', cards: 'outline', policies: 'circles', logo: 'circle',
+    hero: 'monogram', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'backdropRows', buttonShape: 'square', signOff: true,
+  },
   {
     key: 'flourish', name: 'Flourish', description: 'Pen and ink: your name in a big script over a pen swash, three of your photos in fine frames, no boxes',
     heading: 'swashScript', cards: 'open', policies: 'divided', logo: 'circle',
@@ -1245,8 +1259,13 @@ export function getPageStyle(key: string | null | undefined, custom?: CustomChoi
   // Typeset can take Serenade's script titles in place of its heavy caps
   // (owner, 2026-12-02: "the Serenade text choice for the sections").
   if (style.key === 'typeset' && scriptTitles) return { ...style, heading: 'scriptTab' };
-  const letters = style.key === 'monogram' ? cleanMonogramLetters(monogram) : '';
+  const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
+}
+
+/** The styles whose top is the monogram the provider types in Branding → Name. */
+export function takesMonogramLetters(key: string | null | undefined): boolean {
+  return key === 'monogram' || key === 'monogramRows';
 }
 
 /** The most letters a monogram takes: two tall capitals with a script one

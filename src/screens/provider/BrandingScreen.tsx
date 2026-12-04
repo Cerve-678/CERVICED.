@@ -55,6 +55,7 @@ import {
   DEFAULT_POLICY_PICTURE_LOOK,
   getPageStyle,
   cleanMonogramLetters,
+  takesMonogramLetters,
   MONOGRAM_MAX_LETTERS,
   heroPhotoPickLimit,
   PAGE_STYLES,
@@ -1107,7 +1108,7 @@ export default function BrandingScreen({ navigation }: any) {
             </View>
           )}
 
-          {part === 'name' && pageStyle === 'monogram' && (
+          {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
             // the second in script across it. Empty takes their initials.
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>

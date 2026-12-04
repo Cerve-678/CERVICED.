@@ -24,7 +24,7 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants
 import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
 import { capsuleTones } from "../heroes/CapsuleHero";
-import { capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
+import { boxesServices, capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -347,6 +347,10 @@ export function ProviderPageServices({
   // up to four rows of tall cards, each row scrolling sideways (user, 12-04:
   // "should still have individual tabs", "up to 4 rows").
   const serviceBackdrop = pageStyle.serviceLayout === "backdropRows";
+  // The rows run on to the page's edge, unless the price list sits in a
+  // frame or box (Stepped, Desktop, Velvet, Custom's Tabbed sections): there
+  // they stop at the box instead of crossing its line.
+  const backdropBleeds = serviceBackdrop && !framesOwnSections(pageStyle) && !boxesServices(pageStyle);
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
@@ -1093,8 +1097,8 @@ export function ProviderPageServices({
                   showsHorizontalScrollIndicator={false}
                   nestedScrollEnabled
                   keyExtractor={service => `svc-${service.id}`}
-                  style={styles.backdropRowList}
-                  contentContainerStyle={styles.backdropRowContent}
+                  style={backdropBleeds && styles.backdropRowList}
+                  contentContainerStyle={[styles.backdropRowContent, backdropBleeds && styles.backdropRowContentBleed]}
                   renderItem={({ item, index }) => renderServiceCard(item, index)}
                 />
               </View>
@@ -1152,7 +1156,8 @@ const styles = StyleSheet.create({
   // The row runs on to the page's edge, so the next card is cut by the
   // screen rather than by the list's padding; the first sits under the label.
   backdropRowList: { marginRight: -BACKDROP_ROW_BLEED },
-  backdropRowContent: { gap: SERVICE_TILE_GAP, paddingRight: BACKDROP_ROW_BLEED },
+  backdropRowContent: { gap: SERVICE_TILE_GAP },
+  backdropRowContentBleed: { paddingRight: BACKDROP_ROW_BLEED },
   backdropPlaceholder: { borderWidth: StyleSheet.hairlineWidth },
   backdropPlaceholderText: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 44 },
   serviceNameBackdrop: { fontFamily: "InstrumentSerif-Regular", fontWeight: "400", fontSize: 21, lineHeight: 25 },

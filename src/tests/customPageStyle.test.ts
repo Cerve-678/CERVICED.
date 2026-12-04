@@ -345,3 +345,14 @@ describe('Collage\'s headings and services in Custom (owner, 2026-12-02: "add co
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
 });
+
+describe('Backdrop\'s services in Custom (owner, 2026-12-04: "add backdrop service area to custom")', () => {
+  it('Rows lays services out as Backdrop does, with its outline Book, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'rows');
+    const style = customPageStyle(choices);
+    const backdrop = getPageStyle('backdrop');
+    expect(style.serviceLayout).toBe(backdrop.serviceLayout);
+    expect(style.buttonShape).toBe(backdrop.buttonShape);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});

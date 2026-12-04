@@ -164,6 +164,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   lookbook: { lead: 'THE LOOKS', text: 'SERVICES' },
   coverStory: { text: 'Contents' },
   monogram: { get text() { return tr('shared.newc.services'); } },
+  monogramRows: { get text() { return tr('shared.newc.services'); } },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
   artist: { lead: 'The', text: 'SERVICES' },

@@ -92,7 +92,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -192,6 +192,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'metal', name: 'Metal Buttons', description: 'Each service with its photo, a brushed-metal Book' },
   // Owner, 2026-12-02: Collage's services.
   { key: 'inkBoxes', name: 'Colour Boxes', description: 'No photos: each in a round box of your colour, a square Book' },
+  // Owner, 2026-12-04: "add backdrop service area to custom".
+  { key: 'rows', name: 'Rows', description: 'Tall photo cards in rows that each scroll sideways, under your group tabs' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -426,6 +428,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   works: { serviceLayout: 'works', buttonShape: 'visit' }, // Exhibition (removed 2026-12-01)
   metal: { buttonShape: 'metalPill' },            // Velvet
   inkBoxes: { serviceLayout: 'inkRows', buttonShape: 'square' }, // Collage
+  rows: { serviceLayout: 'backdropRows', buttonShape: 'outline' }, // Backdrop
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {

@@ -108,7 +108,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop',
     ]);
   });
 
@@ -152,7 +152,9 @@ describe('page styles', () => {
     // ring, on purpose (owner, 2026-12-01): they differ in what's under it.
     // Typeset and Serenade share one line with the name (owner, 2026-12-02),
     // lettered in spaced caps on one and metal script on the other.
-    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil && s.key !== 'serenade')
+    // Monogram Rows is Monogram's top on purpose too (owner, 2026-12-04):
+    // it differs in its services, Backdrop's rows.
+    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil && s.key !== 'serenade' && s.key !== 'monogramRows')
       .map(s => `${s.hero}:${s.heroNameFont?.fontFamily ?? ''}`);
     expect(new Set(heroes).size).toBe(heroes.length);
   });
@@ -955,7 +957,8 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(monogram.heading).toBe('scriptLegend');
     expect(monogram.cards).toBe('outline');
     expect(monogram.signOff).toBe(true);
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram')) {
+    // Monogram Rows is Monogram with Backdrop's services (owner, 2026-12-04).
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram' && s.key !== 'monogramRows')) {
       expect(other.hero).not.toBe('monogram');
       expect(other.heading).not.toBe('scriptLegend');
       // Crossover signs its About too, in its own words ("Love, Halo xx").
@@ -1096,9 +1099,25 @@ describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
     expect(getPageStyle('noir', undefined, 'AB').monogramLetters).toBeUndefined();
   });
 
+  it('saves and reads them on Monogram Rows too', () => {
+    const parts = parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'monogramRows', undefined, undefined, 'Ab'));
+    expect(parts.pageStyle).toBe('monogramRows');
+    expect(getPageStyle(parts.pageStyle, parts.custom, parts.monogram).monogramLetters).toBe('Ab');
+  });
+
   it('never reads Custom\'s picks as letters', () => {
     const custom = encodeThemeKey('app', undefined, undefined, undefined, 'custom');
     expect(parseThemeKey(custom).monogram).toBe('');
+  });
+});
+
+describe('Monogram Rows (owner, 2026-12-04: "another version of monogram but like backdrop with its service area")', () => {
+  it('is Monogram with Backdrop\'s services rows', () => {
+    const monogram = getPageStyle('monogramRows');
+    const { key: _k, name: _n, description: _d, serviceLayout, buttonShape: _b, ...rest } = monogram;
+    const { key: _k2, name: _n2, description: _d2, serviceLayout: _s2, buttonShape: _b2, ...monogramRest } = getPageStyle('monogram');
+    expect(rest).toEqual(monogramRest);
+    expect(serviceLayout).toBe(getPageStyle('backdrop').serviceLayout);
   });
 });
 
@@ -1864,7 +1883,8 @@ describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)'
     const own = { hero: 'backdropTop', heading: 'backdropRule', serviceLayout: 'backdropRows' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(backdrop[part as keyof typeof backdrop]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'backdrop')) {
+      // Monogram Rows borrows Backdrop's rows on purpose (owner, 2026-12-04).
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'backdrop' && !(s.key === 'monogramRows' && part === 'serviceLayout'))) {
         expect(other[part as keyof typeof other]).not.toBe(value);
       }
     }
