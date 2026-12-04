@@ -1809,7 +1809,9 @@ describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the s
 
   it('gives every section a script word over capitals, a Custom section its own name', () => {
     expect(SPOTLIGHT_WORDS.services).toEqual(['the', 'MENU']);
-    for (const [, caps] of Object.values(SPOTLIGHT_WORDS)) expect(caps).toBe(caps.toUpperCase());
+    for (const words of Object.values(SPOTLIGHT_WORDS)) if (words) expect(words[1]).toBe(words[1].toUpperCase());
+    // The reviews read on their own, untitled; a Custom section still gets its name.
+    expect(spotlightWords('reviews', null)).toBeNull();
     expect(spotlightWords('custom', 'Before you come')).toEqual(['', 'BEFORE YOU COME']);
   });
 

@@ -28,6 +28,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "lookGrid",         // Lookbook
   "magCover",         // Cover Story
   "mosaicTop",        // Collage
+  "spotlightTop",     // Spotlight: its nav row runs out to the sides (user, 12-04)
 ]);
 
 /**
