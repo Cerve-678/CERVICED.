@@ -216,6 +216,14 @@ export function sectionAccent(palette: PageStylePalette, minContrast = 3): strin
   return isSolidHex(palette.accent) ? accentOnSheet(palette.accent, sectionGround(palette), minContrast) : palette.accent;
 }
 
+/** The accent for fine lines and icons drawn straight on a page with no
+ *  content area (barePage: Monogram Rows' boxes, cards and policy circles),
+ *  moved until it reads there at 3:1. On a page with a content area the
+ *  accent is kept as it is, so the styles drawn on a sheet don't change. */
+export function barePageLineAccent(style: PageStyle | undefined, accent: string, ground: string): string {
+  return style?.barePage && isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
+}
+
 /** Storefront's quiet overline: the ink half way to the page, deepened until
  *  it reads at 3:1 (at half strength it was about 2.9:1). With no solid page
  *  to measure against (a heading on the accent band), the ink at half. */
@@ -1256,7 +1264,7 @@ function PageSectionSurface({
       <View
         style={[
           surfaceStyles.outline,
-          { borderColor: withAlpha(palette.accent, 0.6) },
+          { borderColor: withAlpha(barePageLineAccent(pageStyle, palette.accent, palette.background), 0.6) },
           bare && surfaceStyles.outlineBare,
           style,
         ]}
@@ -1924,7 +1932,7 @@ export function serviceCardSurface(
       return {
         backgroundColor: "transparent",
         borderWidth: 1.5,
-        borderColor: withAlpha(colours.accent, 0.6),
+        borderColor: withAlpha(barePageLineAccent(style, colours.accent, colours.sheet), 0.6),
         borderRadius: 0,
         shadowOpacity: 0,
       };
@@ -2807,10 +2815,11 @@ export function StyledPolicyList({
         }
 
         if (layout === "circles") {
+          const circleAccent = barePageLineAccent(palette.pageStyle, palette.accent, palette.background);
           return (
             <View key={row.label} style={[policyStyles.cell, policyStyles.circleCell]}>
-              <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(palette.accent, 0.6) }]}>
-                <Ionicons name={row.icon} size={22} color={palette.accent} />
+              <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(circleAccent, 0.6) }]}>
+                <Ionicons name={row.icon} size={22} color={circleAccent} />
               </View>
               <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: accentText }]}>{row.label.toUpperCase()}</Text>
               <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: ink.sub }]}>{row.value}</Text>

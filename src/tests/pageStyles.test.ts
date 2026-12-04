@@ -152,9 +152,7 @@ describe('page styles', () => {
     // ring, on purpose (owner, 2026-12-01): they differ in what's under it.
     // Typeset and Serenade share one line with the name (owner, 2026-12-02),
     // lettered in spaced caps on one and metal script on the other.
-    // Monogram Rows is Monogram's top on purpose too (owner, 2026-12-04):
-    // it differs in its services, Backdrop's rows.
-    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil && s.key !== 'serenade' && s.key !== 'monogramRows')
+    const heroes = PAGE_STYLES.filter(s => s.key !== 'classic' && s.key !== 'glossy' && !s.bareVeil && s.key !== 'serenade')
       .map(s => `${s.hero}:${s.heroNameFont?.fontFamily ?? ''}`);
     expect(new Set(heroes).size).toBe(heroes.length);
   });
@@ -383,7 +381,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -957,12 +955,13 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
     expect(monogram.heading).toBe('scriptLegend');
     expect(monogram.cards).toBe('outline');
     expect(monogram.signOff).toBe(true);
-    // Monogram Rows is Monogram with Backdrop's services (owner, 2026-12-04).
-    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram' && s.key !== 'monogramRows')) {
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogram')) {
       expect(other.hero).not.toBe('monogram');
-      expect(other.heading).not.toBe('scriptLegend');
+      // Monogram Rows keeps Monogram's boxed script titles (owner, 2026-12-04).
+      if (other.key !== 'monogramRows') expect(other.heading).not.toBe('scriptLegend');
       // Crossover signs its About too, in its own words ("Love, Halo xx").
-      if (other.key !== 'crossover') expect(other.signOff).toBeFalsy();
+      // Monogram Rows keeps Monogram's sign-off.
+      if (other.key !== 'crossover' && other.key !== 'monogramRows') expect(other.signOff).toBeFalsy();
     }
   });
 
@@ -1112,12 +1111,19 @@ describe('Monogram letters the provider types (owner, 2026-11-30)', () => {
 });
 
 describe('Monogram Rows (owner, 2026-12-04: "another version of monogram but like backdrop with its service area")', () => {
-  it('is Monogram with Backdrop\'s services rows', () => {
-    const monogram = getPageStyle('monogramRows');
-    const { key: _k, name: _n, description: _d, serviceLayout, buttonShape: _b, legendScriptFont: _f, ...rest } = monogram;
-    const { key: _k2, name: _n2, description: _d2, serviceLayout: _s2, buttonShape: _b2, ...monogramRest } = getPageStyle('monogram');
-    expect(rest).toEqual(monogramRest);
-    expect(serviceLayout).toBe(getPageStyle('backdrop').serviceLayout);
+  it('has its own top: Backdrop\'s photo on a plain page, the monogram where it fades', () => {
+    const rows = getPageStyle('monogramRows');
+    expect(rows.hero).toBe('monogramBackdrop');
+    expect(rows.barePage).toBe(true);
+    expect(heroPhotoPickLimit(rows)).toBe(1);
+    for (const other of PAGE_STYLES.filter(s => s.key !== 'monogramRows')) expect(other.hero).not.toBe('monogramBackdrop');
+  });
+
+  it('keeps Monogram\'s titles, boxes, policies and sign-off, with Backdrop\'s services rows', () => {
+    const rows = getPageStyle('monogramRows');
+    const monogram = getPageStyle('monogram');
+    for (const part of ['heading', 'cards', 'policies', 'signOff'] as const) expect(rows[part]).toBe(monogram[part]);
+    expect(rows.serviceLayout).toBe(getPageStyle('backdrop').serviceLayout);
   });
 
   it('sets its titles in Pinyon Script, while Monogram keeps Great Vibes', () => {
@@ -1677,7 +1683,7 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
     // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['typeset', 'serenade', 'spotlight', 'backdrop']);
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);

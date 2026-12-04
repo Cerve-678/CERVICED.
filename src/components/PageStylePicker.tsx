@@ -1035,6 +1035,15 @@ function MiniProfile({
             <View style={[mini.backdropPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
             <Text style={[mini.backdropName, { color: ink }]}>NAME</Text>
           </View>
+        ) : style.hero === 'monogramBackdrop' ? (
+          // Monogram Rows: a photo melting into the page, the monogram where it fades.
+          <View style={[mini.backdropHero, { backgroundColor: sheet }]}>
+            <View style={[mini.backdropPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
+            <View style={[mini.monogramMark, mini.monogramOverPhoto]}>
+              <Text style={[mini.monogramCapital, { color: ink }]}>N</Text>
+              <Text style={[mini.monogramScript, { color: ink }]}>H</Text>
+            </View>
+          </View>
         ) : style.hero === 'spotlightTop' ? (
           // Spotlight: a lit photo on the right fading into satin, the name in script over serif caps.
           <View style={[mini.spotHero, { backgroundColor: sheet }]}>
@@ -1791,6 +1800,7 @@ const mini = StyleSheet.create({
   swashTitle: { fontFamily: 'GreatVibes_400Regular', fontSize: 17, lineHeight: 24, paddingHorizontal: 4 },
   swashBar: { width: 34, height: 1, borderRadius: 1, marginTop: -3 },
   monogramMark: { width: 58, height: 50 },
+  monogramOverPhoto: { marginTop: -22, transform: [{ scale: 0.8 }] },
   monogramCapital: { fontFamily: 'Italiana_400Regular', fontSize: 50, lineHeight: 56, position: 'absolute', left: 6, top: -4 },
   monogramScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 38, lineHeight: 50, position: 'absolute', left: 26, top: 4 },
   monogramName: { fontFamily: 'TenorSans_400Regular', fontSize: 8, letterSpacing: 1.5 },

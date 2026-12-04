@@ -126,6 +126,51 @@ export function BackdropHero({
   const size = backdropNameSize(name, Math.max(0, width - 32));
   const line = Math.round(size * 1.05);
   const tagLine = backdropTagLine(kicker, location);
+  return (
+    <View style={styles.wrap} onLayout={onLayout}>
+      <View style={styles.logoRow}>
+        <View style={styles.logo}><View style={styles.logoNoGap}>{renderLogo(30)}</View></View>
+      </View>
+      {photoUri ? <MeltingPhoto uri={photoUri} groundColour={groundColour} name={name} onOpen={onOpenPhoto} /> : null}
+      <View style={[styles.name, photoUri ? styles.nameOverPhoto : null]} accessible accessibilityRole="header" accessibilityLabel={name}>
+        {width > 0 ? (
+          <>
+            <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{first}</Text>
+            {second ? (
+              <View style={[styles.second, joiner ? { marginLeft: Math.round(size * 0.35) } : null]}>
+                {joiner ? <Text style={[styles.joiner, { color: heroText, fontSize: Math.max(11, Math.round(size * 0.2)) }]}>{joiner}</Text> : null}
+                <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{second}</Text>
+              </View>
+            ) : null}
+          </>
+        ) : null}
+        {tick ? <View style={styles.tick}>{tick}</View> : null}
+      </View>
+      {tagLine ? <Text style={[styles.tagLine, { color: heroSub }]} numberOfLines={2}>{tagLine}</Text> : null}
+      <View style={styles.about}>{about}</View>
+      <View style={styles.details}>{details}</View>
+    </View>
+  );
+}
+
+/**
+ * Backdrop's photo: one chosen photo whose edges melt into the page colour at
+ * every side, so it reads as shot on the same seamless backdrop. Monogram
+ * Rows puts its monogram over the foot of it (owner, 2026-12-04).
+ */
+export function MeltingPhoto({
+  uri,
+  groundColour,
+  name,
+  onOpen,
+}: {
+  uri: string;
+  /** The page's colour, which the photo melts into. */
+  groundColour: string;
+  /** Their name, for the photo's spoken label. */
+  name: string;
+  onOpen?: (() => void) | undefined;
+}) {
   const clear = withAlpha(groundColour, 0);
   const ease = (alpha: number) => withAlpha(groundColour, alpha);
   // The photo fades to the page at every edge: one gradient across, one down.
@@ -145,42 +190,18 @@ export function BackdropHero({
     />
   );
   return (
-    <View style={styles.wrap} onLayout={onLayout}>
-      <View style={styles.logoRow}>
-        <View style={styles.logo}><View style={styles.logoNoGap}>{renderLogo(30)}</View></View>
-      </View>
-      {photoUri ? (
-        <TouchableOpacity
-          activeOpacity={0.95}
-          disabled={!onOpenPhoto}
-          onPress={onOpenPhoto}
-          accessibilityRole={onOpenPhoto ? "imagebutton" : "image"}
-          accessibilityLabel={tr("discover.page.featuredWork", { name })}
-          style={styles.stage}
-        >
-          <HeroPhoto uri={photoUri} />
-          {melt(false, MELT)}
-          {melt(true, MELT * 0.7)}
-        </TouchableOpacity>
-      ) : null}
-      <View style={[styles.name, photoUri ? styles.nameOverPhoto : null]} accessible accessibilityRole="header" accessibilityLabel={name}>
-        {width > 0 ? (
-          <>
-            <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{first}</Text>
-            {second ? (
-              <View style={[styles.second, joiner ? { marginLeft: Math.round(size * 0.35) } : null]}>
-                {joiner ? <Text style={[styles.joiner, { color: heroText, fontSize: Math.max(11, Math.round(size * 0.2)) }]}>{joiner}</Text> : null}
-                <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{second}</Text>
-              </View>
-            ) : null}
-          </>
-        ) : null}
-        {tick ? <View style={styles.tick}>{tick}</View> : null}
-      </View>
-      {tagLine ? <Text style={[styles.tagLine, { color: heroSub }]} numberOfLines={2}>{tagLine}</Text> : null}
-      <View style={styles.about}>{about}</View>
-      <View style={styles.details}>{details}</View>
-    </View>
+    <TouchableOpacity
+      activeOpacity={0.95}
+      disabled={!onOpen}
+      onPress={onOpen}
+      accessibilityRole={onOpen ? "imagebutton" : "image"}
+      accessibilityLabel={tr("discover.page.featuredWork", { name })}
+      style={styles.stage}
+    >
+      <HeroPhoto uri={uri} />
+      {melt(false, MELT)}
+      {melt(true, MELT * 0.7)}
+    </TouchableOpacity>
   );
 }
 
