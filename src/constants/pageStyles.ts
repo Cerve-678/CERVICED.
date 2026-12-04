@@ -1216,7 +1216,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Collage's mosaic: two small on the left and two tall, or fewer side by side.
     case 'mosaicTop': return count >= 4 ? ((index === 0 || index === 3) ? 118 / 165 : 136 / 330) : 390 / Math.max(1, count) / 330;
     case 'crossoverTop': return 1; // Crossover's circles
-    case 'headlineTop': return 112 / 170; // one of Headline's arches
+    case 'headlineTop': return 112 / 176; // one of Headline's arches, all one size
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
     case 'backdropTop': return 378 / 400; // Backdrop's photo, the page's width
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
