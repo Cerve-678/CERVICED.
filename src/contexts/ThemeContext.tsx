@@ -324,9 +324,3 @@ export function useEnterpriseTheme() {
   const { enterpriseTheme, isDarkMode } = useTheme();
   return { theme: enterpriseTheme, isDarkMode };
 }
-
-// Convenience hook for legacy theme only (backward compatibility)
-export function useLegacyTheme() {
-  const { theme, isDarkMode } = useTheme();
-  return { theme, isDarkMode };
-}

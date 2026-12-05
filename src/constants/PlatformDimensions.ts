@@ -168,8 +168,3 @@ export const spacing = {
     lg: Platform.OS === 'android' ? 12 : 18,
   },
 };
-
-// Helper function for conditional platform values
-export const platformValue = <T,>(androidValue: T, iosValue: T): T => {
-  return Platform.OS === 'android' ? androidValue : iosValue;
-};

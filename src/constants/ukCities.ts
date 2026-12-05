@@ -53,5 +53,3 @@ export const UK_CITIES = [
   'Kidderminster', 'Loughborough', 'Macclesfield', 'Crewe', 'Burton upon Trent', 'Newport', 'Wrexham', 'Bangor',
   'Inverness', 'Stirling', 'Perth', 'Paisley', 'Lisburn', 'Derry', 'Newry',
 ] as const;
-
-export type UkCity = (typeof UK_CITIES)[number];

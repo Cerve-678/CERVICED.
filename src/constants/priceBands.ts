@@ -14,8 +14,6 @@ export const PRICE_BANDS = [
   { value: '300_plus', label: '£300+', range: { min: 300, max: 9999 } },
 ] as const;
 
-export type PriceBand = (typeof PRICE_BANDS)[number]['value'];
-
 /** The span from the lowest band picked to the highest, or null with none. */
 export function rangeForBands(bands: readonly string[] | null | undefined): PriceRange | null {
   const picked = PRICE_BANDS.filter(band => bands?.includes(band.value));
