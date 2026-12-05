@@ -20,21 +20,21 @@
 // subject; a caller cannot. So the escaping lives with that knowledge.
 //
 // ---------------------------------------------------------------------------
-// The design (2026-12-02): platinum and black, one shell, many shapes
+// The design: black and white, one shell, many shapes
 // ---------------------------------------------------------------------------
 // Chosen by the user over three rounds of mockups, against rhode-style
 // references: "chic and luxurious, minimal".
 //
-//   • One palette for every email on both hats: a soft platinum ground,
-//     grey tiles, black type and black pill buttons. No plum, no chocolate.
+//   • One palette for every email on both hats: white ground, black type and
+//     black pill buttons; inverted to black with white type in dark mode.
 //   • The word CERVICED in Bakbak at the top; the black CVD mark signing off
 //     the foot. No logo image at the top.
 //   • Headlines in Bakbak, in capitals; a small lowercase label above them
 //     says what kind of email it is.
 //   • The SHAPE of the content tells you what the email is before you read a
 //     word of it — and not everything is tiles: an email with several things
-//     to show (a booking, a reminder, a fee to pay) gets a bento grid of soft
-//     tiles with one darker tile holding what it's for; a notice reads as a
+//     to show (a booking, a reminder, a fee to pay) gets a bento grid of
+//     outlined tiles; a notice reads as a
 //     short letter; a code or a refund leads with one big number; a booking's
 //     details sit in a list with thin lines.
 //   • Ovals for photos of real work only, at most one per email (the welcome's
@@ -45,11 +45,6 @@
 // Headline emoji were removed. They render inconsistently across clients and
 // carry no meaning the words don't already. Subject lines keep theirs — that is
 // an inbox/open-rate decision, not a design one.
-//
-// Light only, on purpose. Email clients' dark modes range from no support at
-// all to inverting the whole message unasked, so a template that tries to
-// follow the reader's theme reliably renders worse than one that commits to a
-// single ground. Colours are solid hex: Outlook drops rgba() outright.
 //
 // Gmail never loads a custom font, so the wordmark, headlines and big amounts
 // are pictures of the words in Bakbak, drawn by the email-type edge function.
@@ -95,44 +90,42 @@ interface EmailPalette {
 }
 
 /**
- * Platinum and black, for every email on both hats (user, 2026-12-02: "chic
- * and luxurious, minimal" — no plum, no chocolate). One palette, so a client
- * and a provider email from CERVICED look like the same brand.
+ * Plain white with black type in light mode, for every email on both hats.
+ * Thin borders keep the tile layout legible without grey backgrounds.
  */
 const PLATINUM: EmailPalette = {
-  bg:       '#F6F6F4',
-  surface:  '#ECEBE8',
-  tile2:    '#E3E2DF',
-  key:      '#D6D5D1',
+  bg:       '#FFFFFF',
+  surface:  '#FFFFFF',
+  tile2:    '#FFFFFF',
+  key:      '#FFFFFF',
   card:     '#FFFFFF',
-  accent:   '#161616',
-  onAccent: '#F6F6F4',
-  text:     '#161616',
-  body:     '#3A3937',
-  sub:      '#8B8A87',
-  border:   '#DFDEDA',
+  accent:   '#000000',
+  onAccent: '#FFFFFF',
+  text:     '#000000',
+  body:     '#000000',
+  sub:      '#000000',
+  border:   '#D0D0D0',
 };
 
-/** PLATINUM in the dark: black ground, white words, tiles in near-blacks that
- *  still read apart, and the button turned white with black words. */
+/** In dark mode, keep the entire email black, including cards and tiles.
+ *  Borders distinguish sections without grey blocks behind the content. */
 const PLATINUM_DARK: EmailPalette = {
   bg:       '#000000',
-  surface:  '#1A1A19',
-  tile2:    '#222221',
-  key:      '#2E2E2C',
-  card:     '#111111',
+  surface:  '#000000',
+  tile2:    '#000000',
+  key:      '#000000',
+  card:     '#000000',
   accent:   '#FFFFFF',
   onAccent: '#000000',
   text:     '#FFFFFF',
-  body:     '#DAD9D5',
-  sub:      '#9C9B97',
-  border:   '#2C2C2A',
+  body:     '#FFFFFF',
+  sub:      '#FFFFFF',
+  border:   '#4A4A4A',
 };
 
-/** The small label on the key tile, a shade darker than `sub` so it holds on
- *  the deepest tile; and its dark twin. */
-const KEY_LABEL_INK = '#6E6D6A';
-const KEY_LABEL_INK_DARK = '#A3A29E';
+/** The small label on the key tile follows the text colour in each theme. */
+const KEY_LABEL_INK = '#000000';
+const KEY_LABEL_INK_DARK = '#FFFFFF';
 
 /**
  * Apple Mail's dark version, without a class on every element: every colour
@@ -156,6 +149,7 @@ function darkModeCss(P: EmailPalette, D: EmailPalette): string {
     ...inks.map(([l, d]) => `[style*="color:${l}"] { color:${d} !important; }`),
     `[style*="solid ${P.border}"] { border-color:${D.border} !important; }`,
     `[style*="solid ${P.text}"] { border-color:${D.text} !important; }`,
+    `.email-tile, .email-panel { border:1px solid ${D.border} !important; }`,
     `a { color:${D.accent}; }`,
     '.ink-b { display:none !important; }',
     '.ink-w { display:block !important; }',
@@ -404,9 +398,8 @@ interface Tile { tone: TileTone; label: string; html: string }
 
 function tileCell(P: EmailPalette, t: Tile, width: string) {
   const fill = t.tone === 'key' ? P.key : t.tone === 'mid' ? P.tile2 : t.tone === 'white' ? P.card : P.surface;
-  const edge = t.tone === 'white' ? `border:1px solid ${P.border};` : '';
   const labelInk = t.tone === 'key' ? KEY_LABEL_INK : P.sub;
-  return `<td valign="top" width="${width}" bgcolor="${fill}" style="background:${fill};${edge}border-radius:20px;padding:14px 15px 15px;">
+  return `<td class="email-tile" valign="top" width="${width}" bgcolor="${fill}" style="background:${fill};border:1px solid ${P.border};border-radius:20px;padding:14px 15px 15px;">
               <p style="font-family:${BODY};color:${labelInk};font-size:10.5px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;line-height:1.4;">${t.label}</p>${t.html}
             </td>`;
 }
@@ -513,7 +506,7 @@ function box(P: EmailPalette, label: string, html: string) {
 function panel(P: EmailPalette, label: string, inner: string, padBottom = 18) {
   return `
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:22px;">
-        <tr><td bgcolor="${P.surface}" style="background:${P.surface};border-radius:20px;padding:16px 18px ${padBottom}px;">
+        <tr><td class="email-panel" bgcolor="${P.surface}" style="background:${P.surface};border:1px solid ${P.border};border-radius:20px;padding:16px 18px ${padBottom}px;">
           <p style="font-family:${BODY};color:${P.sub};font-size:10.5px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;line-height:1.4;padding-bottom:8px;">${label}</p>${inner}
         </td></tr>
       </table>`;

@@ -175,16 +175,19 @@ describe('email templates', () => {
     expect(mail.html).toContain('&lt;script&gt;');
   });
 
-  // Black with white words in dark mode (user, 2026-12-04), replacing the old
-  // light-only rule (2026-10-19).
-  it.each(every())('%s follows the reader into dark mode', (_name, mail) => {
+  // The two themes use solid white/black grounds and the inverse text colour.
+  it.each(every())('%s uses white in light mode and black in dark mode', (_name, mail) => {
     expect(mail.html).toContain('<meta name="color-scheme" content="light dark" />');
     expect(mail.html).toContain('color-scheme: light dark');
     expect(mail.html).not.toContain('light only');
     expect(mail.html).toMatch(/prefers-color-scheme:\s*dark/);
-    expect(mail.html).toContain('[style*="background:#F6F6F4"] { background:#000000 !important; }');
-    expect(mail.html).toContain('[style*="color:#161616"] { color:#FFFFFF !important; }');
-    expect(mail.html).toContain('<body class="body"');
+    expect(mail.html).toContain('<body class="body" style="background:#FFFFFF;');
+    expect(mail.html).toContain('[style*="background:#FFFFFF"] { background:#000000 !important; }');
+    expect(mail.html).toContain('[style*="background:#000000"] { background:#FFFFFF !important; }');
+    expect(mail.html).toContain('[style*="color:#000000"] { color:#FFFFFF !important; }');
+    expect(mail.html).toContain('[style*="color:#FFFFFF"] { color:#000000 !important; }');
+    expect(mail.html).toContain('.email-tile, .email-panel { border:1px solid #4A4A4A !important; }');
+    expect(mail.html).not.toMatch(/background:#(?:F6F6F4|ECEBE8|E3E2DF|D6D5D1)/);
   });
 
   // A black picture of words vanishes on a dark ground, and Gmail never
