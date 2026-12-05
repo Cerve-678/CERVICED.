@@ -1,4 +1,4 @@
-import { keepShownOrder } from '../utils/keepShownOrder';
+import { keepShownOrder, updateShownInPlace } from '../utils/keepShownOrder';
 
 const p = (id: string, name = id) => ({ id, name });
 
@@ -24,5 +24,20 @@ describe('keepShownOrder', () => {
     const shown = [p('a', 'old')];
     const next = [p('a', 'new')];
     expect(keepShownOrder(shown, next)[0]?.name).toBe('new');
+  });
+});
+
+describe('updateShownInPlace', () => {
+  it('freshens shown items, keeps ones the partial list lacks, and adds new ones after', () => {
+    const shown = [p('a', 'old'), p('b'), p('c')];
+    const next = [p('d'), p('a', 'new')];
+    const merged = updateShownInPlace(shown, next);
+    expect(merged.map(x => x.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(merged[0]?.name).toBe('new');
+  });
+
+  it('returns the fresh list as-is when nothing is shown yet', () => {
+    const next = [p('a')];
+    expect(updateShownInPlace([], next)).toBe(next);
   });
 });
