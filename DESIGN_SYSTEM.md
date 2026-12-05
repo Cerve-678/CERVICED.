@@ -6,9 +6,9 @@ The real design reference based on what's actually used across all screens.
 
 ## Important Note on the Theme System
 
-The app has an enterprise theme system (`src/theme/tokens.ts` + `useEnterpriseTheme()`) but **it is not what most screens use**. Almost every screen defines its own local palette directly — `const L = {...}` for light mode and `const D = {...}` for dark mode. These local palettes are identical across every screen, forming the actual design system.
+Screens read colour from `useTheme().palette` (`src/contexts/ThemeContext.tsx`), which resolves the right palette for the active hat and mode. All but a handful of screens do this (checked 2026-12-05). Two files still hand-roll local `const L = {...}` / `const D = {...}` literals (`InfoRegScreen.tsx`, `BeautyProfileLanding.tsx`); they predate `palette` and use the same values. The enterprise tokens system (`src/theme/tokens.ts` + `useEnterpriseTheme()`) has a single user, `LocationModal.tsx`, and isn't the convention.
 
-When building a new screen, follow the pattern every other screen uses.
+When building a new screen, read colour through `palette` like the skeleton below.
 
 **There are two separate palettes, not one** — `src/constants/theme.ts` exports
 `lightTheme`/`darkTheme` (provider hat) **and** `clientLightTheme`/
@@ -27,7 +27,7 @@ Colour Palette" section (`L`/`D`) is the **provider-hat** palette; see
 
 ## The Actual Colour Palette
 
-Every screen uses these exact values. Copy them as-is.
+These are the provider-hat values `palette` resolves to (`lightTheme` / `darkTheme` in `src/constants/theme.ts`). They're listed here as a reference; read them through `palette` rather than copying them into a screen.
 
 ### Light mode — `L` or `LIGHT`
 
@@ -211,7 +211,6 @@ export default function MyScreen() {
 ```
 
 ### Do not use
-- `<AppBackground>` — deprecated alias for `<ThemedBackground>`, kept only for legacy reasons
 - `backgroundColor: isDarkMode ? '#1A1815' : '#F5F1EC'` on a root View — this applies the solid colour but misses the light-mode background image
 - `backgroundColor: P.bg` on a root View — same issue as above
 
@@ -386,22 +385,9 @@ import { ThemedBackground } from '../components/ThemedBackground';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const L = {
-  bg: '#F5F1EC', surface: '#EDE8E2', card: '#FFFFFF',
-  accent: '#5C4033', ice: '#FFFFFF', text: '#000000',
-  sub: '#7E6667', border: 'rgba(126,102,103,0.14)',
-  sep: 'rgba(126,102,103,0.08)', iconBg: 'rgba(92,64,51,0.12)',
-};
-const D = {
-  bg: '#1A1815', surface: '#201D1A', card: '#252220',
-  accent: '#AF9197', ice: '#FFFFFF', text: '#F0ECE7',
-  sub: '#7E6667', border: 'rgba(126,102,103,0.18)',
-  sep: 'rgba(126,102,103,0.10)', iconBg: 'rgba(175,145,151,0.10)',
-};
-
 export default function MyScreen({ navigation }: Props) {
-  const { isDarkMode } = useTheme();
-  const P = isDarkMode ? D : L;
+  // palette is already the right one for the active hat and mode.
+  const { isDarkMode, palette: P } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
