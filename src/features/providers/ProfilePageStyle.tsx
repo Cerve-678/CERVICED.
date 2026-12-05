@@ -658,6 +658,15 @@ export function PageSectionHeading({
         </View>
       );
     }
+    case "galleryBand":
+      // Letterhead: spaced serif capitals on a soft band of the accent, the
+      // section's number on the right.
+      return (
+        <View {...a11y} accessible style={[headingStyles.galleryBand, { backgroundColor: withAlpha(accent, isDarkColor(palette.background) ? 0.16 : 0.1) }]}>
+          <Text style={[headingStyles.galleryTitle, { color: ink }]} numberOfLines={1}>{title.toUpperCase()}</Text>
+          <Text style={[headingStyles.galleryNumber, { color: accent }]}>{SECTION_NUMBERS[section]}</Text>
+        </View>
+      );
     case "backdropRule":
       // Backdrop: small spaced capitals over a fine rule.
       return <BackdropTitle title={title} ink={ink} rule={sheetInk(palette.background).border} />;
@@ -1833,6 +1842,10 @@ export function serviceCardSurface(
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
+  if (style.serviceLayout === "galleryTiles") {
+    // Letterhead: a square tile in a fine outline of the page's ink.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "inkRows") {
     // Collage: each service a rounded box in their accent.
     return { ...flat, backgroundColor: inkRowBox(colours.accent, colours.sheet), borderRadius: 12, elevation: 0 };
@@ -3045,6 +3058,9 @@ const headingStyles = StyleSheet.create({
   // Great Vibes needs the taller line for its loops; pulled up so the line
   // runs through the middle of the word, not over its head.
   // A taller line again for its loops (half the extra taken back off the top).
+  galleryBand: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  galleryTitle: { fontFamily: "GildaDisplay-Regular", fontSize: 14, lineHeight: 20, letterSpacing: 4.5, flexShrink: 1 },
+  galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),

@@ -18,7 +18,7 @@ import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
-import { MonogramBackdropHero, MonogramHero } from "./heroes/MonogramHero";
+import { LetterheadHero, MonogramBackdropHero, MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
@@ -1782,6 +1782,21 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "letterhead":
+      // Letterhead: a small monogram beside the name in tall serif capitals, like headed paper (heroes/MonogramHero).
+      return (
+        <LetterheadHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          details={details}
+          tick={tick}
+          letters={pageStyle.monogramLetters}
         />
       );
 

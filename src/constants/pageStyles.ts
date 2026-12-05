@@ -74,6 +74,9 @@ export type PageStyleKey =
   // 2026-12-04: Monogram with Backdrop's services (owner: "another version
   // of monogram but like backdrop with its service area").
   | 'monogramRows'
+  // 2026-12-04: "D" of the Monogram Rows tops, as its own style with the
+  // Gallery sections (owner: "d should be a different branding template").
+  | 'letterhead'
   // 2026-12-01, the owner's next pick from the same stationery mockups.
   | 'flourish'
   | 'planner'
@@ -161,6 +164,7 @@ export type PageHeading =
   | 'crossCaps' // heavy caps in the ink with a handwritten word in the accent written through them ("BOOKING" crossed by "Policies"), glowing softly on a dark page (Crossover)
   | 'scriptTab' // the whole title in a flowing script inside an outlined pill, set into its box's top line (Serenade)
   | 'spotlightScript' // a script word in the accent over serif capitals ("the" over MENU); the Work's a serif line ending in italic in the accent (Spotlight)
+  | 'galleryBand' // the title in spaced serif capitals on a tinted band the width of the section, its number on the right (Letterhead)
   | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
   | 'headlineCaps' // a short accent dash, then the title in Anton capitals with a full stop ("SERVICES.") (Headline)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
@@ -316,6 +320,7 @@ export type PageHero =
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
   | 'spotlightTop' // the name as a mark beside a square Book, the first chosen photo lighting the right and fading into the satin, the first word of the name in script stacked on the rest in serif capitals, the photo's caption and their About (Spotlight)
+  | 'letterhead' // a small monogram beside the name in tall serif capitals on two lines, a fine rule, what they do on the left and where on the right (Letterhead)
   | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
   | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
@@ -463,6 +468,7 @@ export type ServiceLayout =
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
   | 'insertCards' // each service on a small card with an inner frame, tilted a little, like a parcel's thank-you card (Custom's Cards)
   | 'slots'     // no photos: the length in small caps on the left like a diary's time, the name and price on a card with an accent edge (Planner)
+  | 'galleryTiles' // two across in fine square outlines, no photos: the price big in a serif on top, the name, its length in spaced caps, then Book (Letterhead)
   | 'works'     // two across, no photos: "No. 1", the name in italic serif, its length, the price in a big serif (Custom's The Works; first drawn for the Exhibition style, removed 2026-12-01)
   | 'osRows'    // no photos: the name and length, the price in heavy caps, a chrome button, a fine line between rows (Desktop)
   | 'stepRows'  // no photos: a big outlined number, the name and length, the price in condensed type (Stepped)
@@ -1172,6 +1178,18 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'backdropRows', buttonShape: 'outline',
   },
+  // Owner, 2026-12-04: "d should be a different branding template, think of
+  // the vibes for the rest", then picked "Gallery" of four section looks:
+  // the monogram beside the name like headed paper, titles on tinted bands,
+  // policies and services as square tiles two across (heroes/MonogramHero).
+  {
+    key: 'letterhead', name: 'Letterhead', description: 'Your monogram beside your name like headed paper, titles on soft bands of your colour, your policies and services as square tiles with big prices',
+    heading: 'galleryBand', cards: 'open', policies: 'boxes', logo: 'circle',
+    hero: 'letterhead', aboutInHero: false, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'galleryTiles', buttonShape: 'square',
+    custom: { headingFont: 'GildaDisplay-Regular', headingScale: 1, textFont: 'HankenGrotesk-Medium', headingStyle: 'caps', centred: false },
+  },
 
 ];
 
@@ -1276,7 +1294,7 @@ export function getPageStyle(key: string | null | undefined, custom?: CustomChoi
 
 /** The styles whose top is the monogram the provider types in Branding → Name. */
 export function takesMonogramLetters(key: string | null | undefined): boolean {
-  return key === 'monogram' || key === 'monogramRows';
+  return key === 'monogram' || key === 'monogramRows' || key === 'letterhead';
 }
 
 /** The most letters a monogram takes: two tall capitals with a script one
