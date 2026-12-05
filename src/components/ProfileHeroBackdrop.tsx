@@ -3,10 +3,10 @@
 // drawn in the hero finish they picked in Branding & Style. One component so
 // the client profile, My Profile, the InfoReg preview and Branding's own
 // preview can never draw the same finish differently.
-import React, { useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
+import React, { useId, useState } from 'react';
+import { Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish } from '../constants/providerThemes';
 
 /** Where Split's hard edge falls along the diagonal. */
@@ -69,6 +69,69 @@ export function sheenColors(from: string, to: string): [string, string, string, 
   return [from, to, light, to, from];
 }
 
+/** The second colour the newer finishes draw with. When the hero's second
+ *  colour is only the content area (a custom set, or no saved gradient) or
+ *  the same as the first, a stripe, band or half of the pale page colour
+ *  would sit under the name, so they use the first colour lifted toward
+ *  white instead, the way Sheen does. Exported so the test can pin it. */
+export function finishSecondColour(from: string, to: string): string {
+  const same = from.toUpperCase() === to.toUpperCase();
+  if (!same && !secondColourIsContentArea(to)) return to;
+  return blend(from, '#FFFFFF', isDarkColor(from) ? 0.3 : 0.4);
+}
+
+/** The light the newer finishes draw with: the second colour lifted toward
+ *  white, less on a dark hero (like Sheen) so it doesn't read as a glare. */
+export function finishLight(from: string, to: string): string {
+  return blend(to, '#FFFFFF', isDarkColor(from) ? 0.22 : 0.5);
+}
+
+/** Shade Range and Swatches: five even steps from the first colour to the
+ *  second. Exported so the test can pin it. */
+export function shadeSteps(from: string, to: string): string[] {
+  return [0, 0.25, 0.5, 0.75, 1].map(t => blend(from, to, t));
+}
+
+/** Pearl's shimmer: pink into lilac into blue into mint, lighter on a dark
+ *  hero where a strong wash reads as a film over it. */
+function pearlShimmer(from: string): [string, string, string, string, string, string] {
+  const a = isDarkColor(from) ? 0.16 : 0.34;
+  return [
+    'rgba(255,214,232,0)',
+    `rgba(255,206,228,${a})`,
+    `rgba(226,214,255,${a})`,
+    `rgba(204,232,255,${a * 0.9})`,
+    `rgba(214,255,238,${a * 0.6})`,
+    'rgba(255,255,255,0)',
+  ];
+}
+
+const GRAIN = require('../../assets/images/hero-grain.png');
+
+/** A soft elliptical glow, drawn in its own box so the ellipse comes out the
+ *  same on iPhone, Android and the web page (the web ignores a radial
+ *  gradient's rx/ry). */
+function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
+  id: string; cx: number; cy: number; rx: number; ry: number; color: string; opacity: number;
+}) {
+  return (
+    <Svg
+      style={{ position: 'absolute', left: cx - rx, top: cy - ry, width: rx * 2, height: ry * 2 }}
+      width={rx * 2}
+      height={ry * 2}
+      pointerEvents="none"
+    >
+      <Defs>
+        <RadialGradient id={id} cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+          <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+    </Svg>
+  );
+}
+
 export default function ProfileHeroBackdrop({
   colors,
   finish,
@@ -90,7 +153,17 @@ export default function ProfileHeroBackdrop({
     const { width, height } = e.nativeEvent.layout;
     if (width !== size?.width || height !== size?.height) setSize({ width, height });
   };
-  const share = finishHeightShare(size?.width ?? window.width, size?.height ?? window.height);
+  const W = size?.width ?? window.width;
+  const H = size?.height ?? window.height;
+  const share = finishHeightShare(W, H);
+  // The height that shows as the hero, which the newer finishes are laid out over.
+  const HH = H * share;
+  // Svg ids are global on the web page, and the Branding row draws many of these.
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const second = finishSecondColour(from, to);
+  const light = finishLight(from, second);
+  // Drawn in measured points, stretched to fit until the first layout.
+  const svgBox = { width: '100%', height: '100%', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none' } as const;
 
   if (finish === 'solid') {
     return <View style={[style, { backgroundColor: from }]} />;
@@ -138,6 +211,163 @@ export default function ProfileHeroBackdrop({
     );
   }
 
+  if (finish === 'bloom') {
+    return (
+      <View style={[style, styles.clip, { backgroundColor: from }]} onLayout={onLayout}>
+        <SoftGlow id={`${uid}a`} cx={W * 0.08} cy={HH * 0.04} rx={W * 0.9} ry={HH * 0.55} color={second} opacity={0.85} />
+        <SoftGlow id={`${uid}b`} cx={W} cy={HH * 0.78} rx={W * 0.9} ry={HH * 0.6} color={light} opacity={0.8} />
+      </View>
+    );
+  }
+
+  if (finish === 'wave') {
+    const y = HH * 0.6;
+    return (
+      <View style={[style, { backgroundColor: second }]} onLayout={onLayout}>
+        <Svg style={StyleSheet.absoluteFill} {...svgBox}>
+          <Path
+            d={`M0 0 H${W} V${y - HH * 0.06} C ${W * 0.62} ${y + HH * 0.14}, ${W * 0.3} ${y - HH * 0.16}, 0 ${y} Z`}
+            fill={from}
+          />
+        </Svg>
+      </View>
+    );
+  }
+
+  if (finish === 'horizon') {
+    const y = HH * 0.62;
+    return (
+      <View style={[style, { backgroundColor: second }]} onLayout={onLayout}>
+        <Svg style={StyleSheet.absoluteFill} {...svgBox}>
+          <Rect x="0" y="0" width={W} height={y} fill={from} />
+          <Rect x="0" y={y - 0.75} width={W} height={1.5} fill={light} />
+        </Svg>
+      </View>
+    );
+  }
+
+  if (finish === 'mirror') {
+    const mid = blend(from, second, 0.55);
+    const cx = W / 2;
+    const cy = HH * 0.45;
+    const rx = W * 0.4;
+    const ry = HH * 0.41;
+    const inset = W * 0.03;
+    return (
+      <LinearGradient colors={[from, mid, mid]} locations={[0, share, 1]} style={style} onLayout={onLayout}>
+        <Svg style={StyleSheet.absoluteFill} {...svgBox}>
+          <Ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={light} fillOpacity={0.12} stroke={light} strokeWidth={Math.max(1, W * 0.006)} />
+          <Ellipse cx={cx} cy={cy} rx={rx - inset} ry={ry - inset} fill="none" stroke={light} strokeOpacity={0.45} strokeWidth={Math.max(0.6, W * 0.003)} />
+        </Svg>
+      </LinearGradient>
+    );
+  }
+
+  if (finish === 'satin') {
+    const mid = blend(from, second, 0.5);
+    const deep = blend(from, '#000000', 0.12);
+    return (
+      <LinearGradient
+        colors={[deep, from, light, mid, deep, second, light, from, mid, from]}
+        locations={[0, 0.12, 0.22, 0.3, 0.42, 0.54, 0.62, 0.74, 0.86, 1]}
+        start={{ x: 0, y: 0.1 * share }}
+        end={{ x: 1, y: 0.9 * share }}
+        style={style}
+        onLayout={onLayout}
+      />
+    );
+  }
+
+  if (finish === 'pearl') {
+    return (
+      <LinearGradient colors={[from, second]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: share }} style={style} onLayout={onLayout}>
+        <LinearGradient
+          colors={pearlShimmer(from)}
+          locations={[0.08, 0.28, 0.44, 0.58, 0.72, 0.9]}
+          start={{ x: 0, y: 0.1 * share }}
+          end={{ x: 1, y: 0.9 * share }}
+          style={StyleSheet.absoluteFill}
+        />
+      </LinearGradient>
+    );
+  }
+
+  if (finish === 'grain') {
+    return (
+      <LinearGradient colors={[from, second]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[style, styles.clip]}>
+        <Image
+          source={GRAIN}
+          resizeMode="repeat"
+          fadeDuration={0}
+          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%', opacity: isDarkColor(from) ? 0.55 : 0.7 }]}
+        />
+      </LinearGradient>
+    );
+  }
+
+  if (finish === 'pinstripe' || finish === 'gingham' || finish === 'dots') {
+    // Patterns are drawn in real points, not stretched, so the spacing stays even.
+    const pattern = `${uid}p`;
+    let tile: React.ReactNode;
+    let tileSize: number;
+    if (finish === 'pinstripe') {
+      tileSize = Math.max(5, W * 0.032);
+      tile = <Rect x="0" y="0" width={1} height={tileSize} fill={second} fillOpacity={0.6} />;
+    } else if (finish === 'gingham') {
+      const g = Math.max(7, W * 0.045);
+      tileSize = g * 2;
+      tile = (
+        <>
+          <Rect x="0" y="0" width={g * 2} height={g} fill={second} fillOpacity={0.42} />
+          <Rect x="0" y="0" width={g} height={g * 2} fill={second} fillOpacity={0.42} />
+        </>
+      );
+    } else {
+      tileSize = Math.max(8, W * 0.05);
+      tile = <Circle cx={tileSize / 2} cy={tileSize / 2} r={tileSize * 0.13} fill={second} fillOpacity={0.8} />;
+    }
+    return (
+      <View style={[style, { backgroundColor: from }]} onLayout={onLayout}>
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <Pattern id={pattern} x="0" y="0" width={tileSize} height={tileSize} patternUnits="userSpaceOnUse">
+              {tile}
+            </Pattern>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${pattern})`} />
+        </Svg>
+      </View>
+    );
+  }
+
+  if (finish === 'shaderange' || finish === 'swatches') {
+    const steps = shadeSteps(from, second);
+    const across = finish === 'swatches';
+    const band = across ? W / 5 : HH / 5;
+    return (
+      <View style={[style, { backgroundColor: second }]} onLayout={onLayout}>
+        <Svg style={StyleSheet.absoluteFill} {...svgBox}>
+          {steps.map((color, i) =>
+            across ? (
+              <Rect key={i} x={i * band} y="0" width={band + 0.5} height={H} fill={color} />
+            ) : (
+              <Rect key={i} x="0" y={i * band} width={W} height={i === 4 ? H - i * band : band + 0.5} fill={color} />
+            ),
+          )}
+        </Svg>
+      </View>
+    );
+  }
+
+  if (finish === 'duo') {
+    return (
+      <View style={[style, styles.row]}>
+        <View style={[styles.half, { backgroundColor: from }]} />
+        <View style={[styles.half, { backgroundColor: second }]} />
+      </View>
+    );
+  }
+
   return (
     <LinearGradient
       colors={colors.length >= 2 ? (colors as [string, string, ...string[]]) : [from, to]}
@@ -147,3 +377,9 @@ export default function ProfileHeroBackdrop({
     />
   );
 }
+
+const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
+  row: { flexDirection: 'row' },
+  half: { flex: 1 },
+});

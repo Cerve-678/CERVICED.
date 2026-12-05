@@ -677,6 +677,19 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.helpClientsFindYourServices':
     'Ayuda a los clientes a encontrar tus servicios',
   'providerProfile.ui.heroFinish': 'Acabado de la cabecera',
+  'providerProfile.ui.heroFinishBloom': "Dos suaves destellos del segundo color, arriba y abajo",
+  'providerProfile.ui.heroFinishWave': "Una suave ola entre tus dos colores",
+  'providerProfile.ui.heroFinishHorizon': "Tus colores uno sobre otro, con una fina línea de luz donde se unen",
+  'providerProfile.ui.heroFinishMirror': "Un fino marco ovalado alrededor de tu nombre, como un espejo de mano",
+  'providerProfile.ui.heroFinishSatin': "Suaves pliegues de luz, como el satén",
+  'providerProfile.ui.heroFinishPearl': "Un brillo nacarado que pasa del rosa al azul",
+  'providerProfile.ui.heroFinishGrain': "Degradado con un fino grano de película, como una foto impresa",
+  'providerProfile.ui.heroFinishPinstripe': "Finas rayas del segundo color",
+  'providerProfile.ui.heroFinishGingham': "Un pequeño cuadro vichy en tus dos colores",
+  'providerProfile.ui.heroFinishDots': "Pequeños lunares del segundo color, bien espaciados",
+  'providerProfile.ui.heroFinishShadeRange': "Cinco franjas que pasan de un color al otro",
+  'providerProfile.ui.heroFinishSwatches': "Cinco franjas verticales, como esmaltes de uñas en fila",
+  'providerProfile.ui.heroFinishDuo': "Mitad de un color, mitad del otro",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Cómo te contactan los clientes con reserva y tus datos para ellos',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

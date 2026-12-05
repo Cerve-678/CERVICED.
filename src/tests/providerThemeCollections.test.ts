@@ -4,6 +4,8 @@
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import {
   DEFAULT_PROVIDER_THEME,
+  HERO_FINISHES,
+  LINK_ONLY_HERO_FINISHES,
   NEUTRAL_CARD,
   PROVIDER_THEMES,
   SHEET_BG,
@@ -21,7 +23,7 @@ import {
   accentOnHero,
   resolveProviderTheme,
 } from '../constants/providerThemes';
-import { finishHeightShare, sheenColors } from '../components/ProfileHeroBackdrop';
+import { finishHeightShare, finishLight, finishSecondColour, shadeSteps, sheenColors } from '../components/ProfileHeroBackdrop';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -236,6 +238,48 @@ describe('Sheen', () => {
     const pale = sheenColors('#F2E6CC', '#2A2418')[2];
     const dark = sheenColors('#0D0C0A', '#2A2418')[2];
     expect(lum(dark)).toBeLessThan(lum(pale));
+  });
+});
+
+describe('the finishes added on 2026-12-05', () => {
+  const added = ['bloom', 'wave', 'horizon', 'mirror', 'satin', 'pearl', 'grain', 'pinstripe', 'gingham', 'dots', 'shaderange', 'swatches', 'duo'] as const;
+
+  it('are all offered, after the first five', () => {
+    expect(HERO_FINISHES.map(f => f.key)).toEqual(['blend', 'solid', 'glow', 'split', 'sheen', ...added]);
+  });
+
+  it('each survive a save and a reload', () => {
+    for (const finish of added) {
+      expect(parseThemeKey(encodeThemeKey('garnet', '#F7E1E6', finish)).finish).toBe(finish);
+    }
+  });
+
+  it('stay locked for a link-only page, which keeps Blend only', () => {
+    for (const finish of added) expect(LINK_ONLY_HERO_FINISHES).not.toContain(finish);
+  });
+
+  it('step Shade Range and Swatches evenly from the first colour to the second', () => {
+    const steps = shadeSteps('#000000', '#FFFFFF');
+    expect(steps).toHaveLength(5);
+    expect(steps[0]).toBe('#000000');
+    expect(steps[4]!.toUpperCase()).toBe('#FFFFFF');
+    for (let i = 1; i < 5; i++) expect(lum(steps[i]!)).toBeGreaterThan(lum(steps[i - 1]!));
+  });
+
+  it("never put the pale page colour under the name when it's the hero's second colour", () => {
+    expect(finishSecondColour('#8E3A34', '#C07E6E')).toBe('#C07E6E');
+    const lifted = finishSecondColour('#8E3A34', SHEET_BG);
+    expect(lifted).not.toBe(SHEET_BG);
+    expect(lum(lifted)).toBeGreaterThan(lum('#8E3A34'));
+    // White name text still reads as large text on it.
+    expect(contrast(lifted, '#FFFFFF')).toBeGreaterThanOrEqual(3);
+    // One colour used twice still gets a second tone.
+    expect(finishSecondColour('#1D4A3C', '#1D4A3C')).not.toBe('#1D4A3C');
+  });
+
+  it('keep their light softer on a dark hero, like Sheen', () => {
+    expect(lum(finishLight('#0D0C0A', '#2A2418'))).toBeLessThan(lum(finishLight('#F2E6CC', '#2A2418')));
+    expect(lum(finishLight('#8E3A34', '#C07E6E'))).toBeGreaterThan(lum('#C07E6E'));
   });
 });
 
