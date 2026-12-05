@@ -332,6 +332,8 @@ export function ProviderPageServices({
   const serviceOsRows = pageStyle.serviceLayout === "osRows";
   // Custom's The Works: two across with no photos, "No. 1" over each.
   const serviceWorks = pageStyle.serviceLayout === "works";
+  // Letterhead: two across, no photos, the price big on top in a serif.
+  const serviceGallery = pageStyle.serviceLayout === "galleryTiles";
   // Custom's Cards: each service on a tilted card with a fine inner frame.
   const serviceInsertCards = pageStyle.serviceLayout === "insertCards";
   // Custom's Pills: no photos, each name in a filled pill of the accent.
@@ -351,7 +353,7 @@ export function ProviderPageServices({
   // frame or box (Stepped, Desktop, Velvet, Custom's Tabbed sections): there
   // they stop at the box instead of crossing its line.
   const backdropBleeds = serviceBackdrop && !framesOwnSections(pageStyle) && !boxesServices(pageStyle);
-  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop;
+  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
@@ -369,7 +371,7 @@ export function ProviderPageServices({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin || serviceGallery;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -514,6 +516,9 @@ export function ProviderPageServices({
                 {serviceWorks ? (
                   <Text style={[styles.worksNumber, { color: TV.sub }]}>No. {serviceIndex + 1}</Text>
                 ) : null}
+                {serviceGallery ? (
+                  <Text style={[styles.galleryPrice, { color: TV.text }]}>£{service.price}</Text>
+                ) : null}
                 {serviceSteps ? (
                   <View style={styles.stepNumber}>
                     <OutlineNumber value={menuNumber(serviceIndex)} ink={TV.text} />
@@ -623,7 +628,7 @@ export function ProviderPageServices({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop]}>
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
@@ -691,13 +696,13 @@ export function ProviderPageServices({
                       )}
                     </View>
                   )}
-                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, serviceWorks && styles.worksDetails]}>
+                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
                     {serviceSlots ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength]}>
-                      {serviceHeadline ? service.duration.toUpperCase() : service.duration}
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength]}>
+                      {serviceHeadline || serviceGallery ? service.duration.toUpperCase() : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -1478,6 +1483,9 @@ const styles = StyleSheet.create({
   headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 18, lineHeight: 27, marginVertical: -4 },
   serviceNameInk: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
+  galleryPrice: { fontFamily: "GildaDisplay-Regular", fontWeight: "400", fontSize: 30, lineHeight: 36, marginBottom: 6 },
+  serviceNameGallery: { fontSize: 13, lineHeight: 18 },
+  galleryLength: { fontSize: 8.5, letterSpacing: 2, marginTop: 2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 12, marginBottom: 2 },
   serviceNameWorks: { fontFamily: "CormorantGaramond-MediumItalic", fontSize: 20, lineHeight: 24 },
   worksPrice: { fontFamily: "BodoniModa-Regular", fontWeight: "400", fontSize: 24, lineHeight: 30 },

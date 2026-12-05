@@ -46,7 +46,7 @@ import {
 import { contrastRatio, encodeThemeKey, isDarkColor, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { stripeColours } from '../features/providers/heroes/demureOrnaments';
 import { neonWallColour } from '../features/providers/heroes/NeonHero';
-import { defaultMonogramLetters, monogramInitials, signOffName } from '../features/providers/heroes/MonogramHero';
+import { defaultMonogramLetters, letterheadNameSize, monogramInitials, scaleMonogramLayout, signOffName } from '../features/providers/heroes/MonogramHero';
 import { MONOGRAM_MAX_WIDTH, monogramLayout } from '../features/providers/heroes/monogramLayout';
 import {
   policiesBringOwnSurface,
@@ -108,7 +108,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead',
     ]);
   });
 
@@ -1683,7 +1683,7 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
     // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop']);
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);
@@ -1938,5 +1938,43 @@ describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)'
     expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY');
     expect(backdropTagLine('', 'Peckham')).toBe('PECKHAM');
     expect(backdropTagLine('Lashes', '')).toBe('LASHES');
+  });
+});
+
+describe('Letterhead (owner, 2026-12-04: "d should be a different branding template", Gallery sections)', () => {
+  it('has its own top, titles and services tiles, used by no other fixed style', () => {
+    const letterhead = getPageStyle('letterhead');
+    const own = { hero: 'letterhead', heading: 'galleryBand', serviceLayout: 'galleryTiles' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(letterhead[part as keyof typeof letterhead]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'letterhead')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    expect(letterhead.barePage).toBe(true);
+    expect(heroPhotoPickLimit(letterhead)).toBe(0);
+    expect(letterhead.custom).toMatchObject({ headingFont: 'GildaDisplay-Regular', textFont: 'HankenGrotesk-Medium' });
+  });
+
+  it('draws the monogram from the letters they type, as both Monogram styles do', () => {
+    const parts = parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'letterhead', undefined, undefined, 'Ab'));
+    expect(getPageStyle(parts.pageStyle, parts.custom, parts.monogram).monogramLetters).toBe('Ab');
+  });
+
+  it('sizes the name to fit beside the mark, within its limits', () => {
+    const wide = letterheadNameSize('Halo Lash & Brow', 390, 0.8);
+    expect(wide).toBeGreaterThanOrEqual(22);
+    expect(wide).toBeLessThanOrEqual(46);
+    // A longer line, or a wider mark, makes the name smaller.
+    expect(letterheadNameSize('Halo Lash Extensions & Brow', 390, 0.8)).toBeLessThan(wide);
+    expect(letterheadNameSize('Halo Lash & Brow', 390, 1.4)).toBeLessThan(wide);
+  });
+
+  it('scales the mark as one, every letter by the same amount', () => {
+    const full = monogramLayout(['H', 'l']);
+    const half = scaleMonogramLayout(full, 0.5);
+    expect(half.width).toBeCloseTo(full.width / 2);
+    expect(half.glyphs[1]!.left).toBeCloseTo(full.glyphs[1]!.left / 2);
+    expect(half.glyphs[0]!.fontSize).toBeCloseTo(full.glyphs[0]!.fontSize / 2);
   });
 });

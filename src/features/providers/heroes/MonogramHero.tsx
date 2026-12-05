@@ -11,10 +11,10 @@
 // script crossing between them (placed by ./monogramLayout). The full name follows in
 // spaced caps, then what they do and where, then the usual details.
 
-import React from "react";
-import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
 import { monogramLayout, type MonogramLayout } from "./monogramLayout";
-import { MeltingPhoto } from "./BackdropHero";
+import { backdropName, MeltingPhoto } from "./BackdropHero";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -203,7 +203,125 @@ export function MonogramBackdropHero({
   );
 }
 
+/** The mark drawn `scale` times its size: every measure of every letter. */
+export function scaleMonogramLayout(layout: MonogramLayout, scale: number): MonogramLayout {
+  const by = (n: number) => n * scale;
+  return {
+    width: by(layout.width),
+    height: by(layout.height),
+    glyphs: layout.glyphs.map(g => ({
+      ...g,
+      fontSize: by(g.fontSize),
+      left: by(g.left),
+      top: by(g.top),
+      width: by(g.width),
+      lineHeight: by(g.lineHeight),
+      paddingLeft: by(g.paddingLeft),
+    })),
+  };
+}
+
+/** Gilda Display's capitals, as a share of the size (0.70 on average, measured), with room to spare. */
+const LETTERHEAD_CAPS_ADVANCE = 0.72;
+const LETTERHEAD_SIZE_MAX = 46;
+const LETTERHEAD_SIZE_MIN = 22;
+/** Between the mark and the name, and the top's side padding. */
+const LETTERHEAD_GAP = 12;
+const LETTERHEAD_SIDE = 20;
+
+/**
+ * The size Letterhead's name is drawn at in a top `width` wide, with the
+ * mark beside it as tall as the name's lines: the mark's width grows with the
+ * size, so both are solved together. `markRatio` is the mark's width over its height.
+ */
+export function letterheadNameSize(name: string, width: number, markRatio: number): number {
+  const { first, joiner, second } = backdropName(name);
+  const lines = second ? 2 : 1;
+  const longest = Math.max(first.length, second.length + (joiner ? joiner.length * 0.3 + 0.5 : 0));
+  if (longest === 0 || width <= 0) return LETTERHEAD_SIZE_MAX;
+  const room = width - LETTERHEAD_SIDE * 2 - LETTERHEAD_GAP;
+  const size = room / (longest * LETTERHEAD_CAPS_ADVANCE + markRatio * lines * 1.05);
+  return Math.floor(Math.max(LETTERHEAD_SIZE_MIN, Math.min(LETTERHEAD_SIZE_MAX, size)));
+}
+
+/**
+ * Letterhead's top (hero 'letterhead'), owner 2026-12-04 ("D"): their
+ * monogram small on the left, as tall as their name beside it in Gilda
+ * capitals on two lines (a joining word set small before the second, as on
+ * Backdrop), like headed paper. Then a fine rule, what they do on the left
+ * and where on the right, and the usual details.
+ */
+export function LetterheadHero({
+  name,
+  kicker,
+  location,
+  heroText,
+  heroSub,
+  details,
+  tick,
+  letters,
+}: {
+  name: string;
+  kicker: string;
+  location: string;
+  heroText: string;
+  heroSub: string;
+  details: React.ReactNode;
+  tick: React.ReactNode;
+  letters?: string | undefined;
+}) {
+  const [width, setWidth] = useState(0);
+  const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
+  const full = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
+  const ratio = full.height > 0 ? full.width / full.height : 0;
+  const { first, joiner, second } = backdropName(name);
+  const size = letterheadNameSize(name, width, ratio);
+  const line = Math.round(size * 1.05);
+  const mark = full.height > 0 ? scaleMonogramLayout(full, (line * (second ? 2 : 1)) / full.height) : full;
+  const area = location.split(",")[0]?.trim() ?? "";
+  return (
+    <View style={styles.letterWrap} onLayout={onLayout}>
+      {/* The row is always there, so the name is always read out; it's drawn once its width is known. */}
+      <View style={styles.letterRow}>
+        {width > 0 ? <MonogramMark layout={mark} colour={heroText} shadow={null} style={styles.letterMark} /> : null}
+        <View style={styles.letterName} accessible accessibilityRole="header" accessibilityLabel={name}>
+          {width > 0 ? (
+            <>
+              <Text style={[styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
+              {second ? (
+                <View style={styles.letterSecond}>
+                  {joiner ? <Text style={[styles.letterJoiner, { color: heroText, fontSize: Math.max(10, Math.round(size * 0.26)) }]}>{joiner}</Text> : null}
+                  <Text style={[styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{second}</Text>
+                </View>
+              ) : null}
+            </>
+          ) : null}
+        </View>
+        {tick ? <View style={styles.letterTick}>{tick}</View> : null}
+      </View>
+      <View style={[styles.letterRule, { backgroundColor: heroSub }]} />
+      <View style={styles.letterFacts}>
+        <Text style={[styles.letterFact, { color: heroSub }]} numberOfLines={1}>{kicker.toUpperCase()}</Text>
+        <Text style={[styles.letterFact, styles.letterFactRight, { color: heroSub }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+      </View>
+      <View style={styles.details}>{details}</View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  letterWrap: { width: "100%", paddingHorizontal: LETTERHEAD_SIDE, marginTop: 18, marginBottom: 30 },
+  letterRow: { flexDirection: "row", alignItems: "center", gap: LETTERHEAD_GAP },
+  letterMark: { marginTop: 0, marginBottom: 0 },
+  letterName: { flexShrink: 1 },
+  letterCaps: { fontFamily: "GildaDisplay-Regular", letterSpacing: 0.2, includeFontPadding: false },
+  letterSecond: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  letterJoiner: { fontFamily: "GildaDisplay-Regular", letterSpacing: 1.5, includeFontPadding: false },
+  letterTick: { alignSelf: "flex-start", marginTop: 6 },
+  letterRule: { height: StyleSheet.hairlineWidth, opacity: 0.6, marginTop: 20, marginBottom: 9 },
+  letterFacts: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  letterFact: { fontFamily: "HankenGrotesk-Medium", fontSize: 8.5, lineHeight: 13, letterSpacing: 2.4, flexShrink: 1 },
+  letterFactRight: { textAlign: "right" },
   photoWrap: { width: "100%", marginBottom: 30 },
   photoBody: { alignItems: "center", paddingHorizontal: 24 },
   wrap: { alignItems: "center", marginTop: 4, marginBottom: 30, paddingHorizontal: 24 },

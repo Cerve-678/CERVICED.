@@ -165,6 +165,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   coverStory: { text: 'Contents' },
   monogram: { get text() { return tr('shared.newc.services'); } },
   monogramRows: { get text() { return tr('shared.newc.services'); } },
+  letterhead: { lead: '03', text: 'SERVICES' },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
   artist: { lead: 'The', text: 'SERVICES' },
@@ -538,6 +539,14 @@ function MiniProfile({
         return (
           <View style={[mini.velvetPill, { borderColor: withAlpha(ink, 0.7) }]}>
             <Text style={[mini.scriptTabText, { color: accent }]} numberOfLines={1}>{heading.text}</Text>
+          </View>
+        );
+      case 'galleryBand':
+        // Letterhead: spaced serif caps on a soft band of the accent, its number on the right.
+        return (
+          <View style={[mini.galleryBand, { backgroundColor: withAlpha(accent, 0.12) }]}>
+            <Text style={[mini.galleryTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>
+            <Text style={[mini.galleryNumber, { color: accent }]}>{heading.lead}</Text>
           </View>
         );
       case 'rawIndex':
@@ -1034,6 +1043,15 @@ function MiniProfile({
           <View style={[mini.backdropHero, { backgroundColor: sheet }]}>
             <View style={[mini.backdropPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
             <Text style={[mini.backdropName, { color: ink }]}>NAME</Text>
+          </View>
+        ) : style.hero === 'letterhead' ? (
+          // Letterhead: a small monogram beside the name in serif capitals.
+          <View style={mini.letterHero}>
+            <View style={[mini.monogramMark, mini.letterMark]}>
+              <Text style={[mini.monogramCapital, { color: ink }]}>N</Text>
+              <Text style={[mini.monogramScript, { color: ink }]}>H</Text>
+            </View>
+            <Text style={[mini.letterName, { color: ink }]} numberOfLines={2}>{'NAME\nHERE'}</Text>
           </View>
         ) : style.hero === 'monogramBackdrop' ? (
           // Monogram Rows: a photo melting into the page, the monogram where it fades.
@@ -1800,6 +1818,12 @@ const mini = StyleSheet.create({
   swashTitle: { fontFamily: 'GreatVibes_400Regular', fontSize: 17, lineHeight: 24, paddingHorizontal: 4 },
   swashBar: { width: 34, height: 1, borderRadius: 1, marginTop: -3 },
   monogramMark: { width: 58, height: 50 },
+  letterHero: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 8 },
+  letterMark: { transform: [{ scale: 0.62 }], marginHorizontal: -10 },
+  letterName: { fontFamily: 'GildaDisplay-Regular', fontSize: 17, lineHeight: 18 },
+  galleryBand: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 6, paddingVertical: 3, marginBottom: 4 },
+  galleryTitle: { fontFamily: 'GildaDisplay-Regular', fontSize: 8, letterSpacing: 2 },
+  galleryNumber: { fontSize: 6, letterSpacing: 1 },
   monogramOverPhoto: { marginTop: -22, transform: [{ scale: 0.8 }] },
   monogramCapital: { fontFamily: 'Italiana_400Regular', fontSize: 50, lineHeight: 56, position: 'absolute', left: 6, top: -4 },
   monogramScript: { fontFamily: 'PinyonScript_400Regular', fontSize: 38, lineHeight: 50, position: 'absolute', left: 26, top: 4 },
