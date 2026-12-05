@@ -5,7 +5,7 @@
 
 #generated
 
-**4790 functions** across **760 files**.
+**4795 functions** across **760 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -53,7 +53,7 @@
 - `PageStylePicker.tsx` — card · dividerNode · headingNode · logo · MiniProfile · PageStylePicker · photoRow · serviceCard · serviceInside
 - `PasswordRequirements.tsx` — **PasswordRequirements**
 - `PortfolioCard.tsx` — handleBookmark · PortfolioCardInner
-- `ProfileHeroBackdrop.tsx` — **finishHeightShare** · onLayout · ProfileHeroBackdrop · secondColourIsContentArea · **sheenColors**
+- `ProfileHeroBackdrop.tsx` — **finishHeightShare** · **finishLight** · **finishSecondColour** · onLayout · pearlShimmer · ProfileHeroBackdrop · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
 - `PromoCodeRow.tsx` — handleApplyPromoPress · **PromoCodeRow** · runShake
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderPayoutSummaryCard.tsx` — arrival · handlePress · money · paydays · ProviderPayoutSummaryCard

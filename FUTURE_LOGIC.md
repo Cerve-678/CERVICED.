@@ -1806,3 +1806,40 @@ phone able to use them.
 
 1 whenever the plan and length are decided: it's a settings change, no
 code. 2 can wait, or be covered by 1.
+
+---
+
+## Hero finish "Into the Page" — picked, parked (2026-12-05)
+
+### What it means
+
+A hero finish where the provider's first colour fades down into their
+content-area colour (the page colour behind the services) instead of into
+their second colour. The top of the profile melts into the page, with no edge
+where the hero stops.
+
+### Where it came from
+
+The owner picked it from the hero finishes options page
+(`.claude/mockups/hero-finishes.html`, git-ignored) alongside the thirteen
+finishes that were built (Bloom to Duo), and asked for this one to be put in
+the future instead of built now.
+
+### How it would be built
+
+- A new `HeroFinish` key (`intopage`) in `src/constants/providerThemes.ts`, a
+  name and a `tr()` description in `HERO_FINISHES`, in all five catalogs.
+- `ProfileHeroBackdrop` needs the content-area colour, which it isn't given
+  today: it only gets the hero `colors` and the `finish`. Every caller
+  (client profile, My Profile, InfoReg preview, Branding, the web page, the
+  dev page, `ProfileStylePreview`) would pass the theme's `bg`.
+- Draw it like Blend, but `[from, from, sheet]` with locations `[0, 0.3 *
+  share, 0.95 * share]`, holding the sheet colour below the hero.
+- No migration: it's stored in the same `base|#sheet|finish` slot as the
+  other finishes.
+
+### Watch for
+
+With a pale content area under a dark first colour, the name and header
+buttons sit on the dark part, but the bottom of the hero is pale. Check the
+header icons and anything a page style draws low in the hero.

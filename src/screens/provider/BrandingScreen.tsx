@@ -156,6 +156,8 @@ export default function BrandingScreen({ navigation }: any) {
   // True once the provider has chosen a finish (or saved one other than the
   // default), so picking another background no longer switches it to Sheen.
   const finishPickedRef = useRef(false);
+  const finishRailRef = useRef<ScrollViewInstance>(null);
+  const finishRailScrolledRef = useRef(false);
   const [cardShape, setCardShape]             = useState<CardShape>(DEFAULT_CARD_SHAPE);
   const [pageStyle, setPageStyle]             = useState<PageStyleKey>(DEFAULT_PAGE_STYLE);
   const [policyLook, setPolicyLook]           = useState<PolicyPictureLook>(DEFAULT_POLICY_PICTURE_LOOK);
@@ -975,15 +977,28 @@ export default function BrandingScreen({ navigation }: any) {
                     ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
                     : tr('providerProfile.ui.howYourTwoColoursBlendBehind')}
                 </Text>
-                {/* Dimmed while a photo is showing: the photo covers the finish. */}
-                <View style={[styles.finishRow, backgroundImage ? styles.finishRowCovered : null]}>
+                {/* Dimmed while a photo is showing: the photo covers the finish.
+                    Eighteen finishes since 2026-12-05, so a rail you swipe,
+                    opened at the one that's picked. */}
+                <ScrollView
+                  ref={finishRailRef}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={[styles.finishRail, backgroundImage ? styles.finishRowCovered : null]}
+                  contentContainerStyle={styles.finishRailContent}
+                >
                   {HERO_FINISHES.map(f => {
                     const selected = heroFinish === f.key;
                     const locked = limited && !LINK_ONLY_HERO_FINISHES.includes(f.key);
                     return (
                       <TouchableOpacity
                         key={f.key}
-                        style={[styles.finishOption, locked && styles.finishLocked]}
+                        style={[styles.finishRailOption, locked && styles.finishLocked]}
+                        onLayout={selected ? e => {
+                          if (finishRailScrolledRef.current) return;
+                          finishRailScrolledRef.current = true;
+                          finishRailRef.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 24), animated: false });
+                        } : undefined}
                         onPress={() => {
                           Haptics.selectionAsync().catch(() => {});
                           if (locked) showLocked();
@@ -1009,7 +1024,7 @@ export default function BrandingScreen({ navigation }: any) {
                       </TouchableOpacity>
                     );
                   })}
-                </View>
+                </ScrollView>
               </View>
 
               {/* Background image */}
@@ -1401,6 +1416,10 @@ const styles = StyleSheet.create({
 
   finishRow: { flexDirection: 'row', gap: 10 },
   finishRowCovered: { opacity: 0.45 },
+  // Bleeds to the card's edges so the swatches scroll under its padding.
+  finishRail: { marginHorizontal: -18 },
+  finishRailContent: { paddingHorizontal: 18, gap: 10 },
+  finishRailOption: { width: 64, alignItems: 'center', gap: 6 },
   finishOption: { flex: 1, alignItems: 'center', gap: 6 },
   finishSwatch: {
     width: '100%',
