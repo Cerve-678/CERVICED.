@@ -5,7 +5,7 @@
 
 #generated
 
-**4780 functions** across **760 files**.
+**4785 functions** across **760 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -102,7 +102,7 @@
 - `customPageStyle.ts` — **customHeadingFont** · **customPageStyle** · **customTextFont** · **encodeCustomChoices** · isCustomLayout · **matchingFontSet** · **matchingLook** · **parseCustomChoices** · **partsOf** · pick · **sameCustomChoices** · sameParts · **withPart**
 - `hairTypes.ts` — **hairTypeFamily** · **hairTypeLabel** · **hasHairFamily**
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
-- `pageStyles.ts` — **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral**
+- `pageStyles.ts` — **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `PlatformDimensions.ts` — for
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
@@ -330,7 +330,7 @@
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · handlePress · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · lines · list · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
@@ -359,7 +359,7 @@
 
 ### `src/features/providers/heroes/` (34)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
-- `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · ease · melt · onLayout
+- `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · ease · melt · **MeltingPhoto** · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
@@ -378,7 +378,7 @@
 - `HeadlineHero.tsx` — arch · DriftingArches · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlinePenColour** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · row
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MercuryHero.tsx` — **MercuryHero**
-- `MonogramHero.tsx` — **defaultMonogramLetters** · **MonogramHero** · **monogramInitials** · **signOffName**
+- `MonogramHero.tsx` — **defaultMonogramLetters** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `NameLineHero.tsx` — **NameLineHero**

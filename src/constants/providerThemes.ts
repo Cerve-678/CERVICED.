@@ -18,6 +18,7 @@
 
 import {
   cleanMonogramLetters,
+  takesMonogramLetters,
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
   isPageStyleKey,
@@ -538,7 +539,7 @@ export function encodeThemeKey(
   if (pageStyle === 'custom') {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${encodeCustomChoices(custom)}`;
   }
-  const letters = pageStyle === 'monogram' ? cleanMonogramLetters(monogram) : '';
+  const letters = takesMonogramLetters(pageStyle) ? cleanMonogramLetters(monogram) : '';
   if (letters) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${letters}`;
   if (pageStyle === 'typeset' && scriptTitles) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${SCRIPT_TITLES_PART}`;
   if (policyLook !== DEFAULT_POLICY_PICTURE_LOOK) {
@@ -585,7 +586,7 @@ export function parseThemeKey(key: string | null | undefined): {
     custom: parseCustomChoices(custom),
     // The seventh part is Custom's picks on Custom, the letters on Monogram,
     // and "script" on Typeset when its section titles are in script.
-    monogram: validPageStyle === 'monogram' ? cleanMonogramLetters(custom) : '',
+    monogram: takesMonogramLetters(validPageStyle) ? cleanMonogramLetters(custom) : '',
     scriptTitles: validPageStyle === 'typeset' && custom === SCRIPT_TITLES_PART,
   };
 }

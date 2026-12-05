@@ -71,6 +71,9 @@ export type PageStyleKey =
   // 2026-11-30, from the owner's reference: a hair stylist's booking page
   // in black ink, a calligraphic monogram and script titles in fine boxes.
   | 'monogram'
+  // 2026-12-04: Monogram with Backdrop's services (owner: "another version
+  // of monogram but like backdrop with its service area").
+  | 'monogramRows'
   // 2026-12-01, the owner's next pick from the same stationery mockups.
   | 'flourish'
   | 'planner'
@@ -313,6 +316,7 @@ export type PageHero =
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
   | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
   | 'spotlightTop' // the name as a mark beside a square Book, the first chosen photo lighting the right and fading into the satin, the first word of the name in script stacked on the rest in serif capitals, the photo's caption and their About (Spotlight)
+  | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
   | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
@@ -412,6 +416,9 @@ export interface PageStyle {
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
+  /** The script for Monogram's boxed titles (heading 'scriptLegend') when it
+   *  isn't Great Vibes: Monogram Rows' are in Pinyon Script (owner, 2026-12-04). */
+  legendScriptFont?: 'PinyonScript_400Regular';
   /** Contact and Opening hours side by side under heavy caps, a fine rule
    *  between them, each in a rounded tile in the page's ink (Collage). */
   pairedHoursContact?: boolean;
@@ -974,6 +981,22 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', buttonShape: 'square', signOff: true,
   },
+  // Owner, 2026-12-04: "another version of monogram but like backdrop with
+  // its service area". Monogram's own top, titles, boxes and sign-off, with
+  // Backdrop's services: the group tabs, then rows of tall cards that each
+  // scroll sideways (serviceLayout 'backdropRows').
+  {
+    key: 'monogramRows', name: 'Monogram Rows', description: 'One of your photos melting into a plain page with your monogram where it fades, script titles in fine boxes, and your services in rows that each scroll sideways',
+    heading: 'scriptLegend', cards: 'outline', policies: 'circles', logo: 'circle',
+    // Its own top (owner, 2026-12-04, "C"): Backdrop's photo on a plain page,
+    // the monogram over where it fades (heroes/MonogramHero).
+    hero: 'monogramBackdrop', aboutInHero: false, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'backdropRows', buttonShape: 'square', signOff: true,
+    // Owner, 2026-12-04: "a different font, still script", then picked
+    // Pinyon Script, the face of the monogram's script letter and the sign-off.
+    legendScriptFont: 'PinyonScript_400Regular',
+  },
   {
     key: 'flourish', name: 'Flourish', description: 'Pen and ink: your name in a big script over a pen swash, three of your photos in fine frames, no boxes',
     heading: 'swashScript', cards: 'open', policies: 'divided', logo: 'circle',
@@ -1185,6 +1208,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'headlineTop': return 4; // Headline's drifting arches
     case 'spotlightTop': return 1; // Spotlight's lit photo
     case 'backdropTop': return 1; // Backdrop's one photo on the backdrop
+    case 'monogramBackdrop': return 1; // Monogram Rows' photo under the monogram
     case 'chromeFrames': return 2; // Chrome's two frames
     default: return 0;
   }
@@ -1218,7 +1242,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'crossoverTop': return 1; // Crossover's circles
     case 'headlineTop': return 112 / 176; // one of Headline's arches, all one size
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
-    case 'backdropTop': return 378 / 400; // Backdrop's photo, the page's width
+    case 'backdropTop': // Backdrop's photo, the page's width
+    case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
@@ -1245,8 +1270,13 @@ export function getPageStyle(key: string | null | undefined, custom?: CustomChoi
   // Typeset can take Serenade's script titles in place of its heavy caps
   // (owner, 2026-12-02: "the Serenade text choice for the sections").
   if (style.key === 'typeset' && scriptTitles) return { ...style, heading: 'scriptTab' };
-  const letters = style.key === 'monogram' ? cleanMonogramLetters(monogram) : '';
+  const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
+}
+
+/** The styles whose top is the monogram the provider types in Branding → Name. */
+export function takesMonogramLetters(key: string | null | undefined): boolean {
+  return key === 'monogram' || key === 'monogramRows';
 }
 
 /** The most letters a monogram takes: two tall capitals with a script one

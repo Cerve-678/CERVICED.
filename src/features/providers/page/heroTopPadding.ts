@@ -30,6 +30,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "mosaicTop",        // Collage
   "spotlightTop",     // Spotlight: its nav row runs out to the sides (user, 12-04)
   "backdropTop",      // Backdrop: its photo runs nearly to the sides
+  "monogramBackdrop", // Monogram Rows: the same photo
 ]);
 
 /**

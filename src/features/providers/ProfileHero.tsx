@@ -18,7 +18,7 @@ import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";
 import { StudioHero } from "./heroes/StudioHero";
 import { NovelHero } from "./heroes/NovelHero";
-import { MonogramHero } from "./heroes/MonogramHero";
+import { MonogramBackdropHero, MonogramHero } from "./heroes/MonogramHero";
 import { FlourishHero } from "./heroes/FlourishHero";
 import { ArtistHero } from "./heroes/ArtistHero";
 import { EstablishedHero } from "./heroes/EstablishedHero";
@@ -1782,6 +1782,24 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "monogramBackdrop":
+      // Monogram Rows: Backdrop's photo melting into the page, the monogram where it fades (heroes/MonogramHero).
+      return (
+        <MonogramBackdropHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          groundColour={sheetColour ?? heroColour ?? cardColour}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          details={details}
+          tick={tick}
+          letters={pageStyle.monogramLetters}
         />
       );
 

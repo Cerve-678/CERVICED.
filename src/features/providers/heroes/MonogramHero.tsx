@@ -12,8 +12,9 @@
 // spaced caps, then what they do and where, then the usual details.
 
 import React from "react";
-import { StyleSheet, Text, View, type TextStyle } from "react-native";
-import { monogramLayout } from "./monogramLayout";
+import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from "react-native";
+import { monogramLayout, type MonogramLayout } from "./monogramLayout";
+import { MeltingPhoto } from "./BackdropHero";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -91,37 +92,7 @@ export function MonogramHero({
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
     <View style={styles.wrap}>
-      {layout.glyphs.length > 0 ? (
-        // Decoration: the name is read out by the line under it.
-        <View
-          style={[styles.mark, { width: layout.width, height: layout.height }]}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {layout.glyphs.map((glyph, index) => (
-            <Text
-              // Position in the mark, not the letter: a monogram can repeat one ("AA").
-              key={index}
-              style={[
-                styles.letter,
-                {
-                  left: glyph.left,
-                  top: glyph.top,
-                  width: glyph.width,
-                  paddingLeft: glyph.paddingLeft,
-                  fontFamily: glyph.fontFamily,
-                  fontSize: glyph.fontSize,
-                  lineHeight: glyph.lineHeight,
-                  color: heroText,
-                },
-                shadow,
-              ]}
-            >
-              {glyph.char}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      <MonogramMark layout={layout} colour={heroText} shadow={shadow} />
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text style={[styles.name, pickedNameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name.toUpperCase()}
@@ -134,7 +105,107 @@ export function MonogramHero({
   );
 }
 
+/** The monogram itself: the letters placed by ./monogramLayout. Decoration:
+ *  the name is read out by the line under it. */
+function MonogramMark({ layout, colour, shadow, style }: { layout: MonogramLayout; colour: string; shadow: TextStyle | null; style?: ViewStyle | undefined }) {
+  if (layout.glyphs.length === 0) return null;
+  return (
+    <View
+      style={[styles.mark, { width: layout.width, height: layout.height }, style]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {layout.glyphs.map((glyph, index) => (
+        <Text
+          // Position in the mark, not the letter: a monogram can repeat one ("AA").
+          key={index}
+          style={[
+            styles.letter,
+            {
+              left: glyph.left,
+              top: glyph.top,
+              width: glyph.width,
+              paddingLeft: glyph.paddingLeft,
+              fontFamily: glyph.fontFamily,
+              fontSize: glyph.fontSize,
+              lineHeight: glyph.lineHeight,
+              color: colour,
+            },
+            shadow,
+          ]}
+        >
+          {glyph.char}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** How much of the mark's height sits over the foot of the photo, where it
+ *  has already melted into the page. */
+const MARK_OVER_PHOTO = 0.4;
+
+/**
+ * Monogram Rows' top (hero 'monogramBackdrop'), owner 2026-12-04 ("C" of the
+ * four tops): Backdrop's photo melting into a plain page, the monogram set
+ * where it fades, then the name in spaced caps and what they do and where,
+ * as on Monogram. Without a photo it's Monogram's own top on the plain page.
+ */
+export function MonogramBackdropHero({
+  name,
+  kicker,
+  location,
+  groundColour,
+  heroText,
+  heroSub,
+  photoUri,
+  onOpenPhoto,
+  details,
+  tick,
+  letters,
+}: {
+  name: string;
+  kicker: string;
+  location: string;
+  /** The page's colour, which the photo melts into. */
+  groundColour: string;
+  heroText: string;
+  heroSub: string;
+  /** Their one chosen photo. */
+  photoUri?: string | undefined;
+  onOpenPhoto?: (() => void) | undefined;
+  details: React.ReactNode;
+  tick: React.ReactNode;
+  letters?: string | undefined;
+}) {
+  const layout = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
+  const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
+  return (
+    <View style={styles.photoWrap}>
+      {photoUri ? <MeltingPhoto uri={photoUri} groundColour={groundColour} name={name} onOpen={onOpenPhoto} /> : null}
+      <View style={styles.photoBody}>
+        <MonogramMark
+          layout={layout}
+          colour={heroText}
+          shadow={null}
+          style={photoUri ? { marginTop: -Math.round(layout.height * MARK_OVER_PHOTO) } : undefined}
+        />
+        <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
+          <Text style={[styles.name, { color: heroText }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {name.toUpperCase()}
+          </Text>
+          {tick}
+        </View>
+        {facts ? <Text style={[styles.facts, { color: heroSub }]} numberOfLines={2}>{facts}</Text> : null}
+        <View style={styles.details}>{details}</View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  photoWrap: { width: "100%", marginBottom: 30 },
+  photoBody: { alignItems: "center", paddingHorizontal: 24 },
   wrap: { alignItems: "center", marginTop: 4, marginBottom: 30, paddingHorizontal: 24 },
   // The letters' own boxes reach past the mark (room for loops and tails);
   // the mark itself is just the ink, so the name below sits close.
