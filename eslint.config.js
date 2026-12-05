@@ -46,4 +46,36 @@ module.exports = [
       'react-hooks/use-memo': 'warn',
     },
   },
+  {
+    // The Supabase access boundary (CLAUDE.md, Security): only the database
+    // layer talks to Supabase, and everything else imports its functions
+    // through services/databaseService. Architecture tests already check the
+    // first half after the fact; this makes both halves an editor error.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/services/database/**',
+      'src/services/databaseService.ts',
+      'src/lib/**',
+      'src/tests/**', // tests import topic files directly to unit-test them
+    ],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: '@supabase/supabase-js',
+          importNames: ['createClient'],
+          message: 'Only src/lib/supabase.ts creates the Supabase client. Types such as Session are fine.',
+        }],
+        patterns: [
+          {
+            group: ['**/lib/supabase', '**/lib/supabase.*'],
+            message: 'Only src/services/database/* may import the Supabase client. Add the query to the topic file that owns the table and import it from services/databaseService.',
+          },
+          {
+            group: ['**/services/database/*', './database/*', '../database/*'],
+            message: 'Import database functions from services/databaseService, not from a topic file directly.',
+          },
+        ],
+      }],
+    },
+  },
 ];
