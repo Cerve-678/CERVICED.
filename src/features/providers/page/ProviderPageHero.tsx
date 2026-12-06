@@ -180,6 +180,7 @@ function ProviderPageHeroInner({
         sheetColour={sheetColour}
         onOpenHeroPhoto={onOpenHeroPhoto}
         rating={showRating && !isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
+        ratingHidden={!showRating}
         isVerified={provider.isVerified}
         // Link-only providers have no Services section to jump to.
         onBookNow={isLinkOnly ? undefined : onBookNow}
