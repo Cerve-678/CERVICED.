@@ -20,24 +20,3 @@ export const Colors = {
   border: '#E5E5EA',
   error: '#FF3B30', // Use existing danger
 } as const;
-
-export const ThemeColors = {
-  light: {
-    text: '#000',
-    background: '#fff',
-    tint: Colors.primary,
-    tabIconDefault: '#ccc',
-    tabIconSelected: Colors.primary,
-    border: '#E5E5EA',
-    card: '#FFFFFF',
-  },
-  dark: {
-    text: '#fff',
-    background: '#000',
-    tint: Colors.info,
-    tabIconDefault: '#ccc',
-    tabIconSelected: Colors.info,
-    border: '#2C2C2E',
-    card: '#1C1C1E',
-  },
-} as const;

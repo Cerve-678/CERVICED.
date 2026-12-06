@@ -6,14 +6,13 @@ module.exports = [
   {
     // In flat config, a global ignore must live in its own object. Keeping it
     // beside `rules` only scoped it to that one config item, so ESLint still
-    // traversed backup snapshots, Deno functions, and stale agent worktrees.
+    // traversed Deno functions and stale agent worktrees.
     ignores: [
-      'backups/**',
       'docs/vault/**',
       'supabase/functions/**', // Deno runtime, not Node/RN — different globals
       'dist/**',
       '.expo/**',
-      '.claude/**', // includes at least one leftover agent worktree with its own backups/ copy
+      '.claude/**', // includes at least one leftover agent worktree
       '.conv.ts', // local one-off diagnostics, not application source
       '.err.ts',
       'jest.setup.js', // executed by Jest with Jest/Node globals

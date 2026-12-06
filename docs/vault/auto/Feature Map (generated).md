@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **177 files**
+Curated: [[Address Release]] · **176 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **177 files**
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
 - `src/i18n/catalogs/en/clientAccount.ts` _(21)_
-- … +147 more
+- … +146 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **308 files**
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **273 files**
 - … +243 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **524 files**
+Curated: [[Booking Flow]] · **523 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **524 files**
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +494 more
+- … +493 more
 
 ## Notifications
 Curated: [[Notifications]] · **259 files**
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **318 files**
 - … +288 more
 
 ## Auth
-Curated: [[Contexts]] · **290 files**
+Curated: [[Contexts]] · **289 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -287,7 +287,6 @@ Curated: [[Contexts]] · **290 files**
 - `src/screens/shared/BeccaScreen.tsx` _(77)_
 - `supabase/storage_policies.sql` _(63)_
 - `src/screens/shared/AdminCreateAccountScreen.tsx` _(52)_
-- `src/screens/shared/ChangeCredentialsScreen.tsx` _(50)_
 - `src/screens/auth/AuthScreen.tsx` _(42)_
 - `src/screens/auth/NewPasswordScreen.tsx` _(42)_
 - `src/i18n/catalogs/en/shared.ts` _(41)_
@@ -309,7 +308,8 @@ Curated: [[Contexts]] · **290 files**
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
-- … +260 more
+- `src/i18n/catalogs/fr/shared.ts` _(20)_
+- … +259 more
 
 ## Becca / AI
 Curated: [[Services]] · **99 files**
@@ -346,7 +346,7 @@ Curated: [[Services]] · **99 files**
 - … +69 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **141 files**
+Curated: [[Payments]] · **140 files**
 - `src/screens/client/CartScreen.tsx` _(571)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
@@ -377,4 +377,4 @@ Curated: [[Payments]] · **141 files**
 - `src/features/cart/checkoutIntent.ts` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
 - `src/features/cart/requestHolds.ts` _(9)_
-- … +111 more
+- … +110 more

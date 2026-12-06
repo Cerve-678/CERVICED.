@@ -371,10 +371,6 @@ export function parseCustomChoices(value: string | null | undefined): CustomChoi
   };
 }
 
-export function sameCustomChoices(a: CustomChoices, b: CustomChoices): boolean {
-  return encodeCustomChoices(a) === encodeCustomChoices(b);
-}
-
 const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nameFontPickable?: boolean }> = {
   centred: { hero: 'stacked', logo: 'circle' },
   ringed: { hero: 'stacked', logo: 'doubleRing' },
