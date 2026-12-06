@@ -1,4 +1,4 @@
-import type { CartItem } from '../contexts/CartContext';
+import type { CartItem } from '../types/cart';
 import { checkoutTotalsFrom, pricedCheckoutItems } from '../features/cart/pricing';
 
 // What the Cart's review screen and the payment sheet both total from. These
