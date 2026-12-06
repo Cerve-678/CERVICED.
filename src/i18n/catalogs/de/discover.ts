@@ -357,7 +357,10 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.awayOnTraining': 'Auf Fortbildung',
   'discover.page.beingMoved': 'Wird verschoben',
   'discover.page.bookNowGoToServices': 'Jetzt buchen. Zu den Services',
-  'discover.page.bookOnTheirPage': 'Auf der eigenen Seite buchen',
+  'discover.page.bookOnSite': 'Auf {site} buchen',
+  'discover.page.seeThemOnFacebook': 'Auf Facebook ansehen',
+  'discover.page.seeTheirLinks': 'Ihre Links ansehen',
+  'discover.page.visitTheirWebsite': 'Zur Website',
   'discover.page.bookingsAMonthTapAMonth':
     'Buchungen pro Monat. Tippe auf einen Monat, um ihn zu sehen.',
   'discover.page.businessType': 'Art des Business',
