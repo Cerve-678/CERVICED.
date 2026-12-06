@@ -1790,15 +1790,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // ── Additional Information ──────────────────────────────────────────────────
   // Built in features/providers/additionalInfo, shared with the provider's own
   // preview on Policies & Info so the two can't drift apart.
+  // pageStyle is rebuilt each render; only its key and hero change the groups.
+  const { key: pageStyleKey, hero: pageStyleHero } = pageStyle;
   const additionalInfo = useMemo(() => provider
     ? {
-        groups: additionalInfoGroups(provider, pageStyle),
+        groups: additionalInfoGroups(provider, { key: pageStyleKey, hero: pageStyleHero }),
         goodToKnow: goodToKnowText(provider),
         directions: howToGetThere(provider),
       }
     : { groups: [], goodToKnow: '', directions: '' },
-  // pageStyle is rebuilt each render; only its key and hero change the groups.
-  [provider, pageStyle.key, pageStyle.hero]);
+  [provider, pageStyleKey, pageStyleHero]);
 
 
   // Slide in the offers tab from the right when promotions are available
@@ -1910,7 +1911,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       tension: 80,
       friction: 12,
     }).start(() => setShowOffersModal(false));
-  }, [offersPanelSlide]);
+  }, [offersPanelSlide, screenWidth]);
 
   // Show notification popup from right
   const rightNotificationRun = useRef<Animated.CompositeAnimation | null>(null);

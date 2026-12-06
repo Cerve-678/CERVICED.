@@ -742,6 +742,7 @@ export default function HomeScreen() {
     // already do (see the `user?.id` deps above). Depending on `user` itself
     // re-ran this whole block, GPS prompt and every provider list included,
     // every time anything handed back a new user object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on user?.id on purpose, see above
   }, [loadBookmarks, user?.id, markHomePart]);
 
   // Where Near You measures from (resolveClientLocation): a place picked on

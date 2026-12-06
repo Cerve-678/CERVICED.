@@ -1473,7 +1473,7 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
         </View>
       </View>
     );
-  }, [checkoutSnapshot, P]);
+  }, [checkoutSnapshot, P, t, tp]);
 
   // The checkout summary lists appointments grouped by provider. This is a
   // presentation grouping only — unrelated to a GROUP BOOKING (a

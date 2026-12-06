@@ -867,9 +867,11 @@ export default function SearchScreen({ navigation, route }: Props) {
       run().catch((err) => logger.error('[Search] provider load failed:', err));
     }
 
+    // The ref object itself, so cleanup bumps the live counter.
+    const requestIds = providerRequestIdRef;
     return () => {
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-      ++providerRequestIdRef.current;
+      ++requestIds.current;
     };
   }, [searchQuery, selectedFilter, mapDbToCardData, user?.id]);
 

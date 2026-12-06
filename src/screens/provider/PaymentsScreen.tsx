@@ -78,7 +78,7 @@ import {
   useBusinessPalette, s,
 } from '../../features/business-details/BusinessDetailsKit';
 import { PAYMENT_OPTS, optionText } from '../../features/business-details/options';
-import { useTranslation, type TranslationKey } from '../../i18n';
+import { useTranslation, tr, type TranslationKey } from '../../i18n';
 import { resolveEditorDepositMode, type DepositMode } from '../../utils/depositPolicy';
 import { toUserMessage } from '../../utils/userFacingError';
 import { closeWithinTab } from '../../navigation/closeWithinTab';
@@ -170,7 +170,9 @@ export default function PaymentsScreen({ navigation, route }: any) {
         }
       } catch {
         setLoadFailed(true);
-        flash(t('providerBusiness.payments.loadFailed'), 'error');
+        // tr, not t: this load runs once on open, and a language switch
+        // mustn't re-run it over unsaved edits.
+        flash(tr('providerBusiness.payments.loadFailed'), 'error');
       } finally {
         setLoading(false);
       }
@@ -231,7 +233,7 @@ export default function PaymentsScreen({ navigation, route }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, paymentMethods, depositRequiredNew, depositMode, depositType, depositAmount, depositNote, depositNonRefundable, otherPolicies, loadFailed]);
+  }, [providerId, userId, paymentMethods, depositRequiredNew, depositMode, depositType, depositAmount, depositNote, depositNonRefundable, otherPolicies, loadFailed, t]);
 
 
   const acceptedLabels = paymentMethods.map(paymentLabel);
