@@ -347,7 +347,7 @@ Curated: [[Services]] · **99 files**
 
 ## Cart & checkout
 Curated: [[Payments]] · **140 files**
-- `src/screens/client/CartScreen.tsx` _(571)_
+- `src/screens/client/CartScreen.tsx` _(572)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
 - `src/i18n/catalogs/de/cart.ts` _(241)_
