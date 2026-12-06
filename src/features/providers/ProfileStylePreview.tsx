@@ -257,7 +257,7 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, shape, pageStyle: styleKey, custom, monogram, scriptTitles } = parseThemeKey(themeKey);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, scriptTitles } = parseThemeKey(themeKey);
   const pageStyle = getPageStyle(styleKey, custom, monogram, scriptTitles);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
@@ -440,7 +440,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
