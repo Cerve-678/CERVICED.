@@ -5,7 +5,7 @@
 
 #generated
 
-**4801 functions** across **761 files**.
+**4807 functions** across **762 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -67,7 +67,7 @@
 - `SafeHeader.tsx` — SafeHeader
 - `SignUpHeader.tsx` — SignUpHeader
 - `SlideUpOnMount.tsx` — **SlideUpOnMount**
-- `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs
+- `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs · spring
 - `SpecialityMultiSelect.tsx` — addCustom · close · customCandidate · filtered · **SpecialityMultiSelect** · toggle
 - `StatusBarBlur.tsx` — StatusBarBlur
 - `TabIcon.tsx` — renderIcon · TabIcon
@@ -651,7 +651,7 @@
 - `booking.ts` — **canDisputeNoShow** · **hasDirectionsDestination** · **hasMapDestination** · is · **isAddressPending** · **isMobileBooking** · **isTerminalBookingStatus** · **mapDbBookingStatus** · **pendingRescheduleStatusOverride**
 - `database.ts` — and
 
-### `src/utils/` (74)
+### `src/utils/` (75)
 - `aboutPage.ts` — **openAboutPage**
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
@@ -716,6 +716,7 @@
 - `shuffle.ts` — **shuffle** · **shuffleWithDifferentFirst**
 - `slotsRowText.ts` — **slotsPillText**
 - `spreadApart.ts` — **spreadApart**
+- `springFromBounciness.ts` — frictionWithoutBounce · normalize · projectNormal · quadraticOutInterpolation · **springFromBounciness**
 - `stripeConnectReturn.ts` — **parseStripeConnectReturn**
 - `tabBarGeometry.ts` — **tabBarClearance** · **tabBarContentHeight** · **tabBarIndicatorFrame** · **tabBarOccupiedHeight** · **tabBarPillWidth** · **tabBarRect**
 - `telemetryScrub.ts` — **scrubBreadcrumb** · scrubData · **scrubSpan** · **scrubTransaction** · **scrubUrl**
