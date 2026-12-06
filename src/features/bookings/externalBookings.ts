@@ -54,6 +54,12 @@ const KNOWN_BOOKING_SITES: readonly [string, string][] = [
   ['gettimely.com', 'Timely'],
   ['phorest.com', 'Phorest'],
   ['styleseat.com', 'StyleSeat'],
+  ['booksolo.co', 'Solo'],
+  ['heygoldie.com', 'Goldie'],
+  ['simplybook.me', 'SimplyBook'],
+  ['simplybook.it', 'SimplyBook'],
+  ['sumupbookings.com', 'SumUp'],
+  ['vdit.co.uk', 'VDIT'],
 ];
 
 /** "Fresha", "Treatwell" … for the "Booked on X" tag, from the provider's
@@ -62,7 +68,10 @@ export function bookingSiteName(url: string | null | undefined): string {
   return knownBookingSite(url) ?? tr('clientBooking.external.theirSite');
 }
 
-function knownBookingSite(url: string | null | undefined): string | null {
+/** The booking system a link goes to ("Fresha"), or null when it isn't one
+ *  the app knows. Also tells a directory listing's booking link apart from a
+ *  Facebook page or a website (listingLink). */
+export function knownBookingSite(url: string | null | undefined): string | null {
   if (!url) return null;
   let host: string;
   try {
