@@ -1,4 +1,6 @@
 import { cityFilterKeys, matchesCityFilter } from '../utils/providerCity';
+import { matchesAnySpeciality } from '../utils/fuzzyMatch';
+import { textNamesCategory } from '../utils/searchQuery';
 import {
   filtersAllowDirectoryListings,
   listingCategoryLabel,
@@ -8,6 +10,8 @@ import {
   listingNotice,
   listingNudgeLine,
   listingServiceKind,
+  listingSpecialities,
+  listingSpecialityMatchText,
 } from '../features/providers/directoryListings';
 
 describe('listingInitial', () => {
@@ -34,18 +38,78 @@ describe('City filter on a listing\'s imported area text', () => {
 });
 
 describe('filtersAllowDirectoryListings', () => {
-  it('keeps listings with no filters, or a city filter', () => {
+  it('keeps listings with no filters, or filters judged card by card', () => {
     expect(filtersAllowDirectoryListings({})).toBe(true);
-    expect(filtersAllowDirectoryListings({ serviceType: 'all', distance: 999 })).toBe(true);
+    // Speciality, city and distance are matched per listing in Search.
+    const perCard = { serviceType: 'all', specialty: ['Knotless'], distance: 5, city: ['London'] };
+    expect(filtersAllowDirectoryListings(perCard)).toBe(true);
   });
 
   it.each([
     ['rating', { rating: 4 }],
     ['availability', { availableOnly: true }],
-    ['speciality', { specialty: ['Knotless'] }],
-    ['distance', { distance: 5 }],
+    ['price', { priceRange: { min: 0, max: 30 } }],
   ])('drops them once a %s filter is on', (_label, filters) => {
     expect(filtersAllowDirectoryListings(filters)).toBe(false);
+  });
+});
+
+describe('listingSpecialities', () => {
+  it('reads the items after the trade label', () => {
+    expect(listingSpecialities('Nails: Russian manicure, Gel nail extensions, Dip powder nails')).toEqual([
+      'Russian manicure', 'Gel nail extensions', 'Dip powder nails',
+    ]);
+  });
+
+  it('reads both halves of a two-trade line, without the trailing trade word', () => {
+    expect(listingSpecialities('Brows: brow lamination & lashes — Korean lash lift, lash lift')).toEqual([
+      'Brow lamination', 'Korean lash lift', 'Lash lift',
+    ]);
+    expect(listingSpecialities('Lashes: lash lift & brows — brow lamination')).toEqual(['Lash lift', 'Brow lamination']);
+  });
+
+  it('keeps names that are one thing with an & in them', () => {
+    expect(listingSpecialities('Braids & Twists, Wigs & Weaves, Natural & Silk Press')).toEqual([
+      'Braids & Twists', 'Wigs & Weaves', 'Natural & Silk Press',
+    ]);
+    expect(listingSpecialities('Nails: manicures & pedicures, gel nails')).toEqual(['Manicures & pedicures', 'Gel nails']);
+  });
+
+  it('drops trade words and repeats', () => {
+    expect(listingSpecialities('Beauty Salon, Nails, Lashes')).toEqual([]);
+    expect(listingSpecialities('Makeup: makeup artist services')).toEqual([]);
+    expect(listingSpecialities('Wigs: wig install, Wig install')).toEqual(['Wig install']);
+    expect(listingSpecialities('Wigs')).toEqual(['Wigs']);
+    expect(listingSpecialities(null)).toEqual([]);
+  });
+});
+
+describe("Search's Speciality chips on a listing", () => {
+  const matches = (serviceType: string, chip: string) =>
+    matchesAnySpeciality(listingSpecialityMatchText(listingSpecialities(serviceType)), [chip]);
+
+  it.each([
+    ['Nails: BIAB nails, nail art', 'BIAB / builder gel'],
+    ['Nails: Acrylic nails, Gel nails', 'Acrylic sets'],
+    ['Nails: Gel nails', 'Gel manicure'],
+    ['Nails: Shellac', 'Gel manicure'],
+    ['Nails: Gel nail extensions, Dip powder nails', 'SNS/dip powder'],
+    ['Nails: chrome nails, cat eye nails', 'Chrome & cat-eye'],
+    ['Lashes: lash lift', 'Lash lifts'],
+    ['Wigs: wig install', 'Wig install'],
+    ['Natural & Silk Press', 'Silk press'],
+    ['Brows: brow lamination & lashes — lash lift', 'Lamination'],
+  ])('%s matches %s', (serviceType, chip) => {
+    expect(matches(serviceType, chip)).toBe(true);
+  });
+
+  it.each([
+    ['Braids & Twists, Locs', 'Knotless braids'],
+    ['Nails: Gel nails', 'Russian manicure'],
+    ['Lashes: classic, hybrid', 'Mega volume'],
+    ['Beauty Salon, Nails, Lashes', 'Nail art'],
+  ])('%s does not claim %s', (serviceType, chip) => {
+    expect(matches(serviceType, chip)).toBe(false);
   });
 });
 
@@ -146,5 +210,29 @@ describe('listingNudgeLine', () => {
   it('says nothing with no nudges', () => {
     expect(listingNudgeLine(0)).toBeNull();
     expect(listingNudgeLine(Number.NaN)).toBeNull();
+  });
+});
+
+describe('textNamesCategory (a listing reached through its service type)', () => {
+  it('finds a second trade the service type names', () => {
+    expect(textNamesCategory('Brows: brow lamination & lashes — lash lift', 'LASHES')).toBe(true);
+    expect(textNamesCategory('Beauty Salon, Nails, Lashes', 'LASHES')).toBe(true);
+    expect(textNamesCategory('Nails: BIAB, nail art', 'LASHES')).toBe(false);
+  });
+
+  it('skips phrases that only look like the trade', () => {
+    expect(textNamesCategory('Beauty Clinic: permanent makeup, laser hair removal & skin treatments', 'HAIR')).toBe(false);
+    expect(textNamesCategory('Aesthetics / Permanent Makeup: microblading & semi-permanent makeup', 'MUA')).toBe(false);
+    expect(textNamesCategory('Hair: Olaplex treatments, hair botox', 'AESTHETICS')).toBe(false);
+    expect(textNamesCategory('Beauty Salon: nails, hair, makeup, massage & facials', 'HAIR')).toBe(true);
+    expect(textNamesCategory('Beauty Salon: nails, hair, makeup, massage & facials', 'MUA')).toBe(true);
+  });
+});
+
+describe('textNamesCategory word starts', () => {
+  it('matches at the start of a word only', () => {
+    expect(textNamesCategory('Russian eyelash extensions', 'LASHES')).toBe(true);
+    expect(textNamesCategory('Muay Thai & massage', 'MUA')).toBe(false);
+    expect(textNamesCategory('Nails & MUA', 'MUA')).toBe(true);
   });
 });

@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **176 files**
+Curated: [[Address Release]] · **177 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **176 files**
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
 - `src/i18n/catalogs/en/clientAccount.ts` _(21)_
-- … +146 more
+- … +147 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **308 files**
@@ -45,7 +45,7 @@ Curated: [[Availability & Slots]] · **308 files**
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
 - `src/screens/provider/AddBookingScreen.tsx` _(156)_
-- `src/screens/client/SearchScreen.tsx` _(114)_
+- `src/screens/client/SearchScreen.tsx` _(115)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
 - `src/screens/provider/InfoRegScreen.tsx` _(98)_
 - `src/services/becca/capabilities/client.ts` _(96)_
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **274 files**
 - … +244 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **523 files**
+Curated: [[Booking Flow]] · **524 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **523 files**
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(109)_
-- … +493 more
+- … +494 more
 
 ## Notifications
 Curated: [[Notifications]] · **259 files**
