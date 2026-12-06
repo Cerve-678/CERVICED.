@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { CartProvider, useCart, offlineProviderItems } from "../contexts/CartContext";
-import type { CartItem } from "../contexts/CartContext";
+import type { CartItem } from "../types/cart";
 import { storage } from "../utils/storage";
 import {
   getLiveProviderIds,

@@ -1,5 +1,5 @@
 // src/services/bookingService.ts
-import { CartItem } from '../contexts/CartContext';
+import type { CartItem } from '../types/cart';
 import {
   ConfirmedBooking,
   PaymentStatus,

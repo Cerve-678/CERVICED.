@@ -1,4 +1,4 @@
-import type { AddToCartParams } from "../../contexts/CartContext";
+import type { AddToCartParams } from "../../types/cart";
 import type { MyWaitlistPlace, RebookableService } from "../../services/databaseService";
 import {
   formatDayRangeShortMonth,

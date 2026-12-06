@@ -1,6 +1,6 @@
 import { converse, isConfirmToken } from "../services/becca/engine";
 import { buildRebookCartItem } from "../features/bookings/rebook";
-import type { AddToCartParams } from "../contexts/CartContext";
+import type { AddToCartParams } from "../types/cart";
 import type { RebookableService } from "../services/databaseService";
 import { BookingStatus, type ConfirmedBooking } from "../types/booking";
 

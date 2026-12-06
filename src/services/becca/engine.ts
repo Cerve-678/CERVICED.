@@ -13,7 +13,7 @@
 // thing, and it's the exact seam a model later improves.
 
 import { BookingStatus, type ConfirmedBooking } from "../../types/booking";
-import type { AddToCartParams } from "../../contexts/CartContext";
+import type { AddToCartParams } from "../../types/cart";
 import type {
   AnswerLayout,
   AwaitedDetail,

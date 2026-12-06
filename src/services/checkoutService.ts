@@ -1,5 +1,5 @@
 // src/services/checkoutService.ts
-import { CartItem } from '../contexts/CartContext';
+import type { CartItem } from '../types/cart';
 import { BookingService } from './bookingService';
 
 export interface CheckoutPaymentOption {
