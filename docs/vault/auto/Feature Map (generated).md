@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **308 files**
 
 ## Payments
 Curated: [[Payments]] · **274 files**
-- `src/screens/client/CartScreen.tsx` _(340)_
+- `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(229)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
 - `src/components/ProviderStripePayments.tsx` _(125)_
@@ -102,9 +102,9 @@ Curated: [[Payments]] · **274 files**
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
+- `src/features/cart/pricing.ts` _(46)_
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(42)_
-- `src/screens/provider/PoliciesScreen.tsx` _(42)_
 - … +244 more
 
 ## Booking flow
@@ -112,7 +112,7 @@ Curated: [[Booking Flow]] · **523 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(589)_
-- `src/screens/client/CartScreen.tsx` _(576)_
+- `src/screens/client/CartScreen.tsx` _(565)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(535)_
 - `src/screens/client/BookingsScreen.tsx` _(429)_
@@ -347,7 +347,7 @@ Curated: [[Services]] · **99 files**
 
 ## Cart & checkout
 Curated: [[Payments]] · **141 files**
-- `src/screens/client/CartScreen.tsx` _(571)_
+- `src/screens/client/CartScreen.tsx` _(566)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
 - `src/i18n/catalogs/de/cart.ts` _(241)_
@@ -372,9 +372,9 @@ Curated: [[Payments]] · **141 files**
 - `src/features/cart/checkoutOutcome.ts` _(15)_
 - `src/services/database/checkout.ts` _(15)_
 - `src/components/MultiBookingSheet.tsx` _(14)_
+- `src/features/cart/pricing.ts` _(14)_
 - `src/screens/client/BookingDetailScreen.tsx` _(14)_
 - `src/screens/client/BookingsScreen.tsx` _(14)_
 - `src/features/cart/checkoutIntent.ts` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
-- `src/features/cart/requestHolds.ts` _(9)_
 - … +111 more
