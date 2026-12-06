@@ -125,7 +125,8 @@ import { useProviderPagePalette } from "../../features/providers/page/providerPa
 import { ProviderPageHero } from "../../features/providers/page/ProviderPageHero";
 import { ProviderPageSheet } from "../../features/providers/page/ProviderPageSheet";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "../../features/providers/page/PinnedBarServices";
-import { ProviderPageServices } from "../../features/providers/page/ProviderPageServices";
+import { ProviderPageServices, type ProviderPageServicesProps } from "../../features/providers/page/ProviderPageServices";
+import { keepIfSameItems, keepIfShallowEqual, keepWhileSource } from "../../utils/keepIfUnchanged";
 import { revealIfScrolledPast } from "../../features/providers/ExpandableAboutText";
 import { heroPhotoPickLimit } from "../../constants/pageStyles";
 import { heroPhotoFramesOf } from "../../features/providers/HeroPhoto";
@@ -3509,6 +3510,37 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     provider?.scheduleReleaseTime,
   ]);
 
+  // ── Keeping the page still while a sheet or pop-up opens ──
+  // The hero, the page sheet and the price list are memoised, so they only
+  // redraw when something they show changes. These are what they're handed:
+  // steady callbacks here, and below the early returns (where hooks can't
+  // go) the values rebuilt each render are kept through utils/keepIfUnchanged
+  // whenever they come out the same.
+  const toggleServiceExpanded = useCallback((serviceId: string | number) =>
+    setExpandedServices((prev) => {
+      const next = new Set(prev);
+      if (next.has(serviceId)) {
+        next.delete(serviceId);
+      } else {
+        next.add(serviceId);
+      }
+      return next;
+    }), []);
+  const openWaitlistJoin = useCallback((service: ServiceData) => {
+    setWaitlistNotes("");
+    setWaitlistModal({ visible: true, service });
+  }, []);
+  const openAllServices = useCallback(() => {
+    Haptics.selectionAsync().catch(() => {});
+    setShowAllServicesModal(true);
+  }, []);
+  const openPolicyImage = useCallback(() => setShowPolicyImage(true), []);
+  const categoryNamesRef = useRef<string[] | null>(null);
+  const inlineServicesListRef = useRef<ServiceData[] | null>(null);
+  const inlineShowAllRef = useRef<{ count: number; onPress: () => void } | null>(null);
+  const inlineServicesPropsRef = useRef<ProviderPageServicesProps | null>(null);
+  const renderInlineServicesRef = useRef<{ source: ProviderPageServicesProps; value: () => React.ReactElement } | null>(null);
+
   if (loading || !provider) {
     // Unclaimed row — render the minimal read-only card instead of the
     // full booking profile. Checked before "not found" since this is the
@@ -3554,7 +3586,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // service_category entirely.
   const categoriesForType =
     provider.categoriesByType[selectedServiceType] ?? provider.categories;
-  const categoryNamesForType = Object.keys(categoriesForType);
+  const categoryNamesForType = keepIfSameItems(categoryNamesRef, Object.keys(categoriesForType));
   const selectedCategoryServices = categoriesForType[selectedCategory] ?? [];
   const visibleServices = selectedCategoryServices.slice(
     0,
@@ -3603,71 +3635,60 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     </View>
   );
 
-  const toggleServiceExpanded = (serviceId: string | number) =>
-    setExpandedServices((prev) => {
-      const next = new Set(prev);
-      if (next.has(serviceId)) {
-        next.delete(serviceId);
-      } else {
-        next.add(serviceId);
-      }
-      return next;
-    });
-  const openWaitlistJoin = (service: ServiceData) => {
-    setWaitlistNotes("");
-    setWaitlistModal({ visible: true, service });
-  };
 
   // Category tabs + service cards — shared by the capped inline list and the
   // fullscreen "Show all" sheet, so the two never drift out of sync. Pass
   // `onShowAll` to get the trailing expand button (inline view); pass null
   // for the sheet, which already shows everything. `runAction` is how the
   // sheet closes itself before Book or Waitlist opens their own modal.
+  const serviceBlockProps = (
+    services: ServiceData[],
+    showAll: ProviderPageServicesProps["showAll"],
+    runAction?: (action: () => void) => void,
+  ): ProviderPageServicesProps => ({
+    provider,
+    palette,
+    services,
+    showAll,
+    runAction,
+    selectedServiceType,
+    serviceCountsByType,
+    onSelectServiceType: setSelectedServiceType,
+    categoryNames: categoryNamesForType,
+    selectedCategory,
+    onSelectCategory: setSelectedCategory,
+    listWidth: serviceTileGridWidth,
+    onListWidth: setServiceTileGridWidth,
+    expandedServiceIds: expandedServices,
+    onToggleExpanded: toggleServiceExpanded,
+    onOpenImages: openImageViewer,
+    canBook: showBookButtons,
+    onlineBookingPending: provider && !asOwnPreview ? !onlineBookingOpen : false,
+    bookDisplayOnly: asOwnPreview,
+    takingBookings,
+    serviceFullyBooked,
+    serviceNearTermAvailability,
+    onBook: handleBook,
+    selectMode,
+    onToggleSelectMode: toggleSelectMode,
+    selectedServiceIds,
+    addOnsBySelectedService,
+    onToggleServiceSelected: toggleServiceSelected,
+    onEditAddOns: setAddOnPickerService,
+    waitlistPlaces: userWaitlistMap,
+    onOpenHeldPlace: openWaitlistTicket,
+    onOpenWaitlistPlace: openWaitlistTicket,
+    onJoinWaitlist: openWaitlistJoin,
+  });
+  const showAllFor = (onShowAll: (() => void) | null): ProviderPageServicesProps["showAll"] =>
+    onShowAll && selectedCategoryServices.length > SERVICES_COLLAPSED_LIMIT
+      ? { count: selectedCategoryServices.length, onPress: onShowAll }
+      : null;
   const renderServiceCategoryBlock = (
     services: ServiceData[],
     onShowAll: (() => void) | null,
     runAction?: (action: () => void) => void,
-  ) => (
-    <ProviderPageServices
-      provider={provider}
-      palette={palette}
-      services={services}
-      showAll={
-        onShowAll && selectedCategoryServices.length > SERVICES_COLLAPSED_LIMIT
-          ? { count: selectedCategoryServices.length, onPress: onShowAll }
-          : null
-      }
-      runAction={runAction}
-      selectedServiceType={selectedServiceType}
-      serviceCountsByType={serviceCountsByType}
-      onSelectServiceType={setSelectedServiceType}
-      categoryNames={categoryNamesForType}
-      selectedCategory={selectedCategory}
-      onSelectCategory={setSelectedCategory}
-      listWidth={serviceTileGridWidth}
-      onListWidth={setServiceTileGridWidth}
-      expandedServiceIds={expandedServices}
-      onToggleExpanded={toggleServiceExpanded}
-      onOpenImages={openImageViewer}
-      canBook={showBookButtons}
-      onlineBookingPending={provider && !asOwnPreview ? !onlineBookingOpen : false}
-      bookDisplayOnly={asOwnPreview}
-      takingBookings={takingBookings}
-      serviceFullyBooked={serviceFullyBooked}
-      serviceNearTermAvailability={serviceNearTermAvailability}
-      onBook={handleBook}
-      selectMode={selectMode}
-      onToggleSelectMode={toggleSelectMode}
-      selectedServiceIds={selectedServiceIds}
-      addOnsBySelectedService={addOnsBySelectedService}
-      onToggleServiceSelected={toggleServiceSelected}
-      onEditAddOns={setAddOnPickerService}
-      waitlistPlaces={userWaitlistMap}
-      onOpenHeldPlace={openWaitlistTicket}
-      onOpenWaitlistPlace={openWaitlistTicket}
-      onJoinWaitlist={openWaitlistJoin}
-    />
-  );
+  ) => <ProviderPageServices {...serviceBlockProps(services, showAllFor(onShowAll), runAction)} />;
   // A pinned Book bar uses the square buttons too, on a style that has both.
   const squareButtons = pageStyle.buttonShape === "square";
 
@@ -3684,12 +3705,21 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       }))
     : [];
 
-  const renderInlineServices = () =>
-    renderServiceCategoryBlock(visibleServices, () => {
-      Haptics.selectionAsync().catch(() => {});
-      setShowAllServicesModal(true);
-    });
-  const openPolicyImage = () => setShowPolicyImage(true);
+  // The price list on the page, kept the same between renders while nothing
+  // in it changed, so ProviderPageSheet (which draws it) can skip too.
+  const inlineShowAll = showAllFor(openAllServices);
+  const inlineServicesProps = keepIfShallowEqual(
+    inlineServicesPropsRef,
+    serviceBlockProps(
+      keepIfSameItems(inlineServicesListRef, visibleServices),
+      inlineShowAll ? keepIfShallowEqual(inlineShowAllRef, inlineShowAll) : null,
+    ),
+  );
+  const renderInlineServices = keepWhileSource(
+    renderInlineServicesRef,
+    inlineServicesProps,
+    props => () => <ProviderPageServices {...props} />,
+  );
 
   return (
     <SafeAreaProvider>
