@@ -99,13 +99,25 @@ export function needsAttention(state: MaintenanceItemState): boolean {
   return NEEDS_ATTENTION.has(state);
 }
 
+/** Whether a booking-made item is still waiting for the client's answer to
+ *  "want us to remember when this is next due?". Until she says yes it is a
+ *  question, not a reminder: it is never due, counted or grouped as one. */
+export function isAwaitingAnswer(item: MaintenanceItem): boolean {
+  return item.pendingSince !== null;
+}
+
 /** The "N due" number on the Profile tab row and the Maintenance card. */
 export function countDueItems(
   items: readonly MaintenanceItem[],
   todayYMD: string,
   coverage: UpcomingCoverage = NO_COVERAGE,
 ): number {
-  return items.filter(i => needsAttention(presentMaintenanceItem(i, todayYMD, coverage).state)).length;
+  return items.filter(i => !isAwaitingAnswer(i) && needsAttention(presentMaintenanceItem(i, todayYMD, coverage).state)).length;
+}
+
+/** How many appointments are waiting for the client's answer. */
+export function countAsks(items: readonly MaintenanceItem[]): number {
+  return items.filter(isAwaitingAnswer).length;
 }
 
 export interface PresentedItem {
@@ -114,6 +126,9 @@ export interface PresentedItem {
 }
 
 export interface MaintenanceGroups {
+  /** Appointments waiting for "remember this?", newest first. Kept out of
+   *  every other group and out of `next`. */
+  asks: PresentedItem[];
   needsAttention: PresentedItem[];
   comingUp: PresentedItem[];
   events: PresentedItem[];
@@ -135,7 +150,11 @@ export function groupMaintenanceItems(
   todayYMD: string,
   coverage: UpcomingCoverage = NO_COVERAGE,
 ): MaintenanceGroups {
-  const presented = items.map(item => ({ item, view: presentMaintenanceItem(item, todayYMD, coverage) }));
+  const all = items.map(item => ({ item, view: presentMaintenanceItem(item, todayYMD, coverage) }));
+  const asks = all
+    .filter(p => isAwaitingAnswer(p.item))
+    .sort((a, b) => (b.item.pendingSince ?? '').localeCompare(a.item.pendingSince ?? ''));
+  const presented = all.filter(p => !isAwaitingAnswer(p.item));
   const paused = presented.filter(p => p.view.state === 'paused').sort(byDue);
   const events = presented.filter(p => p.item.kind === 'event' && p.view.state !== 'paused').sort(byDue);
   const rest = presented.filter(p => p.item.kind !== 'event' && p.view.state !== 'paused');
@@ -144,6 +163,7 @@ export function groupMaintenanceItems(
   const eventsDue = events.filter(p => needsAttention(p.view.state));
 
   return {
+    asks,
     needsAttention: attention,
     comingUp,
     events,
@@ -285,4 +305,43 @@ export function rhythmLineFor(item: MaintenanceItem): RhythmLine {
 export function categoryOf(item: MaintenanceItem): MaintenanceSearchCategory | null {
   if (item.kind === 'takedown') return 'HAIR';
   return getMaintenanceServiceType(item.typeKey)?.searchCategory ?? null;
+}
+
+// ── After your appointments ─────────────────────────────────────────────────
+
+/** What the ask card says about the timing it would remember. Names whose
+ *  figure it is while it's still theirs; once the client changes the weeks it
+ *  is simply hers ("Every 5 weeks"). */
+export type AskTimingLine =
+  | { kind: 'provider'; weeks: number; provider: string }
+  | { kind: 'learned'; weeks: number; from: number }
+  | { kind: 'plain'; weeks: number };
+
+export function askTimingLine(item: MaintenanceItem, weeks: number): AskTimingLine {
+  if (weeks === item.repeatWeeks) {
+    if (item.intervalSource === 'provider' && item.providerName) {
+      return { kind: 'provider', weeks, provider: item.providerName };
+    }
+    if (item.intervalSource === 'learned' && item.learnedDays !== null && item.learnedFrom !== null) {
+      return { kind: 'learned', weeks: learnedWeeks(item.learnedDays), from: item.learnedFrom };
+    }
+  }
+  return { kind: 'plain', weeks };
+}
+
+/** The client's yes. At the suggested timing it only stops waiting; at her
+ *  own timing it also becomes her interval (kept by later bookings) and the
+ *  due date moves with it, from the appointment. */
+export function keepPatch(
+  item: MaintenanceItem,
+  weeks: number,
+  todayYMD: string,
+): { keep: true; repeatWeeks?: number; intervalEdited?: boolean; dueOn?: string } {
+  if (weeks === item.repeatWeeks) return { keep: true };
+  return {
+    keep: true,
+    repeatWeeks: weeks,
+    intervalEdited: true,
+    dueOn: addWeeksYMD(item.lastDoneOn ?? todayYMD, weeks),
+  };
 }

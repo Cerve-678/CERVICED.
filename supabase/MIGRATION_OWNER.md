@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-06 (Maintenance asks after an appointment instead of adding it)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261206120000 | `maintenance_asks_after_appointment` | **APPLIED 2026-12-06** on the owner's "okay merge", via `supabase db query --linked -f` from the main folder, in one transaction with its `schema_migrations` row (PR #1074). Live max before was `20261202200000`, re-checked at apply time; lock `(none)`; no open PR has a migration above it. Adds `maintenance_items.pending_since` + `ask_pushed_on`, CHECK `maintenance_items_pending_from_booking`, partial index `maintenance_items_pending_idx`, and `GRANT UPDATE (pending_since)` to authenticated (clear-only: `maintenance_items_before_update` keeps any other value a client sends). Redefines from live behind md5 guards (all matched): `handle_booking_completed_maintenance` (`cdd53796…`), `process_maintenance_reminders` (`0ef84c74…`), `maintenance_notification_copy` (`39422b7b…`), `process_rebooking_nudges` (`5c2a0f19…`), `maintenance_items_before_update` (`21da8705…`). Two forced-rollback dry runs first: one opted-in client got one ask push and no due push; a client setting `pending_since` kept the old value, clearing it worked; live unchanged after both. Verified live: version recorded (live max), both columns, check, index, authenticated can update `pending_since` not `ask_pushed_on`, functions still SECURITY DEFINER, anon can't execute the cron, 58 items all `pending_since` NULL (existing reminders unchanged). |
+
 ### Applied 2026-12-02 (a welcome notification for each new client and provider)
 
 | Version | Name | Status |

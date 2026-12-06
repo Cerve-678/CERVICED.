@@ -211,7 +211,11 @@ export default function UserProfileScreen({ navigation }: any) {
               subtitle={t('profile.forYou.beauty.sub')}
               onPress={() => navigation.navigate('BeautyProfile')}
               palette={P}
-              badge={maintenanceDue > 0 ? t('profile.forYou.beauty.due', { count: maintenanceDue > 99 ? '99+' : maintenanceDue }) : undefined}
+              badge={maintenanceDue.due > 0
+                ? t('profile.forYou.beauty.due', { count: maintenanceDue.due > 99 ? '99+' : maintenanceDue.due })
+                : maintenanceDue.asks > 0
+                  ? t('profile.forYou.beauty.asks', { count: maintenanceDue.asks > 99 ? '99+' : maintenanceDue.asks })
+                  : undefined}
               todoLabel={beautyTodo.length > 0 ? t('profile.forYou.beauty.todo') : undefined}
             />
             <SettingsOption
