@@ -497,6 +497,10 @@ function ProviderWebPageContent({
               isLinkOnly={isLinkOnly}
               recommendHeart={null}
               bell={{ enabled: false, loading: false, canSave: false }}
+              // The website shows no stars, and following a provider for
+              // their updates happens in the app (owner, 2026-12-06).
+              showRating={false}
+              updatesInAppOnly
               aboutCardRef={aboutCardRef}
               onOpenHeroPhoto={index => openImages(heroPhotoUris.map(uri => ({ uri })), index)}
               onOpenLogo={origin => {

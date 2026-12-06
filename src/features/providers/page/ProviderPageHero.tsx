@@ -69,6 +69,11 @@ export interface ProviderPageHeroProps {
   recommendHeart: ReturnType<typeof useProviderRecommend>["heart"];
   /** The bell beside the availability pill. */
   bell: { enabled: boolean; loading: boolean; canSave: boolean };
+  /** False on the website, which shows no stars or rating. */
+  showRating?: boolean;
+  /** The website: following a provider happens in the app, so tapping the
+   *  pill or its bell says "Available in the app" for a moment instead. */
+  updatesInAppOnly?: boolean;
   /** Where Arch and Framed carry their About, for scroll-back on collapse. */
   aboutCardRef: React.RefObject<ViewInstance | null>;
   onOpenHeroPhoto: (index: number) => void;
@@ -102,6 +107,8 @@ function ProviderPageHeroInner({
   headerBottom,
   recommendHeart,
   bell,
+  showRating = true,
+  updatesInAppOnly = false,
   aboutCardRef,
   onOpenHeroPhoto,
   onOpenLogo,
@@ -116,6 +123,17 @@ function ProviderPageHeroInner({
 }: ProviderPageHeroProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+  // The website's "Available in the app", shown in the pill for a moment.
+  const [showInAppNote, setShowInAppNote] = React.useState(false);
+  const inAppNoteTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => {
+    if (inAppNoteTimer.current) clearTimeout(inAppNoteTimer.current);
+  }, []);
+  const sayInApp = React.useCallback(() => {
+    setShowInAppNote(true);
+    if (inAppNoteTimer.current) clearTimeout(inAppNoteTimer.current);
+    inAppNoteTimer.current = setTimeout(() => setShowInAppNote(false), 2500);
+  }, []);
   const {
     OP,
     pageStyle,
@@ -161,7 +179,7 @@ function ProviderPageHeroInner({
         photoFrames={heroPhotoFrames}
         sheetColour={sheetColour}
         onOpenHeroPhoto={onOpenHeroPhoto}
-        rating={!isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
+        rating={showRating && !isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
         isVerified={provider.isVerified}
         // Link-only providers have no Services section to jump to.
         onBookNow={isLinkOnly ? undefined : onBookNow}
@@ -298,7 +316,7 @@ function ProviderPageHeroInner({
                   reviews to rate them from. */}
               {/* On Duet's card they lead the line, left of the years. Cover
                   Story leaves them off: its cover prints the rating. */}
-              {!isLinkOnly && !detailsInOneRow(pageStyle) && (
+              {showRating && !isLinkOnly && !detailsInOneRow(pageStyle) && (
               <View style={[styles.ratingRow, (detailsOnCard || detailsSideBySide(pageStyle)) && styles.detailsInline]}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Ionicons key={star} name={Number(provider.rating) >= star - 0.25 ? "star" : Number(provider.rating) >= star - 0.75 ? "star-half" : "star-outline"} size={12} color={Number(provider.rating) > 0 ? "#D7A900" : detailsSub} />
@@ -396,7 +414,9 @@ function ProviderPageHeroInner({
                     </View>
                   );
                 }
-                const pillText = slotsPillText(provider.scheduleReleaseDay, provider.scheduleReleaseTime);
+                const pillText = showInAppNote
+                  ? tr('discover.page.availableInApp')
+                  : slotsPillText(provider.scheduleReleaseDay, provider.scheduleReleaseTime);
                 // The bell subscribes to this provider's release
                 // notification, but it is also the general "tell me when
                 // this provider opens up" control, so it renders for every
@@ -426,17 +446,22 @@ function ProviderPageHeroInner({
                       end={{ x: 0, y: 1 }}
                       style={styles.slotsCardHighlight}
                     />
-                    <Text style={[styles.slotsText, { color: OP.sub }]}>
+                    <Text
+                      style={[styles.slotsText, { color: OP.sub }]}
+                      onPress={updatesInAppOnly ? sayInApp : undefined}
+                      accessibilityRole={updatesInAppOnly ? "button" : undefined}
+                      accessibilityLiveRegion={updatesInAppOnly ? "polite" : undefined}
+                    >
                       {pillText}
                     </Text>
                     <TouchableOpacity
                       style={styles.bellButtonInline}
-                      onPress={onToggleBell}
-                      disabled={!bell.canSave || bell.loading}
+                      onPress={updatesInAppOnly ? sayInApp : onToggleBell}
+                      disabled={!updatesInAppOnly && (!bell.canSave || bell.loading)}
                       activeOpacity={0.8}
                       accessibilityLabel={tr('discover.home.notificationsA11y')}
                       accessibilityRole="button"
-                      accessibilityState={{ selected: bell.enabled, disabled: !bell.canSave || bell.loading }}
+                      accessibilityState={{ selected: bell.enabled, disabled: !updatesInAppOnly && (!bell.canSave || bell.loading) }}
                     >
                       <BellIcon
                         size={16}
