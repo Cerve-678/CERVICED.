@@ -755,9 +755,10 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.previewOptionsFor': 'Optionen für {style}',
   'providerProfile.ui.previewForEveryStyle': 'Für jeden Stil',
   'providerProfile.ui.previewStylePosition': '{position} von {total}',
-  'providerProfile.ui.previewShowStyles': 'Seitenstile zeigen',
-  'providerProfile.ui.previewHideStyles': 'Seitenstile ausblenden',
   'providerProfile.ui.previewStyleLocked': '{style}, gesperrt',
+  'providerProfile.ui.previewAllStyles': 'Alle Stile',
+  'providerProfile.ui.previewUseThisStyle': 'Diesen Stil verwenden',
+  'providerProfile.ui.previewSavedStyle': 'Gespeichert: {style}',
   'providerProfile.ui.pricingTeam': 'Preise & Team',
   'providerProfile.ui.productsIWorkWith': 'Produkte, mit denen ich arbeite',
   'providerProfile.ui.putThemInAnInfoPack':

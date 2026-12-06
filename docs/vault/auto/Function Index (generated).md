@@ -5,7 +5,7 @@
 
 #generated
 
-**4840 functions** across **761 files**.
+**4843 functions** across **761 files**.
 
 ### `src/components/` (69)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -296,7 +296,7 @@
 - `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
 - `bookingCalendarSync.ts` — **getBookingsCalendar** · isWritten · removeUpcomingEvents · run · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar** · **useAutoBookingsCalendarSync**
 - `bookingCtaVisibility.ts` — **shouldShowBookingCta**
-- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · renderThumb · toggleOptions
+- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · onSettle · pickCentred · renderCard · toggleOptions · zoomOut
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
 - `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
 - `CloseScheduleSection.tsx` — CloseScheduleSection · handleClose · handleReopen · keepBooking · loadUpcoming · onDateChange · openBooking · openSheet · reopensLabel · tomorrow
