@@ -681,7 +681,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishBloom': "Deux douces lueurs de la seconde couleur, en haut et en bas",
   'providerProfile.ui.heroFinishWave': "Une douce vague entre vos deux couleurs",
   'providerProfile.ui.heroFinishHorizon': "Vos couleurs superposées, avec un fin trait de lumière à leur rencontre",
-  'providerProfile.ui.heroFinishMirror': "Un fin cadre ovale autour de votre nom, comme un miroir à main",
+  'providerProfile.ui.heroFinishPebble': "Deux formes douces et arrondies de la seconde couleur",
   'providerProfile.ui.heroFinishSatin': "De doux plis de lumière, comme du satin",
   'providerProfile.ui.heroFinishPearl': "Un reflet nacré qui passe du rose au bleu",
   'providerProfile.ui.heroFinishGrain': "Un fondu avec un fin grain de pellicule, comme une photo imprimée",
@@ -691,6 +691,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishShadeRange': "Cinq bandes qui passent d'une couleur à l'autre",
   'providerProfile.ui.heroFinishSwatches': "Cinq rayures verticales, comme des vernis à ongles alignés",
   'providerProfile.ui.heroFinishDuo': "Une moitié d'une couleur, l'autre moitié de l'autre",
+  'providerProfile.ui.heroFinishIntoPage': "Votre première couleur qui se fond dans la couleur de votre page",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Comment les clients ayant réservé vous contactent, et vos coordonnées pour eux',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

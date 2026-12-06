@@ -2573,6 +2573,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({
           <ProfileHeroBackdrop
             colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
             finish={parseThemeKey(providerData.profileTheme).finish}
+            contentArea={PP.bg}
             style={styles.previewHeroImage}
           />
         )}

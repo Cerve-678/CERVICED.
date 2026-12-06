@@ -440,7 +440,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}

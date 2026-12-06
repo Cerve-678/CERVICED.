@@ -472,6 +472,7 @@ function ProviderWebPageContent({
             <ProfileHeroBackdrop
               colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
               finish={parseThemeKey(provider.profileTheme).finish}
+              contentArea={palette.baseTheme.bg}
               style={StyleSheet.absoluteFill}
             />
           )}

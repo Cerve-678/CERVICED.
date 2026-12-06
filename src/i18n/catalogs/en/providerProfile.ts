@@ -681,7 +681,7 @@ export const providerProfile = {
   'providerProfile.ui.heroFinishBloom': "Two soft glows of the second colour, top and bottom",
   'providerProfile.ui.heroFinishWave': "One soft wave between your two colours",
   'providerProfile.ui.heroFinishHorizon': "Your colours stacked, with a fine line of light where they meet",
-  'providerProfile.ui.heroFinishMirror': "A fine oval frame round your name, like a hand mirror",
+  'providerProfile.ui.heroFinishPebble': "Two smooth, rounded shapes of the second colour",
   'providerProfile.ui.heroFinishSatin': "Soft folds of light, like satin",
   'providerProfile.ui.heroFinishPearl': "A pearly shimmer that turns from pink to blue",
   'providerProfile.ui.heroFinishGrain': "Blend with a fine film grain, like a printed photo",
@@ -691,6 +691,7 @@ export const providerProfile = {
   'providerProfile.ui.heroFinishShadeRange': "Five bands stepping from one colour to the other",
   'providerProfile.ui.heroFinishSwatches': "Five upright stripes, like rows of nail polish",
   'providerProfile.ui.heroFinishDuo': "Half one colour, half the other",
+  'providerProfile.ui.heroFinishIntoPage': "Your first colour fading into your page colour",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'How booked clients contact you, and your details for them',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

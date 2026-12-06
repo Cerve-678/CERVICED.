@@ -6,7 +6,7 @@
 import React, { useId, useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, Ellipse, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish } from '../constants/providerThemes';
 
 /** Where Split's hard edge falls along the diagonal. */
@@ -106,6 +106,25 @@ function pearlShimmer(from: string): [string, string, string, string, string, st
   ];
 }
 
+/** Into the Page: the first colour held over the top of the hero, then
+ *  fading into the content area by the bottom of it, held there below. */
+export function intoPageColors(from: string, contentArea: string): [string, string, string, string] {
+  return [from, from, contentArea, contentArea];
+}
+
+/** Where Into the Page's fade starts and ends, as shares of the backdrop. */
+export function intoPageLocations(share: number): [number, number, number, number] {
+  return [0, INTO_PAGE_FROM * share, INTO_PAGE_TO * share, 1];
+}
+
+/** Into the Page fades between these shares of the hero's height: below
+ *  the name, rating and buttons, which sit in white or dark ink on the first
+ *  colour, so the fade only shows in the strip just above the page. Started
+ *  at 0.3 in the options page; on the real profile that put white text on
+ *  the pale page colour. */
+const INTO_PAGE_FROM = 0.76;
+const INTO_PAGE_TO = 1;
+
 const GRAIN = require('../../assets/images/hero-grain.png');
 
 /** A soft elliptical glow, drawn in its own box so the ellipse comes out the
@@ -135,11 +154,16 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
 export default function ProfileHeroBackdrop({
   colors,
   finish,
+  contentArea,
   style,
 }: {
   /** The saved hero gradient; the first colour leads in every finish. */
   colors: readonly string[];
   finish: HeroFinish;
+  /** The page's content-area colour, which Into the Page fades into. Falls
+   *  back to the second colour, which is the content area when there's no
+   *  saved gradient. */
+  contentArea?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const from = colors[0] ?? '#000000';
@@ -246,20 +270,21 @@ export default function ProfileHeroBackdrop({
     );
   }
 
-  if (finish === 'mirror') {
-    const mid = blend(from, second, 0.55);
-    const cx = W / 2;
-    const cy = HH * 0.45;
-    const rx = W * 0.4;
-    const ry = HH * 0.41;
-    const inset = W * 0.03;
+  if (finish === 'pebble') {
     return (
-      <LinearGradient colors={[from, mid, mid]} locations={[0, share, 1]} style={style} onLayout={onLayout}>
+      <View style={[style, { backgroundColor: from }]} onLayout={onLayout}>
         <Svg style={StyleSheet.absoluteFill} {...svgBox}>
-          <Ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={light} fillOpacity={0.12} stroke={light} strokeWidth={Math.max(1, W * 0.006)} />
-          <Ellipse cx={cx} cy={cy} rx={rx - inset} ry={ry - inset} fill="none" stroke={light} strokeOpacity={0.45} strokeWidth={Math.max(0.6, W * 0.003)} />
+          <Path
+            d={`M${W * 0.55} ${-HH * 0.02} C ${W * 0.5} ${HH * 0.18}, ${W * 0.72} ${HH * 0.36}, ${W * 0.95} ${HH * 0.3} C ${W * 1.12} ${HH * 0.26}, ${W * 1.1} ${HH * 0.02}, ${W} ${-HH * 0.02} Z`}
+            fill={second}
+          />
+          <Path
+            d={`M${-W * 0.08} ${HH * 0.62} C ${W * 0.12} ${HH * 0.55}, ${W * 0.34} ${HH * 0.66}, ${W * 0.32} ${HH * 0.8} C ${W * 0.3} ${HH * 0.95}, ${W * 0.05} ${HH}, ${-W * 0.08} ${HH * 0.95} Z`}
+            fill={light}
+            fillOpacity={0.7}
+          />
         </Svg>
-      </LinearGradient>
+      </View>
     );
   }
 
@@ -365,6 +390,19 @@ export default function ProfileHeroBackdrop({
         <View style={[styles.half, { backgroundColor: from }]} />
         <View style={[styles.half, { backgroundColor: second }]} />
       </View>
+    );
+  }
+
+  if (finish === 'intopage') {
+    return (
+      <LinearGradient
+        colors={intoPageColors(from, contentArea ?? to)}
+        locations={intoPageLocations(share)}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={style}
+        onLayout={onLayout}
+      />
     );
   }
 

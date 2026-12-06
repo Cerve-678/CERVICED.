@@ -702,7 +702,7 @@ export default function BrandingScreen({ navigation }: any) {
                 />
               </>
             ) : (
-              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} style={StyleSheet.absoluteFill} />
+              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
             )}
             {/* Opens the full preview: the top of the profile as clients
                 will see it with these choices, saved or not. */}
@@ -1013,7 +1013,7 @@ export default function BrandingScreen({ navigation }: any) {
                         accessibilityLabel={`${f.name}: ${f.description}${locked ? ', locked' : ''}`}
                       >
                         <View style={[styles.finishSwatch, { borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
-                          <ProfileHeroBackdrop colors={gradient} finish={f.key} style={StyleSheet.absoluteFill} />
+                          <ProfileHeroBackdrop colors={gradient} finish={f.key} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
                           {locked && (
                             <View style={styles.finishLock}>
                               <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
