@@ -55,7 +55,7 @@ Curated: [[Availability & Slots]] · **308 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(55)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(54)_
 - `supabase/availability_v2.sql` _(54)_
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/i18n/catalogs/en/discover.ts` _(45)_
