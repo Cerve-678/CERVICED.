@@ -657,6 +657,7 @@ function ProviderWebPageContent({
         adaptiveAccentColor={adaptiveAccentColor}
         providerGradient={provider.gradient ?? OP.gradient}
         squareCards={squareCards}
+        showAverage={false}
       />
     </SafeAreaProvider>
   );
