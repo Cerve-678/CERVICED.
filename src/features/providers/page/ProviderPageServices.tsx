@@ -248,7 +248,7 @@ export interface ProviderPageServicesProps {
  * their page style. Shared by the profile page, its All Services sheet and
  * the website.
  */
-export function ProviderPageServices({
+function ProviderPageServicesInner({
   provider,
   palette,
   services,
@@ -1544,3 +1544,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 });
+
+// Memoised: ProviderProfileScreen holds dozens of bits of state (sheets,
+// pop-ups, pickers), and without this every one of them redrew the whole
+// page behind it. The screen hands this steady props for that reason (see
+// "Keeping the page still" in ProviderProfileScreen.tsx).
+export const ProviderPageServices = React.memo(ProviderPageServicesInner);

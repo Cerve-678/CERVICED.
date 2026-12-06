@@ -77,12 +77,13 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
 // call, 2026-11-03). Drawn by components/ProfileHeroBackdrop.
 
 // 2026-12-05, owner's picks from the options page (.claude/mockups/hero-finishes.html):
-// thirteen more, from Bloom to Duo.
+// thirteen more, from Bloom to Duo. 2026-12-06: Mirror out, Pebble and Into
+// the Page in (owner: "i dont want mirror i want pebble and into the page").
 export type HeroFinish =
   | 'blend' | 'solid' | 'glow' | 'split' | 'sheen'
-  | 'bloom' | 'wave' | 'horizon' | 'mirror'
+  | 'bloom' | 'wave' | 'horizon' | 'pebble'
   | 'satin' | 'pearl' | 'grain' | 'pinstripe' | 'gingham' | 'dots'
-  | 'shaderange' | 'swatches' | 'duo';
+  | 'shaderange' | 'swatches' | 'duo' | 'intopage';
 
 export const DEFAULT_HERO_FINISH: HeroFinish = 'blend';
 
@@ -95,7 +96,7 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
   { key: 'bloom',      name: 'Bloom',       get description() { return tr('providerProfile.ui.heroFinishBloom'); } },
   { key: 'wave',       name: 'Wave',        get description() { return tr('providerProfile.ui.heroFinishWave'); } },
   { key: 'horizon',    name: 'Horizon',     get description() { return tr('providerProfile.ui.heroFinishHorizon'); } },
-  { key: 'mirror',     name: 'Mirror',      get description() { return tr('providerProfile.ui.heroFinishMirror'); } },
+  { key: 'pebble',     name: 'Pebble',      get description() { return tr('providerProfile.ui.heroFinishPebble'); } },
   { key: 'satin',      name: 'Satin',       get description() { return tr('providerProfile.ui.heroFinishSatin'); } },
   { key: 'pearl',      name: 'Pearl',       get description() { return tr('providerProfile.ui.heroFinishPearl'); } },
   { key: 'grain',      name: 'Grain',       get description() { return tr('providerProfile.ui.heroFinishGrain'); } },
@@ -105,6 +106,7 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
   { key: 'shaderange', name: 'Shade Range', get description() { return tr('providerProfile.ui.heroFinishShadeRange'); } },
   { key: 'swatches',   name: 'Swatches',    get description() { return tr('providerProfile.ui.heroFinishSwatches'); } },
   { key: 'duo',        name: 'Duo',         get description() { return tr('providerProfile.ui.heroFinishDuo'); } },
+  { key: 'intopage',   name: 'Into the Page', get description() { return tr('providerProfile.ui.heroFinishIntoPage'); } },
 ];
 
 /** Picking a background in Branding switches the finish to Sheen (owner's
@@ -118,6 +120,30 @@ export function heroFinishAfterBackgroundChange(current: HeroFinish, limited: bo
 
 function isHeroFinish(value: string | undefined): value is HeroFinish {
   return HERO_FINISHES.some(f => f.key === value);
+}
+
+// ── Moving background ─────────────────────────────────────────────────────────
+// Something moving gently behind the top of the profile, over the hero
+// finish, while the name, buttons and services stay still. Picked in Branding
+// & Style, still to start with (owner's picks, 2026-12-06, from
+// .claude/mockups/hero-motion.html). Drawn by components/ProfileHeroMotion.
+
+export type HeroMotion = 'none' | 'lava' | 'bokeh' | 'bubbles' | 'butterfly' | 'sparkle' | 'flow';
+
+export const DEFAULT_HERO_MOTION: HeroMotion = 'none';
+
+export const HERO_MOTIONS: { key: HeroMotion; name: string; description: string }[] = [
+  { key: 'none',      name: 'Still',          get description() { return tr('providerProfile.ui.heroMotionNone'); } },
+  { key: 'lava',      name: 'Lava',           get description() { return tr('providerProfile.ui.heroMotionLava'); } },
+  { key: 'bokeh',     name: 'Bokeh',          get description() { return tr('providerProfile.ui.heroMotionBokeh'); } },
+  { key: 'bubbles',   name: 'Bubbles',        get description() { return tr('providerProfile.ui.heroMotionBubbles'); } },
+  { key: 'butterfly', name: 'Butterfly',      get description() { return tr('providerProfile.ui.heroMotionButterfly'); } },
+  { key: 'sparkle',   name: 'Sparkle',        get description() { return tr('providerProfile.ui.heroMotionSparkle'); } },
+  { key: 'flow',      name: 'Flowing Finish', get description() { return tr('providerProfile.ui.heroMotionFlow'); } },
+];
+
+function isHeroMotion(value: string | undefined): value is HeroMotion {
+  return HERO_MOTIONS.some(m => m.key === value);
 }
 
 // ── Card shape ────────────────────────────────────────────────────────────────
@@ -173,6 +199,9 @@ export const THEME_COLLECTIONS: { key: ThemeCollectionKey; name: string; descrip
  */
 export const LINK_ONLY_THEMES: readonly string[] = ['app', 'blush', 'grey', 'charcoal'];
 export const LINK_ONLY_HERO_FINISHES: readonly HeroFinish[] = ['blend'];
+/** A link-only page stays still: the moving backgrounds are part of the full
+ *  CERVICED experience, like the other finishes. */
+export const LINK_ONLY_HERO_MOTIONS: readonly HeroMotion[] = ['none'];
 
 export interface ProviderThemeTokens {
   bg: string;      // chosen content sheet, defaulting to SHEET_BG
@@ -554,7 +583,19 @@ export function encodeThemeKey(
   monogram = '',
   /** Branding → Layout's section titles in Serenade's script, written only while the page style is Typeset. */
   scriptTitles = false,
+  /** Branding → Colours' moving background. Written as an eighth part, after
+   *  the seventh (left empty when nothing else uses it), so a build from
+   *  before it reads every other part exactly as before and stays still. */
+  motion: HeroMotion = DEFAULT_HERO_MOTION,
 ): string {
+  if (motion !== DEFAULT_HERO_MOTION) {
+    const seventh = pageStyle === 'custom'
+      ? encodeCustomChoices(custom)
+      : takesMonogramLetters(pageStyle)
+        ? cleanMonogramLetters(monogram)
+        : pageStyle === 'typeset' && scriptTitles ? SCRIPT_TITLES_PART : '';
+    return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
+  }
   if (pageStyle === 'custom') {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${encodeCustomChoices(custom)}`;
   }
@@ -584,15 +625,17 @@ export function parseThemeKey(key: string | null | undefined): {
   monogram: string;
   /** Typeset's section titles in Serenade's script rather than heavy caps. */
   scriptTitles: boolean;
+  /** The moving background behind the top, 'none' when it's still. */
+  motion: HeroMotion;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', scriptTitles: false,
+      monogram: '', scriptTitles: false, motion: DEFAULT_HERO_MOTION,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom] = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
@@ -607,6 +650,7 @@ export function parseThemeKey(key: string | null | undefined): {
     // and "script" on Typeset when its section titles are in script.
     monogram: takesMonogramLetters(validPageStyle) ? cleanMonogramLetters(custom) : '',
     scriptTitles: validPageStyle === 'typeset' && custom === SCRIPT_TITLES_PART,
+    motion: isHeroMotion(motion) ? motion : DEFAULT_HERO_MOTION,
   };
 }
 

@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeScreen from '../screens/client/HomeScreen';
+import { HOME_SNAPSHOT_VERSION, writeHomeSnapshot } from '../features/home/homeSnapshot';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -33,7 +35,9 @@ jest.mock('../services/clientLocationService', () => ({
   resolveClientLocation: jest.fn(async () => ({ coords: null })),
 }));
 
-jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+// Signed out unless a test signs someone in.
+let mockUser: { id: string } | null = null;
+jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('../contexts/BookingContext', () => {
   const value = { bookings: [] };
   return { useBooking: () => value };
@@ -47,6 +51,7 @@ jest.mock('../services/userLearningService', () => ({
   default: {
     getOrderedServiceCategories: jest.fn(() => new Promise(() => {})),
     getPersonalizedProviders: jest.fn(() => new Promise(() => {})),
+    getRecentInteractions: jest.fn(() => []),
     initialize: jest.fn(() => new Promise(() => {})),
     setUserProfile: jest.fn(),
   },
@@ -63,6 +68,10 @@ jest.mock('../services/databaseService', () => ({
   getUnreadNotificationCount: jest.fn(() => new Promise(() => {})),
   getProvidersAvailability: jest.fn(async () => new Map()),
   prefetchProviderBySlug: jest.fn(),
+  // Reached only when someone is signed in.
+  subscribeToNotificationChanges: jest.fn(() => () => {}),
+  getSeenTours: jest.fn(async () => []),
+  markTourSeen: jest.fn(async () => {}),
 }));
 
 describe('HomeScreen', () => {
@@ -85,5 +94,40 @@ describe('HomeScreen', () => {
     // Trending and the rest never answer here, so Home shows what it has once
     // its limit passes rather than holding the skeleton for ever.
     await waitFor(() => expect(screen.getAllByText('Test Salon').length).toBeGreaterThan(0), { timeout: 4000 });
+  });
+
+  describe('signed in, with last visit saved on this phone', () => {
+    afterEach(async () => {
+      mockUser = null;
+      await AsyncStorage.clear();
+    });
+
+    it('opens on what it showed last time while the fresh read is still out', async () => {
+      mockUser = { id: 'user-1' };
+      const saved = {
+        id: 'salon-2', slug: 'saved-salon', name: 'Saved Salon', service: 'HAIR', logo: null,
+        logoFraming: null, rating: 0, priceTier: null, businessType: null, latitude: null, longitude: null,
+      };
+      await writeHomeSnapshot({
+        version: HOME_SNAPSHOT_VERSION,
+        savedAt: Date.now(),
+        userId: 'user-1',
+        providers: [saved],
+        newProviders: [],
+        topRated: [],
+        trending: [saved],
+        recommended: [saved],
+        services: [],
+        availability: [],
+      });
+      // The fresh list never answers, so the saved copy is the only place
+      // this provider can come from.
+      jest.requireMock('../services/databaseService').getProviders.mockImplementationOnce(() => new Promise(() => {}));
+
+      render(<HomeScreen />);
+
+      await waitFor(() => expect(screen.getAllByText('Saved Salon').length).toBeGreaterThan(0), { timeout: 4000 });
+      expect(jest.requireMock('../services/databaseService').getProviders).toHaveBeenCalled();
+    });
   });
 });

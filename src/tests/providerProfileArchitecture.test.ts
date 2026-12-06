@@ -180,4 +180,18 @@ describe("ProviderProfileScreen data architecture", () => {
     // Never report "owns no provider profile" for a query that actually failed.
     expect(fn).toContain("if (error) throw error;");
   });
+
+  it("keeps the page still while a sheet or pop-up opens", () => {
+    // The three big page pieces skip their render unless what they show changed.
+    for (const piece of ["ProviderPageHero", "ProviderPageSheet", "ProviderPageServices"]) {
+      const file = readFileSync(join(__dirname, `../features/providers/page/${piece}.tsx`), "utf8");
+      expect(file).toContain(`export const ${piece} = React.memo(${piece}Inner);`);
+    }
+    // ...which only helps while the screen hands them steady props: the price
+    // list the sheet draws is kept between renders whenever it comes out the same.
+    expect(source).toContain("const renderInlineServices = keepWhileSource(");
+    expect(source).toContain("const openPolicyImage = useCallback(");
+    expect(source).toContain("const toggleServiceExpanded = useCallback(");
+    expect(source).toContain("const openWaitlistJoin = useCallback(");
+  });
 });
