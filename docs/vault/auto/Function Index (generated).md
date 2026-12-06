@@ -5,7 +5,7 @@
 
 #generated
 
-**4847 functions** across **761 files**.
+**4848 functions** across **761 files**.
 
 ### `src/components/` (69)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -307,7 +307,7 @@
 - `DiaryCard.tsx` — createStyles · daySummary · **DiaryCard** · disconnect · load · openChooser · saveChoice · styles · toggleCalendar · week · weekRangeLabel
 - `diaryDays.ts` — **buildDashboardWeek** · **diaryEventMinutes** · **hoursFor** · **startOfDay**
 - `DidYouBookSheet.tsx` — chip · days · defaultTime · **DidYouBookSheet** · handlePickerChange · handleSubmit · hhmm · startOfToday
-- `directoryListings.ts` — **filtersAllowDirectoryListings** · **listingCategoryLabel** · **listingInitial** · **listingInstagramUrl** · **listingLink** · **listingNotice** · **listingNudgeLine** · **listingServiceKind** · **listingSpecialities** · **listingSpecialityMatchText** · same
+- `directoryListings.ts` — **filtersAllowDirectoryListings** · is · **listingCategoryLabel** · **listingInitial** · **listingInstagramUrl** · **listingLink** · **listingNotice** · **listingNudgeLine** · **listingServiceKind** · **listingSpecialities** · **listingSpecialityMatchText** · same
 - `ExpandableAboutText.tsx` — **ExpandableAboutText** · link · **revealIfScrolledPast** · toggle
 - `externalBookingLink.ts` — **displayExternalBookingUrl** · **normalizeExternalBookingUrl** · **openExternalBookingPage** · **waitUntilBackFromBrowser**
 - `FullCervicedLockedSheet.tsx` — **FullCervicedLockedSheet** · seeMore
