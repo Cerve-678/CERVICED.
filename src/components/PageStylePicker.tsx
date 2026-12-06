@@ -187,8 +187,10 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   backdrop: { text: 'SERVICES' },
 };
 
-/** A tiny drawing of the profile top and one section in this style. */
-function MiniProfile({
+/** A tiny drawing of the profile top and one section in this style.
+ *  Memoised: its props hold still while the provider taps through styles, so
+ *  the 79 drawings in the picker and the Preview's column don't redraw. */
+export const MiniProfile = React.memo(function MiniProfile({
   style,
   gradient,
   accent,
@@ -1349,7 +1351,7 @@ function MiniProfile({
         ) : style.hero === 'portfolioFront' ? (
           <View style={{ paddingHorizontal: 5, paddingTop: 5 }}>
             <View style={{ height: 41, borderRadius: 5, backgroundColor: photoFill, overflow: 'hidden' }}>
-              {backgroundImage ? <Image source={{ uri: backgroundImage }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+              {backgroundImage ? <Image source={{ uri: backgroundImage }} style={StyleSheet.absoluteFill} resizeMode="cover" fadeDuration={0} /> : null}
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }}>
               <View style={mini.smallLogo}>{logo}</View>
@@ -1683,7 +1685,7 @@ function MiniProfile({
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   rail: { gap: 12, paddingVertical: 4, paddingRight: 4 },
