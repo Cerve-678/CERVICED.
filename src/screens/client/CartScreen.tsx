@@ -26,8 +26,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import * as Haptics from 'expo-haptics';
-import { useCart, CartItem } from '../../contexts/CartContext';
-import type { EmergencyRequest } from '../../contexts/CartContext';
+import { useCart } from '../../contexts/CartContext';
+import type { CartItem, EmergencyRequest } from '../../types/cart';
 import { BookingError } from '../../contexts/BookingContext';
 import { BookingService, DepositPolicy } from '../../services/bookingService';
 import { AvailabilityService, type BackToBackSlot } from '../../services/AvailabilityService';
@@ -66,7 +66,7 @@ import { formatDurationMinutes, formatLongDateNoYear, formatShortDayDate, format
 import { newestAddedItem } from '../../utils/newestAddedItem';
 import { resolveDepositMode } from '../../utils/depositPolicy';
 import { CART_ISSUE, describeReserveFailure, durationToMinutes, findCartItemIssues, formatTimeSpan, to24hMinutes } from '../../features/cart/presentation';
-import { getCartAddOnsSummary, getCartItemFullPrice, toDepositPolicy, resolveDepositPolicyArg, priceChangedFrom } from '../../features/cart/pricing';
+import { getCartAddOnsSummary, getCartItemFullPrice, toDepositPolicy, resolveDepositPolicyArg, priceChangedFrom, pricedCheckoutItems, checkoutTotalsFrom, type EffectiveCartItem } from '../../features/cart/pricing';
 import { calculatePlatformFee } from '../../features/cart/platformFee';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { useTranslation, tr, localeForLanguage } from '../../i18n';
@@ -249,46 +249,6 @@ function SummaryShell({
 type CartRenderUnit =
   | { kind: 'single'; item: CartItem }
   | { kind: 'group'; batchId: string; items: CartItem[] };
-
-// Effective Item for Payment Modal
-interface EffectiveCartItem {
-  item: CartItem;
-  effectivePrice: number;
-  isDeposit: boolean;
-}
-
-// Prices a FROZEN checkout snapshot (never live cart state — see
-// paymentSheetCartItems). Each booking's own depositPolicy, resolved and
-// stamped in at snapshot time, is what's used — never a fresh lookup into
-// live providerDepositPolicies, which can resolve to a different value
-// while a screen built from this is still on-screen post-snapshot.
-function pricedCheckoutItems(
-  items: CartItem[],
-  bookings: Record<string, ServiceBooking>,
-): EffectiveCartItem[] {
-  return items.map(item => {
-    const booking = bookings[item.id];
-    const full = getCartItemFullPrice(item);
-    const isDeposit = !!booking?.isDepositOnly;
-    const effectivePrice = isDeposit
-      ? BookingService.calculateDeposit(full, booking?.depositPolicy)
-      : full;
-    return { item, effectivePrice, isDeposit };
-  });
-}
-
-// Subtotal/fee/total from a pricedCheckoutItems() result. The single source
-// both the review screen's Totals block AND paymentTotal (what the payment
-// sheet and success modal show) derive from, so they can't independently
-// drift from each other — see handleCheckout's setPaymentTotal call and the
-// frozenCheckoutTotals memo below.
-function checkoutTotalsFrom(priced: EffectiveCartItem[]): { subtotal: number; fee: number; total: number } {
-  // effectivePrice is what the card is charged for each item (the deposit for
-  // a deposit service), which is exactly what the fee is based on.
-  const subtotal = priced.reduce((sum, { effectivePrice }) => sum + effectivePrice, 0);
-  const fee = calculatePlatformFee(subtotal);
-  return { subtotal, fee, total: subtotal + fee };
-}
 
 // The payment sheet's props, as the Cart passes them.
 interface PaymentModalProps {

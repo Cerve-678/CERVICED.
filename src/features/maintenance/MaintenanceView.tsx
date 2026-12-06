@@ -23,8 +23,10 @@ import { dateToYMD, formatShortDate, formatShortDayDate, formatTime12Safe, toLoc
 import { toUserMessage } from '../../utils/userFacingError';
 import type { MaintenanceSearchCategory } from '../../constants/maintenanceServiceTypes';
 import {
-  categoryOf, doneOutcome, groupMaintenanceItems, nextUpFrom, presentMaintenanceItem, snoozedDueOn, type PresentedItem,
+  categoryOf, doneOutcome, groupMaintenanceItems, isAwaitingAnswer, keepPatch, nextUpFrom, presentMaintenanceItem,
+  snoozedDueOn, type PresentedItem,
 } from './presentation';
+import { AskCard } from './AskCard';
 import { MaintenanceItemCard, primaryActionFor, type ItemAction } from './MaintenanceItemCard';
 import { NextUpCard } from './NextUpCard';
 import { MaintenanceHowTo } from './MaintenanceHowTo';
@@ -36,7 +38,7 @@ import { AddReminderSheet } from './AddReminderSheet';
 import type { MaintenanceState } from './useMaintenance';
 import {
   Chip, FONT_BODY, FONT_DISPLAY, GhostButton, Note, PrimaryButton, SectionLabel,
-  countedLabel, semanticColors, ui, hapticError, hapticLight,
+  countedLabel, semanticColors, ui, hapticError, hapticLight, hapticSuccess,
 } from './ui';
 import type { TranslationKey, TranslationParams } from '../../i18n';
 import type { AppTheme } from '../../constants/theme';
@@ -119,10 +121,15 @@ export function MaintenanceView({
     [state.items, today],
   );
   // "Next up" looks across everything; the chips only narrow the list below.
-  const nextUp = useMemo(
-    () => nextUpFrom(groupMaintenanceItems(visibleItems, today, state.coverage)),
+  const allGroups = useMemo(
+    () => groupMaintenanceItems(visibleItems, today, state.coverage),
     [visibleItems, today, state.coverage],
   );
+  const nextUp = useMemo(() => nextUpFrom(allGroups), [allGroups]);
+  // Appointments waiting for "remember this?" sit above everything, whatever
+  // chip is on: they're a question, not part of the schedule.
+  const asks = allGroups.asks;
+  const scheduleItems = useMemo(() => visibleItems.filter(i => !isAwaitingAnswer(i)), [visibleItems]);
 
   // "How Maintenance works": once per account on the first visit, then from
   // the ⓘ next to the title.
@@ -144,19 +151,19 @@ export function MaintenanceView({
   }, [userId]);
   const [doneBusyId, setDoneBusyId] = useState<string | null>(null);
   const filterCounts = useMemo(() => {
-    const counts = new Map<Filter, number>([['ALL', visibleItems.length]]);
-    for (const i of visibleItems) counts.set(filterOf(i), (counts.get(filterOf(i)) ?? 0) + 1);
+    const counts = new Map<Filter, number>([['ALL', scheduleItems.length]]);
+    for (const i of scheduleItems) counts.set(filterOf(i), (counts.get(filterOf(i)) ?? 0) + 1);
     return counts;
-  }, [visibleItems]);
+  }, [scheduleItems]);
   // A filter whose last item went away falls back to All.
   const activeFilter: Filter = filterCounts.has(filter) ? filter : 'ALL';
   const groups = useMemo(
     () => groupMaintenanceItems(
-      activeFilter === 'ALL' ? visibleItems : visibleItems.filter(i => filterOf(i) === activeFilter),
+      activeFilter === 'ALL' ? scheduleItems : scheduleItems.filter(i => filterOf(i) === activeFilter),
       today,
       state.coverage,
     ),
-    [visibleItems, activeFilter, today, state.coverage],
+    [scheduleItems, activeFilter, today, state.coverage],
   );
 
   // Landing from a push / notification: scroll to the item and outline it.
@@ -271,6 +278,26 @@ export function MaintenanceView({
       .finally(() => setDoneBusyId(null));
   };
 
+  const [askBusyId, setAskBusyId] = useState<string | null>(null);
+  const answerAsk = useCallback((id: string, work: () => Promise<void>, where: string) => {
+    setBannerError(null);
+    setAskBusyId(id);
+    work()
+      .then(() => hapticSuccess())
+      .catch(err => {
+        hapticError();
+        setBannerError(toUserMessage(err, t('maintenance.error.save'), where));
+      })
+      .finally(() => setAskBusyId(null));
+  }, [t]);
+  const { updateItem, deleteItem } = state;
+  const keepAsk = useCallback((item: MaintenanceItem, weeks: number) => {
+    answerAsk(item.id, () => updateItem(item.id, keepPatch(item, weeks, today)), '[Maintenance] keep ask');
+  }, [answerAsk, updateItem, today]);
+  const declineAsk = useCallback((item: MaintenanceItem) => {
+    answerAsk(item.id, () => deleteItem(item.id), '[Maintenance] decline ask');
+  }, [answerAsk, deleteItem]);
+
   const book = (item: MaintenanceItem) => {
     const action = primaryActionFor(item, presentMaintenanceItem(item, today, state.coverage));
     onItemAction(item, action === 'rebook' ? 'rebook' : 'find');
@@ -354,6 +381,27 @@ export function MaintenanceView({
               </TouchableOpacity>
             )}
             {bannerError && <Text style={[ui.inlineError, { color: S.bad }]}>{bannerError}</Text>}
+
+            {asks.length > 0 && (
+              <SectionLabel text={countedLabel(t('maintenance.section.asks'), asks.length)} P={P} />
+            )}
+            {asks.map(({ item }) => (
+              <View
+                key={item.id}
+                onLayout={e => { offsets.current.set(item.id, e.nativeEvent.layout.y); if (item.id === focusItemId) tryScroll(); }}
+              >
+                <AskCard
+                  item={item}
+                  P={P}
+                  t={t}
+                  tp={tp}
+                  highlighted={item.id === focusItemId}
+                  busy={askBusyId === item.id}
+                  onKeep={keepAsk}
+                  onDecline={declineAsk}
+                />
+              </View>
+            ))}
 
             {isEmpty ? (
               <View style={[ui.card, styles.empty, { backgroundColor: P.card, borderColor: P.border }]}>

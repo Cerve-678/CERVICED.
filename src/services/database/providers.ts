@@ -5,7 +5,7 @@ import { overridesFromDate } from "../../utils/dateUtils";
 import { supabase } from "../../lib/supabase";
 import type { DbProvider, DbProviderAvailability, DbProviderAvailabilityOverride, DbProviderAvailabilityWindow, DbProviderBlockedDate, LogoFraming, ProviderBookingMode, ProviderWithServices, PublicProviderSummary } from "../../types/database";
 import { logger } from "../../utils/logger";
-import { parseSearchQuery } from "../../utils/searchQuery";
+import { categoryKeywords, parseSearchQuery, textNamesCategory } from "../../utils/searchQuery";
 import { BoundedTtlCache } from "../../utils/boundedTtlCache";
 import { isProviderProfileUuid } from "../../utils/providerProfileLink";
 import { isReleaseTime } from "../../utils/bookingHorizon";
@@ -747,18 +747,25 @@ export interface DirectoryListingRow {
   service_category: string;
   location_text: string | null;
   logo_url: string | null;
+  /** What the import says they do ("Nails: BIAB, nail art"): the listing's
+   *  specialities (listingSpecialities), and "Wigs" beside the category on
+   *  its page. */
+  custom_service_type: string | null;
+  /** A map point for the area, only where the area text was precise enough
+   *  (a postcode, a neighbourhood, a small town), so Distance can judge it.
+   *  Null for "London" and the like. See supabase/listing_area_points.sql. */
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface DirectoryListingDetailRow extends DirectoryListingRow {
   about_text: string | null;
   instagram: string | null;
   website: string | null;
-  /** What the import says they do ("Wigs"), shown beside the category. */
-  custom_service_type: string | null;
 }
 
 const DIRECTORY_LISTING_SELECT =
-  "id, display_name, service_category, location_text, logo_url";
+  "id, display_name, service_category, location_text, logo_url, custom_service_type, latitude, longitude";
 
 /**
  * One directory listing for the read-only listing page a client opens from
@@ -771,7 +778,7 @@ export async function getDirectoryListingDetail(
 ): Promise<DirectoryListingDetailRow | null> {
   const { data, error } = await supabase
     .from("providers")
-    .select(`${DIRECTORY_LISTING_SELECT}, about_text, instagram, website, custom_service_type`)
+    .select(`${DIRECTORY_LISTING_SELECT}, about_text, instagram, website`)
     .eq("id", id)
     .eq("is_claimed", false)
     .eq("source", "scraped")
@@ -822,8 +829,22 @@ export async function getDirectoryListings(
       .order("display_name", { ascending: true })
       .order("id", { ascending: true });
 
-    if (category && category !== "ALL") {
+    // Only a known category gets the wider match below; anything else is
+    // matched exactly, never written into the or() filter.
+    const keywords = category && category !== "ALL" ? categoryKeywords(category) : [];
+    if (category && category !== "ALL" && keywords.length === 0) {
       listingQuery = listingQuery.eq("service_category", category);
+    } else if (category && category !== "ALL") {
+      // A listing has one category, but its imported service type often
+      // names more ("Brows: brow lamination & lashes — lash lift"), so the
+      // Lashes tab finds it too. Search puts the listing's own category first.
+      // The keywords are broad substrings; textNamesCategory below drops the
+      // false friends ("laser hair removal" on the Hair tab).
+      const named = keywords
+        .map(sanitizeIlikeTerm)
+        .filter(Boolean)
+        .map((w) => `custom_service_type.ilike.%${w}%`);
+      listingQuery = listingQuery.or([`service_category.eq.${category}`, ...named].join(","));
     }
     return listingQuery;
   };
@@ -870,6 +891,9 @@ export async function getDirectoryListings(
     const batch = (data ?? []) as DirectoryListingRow[];
     rows.push(...batch);
     if (batch.length < to - from + 1) break;
+  }
+  if (category && category !== "ALL") {
+    return rows.filter((r) => r.service_category === category || textNamesCategory(r.custom_service_type, category));
   }
   return rows;
 }

@@ -38,7 +38,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { KeyboardDismissView } from './KeyboardDismissView';
 import { ModernBeautyCalendar } from './ModernBeautyCalendar';
 import { EmergencyBookingPrompt } from './EmergencyBookingPrompt';
-import type { EmergencyRequest } from '../contexts/CartContext';
+import type { EmergencyRequest } from '../types/cart';
 import {
   AvailabilityService,
   type BackToBackSlot,

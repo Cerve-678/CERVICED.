@@ -23,7 +23,7 @@ type T = (key: TranslationKey, params?: TranslationParams) => string;
 
 export type ItemAction = 'rebook' | 'find' | 'resume';
 
-function iconFor(item: MaintenanceItem): keyof typeof Ionicons.glyphMap {
+export function iconFor(item: MaintenanceItem): keyof typeof Ionicons.glyphMap {
   if (item.kind === 'event') return 'flag-outline';
   if (item.kind === 'takedown') return 'cut-outline';
   switch (getMaintenanceServiceType(item.typeKey)?.searchCategory) {
