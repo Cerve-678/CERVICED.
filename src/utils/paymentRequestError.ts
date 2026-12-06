@@ -1,4 +1,8 @@
-import { tr, type TranslationKey } from '../i18n';
+// From the leaf modules, not the ../i18n barrel: the barrel also exports
+// useDynamicTranslation, whose context imports reach back to the database
+// layer that imports this file, closing an import cycle.
+import { tr } from '../i18n/translate';
+import type { TranslationKey } from '../i18n/types';
 
 
 // Keys, not text, so each message is built in the current language.
