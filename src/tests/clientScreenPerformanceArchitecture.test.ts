@@ -57,7 +57,12 @@ describe('client screen performance contracts', () => {
     expect(source).toContain('flight ? Math.min(flight.count, favouritesVisibleCount) : favouritesVisibleCount');
     expect(source).toContain('.filter(i => i.aspectRatioIsFallback)');
     expect(source).toContain('data={visiblePortfolioItems}');
-    expect(cardSource).toContain('const shouldAnimate = entrance && index < 10');
+    // The fade-in only covers the first viewport, decided once at mount.
+    expect(cardSource).toContain('const [shouldAnimate] = useState(() => entrance && index < 10)');
+    // Both grids mount only the cards near the screen, and a card mounted
+    // again on the way back doesn't fade in a second time.
+    expect(source.match(/subscribeToScrollOffset=\{subscribeExploreScrollOffset\}/g)).toHaveLength(2);
+    expect(source).toContain('onEntrance={markCardEntered}');
   });
 
   it('records only a settled Search query, not every keystroke', () => {

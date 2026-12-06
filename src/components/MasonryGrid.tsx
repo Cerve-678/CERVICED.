@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useImperativeHandle, useState, forwardRef } from 'react';
 import { View, Animated, ScrollView, StyleSheet, RefreshControl, Platform, useWindowDimensions } from 'react-native';
 import { spacing } from '../constants/PlatformDimensions';
 import { useTheme } from '../contexts/ThemeContext';
@@ -24,6 +24,49 @@ const BALANCE_WEIGHT = 0.15;
 // not of what data it happens to be displaying. Without this, switching
 // filters leaves the grid at whatever pixel offset the previous filter was
 // scrolled to.
+// Drawing only the cards near the screen (see `subscribeToScrollOffset`):
+// how far above and below the visible screen cards stay mounted, in screen
+// heights, and how far the scroll has to move before that range is redrawn.
+// Generous on purpose: a fast fling must never outrun it into blank space,
+// and a card leaving and re-entering costs a cached image, not a download.
+const WINDOW_SCREENS_ABOVE = 2;
+const WINDOW_SCREENS_BELOW = 2.5;
+const WINDOW_REDRAW_AFTER_SCREENS = 0.5;
+
+export interface MasonryPlacedItem<T> {
+  item: T;
+  index: number;
+  /** Distance from the top of the grid to this card, in its column. */
+  top: number;
+  height: number;
+}
+
+/**
+ * Which of a column's cards to mount for the range [from, to] (grid
+ * coordinates), and the empty space that stands in for the rest. The spacers
+ * plus the mounted cards add up to exactly the column's full height, so the
+ * scroll length and every card's position are the same as with all of them
+ * mounted. That only holds because a card renders at exactly the height the
+ * packer reserved for it (masonryHeight.ts).
+ */
+export function columnWindow<T>(
+  items: MasonryPlacedItem<T>[],
+  columnHeight: number,
+  gap: number,
+  from: number,
+  to: number,
+): { before: number; items: MasonryPlacedItem<T>[]; after: number } {
+  const mounted = items.filter(placed => placed.top + placed.height >= from && placed.top <= to);
+  const first = mounted[0];
+  const last = mounted[mounted.length - 1];
+  if (!first || !last) return { before: columnHeight, items: [], after: 0 };
+  return {
+    before: first.top,
+    items: mounted,
+    after: Math.max(0, columnHeight - (last.top + last.height + gap)),
+  };
+}
+
 export interface MasonryGridHandle {
   scrollToTop: (animated?: boolean) => void;
 }
@@ -70,6 +113,15 @@ interface MasonryGridProps<T> {
   onScroll?: React.ComponentProps<typeof Animated.ScrollView>['onScroll'];
   onScrollEndDrag?: React.ComponentProps<typeof Animated.ScrollView>['onScrollEndDrag'];
   onMomentumScrollEnd?: React.ComponentProps<typeof Animated.ScrollView>['onMomentumScrollEnd'];
+  /**
+   * Opt-in: mount only the cards near the screen instead of every card
+   * loaded so far. Hands the grid the scroll offset on every scroll event and
+   * returns an unsubscribe. Only for grids whose cards render at exactly
+   * getItemHeight (no text under the photo); see columnWindow. Explore passes
+   * subscribeExploreScrollOffset, since its onScroll is a native-driven
+   * Animated.event this component can't read from.
+   */
+  subscribeToScrollOffset?: (onOffset: (offsetY: number) => void) => () => void;
 }
 
 function MasonryGridInner<T>(
@@ -89,17 +141,39 @@ function MasonryGridInner<T>(
     onScroll,
     onScrollEndDrag,
     onMomentumScrollEnd,
+    subscribeToScrollOffset,
   }: MasonryGridProps<T>,
   ref: React.ForwardedRef<MasonryGridHandle>
 ) {
   const { theme } = useTheme();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+
+  // The scroll offset the mounted range was last built around. Only moves
+  // once the scroll has travelled WINDOW_REDRAW_AFTER_SCREENS from it, so the
+  // grid re-renders every half screen or so, not every frame.
+  const windowing = subscribeToScrollOffset !== undefined;
+  const [windowOffset, setWindowOffset] = useState(0);
+  const windowOffsetRef = useRef(0);
+  const moveWindowTo = useCallback((offsetY: number, force = false) => {
+    if (!force && Math.abs(offsetY - windowOffsetRef.current) < screenHeight * WINDOW_REDRAW_AFTER_SCREENS) return;
+    windowOffsetRef.current = offsetY;
+    setWindowOffset(offsetY);
+  }, [screenHeight]);
+  useEffect(() => subscribeToScrollOffset?.(moveWindowTo), [subscribeToScrollOffset, moveWindowTo]);
+  // Where the columns start inside the scroll content, below the header.
+  const [gridTop, setGridTop] = useState(0);
+
   useImperativeHandle(ref, () => ({
     scrollToTop: (animated = false) => {
       scrollRef.current?.scrollTo({ y: 0, animated });
+      // A jump lands at once, so the top cards are mounted for it. An animated
+      // scroll passes through everything on the way up and its own scroll
+      // events carry the range along; snapping the range to the top now
+      // would leave the screen blank until the next one.
+      if (!animated) moveWindowTo(0, true);
     },
-  }), []);
-  const { width: screenWidth } = useWindowDimensions();
+  }), [moveWindowTo]);
   // Defaults to the width-derived count; an explicit prop still overrides it.
   const numColumns = numColumnsProp ?? masonryColumnsForWidth(screenWidth);
   const columnWidth = (screenWidth - contentPadding * 2 - columnGap * (numColumns - 1)) / numColumns;
@@ -108,7 +182,7 @@ function MasonryGridInner<T>(
     // Every column starts flush at the top — the grid's top edge is straight.
     // The stagger comes entirely from WHERE each card is placed, not from
     // offsetting the columns (see the placement rule below).
-    const cols: { items: { item: T; index: number }[]; height: number }[] = Array.from(
+    const cols: { items: MasonryPlacedItem<T>[]; height: number }[] = Array.from(
       { length: numColumns },
       () => ({ items: [], height: 0 })
     );
@@ -170,7 +244,7 @@ function MasonryGridInner<T>(
 
       const col = cols[bestIdx];
       if (col) {
-        col.items.push({ item, index });
+        col.items.push({ item, index, top: col.height, height: itemHeight });
         col.height += itemHeight + columnGap;
       }
     });
@@ -216,10 +290,10 @@ function MasonryGridInner<T>(
       onScrollEndDrag={onScrollEndDrag}
       onMomentumScrollEnd={onMomentumScrollEnd}
       scrollEventThrottle={16}
-      // The grid is one ScrollView holding every card — there is no
-      // virtualization to fall back on — so on Android, where the photo feed
-      // is heaviest, offscreen cards are detached from the view hierarchy
-      // while scrolling. Android-only: it is a no-op to slightly harmful on
+      // The grid is one ScrollView. Without subscribeToScrollOffset it holds
+      // every card, and even with it a few screens' worth stay mounted, so on
+      // Android, where the photo feed is heaviest, offscreen cards are
+      // detached from the view hierarchy while scrolling. Android-only: it is a no-op to slightly harmful on
       // iOS, which is why the rest of the app gates it the same way.
       removeClippedSubviews={Platform.OS === 'android'}
       refreshControl={
@@ -234,16 +308,40 @@ function MasonryGridInner<T>(
       }
     >
       {ListHeaderComponent}
-      <View style={[styles.row, { gap: columnGap }]}>
-        {columns.map((col, colIndex) => (
-          <View key={colIndex} style={[styles.column, { width: columnWidth }]}>
-            {col.items.map(({ item, index }) => (
-              <View key={keyExtractor(item)} style={{ marginBottom: columnGap }}>
-                {renderItem(item, index)}
-              </View>
-            ))}
-          </View>
-        ))}
+      <View
+        style={[styles.row, { gap: columnGap }]}
+        onLayout={windowing ? e => setGridTop(e.nativeEvent.layout.y) : undefined}
+      >
+        {columns.map((col, colIndex) => {
+          const shown = windowing
+            ? columnWindow(
+              col.items,
+              col.height,
+              columnGap,
+              windowOffset - gridTop - screenHeight * WINDOW_SCREENS_ABOVE,
+              windowOffset - gridTop + screenHeight * (1 + WINDOW_SCREENS_BELOW),
+            )
+            : { before: 0, items: col.items, after: 0 };
+          return (
+            <View key={colIndex} style={[styles.column, { width: columnWidth }]}>
+              {shown.before > 0 && <View key="masonry-space-before" style={{ height: shown.before }} />}
+              {shown.items.map(({ item, index, height }) => (
+                <View
+                  key={keyExtractor(item)}
+                  // Windowed, each card's slot is held at exactly the height
+                  // the packer reserved, so the spacers above always match
+                  // what was there (a card's own bottom margin, like
+                  // PortfolioCard's 2, would otherwise nudge everything
+                  // below whenever a card above is swapped for space).
+                  style={windowing ? { height, marginBottom: columnGap } : { marginBottom: columnGap }}
+                >
+                  {renderItem(item, index)}
+                </View>
+              ))}
+              {shown.after > 0 && <View key="masonry-space-after" style={{ height: shown.after }} />}
+            </View>
+          );
+        })}
       </View>
       {ListFooterComponent}
     </Animated.ScrollView>

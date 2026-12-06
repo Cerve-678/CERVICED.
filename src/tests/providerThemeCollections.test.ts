@@ -23,7 +23,7 @@ import {
   accentOnHero,
   resolveProviderTheme,
 } from '../constants/providerThemes';
-import { finishHeightShare, finishLight, finishSecondColour, shadeSteps, sheenColors } from '../components/ProfileHeroBackdrop';
+import { finishHeightShare, finishLight, finishSecondColour, intoPageColors, intoPageLocations, shadeSteps, sheenColors } from '../components/ProfileHeroBackdrop';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -173,14 +173,14 @@ describe('hero finish in profile_theme', () => {
       finish: 'split',
       shape: 'rounded',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none',
     });
   });
 
   it('reads keys saved before the finish existed as a blend', () => {
-    expect(parseThemeKey('clay|#F8ECF0')).toEqual({ base: 'clay', sheet: '#F8ECF0', finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
-    expect(parseThemeKey('app')).toEqual({ base: 'app', sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
-    expect(parseThemeKey(null)).toEqual({ base: null, sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
+    expect(parseThemeKey('clay|#F8ECF0')).toEqual({ base: 'clay', sheet: '#F8ECF0', finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none' });
+    expect(parseThemeKey('app')).toEqual({ base: 'app', sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none' });
+    expect(parseThemeKey(null)).toEqual({ base: null, sheet: SHEET_BG, finish: 'blend', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none' });
   });
 
   it('round-trips Sheen, which builds before it read as a blend', () => {
@@ -190,7 +190,7 @@ describe('hero finish in profile_theme', () => {
       finish: 'sheen',
       shape: 'rounded',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none',
     });
   });
 
@@ -201,7 +201,7 @@ describe('hero finish in profile_theme', () => {
   it('keeps a custom set readable with a finish on the end', () => {
     const base = encodeCustomTheme('#1D4A3C', '#FCFBFA', '#A98235');
     const key = encodeThemeKey(base, '#FBF6EC', 'solid');
-    expect(parseThemeKey(key)).toEqual({ base, sheet: '#FBF6EC', finish: 'solid', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false });
+    expect(parseThemeKey(key)).toEqual({ base, sheet: '#FBF6EC', finish: 'solid', shape: 'rounded', pageStyle: 'classic', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none' });
     expect(resolveProviderTheme(key).accent).toBe('#A98235');
   });
 
@@ -241,8 +241,8 @@ describe('Sheen', () => {
   });
 });
 
-describe('the finishes added on 2026-12-05', () => {
-  const added = ['bloom', 'wave', 'horizon', 'mirror', 'satin', 'pearl', 'grain', 'pinstripe', 'gingham', 'dots', 'shaderange', 'swatches', 'duo'] as const;
+describe('the finishes added on 2026-12-05 and 2026-12-06', () => {
+  const added = ['bloom', 'wave', 'horizon', 'pebble', 'satin', 'pearl', 'grain', 'pinstripe', 'gingham', 'dots', 'shaderange', 'swatches', 'duo', 'intopage'] as const;
 
   it('are all offered, after the first five', () => {
     expect(HERO_FINISHES.map(f => f.key)).toEqual(['blend', 'solid', 'glow', 'split', 'sheen', ...added]);
@@ -275,6 +275,22 @@ describe('the finishes added on 2026-12-05', () => {
     expect(contrast(lifted, '#FFFFFF')).toBeGreaterThanOrEqual(3);
     // One colour used twice still gets a second tone.
     expect(finishSecondColour('#1D4A3C', '#1D4A3C')).not.toBe('#1D4A3C');
+  });
+
+  it('no longer offer Mirror, so a page saved with it reads as a blend', () => {
+    expect(HERO_FINISHES.map(f => f.key)).not.toContain('mirror');
+    expect(parseThemeKey('garnet|#F7E1E6|mirror').finish).toBe('blend');
+  });
+
+  it('fade Into the Page from the first colour into the content area, over the hero', () => {
+    expect(intoPageColors('#8E3A34', '#F7E1E6')).toEqual(['#8E3A34', '#8E3A34', '#F7E1E6', '#F7E1E6']);
+    const [start, holdUntil, pageBy, end] = intoPageLocations(0.5);
+    expect(start).toBe(0);
+    expect(end).toBe(1);
+    // On a full-screen backdrop the fade is over by the bottom of the hero.
+    expect(holdUntil).toBeGreaterThan(0);
+    expect(pageBy).toBeLessThanOrEqual(0.5);
+    expect(pageBy).toBeGreaterThan(holdUntil);
   });
 
   it('keep their light softer on a dark hero, like Sheen', () => {
@@ -366,7 +382,7 @@ describe('card shape in profile_theme', () => {
       finish: 'glow',
       shape: 'square',
       pageStyle: 'classic',
-      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false,
+      policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none',
     });
   });
 

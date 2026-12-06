@@ -1,13 +1,14 @@
 // SlidingTabs.tsx
 // Shared tab/segment row — a colour-filled capsule springs behind whichever
-// tab is active (measured via onLayout, animated with Animated.spring on
-// translateX + width), with active label text turning white on top of it.
+// tab is active (measured via onLayout, sprung with Reanimated on translateX +
+// width, on the UI thread so it stays smooth while the screen behind the tap
+// is busy drawing the new tab), with active label text turning white on top.
 // This is the "booking history" tab look (originally ProviderBookingHistoryScreen's
 // local SlidingTabs) promoted to a shared component so every hand-rolled
 // tab/segment switcher in the app can look and animate the same way.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import {
-  Animated,
   ScrollView,
   StyleProp,
   StyleSheet,
@@ -17,6 +18,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
+import { springFromBounciness } from '../utils/springFromBounciness';
 
 export interface SlidingTabItem<K extends string = string> {
   key: K;
@@ -103,8 +105,15 @@ export default function SlidingTabs<K extends string = string>({
 }: SlidingTabsProps<K>) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const layouts = useRef<Record<string, { x: number; width: number }>>({});
-  const indicatorX = useRef(new Animated.Value(0)).current;
-  const indicatorW = useRef(new Animated.Value(0)).current;
+  const indicatorX = useSharedValue(0);
+  const indicatorW = useSharedValue(0);
+  // The same spring Animated.spring gave these props before the move to
+  // Reanimated, converted rather than re-tuned.
+  const spring = useMemo(() => springFromBounciness(springBounciness, springSpeed), [springBounciness, springSpeed]);
+  const indicatorMotion = useAnimatedStyle(() => ({
+    width: indicatorW.value,
+    transform: [{ translateX: indicatorX.value }],
+  }));
   const [indicatorReady, setIndicatorReady] = useState(false);
   // equalWidth: each tab first renders at its own natural size so we can
   // measure every label, then re-renders once at the shared max width —
@@ -117,18 +126,16 @@ export default function SlidingTabs<K extends string = string>({
     const l = layouts.current[key];
     if (!l) return;
     if (animated) {
-      Animated.parallel([
-        Animated.spring(indicatorX, { toValue: l.x, useNativeDriver: false, speed: springSpeed, bounciness: springBounciness }),
-        Animated.spring(indicatorW, { toValue: l.width, useNativeDriver: false, speed: springSpeed, bounciness: springBounciness }),
-      ]).start();
+      indicatorX.value = withSpring(l.x, spring);
+      indicatorW.value = withSpring(l.width, spring);
     } else {
-      indicatorX.setValue(l.x);
-      indicatorW.setValue(l.width);
+      indicatorX.value = l.x;
+      indicatorW.value = l.width;
     }
     if (scrollable && !centerContent) {
       scrollRef.current?.scrollTo({ x: Math.max(0, l.x - 32), animated });
     }
-  }, [indicatorX, indicatorW, scrollable, centerContent, springSpeed, springBounciness]);
+  }, [indicatorX, indicatorW, scrollable, centerContent, spring]);
 
   const handleLayout = useCallback((key: string, x: number, width: number) => {
     const prev = layouts.current[key];
@@ -189,9 +196,8 @@ export default function SlidingTabs<K extends string = string>({
             height,
             backgroundColor: accentColor,
             opacity: indicatorReady && activeKey !== null ? 1 : 0,
-            width: indicatorW,
-            transform: [{ translateX: indicatorX }],
           },
+          indicatorMotion,
         ]}
       />
       {tabs.map((tab, i) => {
