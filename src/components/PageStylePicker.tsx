@@ -188,7 +188,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
 };
 
 /** A tiny drawing of the profile top and one section in this style. */
-function MiniProfile({
+export function MiniProfile({
   style,
   gradient,
   accent,

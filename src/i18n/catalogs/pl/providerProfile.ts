@@ -763,6 +763,12 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Pudrowy błękit przechodzący w morelę z akcentem palonej pomarańczy',
   'providerProfile.ui.previewYourProfile': 'Podgląd profilu',
   'providerProfile.ui.preview': 'Podgląd',
+  'providerProfile.ui.previewOptions': 'Opcje',
+  'providerProfile.ui.previewOptionsFor': 'Opcje stylu {style}',
+  'providerProfile.ui.previewForEveryStyle': 'Dla każdego stylu',
+  'providerProfile.ui.previewStylePosition': '{position} z {total}',
+  'providerProfile.ui.previewShowStyles': 'Pokaż style strony',
+  'providerProfile.ui.previewHideStyles': 'Ukryj style strony',
   'providerProfile.ui.pricingTeam': 'Ceny i zespół',
   'providerProfile.ui.productsIWorkWith': 'Produkty, których używam',
   'providerProfile.ui.putThemInAnInfoPack':

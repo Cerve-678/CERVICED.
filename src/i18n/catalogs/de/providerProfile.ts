@@ -751,6 +751,12 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Puderblau in Aprikose, mit gebranntem Orangeakzent',
   'providerProfile.ui.previewYourProfile': 'Vorschau deines Profils',
   'providerProfile.ui.preview': 'Vorschau',
+  'providerProfile.ui.previewOptions': 'Optionen',
+  'providerProfile.ui.previewOptionsFor': 'Optionen für {style}',
+  'providerProfile.ui.previewForEveryStyle': 'Für jeden Stil',
+  'providerProfile.ui.previewStylePosition': '{position} von {total}',
+  'providerProfile.ui.previewShowStyles': 'Seitenstile zeigen',
+  'providerProfile.ui.previewHideStyles': 'Seitenstile ausblenden',
   'providerProfile.ui.pricingTeam': 'Preise & Team',
   'providerProfile.ui.productsIWorkWith': 'Produkte, mit denen ich arbeite',
   'providerProfile.ui.putThemInAnInfoPack':
