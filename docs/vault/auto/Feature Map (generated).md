@@ -93,9 +93,9 @@ Curated: [[Payments]] · **274 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/pl/providerBusiness.ts` _(74)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(74)_
+- `src/services/bookingService.ts` _(70)_
 - `src/services/becca/capabilities/client.ts` _(65)_
 - `src/services/database/edgeFunctions.ts` _(65)_
-- `src/services/bookingService.ts` _(64)_
 - `src/types/database.ts` _(62)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **523 files**
 - … +493 more
 
 ## Notifications
-Curated: [[Notifications]] · **259 files**
+Curated: [[Notifications]] · **261 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(423)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **259 files**
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
 - `src/navigation/RootNavigation.tsx` _(28)_
-- … +229 more
+- … +231 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **131 files**
@@ -346,7 +346,7 @@ Curated: [[Services]] · **99 files**
 - … +69 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **140 files**
+Curated: [[Payments]] · **141 files**
 - `src/screens/client/CartScreen.tsx` _(566)_
 - `src/i18n/catalogs/en/cart.ts` _(283)_
 - `src/i18n/catalogs/pl/cart.ts` _(249)_
@@ -377,4 +377,4 @@ Curated: [[Payments]] · **140 files**
 - `src/screens/client/BookingsScreen.tsx` _(14)_
 - `src/features/cart/checkoutIntent.ts` _(13)_
 - `src/features/cart/RequestHoldChecks.tsx` _(10)_
-- … +110 more
+- … +111 more

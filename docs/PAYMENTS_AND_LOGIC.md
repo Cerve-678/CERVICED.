@@ -445,6 +445,17 @@ development-only) until Stripe goes live (Part 6 #1).*
 the fee in the app. **The remaining balance is paid to the provider off-app,
 and CERVICED never records, collects or confirms it** (section 2.9).
 
+**How a deposit is worked out:** `prepare_checkout` sets each booking's
+deposit as a percentage of its price (service minus any promo, plus add-ons),
+rounded to the penny with **half a penny rounding up**, or as the fixed amount.
+Either way it's never more than the price. Example: 25% of £34.30 is £8.575,
+so £8.58 is charged and £25.72 is left to pay in person. The app shows the same
+figure: `calculateDepositPence` in `bookingService.ts` works in whole pence the
+way the platform fee does (`features/cart/platformFee.ts`). Until 6 December
+2026 the app worked in floating-point pounds, which rounded some half pennies
+down (it showed £8.57), so checkout reported a price change the client hadn't
+made. Tests: `src/tests/depositRounding.test.ts`.
+
 ### 2.1.1 Requests: the card is held, not charged
 
 *Built on `feat/request-card-hold` (owner's decision, 14 November). Not live

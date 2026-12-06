@@ -75,7 +75,7 @@ function sample(today: string, inDays: number, p: Partial<MaintenanceItem> & Pic
   return {
     kind: 'service', origin: 'booking', typeKey: null, providerId: null, serviceId: null, providerName: null,
     repeatWeeks: null, intervalEdited: false, intervalSource: 'default', learnedDays: null, learnedFrom: null,
-    lastDoneOn, dueOn, eventOn: null, paused: false, note: null, createdAt: `${lastDoneOn}T09:00:00Z`,
+    lastDoneOn, dueOn, eventOn: null, paused: false, note: null, pendingSince: null, createdAt: `${lastDoneOn}T09:00:00Z`,
     ...p,
   };
 }

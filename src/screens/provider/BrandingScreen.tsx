@@ -10,12 +10,11 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
-  useWindowDimensions,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
 import { SafeAreaView } from '../../components/SafeArea';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProfileStylePreview, type PreviewContent } from '../../features/providers/ProfileStylePreview';
 import { heroLabelsFrom, previewContentFrom } from '../../features/providers/previewContent';
 import { policyImageEdges, policyImageUrls, type PolicyImageEdge } from '../../features/providers/policyImages';
@@ -54,6 +53,7 @@ import ProviderThemePicker, { type ThemeSelection } from '../../components/Provi
 import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
 import ProviderFontPicker from '../../components/ProviderFontPicker';
 import PageStylePicker from '../../components/PageStylePicker';
+import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
@@ -601,6 +601,204 @@ export default function BrandingScreen({ navigation }: any) {
   const previewInk = previewOnLight ? '#26201E' : '#FFFFFF';
   const accentInk = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
+  // The Layout tab's settings, as elements both the tab and the full
+  // Preview's Options drawer render, so the two never drift apart.
+  const portraitSection = (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        Optional. Clients see it in a circle beside your About, so they know who they're booking with.
+      </Text>
+      <View style={styles.portraitRow}>
+        <TouchableOpacity onPress={choosePortrait} activeOpacity={0.8} disabled={uploadingPortrait} accessibilityRole="button" accessibilityLabel={portraitUrl ? 'Change your photo' : 'Add a photo of you'}>
+          {portraitUrl ? (
+            <Image source={{ uri: portraitUrl }} style={[styles.portrait, { borderColor: P.border }]} fadeDuration={0} />
+          ) : (
+            <View style={[styles.portrait, styles.portraitEmpty, { borderColor: P.border, backgroundColor: P.surface }]}>
+              <Text style={[styles.portraitPlus, { color: P.sub }]}>+</Text>
+            </View>
+          )}
+          {uploadingPortrait ? <ActivityIndicator style={StyleSheet.absoluteFill} color={P.text} /> : null}
+        </TouchableOpacity>
+        <View style={styles.portraitActions}>
+          <TouchableOpacity onPress={choosePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
+            <Text style={[styles.portraitAction, { color: P.text }]}>{portraitUrl ? 'Change photo' : 'Add a photo'}</Text>
+          </TouchableOpacity>
+          {portraitUrl ? (
+            <TouchableOpacity onPress={removePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
+              <Text style={[styles.portraitAction, { color: P.sub }]}>Remove</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+  // Your Photos (Editorial, Bow, Snapshot, Hush…): the photos their hero opens on.
+  const heroPhotosSection = picksHeroPhotos ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.yourPhotos')}</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        {heroPickLimit === 1
+          ? `${getPageStyle(pageStyle).name} shows one of your photos at the top. Tap the one you want. Nothing picked? Your newest shows.`
+          : `${getPageStyle(pageStyle).name} shows ${heroPickLimit} of your photos at the top. Tap the ones you want. Pick fewer and your newest fill the rest.`}
+      </Text>
+      <HeroPhotoPicker
+        items={portfolioItems}
+        picked={heroPicked}
+        onChange={setHeroPicked}
+        limit={heroPickLimit}
+        accent={accentColor}
+        subColor={P.sub}
+      />
+      <HeroPhotoAdjustRow
+        photos={shownHeroPhotos}
+        frames={heroFrames}
+        onChange={setHeroFrame}
+        hero={getPageStyle(pageStyle, customChoices).hero}
+        accent={accentColor}
+        textColor={P.text}
+        subColor={P.sub}
+        borderColor={P.border}
+      />
+    </View>
+  ) : null;
+  // How their uploaded policy pages sit in the profile. Templates only:
+  // Classic keeps them behind the button.
+  const policyPicturesSection = pageStyle !== DEFAULT_PAGE_STYLE ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.policyPictures')}</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        {tr('providerProfile.ui.howThePolicyPicturesYouAdded')}
+      </Text>
+      <View style={styles.policyLookGrid}>
+        {POLICY_PICTURE_LOOKS.map(look => {
+          const selected = policyLook === look.key;
+          const pageColour = accentColor;
+          return (
+            <TouchableOpacity
+              key={look.key}
+              style={styles.policyLookOption}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setPolicyLook(look.key);
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${look.name}: ${look.description}`}
+            >
+              <View style={[styles.policyLookPreview, { backgroundColor: sheetColor, borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
+                {look.key !== 'melt' && look.key !== 'bleed' ? (
+                  <PolicyLookSmallPreview look={look.key} pageColour={pageColour} sheet={sheetColor} />
+                ) : (
+                <>
+                {look.key === 'melt' ? (
+                  <LinearGradient colors={[sheetColor, pageColour]} style={styles.policyLookFade} />
+                ) : (
+                  <View style={[styles.policyLookWave, { backgroundColor: pageColour }]} />
+                )}
+                <View style={[styles.policyLookPage, { backgroundColor: pageColour }]}>
+                  <View style={styles.policyLookLine} />
+                  <View style={[styles.policyLookLine, styles.policyLookLineShort]} />
+                  <View style={styles.policyLookLine} />
+                </View>
+                {look.key === 'melt' ? (
+                  <LinearGradient colors={[pageColour, sheetColor]} style={styles.policyLookFade} />
+                ) : (
+                  <View style={[styles.policyLookWave, styles.policyLookWaveBottom, { backgroundColor: pageColour }]} />
+                )}
+                </>
+                )}
+              </View>
+              <Text style={[styles.finishName, { color: selected ? P.text : P.sub }]}>{look.name}</Text>
+              <Text style={[styles.policyLookDescription, { color: P.sub }]}>{look.description}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  ) : null;
+  // The corners of the service cards and category pills.
+  const cardShapeSection = (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.cardShape')}</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        {tr('providerProfile.ui.theCornersOfYourServiceCards')}
+      </Text>
+      <View style={styles.finishRow}>
+        {CARD_SHAPES.map(shape => {
+          const selected = cardShape === shape.key;
+          const square = shape.key === 'square';
+          return (
+            <TouchableOpacity
+              key={shape.key}
+              style={styles.finishOption}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setCardShape(shape.key);
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${shape.name}: ${shape.description}`}
+            >
+              <View style={[styles.shapePreview, { backgroundColor: sheetColor, borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
+                <View style={styles.shapePillRow}>
+                  <View style={[styles.shapePill, { backgroundColor: accentColor }, square && styles.shapeSquare]} />
+                  <View style={[styles.shapePill, styles.shapePillIdle, square && styles.shapeSquare]} />
+                </View>
+                <View style={[styles.shapeCard, square && styles.shapeSquare]}>
+                  <View style={[styles.shapeThumb, { backgroundColor: accentColor }]} />
+                  <View style={styles.shapeLines}>
+                    <View style={styles.shapeLineLong} />
+                    <View style={styles.shapeLineShort} />
+                  </View>
+                </View>
+              </View>
+              <Text style={[styles.finishName, { color: selected ? P.text : P.sub }]}>{shape.name}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </View>
+  );
+  // Typeset's section titles: its own heavy capitals, or Serenade's script
+  // in a pill (owner, 2026-12-02).
+  const sectionTitlesSection = pageStyle === 'typeset' ? (
+    // Typeset's section titles: its own heavy capitals, or Serenade's
+            // script in a pill (owner, 2026-12-02).
+            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+    <Text style={[styles.sectionTitle, { color: P.text }]}>Section titles</Text>
+    <Text style={[styles.sectionSub, { color: P.sub }]}>
+      How the titles of your sections are written: About, Policies, Services and the rest.
+    </Text>
+    <View style={styles.titleChoiceRow}>
+      {([false, true] as const).map(script => {
+        const on = scriptTitles === script;
+        return (
+          <TouchableOpacity
+            key={script ? 'script' : 'caps'}
+            style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              setScriptTitles(script);
+            }}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={script ? 'Script, as on Serenade' : 'Heavy capitals'}
+          >
+            <Text style={[script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }]} numberOfLines={1}>
+              {script ? 'Book a Service' : 'BOOK A SERVICE'}
+            </Text>
+            <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{script ? 'Script' : 'Heavy capitals'}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+            </View>
+  ) : null;
+
   if (loading) {
     return (
       <View style={[styles.centred, { backgroundColor: P.bg }]}>
@@ -627,7 +825,7 @@ export default function BrandingScreen({ navigation }: any) {
       >
         {/* A Modal is its own native surface, so it needs its own safe-area provider. */}
         <SafeAreaProvider>
-          <ProfilePreviewScreen
+          <BrandingPreviewFrame
             onClose={() => { setPreviewOpen(false); setTapPart(null); }}
             pageStyle={pageStyle}
             onPickStyle={setPageStyle}
@@ -636,7 +834,23 @@ export default function BrandingScreen({ navigation }: any) {
               setPreviewOpen(false);
               showLocked();
             }}
-            accent={accentColor}
+            palette={P}
+            thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
+            options={(
+              <>
+                {heroPhotosSection || sectionTitlesSection ? (
+                  <Text style={[styles.drawerOverline, { color: P.sub }]}>
+                    {tr('providerProfile.ui.previewOptionsFor', { style: getPageStyle(pageStyle).name })}
+                  </Text>
+                ) : null}
+                {heroPhotosSection}
+                {sectionTitlesSection}
+                <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
+                {policyPicturesSection}
+                {cardShapeSection}
+                {portraitSection}
+              </>
+            )}
             renderBar={tapPart ? bottomInset => (
               <CustomTapPanel
                 part={tapPart}
@@ -679,7 +893,7 @@ export default function BrandingScreen({ navigation }: any) {
               {/* Room for the taller Tap Your Page panel. */}
               {tapPart ? <View style={{ height: 150 }} /> : null}
             </ProfileStylePreview>
-          </ProfilePreviewScreen>
+          </BrandingPreviewFrame>
         </SafeAreaProvider>
       </Modal>
       <SafeAreaView style={{ flex: 1 }}>
@@ -791,165 +1005,10 @@ export default function BrandingScreen({ navigation }: any) {
                 />
               </View>
 
-              {/* A photo of you: beside their About on every page style. */}
-              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  Optional. Clients see it in a circle beside your About, so they know who they're booking with.
-                </Text>
-                <View style={styles.portraitRow}>
-                  <TouchableOpacity onPress={choosePortrait} activeOpacity={0.8} disabled={uploadingPortrait} accessibilityRole="button" accessibilityLabel={portraitUrl ? 'Change your photo' : 'Add a photo of you'}>
-                    {portraitUrl ? (
-                      <Image source={{ uri: portraitUrl }} style={[styles.portrait, { borderColor: P.border }]} fadeDuration={0} />
-                    ) : (
-                      <View style={[styles.portrait, styles.portraitEmpty, { borderColor: P.border, backgroundColor: P.surface }]}>
-                        <Text style={[styles.portraitPlus, { color: P.sub }]}>+</Text>
-                      </View>
-                    )}
-                    {uploadingPortrait ? <ActivityIndicator style={StyleSheet.absoluteFill} color={P.text} /> : null}
-                  </TouchableOpacity>
-                  <View style={styles.portraitActions}>
-                    <TouchableOpacity onPress={choosePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
-                      <Text style={[styles.portraitAction, { color: P.text }]}>{portraitUrl ? 'Change photo' : 'Add a photo'}</Text>
-                    </TouchableOpacity>
-                    {portraitUrl ? (
-                      <TouchableOpacity onPress={removePortrait} activeOpacity={0.7} disabled={uploadingPortrait} accessibilityRole="button">
-                        <Text style={[styles.portraitAction, { color: P.sub }]}>Remove</Text>
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                </View>
-              </View>
-
-              {/* Your Photos (Editorial, Bow, Snapshot, Hush): the photos their hero opens on. */}
-              {picksHeroPhotos && (
-              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.yourPhotos')}</Text>
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {heroPickLimit === 1
-                    ? `${getPageStyle(pageStyle).name} shows one of your photos at the top. Tap the one you want. Nothing picked? Your newest shows.`
-                    : `${getPageStyle(pageStyle).name} shows ${heroPickLimit} of your photos at the top. Tap the ones you want. Pick fewer and your newest fill the rest.`}
-                </Text>
-                <HeroPhotoPicker
-                  items={portfolioItems}
-                  picked={heroPicked}
-                  onChange={setHeroPicked}
-                  limit={heroPickLimit}
-                  accent={accentColor}
-                  subColor={P.sub}
-                />
-                <HeroPhotoAdjustRow
-                  photos={shownHeroPhotos}
-                  frames={heroFrames}
-                  onChange={setHeroFrame}
-                  hero={getPageStyle(pageStyle, customChoices).hero}
-                  accent={accentColor}
-                  textColor={P.text}
-                  subColor={P.sub}
-                  borderColor={P.border}
-                />
-              </View>
-              )}
-
-              {/* Policy pictures — how their uploaded policy pages sit in the
-                  profile. Templates only: Classic keeps them behind the button. */}
-              {pageStyle !== DEFAULT_PAGE_STYLE && (
-              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.policyPictures')}</Text>
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {tr('providerProfile.ui.howThePolicyPicturesYouAdded')}
-                </Text>
-                <View style={styles.policyLookGrid}>
-                  {POLICY_PICTURE_LOOKS.map(look => {
-                    const selected = policyLook === look.key;
-                    const pageColour = accentColor;
-                    return (
-                      <TouchableOpacity
-                        key={look.key}
-                        style={styles.policyLookOption}
-                        onPress={() => {
-                          Haptics.selectionAsync().catch(() => {});
-                          setPolicyLook(look.key);
-                        }}
-                        activeOpacity={0.8}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={`${look.name}: ${look.description}`}
-                      >
-                        <View style={[styles.policyLookPreview, { backgroundColor: sheetColor, borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
-                          {look.key !== 'melt' && look.key !== 'bleed' ? (
-                            <PolicyLookSmallPreview look={look.key} pageColour={pageColour} sheet={sheetColor} />
-                          ) : (
-                          <>
-                          {look.key === 'melt' ? (
-                            <LinearGradient colors={[sheetColor, pageColour]} style={styles.policyLookFade} />
-                          ) : (
-                            <View style={[styles.policyLookWave, { backgroundColor: pageColour }]} />
-                          )}
-                          <View style={[styles.policyLookPage, { backgroundColor: pageColour }]}>
-                            <View style={styles.policyLookLine} />
-                            <View style={[styles.policyLookLine, styles.policyLookLineShort]} />
-                            <View style={styles.policyLookLine} />
-                          </View>
-                          {look.key === 'melt' ? (
-                            <LinearGradient colors={[pageColour, sheetColor]} style={styles.policyLookFade} />
-                          ) : (
-                            <View style={[styles.policyLookWave, styles.policyLookWaveBottom, { backgroundColor: pageColour }]} />
-                          )}
-                          </>
-                          )}
-                        </View>
-                        <Text style={[styles.finishName, { color: selected ? P.text : P.sub }]}>{look.name}</Text>
-                        <Text style={[styles.policyLookDescription, { color: P.sub }]}>{look.description}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-              )}
-
-              {/* Card shape — corners of the service cards and category pills */}
-              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.cardShape')}</Text>
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {tr('providerProfile.ui.theCornersOfYourServiceCards')}
-                </Text>
-                <View style={styles.finishRow}>
-                  {CARD_SHAPES.map(shape => {
-                    const selected = cardShape === shape.key;
-                    const square = shape.key === 'square';
-                    return (
-                      <TouchableOpacity
-                        key={shape.key}
-                        style={styles.finishOption}
-                        onPress={() => {
-                          Haptics.selectionAsync().catch(() => {});
-                          setCardShape(shape.key);
-                        }}
-                        activeOpacity={0.8}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        accessibilityLabel={`${shape.name}: ${shape.description}`}
-                      >
-                        <View style={[styles.shapePreview, { backgroundColor: sheetColor, borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
-                          <View style={styles.shapePillRow}>
-                            <View style={[styles.shapePill, { backgroundColor: accentColor }, square && styles.shapeSquare]} />
-                            <View style={[styles.shapePill, styles.shapePillIdle, square && styles.shapeSquare]} />
-                          </View>
-                          <View style={[styles.shapeCard, square && styles.shapeSquare]}>
-                            <View style={[styles.shapeThumb, { backgroundColor: accentColor }]} />
-                            <View style={styles.shapeLines}>
-                              <View style={styles.shapeLineLong} />
-                              <View style={styles.shapeLineShort} />
-                            </View>
-                          </View>
-                        </View>
-                        <Text style={[styles.finishName, { color: selected ? P.text : P.sub }]}>{shape.name}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
+              {portraitSection}
+              {heroPhotosSection}
+              {policyPicturesSection}
+              {cardShapeSection}
             </>
           )}
 
@@ -1143,40 +1202,7 @@ export default function BrandingScreen({ navigation }: any) {
             />
           )}
 
-          {part === 'layout' && pageStyle === 'typeset' && (
-            // Typeset's section titles: its own heavy capitals, or Serenade's
-            // script in a pill (owner, 2026-12-02).
-            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-              <Text style={[styles.sectionTitle, { color: P.text }]}>Section titles</Text>
-              <Text style={[styles.sectionSub, { color: P.sub }]}>
-                How the titles of your sections are written: About, Policies, Services and the rest.
-              </Text>
-              <View style={styles.titleChoiceRow}>
-                {([false, true] as const).map(script => {
-                  const on = scriptTitles === script;
-                  return (
-                    <TouchableOpacity
-                      key={script ? 'script' : 'caps'}
-                      style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
-                      onPress={() => {
-                        Haptics.selectionAsync().catch(() => {});
-                        setScriptTitles(script);
-                      }}
-                      activeOpacity={0.85}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: on }}
-                      accessibilityLabel={script ? 'Script, as on Serenade' : 'Heavy capitals'}
-                    >
-                      <Text style={[script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }]} numberOfLines={1}>
-                        {script ? 'Book a Service' : 'BOOK A SERVICE'}
-                      </Text>
-                      <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{script ? 'Script' : 'Heavy capitals'}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          )}
+          {part === 'layout' && sectionTitlesSection}
 
           {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
@@ -1583,151 +1609,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Headings inside the full Preview's Options drawer.
+  drawerOverline: { fontFamily: 'BakbakOne-Regular', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
   saveBtnText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,
     color: '#fff',
     letterSpacing: 0.5,
   },
-});
-
-/** The full preview's frame: the preview itself and a close button over the hero. */
-function ProfilePreviewScreen({
-  children,
-  onClose,
-  pageStyle,
-  onPickStyle,
-  isLocked,
-  onLockedPress,
-  accent,
-  renderBar,
-}: {
-  children: React.ReactNode;
-  onClose: () => void;
-  /** Replaces the page styles along the bottom (Custom's Tap Your Page panel). */
-  renderBar?: ((bottomInset: number) => React.ReactNode) | undefined;
-  pageStyle: PageStyleKey;
-  onPickStyle: (key: PageStyleKey) => void;
-  isLocked: (key: PageStyleKey) => boolean;
-  onLockedPress: () => void;
-  accent: string;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const insets = useSafeAreaInsets();
-  const onAccent = isDarkColor(accent) ? '#FFFFFF' : '#1F1A18';
-  const { width: screenWidth } = useWindowDimensions();
-  // The chips row opens on the style they picked, centred, rather than at
-  // Classic (owner, 2026-11-17), and a chip tapped later slides to the middle.
-  const chipsRef = useRef<ScrollViewInstance>(null);
-  const chipFrames = useRef(new Map<PageStyleKey, { x: number; width: number }>());
-  const openedOnPick = useRef(false);
-  const centreChip = useCallback((key: PageStyleKey, animated: boolean) => {
-    const frame = chipFrames.current.get(key);
-    if (!frame) return;
-    chipsRef.current?.scrollTo({ x: Math.max(0, frame.x + frame.width / 2 - screenWidth / 2), animated });
-  }, [screenWidth]);
-  useEffect(() => {
-    if (openedOnPick.current) centreChip(pageStyle, true);
-  }, [pageStyle, centreChip]);
-  return (
-    <View style={previewStyles.root}>
-      {children}
-      <TouchableOpacity
-        style={[previewStyles.close, { top: insets.top + 10 }]}
-        onPress={onClose}
-        hitSlop={10}
-        accessibilityRole="button"
-        accessibilityLabel={tr('providerProfile.ui.closeThePreview')}
-      >
-        <Ionicons name="close" size={22} color="#1F1A18" />
-      </TouchableOpacity>
-      <View style={[previewStyles.badge, { top: insets.top + 14 }]} pointerEvents="none">
-        <Text style={previewStyles.badgeText}>{tr('textSizing.section.preview')}</Text>
-      </View>
-      {/* The page styles along the bottom: a tap swaps the style in place.
-          Picking one here is the same as picking it in Page Style; nothing
-          saves until Save. */}
-      {renderBar ? renderBar(insets.bottom) : (
-      <View style={[previewStyles.bar, { paddingBottom: insets.bottom + 12 }]}>
-        <ScrollView ref={chipsRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={previewStyles.chips}>
-          {PAGE_STYLES.map(style => {
-            const selected = style.key === pageStyle;
-            const locked = isLocked(style.key);
-            return (
-              <TouchableOpacity
-                key={style.key}
-                onLayout={event => {
-                  const { x, width } = event.nativeEvent.layout;
-                  chipFrames.current.set(style.key, { x, width });
-                  // Jump straight to their pick the first time it's laid out.
-                  if (selected && !openedOnPick.current) {
-                    openedOnPick.current = true;
-                    centreChip(style.key, false);
-                  }
-                }}
-                style={[previewStyles.chip, selected && { backgroundColor: accent, borderColor: accent }]}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {});
-                  if (locked) onLockedPress();
-                  else onPickStyle(style.key);
-                }}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${style.name}${locked ? ', locked' : ''}`}
-              >
-                {locked ? <Ionicons name="lock-closed" size={11} color="#FFFFFF" /> : null}
-                <Text style={[previewStyles.chipText, selected && { color: onAccent }]}>{style.name}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-      )}
-    </View>
-  );
-}
-
-const previewStyles = StyleSheet.create({
-  root: { flex: 1 },
-  close: {
-    position: 'absolute',
-    left: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badge: {
-    position: 'absolute',
-    alignSelf: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 100,
-    backgroundColor: 'rgba(20,16,14,0.6)',
-  },
-  badgeText: { fontFamily: 'BakbakOne-Regular', fontSize: 10, letterSpacing: 1.2, color: '#FFFFFF' },
-  bar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingTop: 12,
-    backgroundColor: 'rgba(20,16,14,0.78)',
-  },
-  chips: { gap: 8, paddingHorizontal: 16 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 16,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.45)',
-  },
-  chipText: { fontFamily: 'BakbakOne-Regular', fontSize: 13, color: '#FFFFFF' },
 });
