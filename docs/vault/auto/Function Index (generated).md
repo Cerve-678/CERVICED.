@@ -5,9 +5,9 @@
 
 #generated
 
-**4847 functions** across **761 files**.
+**4848 functions** across **762 files**.
 
-### `src/components/` (69)
+### `src/components/` (70)
 - `AchievementSeal.tsx` — AchievementSeal
 - `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -47,6 +47,7 @@
 - `LogoZoomViewer.tsx` — close · **LogoZoomViewer**
 - `MasonryGrid.tsx` — and · columns · **columnWindow** · component · **masonryColumnsForWidth** · MasonryGridInner · moveWindowTo · type
 - `memoWhileHidden.ts` — **memoWhileHidden**
+- `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `ModernBeautyCalendar.tsx` — generateWeeklyAvailability · handleCalendarDaySelect · handleDateClick · handleExpand · handlePanelPickTime · handleRequestDateChange · handleTimeClick · maxDate · **ModernBeautyCalendar** · navigateMonth · navigateWeek · popupBorder · releaseNote · renderGroup · requestPanel · requestTimesForDate · selectDateFromTap · tooFarAheadNote
 - `MultiBookingSheet.tsx` — cancelSeparateEmergency · confirmSeparateEmergency · depositPolicyArg · goToStep · groupRangeText · groupSchedule · groupServices · groupSlotResolver · handleBack · handleNext · handleSeparateDate · handleSeparateTime · handleSubmit · lengthOf · **MultiBookingSheet** · onAccentColor · separateServicesList · servicesTotal · stepBlocker · toggleSeparate · tokens · totalAddOnsPrice
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
