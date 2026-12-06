@@ -114,6 +114,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
           <ProfileHeroBackdrop
             colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
+            motion={parseThemeKey(provider.profileTheme).motion}
+            contentArea={palette.baseTheme.bg}
             style={StyleSheet.absoluteFill}
           />
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}

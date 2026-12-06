@@ -35,7 +35,7 @@ describe('My Profile logo opens the profile as a plain preview', () => {
     expect(profile).toContain(
       '(canBookProvider && onlineBookingOpen) || (asOwnPreview && viewerChecked && providerDbId !== null)',
     );
-    expect(profile).toContain('onlineBookingPending={provider && !asOwnPreview ? !onlineBookingOpen : false}');
+    expect(profile).toContain('onlineBookingPending: provider && !asOwnPreview ? !onlineBookingOpen : false,');
   });
 });
 
