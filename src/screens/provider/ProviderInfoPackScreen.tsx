@@ -275,6 +275,7 @@ export default function ProviderInfoPackScreen({ navigation }: Props) {
     void loadUpcoming();
   }, [load, loadUpcoming]);
 
+  const showWelcomeOnArrival = welcome.showOnArrival;
   // First visit: the welcome, once per account (users.seen_tours).
   useEffect(() => {
     if (!user?.id) return;
@@ -282,12 +283,12 @@ export default function ProviderInfoPackScreen({ navigation }: Props) {
     resolveTourForUser(TOUR_KEYS.PROVIDER_INFO_PACKS, [{ key: 'welcome' }], user.id)
       .then(decision => {
         if (!alive || !decision.show) return;
-        welcome.showOnArrival();
+        showWelcomeOnArrival();
         void recordTourSeen(TOUR_KEYS.PROVIDER_INFO_PACKS, user.id);
       })
       .catch(error => logger.error('[InfoPacks] welcome check failed:', error));
     return () => { alive = false; };
-  }, [user?.id, welcome.showOnArrival]);
+  }, [user?.id, showWelcomeOnArrival]);
 
   // ── Form helpers ──
   const isFirstPack = packs.length === 0;

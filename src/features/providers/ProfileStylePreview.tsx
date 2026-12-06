@@ -387,7 +387,8 @@ export function ProfileStylePreview({
         : lines(barColour, widths)}
     </AboutWithPortrait>
   );
-  const categories = content?.categories ?? [];
+  // Memoised: a fresh [] each render re-ran the effect below every render.
+  const categories = useMemo(() => content?.categories ?? [], [content?.categories]);
   const [selectedCategory, setSelectedCategory] = useState(categories[0] ?? "");
   useEffect(() => {
     if (categories.length > 0 && !categories.includes(selectedCategory)) setSelectedCategory(categories[0] ?? "");

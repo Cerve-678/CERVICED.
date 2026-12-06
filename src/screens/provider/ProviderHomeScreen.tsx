@@ -1312,7 +1312,7 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
       Animated.spring(sheetY,     { toValue: 0,   useNativeDriver: true, damping: 26, stiffness: 320, mass: 0.9 }),
       Animated.timing(backdropOp, { toValue: 1,   duration: 180,         useNativeDriver: true }),
     ]).start();
-  }, [sheetY, backdropOp]);
+  }, [sheetY, backdropOp, screenHeight]);
 
   const closeSheet = useCallback(() => {
     tap();
@@ -1586,6 +1586,7 @@ export default function ProviderHomeScreen({ navigation, route }: Props) {
       if (!knownProviderId) void loadBookings(showInitialLoad);
     });
     return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- myProviderId re-runs this when the id changes; the body reads it through providerIdRef
   }, [loadBookings, myProviderId, myProviderIdStatus]));
 
   useEffect(() => {

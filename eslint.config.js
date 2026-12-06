@@ -35,14 +35,18 @@ module.exports = [
       // (383 of the 472 hits are `refs`), setState inside an effect to sync
       // from props. They are advisory until the compiler is adopted, so they
       // stay visible as warnings rather than failing every PR on code that
-      // predates them. `rules-of-hooks` and `exhaustive-deps` are untouched
-      // and still enforced.
+      // predates them. `rules-of-hooks` is untouched and still enforced.
       'react-hooks/refs': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
       'react-hooks/preserve-manual-memoization': 'warn',
       'react-hooks/immutability': 'warn',
       'react-hooks/purity': 'warn',
       'react-hooks/use-memo': 'warn',
+      // A missing dependency leaves a callback reading old values (a stale
+      // `t` kept showing the previous language), so it fails the build. A
+      // dependency left out on purpose needs an eslint-disable-next-line
+      // comment that says why.
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   {

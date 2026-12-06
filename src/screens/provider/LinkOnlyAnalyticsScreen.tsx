@@ -115,7 +115,7 @@ export default function LinkOnlyAnalyticsScreen() {
     { label: t('providerProfile.analytics.tile.instagram'), value: totals.instagramTaps,     icon: 'logo-instagram', color: CHART.pink },
     { label: t('providerProfile.analytics.tile.saves'),          value: saves ?? 0,               icon: 'bookmark',       color: accent },
     { label: t('providerProfile.ui.joinNudges'),    value: totals.joinNudges,        icon: 'megaphone',      color: CHART.amber },
-  ], [totals, saves, accent]);
+  ], [totals, saves, accent, t]);
 
   return (
     <ThemedBackground style={styles.flex}>

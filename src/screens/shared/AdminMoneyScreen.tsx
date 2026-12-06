@@ -138,6 +138,8 @@ export default function AdminMoneyScreen({ navigation }: any) {
     );
   }, [picked, load, showAlert, showConfirm]);
 
+  // "Now" is when this data arrived, so ages don't tick between loads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- data is the trigger, see above
   const now = useMemo(() => new Date(), [data]);
   const failed = useMemo(() => (data?.failed ?? []).map(f => describeFailedPayout(f, now)), [data, now]);
   const anyQueued = failed.some(f => f.queued);
