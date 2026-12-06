@@ -2920,6 +2920,16 @@ const handlePaymentSuccess = useCallback(async () => {
     [bookingSummary.providers, itemsByProvider],
   );
 
+  // Each provider's cards, worked out once per change to the cart or its
+  // times. Built inside renderCartProviderRow instead, every section got a
+  // new array whenever that callback changed (collapsing one provider, the
+  // just-added scroll), which beat CartProviderSection's memo and redrew
+  // every card in the basket for a change to one section.
+  const renderUnitsByProvider = useMemo(
+    () => new Map(cartProviderRows.map(([providerName, providerItems]) => [providerName, buildRenderUnits(providerItems)] as const)),
+    [cartProviderRows, buildRenderUnits],
+  );
+
   const scrollTargetRef = useRef<CartScrollTarget | null>(null);
   scrollTargetRef.current = scrollTarget;
 
@@ -2988,7 +2998,7 @@ const handlePaymentSuccess = useCallback(async () => {
         providerName={providerName}
         providerItems={providerItems}
         providerData={providerData}
-        renderUnits={buildRenderUnits(providerItems)}
+        renderUnits={renderUnitsByProvider.get(providerName) ?? buildRenderUnits(providerItems)}
         collapsible={cartProviderRows.length > 1}
         isCollapsed={cartProviderRows.length > 1 && collapsedProviders.has(providerName)}
         issuesByItemId={displayedItemIssues}
@@ -3007,6 +3017,7 @@ const handlePaymentSuccess = useCallback(async () => {
   }, [
     bookingSummary.providers,
     buildRenderUnits,
+    renderUnitsByProvider,
     cartProviderRows.length,
     collapsedProviders,
     displayedItemIssues,

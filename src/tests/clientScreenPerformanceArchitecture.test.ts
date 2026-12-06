@@ -127,6 +127,16 @@ describe('client screen performance contracts', () => {
     expect(source).not.toContain('{Object.entries(itemsByProvider).map(');
   });
 
+  it("hands each cart section the same cards until the cart itself changes", () => {
+    const source = readScreen('CartScreen');
+    // Built once per cart change, not inside the row renderer, so a section
+    // whose services didn't change keeps its memo when the list redraws.
+    expect(source).toContain('const renderUnitsByProvider = useMemo(');
+    expect(source).toContain('[cartProviderRows, buildRenderUnits],');
+    expect(source).toContain('renderUnits={renderUnitsByProvider.get(providerName) ?? buildRenderUnits(providerItems)}');
+    expect(source.indexOf('const renderUnitsByProvider = useMemo(')).toBeLessThan(source.indexOf('const renderCartProviderRow = useCallback'));
+  });
+
   it('uses an explicit public projection for provider discovery lists', () => {
     const source = readDatabaseLayer();
     const providerListSection = source.slice(
