@@ -5,7 +5,7 @@
 
 #generated
 
-**4846 functions** across **761 files**.
+**4847 functions** across **761 files**.
 
 ### `src/components/` (69)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -569,7 +569,7 @@
 - `authProfileSnapshot.ts` — **clearAuthProfileSnapshot** · **readAuthProfileSnapshot** · **saveAuthProfileSnapshot**
 - `AvailabilityService.ts` — findBackToBackSlotsForDate · firstOpen · offer · rather
 - `biometricService.ts` — **authenticateWithBiometrics** · **disableBiometric** · **forgetUsedBiometricSignIn** · **getBiometricLabel** · **isBiometricAvailable** · **isBiometricEnabled** · **isBiometricEnabledFor** · isFaceIdCancelOrFail · **saveBiometricSignIn** · **turnOnBiometric** · **unlockBiometricSignIn**
-- `bookingService.ts` — **applyRescheduleRequestRow** · **fetchBookingsFromSupabase** · **readBookingVenue**
+- `bookingService.ts` — **applyRescheduleRequestRow** · **calculateDepositPence** · **fetchBookingsFromSupabase** · **readBookingVenue**
 - `clientLocationService.ts` — deviceLocation · **isNeighbourhood** · placeLocation · **planClientLocation** · readPhoneLocationChoice · **resolveClientLocation** · **savePhoneLocationChoice**
 - `deviceCalendarService.ts` — **addAppointmentToCalendar** · **clearDiaryCalendars** · **createBookingEvent** · **deleteBookingEvent** · **getCalendarAccess** · **getDeviceCalendars** · **getDiaryCalendarIds** · **getDiaryEvents** · **getOrCreateCervicedCalendar** · **getWritableCalendars** · **isWritableCalendar** · **requestCalendarAccess** · **setDiaryCalendarIds** · toAccess · **updateBookingEvent**
 - `directoryListingService.ts` — **getDirectoryListingDetail**

@@ -14,6 +14,7 @@ import type { ProviderLocationData } from './databaseService';
 import { getMyBookings } from './databaseService';
 import { formatTime12, formatShortDate, formatDurationMinutes } from '../utils/dateUtils';
 import { mapDbPaymentStatus } from '../features/bookings/paymentStatus';
+import { toPence } from '../features/cart/platformFee';
 
 
 export interface DepositPolicy {
@@ -38,6 +39,22 @@ export interface PaymentInfo {
 
 export const DEPOSIT_PERCENTAGE = 20; // 20% deposit
 
+/**
+ * The deposit in whole pence, rounded exactly like prepare_checkout's
+ * LEAST(subtotal, round(subtotal * pct / 100, 2)): half a penny rounds up.
+ * Working in floating-point pounds doesn't: 25% of £34.30 is 857.4999…p in
+ * binary, which rounded down to £8.57 while the card was charged £8.58, and
+ * checkout then reported a price change that never happened.
+ */
+export function calculateDepositPence(totalPence: number, policy: DepositPolicy): number {
+  if (totalPence <= 0) return 0;
+  if (policy.type === 'fixed') return Math.min(toPence(policy.amount), totalPence);
+  // pence × percentage is the deposit in hundredths of a penny. Snap off the
+  // float noise first (33.3 has no exact binary form), then round half up.
+  const hundredths = Math.round(totalPence * policy.amount * 1e6) / 1e6;
+  return Math.min(totalPence, Math.floor((hundredths + 50) / 100));
+}
+
 export class BookingService {
   /**
    * Calculate deposit amount.
@@ -46,13 +63,10 @@ export class BookingService {
    * For 'percentage' type, the deposit is that percentage of totalAmount.
    */
   static calculateDeposit(totalAmount: number, policyOrPercentage: DepositPolicy | number = DEPOSIT_PERCENTAGE): number {
-    if (typeof policyOrPercentage === 'number') {
-      return Math.round((totalAmount * policyOrPercentage) / 100 * 100) / 100;
-    }
-    if (policyOrPercentage.type === 'fixed') {
-      return Math.round(Math.min(policyOrPercentage.amount, totalAmount) * 100) / 100;
-    }
-    return Math.round((totalAmount * policyOrPercentage.amount) / 100 * 100) / 100;
+    const policy: DepositPolicy = typeof policyOrPercentage === 'number'
+      ? { type: 'percentage', amount: policyOrPercentage }
+      : policyOrPercentage;
+    return calculateDepositPence(toPence(totalAmount), policy) / 100;
   }
 
   /**
@@ -60,7 +74,7 @@ export class BookingService {
    */
   static calculateRemainingBalance(totalAmount: number, policyOrPercentage: DepositPolicy | number = DEPOSIT_PERCENTAGE): number {
     const deposit = this.calculateDeposit(totalAmount, policyOrPercentage);
-    return Math.round((totalAmount - deposit) * 100) / 100;
+    return (toPence(totalAmount) - toPence(deposit)) / 100;
   }
 
   /**
