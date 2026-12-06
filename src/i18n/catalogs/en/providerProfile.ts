@@ -758,6 +758,7 @@ export const providerProfile = {
   'providerProfile.ui.previewStylePosition': '{position} of {total}',
   'providerProfile.ui.previewShowStyles': 'Show the page styles',
   'providerProfile.ui.previewHideStyles': 'Hide the page styles',
+  'providerProfile.ui.previewStyleLocked': '{style}, locked',
   'providerProfile.ui.pricingTeam': 'Pricing & Team',
   'providerProfile.ui.productsIWorkWith': 'Products I Work With',
   'providerProfile.ui.putThemInAnInfoPack':

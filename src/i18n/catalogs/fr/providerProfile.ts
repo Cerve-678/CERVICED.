@@ -762,6 +762,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.previewStylePosition': '{position} sur {total}',
   'providerProfile.ui.previewShowStyles': 'Afficher les styles de page',
   'providerProfile.ui.previewHideStyles': 'Masquer les styles de page',
+  'providerProfile.ui.previewStyleLocked': '{style}, verrouillé',
   'providerProfile.ui.pricingTeam': 'Tarifs et équipe',
   'providerProfile.ui.productsIWorkWith': "Produits que j'utilise",
   'providerProfile.ui.putThemInAnInfoPack':

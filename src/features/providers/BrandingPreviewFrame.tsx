@@ -6,13 +6,12 @@
  * settings; nothing here saves.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import type { ScrollViewInstance } from 'react-native';
+import { Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { MiniProfile } from '../../components/PageStylePicker';
-import { PAGE_STYLES, getPageStyle, type PageStyleKey } from '../../constants/pageStyles';
+import { PAGE_STYLES, getPageStyle, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';
 
@@ -26,6 +25,11 @@ const MINI_WIDTH = 116;
 const MINI_HEIGHT = 180;
 const RAIL_THUMB_HEIGHT = Math.round((RAIL_THUMB * MINI_HEIGHT) / MINI_WIDTH);
 const BAR_HEIGHT = 84;
+// Each style in the column is a fixed height (gap above, drawing, name), so
+// the list can jump straight to any of them without measuring.
+const RAIL_GAP = 10;
+const RAIL_NAME_HEIGHT = 18;
+const RAIL_ITEM_HEIGHT = RAIL_GAP + RAIL_THUMB_HEIGHT + RAIL_NAME_HEIGHT;
 
 /** The Branding screen's own colours, for the column, the bar and the drawer. */
 export interface BrandingPreviewPalette {
@@ -95,21 +99,57 @@ export function BrandingPreviewFrame({
   const railX = rail.interpolate({ inputRange: [0, 1], outputRange: [RAIL_WIDTH, 0] });
 
   const style = getPageStyle(pageStyle);
-  const position = PAGE_STYLES.findIndex(s => s.key === pageStyle) + 1;
+  const pickedIndex = PAGE_STYLES.findIndex(s => s.key === pageStyle);
+  const position = pickedIndex + 1;
 
-  // The column opens on the style they picked, centred, and a style tapped
-  // later slides to the middle.
-  const railRef = useRef<ScrollViewInstance>(null);
-  const thumbFrames = useRef(new Map<PageStyleKey, { y: number; height: number }>());
-  const openedOnPick = useRef(false);
-  const centreThumb = useCallback((key: PageStyleKey, animated: boolean) => {
-    const frame = thumbFrames.current.get(key);
-    if (!frame) return;
-    railRef.current?.scrollTo({ y: Math.max(0, frame.y + frame.height / 2 - railViewport / 2), animated });
-  }, [railViewport]);
+  // The column opens on the style they picked and a style tapped later slides
+  // to the middle. Only the styles near the screen are drawn.
+  const railRef = useRef<FlatList<PageStyle>>(null);
+  const railRows = Math.max(1, Math.floor(railViewport / RAIL_ITEM_HEIGHT));
+  // The first pick is placed by initialScrollIndex; later ones slide in.
+  const shownStyle = useRef(pageStyle);
   useEffect(() => {
-    if (openedOnPick.current) centreThumb(pageStyle, true);
-  }, [pageStyle, centreThumb]);
+    if (shownStyle.current === pageStyle) return;
+    shownStyle.current = pageStyle;
+    if (pickedIndex >= 0) railRef.current?.scrollToIndex({ index: pickedIndex, viewPosition: 0.5, animated: true });
+  }, [pageStyle, pickedIndex]);
+  const renderThumb = useCallback(({ item }: { item: PageStyle }) => {
+    const selected = item.key === pageStyle;
+    const locked = isLocked(item.key);
+    return (
+      <TouchableOpacity
+        style={previewStyles.railItem}
+        onPress={() => {
+          Haptics.selectionAsync().catch(() => {});
+          if (locked) onLockedPress();
+          else onPickStyle(item.key);
+        }}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        accessibilityLabel={locked ? tr('providerProfile.ui.previewStyleLocked', { style: item.name }) : item.name}
+      >
+        <View style={[previewStyles.thumb, { borderColor: selected ? P.text : P.border }, selected && previewStyles.thumbOn, locked && previewStyles.thumbLocked]}>
+          <View style={previewStyles.thumbScale} pointerEvents="none">
+            <MiniProfile
+              style={item}
+              gradient={thumb.gradient}
+              accent={thumb.accent}
+              sheet={thumb.sheet}
+              cardColour={thumb.cardColour}
+              backgroundImage={thumb.backgroundImage}
+            />
+          </View>
+          {locked ? (
+            <View style={previewStyles.thumbLock}>
+              <Ionicons name="lock-closed" size={10} color="#FFFFFF" />
+            </View>
+          ) : null}
+        </View>
+        <Text style={[previewStyles.thumbName, { color: selected ? P.text : P.sub }]} numberOfLines={1}>{item.name}</Text>
+      </TouchableOpacity>
+    );
+  }, [pageStyle, isLocked, onLockedPress, onPickStyle, P, thumb.gradient, thumb.accent, thumb.sheet, thumb.cardColour, thumb.backgroundImage]);
 
   const toggleOptions = () => {
     Haptics.selectionAsync().catch(() => {});
@@ -122,7 +162,11 @@ export function BrandingPreviewFrame({
       {children}
       <TouchableOpacity
         style={[previewStyles.close, { top: insets.top + 10 }]}
-        onPress={onClose}
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+          onClose();
+        }}
+        activeOpacity={0.7}
         hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel={tr('providerProfile.ui.closeThePreview')}
@@ -144,54 +188,20 @@ export function BrandingPreviewFrame({
             ]}
             pointerEvents={railVisible ? 'auto' : 'none'}
           >
-            <ScrollView ref={railRef} showsVerticalScrollIndicator={false} contentContainerStyle={previewStyles.railContent}>
-              {PAGE_STYLES.map(item => {
-                const selected = item.key === pageStyle;
-                const locked = isLocked(item.key);
-                return (
-                  <TouchableOpacity
-                    key={item.key}
-                    onLayout={event => {
-                      const { y, height } = event.nativeEvent.layout;
-                      thumbFrames.current.set(item.key, { y, height });
-                      // Jump straight to their pick the first time it's laid out.
-                      if (selected && !openedOnPick.current) {
-                        openedOnPick.current = true;
-                        centreThumb(item.key, false);
-                      }
-                    }}
-                    onPress={() => {
-                      Haptics.selectionAsync().catch(() => {});
-                      if (locked) onLockedPress();
-                      else onPickStyle(item.key);
-                    }}
-                    activeOpacity={0.85}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={`${item.name}${locked ? ', locked' : ''}`}
-                  >
-                    <View style={[previewStyles.thumb, { borderColor: selected ? P.text : P.border }, selected && previewStyles.thumbOn, locked && previewStyles.thumbLocked]}>
-                      <View style={previewStyles.thumbScale} pointerEvents="none">
-                        <MiniProfile
-                          style={item}
-                          gradient={thumb.gradient}
-                          accent={thumb.accent}
-                          sheet={thumb.sheet}
-                          cardColour={thumb.cardColour}
-                          backgroundImage={thumb.backgroundImage}
-                        />
-                      </View>
-                      {locked ? (
-                        <View style={previewStyles.thumbLock}>
-                          <Ionicons name="lock-closed" size={10} color="#FFFFFF" />
-                        </View>
-                      ) : null}
-                    </View>
-                    <Text style={[previewStyles.thumbName, { color: selected ? P.text : P.sub }]} numberOfLines={1}>{item.name}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
+            <FlatList
+              ref={railRef}
+              data={PAGE_STYLES}
+              keyExtractor={item => item.key}
+              renderItem={renderThumb}
+              extraData={pageStyle}
+              getItemLayout={(_, index) => ({ length: RAIL_ITEM_HEIGHT, offset: RAIL_ITEM_HEIGHT * index, index })}
+              // Opens with their pick about the middle of the column.
+              initialScrollIndex={Math.max(0, Math.min(pickedIndex - Math.floor(railRows / 2), PAGE_STYLES.length - railRows))}
+              initialNumToRender={railRows + 2}
+              windowSize={5}
+              showsVerticalScrollIndicator={false}
+              ListFooterComponent={<View style={{ height: RAIL_GAP }} />}
+            />
           </Animated.View>
           {/* Tucks the column away, to see the whole page. */}
           <Animated.View
@@ -204,7 +214,8 @@ export function BrandingPreviewFrame({
                 Haptics.selectionAsync().catch(() => {});
                 setRailShown(shown => !shown);
               }}
-              hitSlop={8}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 12, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel={tr(railShown ? 'providerProfile.ui.previewHideStyles' : 'providerProfile.ui.previewShowStyles')}
             >
@@ -218,7 +229,7 @@ export function BrandingPreviewFrame({
           >
             <TouchableOpacity
               onPress={toggleOptions}
-              activeOpacity={0.9}
+              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityState={{ expanded: optionsOpen }}
               accessibilityLabel={`${style.name}, ${tr('providerProfile.ui.previewOptions')}`}
@@ -240,6 +251,11 @@ export function BrandingPreviewFrame({
               </View>
             </TouchableOpacity>
             <ScrollView
+              // Tucked away, the settings are off screen: keep screen readers
+              // and stray touches out of them until the drawer is up.
+              pointerEvents={optionsOpen ? 'auto' : 'none'}
+              importantForAccessibility={optionsOpen ? 'auto' : 'no-hide-descendants'}
+              accessibilityElementsHidden={!optionsOpen}
               style={[previewStyles.drawerBody, { borderTopColor: P.border }]}
               contentContainerStyle={[previewStyles.drawerContent, { paddingBottom: insets.bottom + 24 }]}
               showsVerticalScrollIndicator={false}
@@ -286,7 +302,7 @@ const previewStyles = StyleSheet.create({
     shadowRadius: 14,
     shadowOffset: { width: -4, height: 0 },
   },
-  railContent: { alignItems: 'center', gap: 10, paddingVertical: 10 },
+  railItem: { height: RAIL_ITEM_HEIGHT, paddingTop: RAIL_GAP, alignItems: 'center' },
   thumb: {
     width: RAIL_THUMB,
     height: RAIL_THUMB_HEIGHT,
@@ -306,11 +322,11 @@ const previewStyles = StyleSheet.create({
     position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9,
     backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center',
   },
-  thumbName: { fontFamily: 'BakbakOne-Regular', fontSize: 10, marginTop: 4, maxWidth: RAIL_WIDTH - 8, textAlign: 'center' },
+  thumbName: { fontFamily: 'BakbakOne-Regular', fontSize: 11, lineHeight: 14, marginTop: 4, maxWidth: RAIL_WIDTH - 8, textAlign: 'center' },
   railTab: {
     position: 'absolute',
     right: RAIL_WIDTH,
-    width: 26,
+    width: 32,
     height: 60,
     borderTopLeftRadius: 12,
     borderBottomLeftRadius: 12,
