@@ -133,6 +133,37 @@ const CATEGORY_KEYWORDS: [ServiceCategory, string[]][] = [
 ];
 
 /**
+ * The words that say a business does this category, for matching free text
+ * (a directory listing's imported service type), with any word already
+ * covered by a shorter one dropped: "nail" covers "nails" and "nail art".
+ */
+export function categoryKeywords(category: string): string[] {
+  const words = CATEGORY_KEYWORDS.find(([c]) => c === category)?.[1] ?? [];
+  return words.filter(w => !words.some(other => other !== w && w.includes(other)));
+}
+
+/** Phrases holding a category's keyword that mean something else: laser
+ *  hair removal isn't hair, permanent makeup (brows, lips) isn't a makeup
+ *  artist, hair botox isn't aesthetics. */
+const CATEGORY_FALSE_FRIENDS: Partial<Record<string, string[]>> = {
+  HAIR: ['hair removal'],
+  MUA: ['permanent makeup', 'permanent make-up', 'permanent make up'],
+  AESTHETICS: ['hair botox'],
+};
+
+/** Whether free text (a listing's imported service type) says the business
+ *  does this category: one of categoryKeywords, outside a false friend. */
+export function textNamesCategory(text: string | null | undefined, category: string): boolean {
+  let lower = (text ?? '').toLowerCase();
+  for (const phrase of CATEGORY_FALSE_FRIENDS[category] ?? []) lower = lower.split(phrase).join(' ');
+  // At the start of a word ("lash" in "lashes", "eyelash" in "eyelashes"),
+  // never inside one; a keyword of three letters or fewer must be the whole
+  // word ("mua", not "muay").
+  const words = CATEGORY_KEYWORDS.find(([c]) => c === category)?.[1] ?? [];
+  return words.some(k => new RegExp(`(^|[^a-z])${k}${k.length <= 3 ? '([^a-z]|$)' : ''}`).test(lower));
+}
+
+/**
  * The places to match, most specific first: the phrase as typed, then with a
  * mistyped compass word or place fixed ("weat london", "hackny"), then a
  * region's areas ("east

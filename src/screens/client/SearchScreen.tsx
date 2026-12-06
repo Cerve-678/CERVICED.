@@ -48,7 +48,7 @@ import { CityMultiSelect } from '../../components/CityMultiSelect';
 import { SpecialityMultiSelect } from '../../components/SpecialityMultiSelect';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
-import { filtersAllowDirectoryListings } from '../../features/providers/directoryListings';
+import { filtersAllowDirectoryListings, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
@@ -95,6 +95,14 @@ interface ProviderCardData {
   /** A business that hasn't joined CERVICED (see directoryListings.ts) —
    *  shown after every bookable provider, keyed and opened by its uuid. */
   isListing: boolean;
+  /** A listing's own category, so a tab it reached through its service
+   *  type ("… & lashes" on the Lashes tab) lists it after the tab's own. */
+  listingCategory: string | null;
+  /** What the Speciality filter matches a listing against: every
+   *  speciality read from its service type (the card shows the first few)
+   *  plus the app's name for any worded differently. Empty for providers,
+   *  whose specialities come from the facets read. */
+  listingSpecialities: string[];
   estimatedWait: string;
   // Real £min–£max from this provider's active services, resolved via a
   // batched fetch (see providersWithPriceRange below) — null until resolved
@@ -315,9 +323,12 @@ type Props = NativeStackScreenProps<ExploreStackParamList, 'Search'>;
 
 
 // ── Directory listings — businesses not on CERVICED yet. They have no
-// rating, prices, availability or coordinates, so those fields stay empty
-// and the filters that need them drop listings (filtersAllowDirectoryListings).
+// rating, prices or availability, so those fields stay empty and the filters
+// that need them drop listings (filtersAllowDirectoryListings). Specialities
+// come from the imported service type; a map point only where the area was
+// precise (see supabase/listing_area_points.sql).
 function mapListingToCardData(l: DirectoryListingRow): ProviderCardData {
+  const specialities = listingSpecialities(l.custom_service_type);
   return {
     id: l.id,
     providerId: l.id,
@@ -326,19 +337,21 @@ function mapListingToCardData(l: DirectoryListingRow): ProviderCardData {
     logo: l.logo_url ? { uri: l.logo_url } : null,
     location: l.location_text ?? '',
     cityKeys: cityFilterKeys(l.location_text, []),
-    latitude: null,
-    longitude: null,
+    latitude: l.latitude == null ? null : Number(l.latitude),
+    longitude: l.longitude == null ? null : Number(l.longitude),
     distanceMiles: null,
     rating: 0,
     reviewCount: 0,
     isLinkOnly: false,
     isListing: true,
+    listingCategory: l.service_category,
+    listingSpecialities: listingSpecialityMatchText(specialities),
     estimatedWait: '',
     priceRange: null,
     priceTier: null,
     priceBands: [],
     businessType: null,
-    specialties: [],
+    specialties: specialities.slice(0, SEARCH_CARD_MAX_SPECIALITIES),
     availability: null,
     walkInsWelcome: false,
     groupBookingsAvailable: false,
@@ -746,6 +759,8 @@ export default function SearchScreen({ navigation, route }: Props) {
       rating: p.rating, reviewCount: p.review_count,
       isLinkOnly: p.booking_mode === 'external',
       isListing: false,
+      listingCategory: null,
+      listingSpecialities: [],
       estimatedWait: '10–15 min',
       // Resolved separately once the batched price-range fetch returns —
       // see providersWithPriceRange below. price_tier is kept purely for
@@ -888,6 +903,53 @@ export default function SearchScreen({ navigation, route }: Props) {
       };
     });
   }, [providerData, userCoords]);
+
+  // ── Listings ("Not on CERVICED yet"), filtered on their own: thousands of
+  // them, judged only on area, speciality and distance, so none of the price
+  // or availability lookups landing for providers should re-run this.
+  // Miles to each listing that has a map point, without copying the cards.
+  const listingMilesById = useMemo(() => {
+    const miles = new Map<string, number>();
+    if (!userCoords) return miles;
+    for (const l of listingData) {
+      if (l.latitude == null || l.longitude == null) continue;
+      miles.set(l.id, getDistanceKm(userCoords.latitude, userCoords.longitude, l.latitude, l.longitude) * KM_TO_MILES);
+    }
+    return miles;
+  }, [listingData, userCoords]);
+
+  // Speciality matches, worked out once per chip selection (the fuzzy match
+  // is the costly part), like specialityMatchIds for providers.
+  const listingSpecialityMatchIds = useMemo(() => {
+    const selected = activeFilters.specialty;
+    if (!selected?.length) return null;
+    const ids = new Set<string>();
+    for (const l of listingData) {
+      if (l.listingSpecialities.length && matchesAnySpeciality(l.listingSpecialities, selected)) ids.add(l.id);
+    }
+    return ids;
+  }, [listingData, activeFilters.specialty]);
+
+  const visibleListings = useMemo(() => {
+    const cities = activeFilters.city ?? [];
+    const maxMiles = activeFilters.distance && activeFilters.distance < 999 ? activeFilters.distance : null;
+    const tabCategory = selectedFilter !== 'All' ? CATEGORY_CODE_MAP[selectedFilter] : undefined;
+    const own: ProviderCardData[] = [];
+    const named: ProviderCardData[] = [];
+    for (const l of listingData) {
+      if (cities.length && !matchesCityFilter(cities, l.cityKeys)) continue;
+      if (listingSpecialityMatchIds && !listingSpecialityMatchIds.has(l.id)) continue;
+      // No point (an area like "London" on its own) is no match, as for a provider.
+      if (maxMiles != null && !((listingMilesById.get(l.id) ?? Infinity) <= maxMiles)) continue;
+      // On a tab, the tab's own listings first; ones whose service type also names it after.
+      (tabCategory && l.listingCategory !== tabCategory ? named : own).push(l);
+    }
+    const out = named.length ? own.concat(named) : own;
+    if (activeFilters.sortBy === 'distance') {
+      out.sort((a, b) => (listingMilesById.get(a.id) ?? Infinity) - (listingMilesById.get(b.id) ?? Infinity));
+    }
+    return out;
+  }, [listingData, listingMilesById, listingSpecialityMatchIds, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
 
   // Real availability status per provider slug, AND (when the hair-type
   // filter is active) whether each provider matches it, resolved via ONE
@@ -1261,12 +1323,8 @@ export default function SearchScreen({ navigation, route }: Props) {
 
     // Listings always come after every bookable provider, whatever the sort.
     if (!filtersAllowDirectoryListings(activeFilters)) return list;
-    const cities = activeFilters.city ?? [];
-    const listings = cities.length
-      ? listingData.filter(p => matchesCityFilter(cities, p.cityKeys))
-      : listingData;
-    return listings.length ? [...list, ...listings] : list;
-  }, [providersWithSpecialties, listingData, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
+    return visibleListings.length ? [...list, ...visibleListings] : list;
+  }, [providersWithSpecialties, visibleListings, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
 
   // "In search" on a link-only provider's Analytics. Counted once per provider
   // per search (query + category), and only once the result set has settled —
