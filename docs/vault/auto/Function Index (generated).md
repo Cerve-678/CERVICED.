@@ -5,7 +5,7 @@
 
 #generated
 
-**4848 functions** across **761 files**.
+**4848 functions** across **762 files**.
 
 ### `src/components/` (69)
 - `AchievementSeal.tsx` — AchievementSeal

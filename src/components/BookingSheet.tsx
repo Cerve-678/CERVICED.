@@ -27,7 +27,7 @@ import { ModernBeautyCalendar } from './ModernBeautyCalendar';
 import { EmergencyBookingPrompt } from './EmergencyBookingPrompt';
 import { AvailabilityService } from '../services/AvailabilityService';
 import type { EmergencyReason } from '../services/AvailabilityService';
-import type { EmergencyRequest } from '../contexts/CartContext';
+import type { EmergencyRequest } from '../types/cart';
 import { BookingService, DepositPolicy } from '../services/bookingService';
 import {
   getProviderBookingPoliciesById,
