@@ -691,6 +691,15 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishSwatches': "Cinco franjas verticales, como esmaltes de uñas en fila",
   'providerProfile.ui.heroFinishDuo': "Mitad de un color, mitad del otro",
   'providerProfile.ui.heroFinishIntoPage': "Tu primer color fundiéndose con el color de tu página",
+  'providerProfile.ui.movingBackground': "Fondo en movimiento",
+  'providerProfile.ui.somethingMovingGentlyBehindYourName': "Algo que se mueve suavemente detrás de tu nombre. Se queda quieto para quien haya desactivado el movimiento en su teléfono.",
+  'providerProfile.ui.heroMotionNone': "Nada se mueve, solo tu acabado",
+  'providerProfile.ui.heroMotionLava': "Dos formas suaves de tus colores flotando despacio, como una lámpara de lava",
+  'providerProfile.ui.heroMotionBokeh': "Círculos de luz desenfocados que flotan, como las luces detrás de un retrato",
+  'providerProfile.ui.heroMotionBubbles': "Pequeñas burbujas transparentes que suben despacio y se desvanecen",
+  'providerProfile.ui.heroMotionButterfly': "Una mariposa de trazo fino llega, se posa cerca de tu nombre y se va volando",
+  'providerProfile.ui.heroMotionSparkle': "Pequeñas estrellas que brillan alrededor de tu nombre",
+  'providerProfile.ui.heroMotionFlow': "Tus dos colores fluyendo despacio el uno sobre el otro",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Cómo te contactan los clientes con reserva y tus datos para ellos',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

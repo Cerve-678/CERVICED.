@@ -38,6 +38,10 @@ import {
   resolveProviderTheme,
   DEFAULT_HERO_FINISH,
   heroFinishAfterBackgroundChange,
+  HERO_MOTIONS,
+  DEFAULT_HERO_MOTION,
+  LINK_ONLY_HERO_MOTIONS,
+  type HeroMotion,
   HERO_FINISHES,
   LINK_ONLY_HERO_FINISHES,
   LINK_ONLY_THEMES,
@@ -153,6 +157,7 @@ export default function BrandingScreen({ navigation }: any) {
   const [customAccent, setCustomAccent]       = useState('#D98BA6');
   const [sheetColor, setSheetColor]           = useState(SHEET_BG);
   const [heroFinish, setHeroFinish]           = useState<HeroFinish>(DEFAULT_HERO_FINISH);
+  const [heroMotion, setHeroMotion]           = useState<HeroMotion>(DEFAULT_HERO_MOTION);
   // True once the provider has chosen a finish (or saved one other than the
   // default), so picking another background no longer switches it to Sheen.
   const finishPickedRef = useRef(false);
@@ -241,7 +246,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles, motion: cachedMotion } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -250,6 +255,7 @@ export default function BrandingScreen({ navigation }: any) {
         setScriptTitles(cachedScriptTitles);
         setSheetColor(sheet);
         setHeroFinish(finish);
+        setHeroMotion(cachedMotion);
         finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
         const custom = decodeCustomTheme(base);
         if (custom) {
@@ -276,7 +282,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles, motion: savedMotion } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -285,6 +291,7 @@ export default function BrandingScreen({ navigation }: any) {
           setScriptTitles(savedScriptTitles);
           setSheetColor(sheet);
           setHeroFinish(finish);
+          setHeroMotion(savedMotion);
           finishPickedRef.current = finish !== DEFAULT_HERO_FINISH;
           const custom = decodeCustomTheme(base);
           if (custom) {
@@ -497,7 +504,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, heroMotion);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -550,7 +557,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -563,6 +570,7 @@ export default function BrandingScreen({ navigation }: any) {
     customChoices,
     monogramLetters,
     scriptTitles,
+    heroMotion,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -702,7 +710,7 @@ export default function BrandingScreen({ navigation }: any) {
                 />
               </>
             ) : (
-              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
+              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
             )}
             {/* Opens the full preview: the top of the profile as clients
                 will see it with these choices, saved or not. */}
@@ -1021,6 +1029,53 @@ export default function BrandingScreen({ navigation }: any) {
                           )}
                         </View>
                         <Text style={[styles.finishName, { color: selected ? P.text : P.sub }]}>{f.name}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+
+              {/* Moving background — something moving gently behind the name */}
+              <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+                <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.movingBackground')}</Text>
+                <Text style={[styles.sectionSub, { color: P.sub }]}>
+                  {backgroundImage
+                    ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
+                    : tr('providerProfile.ui.somethingMovingGentlyBehindYourName')}
+                </Text>
+                {/* Each swatch moves as it would on the page, over the finish picked above. */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={[styles.finishRail, backgroundImage ? styles.finishRowCovered : null]}
+                  contentContainerStyle={styles.finishRailContent}
+                >
+                  {HERO_MOTIONS.map(m => {
+                    const selected = heroMotion === m.key;
+                    const locked = limited && !LINK_ONLY_HERO_MOTIONS.includes(m.key);
+                    return (
+                      <TouchableOpacity
+                        key={m.key}
+                        style={[styles.finishRailOption, locked && styles.finishLocked]}
+                        onPress={() => {
+                          Haptics.selectionAsync().catch(() => {});
+                          if (locked) showLocked();
+                          else setHeroMotion(m.key);
+                        }}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={`${m.name}: ${m.description}${locked ? ', locked' : ''}`}
+                      >
+                        <View style={[styles.finishSwatch, { borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>
+                          <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={m.key} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
+                          {locked && (
+                            <View style={styles.finishLock}>
+                              <Ionicons name="lock-closed" size={12} color="#FFFFFF" />
+                            </View>
+                          )}
+                        </View>
+                        <Text style={[styles.finishName, styles.motionName, { color: selected ? P.text : P.sub }]} numberOfLines={2}>{m.name}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -1420,6 +1475,8 @@ const styles = StyleSheet.create({
   finishRail: { marginHorizontal: -18 },
   finishRailContent: { paddingHorizontal: 18, gap: 10 },
   finishRailOption: { width: 64, alignItems: 'center', gap: 6 },
+  // "Flowing Finish" takes two lines under its swatch.
+  motionName: { textAlign: 'center' },
   finishOption: { flex: 1, alignItems: 'center', gap: 6 },
   finishSwatch: {
     width: '100%',
