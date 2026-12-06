@@ -378,7 +378,7 @@ export const discover = {
   'discover.page.awayOnTraining': 'Away on training',
   'discover.page.beingMoved': 'Being moved',
   'discover.page.bookNowGoToServices': 'Book now. Go to services',
-  'discover.page.bookOnSite': 'Book on {site}',
+  'discover.page.bookOnTheirPage': 'Book on their page',
   'discover.page.seeThemOnFacebook': 'See them on Facebook',
   'discover.page.seeTheirLinks': 'See their links',
   'discover.page.visitTheirWebsite': 'Visit their website',
