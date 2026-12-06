@@ -64,6 +64,10 @@ export interface MaintenanceItem {
   paused: boolean;
   /** The client's private note to self. Never shown to a provider. */
   note: string | null;
+  /** Set while a booking-made item waits for the client's answer to "want us
+   *  to remember when this is next due?". Not a reminder until she says yes:
+   *  never due, never counted, never pushed as due. Null = it's hers. */
+  pendingSince: string | null;
   createdAt: string;
 }
 

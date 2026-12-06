@@ -8,6 +8,11 @@ import {
   landingStubs,
   groupMaintenanceItems,
   presentMaintenanceItem,
+  askTimingLine,
+  countAsks,
+  isAwaitingAnswer,
+  keepPatch,
+  nextUpFrom,
 } from '../features/maintenance/presentation';
 import type { MaintenanceItem } from '../types/maintenance';
 
@@ -18,7 +23,7 @@ function item(p: Partial<MaintenanceItem>): MaintenanceItem {
     providerId: 'p1', serviceId: 's1', providerName: 'Lash Lab', repeatWeeks: 3, intervalEdited: false,
     intervalSource: 'default', learnedDays: null, learnedFrom: null,
     lastDoneOn: '2026-09-22', dueOn: '2026-10-13', eventOn: null, paused: false,
-    note: null, createdAt: '2026-09-22T10:00:00Z', ...p,
+    note: null, pendingSince: null, createdAt: '2026-09-22T10:00:00Z', ...p,
   };
 }
 const covered = (serviceIds: string[], providerIds: string[] = []) => ({
@@ -136,5 +141,46 @@ describe('Your rhythm helpers', () => {
     expect(categoryOf(item({ typeKey: 'waxing' }))).toBe('AESTHETICS');
     expect(categoryOf(item({ kind: 'takedown', typeKey: null }))).toBe('HAIR');
     expect(categoryOf(item({ kind: 'event', typeKey: null }))).toBeNull();
+  });
+});
+
+describe('after an appointment: asked, not added', () => {
+  const asked = (p: Partial<MaintenanceItem> = {}) =>
+    item({ id: 'ask', pendingSince: '2026-10-09T17:00:00Z', dueOn: '2026-10-08', ...p });
+
+  it('is a question, not a reminder: never due, counted or next up', () => {
+    const waiting = asked();
+    expect(isAwaitingAnswer(waiting)).toBe(true);
+    expect(countDueItems([waiting], TODAY)).toBe(0);
+    expect(countAsks([waiting, item({})])).toBe(1);
+    const groups = groupMaintenanceItems([waiting, item({ id: 'mine' })], TODAY);
+    expect(groups.asks.map(p => p.item.id)).toEqual(['ask']);
+    expect([...groups.needsAttention, ...groups.comingUp, ...groups.paused].map(p => p.item.id)).toEqual(['mine']);
+    expect(nextUpFrom(groupMaintenanceItems([waiting], TODAY)).due).toBeNull();
+  });
+
+  it('lists the newest appointment first', () => {
+    const older = asked({ id: 'old', pendingSince: '2026-10-01T10:00:00Z' });
+    const newer = asked({ id: 'new', pendingSince: '2026-10-09T10:00:00Z' });
+    expect(groupMaintenanceItems([older, newer], TODAY).asks.map(p => p.item.id)).toEqual(['new', 'old']);
+  });
+
+  it('a yes at the suggested timing only stops it waiting', () => {
+    expect(keepPatch(asked(), 3, TODAY)).toEqual({ keep: true });
+  });
+
+  it('a yes at her own timing makes it hers and moves the due date from the appointment', () => {
+    expect(keepPatch(asked(), 5, TODAY)).toEqual({
+      keep: true, repeatWeeks: 5, intervalEdited: true, dueOn: '2026-10-27',
+    });
+  });
+
+  it("credits the provider's or her own rhythm only while the timing is still theirs", () => {
+    const fromProvider = asked({ intervalSource: 'provider', repeatWeeks: 4 });
+    expect(askTimingLine(fromProvider, 4)).toEqual({ kind: 'provider', weeks: 4, provider: 'Lash Lab' });
+    expect(askTimingLine(fromProvider, 6)).toEqual({ kind: 'plain', weeks: 6 });
+    const learned = asked({ intervalSource: 'learned', repeatWeeks: 3, learnedDays: 24, learnedFrom: 4 });
+    expect(askTimingLine(learned, 3)).toEqual({ kind: 'learned', weeks: 3.5, from: 4 });
+    expect(askTimingLine(asked(), 3)).toEqual({ kind: 'plain', weeks: 3 });
   });
 });

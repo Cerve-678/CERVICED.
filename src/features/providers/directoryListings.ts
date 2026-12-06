@@ -20,23 +20,72 @@ export function listingInitial(name: string): string {
   return first ? first.toUpperCase() : '?';
 }
 
-export interface DirectoryListingFilterInput extends LinkOnlyFilterInput {
-  specialty?: string[];
-  distance?: number;
+/**
+ * Whether listings can show under the current Search filters: the same ones
+ * a link-only provider can (category, speciality, area). Speciality, city
+ * and distance are then judged card by card, against each listing's parsed
+ * specialities (listingSpecialities), area text and map point, so a listing
+ * with no point drops out of a Distance filter like a provider would.
+ */
+export function filtersAllowDirectoryListings(filters: LinkOnlyFilterInput): boolean {
+  return filtersAllowLinkOnly(filters);
 }
 
+/** Import words that name a trade or a kind of shop, not something done. */
+const GENERIC_LISTING_ITEMS = new Set([
+  'nail', 'nails', 'lash', 'lashes', 'brow', 'brows', 'eyebrows', 'hair', 'makeup', 'make up',
+  'aesthetics', 'skin', 'beauty', 'salon', 'beauty salon', 'hair salon', 'nail salon',
+  'nail bar', 'makeup artist', 'makeup artist services', 'hairstylist', 'hairdresser',
+  'eyebrows & lashes', 'eyelash extensions & lash services', 'lash services', 'extensions',
+  'gel', 'other',
+]);
+
 /**
- * Whether listings can show under the current Search filters. They match
- * the same filters a link-only provider can (category, area), minus the two
- * they have no data for: specialities and distance (no coordinates). City is
- * matched card by card, against each listing's area text.
+ * What a listing does, as speciality labels, from the import's service type:
+ * "Nails: Russian manicure, Gel nail extensions" → Russian manicure, Gel nail
+ * extensions; "Brows: brow lamination & lashes — lash lift" → Brow
+ * lamination, Lash lift. Trade words on their own ("Nails", "Beauty Salon")
+ * are dropped, so a card never underlines what its category pill already
+ * says. Feeds the card and Search's Speciality filter.
  */
-export function filtersAllowDirectoryListings(filters: DirectoryListingFilterInput): boolean {
-  return (
-    filtersAllowLinkOnly(filters) &&
-    !filters.specialty?.length &&
-    !(filters.distance != null && filters.distance < 999)
-  );
+export function listingSpecialities(customServiceType: string | null | undefined): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const chunk of (customServiceType ?? '').split(/\s+[—–]\s+|;/)) {
+    // "Nails: …" — the short label before a colon is the trade, not an item.
+    const body = chunk.replace(/^[^:,]{1,30}:\s*/, '');
+    for (const raw of body.split(',')) {
+      const item = raw
+        .trim()
+        // "brow lamination & lashes" — the import's way of saying "and they do lashes too".
+        .replace(/\s*(?:&|and)\s*(?:lashes|brows|nails|lash services)$/i, '')
+        .trim();
+      const key = item.toLowerCase();
+      if (item.length < 2 || item.length > 40 || GENERIC_LISTING_ITEMS.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push(item.charAt(0).toUpperCase() + item.slice(1));
+    }
+  }
+  return out;
+}
+
+/** The import's wording for things Search's Speciality chips name another
+ *  way, which the chip matcher (every word of the chip must appear) can't
+ *  bridge on its own: 604 listings say "Acrylic nails", the chip says
+ *  "Acrylic sets". */
+const LISTING_WORDING_ALIASES: [RegExp, string][] = [
+  [/\bacrylics?\b/i, 'Acrylic sets'],
+  [/^(?:gel nails|gel polish|shellac(?: manicure| nails)?)$/i, 'Gel manicure'],
+];
+
+/** What Search's Speciality filter matches a listing against: its
+ *  specialities, plus the app's own name for any the import words
+ *  differently. Never shown. */
+export function listingSpecialityMatchText(specialities: string[]): string[] {
+  const extra = LISTING_WORDING_ALIASES
+    .filter(([pattern]) => specialities.some(item => pattern.test(item)))
+    .map(([, alias]) => alias);
+  return extra.length ? [...specialities, ...extra] : specialities;
 }
 
 export interface ListingLink {
