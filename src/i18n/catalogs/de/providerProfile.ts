@@ -678,7 +678,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishBloom': "Zwei sanfte Schimmer der zweiten Farbe, oben und unten",
   'providerProfile.ui.heroFinishWave': "Eine sanfte Welle zwischen deinen beiden Farben",
   'providerProfile.ui.heroFinishHorizon': "Deine Farben übereinander, mit einer feinen Lichtlinie, wo sie sich treffen",
-  'providerProfile.ui.heroFinishMirror': "Ein feiner ovaler Rahmen um deinen Namen, wie ein Handspiegel",
+  'providerProfile.ui.heroFinishPebble': "Zwei weiche, runde Formen in der zweiten Farbe",
   'providerProfile.ui.heroFinishSatin': "Sanfte Lichtfalten, wie Satin",
   'providerProfile.ui.heroFinishPearl': "Ein perlmuttartiger Schimmer, der von Rosa zu Blau wechselt",
   'providerProfile.ui.heroFinishGrain': "Verlauf mit feiner Filmkörnung, wie ein gedrucktes Foto",
@@ -688,6 +688,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishShadeRange': "Fünf Streifen, die von einer Farbe zur anderen übergehen",
   'providerProfile.ui.heroFinishSwatches': "Fünf senkrechte Streifen, wie Nagellacke in einer Reihe",
   'providerProfile.ui.heroFinishDuo': "Halb die eine Farbe, halb die andere",
+  'providerProfile.ui.heroFinishIntoPage': "Deine erste Farbe, die in deine Seitenfarbe übergeht",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Wie gebuchte Kundschaft dich erreicht, und deine Daten für sie',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

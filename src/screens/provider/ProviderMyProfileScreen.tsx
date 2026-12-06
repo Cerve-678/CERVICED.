@@ -1887,6 +1887,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
         <ProfileHeroBackdrop
           colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
           finish={parseThemeKey(providerData.profileTheme).finish}
+          contentArea={PP.bg}
           style={styles.heroImage}
         />
       )}

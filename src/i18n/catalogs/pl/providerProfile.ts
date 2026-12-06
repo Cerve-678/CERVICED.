@@ -690,7 +690,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishBloom': "Dwie miękkie poświaty drugiego koloru, u góry i na dole",
   'providerProfile.ui.heroFinishWave': "Jedna miękka fala między twoimi dwoma kolorami",
   'providerProfile.ui.heroFinishHorizon': "Twoje kolory jeden nad drugim, z cienką linią światła tam, gdzie się spotykają",
-  'providerProfile.ui.heroFinishMirror': "Cienka owalna rama wokół twojej nazwy, jak lusterko",
+  'providerProfile.ui.heroFinishPebble': "Dwa gładkie, zaokrąglone kształty w drugim kolorze",
   'providerProfile.ui.heroFinishSatin': "Miękkie fałdy światła, jak satyna",
   'providerProfile.ui.heroFinishPearl': "Perłowy połysk przechodzący od różu do błękitu",
   'providerProfile.ui.heroFinishGrain': "Przenikanie z delikatnym ziarnem, jak na wydrukowanym zdjęciu",
@@ -700,6 +700,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishShadeRange': "Pięć pasów przechodzących od jednego koloru do drugiego",
   'providerProfile.ui.heroFinishSwatches': "Pięć pionowych pasów, jak rząd lakierów do paznokci",
   'providerProfile.ui.heroFinishDuo': "Pół jednego koloru, pół drugiego",
+  'providerProfile.ui.heroFinishIntoPage': "Twój pierwszy kolor przechodzący w kolor strony",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Jak kontaktują się klienci z rezerwacją i Twoje dane dla nich',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

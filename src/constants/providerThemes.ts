@@ -77,12 +77,13 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
 // call, 2026-11-03). Drawn by components/ProfileHeroBackdrop.
 
 // 2026-12-05, owner's picks from the options page (.claude/mockups/hero-finishes.html):
-// thirteen more, from Bloom to Duo.
+// thirteen more, from Bloom to Duo. 2026-12-06: Mirror out, Pebble and Into
+// the Page in (owner: "i dont want mirror i want pebble and into the page").
 export type HeroFinish =
   | 'blend' | 'solid' | 'glow' | 'split' | 'sheen'
-  | 'bloom' | 'wave' | 'horizon' | 'mirror'
+  | 'bloom' | 'wave' | 'horizon' | 'pebble'
   | 'satin' | 'pearl' | 'grain' | 'pinstripe' | 'gingham' | 'dots'
-  | 'shaderange' | 'swatches' | 'duo';
+  | 'shaderange' | 'swatches' | 'duo' | 'intopage';
 
 export const DEFAULT_HERO_FINISH: HeroFinish = 'blend';
 
@@ -95,7 +96,7 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
   { key: 'bloom',      name: 'Bloom',       get description() { return tr('providerProfile.ui.heroFinishBloom'); } },
   { key: 'wave',       name: 'Wave',        get description() { return tr('providerProfile.ui.heroFinishWave'); } },
   { key: 'horizon',    name: 'Horizon',     get description() { return tr('providerProfile.ui.heroFinishHorizon'); } },
-  { key: 'mirror',     name: 'Mirror',      get description() { return tr('providerProfile.ui.heroFinishMirror'); } },
+  { key: 'pebble',     name: 'Pebble',      get description() { return tr('providerProfile.ui.heroFinishPebble'); } },
   { key: 'satin',      name: 'Satin',       get description() { return tr('providerProfile.ui.heroFinishSatin'); } },
   { key: 'pearl',      name: 'Pearl',       get description() { return tr('providerProfile.ui.heroFinishPearl'); } },
   { key: 'grain',      name: 'Grain',       get description() { return tr('providerProfile.ui.heroFinishGrain'); } },
@@ -105,6 +106,7 @@ export const HERO_FINISHES: { key: HeroFinish; name: string; description: string
   { key: 'shaderange', name: 'Shade Range', get description() { return tr('providerProfile.ui.heroFinishShadeRange'); } },
   { key: 'swatches',   name: 'Swatches',    get description() { return tr('providerProfile.ui.heroFinishSwatches'); } },
   { key: 'duo',        name: 'Duo',         get description() { return tr('providerProfile.ui.heroFinishDuo'); } },
+  { key: 'intopage',   name: 'Into the Page', get description() { return tr('providerProfile.ui.heroFinishIntoPage'); } },
 ];
 
 /** Picking a background in Branding switches the finish to Sheen (owner's
