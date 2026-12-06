@@ -500,6 +500,7 @@ function AnnouncementSheet({ visible, counts, clients, followers, onClose, onSen
     } else {
       sheetRef.current?.close();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- reset once per opening; clients.length loading later must not wipe a half-written message
   }, [visible]);
 
   // Waits for the `everOpened` render to actually commit before snapping

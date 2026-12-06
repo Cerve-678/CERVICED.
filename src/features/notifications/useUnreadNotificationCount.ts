@@ -51,11 +51,13 @@ export function useUnreadNotificationCount(role: Hat, enabled = true): number {
       timer.current = setTimeout(() => { timer.current = null; refresh(); }, REFRESH_COALESCE_MS);
     };
     const unsubscribe = subscribeToNotificationChanges(userId, scheduleRefresh, scheduleRefresh);
+    // The ref object itself, so cleanup bumps the live counter.
+    const seq = requestSeq;
     return () => {
       unsubscribe();
       if (timer.current) { clearTimeout(timer.current); timer.current = null; }
       // Anything still in flight belongs to the old user/hat.
-      requestSeq.current++;
+      seq.current++;
     };
   }, [active, userId, role, refresh]);
 

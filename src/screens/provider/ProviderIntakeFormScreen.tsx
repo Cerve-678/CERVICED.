@@ -340,6 +340,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
   // (users.seen_tours). Only when the screen lands on the library itself —
   // opening straight into a client's answers or the terms editor is the
   // wrong moment, and the welcome waits for the next library visit.
+  const showWelcomeOnArrival = welcome.showOnArrival;
   useEffect(() => {
     if (loading || !user?.id || welcomeCheckedRef.current) return;
     welcomeCheckedRef.current = true;
@@ -348,12 +349,12 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     resolveTourForUser(TOUR_KEYS.PROVIDER_FORMS, [{ key: 'welcome' }], user.id)
       .then(decision => {
         if (!alive || !decision.show) return;
-        welcome.showOnArrival();
+        showWelcomeOnArrival();
         void recordTourSeen(TOUR_KEYS.PROVIDER_FORMS, user.id);
       })
       .catch(error => logger.error('[Forms] welcome check failed:', error));
     return () => { alive = false; };
-  }, [loading, mode, user?.id, welcome.showOnArrival]);
+  }, [loading, mode, user?.id, showWelcomeOnArrival]);
 
 
   const toggleService = useCallback((name: string) => {
