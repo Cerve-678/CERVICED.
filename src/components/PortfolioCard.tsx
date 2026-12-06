@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -48,9 +48,13 @@ interface PortfolioCardProps {
   // Overrides the fade-in's wait, for cards that arrive after a collection's
   // looks have landed and should follow straight on. Read on mount only.
   entranceDelayMs?: number;
+  // Told once this card's fade-in starts, so a grid that unmounts cards
+  // scrolled far away (Explore's MasonryGrid) can mount them again later
+  // without the fade-in playing a second time.
+  onEntrance?: (itemId: string) => void;
 }
 
-const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, heartRef, priceRef, offersCollections = false, entrance = true, entranceDelayMs }: PortfolioCardProps) => {
+const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, heartRef, priceRef, offersCollections = false, entrance = true, entranceDelayMs, onEntrance }: PortfolioCardProps) => {
   const { theme, palette: P } = useTheme();
   // Blue-grey secondary — the highlight for the saved-heart and category chip
   // over photos. Hat-aware via palette; on the client hat this is the blue-grey
@@ -59,7 +63,9 @@ const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, he
   // A short entrance on the initial viewport keeps the intended polish.
   // Animating every offscreen card in an unvirtualized masonry ScrollView
   // creates dozens of native animation nodes for work the user cannot see.
-  const shouldAnimate = entrance && index < 10;
+  // Decided once, when the card mounts: a later render (its photo's real
+  // ratio arriving, say) must not cut a fade-in short or start another.
+  const [shouldAnimate] = useState(() => entrance && index < 10);
   const fadeAnim = useRef(new Animated.Value(shouldAnimate ? 0 : 1)).current;
   const slideAnim = useRef(new Animated.Value(shouldAnimate ? 30 : 0)).current;
   const { isPortfolioSaved, savePortfolioItem, unsavePortfolioItem } = useBookmarkStore();
@@ -67,7 +73,7 @@ const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, he
   const isSaved = isPortfolioSaved(item.id);
   // aspectRatio is stored as width/height, so height = width / ratio.
 
-  const delay = entranceDelayMs ?? (index % 10) * 80;
+  const [delay] = useState(() => entranceDelayMs ?? (index % 10) * 80);
   useEffect(() => {
     if (!shouldAnimate) {
       fadeAnim.setValue(1);
@@ -88,6 +94,10 @@ const PortfolioCardInner = ({ item, columnWidth, imageHeight, onPress, index, he
         useNativeDriver: true,
       }),
     ]).start();
+    onEntrance?.(item.id);
+    // Mount-only: shouldAnimate and delay are fixed at mount, and a new
+    // onEntrance identity must not replay the fade.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [delay, fadeAnim, shouldAnimate, slideAnim]);
 
   const handleBookmark = useCallback(() => {
