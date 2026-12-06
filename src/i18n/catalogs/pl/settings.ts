@@ -60,6 +60,7 @@ export const settings: AreaCatalog<typeof en> = {
   'profile.forYou.beauty.title': 'Profil urody',
   'profile.forYou.beauty.sub': 'Przypomnienia o pielęgnacji, włosy, skóra i nie tylko',
   'profile.forYou.beauty.due': 'Do zrobienia: {count}',
+  'profile.forYou.beauty.asks': "Nowe: {count}",
   'profile.forYou.beauty.todo': 'Coś zostało do uzupełnienia',
   'profile.forYou.activity.title': 'Centrum aktywności',
   'profile.forYou.activity.sub': 'Zwroty, zmiany terminów i wszystko, co masz do zrobienia',

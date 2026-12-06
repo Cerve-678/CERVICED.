@@ -170,6 +170,7 @@ export const settings = {
   'profile.forYou.beauty.title': 'Beauty Profile',
   'profile.forYou.beauty.sub': 'Maintenance reminders, hair, skin and more',
   'profile.forYou.beauty.due': '{count} due',
+  'profile.forYou.beauty.asks': "{count} new",
   'profile.forYou.beauty.todo': 'Something left to fill in',
   'profile.forYou.activity.title': 'Activity Centre',
   'profile.forYou.activity.sub': 'Refunds, reschedules and anything you need to do',

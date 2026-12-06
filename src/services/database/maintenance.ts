@@ -19,7 +19,7 @@ import { DEFAULT_PROVIDER_QUERY_LIMIT } from "./providers";
 const MAINTENANCE_ITEMS_LIMIT = 200;
 
 const MAINTENANCE_ITEM_COLUMNS =
-  "id, kind, origin, title, type_key, provider_id, service_id, provider_name, repeat_weeks, interval_edited, interval_source, learned_days, learned_from, last_done_on, due_on, event_on, paused, note, created_at";
+  "id, kind, origin, title, type_key, provider_id, service_id, provider_name, repeat_weeks, interval_edited, interval_source, learned_days, learned_from, last_done_on, due_on, event_on, paused, note, pending_since, created_at";
 
 interface MaintenanceItemRow {
   id: string;
@@ -40,6 +40,7 @@ interface MaintenanceItemRow {
   event_on: string | null;
   paused: boolean;
   note: string | null;
+  pending_since: string | null;
   created_at: string;
 }
 
@@ -64,6 +65,7 @@ function mapMaintenanceItem(r: MaintenanceItemRow): MaintenanceItem {
     eventOn: r.event_on,
     paused: r.paused,
     note: r.note,
+    pendingSince: r.pending_since,
     createdAt: r.created_at,
   };
 }
@@ -130,6 +132,9 @@ export interface MaintenanceItemPatch {
   paused?: boolean;
   /** Empty or whitespace clears it. */
   note?: string;
+  /** The client's yes to "remember this?" after an appointment: the item
+   *  stops waiting and becomes an ordinary reminder. */
+  keep?: true;
 }
 
 export async function updateMaintenanceItem(
@@ -144,6 +149,7 @@ export async function updateMaintenanceItem(
     last_done_on?: string;
     paused?: boolean;
     note?: string | null;
+    pending_since?: null;
   } = {};
   if (patch.repeatWeeks !== undefined) row.repeat_weeks = patch.repeatWeeks;
   if (patch.intervalEdited !== undefined) row.interval_edited = patch.intervalEdited;
@@ -151,6 +157,7 @@ export async function updateMaintenanceItem(
   if (patch.lastDoneOn !== undefined) row.last_done_on = patch.lastDoneOn;
   if (patch.paused !== undefined) row.paused = patch.paused;
   if (patch.note !== undefined) row.note = patch.note.trim() || null;
+  if (patch.keep) row.pending_since = null;
   const { data, error } = await supabase
     .from("maintenance_items")
     .update(row)
