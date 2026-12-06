@@ -754,6 +754,13 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Azul empolvado hacia albaricoque, con acento naranja tostado',
   'providerProfile.ui.previewYourProfile': 'Vista previa de tu perfil',
   'providerProfile.ui.preview': 'Vista previa',
+  'providerProfile.ui.previewOptions': 'Opciones',
+  'providerProfile.ui.previewOptionsFor': 'Opciones de {style}',
+  'providerProfile.ui.previewForEveryStyle': 'Para todos los estilos',
+  'providerProfile.ui.previewStylePosition': '{position} de {total}',
+  'providerProfile.ui.previewShowStyles': 'Mostrar los estilos de página',
+  'providerProfile.ui.previewHideStyles': 'Ocultar los estilos de página',
+  'providerProfile.ui.previewStyleLocked': '{style}, bloqueado',
   'providerProfile.ui.pricingTeam': 'Precios y equipo',
   'providerProfile.ui.productsIWorkWith': 'Productos con los que trabajo',
   'providerProfile.ui.putThemInAnInfoPack':
