@@ -14,4 +14,4 @@
 - `src/contexts/FontContext.tsx` — `FontProvider`, `useFont`
 - `src/contexts/RegistrationContext.tsx` — `RegistrationProvider`, `useRegistration`
 - `src/contexts/StatusBarTintContext.tsx` — `StatusBarTintProvider`, `useDarkTopArea`, `useStatusBarTint`
-- `src/contexts/ThemeContext.tsx` — `darkTheme`, `lightTheme`, `ThemeProvider`, `useEnterpriseTheme`, `useLegacyTheme`, `useTheme`
+- `src/contexts/ThemeContext.tsx` — `darkTheme`, `lightTheme`, `ThemeProvider`, `useEnterpriseTheme`, `useTheme`

@@ -160,7 +160,6 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/.claude/",
-      "<rootDir>/backups/",
       "<rootDir>/scripts/tests/"
     ],
     "modulePathIgnorePatterns": [

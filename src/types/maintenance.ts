@@ -79,14 +79,6 @@ export interface MaintenanceSettings {
   lastPatchTestOn: string | null;
   setupCompletedAt: string | null;
 }
-
-export const EMPTY_MAINTENANCE_SETTINGS: MaintenanceSettings = {
-  protectiveStyle: null,
-  protectiveWearWeeks: null,
-  lastPatchTestOn: null,
-  setupCompletedAt: null,
-};
-
 /** One upcoming event typed into setup. */
 export interface MaintenanceEventAnswer {
   name: string;

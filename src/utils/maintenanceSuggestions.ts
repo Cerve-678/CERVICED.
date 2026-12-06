@@ -24,7 +24,9 @@ import {
   type MaintenanceTypeKey,
 } from '../constants/maintenanceServiceTypes';
 import { beautyOptionLabel } from '../features/beauty-profile/options';
-import { tr, trp, type PluralKey, type TranslationKey, type TranslationParams } from '../i18n';
+// Leaf modules, not the ../i18n barrel (see utils/paymentRequestError.ts).
+import { tr, trp } from '../i18n/translate';
+import type { PluralKey, TranslationKey, TranslationParams } from '../i18n/types';
 import type { BeautyData } from '../types/beautyProfile';
 import { hasHairFamily } from '../constants/hairTypes';
 import { formatPickList } from '../features/beauty-profile/pickList';

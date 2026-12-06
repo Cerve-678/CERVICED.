@@ -28,8 +28,7 @@ graphify path "getProviders()" "searchProviders()"   # how two things connect
 ```
 
 If a name matches several nodes ("Ambiguous"), it lists their files. Re-ask
-with a more specific name; the old `backups/` copies of screens are in the
-graph too.
+with a more specific name.
 
 - It refreshes itself at session start (a SessionStart hook in the
   gitignored `.claude/settings.local.json`). After pulling or merging
@@ -227,15 +226,22 @@ visibly slow:
 ## Functionality & verification
 
 - Run **both** `npx tsc --noEmit` and `npm test` before calling anything done.
-  `jest-expo` is installed and the suite genuinely passes (20 suites / 44
-  tests, a few seconds) — it covers Becca routing and capability contracts,
-  booking/cart/date presentation, profile mappers, receipts and the platform
-  fee, so it catches real regressions in exactly the areas most likely to
-  break. Add a test alongside new logic in those areas rather than leaving
+  `jest-expo` is installed and the suite genuinely passes (over 400 suites
+  and 4,000 tests, about half a minute on an idle machine; pass
+  `--testTimeout=60000` when the machine is busy) — it covers Becca routing
+  and capability contracts, booking/cart/date presentation, profile mappers,
+  receipts and the platform fee, so it catches real regressions in exactly
+  the areas most likely to break. Many architecture tests only read source
+  text, and nothing yet runs the SQL in `prepare_checkout`, the
+  `client_bookings` view or the notification triggers, so a green suite says
+  little about money or address-release logic that lives in the database. Add a test alongside new logic in those areas rather than leaving
   the suite behind.
-- `npm run lint` **is** still broken pre-existing (ESLint 9, no config file
-  anywhere in the repo) — that's not something your change broke. Don't try
-  to "fix" it as a side effect of an unrelated task without asking.
+- `npm run lint` works (`eslint.config.js`, ESLint 9 flat config) and the
+  Quality workflow (`.github/workflows/quality.yml`) runs it, with typecheck
+  and tests, on every PR. It reports 0 errors and about 1,400 warnings, most
+  of them React Compiler checks (`react-hooks/refs`,
+  `set-state-in-effect`). Keep it at 0 errors; don't mass-fix the warnings as
+  a side effect of an unrelated task.
 - For UI changes, actually run the app and exercise the golden path when you
   can (see the `run` skill). Typechecking proves the code compiles, not that
   the feature works.
@@ -288,13 +294,16 @@ around. For a structured, on-demand audit, use the `cerviced-engineering-lead`
 agent — these are the standing rules of thumb for every session.
 
 - **One system per concern, not two competing ones, left unacknowledged.**
-  `src/theme/tokens.ts` + `useEnterpriseTheme()` exists but almost no screen
-  uses it — the design system that's actually load-bearing is the duplicated
-  per-screen `const L = {...}` / `const D = {...}` palette literals described
-  in `DESIGN_SYSTEM.md`. Follow the convention that's actually in use, don't
-  invent a third pattern, and don't unilaterally "fix" the split by migrating
-  screens onto the enterprise theme without being asked — that's a
-  cross-cutting call for the user to make, not a drive-by cleanup.
+  Colour is the standing example. The convention in use is
+  `useTheme().palette` from `src/contexts/ThemeContext.tsx`, which resolves
+  the right hat and mode (all but a handful of screens call `useTheme()`, checked
+  2026-12-05). Only two files still hand-roll `const L = {...}` /
+  `const D = {...}` literals (`InfoRegScreen.tsx`,
+  `BeautyProfileLanding.tsx`), and `src/theme/tokens.ts` +
+  `useEnterpriseTheme()` has one user (`LocationModal.tsx`). Write new code
+  against `palette`, don't invent a third pattern, and don't retire the
+  tokens system or rewrite the two `L`/`D` files as a drive-by: whether
+  tokens goes is the user's call.
 - **New code goes in the folder that already owns that concern**:
   `src/services/` (Supabase-backed logic — see the Security section above for
   the database-layer boundary), `src/screens/` (one screen each, sorted
@@ -302,10 +311,19 @@ agent — these are the standing rules of thumb for every session.
   `src/screens/shared/`, with `src/screens/auth/` kept separate for the auth
   flow only — same split under `src/navigation/`: `src/navigation/client/`
   and `src/navigation/provider/`, each with their own `tabs/` subfolder),
-  `src/components/` (shared/reusable UI), `src/contexts/` + `src/stores/`
-  (cross-screen state — see the Scalability memoization rule for contexts
-  specifically), `src/constants/` + `src/data/` (static config/lookup data),
-  `src/utils/` (pure helpers), `src/types/` (shared TS types). If a new file
+  `src/features/<domain>/` (everything that belongs to one business concept:
+  its components, hooks, presentation helpers and pure logic, e.g.
+  `features/cart/platformFee.ts`, `features/bookings/BookingCard.tsx`),
+  `src/components/` (UI that isn't tied to one domain: dialogs, pickers,
+  backgrounds, tab bars), `src/contexts/` + `src/stores/` (cross-screen state —
+  see the Scalability memoization rule for contexts specifically),
+  `src/constants/` + `src/data/` + `src/config/` (static config/lookup data),
+  `src/utils/` (pure helpers with no domain), `src/types/` (shared TS types),
+  `src/i18n/` (translation catalogs and `tr`/`useTranslation`), `src/lib/`
+  (low-level clients: the Supabase client, Sentry, secure storage; only the
+  database layer imports `lib/supabase`), `src/web/` (the web booking site and
+  its web-only pages) and `src/theme/` (the tokens system above). Screens
+  compose; logic a screen grows goes in its feature folder. If a new file
   doesn't obviously fit one of these, ask where it should live rather than
   guessing.
 - **No parallel implementations of the same feature left coexisting
@@ -316,10 +334,10 @@ agent — these are the standing rules of thumb for every session.
   change or say explicitly that the old path is a deliberate transition
   state — don't leave two versions coexisting silently with no note on why.
 - **Deprecated aliases get migrated away from, not left as permanent
-  scaffolding.** `<AppBackground>` is flagged in `DESIGN_SYSTEM.md` as
-  "deprecated, kept only for legacy reasons." If you touch a screen that
-  still imports it, migrate that screen to `<ThemedBackground>` in the same
-  pass instead of leaving the shim in place indefinitely.
+  scaffolding.** `<AppBackground>`, a deprecated alias for
+  `<ThemedBackground>`, sat unused for months before it was deleted on
+  2026-12-05. When you replace something, move its last callers over and
+  delete the old name in the same pass.
 - **Root-level docs are already sprawled — don't add to it without
   consolidating.** `LOGIC.md`, `APP_OVERVIEW.md`, `APP_PROGRESS.md`, and
   `FINAL_STATUS.md` used to describe overlapping "current app state" ground

@@ -6,14 +6,13 @@ module.exports = [
   {
     // In flat config, a global ignore must live in its own object. Keeping it
     // beside `rules` only scoped it to that one config item, so ESLint still
-    // traversed backup snapshots, Deno functions, and stale agent worktrees.
+    // traversed Deno functions and stale agent worktrees.
     ignores: [
-      'backups/**',
       'docs/vault/**',
       'supabase/functions/**', // Deno runtime, not Node/RN — different globals
       'dist/**',
       '.expo/**',
-      '.claude/**', // includes at least one leftover agent worktree with its own backups/ copy
+      '.claude/**', // includes at least one leftover agent worktree
       '.conv.ts', // local one-off diagnostics, not application source
       '.err.ts',
       'jest.setup.js', // executed by Jest with Jest/Node globals
@@ -44,6 +43,38 @@ module.exports = [
       'react-hooks/immutability': 'warn',
       'react-hooks/purity': 'warn',
       'react-hooks/use-memo': 'warn',
+    },
+  },
+  {
+    // The Supabase access boundary (CLAUDE.md, Security): only the database
+    // layer talks to Supabase, and everything else imports its functions
+    // through services/databaseService. Architecture tests already check the
+    // first half after the fact; this makes both halves an editor error.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [
+      'src/services/database/**',
+      'src/services/databaseService.ts',
+      'src/lib/**',
+      'src/tests/**', // tests import topic files directly to unit-test them
+    ],
+    rules: {
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: '@supabase/supabase-js',
+          importNames: ['createClient'],
+          message: 'Only src/lib/supabase.ts creates the Supabase client. Types such as Session are fine.',
+        }],
+        patterns: [
+          {
+            group: ['**/lib/supabase', '**/lib/supabase.*'],
+            message: 'Only src/services/database/* may import the Supabase client. Add the query to the topic file that owns the table and import it from services/databaseService.',
+          },
+          {
+            group: ['**/services/database/*', './database/*', '../database/*'],
+            message: 'Import database functions from services/databaseService, not from a topic file directly.',
+          },
+        ],
+      }],
     },
   },
 ];
