@@ -3746,6 +3746,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           <ProfileHeroBackdrop
             colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
+            motion={parseThemeKey(provider.profileTheme).motion}
+            contentArea={baseTheme.bg}
             style={styles.heroImage}
           />
         )}
