@@ -191,6 +191,7 @@ export const settings: AreaCatalog<typeof en> = {
   'profile.section.forYou': 'Pour vous',
   'profile.forYou.beauty.sub': "Rappels d'entretien, cheveux, peau et plus",
   'profile.forYou.beauty.due': '{count} à faire',
+  'profile.forYou.beauty.asks': "{count} nouveau(x)",
   'providerAccount.linkOnly.hero.sub': 'Votre profil, comment les clients vous trouvent et votre compte, au même endroit.',
   'providerAccount.linkOnly.hero.edit': 'Modifier le profil',
   'providerAccount.linkOnly.hero.branding': 'Image de marque',
