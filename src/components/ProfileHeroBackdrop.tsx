@@ -7,7 +7,8 @@ import React, { useId, useState } from 'react';
 import { Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish } from '../constants/providerThemes';
+import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish, type HeroMotion } from '../constants/providerThemes';
+import ProfileHeroMotion from './ProfileHeroMotion';
 
 /** Where Split's hard edge falls along the diagonal. */
 const SPLIT_AT = 0.58;
@@ -151,7 +152,27 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
   );
 }
 
+/** The backdrop with the moving background the provider picked, if any, on
+ *  top of the finish. */
 export default function ProfileHeroBackdrop({
+  motion,
+  ...props
+}: React.ComponentProps<typeof FinishBackdrop> & {
+  /** Branding's moving background; still when left out. */
+  motion?: HeroMotion;
+}) {
+  if (!motion || motion === 'none') return <FinishBackdrop {...props} />;
+  const from = props.colors[0] ?? '#000000';
+  const second = finishSecondColour(from, props.colors[1] ?? from);
+  return (
+    <View style={[props.style, styles.clip]}>
+      <FinishBackdrop {...props} style={StyleSheet.absoluteFill} />
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} />
+    </View>
+  );
+}
+
+function FinishBackdrop({
   colors,
   finish,
   contentArea,

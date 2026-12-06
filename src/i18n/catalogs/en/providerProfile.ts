@@ -692,6 +692,15 @@ export const providerProfile = {
   'providerProfile.ui.heroFinishSwatches': "Five upright stripes, like rows of nail polish",
   'providerProfile.ui.heroFinishDuo': "Half one colour, half the other",
   'providerProfile.ui.heroFinishIntoPage': "Your first colour fading into your page colour",
+  'providerProfile.ui.movingBackground': "Moving Background",
+  'providerProfile.ui.somethingMovingGentlyBehindYourName': "Something moving gently behind your name. It stays still for anyone who's turned motion off on their phone.",
+  'providerProfile.ui.heroMotionNone': "Nothing moving, just your finish",
+  'providerProfile.ui.heroMotionLava': "Two soft shapes of your colours slowly floating, like a lava lamp",
+  'providerProfile.ui.heroMotionBokeh': "Out-of-focus circles of light drifting, like the lights behind a portrait photo",
+  'providerProfile.ui.heroMotionBubbles': "Small clear bubbles rising slowly and fading out",
+  'providerProfile.ui.heroMotionButterfly': "A fine-line butterfly flutters in, rests near your name, then flies off",
+  'providerProfile.ui.heroMotionSparkle': "Tiny stars twinkling in and out around your name",
+  'providerProfile.ui.heroMotionFlow': "Your two colours slowly flowing across each other",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'How booked clients contact you, and your details for them',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

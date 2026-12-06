@@ -701,6 +701,15 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishSwatches': "Pięć pionowych pasów, jak rząd lakierów do paznokci",
   'providerProfile.ui.heroFinishDuo': "Pół jednego koloru, pół drugiego",
   'providerProfile.ui.heroFinishIntoPage': "Twój pierwszy kolor przechodzący w kolor strony",
+  'providerProfile.ui.movingBackground': "Ruchome tło",
+  'providerProfile.ui.somethingMovingGentlyBehindYourName': "Coś, co porusza się delikatnie za twoją nazwą. Pozostaje nieruchome dla osób, które wyłączyły ruch w telefonie.",
+  'providerProfile.ui.heroMotionNone': "Nic się nie porusza, tylko twoje wykończenie",
+  'providerProfile.ui.heroMotionLava': "Dwa miękkie kształty w twoich kolorach powoli unoszące się, jak lampa lava",
+  'providerProfile.ui.heroMotionBokeh': "Nieostre kręgi światła dryfujące jak światła za portretem",
+  'providerProfile.ui.heroMotionBubbles': "Małe przezroczyste bąbelki powoli unoszące się i znikające",
+  'providerProfile.ui.heroMotionButterfly': "Cienko narysowany motyl przylatuje, siada przy twojej nazwie i odlatuje",
+  'providerProfile.ui.heroMotionSparkle': "Małe gwiazdki migoczące wokół twojej nazwy",
+  'providerProfile.ui.heroMotionFlow': "Twoje dwa kolory powoli przepływające jeden przez drugi",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'Jak kontaktują się klienci z rezerwacją i Twoje dane dla nich',
   'providerProfile.ui.howThePolicyPicturesYouAdded':
