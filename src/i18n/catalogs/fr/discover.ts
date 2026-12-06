@@ -357,7 +357,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.awayOnTraining': 'En formation',
   'discover.page.beingMoved': 'En cours de déplacement',
   'discover.page.bookNowGoToServices': 'Réserver maintenant. Aller aux prestations',
-  'discover.page.bookOnSite': 'Réserver sur {site}',
+  'discover.page.bookOnTheirPage': 'Réserver sur sa page',
   'discover.page.seeThemOnFacebook': 'Voir sur Facebook',
   'discover.page.seeTheirLinks': 'Voir ses liens',
   'discover.page.visitTheirWebsite': 'Voir son site',

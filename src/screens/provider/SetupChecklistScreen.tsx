@@ -121,6 +121,7 @@ export default function SetupChecklistScreen({ navigation }: Props) {
           if (active) setState('error');
         });
       return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- attempt is the Try again trigger: bumping it re-runs this load
     }, [attempt]),
   );
 

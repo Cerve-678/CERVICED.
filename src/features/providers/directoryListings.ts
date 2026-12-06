@@ -1,4 +1,5 @@
 import { normalizeExternalBookingUrl } from './externalBookingLink';
+import { knownBookingSite } from '../bookings/externalBookings';
 import { filtersAllowLinkOnly, type LinkOnlyFilterInput } from './linkOnlySearch';
 import { ALL_SERVICE_TYPE_OPTS } from '../business-details/options';
 import { tr } from '../../i18n/translate';
@@ -96,31 +97,12 @@ export interface ListingLink {
   opensInApp: boolean;
 }
 
-/** Booking systems a listing's link can go to, by the name clients know
- *  them by. A host matches itself or any subdomain (widget.treatwell.co.uk). */
-const BOOKING_SITES: [string[], string][] = [
-  [['fresha.com'], 'Fresha'],
-  [['acuityscheduling.com', 'as.me'], 'Acuity'],
-  [['booksy.com'], 'Booksy'],
-  [['treatwell.co.uk'], 'Treatwell'],
-  [['booksolo.co'], 'Solo'],
-  [['heygoldie.com'], 'Goldie'],
-  [['gettimely.com'], 'Timely'],
-  [['vagaro.com'], 'Vagaro'],
-  [['phorest.com'], 'Phorest'],
-  [['squareup.com', 'square.site'], 'Square'],
-  [['setmore.com'], 'Setmore'],
-  [['simplybook.me', 'simplybook.it'], 'SimplyBook'],
-  [['sumupbookings.com'], 'SumUp'],
-  [['vdit.co.uk'], 'VDIT'],
-];
-
 /**
  * What a listing's website link really is, said plainly. The import took the
  * link from the business's Instagram bio or a directory: a booking system
- * ("Book on Fresha"), a Facebook page, a link page (Linktree), TikTok,
- * WhatsApp, or their own website. Only a known booking system is called
- * booking; anything else is named for what it is, never "Book on their page"
+ * (knownBookingSite), a Facebook page, a link page (Linktree), TikTok,
+ * WhatsApp, or their own website. Only a booking system says "Book on their
+ * page", without naming the system; anything else is named for what it is
  * (product owner, 2026-12-06).
  */
 export function listingLink(raw: string | null | undefined): ListingLink | null {
@@ -140,9 +122,8 @@ export function listingLink(raw: string | null | undefined): ListingLink | null 
   if (is('linktr.ee') || is('beacons.ai')) {
     return { label: tr('discover.page.seeTheirLinks'), url, opensInApp: true };
   }
-  const site = BOOKING_SITES.find(([domains]) => domains.some(is))?.[1];
-  if (site) {
-    return { label: tr('discover.page.bookOnSite', { site }), url, opensInApp: true };
+  if (knownBookingSite(url)) {
+    return { label: tr('discover.page.bookOnTheirPage'), url, opensInApp: true };
   }
   return { label: tr('discover.page.visitTheirWebsite'), url, opensInApp: true };
 }

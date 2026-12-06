@@ -1480,7 +1480,7 @@ export default function ProviderPromotionsScreen({ navigation }: any) {
       showToast(toUserMessage(e, t('providerBusiness.promotions.err.update'), 'ProviderPromotionsScreen.update'));
       setPromos(prev => prev.map(p => p.id === id ? { ...p, is_active: !active } : p));
     }
-  }, [showToast]);
+  }, [showToast, t]);
 
   const handleDelete = useCallback((id: string) => {
     showConfirm(t('providerBusiness.promotions.delete.title'), t('providerBusiness.promotions.delete.body'), [
