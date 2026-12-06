@@ -83,7 +83,7 @@ _no named exports_
 `authenticateWithBiometrics` · `BIOMETRIC_SIGN_IN_MAX_AGE_MS` · `disableBiometric` · `forgetUsedBiometricSignIn` · `getBiometricLabel` · `isBiometricAvailable` · `isBiometricEnabled` · `isBiometricEnabledFor` · `saveBiometricSignIn` · `turnOnBiometric` · `unlockBiometricSignIn`
 
 ### `src/services/bookingService.ts`
-`applyRescheduleRequestRow` · `DEPOSIT_PERCENTAGE` · `fetchBookingsFromSupabase` · `mapDbBookingToConfirmed` · `readBookingVenue`
+`applyRescheduleRequestRow` · `calculateDepositPence` · `DEPOSIT_PERCENTAGE` · `fetchBookingsFromSupabase` · `mapDbBookingToConfirmed` · `readBookingVenue`
 
 ### `src/services/checkoutService.ts`
 _no named exports_
