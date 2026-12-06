@@ -20,7 +20,7 @@ import { SafeAreaView } from '../../components/SafeArea';
 import * as Haptics from 'expo-haptics';
 import { useNavigation, useFocusEffect, useIsFocused, NavigationProp } from '@react-navigation/native';
 import { useExploreFocusStore } from '../../stores/useExploreFocusStore';
-import { exploreScrollHandler, exploreScrollY, explorePillVisible, resetExplorePillTracking, settleExplorePillTracking } from '../../utils/exploreTabBarScroll';
+import { exploreScrollHandler, exploreScrollY, explorePillVisible, resetExplorePillTracking, settleExplorePillTracking, subscribeExploreScrollOffset } from '../../utils/exploreTabBarScroll';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
 import { getMasonryItemHeight } from '../../utils/masonryHeight';
 import { useMeasuredAspectRatios } from '../../utils/useMeasuredAspectRatios';
@@ -103,10 +103,11 @@ import { tr, useTranslation, trp } from '../../i18n';
 // aspect ratio, caption, tags) are passed first and therefore beat a service
 // photo pointing at the same file.
 
-// MasonryGrid intentionally owns one stable ScrollView, but unlike a native
-// virtualized list it mounts every item it receives. Feed it a window that
-// grows near the end so opening Explore does not decode and render an entire
-// discovery catalogue before the first frame is useful.
+// MasonryGrid owns one stable ScrollView. Fed subscribeExploreScrollOffset,
+// it mounts only the cards within a few screens of the scroll position, so a
+// long browse doesn't keep every photo it passed decoded. It still lays out
+// every card it receives, so Explore hands it a list that grows near the end
+// rather than a whole discovery catalogue on the first frame.
 const INITIAL_EXPLORE_ITEMS = 20;
 const EXPLORE_BATCH_SIZE = 18;
 const LOAD_MORE_THRESHOLD = 900;
@@ -1212,6 +1213,13 @@ const ExploreScreen = memo(() => {
   // While a folder's looks are flying in, the cards they land on wait hidden.
   // Those cards skip their own fade-in: the flying look is their entrance.
   const flightCount = flight?.count ?? 0;
+  // Cards whose fade-in has already played. The grid unmounts cards scrolled
+  // far away and mounts them again on the way back; those come back as they
+  // were, not fading in a second time.
+  const enteredCardIdsRef = useRef(new Set<string>());
+  const markCardEntered = useCallback((itemId: string) => {
+    enteredCardIdsRef.current.add(itemId);
+  }, []);
   const renderPortfolioCard = useCallback(
     (item: PortfolioItem, index: number) => {
       const imageHeight = getItemHeight(item, columnWidth);
@@ -1220,7 +1228,8 @@ const ExploreScreen = memo(() => {
           item={item}
           columnWidth={columnWidth}
           imageHeight={imageHeight}
-          entrance={index >= flightCount}
+          entrance={index >= flightCount && !enteredCardIdsRef.current.has(item.id)}
+          onEntrance={markCardEntered}
           // Cards after the flown-in looks fade in one after another from
           // the moment those land, not after the usual per-position wait.
           {...(flownCountRef.current > 0
@@ -1238,7 +1247,7 @@ const ExploreScreen = memo(() => {
         </CollectionFlightTarget>
       );
     },
-    [columnWidth, handleImagePress, getItemHeight, tourCardId, flight, flightCount]
+    [columnWidth, handleImagePress, getItemHeight, tourCardId, flight, flightCount, markCardEntered]
   );
 
 
@@ -1310,6 +1319,7 @@ const ExploreScreen = memo(() => {
                 getItemHeight={getItemHeight}
                 keyExtractor={item => item.id}
                 onScroll={exploreScrollHandler}
+                subscribeToScrollOffset={subscribeExploreScrollOffset}
                 onScrollEndDrag={handleDiscoverScrollSettled}
                 onMomentumScrollEnd={handleDiscoverScrollSettled}
                 refreshing={portfolioRefreshing}
@@ -1379,6 +1389,7 @@ const ExploreScreen = memo(() => {
               getItemHeight={getItemHeight}
               keyExtractor={item => item.id}
               onScroll={exploreScrollHandler}
+              subscribeToScrollOffset={subscribeExploreScrollOffset}
               onScrollEndDrag={handleFavouritesScrollSettled}
               onMomentumScrollEnd={handleFavouritesScrollSettled}
               ListHeaderComponent={

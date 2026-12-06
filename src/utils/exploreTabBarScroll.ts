@@ -68,8 +68,22 @@ function animateTo(toValue: 0 | 1) {
 const DIRECTION_SAMPLE_MS = 100;
 let lastSampleAt = 0;
 
+// Explore's grid mounts only the cards near the screen (MasonryGrid's
+// subscribeToScrollOffset) and needs the offset to know which. The handler
+// below is native-driven, so this listener is the only place JS sees it.
+// Every event goes out unsampled: a subscriber decides for itself how often
+// to act (MasonryGrid redraws every half screen), and a sampled offset could
+// let a fast fling outrun the mounted range.
+const offsetSubscribers = new Set<(offsetY: number) => void>();
+
+export function subscribeExploreScrollOffset(onOffset: (offsetY: number) => void): () => void {
+  offsetSubscribers.add(onOffset);
+  return () => { offsetSubscribers.delete(onOffset); };
+}
+
 function trackScrollDirection(e: NativeSyntheticEvent<NativeScrollEvent>) {
   const y = e.nativeEvent.contentOffset.y;
+  offsetSubscribers.forEach(onOffset => onOffset(y));
   const now = Date.now();
   // Reaching the top must always resolve immediately — that one is a state
   // the user can see is wrong, not a sampled direction.
@@ -120,6 +134,7 @@ export const exploreScrollHandler = Animated.event(
 // off ambiguously.
 export function settleExplorePillTracking(e: NativeSyntheticEvent<NativeScrollEvent>) {
   const y = e.nativeEvent.contentOffset.y;
+  offsetSubscribers.forEach(onOffset => onOffset(y));
   lastOffsetY = y;
   animateTo(y <= 0 ? 1 : targetValue);
 }

@@ -119,7 +119,7 @@ export interface ProviderPageSheetProps {
  * sections, each drawn in their page style. Shared by the app's profile
  * screen and the website.
  */
-export function ProviderPageSheet({
+function ProviderPageSheetInner({
   provider,
   palette,
   isLinkOnly,
@@ -996,3 +996,9 @@ const styles = StyleSheet.create({
     paddingTop: 18,
   },
 });
+
+// Memoised: ProviderProfileScreen holds dozens of bits of state (sheets,
+// pop-ups, pickers), and without this every one of them redrew the whole
+// page behind it. The screen hands this steady props for that reason (see
+// "Keeping the page still" in ProviderProfileScreen.tsx).
+export const ProviderPageSheet = React.memo(ProviderPageSheetInner);

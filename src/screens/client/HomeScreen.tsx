@@ -50,7 +50,8 @@ import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
-import { keepShownOrder } from '../../utils/keepShownOrder';
+import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
+import { readHomeSnapshot, writeHomeSnapshot, HOME_SNAPSHOT_VERSION } from '../../features/home/homeSnapshot';
 import { withTimeout } from '../../utils/withTimeout';
 import { CoachMarkTour, CoachMarkStep } from '../../components/CoachMarkTour';
 import { useCircleMoment } from '../../features/social/useCircleMoment';
@@ -462,6 +463,74 @@ export default function HomeScreen() {
   useReshuffleWhenHidden(navigation, reshuffleBrowseRails);
   const [availabilityBySlug, setAvailabilityBySlug] = useState<Map<string, ProviderAvailabilityInfo>>(new Map());
 
+  // ── Opening on last visit's Home (features/home/homeSnapshot.ts) ──
+  // Home shows what it had last time straight away, then the fresh reads
+  // below land over it with keepShownOrder / updateShownInPlace, so cards
+  // already on screen keep their places. Whichever comes first wins: a fresh
+  // first page that beats the stored copy means the stored copy is skipped.
+  const shownFromSnapshotRef = useRef(false);
+  const freshProvidersLandedRef = useRef(false);
+  // Availability from the stored copy is only used when it's a few hours old;
+  // then the fresh read waits for real provider changes instead of re-asking
+  // for the same list a moment after launch.
+  const snapshotAvailabilityUsedRef = useRef(false);
+  const freshAvailabilityLandedRef = useRef(false);
+  // Flips once this launch's own reads are in, which is when Home is worth
+  // saving again. Saving before that would re-stamp last visit's copy as new.
+  const [freshHomeLoaded, setFreshHomeLoaded] = useState(false);
+
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return undefined;
+    let cancelled = false;
+    readHomeSnapshot<Provider, ProviderAvailabilityInfo>(userId).then(snapshot => {
+      if (cancelled || !snapshot || freshProvidersLandedRef.current) return;
+      shownFromSnapshotRef.current = true;
+      setLiveProviders(snapshot.providers);
+      setNewProviders(snapshot.newProviders);
+      setTopRated(snapshot.topRated);
+      setTrending(snapshot.trending);
+      setProvidersData(previous => ({ ...previous, recommended: snapshot.recommended }));
+      setRecommendedReady(true);
+      setProvidersLoading(false);
+      markHomePart('providers');
+      markHomePart('recommended');
+      markHomePart('rails');
+      if (snapshot.availability.length > 0) {
+        snapshotAvailabilityUsedRef.current = true;
+        setAvailabilityBySlug(new Map(snapshot.availability));
+        markHomePart('availability');
+      }
+      // Bookmarks and the service order are local and quick; Home still
+      // waits for them so Your Providers doesn't pop in under the client.
+    });
+    return () => { cancelled = true; };
+  }, [user?.id, markHomePart]);
+
+  // Save this launch's Home for the next one, once its own reads are in and
+  // things have settled for a moment (rails reshuffle, more providers append).
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId || !freshHomeLoaded || !freshProvidersLandedRef.current) return undefined;
+    const timer = setTimeout(() => {
+      void writeHomeSnapshot<Provider, ProviderAvailabilityInfo>({
+        version: HOME_SNAPSHOT_VERSION,
+        savedAt: Date.now(),
+        userId,
+        providers: liveProviders,
+        newProviders,
+        topRated,
+        trending,
+        recommended: providersData.recommended,
+        services,
+        // Only this launch's own answer: re-saving last visit's would make it
+        // look newer than it is.
+        availability: freshAvailabilityLandedRef.current ? [...availabilityBySlug.entries()] : [],
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [user?.id, freshHomeLoaded, liveProviders, newProviders, topRated, trending, providersData.recommended, services, availabilityBySlug]);
+
   // Per-service audience refinement (services.audiences) for the Male/Kids
   // sections — a provider whose whole business isn't registered as MALE/KIDS
   // can still have one service tagged for that audience (e.g. a hair salon
@@ -556,22 +625,37 @@ export default function HomeScreen() {
     // Set by this effect's cleanup, so late rail results from a previous run
     // don't land after a newer one.
     let railsCancelled = false;
-    const loadSecondaryRails = (hasMoreProviders: boolean) => {
+    // A fresh browse rail landing. Over last visit's copy (shownFromSnapshotRef)
+    // the cards on screen stay put and any new ones join the end; otherwise
+    // the fresh list is used as-is, as it always was.
+    const settleRail = (fresh: Provider[]) => (current: Provider[]) =>
+      (shownFromSnapshotRef.current ? keepShownOrder(current, fresh) : fresh);
+    const loadSecondaryRails = (hasMoreProviders: boolean, firstPage: Provider[]) => {
       if (railsCancelled) return;
       void (async () => {
         // The primary rail is already visible. Extend it in the background
         // rather than holding the first Home render behind the full 200-row
         // provider response.
+        // Whether every provider page came back, so Home only saves a list it
+        // actually confirmed this launch (see the save effect).
+        let remainingRead: Promise<boolean> = Promise.resolve(freshProvidersLandedRef.current);
         if (hasMoreProviders) {
-          getProviders(undefined, HOME_REMAINING_PROVIDER_LIMIT, HOME_INITIAL_PROVIDER_LIMIT)
+          remainingRead = getProviders(undefined, HOME_REMAINING_PROVIDER_LIMIT, HOME_INITIAL_PROVIDER_LIMIT)
             .then(data => {
-              if (railsCancelled) return;
+              if (railsCancelled) return false;
+              const remaining = data.map(mapDbProvider);
               setLiveProviders(current => {
+                // Every page is in: providers no longer listed leave now.
+                if (shownFromSnapshotRef.current) return keepShownOrder(current, [...firstPage, ...remaining]);
                 const seen = new Set(current.map(provider => provider.id));
-                return [...current, ...data.map(mapDbProvider).filter(provider => !seen.has(provider.id))];
+                return [...current, ...remaining.filter(provider => !seen.has(provider.id))];
               });
+              return true;
             })
-            .catch(() => {});
+            .catch(() => false);
+        } else if (shownFromSnapshotRef.current && freshProvidersLandedRef.current) {
+          // The first page was the whole list.
+          setLiveProviders(current => keepShownOrder(current, firstPage));
         }
 
         if (OFFERS_ENABLED) {
@@ -581,17 +665,27 @@ export default function HomeScreen() {
         // Provider-based secondary rails first. They do not compete with
         // the primary list, and keeping this group separate from service
         // discovery avoids another burst of joined services queries.
-        await Promise.allSettled([
-          getNewProviders(15).then(data => setNewProviders(shuffle(data.map(mapDbProvider)))),
-          getTopRatedProviders(15).then(data => setTopRated(shuffle(data.map(mapDbProvider)))),
+        const railReads = await Promise.allSettled([
+          getNewProviders(15).then(data => setNewProviders(settleRail(shuffle(data.map(mapDbProvider))))),
+          getTopRatedProviders(15).then(data => setTopRated(settleRail(shuffle(data.map(mapDbProvider))))),
           // Trending is ranked by 7-day bookings, which barely moves between
           // visits — so the same provider always led the rail. Shuffle the
           // trending set on each Home load so a client sees a different one
-          // first; every card shown is still genuinely trending.
-          getTrendingProviders(15).then(data => setTrending(shuffle(data.map(mapDbProvider)))),
+          // first; every card shown is still genuinely trending. (Opening on
+          // last visit's copy keeps its order instead; the rails still
+          // reshuffle whenever Home is covered — useReshuffleWhenHidden.)
+          getTrendingProviders(15).then(data => setTrending(settleRail(shuffle(data.map(mapDbProvider))))),
         ]);
         if (railsCancelled) return;
         markHomePart('rails');
+        // Save only after a launch where every list was read fresh. A failed
+        // read leaves last visit's cards on screen; saving them again would
+        // stamp them as new, and a provider who has left could stay for ever.
+        void remainingRead.then(allPagesRead => {
+          if (!railsCancelled && allPagesRead && railReads.every(read => read.status === 'fulfilled')) {
+            setFreshHomeLoaded(true);
+          }
+        });
 
         // Service-audience rails are optional enrichment. They come last
         // because neither is required for the Home screen to be useful.
@@ -615,9 +709,14 @@ export default function HomeScreen() {
     // paint as soon as its own query lands; the guard can reconcile quietly
     // afterwards instead of holding the whole Home screen behind it.
     let hasMoreProviders = false;
+    let firstPage: Provider[] = [];
     getProviders(undefined, HOME_INITIAL_PROVIDER_LIMIT)
       .then(data => {
-        setLiveProviders(data.map(mapDbProvider));
+        firstPage = data.map(mapDbProvider);
+        freshProvidersLandedRef.current = true;
+        // Over last visit's copy this is only part of the list, so nothing
+        // leaves yet; loadSecondaryRails settles it once every page is in.
+        setLiveProviders(current => (shownFromSnapshotRef.current ? updateShownInPlace(current, firstPage) : firstPage));
         hasMoreProviders = data.length === HOME_INITIAL_PROVIDER_LIMIT;
         if (data.length === 0) {
           // Nothing to rank or check availability for.
@@ -632,7 +731,7 @@ export default function HomeScreen() {
       .finally(() => {
         setProvidersLoading(false);
         markHomePart('providers');
-        loadSecondaryRails(hasMoreProviders);
+        loadSecondaryRails(hasMoreProviders, firstPage);
       });
     getOwnProviderIds().then(setOwnProviderIds).catch(() => setOwnProviderIds([]));
 
@@ -764,9 +863,16 @@ export default function HomeScreen() {
   useEffect(() => {
     const slugs = liveProviders.map(provider => provider.slug);
     if (!slugs.length) return;
+    // Opened on last visit's list with its (recent) availability: ask again
+    // once this launch's own providers land, not for the stored list too.
+    if (snapshotAvailabilityUsedRef.current && !freshProvidersLandedRef.current) return;
     let cancelled = false;
     getProvidersAvailability(slugs)
-      .then(result => { if (!cancelled) setAvailabilityBySlug(result); })
+      .then(result => {
+        if (cancelled) return;
+        freshAvailabilityLandedRef.current = true;
+        setAvailabilityBySlug(result);
+      })
       .catch(() => { if (!cancelled) setAvailabilityBySlug(new Map()); })
       .finally(() => markHomePart('availability'));
     return () => { cancelled = true; };

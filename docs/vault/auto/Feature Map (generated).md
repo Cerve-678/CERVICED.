@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **177 files**
 - … +147 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **306 files**
+Curated: [[Availability & Slots]] · **308 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/components/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -51,13 +51,13 @@ Curated: [[Availability & Slots]] · **306 files**
 - `src/services/becca/capabilities/client.ts` _(96)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
 - `src/services/database/providers.ts` _(67)_
+- `src/screens/client/HomeScreen.tsx` _(65)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(55)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(54)_
 - `supabase/availability_v2.sql` _(54)_
 - `src/contexts/BookingContext.tsx` _(52)_
-- `src/screens/client/HomeScreen.tsx` _(48)_
 - `src/i18n/catalogs/en/discover.ts` _(45)_
 - `src/screens/client/CartScreen.tsx` _(45)_
 - `supabase/waitlist_holds.sql` _(43)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **306 files**
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
 - `src/screens/client/BookingsScreen.tsx` _(27)_
-- … +276 more
+- … +278 more
 
 ## Payments
 Curated: [[Payments]] · **273 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **130 files**
 - … +100 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **317 files**
+Curated: [[Booking Flow]] · **318 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,10 +275,10 @@ Curated: [[Booking Flow]] · **317 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
 - `supabase/fix_group_booking_reschedule.sql` _(56)_
-- … +287 more
+- … +288 more
 
 ## Auth
-Curated: [[Contexts]] · **289 files**
+Curated: [[Contexts]] · **290 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **289 files**
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
-- … +259 more
+- … +260 more
 
 ## Becca / AI
 Curated: [[Services]] · **99 files**

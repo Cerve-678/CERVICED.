@@ -92,7 +92,7 @@ export interface ProviderPageHeroProps {
  * provider's Book button and socials, all laid out by their page style.
  * Shared by the app's profile screen and the website.
  */
-export function ProviderPageHero({
+function ProviderPageHeroInner({
   provider,
   palette,
   heroPhotoUris,
@@ -698,3 +698,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
 });
+
+// Memoised: ProviderProfileScreen holds dozens of bits of state (sheets,
+// pop-ups, pickers), and without this every one of them redrew the whole
+// page behind it. The screen hands this steady props for that reason (see
+// "Keeping the page still" in ProviderProfileScreen.tsx).
+export const ProviderPageHero = React.memo(ProviderPageHeroInner);
