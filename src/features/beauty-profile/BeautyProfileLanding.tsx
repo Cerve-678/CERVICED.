@@ -450,6 +450,25 @@ export function BeautyProfileLanding({
             </Text>
           ) : null}
         </View>
+        {/* Appointments waiting for "remember this?" — answered on Maintenance. */}
+        {groups.asks.length > 0 && (
+          <TouchableOpacity
+            style={[styles.scheduleCard, styles.askStrip, { backgroundColor: C.card }]}
+            onPress={go(onOpenMaintenance)}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+          >
+            <Ionicons name="sparkles-outline" size={18} color={C.deep} />
+            <View style={styles.flex}>
+              <Text style={[styles.rowName, { color: C.ink }]}>
+                {groups.asks.length === 1
+                  ? t('beautyProfile.hello.asksOne')
+                  : t('beautyProfile.hello.asksMany', { count: groups.asks.length })}
+              </Text>
+              <Text style={[styles.small, { color: C.deep }]}>{t('beautyProfile.hello.asksOpen')} ›</Text>
+            </View>
+          </TouchableOpacity>
+        )}
         <View style={[styles.scheduleCard, { backgroundColor: C.card }]}>
           {maintenance.loading && maintenance.items.length === 0 ? (
             <ActivityIndicator style={styles.scheduleMessage} color={C.soft} />
@@ -631,6 +650,7 @@ const styles = StyleSheet.create({
 
   scheduleHead: { paddingHorizontal: 6, paddingTop: 18, gap: 6 },
   scheduleCard: { borderRadius: 28, paddingVertical: 8, paddingHorizontal: 16 },
+  askStrip: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, marginBottom: 10 },
   scheduleMessage: { paddingVertical: 18, gap: 4, alignItems: 'flex-start' },
   row: { flexDirection: 'row', gap: 12, alignItems: 'stretch', minHeight: 64 },
   dateCol: { width: 46, paddingVertical: 12, alignItems: 'center' },
