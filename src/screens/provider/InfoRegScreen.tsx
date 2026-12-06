@@ -1,6 +1,8 @@
 import { useDescriptionTopics } from '../../features/providers/useDescriptionTopics';
 import { SKIN_TONES } from '../../constants/skinTones';
 import React, { useState, useCallback, useMemo, useRef, useEffect, useContext, createContext } from 'react';
+import { memoWhileHidden } from '../../components/memoWhileHidden';
+import { FreezeWhenFar } from '../../components/FreezeWhenFar';
 import {
   View,
   Text,
@@ -766,7 +768,7 @@ const pageKey = (page: TemplatePage, index: number): string => {
   return `variant-${page.group.label}-${page.option}`;
 };
 
-const ServiceTemplatePicker: React.FC<ServiceTemplatePickerProps> = ({
+const ServiceTemplatePickerInner: React.FC<ServiceTemplatePickerProps> = ({
   visible, categoryName, fallbackKind, accentColor, onPick, onClose,
 }) => {
   // Re-render when the language changes (the text below uses tr()).
@@ -977,7 +979,7 @@ const tagGroupsOf = (service?: ServiceData | null): ServiceTagGroups => ({
   trendNames: service?.trendNames || [],
 });
 
-const ServiceModal: React.FC<ServiceModalProps> = ({
+const ServiceModalInner: React.FC<ServiceModalProps> = ({
   visible,
   onClose,
   onSave,
@@ -1896,7 +1898,7 @@ interface AddCategoryModalProps {
   accentColor?: string;
 }
 
-const AddCategoryModal: React.FC<AddCategoryModalProps> = ({ visible, onClose, onAdd, existing, businessKind, accentColor = '#AF9197' }) => {
+const AddCategoryModalInner: React.FC<AddCategoryModalProps> = ({ visible, onClose, onAdd, existing, businessKind, accentColor = '#AF9197' }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const styles = useScreenStyles();
@@ -2053,7 +2055,7 @@ interface TransferDataModalProps {
   onSkip: () => void;
 }
 
-const TransferDataModal: React.FC<TransferDataModalProps> = ({
+const TransferDataModalInner: React.FC<TransferDataModalProps> = ({
   visible,
   onClose,
   onTransfer,
@@ -2158,7 +2160,7 @@ interface EditCategoryModalProps {
   categoryDescription: string;
 }
 
-const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
+const EditCategoryModalInner: React.FC<EditCategoryModalProps> = ({
   visible,
   onClose,
   onSave,
@@ -2251,7 +2253,7 @@ interface PreviewModalProps {
   specialities: readonly string[];
 }
 
-const PreviewModal: React.FC<PreviewModalProps> = ({
+const PreviewModalInner: React.FC<PreviewModalProps> = ({
   visible,
   onClose,
   providerData,
@@ -2878,6 +2880,30 @@ const PreviewModal: React.FC<PreviewModalProps> = ({
 };
 
 // Main Component
+// The editors and the page preview stay mounted (their Modal animates in and
+// out), so without this every keystroke in the form redrew all of them.
+// Hidden before and after, they skip; what each one's effects react to while
+// hidden is named, so a form still resets from its prop exactly as before.
+const ServiceTemplatePicker = memoWhileHidden(ServiceTemplatePickerInner);
+const ServiceModal = memoWhileHidden(
+  ServiceModalInner,
+  // Its form resets from service and catKey (categoryName, fallbackKind).
+  (prev, next) =>
+    prev.service === next.service
+    && prev.categoryName === next.categoryName
+    && prev.fallbackKind === next.fallbackKind,
+);
+const AddCategoryModal = memoWhileHidden(AddCategoryModalInner);
+const TransferDataModal = memoWhileHidden(TransferDataModalInner);
+const EditCategoryModal = memoWhileHidden(
+  EditCategoryModalInner,
+  (prev, next) => prev.categoryName === next.categoryName && prev.categoryDescription === next.categoryDescription,
+);
+const PreviewModal = memoWhileHidden(
+  PreviewModalInner,
+  (prev, next) => prev.providerData.categories === next.providerData.categories,
+);
+
 const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   const editRoute = useRoute<RouteProp<ProviderServicesStackParamList, 'EditProfile'>>();
   const setupTarget = editRoute.params?.setupTarget;
@@ -3083,6 +3109,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   // mounts Identity; each subsequent page mounts the first time it is opened
   // and remains mounted afterwards, so edits are never lost by swiping.
   const [activePage, setActivePage] = useState(initialPage);
+  // True from a section jump until the pager settles; see goToSection.
+  const [pagerJumping, setPagerJumping] = useState(false);
   const [mountedPages, setMountedPages] = useState<ReadonlySet<number>>(
     () => new Set([0, initialPage]),
   );
@@ -4059,6 +4087,9 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     // Update immediately instead of waiting for momentum-end: button and
     // accessibility state must agree with the destination during the motion.
     setActivePage(idx);
+    // Every page the slide passes is on screen for a moment, so none is held
+    // frozen (FreezeWhenFar) until the pager settles.
+    setPagerJumping(true);
     setMountedPages(previous =>
       previous.has(idx) ? previous : new Set([...previous, idx]),
     );
@@ -4067,6 +4098,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
 
   const handleActivePageChange = useCallback((index: number) => {
     setActivePage(index);
+    setPagerJumping(false);
     setMountedPages(previous =>
       previous.has(index) ? previous : new Set([...previous, index]),
     );
@@ -4765,6 +4797,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
                 around it. Required-field warnings live inline at the
                 offending field, with a roll-up next to Publish. */}
             <View style={{ width: screenWidth }}>
+              <FreezeWhenFar frozen={!pagerJumping && Math.abs(activePage - 0) > 1}>
               {mountedPages.has(0) && (
               <ScrollView
                 ref={registerSectionScroll('identity')}
@@ -5076,10 +5109,12 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               </View>
               </ScrollView>
               )}
+              </FreezeWhenFar>
             </View>
 
             {/* ── 02 · About & Portfolio ── */}
             <View style={{ width: screenWidth }}>
+              <FreezeWhenFar frozen={!pagerJumping && Math.abs(activePage - 1) > 1}>
               {mountedPages.has(1) && (
               <ScrollView
                 ref={registerSectionScroll('about')}
@@ -5243,10 +5278,12 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               </View>
               </ScrollView>
               )}
+              </FreezeWhenFar>
             </View>
 
             {/* ── 03 · Contact ── */}
             <View style={{ width: screenWidth }}>
+              <FreezeWhenFar frozen={!pagerJumping && Math.abs(activePage - 2) > 1}>
               {mountedPages.has(2) && (
               <ScrollView
                 ref={registerSectionScroll('contact')}
@@ -5443,6 +5480,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               </View>
               </ScrollView>
               )}
+              </FreezeWhenFar>
             </View>
 
             {/* ── 04 · Services ── and ── 05 · Policies ── CERVICED-booking
@@ -5451,6 +5489,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
             {!isLinkOnly && (<>
             {/* ── 04 · Services ── */}
             <View style={{ width: screenWidth }}>
+              <FreezeWhenFar frozen={!pagerJumping && Math.abs(activePage - 3) > 1}>
               {mountedPages.has(3) && (
               <ScrollView
                 ref={registerSectionScroll('services')}
@@ -5896,11 +5935,13 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               </View>
               </ScrollView>
               )}
+              </FreezeWhenFar>
             </View>
 
             {/* ── 05 · Policies ── Full-bleed: no card wrapper, the
                 typographic break is the only separator. */}
             <View style={{ width: screenWidth }}>
+              <FreezeWhenFar frozen={!pagerJumping && Math.abs(activePage - 4) > 1}>
               {mountedPages.has(4) && (
               <ScrollView
                 ref={registerSectionScroll('policies')}
@@ -6279,6 +6320,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               </View>
               </ScrollView>
               )}
+              </FreezeWhenFar>
             </View>
             </>)}
           </InfoRegPager>
