@@ -73,6 +73,13 @@ describe('getDirectoryListings', () => {
     expect(mockOr.mock.calls[0]?.[0]).toContain('display_name.ilike.%braids%');
   });
 
+  it('finds a category in the imported service type too', async () => {
+    mockTotal = 10;
+    await getDirectoryListings('', 'LASHES');
+    // "lash" covers lashes, eyelash and eyelashes.
+    expect(mockOr).toHaveBeenCalledWith('service_category.eq.LASHES,custom_service_type.ilike.%lash%');
+  });
+
   it('throws when a page fails', async () => {
     mockError = new Error('offline');
     await expect(getDirectoryListings('')).rejects.toThrow('offline');
