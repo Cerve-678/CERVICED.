@@ -88,6 +88,21 @@ export function dueNowLine(plan: CheckoutHoldPlan | null, amountDue: number, isD
   return { label: isDeposit ? 'Deposit due now' : 'Due now', amount: plan ? plan.chargeNowPence / 100 : amountDue };
 }
 
+/** The lines above the web checkout's total, as the app's cart shows them:
+ *  what the booking costs in the app, then CERVICED's platform fee. Both
+ *  come from the server's checkout, so they add up to what's charged. */
+export function checkoutFeeLines(
+  amountDue: number,
+  platformFee: number,
+  isDeposit: boolean,
+): { label: string; amount: number }[] {
+  if (platformFee <= 0) return [];
+  return [
+    { label: isDeposit ? 'Deposit' : 'Booking', amount: Math.max(0, Math.round((amountDue - platformFee) * 100) / 100) },
+    { label: 'Platform fee', amount: platformFee },
+  ];
+}
+
 /** The pay button. A request (a provider who reviews every booking, or a time
  *  outside their hours) only holds the money, and a bare "Hold £X" didn't
  *  read as the button that sends it. */

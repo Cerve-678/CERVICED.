@@ -49,6 +49,7 @@ import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import ProfileHeroBackdrop from "../../features/providers/ProfileHeroBackdrop";
+import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { LogoZoomViewer, type LogoOrigin } from "../../features/providers/LogoZoomViewer";
 import { policyImageEdges, policyImageUrls } from "../../features/providers/policyImages";
@@ -1654,6 +1655,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     reviewsLoading,
     showReviewsModal,
   ]);
+
+  // Where the content sheet starts, so the hero finish and the moving
+  // background are laid out over the part of the top that shows, and the
+  // cartoons that live on the edge of the page stand on it. Measured only
+  // without a photo (the finish is behind it), and only a real change
+  // re-renders.
+  const [sheetTop, handleSheetTop] = useSheetTop();
 
   // Scroll plumbing for the offers "Book Now" jump-to-services behaviour
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -3748,6 +3756,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
             motion={parseThemeKey(provider.profileTheme).motion}
+            ground={sheetTop}
             contentArea={baseTheme.bg}
             style={styles.heroImage}
           />
@@ -4679,6 +4688,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onPublicContactLink={handlePublicContactLink}
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
+              onTopMeasured={provider.backgroundImage ? undefined : handleSheetTop}
             />
           </ScrollView>
         </SafeAreaView>

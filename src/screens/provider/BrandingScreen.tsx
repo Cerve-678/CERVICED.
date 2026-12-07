@@ -158,6 +158,8 @@ export default function BrandingScreen({ navigation }: any) {
   const [sheetColor, setSheetColor]           = useState(SHEET_BG);
   const [heroFinish, setHeroFinish]           = useState<HeroFinish>(DEFAULT_HERO_FINISH);
   const [heroMotion, setHeroMotion]           = useState<HeroMotion>(DEFAULT_HERO_MOTION);
+  // Where the preview card's words end, across, for the cartoons' stage.
+  const [previewWordsRight, setPreviewWordsRight] = useState<number | undefined>(undefined);
   // True once the provider has chosen a finish (or saved one other than the
   // default), so picking another background no longer switches it to Sheen.
   const finishPickedRef = useRef(false);
@@ -601,8 +603,7 @@ export default function BrandingScreen({ navigation }: any) {
   const previewInk = previewOnLight ? '#26201E' : '#FFFFFF';
   const accentInk = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
-  // The Layout tab's settings, as elements both the tab and the full
-  // Preview's Options drawer render, so the two never drift apart.
+  // The Layout tab's settings.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
@@ -836,21 +837,6 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
-            options={(
-              <>
-                {heroPhotosSection || sectionTitlesSection ? (
-                  <Text style={[styles.drawerOverline, { color: P.sub }]}>
-                    {tr('providerProfile.ui.previewOptionsFor', { style: getPageStyle(pageStyle).name })}
-                  </Text>
-                ) : null}
-                {heroPhotosSection}
-                {sectionTitlesSection}
-                <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
-                {policyPicturesSection}
-                {cardShapeSection}
-                {portraitSection}
-              </>
-            )}
             renderBar={tapPart ? bottomInset => (
               <CustomTapPanel
                 part={tapPart}
@@ -882,8 +868,6 @@ export default function BrandingScreen({ navigation }: any) {
               photoUris={previewPhotoUris}
               photoFrames={previewPhotoFrames}
               portfolio={portfolioItems}
-              // Clears the row of page styles along the preview's foot.
-              pinnedBarBottom={120}
               content={previewContent}
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}
@@ -924,7 +908,7 @@ export default function BrandingScreen({ navigation }: any) {
                 />
               </>
             ) : (
-              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
+              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} cartoonsLeft={previewWordsRight} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
             )}
             {/* Opens the full preview: the top of the profile as clients
                 will see it with these choices, saved or not. */}
@@ -942,11 +926,15 @@ export default function BrandingScreen({ navigation }: any) {
               <Text style={styles.previewButtonText}>{tr('providerProfile.ui.preview')}</Text>
             </TouchableOpacity>
             <View style={styles.previewContent}>
+              {/* Measured so the cartoon moving backgrounds play to the right
+                  of these words, not behind them. */}
+              <View style={styles.previewWords} onLayout={e => { const { x, width } = e.nativeEvent.layout; const right = Math.ceil(x + width); setPreviewWordsRight(prev => (prev === right ? prev : right)); }}>
               <View style={[styles.previewAccentChip, { backgroundColor: accentColor }]}>
                 <Text style={[styles.previewAccentLabel, { color: accentInk }]}>{tr('providerProfile.themePicker.accent')}</Text>
               </View>
               <Text style={[styles.previewName, { fontFamily: resolveProviderFontFamily(brandFont), fontSize: 20 * resolveProviderFontScale(brandFont), color: previewInk }, !previewOnLight && styles.previewShadow]}>{tr('providerProfile.branding.previewName')}</Text>
               <Text style={[styles.previewSub, { color: previewInk, opacity: 0.75 }]}>{tr('providerProfile.branding.previewSub')}</Text>
+              </View>
             </View>
           </View>
 
@@ -1401,6 +1389,7 @@ const styles = StyleSheet.create({
   previewContent: {
     padding: 18,
   },
+  previewWords: { alignSelf: 'flex-start' },
   previewAccentChip: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -1610,7 +1599,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Headings inside the full Preview's Options drawer.
-  drawerOverline: { fontFamily: 'BakbakOne-Regular', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
   saveBtnText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,

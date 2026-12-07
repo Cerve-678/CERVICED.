@@ -54,6 +54,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from '../../components/SafeArea';
 import { LinearGradient } from 'expo-linear-gradient';
 import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
+import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { LogoCircle } from '../../components/FramedLogo';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
@@ -707,9 +708,12 @@ const FindabilityCard = React.memo(function FindabilityCard({
           end={{ x: 0, y: 1 }}
           style={styles.cardHighlight}
         />
-        <View style={styles.menuCardHeader}>
+        {/* The title over its line, not beside it: the line is a whole
+            sentence, and beside the title it took the row and squeezed the
+            title down to a letter a line. */}
+        <View style={[styles.menuCardHeader, styles.menuCardHeaderStacked]}>
           <Text style={[styles.menuCardTitle, { color: palette.text }]}>{tr('providerProfile.ui.helpClientsFindYourServices')}</Text>
-          <Text style={[styles.menuCardCount, { color: palette.sub }]}>
+          <Text style={[styles.menuCardCount, styles.menuCardNote, { color: palette.sub }]}>
             {needing.length === 1
               ? tr('providerProfile.ui.n1ServiceIsHardToFind')
               : tr('providerProfile.ui.hardToFind', { count: needing.length })}
@@ -1662,6 +1666,13 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   const [contentUnderStatusBar, setContentUnderStatusBar] =
     useState(false);
   const pastHeroRef = useRef(false);
+  // Where the content sheet starts on screen: the scroll view's top (below
+  // the status bar) plus the sheet's place in it. The hero finish and the
+  // moving background are laid out over the part above it; guessed from the
+  // width they landed behind this screen's short top.
+  const [scrollTop, setScrollTop] = useState<number | undefined>(undefined);
+  const [sheetY, onSheetY] = useSheetTop();
+  const sheetTop = scrollTop !== undefined && sheetY !== undefined ? scrollTop + sheetY : undefined;
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const past = e.nativeEvent.contentOffset.y > 100;
     if (past === pastHeroRef.current) return;
@@ -1888,6 +1899,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
           colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
           finish={parseThemeKey(providerData.profileTheme).finish}
           motion={parseThemeKey(providerData.profileTheme).motion}
+          ground={sheetTop}
           contentArea={PP.bg}
           style={styles.heroImage}
         />
@@ -1898,6 +1910,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          onLayout={e => { const y = e.nativeEvent.layout.y; setScrollTop(prev => (prev === y ? prev : y)); }}
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >
@@ -2045,7 +2058,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
             </View>
           </View>
 
-          <View style={[styles.contentSheet, { backgroundColor: PP.bg }]}>
+          <View style={[styles.contentSheet, { backgroundColor: PP.bg }]} onLayout={e => onSheetY(e.nativeEvent.layout.y)}>
             <View style={[styles.contentSheetClip, { minHeight: screenHeight, backgroundColor: PP.bg }]}>
               {/* Dashboard vs Services. Two different jobs — how the
                   profile is doing, and the catalogue itself — so each gets a
@@ -3113,6 +3126,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '800',
     fontSize: 11,
+  },
+  // Help clients find your services: its line is a sentence, so it sits
+  // under the title across the card's full width.
+  menuCardHeaderStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    gap: 4,
+  },
+  menuCardNote: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   menuCardFold: {
     flexDirection: 'row',

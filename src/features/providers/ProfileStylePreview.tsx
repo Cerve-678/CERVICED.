@@ -19,6 +19,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
 import ProfileHeroBackdrop from "./ProfileHeroBackdrop";
+import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
 import CategoryTabPill from "./CategoryTabPill";
@@ -162,9 +163,6 @@ export interface ProfileStylePreviewProps {
   children?: React.ReactNode;
   /** After the portfolio (Info Reg adds Venue). */
   afterPortfolio?: React.ReactNode;
-  /** How far above the screen's foot Riviera's pinned Book bar sits, so it
-   *  clears whatever the screen puts along the bottom (Branding's styles row). */
-  pinnedBarBottom?: number;
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
@@ -227,7 +225,6 @@ export function ProfileStylePreview({
   portfolio,
   children,
   afterPortfolio,
-  pinnedBarBottom = 40,
   editParts,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -423,6 +420,8 @@ export function ProfileStylePreview({
     detail: service.minutes > 0 ? `${previewPrice(service.price)} · ${formatDurationMinutes(service.minutes)}` : previewPrice(service.price),
   }));
   const squareButtons = pageStyle.buttonShape === "square";
+  // Where the sheet starts, for the hero finish and moving background.
+  const [sheetTop, onSheetTop] = useSheetTop();
 
   return (
     <View style={[styles.root, { backgroundColor: OP.bg }]}>
@@ -441,7 +440,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
@@ -541,6 +540,7 @@ export function ProfileStylePreview({
         </View>
 
         <View
+          onLayout={e => onSheetTop(e.nativeEvent.layout.y)}
           style={[
             styles.sheet,
             // Latte: the sheet is the first band's colour, as on the profile.
@@ -878,7 +878,7 @@ export function ProfileStylePreview({
     </ScrollView>
       {/* Riviera: the Book bar pinned over the foot of the page. */}
       {pageStyle.pinnedBookBar ? (
-        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: pinnedBarBottom, backgroundColor: OP.card, borderColor: OP.border }]}>
+        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: 40, backgroundColor: OP.card, borderColor: OP.border }]}>
           <View style={styles.pinnedText}>
             {pinnedLines.length > 0 ? (
               <PinnedBarServiceText
