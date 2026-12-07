@@ -1,7 +1,7 @@
 import type { ServiceCategory } from '../types/database';
 import { UK_CITIES } from '../constants/ukCities';
 import { CITY_AREAS, COUNTY_TOWNS } from '../data/cityAreas';
-import { editDistance } from './fuzzyMatch';
+import { editDistance, isTypoOf, typoDistance } from './fuzzyMatch';
 
 // ─────────────────────────────────────────────────────────
 // NATURAL-LANGUAGE SEARCH PARSING
@@ -116,6 +116,13 @@ function nearestPlace(text: string): string | null {
 // ones are often ordinary words too ("Idle", "Falls", "Penn").
 const IMPLICIT_AREAS = [...AREA_CITIES.keys()].filter(area => area.length >= 6);
 
+// What people call a city with a long official name: "newcastle" for
+// Newcastle upon Tyne, "stoke" for Stoke-on-Trent. Stored places contain it,
+// so it is searched as typed.
+const CITY_SHORT_NAMES = UK_CITIES
+  .map(city => city.split(/\s+upon\s+|-upon-|-on-|\s+on\s+/i)[0]!)
+  .filter((short, i) => short !== UK_CITIES[i] && short.length >= 4);
+
 /** "weat" → "west": one slip in a compass word, never in a place name. */
 function fixCompassTypo(word: string): string {
   const lower = word.toLowerCase();
@@ -124,12 +131,16 @@ function fixCompassTypo(word: string): string {
 }
 
 const CATEGORY_KEYWORDS: [ServiceCategory, string[]][] = [
-  ['NAILS', ['nail', 'nails', 'manicure', 'pedicure', 'acrylic', 'acrylics', 'gel nails', 'nail art', 'nail tech']],
-  ['HAIR', ['hair', 'hairstylist', 'hairdresser', 'hair stylist', 'braid', 'braids', 'weave', 'wig', 'silk press', 'blow dry', 'cornrow']],
+  ['NAILS', ['nail', 'nails', 'manicure', 'pedicure', 'acrylic', 'acrylics', 'gel nails', 'nail art', 'nail tech',
+    'biab', 'shellac', 'builder gel', 'dip powder', 'gel toes']],
+  ['HAIR', ['hair', 'hairstylist', 'hairdresser', 'hair stylist', 'braid', 'braids', 'braider', 'weave', 'wig', 'silk press',
+    'blow dry', 'cornrow', 'locs', 'dreadlocks', 'retwist', 'twist', 'sew in', 'frontal', 'closure', 'barber', 'haircut',
+    'fade', 'balayage', 'highlights', 'keratin']],
   ['LASHES', ['lash', 'lashes', 'eyelash', 'eyelashes']],
-  ['BROWS', ['brow', 'brows', 'eyebrow', 'eyebrows', 'microblading']],
+  ['BROWS', ['brow', 'brows', 'eyebrow', 'eyebrows', 'microblading', 'threading']],
   ['MUA', ['makeup', 'mua', 'glam', 'make up', 'make-up']],
-  ['AESTHETICS', ['aesthetics', 'facial', 'facials', 'botox', 'filler', 'fillers', 'peel', 'skin']],
+  ['AESTHETICS', ['aesthetic', 'aesthetics', 'facial', 'facials', 'botox', 'filler', 'fillers', 'peel', 'skin',
+    'microneedling', 'dermaplaning', 'hydrafacial', 'profhilo', 'anti wrinkle']],
 ];
 
 /**
@@ -206,19 +217,49 @@ const TRADE_SUFFIXES = [
   'stylist', 'stylists', 'studio', 'salon', 'bar', 'lift', 'lifts',
 ];
 
+// Real words one slip from a category word, never read as a typo of it:
+// "brown hair" isn't brows, "filter" isn't filler.
+const NOT_TYPOS = new Set(['brown', 'browse', 'braws', 'brains', 'brands', 'eyewash', 'lasher', 'lasses', 'lashed', 'nailed']);
+
+// The trade words worth reading through a typo. Others sit one slip from
+// ordinary words ("threading" from "treading", "barber" from "barker").
+const TYPO_KEYWORDS = new Set([
+  'nail', 'nails', 'manicure', 'pedicure', 'acrylic', 'acrylics', 'hair', 'braids', 'hairdresser', 'balayage',
+  'lash', 'lashes', 'eyelash', 'eyelashes', 'brow', 'brows', 'eyebrow', 'eyebrows', 'microblading', 'makeup',
+  'microneedling', 'dermaplaning',
+]);
+
+function namesKeyword(lower: string, words: Set<string>, keyword: string): boolean {
+  const spaced = keyword.replace(/-/g, ' ');
+  const joined = spaced.replace(/ /g, '');
+  // As typed ("lash tech"), plural ("wigs", "cornrows"), run together
+  // ("nailart"), or joined to a trade word ("lashtech").
+  return lower.includes(` ${spaced} `)
+    || words.has(joined) || words.has(`${joined}s`) || words.has(`${joined}es`)
+    || TRADE_SUFFIXES.some(suffix => words.has(joined + suffix));
+}
+
+/** A slip of the keyboard for a one-word category keyword: "lahes", "nailz",
+ *  "nial". Four-letter keywords only take two letters swapped ("nial" is
+ *  nail, but "last" isn't lash); longer ones one slip, as isTypoOf allows. */
+function typoOfKeyword(word: string, keyword: string): boolean {
+  if (!TYPO_KEYWORDS.has(keyword) || NOT_TYPOS.has(word)) return false;
+  if (keyword.length === 4) {
+    return word.length === 4 && word !== keyword && typoDistance(word, keyword) === 1
+      && [...word].sort().join('') === [...keyword].sort().join('');
+  }
+  return keyword.length >= 5 && word.length >= 5 && isTypoOf(word, keyword);
+}
+
 function detectCategory(query: string): ServiceCategory | null {
   const lower = ` ${query.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const words = new Set(lower.trim().split(' '));
   for (const [category, keywords] of CATEGORY_KEYWORDS) {
-    const found = keywords.some(k => {
-      const spaced = k.replace(/-/g, ' ');
-      const joined = spaced.replace(/ /g, '');
-      // As typed ("lash tech"), run together ("nailart"), or joined to a trade word ("lashtech").
-      return lower.includes(` ${spaced} `)
-        || words.has(joined)
-        || TRADE_SUFFIXES.some(suffix => words.has(joined + suffix));
-    });
-    if (found) return category;
+    if (keywords.some(k => namesKeyword(lower, words, k))) return category;
+  }
+  // Only when nothing was spelled right, so a typo never outranks a real word.
+  for (const [category, keywords] of CATEGORY_KEYWORDS) {
+    if (keywords.some(k => [...words].some(w => typoOfKeyword(w, k)))) return category;
   }
   return null;
 }
@@ -240,10 +281,14 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
   // area of any length is a place ("soho").
   const endsWithPlace = (place: string) => q.toLowerCase().endsWith(place.toLowerCase())
     && (q.length === place.length || /\s/.test(q.charAt(q.length - place.length - 1)));
-  const implicitCity = lastMatch ? null : [...UK_CITIES, ...IMPLICIT_AREAS]
+  const place = lastMatch ? null : [...UK_CITIES, ...CITY_SHORT_NAMES, ...IMPLICIT_AREAS]
     .sort((a, b) => b.length - a.length)
     .find(endsWithPlace)
     ?? (AREA_CITIES.has(q.toLowerCase()) || COUNTY_TOWNS_BY_KEY.has(q.toLowerCase()) ? q : undefined);
+  // "acrylic nails south london": the compass word belongs to the place.
+  const before = place ? q.slice(0, q.length - place.length).trim().split(' ').pop() ?? '' : '';
+  const compass = place && COMPASS_WORDS.includes(fixCompassTypo(before).toLowerCase()) ? before : '';
+  const implicitCity = place && compass ? `${compass} ${place}` : place;
   const locationPhrase = lastMatch
     ? q.slice(lastMatch.index + lastMatch[0].length).trim() || null
     // As typed, so a lowercase area key never replaces the client's spelling.

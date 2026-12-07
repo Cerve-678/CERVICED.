@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Written 2026-12-07, NOT applied (service search leaves names with numbers as typed)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261207150000 | `service_search_keeps_names_with_numbers` | **Not applied.** Redefines `search_rewrite_query` from live behind an md5 guard (`eb4d641b…`), changing only step b: a word holding any digit is left as typed (was: only an all-digit word). "24looks" had been corrected to "looks" and matched nearly every service. Live max `20261207130000` (#1097); lock `(none)`. Forced-rollback dry run 2026-12-07: `24looks` → `{24looks}`, `shelac` → `{shellac}`, `brades` → `{braids}`, `lip filler 2ml` unchanged, ranked `24looks` 0 rows, `gel nails` 9; live unchanged afterwards (same md5, max not moved). |
+
 ### Ledger reconciliation and live-schema baseline, 2026-12-07 (repo only, nothing applied)
 
 Lock not taken: no SQL ran against production and no `schema_migrations` row was written. Live max is still `20261206120000`.
