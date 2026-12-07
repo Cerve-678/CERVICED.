@@ -3,6 +3,8 @@ import { knownBookingSite } from '../bookings/externalBookings';
 import { filtersAllowLinkOnly, type LinkOnlyFilterInput } from './linkOnlySearch';
 import { ALL_SERVICE_TYPE_OPTS } from '../business-details/options';
 import { tr } from '../../i18n/translate';
+import { parseSearchQuery } from '../../utils/searchQuery';
+import { tokenize, tokensSimilar } from '../../utils/fuzzyMatch';
 
 /**
  * Directory listings: businesses imported from public directories that
@@ -68,6 +70,46 @@ export function listingSpecialities(customServiceType: string | null | undefined
     }
   }
   return out;
+}
+
+/** What a typed search asks of a listing, worked out once per search. */
+export interface ListingQueryTerms {
+  /** The search with spaces, "@" and punctuation gone: "24looks". */
+  compact: string;
+  /** Service words that say what kind of thing, not the trade itself:
+   *  "russian", "volume" from "russian volume lashes". */
+  words: string[];
+}
+
+// Trade words every listing in a category already shares: matching them
+// says nothing about which listing fits best.
+const TRADE_WORDS = new Set([
+  'nail', 'nails', 'lash', 'lashes', 'eyelash', 'eyelashes', 'brow', 'brows', 'eyebrow', 'eyebrows', 'hair',
+  'makeup', 'make', 'up', 'mua', 'aesthetics', 'beauty', 'salon', 'studio', 'tech', 'technician', 'artist',
+  'specialist', 'stylist', 'bar',
+]);
+
+export function listingQueryTerms(query: string): ListingQueryTerms | null {
+  const typed = query.trim();
+  if (!typed) return null;
+  const compact = typed.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const words = tokenize(parseSearchQuery(typed).serviceText).filter(w => w.length >= 3 && !TRADE_WORDS.has(w));
+  return { compact, words };
+}
+
+/**
+ * How well a listing fits what was typed, for ordering Search's listings best
+ * first instead of A to Z: its name holding the whole search ("24looks" for
+ * 24lookss) beats everything, then one point per service word its name or
+ * specialities share, allowing for plurals and small typos ("russain
+ * volume" still finds Russian volume).
+ */
+export function listingMatchScore(name: string, specialities: string[], terms: ListingQueryTerms): number {
+  const compactName = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  if (terms.compact.length >= 3 && compactName.includes(terms.compact)) return 100;
+  if (!terms.words.length) return 0;
+  const hay = [name, ...specialities].flatMap(tokenize);
+  return terms.words.filter(w => hay.some(h => tokensSimilar(h, w))).length;
 }
 
 /** The import's wording for things Search's Speciality chips name another

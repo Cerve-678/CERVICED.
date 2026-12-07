@@ -48,7 +48,7 @@ import { CityMultiSelect } from '../../components/CityMultiSelect';
 import { SpecialityMultiSelect } from '../../components/SpecialityMultiSelect';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
-import { filtersAllowDirectoryListings, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
+import { filtersAllowDirectoryListings, listingMatchScore, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
@@ -932,6 +932,8 @@ export default function SearchScreen({ navigation, route }: Props) {
     return ids;
   }, [listingData, activeFilters.specialty]);
 
+  const listingTerms = useMemo(() => listingQueryTerms(searchQuery), [searchQuery]);
+
   const visibleListings = useMemo(() => {
     const cities = activeFilters.city ?? [];
     const maxMiles = activeFilters.distance && activeFilters.distance < 999 ? activeFilters.distance : null;
@@ -949,9 +951,15 @@ export default function SearchScreen({ navigation, route }: Props) {
     const out = named.length ? own.concat(named) : own;
     if (activeFilters.sortBy === 'distance') {
       out.sort((a, b) => (listingMilesById.get(a.id) ?? Infinity) - (listingMilesById.get(b.id) ?? Infinity));
+    } else if (listingTerms) {
+      // Best match first ("24looks" → 24lookss; "russian volume lashes" →
+      // the ones that do Russian volume), A to Z among equals. Stable, so
+      // the tab's own listings still lead within a score.
+      const score = new Map(out.map(l => [l.id, listingMatchScore(l.name, l.listingSpecialities, listingTerms)]));
+      out.sort((a, b) => score.get(b.id)! - score.get(a.id)!);
     }
     return out;
-  }, [listingData, listingMilesById, listingSpecialityMatchIds, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
+  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
 
   // Real availability status per provider slug, AND (when the hair-type
   // filter is active) whether each provider matches it, resolved via ONE
