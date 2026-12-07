@@ -110,7 +110,7 @@ Curated: [[Payments]] · **277 files**
 ## Booking flow
 Curated: [[Booking Flow]] · **526 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
-- `src/services/becca/capabilities/client.ts` _(666)_
+- `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
 - `src/screens/client/CartScreen.tsx` _(568)_
 - `src/contexts/BookingContext.tsx` _(541)_
@@ -318,7 +318,7 @@ Curated: [[Services]] · **102 files**
 - `src/i18n/catalogs/en/shared.ts` _(60)_
 - `src/i18n/catalogs/fr/shared.ts` _(59)_
 - `src/i18n/catalogs/pl/shared.ts` _(58)_
-- `src/services/becca/capabilities/client.ts` _(55)_
+- `src/services/becca/capabilities/client.ts` _(56)_
 - `src/i18n/catalogs/de/shared.ts` _(54)_
 - `src/i18n/catalogs/es/shared.ts` _(54)_
 - `src/components/ChatComponents.tsx` _(46)_
@@ -366,9 +366,9 @@ Curated: [[Payments]] · **146 files**
 - `src/services/AvailabilityService.ts` _(33)_
 - `src/screens/client/PaymentMethodsScreen.tsx` _(32)_
 - `src/contexts/CartContext.tsx` _(30)_
+- `src/services/becca/capabilities/client.ts` _(28)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_
 - `src/types/cart.ts` _(22)_
-- `src/services/becca/capabilities/client.ts` _(21)_
 - `src/services/databaseService.ts` _(19)_
 - `src/features/bookings/MultiBookingSheet.tsx` _(17)_
 - `src/services/stripeService.ts` _(17)_
