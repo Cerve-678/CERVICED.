@@ -756,10 +756,9 @@ export const providerProfile = {
   'providerProfile.ui.previewOptionsFor': 'Options for {style}',
   'providerProfile.ui.previewForEveryStyle': 'For every style',
   'providerProfile.ui.previewStylePosition': '{position} of {total}',
+  'providerProfile.ui.previewShowStyles': 'Show the page styles',
+  'providerProfile.ui.previewHideStyles': 'Hide the page styles',
   'providerProfile.ui.previewStyleLocked': '{style}, locked',
-  'providerProfile.ui.previewAllStyles': 'All styles',
-  'providerProfile.ui.previewUseThisStyle': 'Use this style',
-  'providerProfile.ui.previewSavedStyle': 'Saved: {style}',
   'providerProfile.ui.pricingTeam': 'Pricing & Team',
   'providerProfile.ui.productsIWorkWith': 'Products I Work With',
   'providerProfile.ui.putThemInAnInfoPack':
