@@ -176,11 +176,23 @@ function useBlink(clock: SharedValue<number>, phase = 0) {
 /** A patch of the options page, in its coordinates. */
 interface Box { vx: number; vy: number; vw: number; vh: number }
 
+/** Where the profile's row of buttons (Stay updated, Instagram and the like)
+ *  sits just above the sheet on Classic and most styles, across the options
+ *  page's 220 width. The characters on the edge stay outside it, either side,
+ *  or they stood behind a button (owner, 2026-12-07). */
+export const BUTTON_ROW = { left: 55, right: 166 } as const;
+
 /** Puts a patch on the page: its bottom edge lines up with `ground` the way
- *  the options page's lined up with its sheet. */
-function Grounded({ box, k, ground, children }: { box: Box; k: number; ground: number; children: React.ReactNode }) {
+ *  the options page's lined up with its sheet; `shift` moves it sideways.
+ *  `scale` draws it smaller
+ *  about the point `anchor` (an x on the ground), so a character can shrink
+ *  where it stands; the parts inside are then drawn at `k * scale`. */
+function Grounded({ box, k, ground, scale = 1, anchor = 0, shift = 0, children }: {
+  box: Box; k: number; ground: number; scale?: number; anchor?: number; shift?: number; children: React.ReactNode;
+}) {
+  const ks = k * scale;
   return (
-    <View style={[styles.abs, { left: box.vx * k, top: ground - (DRAWN_GROUND - box.vy) * k, width: box.vw * k, height: box.vh * k }]}>
+    <View style={[styles.abs, { left: (anchor + (box.vx - anchor) * scale + shift) * k, top: ground - (DRAWN_GROUND - box.vy) * ks, width: box.vw * ks, height: box.vh * ks }]}>
       {children}
     </View>
   );
@@ -225,9 +237,10 @@ function Eyes({ a, b, y, ink, rx = 1.9, ry = 2.6 }: { a: number; b: number; y: n
 const POLISH_BOX: Box = { vx: 150, vy: 158, vw: 46, vh: 78 };
 const POLISH_WALK = (() => {
   const b: Beat[] = [{ at: 0, x: 80 }];
-  hop(b, 2, 6, 80, 54); hop(b, 8, 6, 54, 27); hop(b, 14, 6, 27, 0);
-  b.push({ at: 24, x: 0, e: EASE.inOut }, { at: 30, r: -10, e: EASE.inOut }, { at: 36, r: 8, e: EASE.inOut }, { at: 42 }, { at: 62 });
-  hop(b, 66, 6, 0, 27); hop(b, 72, 6, 27, 54); hop(b, 78, 6, 54, 80);
+  // It stops at x 10, just right of the buttons (its body starts at 158).
+  hop(b, 2, 6, 80, 57); hop(b, 8, 6, 57, 33); hop(b, 14, 6, 33, 10);
+  b.push({ at: 24, x: 10, e: EASE.inOut }, { at: 30, r: -10, e: EASE.inOut }, { at: 36, r: 8, e: EASE.inOut }, { at: 42 }, { at: 62 });
+  hop(b, 66, 6, 10, 33); hop(b, 72, 6, 33, 57); hop(b, 78, 6, 57, 80);
   b.push({ at: 100, x: 80 });
   return channels(b);
 })();
@@ -266,6 +279,8 @@ function Polish({ width, ground, from, still }: CartoonProps) {
 // ── Powder Puff ──────────────────────────────────────────────────────────────
 
 const PUFF_BOX: Box = { vx: 128, vy: 190, vw: 72, vh: 46 };
+/** Moved right so the puff (147-181) lands clear of the buttons. */
+const PUFF_SHIFT = 20;
 const PUFF_BOUNCE = channels([
   { at: 0, y: -250, sx: 0.94, sy: 1.08, e: EASE.in },
   { at: 13, sx: 0.95, sy: 1.06 },
@@ -306,7 +321,7 @@ function Puff({ width, ground, from, still }: CartoonProps) {
     </>
   );
   return (
-    <Grounded box={box} k={k} ground={ground}>
+    <Grounded box={box} k={k} ground={ground} shift={PUFF_SHIFT}>
       <Part box={box} k={k} pivot={[140, 226]} style={left} art={cloud(142, -1)} />
       <Part box={box} k={k} pivot={[188, 226]} style={right} art={cloud(186, 1)} />
       <Part box={box} k={k} pivot={[164, 232]} style={bounce} art={
@@ -348,8 +363,18 @@ function Zed({ clock, phase, index, k, ink }: { clock: SharedValue<number>; phas
   );
 }
 
+/** The cat is drawn this much smaller than on the options page (owner,
+ *  2026-12-07: "a bit smaller"), lying at the right-hand end, right of the
+ *  buttons. */
+const CAT_SCALE = 0.7;
+/** The point it shrinks about, chosen so it lies between the buttons (its
+ *  head starts at 138, here 166) and the edge (its tail ends at 212, here
+ *  218). */
+const CAT_ANCHOR = 232;
+
 function Cat({ width, ground, from, still }: CartoonProps) {
-  const k = width / DRAWN_WIDTH;
+  const k0 = width / DRAWN_WIDTH;
+  const k = k0 * CAT_SCALE;
   const ink = darken(from, 0.72);
   const zInk = isDarkColor(from) ? '#FFFFFF' : '#1F1D1A';
   const breath = useClock(4000, still, 0);
@@ -367,7 +392,7 @@ function Cat({ width, ground, from, still }: CartoonProps) {
   const tailPath = 'M192 228 Q208 224 206 208 Q205 199 197 201';
   return (
     <>
-      <Grounded box={box} k={k} ground={ground}>
+      <Grounded box={box} k={k0} ground={ground} scale={CAT_SCALE} anchor={CAT_ANCHOR}>
         <Part box={box} k={k} pivot={[192, 228]} style={tail} art={
           <>
             <Path d={tailPath} fill="none" stroke={ink} strokeWidth={8} strokeLinecap="round" />
@@ -399,7 +424,7 @@ function Cat({ width, ground, from, still }: CartoonProps) {
         </Part>
       </Grounded>
       {still ? null : (
-        <Grounded box={Z_BOX} k={k} ground={ground}>
+        <Grounded box={Z_BOX} k={k0} ground={ground} scale={CAT_SCALE} anchor={CAT_ANCHOR}>
           {[0, 1, 2].map(i => <Zed key={i} clock={zClock} phase={i / 3} index={i} k={k} ink={zInk} />)}
         </Grounded>
       )}
@@ -409,22 +434,31 @@ function Cat({ width, ground, from, still }: CartoonProps) {
 
 // ── Bee ──────────────────────────────────────────────────────────────────────
 
-/** The bee's loop round the top of the page: four curves on the options
- *  page, nudged down clear of the status bar. */
-const BEE_PATH: readonly (readonly [number, number])[][] = [
-  [[30, 46], [50, -6], [172, -8], [192, 40]],
-  [[192, 40], [206, 76], [176, 112], [152, 98]],
-  [[152, 98], [132, 86], [128, 64], [110, 54]],
-  [[110, 54], [88, 44], [72, 112], [40, 98]],
-  [[40, 98], [14, 88], [14, 64], [30, 46]],
+/** The bee's flight: a loop down the left-hand side of the top, out past the
+ *  edge, then the same down the right. It used to fly a loop across the
+ *  middle, where it went behind the logo and big names (owner, 2026-12-07),
+ *  so it keeps to the sides, clear of the logo (about 70-150 across here)
+ *  and below the header buttons. Drawn on the options page's 220 width. */
+const BEE_LEFT: readonly (readonly [number, number])[][] = [
+  [[-25, 78], [6, 58], [50, 66], [47, 104]],
+  [[47, 104], [44, 140], [10, 158], [-25, 140]],
 ];
-const BEE_DROP = 24;
-/** Along the loop 0 → 1: flies, hovers a moment, carries on. */
-const BEE_ALONG: Stops = [[0, 0, EASE.inOut], [0.44, 0.48], [0.56, 0.48, EASE.inOut], [1, 1]];
+const BEE_PATH: readonly (readonly [number, number])[][] = [
+  ...BEE_LEFT,
+  // The right-hand loop is the left one mirrored, flown the same way round.
+  ...BEE_LEFT.map(seg => seg.map(([x, y]) => [DRAWN_WIDTH - x, y] as const)),
+];
+/** Along the flight 0 → 1: each loop, with a moment's hover at its far point.
+ *  The jumps from the end of one loop to the start of the next happen off the
+ *  edge, out of sight. */
+const BEE_ALONG: Stops = [
+  [0, 0, EASE.inOut], [0.2, 0.25], [0.28, 0.25, EASE.inOut], [0.5, 0.5, EASE.inOut],
+  [0.7, 0.75], [0.78, 0.75, EASE.inOut], [1, 1],
+];
 const BEE_SIZE = { w: 34, h: 30 };
 const BEE_BOX: Box = { vx: 0, vy: 0, vw: 34, vh: 30 };
 
-/** Where the bee is for a point 0 → 1 along its loop. Exported for the test. */
+/** Where the bee is for a point 0 → 1 along its flight. Exported for the test. */
 export function beeAt(s: number): [number, number] {
   'worklet';
   const n = BEE_PATH.length;
@@ -435,11 +469,14 @@ export function beeAt(s: number): [number, number] {
   const [p0, p1, p2, p3] = seg;
   const x = m * m * m * p0![0] + 3 * m * m * q * p1![0] + 3 * m * q * q * p2![0] + q * q * q * p3![0];
   const y = m * m * m * p0![1] + 3 * m * m * q * p1![1] + 3 * m * q * q * p2![1] + q * q * q * p3![1];
-  return [x, y + BEE_DROP];
+  return [x, y];
 }
 
-function Bee({ width, from, still }: CartoonProps) {
+function Bee({ width, ground, from, still }: CartoonProps) {
   const k = width / DRAWN_WIDTH;
+  // Down the page in the same points as across, but no further than a short
+  // top (My Profile) has room for.
+  const ky = Math.min(k, ground / DRAWN_GROUND);
   const ink = darken(from, 0.72);
   const flight = useClock(10000, still, 0.5);
   const bob = useClock(500, still, 0.5, true);
@@ -448,7 +485,7 @@ function Bee({ width, from, still }: CartoonProps) {
   const flying = useAnimatedStyle(() => {
     const [x, y] = beeAt(track(flight.value, BEE_ALONG));
     const b = 0.5 - 0.5 * Math.cos(Math.PI * bob.value);
-    return { transform: [{ translateX: (x - BEE_SIZE.w / 2) * k }, { translateY: (y - BEE_SIZE.h / 2 + (b * 4 - 2)) * k }] };
+    return { transform: [{ translateX: (x - BEE_SIZE.w / 2) * k }, { translateY: y * ky + (-BEE_SIZE.h / 2 + (b * 4 - 2)) * k }] };
   });
   const leftWing = useAnimatedStyle(() => ({ transform: [{ rotate: `${14 - 36 * flap.value}deg` }] }));
   const rightWing = useAnimatedStyle(() => ({ transform: [{ rotate: `${-14 + 36 * flap.value}deg` }] }));
@@ -476,18 +513,25 @@ function Bee({ width, from, still }: CartoonProps) {
 
 const BIRD_BOX: Box = { vx: -2, vy: 200, vw: 42, vh: 36 };
 const NOTE_BOX: Box = { vx: 100, vy: 184, vw: 20, vh: 22 };
+/** The note was drawn over the bird where it sang at x 82; it sings at 17 now. */
+const NOTE_SHIFT = -65;
 const BIRD_HOPS = (() => {
   const b: Beat[] = [{ at: 0, x: -50, o: 1 }];
-  hop(b, 2, 5, -50, -28, 11); hop(b, 7, 5, -28, -6, 11); hop(b, 12, 5, -6, 16, 11); hop(b, 17, 5, 16, 38, 11);
+  // It stays left of the buttons: its body is 0-36, so no further than 17.
+  hop(b, 2, 5, -50, -28, 11); hop(b, 7, 5, -28, -6, 11); hop(b, 12, 5, -6, 17, 11);
   b.push(
-    { at: 25, x: 38, e: EASE.in }, { at: 27, r: 24 }, { at: 29, e: EASE.in }, { at: 31, r: 24 }, { at: 33 },
+    { at: 25, x: 17, e: EASE.in }, { at: 27, r: 24 }, { at: 29, e: EASE.in }, { at: 31, r: 24 }, { at: 33 },
     { at: 42, e: EASE.inOut }, { at: 45, r: -7, e: EASE.inOut }, { at: 50 },
   );
-  hop(b, 52, 5, 38, 60, 11); hop(b, 57, 5, 60, 82, 11);
+  hop(b, 52, 5, 17, 17, 9); hop(b, 57, 5, 17, 17, 11);
   b.push(
-    { at: 70, x: 82, e: EASE.out }, { at: 72, y: 2, sx: 1.12, sy: 0.86, e: EASE.out },
-    { at: 76, x: 108, y: -40, r: -14, sx: 0.94, sy: 1.08 }, { at: 81, x: 170, y: -100, r: -20 },
-    { at: 86, x: 260, y: -170, r: -20, o: 1 }, { at: 87, x: -50, o: 0 }, { at: 99, x: -50, o: 0 }, { at: 100, x: -50, o: 1 },
+    { at: 70, x: 17, e: EASE.out }, { at: 72, y: 2, sx: 1.12, sy: 0.86, e: EASE.out },
+    { at: 76, x: 43, y: -40, r: -14, sx: 0.94, sy: 1.08 }, { at: 81, x: 105, y: -100, r: -20 },
+    // Off the top right, it goes out of sight there and only then moves back
+    // to where it starts, off the left edge, so it never slides back across
+    // the page (owner, 2026-12-07).
+    { at: 86, x: 260, y: -170, r: -20, o: 1 }, { at: 86.01, x: 260, y: -170, r: -20, o: 0 },
+    { at: 86.02, x: -50, o: 0 }, { at: 99.99, x: -50, o: 0 }, { at: 100, x: -50, o: 1 },
   );
   return channels(b);
 })();
@@ -531,7 +575,7 @@ function Bird({ width, ground, from, still }: CartoonProps) {
           <Part box={box} k={k} pivot={[24.5, 215]} style={blink} art={<Circle cx={24.5} cy={215} r={1.8} fill={ink} />} />
         </Part>
       </Grounded>
-      <Grounded box={NOTE_BOX} k={k} ground={ground}>
+      <Grounded box={NOTE_BOX} k={k} ground={ground} shift={NOTE_SHIFT}>
         <Part box={NOTE_BOX} k={k} pivot={[108, 196]} style={note} art={
           <>
             <Ellipse cx={106} cy={200} rx={3} ry={2.3} fill={noteInk} />
@@ -702,6 +746,21 @@ function Doodles({ width, from, still }: CartoonProps) {
       {[0, 1, 2].map(i => <DoodleFrame key={i} index={i} wobble={wobble} clock={clock} k={k} ink={ink} still={still} />)}
     </View>
   );
+}
+
+/** Where Polish, Powder Puff, Sleepy Cat and Bird rest on the edge, across
+ *  the options page's 220 width: each should be clear of BUTTON_ROW.
+ *  Exported for the test. */
+export function edgeRestSpans(): Record<'polish' | 'puff' | 'cat' | 'bird', [number, number]> {
+  const polishX = track(0.3, POLISH_WALK.x);
+  const birdX = track(0.3, BIRD_HOPS.x);
+  const shrink = (x: number) => CAT_ANCHOR + (x - CAT_ANCHOR) * CAT_SCALE;
+  return {
+    polish: [158 + polishX, 186 + polishX],
+    puff: [147 + PUFF_SHIFT, 181 + PUFF_SHIFT],
+    cat: [shrink(138), shrink(212)],
+    bird: [birdX, 36 + birdX],
+  };
 }
 
 export const CARTOONS = {

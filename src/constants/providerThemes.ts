@@ -153,14 +153,6 @@ export const HERO_MOTIONS: { key: HeroMotion; name: string; description: string 
   { key: 'doodles',   name: 'Doodles',        get description() { return tr('providerProfile.ui.heroMotionDoodles'); } },
 ];
 
-/** The cartoons that live on the edge of the page and stand on the top of
- *  the content sheet, so the profile measures where that is for them. */
-const HERO_MOTIONS_ON_THE_EDGE: readonly HeroMotion[] = ['polish', 'puff', 'cat', 'bird', 'snail'];
-
-export function heroMotionStandsOnSheet(motion: HeroMotion): boolean {
-  return HERO_MOTIONS_ON_THE_EDGE.includes(motion);
-}
-
 function isHeroMotion(value: string | undefined): value is HeroMotion {
   return HERO_MOTIONS.some(m => m.key === value);
 }

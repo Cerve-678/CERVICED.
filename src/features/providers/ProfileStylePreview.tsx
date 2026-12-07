@@ -19,6 +19,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
 import ProfileHeroBackdrop from "../../components/ProfileHeroBackdrop";
+import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
 import CategoryTabPill from "../../components/CategoryTabPill";
@@ -419,6 +420,8 @@ export function ProfileStylePreview({
     detail: service.minutes > 0 ? `${previewPrice(service.price)} · ${formatDurationMinutes(service.minutes)}` : previewPrice(service.price),
   }));
   const squareButtons = pageStyle.buttonShape === "square";
+  // Where the sheet starts, for the hero finish and moving background.
+  const [sheetTop, onSheetTop] = useSheetTop();
 
   return (
     <View style={[styles.root, { backgroundColor: OP.bg }]}>
@@ -437,7 +440,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
@@ -537,6 +540,7 @@ export function ProfileStylePreview({
         </View>
 
         <View
+          onLayout={e => onSheetTop(e.nativeEvent.layout.y)}
           style={[
             styles.sheet,
             // Latte: the sheet is the first band's colour, as on the profile.

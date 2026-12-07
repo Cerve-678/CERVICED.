@@ -9,11 +9,10 @@ import {
   LINK_ONLY_HERO_MOTIONS,
   SHEET_BG,
   encodeThemeKey,
-  heroMotionStandsOnSheet,
   parseThemeKey,
 } from '../constants/providerThemes';
 import { flightProgress, seededRandoms } from '../components/ProfileHeroMotion';
-import { CARTOONS, EASE, beeAt, channels, pathLength, track, wobbled } from '../components/ProfileHeroCartoons';
+import { BUTTON_ROW, CARTOONS, EASE, beeAt, channels, edgeRestSpans, pathLength, track, wobbled } from '../components/ProfileHeroCartoons';
 
 const withoutMotion = (key: string) => key.split('|').slice(0, 7).join('|');
 
@@ -23,10 +22,6 @@ describe('moving background in profile_theme', () => {
       'none', 'lava', 'bokeh', 'bubbles', 'butterfly', 'sparkle', 'flow',
       'polish', 'puff', 'cat', 'bee', 'bird', 'snail', 'doodles',
     ]);
-  });
-
-  it('measures the sheet edge only for the cartoons that stand on it', () => {
-    expect(HERO_MOTIONS.filter(m => heroMotionStandsOnSheet(m.key)).map(m => m.key)).toEqual(['polish', 'puff', 'cat', 'bird', 'snail']);
   });
 
   it('leaves the stored value exactly as it was when the background is still', () => {
@@ -130,11 +125,24 @@ describe('the cartoons', () => {
     expect(ch.x.map(s => s[0])).toEqual([0, 0.5, 1]);
   });
 
-  it('flies the bee round a closed loop', () => {
-    const [x0, y0] = beeAt(0);
-    const [x1, y1] = beeAt(1);
-    expect(x1).toBeCloseTo(x0, 0);
-    expect(y1).toBeCloseTo(y0, 0);
+  it('flies the bee down the sides, clear of the logo, and changes sides off the edge', () => {
+    // Where the logo sits across the options page's 220 width, plus half the bee.
+    for (let i = 0; i <= 200; i++) {
+      const [x] = beeAt(i / 200);
+      expect(x < 70 - 17 || x > 150 + 17).toBe(true);
+    }
+    // Each loop starts and ends past the edge, so the jumps aren't seen.
+    for (const s of [0, 0.4999, 0.5, 0.99999]) {
+      const [x] = beeAt(s);
+      expect(x < -17 || x > 220 + 17).toBe(true);
+    }
+  });
+
+  it('rests the characters on the edge either side of the buttons, on the page', () => {
+    for (const [name, [left, right]] of Object.entries(edgeRestSpans())) {
+      expect({ name, clear: right <= BUTTON_ROW.left || left >= BUTTON_ROW.right }).toEqual({ name, clear: true });
+      expect({ name, onPage: left >= 0 && right <= 220 }).toEqual({ name, onPage: true });
+    }
   });
 
   it('measures and wobbles the doodles', () => {
