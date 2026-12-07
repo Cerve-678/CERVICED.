@@ -476,6 +476,7 @@ export const discover = {
   'discover.page.shortcuts': 'Shortcuts',
   'discover.page.showingYourNewest': 'Showing your newest',
   'discover.page.startFromALook': 'Start From a Look',
+  'discover.page.availableInApp': 'Available in the app',
   'discover.page.stayUpdated': 'Stay updated',
   'discover.page.syncNow': 'Sync now',
   'discover.page.syncMyBookings': 'Sync my bookings',

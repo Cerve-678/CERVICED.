@@ -110,6 +110,9 @@ export interface ProviderPageSheetProps {
   onPublicContactLink: Props<typeof ProviderContactSection>["onOpenPublicLink"];
   onGetInTouch: () => void;
   onOpenImage: Props<typeof ProviderPortfolioSection>["onOpenImage"];
+  /** Where the sheet's top edge sits in the page, for the cartoon moving
+   *  backgrounds that stand on it. */
+  onTopMeasured?: ((y: number) => void) | undefined;
 }
 
 /**
@@ -155,6 +158,7 @@ function ProviderPageSheetInner({
   onPublicContactLink,
   onGetInTouch,
   onOpenImage,
+  onTopMeasured,
 }: ProviderPageSheetProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -207,6 +211,7 @@ function ProviderPageSheetInner({
     // The sheet rises over the hero with its own large top corners (see
     // contentSheet.borderTopLeftRadius/Right), like a floating card.
     <View
+      onLayout={onTopMeasured ? e => onTopMeasured(e.nativeEvent.layout.y) : undefined}
       style={[
         styles.contentSheet,
         // Latte: the sheet is the first band's colour, so its top reads as that band.

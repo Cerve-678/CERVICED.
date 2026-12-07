@@ -2750,7 +2750,7 @@ export function StyledPolicyList({
   }
 
   return (
-    <View style={policyStyles.grid}>
+    <View style={[policyStyles.grid, layout === "circles" && policyStyles.circlesGrid]}>
       {rows.map((row, index) => {
         const tag = row.tag ? (
           <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
@@ -2830,7 +2830,7 @@ export function StyledPolicyList({
         if (layout === "circles") {
           const circleAccent = barePageLineAccent(palette.pageStyle, palette.accent, palette.background);
           return (
-            <View key={row.label} style={[policyStyles.cell, policyStyles.circleCell]}>
+            <View key={row.label} style={[policyStyles.cell, policyStyles.circleCell, policyStyles.circlePairCell]}>
               <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(circleAccent, 0.6) }]}>
                 <Ionicons name={row.icon} size={22} color={circleAccent} />
               </View>
@@ -3321,6 +3321,12 @@ const policyStyles = StyleSheet.create({
   disc: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", zIndex: 1, marginBottom: -20 },
   discTile: { alignSelf: "stretch", borderRadius: 6, paddingTop: 28, paddingHorizontal: 10, paddingBottom: 14, alignItems: "center", flexGrow: 1 },
   circleCell: { alignItems: "center", gap: 6, paddingVertical: 4 },
+  // Circles (Artist, and the other circle styles): always in pairs, and an odd
+  // one out stays half width, centred under the pair above, instead of
+  // stretching across the whole section (owner, 2026-12-07: the section went
+  // from side by side to one across as you scrolled).
+  circlesGrid: { justifyContent: "center" },
+  circlePairCell: { flexGrow: 0 },
   outlineCircle: { width: 54, height: 54, borderRadius: 27, borderWidth: 1.5, alignItems: "center", justifyContent: "center", marginBottom: 2 },
   bubble: { borderRadius: 22, borderWidth: 1.5, padding: 14, alignItems: "center" },
   bubbleLabel: { fontFamily: "Fredoka_600SemiBold", fontSize: 14 },

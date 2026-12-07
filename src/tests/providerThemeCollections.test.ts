@@ -23,7 +23,7 @@ import {
   accentOnHero,
   resolveProviderTheme,
 } from '../constants/providerThemes';
-import { finishHeightShare, finishLight, finishSecondColour, intoPageColors, intoPageLocations, shadeSteps, sheenColors } from '../features/providers/ProfileHeroBackdrop';
+import { HORIZON_AT, finishHeightShare, finishLight, finishSecondColour, horizonLine, intoPageColors, intoPageLocations, shadeSteps, sheenColors } from '../features/providers/ProfileHeroBackdrop';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
@@ -256,6 +256,17 @@ describe('the finishes added on 2026-12-05 and 2026-12-06', () => {
 
   it('stay locked for a link-only page, which keeps Blend only', () => {
     for (const finish of added) expect(LINK_ONLY_HERO_FINISHES).not.toContain(finish);
+  });
+
+  it("puts Horizon's line just over halfway down the top that shows, lighter on dark and deeper on pale", () => {
+    expect(HORIZON_AT).toBeGreaterThan(0.5);
+    expect(HORIZON_AT).toBeLessThan(0.62);
+    const darkFrom = '#4A2C22';
+    const darkSecond = finishSecondColour(darkFrom, SHEET_BG);
+    expect(lum(horizonLine(darkFrom, darkSecond))).toBeGreaterThan(lum(darkSecond));
+    const paleFrom = '#F3D9DF';
+    const paleSecond = finishSecondColour(paleFrom, SHEET_BG);
+    expect(lum(horizonLine(paleFrom, paleSecond))).toBeLessThan(lum(paleFrom));
   });
 
   it('step Shade Range and Swatches evenly from the first colour to the second', () => {

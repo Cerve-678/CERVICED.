@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { HeroMotion } from '../../constants/providerThemes';
+import { CARTOONS } from './ProfileHeroCartoons';
 
 const TAU = Math.PI * 2;
 
@@ -343,6 +344,8 @@ interface Drawn {
   height: number;
   /** The height that shows as the hero. */
   hero: number;
+  /** Where the content sheet starts; the cartoons on the edge stand on it. */
+  ground: number;
   from: string;
   second: string;
   light: string;
@@ -356,10 +359,17 @@ const MOTIONS: Record<Exclude<HeroMotion, 'none'>, (props: Drawn) => React.React
   butterfly: Butterfly,
   sparkle: Sparkle,
   flow: Flow,
+  ...CARTOONS,
 };
 
-export default function ProfileHeroMotion({ motion, from, second, light }: {
+export default function ProfileHeroMotion({ motion, from, second, light, ground, cartoonsLeft }: {
   motion: HeroMotion;
+  /** Where the cartoons' stage starts, across; left out, the whole width.
+   *  The rest of the moving backgrounds always fill it. */
+  cartoonsLeft?: number | undefined;
+  /** How far down the content sheet starts, when the screen has measured it.
+   *  Left out, a guess from the width. */
+  ground?: number | undefined;
   /** The hero's first colour. */
   from: string;
   /** The second colour the newer finishes draw with (finishSecondColour). */
@@ -375,10 +385,21 @@ export default function ProfileHeroMotion({ motion, from, second, light }: {
   };
   if (motion === 'none') return null;
   const Draw = MOTIONS[motion];
-  const hero = size ? Math.min(size.height, size.width * HERO_HEIGHT_PER_WIDTH) : 0;
+  // The part that shows as the hero: down to the sheet when the screen has
+  // measured it, otherwise the same guess from the width as the finishes.
+  const hero = size ? Math.min(size.height, ground !== undefined && ground > 0 ? ground : size.width * HERO_HEIGHT_PER_WIDTH) : 0;
+  const edge = hero;
+  // A cartoon on a stage to the right of a card's words: drawn to that
+  // stage's width. It isn't clipped there, so the Bird and the Snail come out
+  // from behind the words rather than appearing at a hard edge.
+  const left = cartoonsLeft !== undefined && motion in CARTOONS && size ? Math.min(Math.max(cartoonsLeft, 0), size.width * 0.6) : 0;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none" onLayout={onLayout}>
-      {size ? <Draw width={size.width} height={size.height} hero={hero} from={from} second={second} light={light} still={still} /> : null}
+      {size ? (
+        <View style={[styles.abs, { left, top: 0, width: size.width - left, height: size.height }]}>
+          <Draw width={size.width - left} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} />
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -146,6 +146,7 @@ so the fee never comes out of their money.
 |---|---|---|
 | Cart review screen | Client | The **whole** fee as one line, "Platform Fee £7.15", worked out by the app |
 | Payment sheet | Client | The total to pay, £142.15, read from the server, so it's always the amount charged |
+| Website checkout (www.cerviced.co) | Client | "Booking" (or "Deposit") and "Platform fee" lines, then what's due now. Both come from the server's checkout (`checkout_batches.amount_due` and `platform_fee`), so they add up to the amount charged. Before 7 December 2026 the website showed only the total |
 | Bank or card statement | Client | **One** payment of £142.15, however many bookings it covers |
 | Booking details, receipt and confirmation email | Client | **That booking's share only**, as "Cerviced platform fee" (or "Platform Fee" on booking details), then Paid and Due at Appointment. There's one for each booking |
 | Provider invoice, booking details and payouts | Provider | Never. Only the provider's own money |

@@ -1,4 +1,5 @@
-// Pins the moving backgrounds added to Branding & Style on 2026-12-06: the
+// Pins the moving backgrounds added to Branding & Style on 2026-12-06 (and
+// the seven cartoons added on 2026-12-07): the
 // choice survives a save on every kind of page style, an older build that
 // doesn't know about it reads every other part exactly as before, and the
 // butterfly's flight and the seeded positions behave.
@@ -11,12 +12,16 @@ import {
   parseThemeKey,
 } from '../constants/providerThemes';
 import { flightProgress, seededRandoms } from '../features/providers/ProfileHeroMotion';
+import { BUTTON_ROW, CARTOONS, EASE, beeAt, channels, edgeRestSpans, pathLength, track, wobbled } from '../features/providers/ProfileHeroCartoons';
 
 const withoutMotion = (key: string) => key.split('|').slice(0, 7).join('|');
 
 describe('moving background in profile_theme', () => {
-  it('offers still plus the six the owner picked, in order', () => {
-    expect(HERO_MOTIONS.map(m => m.key)).toEqual(['none', 'lava', 'bokeh', 'bubbles', 'butterfly', 'sparkle', 'flow']);
+  it('offers still, the six the owner picked, then the seven cartoons, in order', () => {
+    expect(HERO_MOTIONS.map(m => m.key)).toEqual([
+      'none', 'lava', 'bokeh', 'bubbles', 'butterfly', 'sparkle', 'flow',
+      'polish', 'puff', 'cat', 'bee', 'bird', 'snail', 'doodles',
+    ]);
   });
 
   it('leaves the stored value exactly as it was when the background is still', () => {
@@ -90,5 +95,63 @@ describe('the butterfly and the scattered shapes', () => {
       expect(n).toBeGreaterThan(0);
       expect(n).toBeLessThan(1);
     }
+  });
+});
+
+describe('the cartoons', () => {
+  it('has a drawing for every cartoon on offer', () => {
+    const cartoons = ['polish', 'puff', 'cat', 'bee', 'bird', 'snail', 'doodles'] as const;
+    expect(Object.keys(CARTOONS).sort()).toEqual([...cartoons].sort());
+    for (const key of cartoons) expect(HERO_MOTIONS.some(m => m.key === key)).toBe(true);
+  });
+
+  it('moves between poses, holding at either end', () => {
+    const stops = [[0.2, 10], [0.6, 30]];
+    expect(track(0, stops)).toBe(10);
+    expect(track(0.4, stops)).toBe(20);
+    expect(track(1, stops)).toBe(30);
+    // Eased in and out, halfway is still halfway; the ends are exact.
+    const eased = [[0, 0, EASE.inOut], [1, 100]];
+    expect(track(0.5, eased)).toBeCloseTo(50);
+    expect(track(0.25, eased)).toBeLessThan(25);
+  });
+
+  it('carries x and opacity from the last pose, and rests everything else', () => {
+    const ch = channels([{ at: 0, x: 40, o: 0, sx: 1.2 }, { at: 50, y: -10 }, { at: 100, x: 0 }]);
+    expect(ch.x.map(s => s[1])).toEqual([40, 40, 0]);
+    expect(ch.o.map(s => s[1])).toEqual([0, 0, 0]);
+    expect(ch.sx.map(s => s[1])).toEqual([1.2, 1, 1]);
+    expect(ch.y.map(s => s[1])).toEqual([0, -10, 0]);
+    expect(ch.x.map(s => s[0])).toEqual([0, 0.5, 1]);
+  });
+
+  it('flies the bee down the sides, clear of the logo, and changes sides off the edge', () => {
+    // Where the logo sits across the options page's 220 width, plus half the bee.
+    for (let i = 0; i <= 200; i++) {
+      const [x] = beeAt(i / 200);
+      expect(x < 70 - 17 || x > 150 + 17).toBe(true);
+    }
+    // Each loop starts and ends past the edge, so the jumps aren't seen.
+    for (const s of [0, 0.4999, 0.5, 0.99999]) {
+      const [x] = beeAt(s);
+      expect(x < -17 || x > 220 + 17).toBe(true);
+    }
+  });
+
+  it('rests the characters on the edge either side of the buttons, on the page', () => {
+    for (const [name, [left, right]] of Object.entries(edgeRestSpans())) {
+      expect({ name, clear: right <= BUTTON_ROW.left || left >= BUTTON_ROW.right }).toEqual({ name, clear: true });
+      expect({ name, onPage: left >= 0 && right <= 220 }).toEqual({ name, onPage: true });
+    }
+  });
+
+  it('measures and wobbles the doodles', () => {
+    expect(pathLength('M0 0 L30 40')).toBeCloseTo(50);
+    expect(pathLength('M0 0 Q5 0 10 0')).toBeCloseTo(10);
+    expect(pathLength('M0 0 C3 0 7 0 10 0')).toBeCloseTo(10);
+    const heart = 'M30 104 C14 92 18 78 30 88 C42 78 46 92 30 104';
+    expect(wobbled(heart, 31)).toBe(wobbled(heart, 31));
+    expect(wobbled(heart, 31)).not.toBe(heart);
+    expect(Math.abs(pathLength(wobbled(heart, 31)) - pathLength(heart))).toBeLessThan(pathLength(heart) * 0.15);
   });
 });
