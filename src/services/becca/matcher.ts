@@ -10,6 +10,7 @@ import { CONFIDENCE_THRESHOLDS, scoreToConfidence } from "./types";
 import { ALL_CAPABILITIES, capabilitiesFor } from "./registry";
 import { containsPhrase } from "./entityResolver";
 import { isProviderNavigationAsk } from "./providerNavigation";
+import { isClientNavigationAsk } from "./clientNavigation";
 import { CATEGORY_LABELS, SERVICE_CATALOGUE } from "./serviceCatalogue";
 import { isTypoOf } from "../../utils/fuzzyMatch";
 
@@ -265,11 +266,15 @@ export function understand(
     };
   }
 
-  // An explicit request to FIND or CHANGE a provider control is different
-  // from a question about its current value ("what are my hours?").
-  if (hat === "provider" && isProviderNavigationAsk(message)) {
+  // An explicit request to FIND or CHANGE a control is different from a
+  // question about its current value ("what are my hours?").
+  // Asked in the client hat, the same kind of ask finds a page or setting.
+  const navigationCapability = hat === "provider"
+    ? (isProviderNavigationAsk(message) ? "pv.app_navigation" : null)
+    : (isClientNavigationAsk(message) ? "meta.app_navigation" : null);
+  if (navigationCapability) {
     return {
-      capabilityId: "pv.app_navigation",
+      capabilityId: navigationCapability,
       entities,
       confidence: "high",
       score: 1,

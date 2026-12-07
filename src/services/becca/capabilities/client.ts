@@ -78,6 +78,7 @@ import { formatPickList, toPickList } from "../../../features/beauty-profile/pic
 import { beautyDataFromRow } from "../../../features/beauty-profile/profileRow";
 import { allSuitedIdeas, type SuitedIdea } from "../../../features/beauty-profile/suitedIdeas";
 import { WAITLIST_HOLD_MINUTES } from "../../../constants/waitlist";
+import { clientDestination } from "../clientNavigation";
 import {
   chip,
   navChip,
@@ -4194,37 +4195,28 @@ const appNavigation: Capability = {
     "help centre", "help center", "report a problem", "report problem",
     "terms and conditions", "terms", "about the app", "about cerviced",
     "contact support", "support", "settings", "open settings", "log out", "logout", "sign out",
+    "privacy policy", "delete my account", "dark mode", "face id",
+    "text size", "font size", "language", "change language",
+    "beauty profile", "activity centre", "activity center",
+    "become a provider", "provider mode",
   ],
   async run({ rawMessage }): Promise<CapabilityResult> {
-    const message = rawMessage.toLowerCase();
-    if (/\b(?:cart|basket|checkout|check out)\b/.test(message)) {
+    // The places and their paths live in clientNavigation.ts, which the
+    // matcher also reads to route "where is…" asks here.
+    const destination = clientDestination(rawMessage);
+    if (!destination) {
       return {
-        text: "## Your cart\nI’ll open your cart so you can review your services and checkout.",
-        suggestions: [navChip("cart", "Open cart", "CartMain")],
+        text: "## Help Centre\nI’m not sure which page you mean, so here’s the Help Centre. You can also ask me “where do I change my language?” and I’ll take you there.",
+        suggestions: [
+          navChip("open", "Open Help Centre", "Profile", { profileScreen: "HelpCentre" }),
+          askChip("help", "What else can you do?", "What can you help with?"),
+        ],
       };
     }
-    const target = message.includes("password")
-      ? { screen: "ChangePassword", title: "Change password", text: "I’ll open password settings for you." }
-      : message.includes("profile") || message.includes("account")
-        ? { screen: "ProfileInfo", title: "Account details", text: "I’ll open your account details." }
-      : message.includes("notification")
-        ? { screen: "NotificationsSettings", title: "Notification settings", text: "I’ll open your notification settings." }
-        : message.includes("payment") || message.includes("card")
-          ? { screen: "PaymentMethods", title: "Payment methods", text: "I’ll open your saved payment methods." }
-          : message.includes("point")
-              ? { screen: "Points", title: "My points", text: "I’ll open your points." }
-              : message.includes("report")
-                ? { screen: "ReportProblem", title: "Report a problem", text: "I’ll open the problem report form." }
-                : message.includes("term")
-                  ? { screen: "Terms", title: "Terms & conditions", text: "I’ll open the terms and conditions." }
-                  : message.includes("about")
-                    ? { screen: "About", title: "About CERVICED", text: "I’ll open information about CERVICED." }
-                    : { screen: "HelpCentre", title: "Help centre", text: "I’ll open the help centre." };
-
     return {
-      text: `## ${target.title}\n${target.text}`,
+      text: `## ${destination.title}\nGo to **${destination.path}**. ${destination.detail}`,
       suggestions: [
-        navChip("open", `Open ${target.title}`, "Profile", { profileScreen: target.screen }),
+        navChip("open", `Open ${destination.title}`, destination.screen, destination.params),
         askChip("help", "What else can you do?", "What can you help with?"),
       ],
     };
