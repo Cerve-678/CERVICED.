@@ -7,7 +7,7 @@
 // style sees no change.
 
 import React, { useMemo, useState } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -2749,6 +2749,38 @@ export function StyledPolicyList({
     );
   }
 
+  if (layout === "circleRow") {
+    // Artist: every policy in one straight row, each under its circle, the
+    // same width whatever it says; the row swipes sideways when there are
+    // more than fit, and the next circle peeking at the edge says so.
+    const circleAccent = barePageLineAccent(palette.pageStyle, palette.accent, palette.background);
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={policyStyles.circleRow}
+      >
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.circleCell, policyStyles.circleRowCell]}>
+            <View style={[policyStyles.outlineCircle, { borderColor: withAlpha(circleAccent, 0.6) }]}>
+              <Ionicons name={row.icon} size={22} color={circleAccent} />
+            </View>
+            <Text style={[policyStyles.capsLabel, policyStyles.centreText, { color: accentText }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.smallValue, policyStyles.centreText, { color: ink.sub }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </ScrollView>
+    );
+  }
+
   return (
     <View style={[policyStyles.grid, layout === "circles" && policyStyles.circlesGrid]}>
       {rows.map((row, index) => {
@@ -3321,12 +3353,16 @@ const policyStyles = StyleSheet.create({
   disc: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", zIndex: 1, marginBottom: -20 },
   discTile: { alignSelf: "stretch", borderRadius: 6, paddingTop: 28, paddingHorizontal: 10, paddingBottom: 14, alignItems: "center", flexGrow: 1 },
   circleCell: { alignItems: "center", gap: 6, paddingVertical: 4 },
-  // Circles (Artist, and the other circle styles): always in pairs, and an odd
+  // Circles (Framed, Monogram, Monogram Rows): always in pairs, and an odd
   // one out stays half width, centred under the pair above, instead of
   // stretching across the whole section (owner, 2026-12-07: the section went
   // from side by side to one across as you scrolled).
   circlesGrid: { justifyContent: "center" },
   circlePairCell: { flexGrow: 0 },
+  // Artist's row: every circle the same width, so about two and a half show
+  // in the ring and the half one says the row swipes.
+  circleRow: { gap: 14, alignItems: "flex-start" },
+  circleRowCell: { width: 112 },
   outlineCircle: { width: 54, height: 54, borderRadius: 27, borderWidth: 1.5, alignItems: "center", justifyContent: "center", marginBottom: 2 },
   bubble: { borderRadius: 22, borderWidth: 1.5, padding: 14, alignItems: "center" },
   bubbleLabel: { fontFamily: "Fredoka_600SemiBold", fontSize: 14 },

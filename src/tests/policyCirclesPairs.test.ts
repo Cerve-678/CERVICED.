@@ -1,7 +1,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
 
-// Artist's Booking Policies (and every style on the "circles" policies): the
+// Booking Policies on the "circles" styles (Framed, Monogram, Monogram Rows): the
 // circles sit in pairs, and an odd one out used to grow across the whole
 // section, so the section went from side by side to one across as you
 // scrolled. The odd one now stays half width, centred (owner, 2026-12-07).
@@ -25,5 +26,20 @@ describe('policy circles always sit in pairs', () => {
   it('centres an odd one out under the pair above it', () => {
     expect(SOURCE).toContain('layout === "circles" && policyStyles.circlesGrid');
     expect(styleBody('circlesGrid')).toContain('justifyContent: "center"');
+  });
+});
+
+// Artist's own: one straight row of circles, swiped sideways, never pairs or a
+// stack (owner, 2026-12-07: "it should be in one horizontal line").
+describe('Artist policies sit in one horizontal row', () => {
+  it('is Artist’s policy layout, and only Artist’s', () => {
+    expect(getPageStyle('artist').policies).toBe('circleRow');
+    expect(PAGE_STYLES.filter(style => style.policies === 'circleRow').map(style => style.key)).toEqual(['artist']);
+  });
+
+  it('draws the row as a sideways scroll of same-width circles', () => {
+    const branch = SOURCE.slice(SOURCE.indexOf('if (layout === "circleRow")'));
+    expect(branch.slice(0, branch.indexOf('</ScrollView>'))).toContain('horizontal');
+    expect(styleBody('circleRowCell')).toContain('width: 112');
   });
 });
