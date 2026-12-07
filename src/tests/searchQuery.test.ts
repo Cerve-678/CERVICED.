@@ -91,4 +91,34 @@ describe('search intent', () => {
     expect(parseSearchQuery('lashing').categoryHint).toBeNull();
     expect(parseSearchQuery('skinny').categoryHint).toBeNull();
   });
+  it('knows the everyday words for a treatment, plurals included', () => {
+    const cases: [string, string][] = [
+      ['biab', 'NAILS'], ['shellac', 'NAILS'], ['builder gel', 'NAILS'], ['dip powder', 'NAILS'], ['gel toes', 'NAILS'],
+      ['wigs', 'HAIR'], ['cornrows', 'HAIR'], ['locs retwist', 'HAIR'], ['starter locs', 'HAIR'], ['twists', 'HAIR'],
+      ['braider', 'HAIR'], ['barber', 'HAIR'], ['mens haircut', 'HAIR'], ['skin fade', 'HAIR'], ['balayage', 'HAIR'],
+      ['frontal install', 'HAIR'], ['sew in', 'HAIR'], ['threading', 'BROWS'], ['microneedling', 'AESTHETICS'],
+      ['dermaplaning', 'AESTHETICS'],
+    ];
+    for (const [q, category] of cases) expect([q, parseSearchQuery(q).categoryHint]).toEqual([q, category]);
+  });
+  it('reads a slip in a trade word, never an ordinary word near one', () => {
+    expect(parseSearchQuery('nial tech').categoryHint).toBe('NAILS');
+    expect(parseSearchQuery('lahes').categoryHint).toBe('LASHES');
+    expect(parseSearchQuery('nailz in leeds').categoryHint).toBe('NAILS');
+    expect(parseSearchQuery('eyebrws').categoryHint).toBe('BROWS');
+    expect(parseSearchQuery('brown').categoryHint).toBeNull();
+    expect(parseSearchQuery('last minute').categoryHint).toBeNull();
+    expect(parseSearchQuery('trading').categoryHint).toBeNull();
+    expect(parseSearchQuery('brown hair').categoryHint).toBe('HAIR');
+  });
+  it('keeps the compass word with a place typed without "in"', () => {
+    expect(parseSearchQuery('acrylic nails south london')).toMatchObject({
+      serviceTerms: ['acrylic nails'], locationPhrase: 'south london',
+    });
+    expect(parseSearchQuery('south london')).toMatchObject({ serviceTerms: [], locationPhrase: 'south london' });
+  });
+  it('knows a city by its everyday name', () => {
+    expect(parseSearchQuery('lashes newcastle')).toMatchObject({ serviceTerms: ['lashes'], locationPhrase: 'newcastle' });
+    expect(parseSearchQuery('nails stoke')).toMatchObject({ serviceTerms: ['nails'], locationPhrase: 'stoke' });
+  });
 });
