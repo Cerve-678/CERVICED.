@@ -1,4 +1,4 @@
-import { dayDataFrom, type TimeSlot } from '../components/ModernBeautyCalendar';
+import { dayDataFrom, type TimeSlot } from '../features/bookings/ModernBeautyCalendar';
 
 const open = (time: string): TimeSlot => ({ time, reasons: [] });
 const blocked = (time: string, why: 'booked' | 'past' | 'notice'): TimeSlot =>

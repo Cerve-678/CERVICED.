@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, Path, Polygon, Text as SvgText, TextPath } from "react-native-svg";
 
 import { LogoCircle } from "../../components/FramedLogo";
-import type { LogoOrigin } from "../../components/LogoZoomViewer";
+import type { LogoOrigin } from "./LogoZoomViewer";
 import { PressedHero } from "./heroes/EmbossedHero";
 import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
 import { GazetteHero } from "./heroes/GazetteHero";

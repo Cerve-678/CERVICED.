@@ -2,7 +2,7 @@ import React from 'react';
 import { Share } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { ProviderProfileQrSheet } from '../components/ProviderProfileQrSheet';
+import { ProviderProfileQrSheet } from '../features/providers/ProviderProfileQrSheet';
 import { copyText } from '../utils/clipboard';
 
 jest.mock('react-native-qrcode-svg', () => () => null);

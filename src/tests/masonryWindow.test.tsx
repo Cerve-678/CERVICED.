@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { act, render, screen } from '@testing-library/react-native';
-import { MasonryGrid, columnWindow, type MasonryPlacedItem } from '../components/MasonryGrid';
+import { MasonryGrid, columnWindow, type MasonryPlacedItem } from '../features/explore/MasonryGrid';
 
 jest.mock('../contexts/ThemeContext', () => ({
   useTheme: () => ({ theme: { accent: '#AF9197' } }),

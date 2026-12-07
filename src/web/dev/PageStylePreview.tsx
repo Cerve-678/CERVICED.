@@ -10,7 +10,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
+import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { parseThemeKey } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';

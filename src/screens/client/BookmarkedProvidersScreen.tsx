@@ -29,7 +29,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { AppTheme } from '../../constants/theme';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import SlidingTabs from '../../components/SlidingTabs';
-import { masonryColumnsForWidth } from '../../components/MasonryGrid';
+import { masonryColumnsForWidth } from '../../features/explore/MasonryGrid';
 import { logger } from '../../utils/logger';
 import { tr, useTranslation } from '../../i18n';
 

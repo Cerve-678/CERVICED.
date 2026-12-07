@@ -1,5 +1,5 @@
-import { CollectionFlight } from '../components/collections/CollectionOpenFlight';
-import type { FolderPaperRect } from '../components/collections/CollectionFolder';
+import { CollectionFlight } from '../features/explore/collections/CollectionOpenFlight';
+import type { FolderPaperRect } from '../features/explore/collections/CollectionFolder';
 
 const paper = (id: string): FolderPaperRect => ({
   id,

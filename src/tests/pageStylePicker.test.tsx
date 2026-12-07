@@ -2,7 +2,7 @@ import React from 'react';
 import { Image } from 'react-native';
 import { render } from '@testing-library/react-native';
 
-import PageStylePicker from '../components/PageStylePicker';
+import PageStylePicker from '../features/providers/PageStylePicker';
 import { PAGE_STYLES } from '../constants/pageStyles';
 
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));

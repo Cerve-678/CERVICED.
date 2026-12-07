@@ -5,13 +5,6 @@ export const discover = {
 
   // Slots pill (src/utils/slotsRowText.ts)
 
-  // QuickActionButtons
-  'discover.quickActions.quickBookA11y': "Quick book {service}",
-  'discover.quickActions.added': "Added!",
-  'discover.quickActions.quickBook': "Quick Book",
-  'discover.quickActions.addOnsA11y': "View add-ons for {service}",
-  'discover.quickActions.addOns': "Add-ons",
-
   // Location & radius sheet (LocationModal)
   "discover.location.title": "LOCATION & RADIUS",
   "discover.location.city": "City",

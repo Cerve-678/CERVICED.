@@ -30,7 +30,7 @@ jest.mock('../contexts/ThemeContext', () => ({
     theme: {},
   }),
 }));
-jest.mock('../components/LocationModal', () => () => null);
+jest.mock('../features/home/LocationModal', () => () => null);
 jest.mock('../services/clientLocationService', () => ({
   resolveClientLocation: jest.fn(async () => ({ coords: null })),
 }));

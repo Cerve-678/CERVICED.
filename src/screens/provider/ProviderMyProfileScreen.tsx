@@ -53,7 +53,7 @@ import { TouchableOpacity as GestureTouchableOpacity } from 'react-native-gestur
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from '../../components/SafeArea';
 import { LinearGradient } from 'expo-linear-gradient';
-import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
+import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { LogoCircle } from '../../components/FramedLogo';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
@@ -90,14 +90,14 @@ import {
   type UnseenFullyBooked,
   getProviderSpecialties,
 } from '../../services/databaseService';
-import FullyBookedCertificate from '../../components/FullyBookedCertificate';
+import FullyBookedCertificate from '../../features/providers/FullyBookedCertificate';
 import type { DbPortfolioItem, DbService } from '../../types/database';
 import { accentOnLightSurfaces, accentOnSheet, parseThemeKey, resolveProviderTheme, withAlpha, isDarkColor, blend, NEUTRAL_CARD, SHEET_BG } from '../../constants/providerThemes';
 import { onAccentInk, readableInk } from '../../features/providers/ProfilePageStyle';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import type { AvailabilitySummary } from '../../services/AvailabilityService';
-import AvailabilityCard from '../../components/AvailabilityCard';
-import ProviderPayoutSummaryCard from '../../components/ProviderPayoutSummaryCard';
+import AvailabilityCard from '../../features/providers/AvailabilityCard';
+import ProviderPayoutSummaryCard from '../../features/payments/ProviderPayoutSummaryCard';
 import { mapDbBookingToConfirmed } from '../../services/bookingService';
 import { useTodaySchedule } from '../../features/providers/useTodaySchedule';
 import { bookingCardsLead } from '../../features/providers/todaySchedule';
@@ -107,7 +107,7 @@ import {
   type TodayCardsPalette,
 } from '../../features/providers/TodayScheduleCards';
 import type { BookingWithAddOns } from '../../types/database';
-import { ProviderProfileQrSheet } from '../../components/ProviderProfileQrSheet';
+import { ProviderProfileQrSheet } from '../../features/providers/ProviderProfileQrSheet';
 import { STRIPE_CONNECT_PAYOUTS_ENABLED } from '../../constants/featureFlags';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import { CoachMarkTour, type CoachMarkStep } from '../../components/CoachMarkTour';

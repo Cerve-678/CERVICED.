@@ -19,7 +19,7 @@ import { ActivityIndicator, Linking, StyleSheet, Text, TextInput, TouchableOpaci
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { StripeElementsOptions } from '@stripe/stripe-js';
 
-import { WaitlistHoldCountdown } from '../components/WaitlistHoldCountdown';
+import { WaitlistHoldCountdown } from '../features/bookings/WaitlistHoldCountdown';
 import type { ProviderThemeTokens } from '../constants/providerThemes';
 import { isDarkColor } from '../constants/providerThemes';
 import { SUPPORT_EMAIL, supportMailtoUrl } from '../constants/support';

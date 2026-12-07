@@ -1,4 +1,4 @@
-import { masonryColumnsForWidth } from '../components/MasonryGrid';
+import { masonryColumnsForWidth } from '../features/explore/MasonryGrid';
 
 describe('masonryColumnsForWidth', () => {
   it('keeps phones at two columns', () => {

@@ -74,7 +74,7 @@ export const SHEET_OPTIONS: { key: string; name: string; color: string }[] = [
 // ── Hero finish ───────────────────────────────────────────────────────────────
 // How the two hero colours are drawn behind the top of the profile. Only
 // matters without a background photo. Picked in Branding & Style (owner's
-// call, 2026-11-03). Drawn by components/ProfileHeroBackdrop.
+// call, 2026-11-03). Drawn by features/providers/ProfileHeroBackdrop.
 
 // 2026-12-05, owner's picks from the options page (.claude/mockups/hero-finishes.html):
 // thirteen more, from Bloom to Duo. 2026-12-06: Mirror out, Pebble and Into
@@ -126,7 +126,7 @@ function isHeroFinish(value: string | undefined): value is HeroFinish {
 // Something moving gently behind the top of the profile, over the hero
 // finish, while the name, buttons and services stay still. Picked in Branding
 // & Style, still to start with (owner's picks, 2026-12-06, from
-// .claude/mockups/hero-motion.html). Drawn by components/ProfileHeroMotion.
+// .claude/mockups/hero-motion.html). Drawn by features/providers/ProfileHeroMotion.
 
 export type HeroMotion = 'none' | 'lava' | 'bokeh' | 'bubbles' | 'butterfly' | 'sparkle' | 'flow';
 

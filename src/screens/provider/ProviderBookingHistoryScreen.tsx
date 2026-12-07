@@ -44,7 +44,7 @@ import { formatTime12, formatShortDate, formatLongDate, dateToYMD } from '../../
 import { MULTI_SERVICE_BOOKING_ENABLED } from '../../constants/featureFlags';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { placeInLineLabel, holdEndLabel, nextWaitingFor, firstNameOf, waitlistDatesLabel, isOutsideHoursRefusal, providerOfferRefusalMessage } from '../../features/bookings/waitlist';
-import { WaitlistHoldCountdown } from '../../components/WaitlistHoldCountdown';
+import { WaitlistHoldCountdown } from '../../features/bookings/WaitlistHoldCountdown';
 import { WAITLIST_HOLD_MINUTES } from '../../constants/waitlist';
 import { useAppDialog } from '../../components/AppDialog';
 import { tr } from '../../i18n';

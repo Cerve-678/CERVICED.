@@ -10,7 +10,7 @@ import {
   encodeThemeKey,
   parseThemeKey,
 } from '../constants/providerThemes';
-import { flightProgress, seededRandoms } from '../components/ProfileHeroMotion';
+import { flightProgress, seededRandoms } from '../features/providers/ProfileHeroMotion';
 
 const withoutMotion = (key: string) => key.split('|').slice(0, 7).join('|');
 

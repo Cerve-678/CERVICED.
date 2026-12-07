@@ -3,11 +3,6 @@ import type { AreaCatalog } from '../../types';
 import type { discover as en } from '../en/discover';
 
 export const discover: AreaCatalog<typeof en> = {
-  "discover.quickActions.quickBookA11y": "Szybka rezerwacja: {service}",
-  "discover.quickActions.added": "Dodano!",
-  "discover.quickActions.quickBook": "Szybka rezerwacja",
-  "discover.quickActions.addOnsA11y": "Zobacz dodatki: {service}",
-  "discover.quickActions.addOns": "Dodatki",
   "discover.location.title": "LOKALIZACJA I PROMIEŃ",
   "discover.location.city": "Miasto",
   "discover.location.radius": "Promień wyszukiwania",

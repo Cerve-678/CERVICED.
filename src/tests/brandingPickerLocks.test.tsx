@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import ProviderThemePicker, { type ThemeSelection } from '../components/ProviderThemePicker';
-import ProviderFontPicker from '../components/ProviderFontPicker';
+import ProviderThemePicker, { type ThemeSelection } from '../features/providers/ProviderThemePicker';
+import ProviderFontPicker from '../features/providers/ProviderFontPicker';
 import { LINK_ONLY_THEMES, PROVIDER_THEMES } from '../constants/providerThemes';
 import { LINK_ONLY_FONTS, PROVIDER_FONTS } from '../constants/providerFonts';
 

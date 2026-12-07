@@ -49,10 +49,10 @@ import {
   CARD_SHAPES,
   DEFAULT_CARD_SHAPE,
 } from '../../constants/providerThemes';
-import ProviderThemePicker, { type ThemeSelection } from '../../components/ProviderThemePicker';
-import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
-import ProviderFontPicker from '../../components/ProviderFontPicker';
-import PageStylePicker from '../../components/PageStylePicker';
+import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
+import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
+import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
+import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import {
   DEFAULT_PAGE_STYLE,
@@ -112,7 +112,7 @@ const BRANDING_PARTS: { key: BrandingPart; label: string }[] = [
 
 // Background gradients are derived from the Colour Theme's backdrop colour
 // (saved as [backdrop, sheetColor]) — there is no separate gradient picker.
-// All colour-set options and swatches live in components/ProviderThemePicker.
+// All colour-set options and swatches live in features/providers/ProviderThemePicker.
 
 async function uploadBackgroundImage(
   userId: string,

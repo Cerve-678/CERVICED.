@@ -48,9 +48,9 @@ import { SafeAreaView, WindowControlsInsetProvider } from "../../components/Safe
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import ProfileHeroBackdrop from "../../components/ProfileHeroBackdrop";
+import ProfileHeroBackdrop from "../../features/providers/ProfileHeroBackdrop";
 import { FullImageViewer } from "../../components/FullImageViewer";
-import { LogoZoomViewer, type LogoOrigin } from "../../components/LogoZoomViewer";
+import { LogoZoomViewer, type LogoOrigin } from "../../features/providers/LogoZoomViewer";
 import { policyImageEdges, policyImageUrls } from "../../features/providers/policyImages";
 import { PolicyStoryViewer, usePolicyEdgeColours } from "../../features/providers/PolicyPages";
 import { StackScreenProps } from "@react-navigation/stack";
@@ -96,10 +96,10 @@ import { DidYouBookSheet, type DidYouBookResult } from "../../features/providers
 import { toUserMessage } from "../../utils/userFacingError";
 import type { DirectoryListingDetail } from "../../services/directoryListingService";
 import { AvailabilityService } from "../../services/AvailabilityService";
-import { BookingSheet, type BookingSheetResult } from "../../components/BookingSheet";
+import { BookingSheet, type BookingSheetResult } from "../../features/bookings/BookingSheet";
 import { useBeforeYouBook } from "../../features/bookings/BeforeYouBookSheet";
-import { MultiBookingSheet, type MultiBookingSheetResult } from "../../components/MultiBookingSheet";
-import { AddOnPickerModal } from "../../components/AddOnPickerModal";
+import { MultiBookingSheet, type MultiBookingSheetResult } from "../../features/bookings/MultiBookingSheet";
+import { AddOnPickerModal } from "../../features/bookings/AddOnPickerModal";
 import type { ClientPromotion } from "../../types/database";
 import {
   accentOnSheet,
@@ -142,14 +142,14 @@ import {
   listingServiceKind,
 } from "../../features/providers/directoryListings";
 import { ListingInitialBadge } from "../../components/ListingInitialBadge";
-import { JoinNudgeBar, JoinNudgeSideToast } from "../../components/JoinNudgeBar";
+import { JoinNudgeBar, JoinNudgeSideToast } from "../../features/providers/JoinNudgeBar";
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from "../../features/providers/additionalInfo";
 import { WAITLIST_HOLD_MINUTES } from "../../constants/waitlist";
 import { WaitlistTicket } from "../../features/bookings/WaitlistTicket";
 import { WaitlistDatesSheet } from "../../features/bookings/WaitlistDatesSheet";
 import { useWaitlistHoldActions } from "../../features/bookings/useWaitlistHoldActions";
 import { durationToMinutes } from "../../features/cart/presentation";
-import { ProviderProfileQrSheet } from "../../components/ProviderProfileQrSheet";
+import { ProviderProfileQrSheet } from "../../features/providers/ProviderProfileQrSheet";
 import { readableDialog, readableSheet } from '../../constants/readableWidth';
 import { tr, useTranslation } from '../../i18n';
 

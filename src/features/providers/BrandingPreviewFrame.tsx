@@ -12,7 +12,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
-import { MiniProfile } from '../../components/PageStylePicker';
+import { MiniProfile } from './PageStylePicker';
 import { PAGE_STYLES, getPageStyle, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { PortfolioCard } from '../components/PortfolioCard';
+import { PortfolioCard } from '../features/explore/PortfolioCard';
 import type { PortfolioItem } from '../types/providers';
 
 jest.mock('../contexts/ThemeContext', () => ({

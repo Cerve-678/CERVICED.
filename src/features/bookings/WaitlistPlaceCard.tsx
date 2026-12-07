@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { MyWaitlistPlace } from '../../services/databaseService';
-import { WaitlistHoldCountdown } from '../../components/WaitlistHoldCountdown';
+import { WaitlistHoldCountdown } from './WaitlistHoldCountdown';
 import {
   holdEndLabel,
   offeredSlotLabel,

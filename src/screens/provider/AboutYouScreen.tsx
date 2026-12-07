@@ -54,7 +54,7 @@ import {
 } from '../../features/business-details/options';
 import { SKIN_TONES } from '../../constants/skinTones';
 import { HAIR_TYPES } from '../../constants/hairTypes';
-import AreasYouCoverPicker from '../../components/AreasYouCoverPicker';
+import AreasYouCoverPicker from '../../features/provider-registration/AreasYouCoverPicker';
 import { recognizeLanguage } from '../../data/languages';
 import { toUserMessage } from '../../utils/userFacingError';
 

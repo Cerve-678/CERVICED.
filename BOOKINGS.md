@@ -147,7 +147,7 @@ every ordinarily-bookable control uses. Only when the caller opts in with
 `allowRequests` — which defaults to **false** precisely because a caller that
 shows them must be able to carry the resulting flag through to checkout.
 Picking one opens
-[EmergencyBookingPrompt](src/components/EmergencyBookingPrompt.tsx): *"Scheduling
+[EmergencyBookingPrompt](src/features/bookings/EmergencyBookingPrompt.tsx): *"Scheduling
 conflict … do you want this to be considered an emergency booking? … read
 {provider}'s policy before confirming"*, with a link into the provider's own
 T&Cs and a tick that gates the request.

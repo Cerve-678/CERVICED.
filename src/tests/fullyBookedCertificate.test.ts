@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { fullyBookedLine } from '../components/FullyBookedCertificate';
+import { fullyBookedLine } from '../features/providers/FullyBookedCertificate';
 
 describe('the Fully Booked certificate line', () => {
   it('names the month it was for', () => {

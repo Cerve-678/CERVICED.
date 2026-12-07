@@ -38,7 +38,7 @@ import { SUPPORT_EMAIL } from '../../constants/support';
 import { ProviderHomeScreenProps } from '../../navigation/types';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import { mapDbBookingToConfirmed } from '../../services/bookingService';
-import { ModernBeautyCalendar } from '../../components/ModernBeautyCalendar';
+import { ModernBeautyCalendar } from '../../features/bookings/ModernBeautyCalendar';
 import { useAppDialog } from '../../components/AppDialog';
 import { getRescheduleBlock, getStaleRequestBlock, PROVIDER_STARTED_BLOCK } from '../../utils/rescheduleBlockedReason';
 import { AvailabilityService, BackToBackSlot } from '../../services/AvailabilityService';
@@ -89,7 +89,7 @@ import { toUserMessage, toUserMessageAllowingDbGuard } from '../../utils/userFac
 import { bookingIsoToDate, dateToBookingIso, formatBookingDisplayDate } from '../../features/bookings/datePresentation';
 import { BOOKING_STATUS_COLORS, BOOKING_STATUS_LABELS, PROVIDER_BOOKING_DB_STATUS, isDeclinedRequest } from '../../features/bookings/statusPresentation';
 import { describeRefundOutcome } from '../../features/bookings/paymentPresentation';
-import IssueRefundSheet, { REFUND_GREEN, REFUND_KEEP, type RefundIssued } from '../../components/IssueRefundSheet';
+import IssueRefundSheet, { REFUND_GREEN, REFUND_KEEP, type RefundIssued } from '../../features/provider-bookings/IssueRefundSheet';
 import { formatBookingRef } from '../../features/bookings/presentation';
 import { formsNotYetSent, packsNotYetSent } from '../../features/info-packs/infoPackLogic';
 import { A4_PRINT_SIZE, buildProviderInvoiceHTML } from '../../features/bookings/receipt';

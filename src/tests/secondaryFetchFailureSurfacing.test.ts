@@ -65,7 +65,7 @@ describe('secondary fetch and write failures are surfaced, not swallowed', () =>
     });
 
     it('never renders default toggles as saved preferences after a failed load', () => {
-      const source = read('components', 'NotificationPreferencesView.tsx');
+      const source = read('features', 'notifications', 'NotificationPreferencesView.tsx');
 
       // Scoped to the preference calls — the bare `.catch(() => {})` on the
       // Haptics calls is a legitimate fire-and-forget, not a swallowed write.
@@ -79,7 +79,7 @@ describe('secondary fetch and write failures are surfaced, not swallowed', () =>
     });
 
     it('never shows the saved footer when the write failed', () => {
-      const source = read('components', 'NotificationPreferencesView.tsx');
+      const source = read('features', 'notifications', 'NotificationPreferencesView.tsx');
 
       // "Preferences saved automatically." must sit in the else branch of the
       // save-error check, so a failed write can't display it.
