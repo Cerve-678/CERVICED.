@@ -5,7 +5,7 @@
 
 #generated
 
-**4885 functions** across **764 files**.
+**4886 functions** across **764 files**.
 
 ### `src/components/` (71)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -740,7 +740,7 @@
 - `WebAccountStep.tsx` — addClientProfile · authErrorMessage · button · continueSignedIn · fieldError · link · sendCode · signOut · submitCode · submitDetails · submitEmail · **WebAccountStep**
 - `WebBlurView.tsx` — **BlurView** · webBackdropFilter
 - `webBooking.ts` — **sheetInitialFrom** · **summarizeWebBooking**
-- `webCheckout.ts` — **bookedMoneyLine** · **depositIsNonRefundable** · **dueNowLine** · **feeGroups** · **isRequestCheckout** · **serviceNeedsSafetyAck** · **sheetAmountPence** · **unsettledMessage** · **webCheckoutItem** · **webPayButtonLabel**
+- `webCheckout.ts` — **bookedMoneyLine** · **checkoutFeeLines** · **depositIsNonRefundable** · **dueNowLine** · **feeGroups** · **isRequestCheckout** · **serviceNeedsSafetyAck** · **sheetAmountPence** · **unsettledMessage** · **webCheckoutItem** · **webPayButtonLabel**
 - `WebCheckoutSheet.tsx` — latest · tokens · **WebCheckoutSheet**
 - `webFonts.ts` — **declareAppFontsForBrowser** · **fontFaceCss** · fontUri
 - `WebPaymentStep.tsx` — backToReview · button · groups · holdTime · markInFlight · pay · PayForm · PayPhase · release · setInFlight · settle · stripePromise · termsToggle · tick · **WebPaymentStep**

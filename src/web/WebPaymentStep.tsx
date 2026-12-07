@@ -53,6 +53,7 @@ import type { WebBookingAccount } from './WebAccountStep';
 import type { WebBookingChoice } from './webBooking';
 import {
   bookedMoneyLine,
+  checkoutFeeLines,
   depositIsNonRefundable,
   dueNowLine,
   isRequestCheckout,
@@ -356,6 +357,11 @@ function PayPhase({
   const feesAgreed = (groups.visit.length === 0 || agreedToFees) && (groups.lateCancel.length === 0 || agreedToLateCancel);
   const heldNote = holdPlanNote(plan);
   const due = dueNowLine(plan, checkout.amountDue, isDeposit);
+  // The booking and the platform fee on their own lines, as the app's cart
+  // shows them before paying. When part of the total is only held (a
+  // request), the total gets its own line above what's due now.
+  const feeLines = checkoutFeeLines(checkout.amountDue, checkout.platformFee, isDeposit);
+  const showTotalLine = feeLines.length > 0 && Math.abs(due.amount - checkout.amountDue) >= 0.005;
 
   const stripePromise = useMemo(() => getWebStripe(), []);
   const elementsOptions = useMemo<StripeElementsOptions | null>(() => {
@@ -429,9 +435,23 @@ function PayPhase({
         />
       </View>
 
-      <View style={[styles.card, styles.totalRow, { backgroundColor: tokens.surface }]}>
-        <Text style={[styles.strong, { color: tokens.text }]}>{due.label}</Text>
-        <Text style={[styles.strong, { color: tokens.text }]}>£{due.amount.toFixed(2)}</Text>
+      <View style={[styles.card, styles.totalCard, { backgroundColor: tokens.surface }]}>
+        {feeLines.map(line => (
+          <View key={line.label} style={styles.totalRow}>
+            <Text style={[styles.body, { color: tokens.sub }]}>{line.label}</Text>
+            <Text style={[styles.body, { color: tokens.sub }]}>£{line.amount.toFixed(2)}</Text>
+          </View>
+        ))}
+        {showTotalLine ? (
+          <View style={styles.totalRow}>
+            <Text style={[styles.body, { color: tokens.text }]}>Total</Text>
+            <Text style={[styles.body, { color: tokens.text }]}>£{checkout.amountDue.toFixed(2)}</Text>
+          </View>
+        ) : null}
+        <View style={[styles.totalRow, feeLines.length > 0 && [styles.totalDivider, { borderTopColor: tokens.border }]]}>
+          <Text style={[styles.strong, { color: tokens.text }]}>{due.label}</Text>
+          <Text style={[styles.strong, { color: tokens.text }]}>£{due.amount.toFixed(2)}</Text>
+        </View>
       </View>
       {heldNote ? <Text style={[styles.small, { color: tokens.sub }]}>{heldNote}</Text> : null}
 
@@ -655,6 +675,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 14, padding: 16 },
   holdRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  totalCard: { gap: 6 },
+  totalDivider: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, marginTop: 2 },
   timer: { fontSize: 22, fontWeight: '700' },
   title: { fontFamily: 'BakbakOne-Regular', fontSize: 16 },
   bigTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 22 },
