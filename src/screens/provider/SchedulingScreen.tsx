@@ -307,14 +307,17 @@ export default function SchedulingScreen({ navigation }: any) {
   };
 
   // What a monthly release means right now, in dates — the wall clients hit.
+  // Keyed on the day and time, not release, which is a new object each render.
+  const releaseStatusDay = release?.day ?? null;
+  const releaseStatusTime = release?.time ?? null;
   const releaseStatus = useMemo(() => {
-    if (!release) return null;
+    if (releaseStatusDay == null || releaseStatusTime == null) return null;
     const now = new Date();
-    const openUntil = lastBookableDate({ schedule_release_day: release.day, schedule_release_time: release.time }, now);
-    const next = nextReleaseMoment(release.day, now, release.time);
+    const openUntil = lastBookableDate({ schedule_release_day: releaseStatusDay, schedule_release_time: releaseStatusTime }, now);
+    const next = nextReleaseMoment(releaseStatusDay, now, releaseStatusTime);
     if (!openUntil) return null;
     return `Clients can book up to ${formatShortDayDate(openUntil)}. The next month opens ${formatShortDayDate(next)} at ${formatTime12(next)}.`;
-  }, [release?.day, release?.time]);
+  }, [releaseStatusDay, releaseStatusTime]);
 
   if (loading) {
     return (

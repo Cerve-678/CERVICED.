@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ModalSafeAreaProvider } from "../../components/ModalSafeAreaProvider";
 
 import TabIcon from "../../components/TabIcon";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
@@ -989,8 +989,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       })()}
 
       <Modal visible={showAll} animationType="slide" onRequestClose={() => setShowAll(false)}>
-        {/* Own provider: a Modal is its own native surface, so the app root's provider can't measure it and SafeAreaView in here would get zero insets. */}
-        <SafeAreaProvider>
+        {/* Own provider on a phone (a Modal is its own native surface); the page's own on the web. See ModalSafeAreaProvider. */}
+        <ModalSafeAreaProvider>
         <WindowControlsInsetProvider>
         <SafeAreaView style={[styles.modal, { backgroundColor: palette.background }]}>
           <View style={styles.modalHeader}>
@@ -1041,7 +1041,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
           />
         </SafeAreaView>
         </WindowControlsInsetProvider>
-        </SafeAreaProvider>
+        </ModalSafeAreaProvider>
       </Modal>
     </View>
   );

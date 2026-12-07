@@ -168,7 +168,7 @@ export function ServiceImageCarousel({
   // on every render would swap the handlers out from under a gesture that is
   // already in flight, and the drag re-renders on every slot it crosses.
   const responders = useMemo(
-    () => images.map((_, index) => makePanResponder(index)),
+    () => Array.from({ length: images.length }, (_, index) => makePanResponder(index)),
     [images.length, makePanResponder],
   );
 

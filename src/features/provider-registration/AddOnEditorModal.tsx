@@ -119,7 +119,9 @@ export function AddOnEditorModal<S extends AddOnServiceRef>({
     setPickedCategories(item ? [...item.categoryNames] : categoryNames.length === 1 ? [...categoryNames] : []);
     setPickedServices(item ? servicesWithAddOn(categories, item.key).map(t => t.service.id) : []);
     setError(null);
-    // categories is read for the opening snapshot only, so it isn't a dep.
+    // categories is read for the opening snapshot only: re-seeding when it
+    // changed would wipe an edit in progress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opening snapshot, see above
   }, [visible, item]);
 
   const placementHint = useMemo(() => {

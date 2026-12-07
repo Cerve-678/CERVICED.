@@ -45,7 +45,7 @@ function item(p: Partial<MaintenanceItem>): MaintenanceItem {
     providerId: 'p1', serviceId: 's1', providerName: 'Lash Lab', repeatWeeks: 3, intervalEdited: false,
     intervalSource: 'default', learnedDays: null, learnedFrom: null,
     lastDoneOn: today, dueOn: today, eventOn: null, paused: false,
-    note: null, createdAt: `${today}T10:00:00Z`, ...p,
+    note: null, pendingSince: null, createdAt: `${today}T10:00:00Z`, ...p,
   };
 }
 
@@ -118,6 +118,17 @@ describe('the Beauty Profile landing (design C)', () => {
     expect(screen.getByText('beautyProfile.hello.scheduleSub {"done":1,"total":2}')).toBeTruthy();
     fireEvent.press(screen.getByText('beautyProfile.hello.book'));
     expect(onBook).toHaveBeenCalledWith(due);
+  });
+
+  it('points to the appointments waiting for an answer, and keeps them off the schedule', () => {
+    const onOpenMaintenance = jest.fn();
+    const asked = item({ id: 'a', title: 'BIAB infill', pendingSince: '2026-12-05T18:00:00Z' });
+    const due = item({ id: 'd', title: 'Brow lamination' });
+    renderLanding({}, [asked, due], { onOpenMaintenance });
+    expect(screen.queryByText('BIAB infill')).toBeNull();
+    expect(screen.getByText('beautyProfile.hello.scheduleSub {"done":0,"total":1}')).toBeTruthy();
+    fireEvent.press(screen.getByText('beautyProfile.hello.asksOne'));
+    expect(onOpenMaintenance).toHaveBeenCalled();
   });
 
   it('offers setup when there is nothing on the schedule yet', () => {

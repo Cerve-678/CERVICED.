@@ -362,6 +362,9 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.beingMoved': 'W trakcie przenoszenia',
   'discover.page.bookNowGoToServices': 'Zarezerwuj teraz. Przejdź do usług',
   'discover.page.bookOnTheirPage': 'Zarezerwuj na ich stronie',
+  'discover.page.seeThemOnFacebook': 'Zobacz na Facebooku',
+  'discover.page.seeTheirLinks': 'Zobacz ich linki',
+  'discover.page.visitTheirWebsite': 'Odwiedź ich stronę',
   'discover.page.bookingsAMonthTapAMonth':
     'Rezerwacje w miesiącu. Dotknij miesiąca, aby go zobaczyć.',
   'discover.page.businessType': 'Rodzaj działalności',

@@ -6,7 +6,7 @@ import React, { useMemo } from "react";
 import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ModalSafeAreaProvider } from "../../components/ModalSafeAreaProvider";
 
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
 import type { ProviderReviewItem } from "./reviewPresentation";
@@ -58,8 +58,8 @@ export const ProviderReviewsModal: React.FC<ProviderReviewsModalProps> = React.m
         presentationStyle="pageSheet"
         onRequestClose={onClose}
       >
-        {/* Own provider: a Modal is its own native surface, so the app root's provider can't measure it and SafeAreaView in here would get zero insets. */}
-        <SafeAreaProvider>
+        {/* Own provider on a phone (a Modal is its own native surface); the page's own on the web. See ModalSafeAreaProvider. */}
+        <ModalSafeAreaProvider>
         <WindowControlsInsetProvider>
         <View style={styles.modalBackground}>
           <LinearGradient
@@ -160,7 +160,7 @@ export const ProviderReviewsModal: React.FC<ProviderReviewsModalProps> = React.m
           </SafeAreaView>
         </View>
         </WindowControlsInsetProvider>
-        </SafeAreaProvider>
+        </ModalSafeAreaProvider>
       </Modal>
     );
   },

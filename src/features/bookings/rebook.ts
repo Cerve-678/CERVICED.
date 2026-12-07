@@ -1,4 +1,4 @@
-import type { AddToCartParams } from "../../contexts/CartContext";
+import type { AddToCartParams } from "../../types/cart";
 import type { RebookableService } from "../../services/databaseService";
 import type { ConfirmedBooking } from "../../types/booking";
 
