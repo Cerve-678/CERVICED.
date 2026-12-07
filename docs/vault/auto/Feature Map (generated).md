@@ -83,8 +83,8 @@ Curated: [[Payments]] · **275 files**
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
 - `src/screens/client/BookingDetailScreen.tsx` _(107)_
+- `src/features/bookings/MultiBookingSheet.tsx` _(104)_
 - `src/features/bookings/receipt.ts` _(103)_
-- `src/features/bookings/MultiBookingSheet.tsx` _(99)_
 - `src/web/WebPaymentStep.tsx` _(97)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
@@ -97,12 +97,12 @@ Curated: [[Payments]] · **275 files**
 - `src/services/becca/capabilities/client.ts` _(65)_
 - `src/services/database/edgeFunctions.ts` _(65)_
 - `src/types/database.ts` _(62)_
+- `src/features/cart/pricing.ts` _(58)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
-- `src/features/cart/pricing.ts` _(46)_
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(42)_
 - … +245 more
@@ -369,10 +369,10 @@ Curated: [[Payments]] · **144 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_
 - `src/types/cart.ts` _(22)_
 - `src/services/databaseService.ts` _(19)_
+- `src/features/bookings/MultiBookingSheet.tsx` _(17)_
 - `src/services/stripeService.ts` _(17)_
-- `src/features/bookings/MultiBookingSheet.tsx` _(15)_
+- `src/features/cart/pricing.ts` _(16)_
 - `src/features/cart/checkoutOutcome.ts` _(15)_
-- `src/features/cart/pricing.ts` _(15)_
 - `src/services/database/checkout.ts` _(15)_
 - `src/screens/client/BookingDetailScreen.tsx` _(14)_
 - `src/screens/client/BookingsScreen.tsx` _(14)_

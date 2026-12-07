@@ -1,7 +1,7 @@
 import type { CartItem } from '../../types/cart';
 import type { ProviderDepositPolicy } from '../../services/databaseService';
 import { BookingService, DEPOSIT_PERCENTAGE, type DepositPolicy } from '../../services/bookingService';
-import { calculatePlatformFee } from './platformFee';
+import { calculatePlatformFee, toPence } from './platformFee';
 
 /** Full service price before discounts or deposit policy. */
 export function getCartItemFullPrice(item: Pick<CartItem, 'price' | 'addOns'>): number {
@@ -43,6 +43,25 @@ export function resolveDepositPolicyArg(
   providerKey: string,
 ): DepositPolicy | number {
   return toDepositPolicy(providerDepositPolicies[providerKey]) ?? DEPOSIT_PERCENTAGE;
+}
+
+/** The deposit due now for several bookings paid together, and what's left
+ *  to pay at the appointments. prepare_checkout works a deposit out per
+ *  booking (each service's price plus its add-ons), so this does too: a
+ *  percentage rounded on the total can land a penny off the sum of the
+ *  per-booking roundings, and a fixed deposit is charged once per booking,
+ *  not once for the group. */
+export function depositForBookings(
+  bookingPrices: readonly number[],
+  policy: DepositPolicy | number,
+): { deposit: number; remaining: number } {
+  let depositPence = 0;
+  let totalPence = 0;
+  for (const price of bookingPrices) {
+    totalPence += toPence(price);
+    depositPence += toPence(BookingService.calculateDeposit(price, policy));
+  }
+  return { deposit: depositPence / 100, remaining: (totalPence - depositPence) / 100 };
 }
 
 /** The total the client was shown, when the server priced the checkout

@@ -44,7 +44,8 @@ import {
   type BackToBackSlot,
   type EmergencyReason,
 } from '../../services/AvailabilityService';
-import { BookingService, DepositPolicy } from '../../services/bookingService';
+import type { DepositPolicy } from '../../services/bookingService';
+import { depositForBookings } from '../cart/pricing';
 import {
   getProviderDepositPoliciesByDisplayNames,
   getProviderIdByDisplayName,
@@ -484,9 +485,16 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
     return { type: depositPolicy.depositType, amount: depositPolicy.depositAmount };
   }, [depositPolicy]);
 
-  const effectivePrice = isDepositOnly
-    ? BookingService.calculateDeposit(subtotal, depositPolicyArg)
-    : subtotal;
+  // Per booking, the way checkout charges it (see depositForBookings).
+  const groupDeposit = useMemo(
+    () => depositForBookings(
+      services.map(s => s.price + (addOnsByService[serviceKeyOf(s)] ?? []).reduce((sum, a) => sum + a.price, 0)),
+      depositPolicyArg,
+    ),
+    [services, addOnsByService, depositPolicyArg],
+  );
+
+  const effectivePrice = isDepositOnly ? groupDeposit.deposit : subtotal;
 
   const groupRangeText = useMemo(() => {
     if (!groupSchedule || groupSchedule.length === 0) return null;
@@ -942,7 +950,7 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                 )}
                 {isDepositOnly && (
                   <Text style={[styles.depositRemainingText, { color: tokens.sub }]}>
-                    {t('clientBooking.sheet.remainingPayAtAppointment', { amount: `£${BookingService.calculateRemainingBalance(subtotal, depositPolicyArg).toFixed(2)}` })}
+                    {t('clientBooking.sheet.remainingPayAtAppointment', { amount: `£${groupDeposit.remaining.toFixed(2)}` })}
                   </Text>
                 )}
                 {/* The provider's own "Note to clients" from Payments, in their words. */}

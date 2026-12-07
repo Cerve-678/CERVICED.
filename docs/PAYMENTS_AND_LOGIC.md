@@ -456,6 +456,13 @@ way the platform fee does (`features/cart/platformFee.ts`). Until 6 December
 down (it showed £8.57), so checkout reported a price change the client hadn't
 made. Tests: `src/tests/depositRounding.test.ts`.
 
+Several services booked together are still one deposit **per booking**: the
+multi-service booking sheet adds up each service's own deposit
+(`depositForBookings` in `features/cart/pricing.ts`), so a fixed £10 deposit on
+three services shows £30 due now, as checkout charges it. Until 7 December 2026
+the sheet worked one deposit out on the group's total and showed £10 (and a
+percentage could land a penny off). Tests: `src/tests/depositForBookings.test.ts`.
+
 ### 2.1.1 Requests: the card is held, not charged
 
 *Built on `feat/request-card-hold` (owner's decision, 14 November). Not live
