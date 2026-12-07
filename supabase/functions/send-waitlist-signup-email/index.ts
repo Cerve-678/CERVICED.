@@ -62,7 +62,8 @@ serveWithReporting('send-waitlist-signup-email', async (req) => {
     if (!signup) return json({ error: 'Unknown sign-up.' }, 404);
 
     if ((count ?? 0) > OVERALL_MAX) {
-      reportError(`[waitlist-email] ${count} sign-ups in the last hour; not emailing ${signupId}`);
+      // Public sign-up: a log line, not a report, so a flood can't fill Sentry.
+      console.warn(`[waitlist-email] ${count} sign-ups in the last hour; not emailing ${signupId}`);
       return json({ sent: false, reason: 'hourly limit' });
     }
 

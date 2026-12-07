@@ -13,13 +13,21 @@ const PHONE = /(?<![\w-])(?:\+44\s?(?:\(0\)\s?)?|0)\d{2,4}[\s-]?\d{3,4}[\s-]?\d{
 // can't bite into a mixed-case Stripe id or a lowercase uuid.
 const POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/g;
 
+// Any other international number written with its + prefix.
+const INTERNATIONAL_PHONE = /(?<![\w-])\+\d[\d\s-]{7,}\d(?![\w-])/g;
 // An Expo push token identifies one person's phone; Expo's error text quotes it.
 const PUSH_TOKEN = /Expo(?:nent)?PushToken\[[^\]]*\]/g;
+// Secrets, in case an error ever quotes one: Stripe secret/restricted keys and
+// webhook secrets, bearer headers, and JWTs (the service-role key is one).
+// Stripe object ids (pi_, re_, ch_, acct_) are not secrets and stay.
+const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9*]+|\bwhsec_[A-Za-z0-9]+|\bBearer\s+\S+|\beyJ[\w-]+\.[\w-]+\.[\w-]+/g;
 
 export function scrubPii(text: string): string {
   return text
+    .replace(SECRET, '[secret]')
     .replace(PUSH_TOKEN, '[push token]')
     .replace(EMAIL, '[email]')
+    .replace(INTERNATIONAL_PHONE, '[phone]')
     .replace(PHONE, '[phone]')
     .replace(POSTCODE, '[postcode]');
 }

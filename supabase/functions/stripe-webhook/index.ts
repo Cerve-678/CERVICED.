@@ -66,8 +66,9 @@ serveWithReporting('stripe-webhook', async (req: Request) => {
     event = verified;
   } catch (err) {
     // A bad signature is the security boundary of this endpoint — reject it,
-    // real reason to logs only.
-    reportError(`[stripe-webhook] signature verification failed: ${String(err)}`);
+    // real reason to logs only. A log line, not a report: anyone can post here,
+    // so reporting each one would let a stranger fill the Sentry allowance.
+    console.warn(`[stripe-webhook] signature verification failed: ${String(err)}`);
     return new Response('Invalid signature', { status: 400 });
   }
 

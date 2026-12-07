@@ -132,6 +132,18 @@ describe('scrubPii: nothing that identifies a person leaves for Sentry', () => {
     );
   });
 
+  it('removes international numbers written with a + prefix', () => {
+    expect(scrubPii('call +33 6 12 34 56 78 or +1 415 555 0100')).toBe('call [phone] or [phone]');
+  });
+
+  it('removes secrets if an error ever quotes one', () => {
+    expect(
+      scrubPii(
+        'Invalid API Key provided: sk_live_****abcd; rk_test_51Abc; whsec_abc123; Authorization: Bearer abc.def; key eyJhbGciOi.eyJyb2xlIjoi.c2lnbmF0dXJl',
+      ),
+    ).toBe('Invalid API Key provided: [secret]; [secret]; [secret]; Authorization: [secret] key [secret]');
+  });
+
   it('keeps the ids support needs to find the booking', () => {
     const text =
       'could not record fee 01234567-8901-4234-8567-890123456789 for pi_3QxAB12CD4eFGH5 (re_1PqR2sT3uV) at 2026-12-07T10:00:00Z, £1234';

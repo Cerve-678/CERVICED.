@@ -155,7 +155,8 @@ serveWithReporting('send-website-contact', async (req) => {
       );
     }
     if ((overall.count ?? 0) >= OVERALL_MAX) {
-      reportError('[website-contact] overall hourly limit reached');
+      // Public form: a log line, not a report, so a flood can't fill Sentry.
+      console.warn('[website-contact] overall hourly limit reached');
       return json({ error: 'We can’t take messages for a little while. Please try again later.' }, 429, origin);
     }
 
