@@ -105,6 +105,7 @@ import {
   accentOnSheet,
   blend,
   parseThemeKey,
+  heroMotionStandsOnSheet,
   resolveProviderTheme,
   withAlpha,
   isDarkColor,
@@ -1654,6 +1655,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     reviewsLoading,
     showReviewsModal,
   ]);
+
+  // Where the content sheet starts, so the cartoon moving backgrounds that
+  // live on the edge of the page stand on it. Measured only for those, and
+  // only a real change re-renders.
+  const [sheetTop, setSheetTop] = useState<number | undefined>(undefined);
+  const handleSheetTop = useCallback((y: number) => {
+    setSheetTop(prev => (prev !== undefined && Math.abs(prev - y) < 1 ? prev : y));
+  }, []);
 
   // Scroll plumbing for the offers "Book Now" jump-to-services behaviour
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -3748,6 +3757,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
             motion={parseThemeKey(provider.profileTheme).motion}
+            ground={sheetTop}
             contentArea={baseTheme.bg}
             style={styles.heroImage}
           />
@@ -4679,6 +4689,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onPublicContactLink={handlePublicContactLink}
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
+              onTopMeasured={heroMotionStandsOnSheet(parseThemeKey(provider.profileTheme).motion) ? handleSheetTop : undefined}
             />
           </ScrollView>
         </SafeAreaView>

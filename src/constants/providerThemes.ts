@@ -126,9 +126,13 @@ function isHeroFinish(value: string | undefined): value is HeroFinish {
 // Something moving gently behind the top of the profile, over the hero
 // finish, while the name, buttons and services stay still. Picked in Branding
 // & Style, still to start with (owner's picks, 2026-12-06, from
-// .claude/mockups/hero-motion.html). Drawn by components/ProfileHeroMotion.
+// .claude/mockups/hero-motion.html), then seven little cartoons (2026-12-07,
+// from .claude/mockups/hero-cartoons.html). Drawn by
+// components/ProfileHeroMotion and components/ProfileHeroCartoons.
 
-export type HeroMotion = 'none' | 'lava' | 'bokeh' | 'bubbles' | 'butterfly' | 'sparkle' | 'flow';
+export type HeroMotion =
+  | 'none' | 'lava' | 'bokeh' | 'bubbles' | 'butterfly' | 'sparkle' | 'flow'
+  | 'polish' | 'puff' | 'cat' | 'bee' | 'bird' | 'snail' | 'doodles';
 
 export const DEFAULT_HERO_MOTION: HeroMotion = 'none';
 
@@ -140,7 +144,22 @@ export const HERO_MOTIONS: { key: HeroMotion; name: string; description: string 
   { key: 'butterfly', name: 'Butterfly',      get description() { return tr('providerProfile.ui.heroMotionButterfly'); } },
   { key: 'sparkle',   name: 'Sparkle',        get description() { return tr('providerProfile.ui.heroMotionSparkle'); } },
   { key: 'flow',      name: 'Flowing Finish', get description() { return tr('providerProfile.ui.heroMotionFlow'); } },
+  { key: 'polish',    name: 'Polish',         get description() { return tr('providerProfile.ui.heroMotionPolish'); } },
+  { key: 'puff',      name: 'Powder Puff',    get description() { return tr('providerProfile.ui.heroMotionPuff'); } },
+  { key: 'cat',       name: 'Sleepy Cat',     get description() { return tr('providerProfile.ui.heroMotionCat'); } },
+  { key: 'bee',       name: 'Bee',            get description() { return tr('providerProfile.ui.heroMotionBee'); } },
+  { key: 'bird',      name: 'Bird',           get description() { return tr('providerProfile.ui.heroMotionBird'); } },
+  { key: 'snail',     name: 'Snail',          get description() { return tr('providerProfile.ui.heroMotionSnail'); } },
+  { key: 'doodles',   name: 'Doodles',        get description() { return tr('providerProfile.ui.heroMotionDoodles'); } },
 ];
+
+/** The cartoons that live on the edge of the page and stand on the top of
+ *  the content sheet, so the profile measures where that is for them. */
+const HERO_MOTIONS_ON_THE_EDGE: readonly HeroMotion[] = ['polish', 'puff', 'cat', 'bird', 'snail'];
+
+export function heroMotionStandsOnSheet(motion: HeroMotion): boolean {
+  return HERO_MOTIONS_ON_THE_EDGE.includes(motion);
+}
 
 function isHeroMotion(value: string | undefined): value is HeroMotion {
   return HERO_MOTIONS.some(m => m.key === value);

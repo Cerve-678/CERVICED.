@@ -156,10 +156,14 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
  *  top of the finish. */
 export default function ProfileHeroBackdrop({
   motion,
+  ground,
   ...props
 }: React.ComponentProps<typeof FinishBackdrop> & {
   /** Branding's moving background; still when left out. */
   motion?: HeroMotion;
+  /** How far down the content sheet starts, for the cartoons that stand on
+   *  its edge. Left out, the bottom of the hero. */
+  ground?: number | undefined;
 }) {
   if (!motion || motion === 'none') return <FinishBackdrop {...props} />;
   const from = props.colors[0] ?? '#000000';
@@ -167,7 +171,7 @@ export default function ProfileHeroBackdrop({
   return (
     <View style={[props.style, styles.clip]}>
       <FinishBackdrop {...props} style={StyleSheet.absoluteFill} />
-      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} />
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} />
     </View>
   );
 }

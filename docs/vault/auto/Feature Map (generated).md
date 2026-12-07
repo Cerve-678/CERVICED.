@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **131 files**
 - … +101 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **319 files**
+Curated: [[Booking Flow]] · **320 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **319 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
 - `supabase/fix_group_booking_reschedule.sql` _(56)_
-- … +289 more
+- … +290 more
 
 ## Auth
 Curated: [[Contexts]] · **289 files**
