@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Pending 2026-12-07 (a client's own booking carries the policy they agreed to)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261207130000 | `client_bookings_agreed_policy` | **WRITTEN, NOT APPLIED; waiting for the owner's OK.** Adds `policy_snapshot`, `policy_accepted_at`, `is_emergency_request`, `emergency_ack_at` to the end of `client_bookings`, redefined from the live view behind an md5 guard (`a64e91bb…`). `security_invoker` and the address-release columns are unchanged. Live max is `20261206120000`; lock `(none)`; every open PR's migrations are far below. A forced-rollback dry run on 2026-12-07 passed the guard, gave 64 columns (was 60), kept `security_invoker=true` and the grants, and left live unchanged (re-checked: 60 columns, same md5, version not recorded). A second dry run as `authenticated` read the four columns with no permission error; as one real client (also a provider) it returned 143 rows across 7 users, 68 with a snapshot, which is bookings' two SELECT policies ORed, as before (`getMyBookings` filters to `user_id`). Security review: OK to apply. Apply with `supabase db query --linked -f` from the main folder, then verify, mark APPLIED, and regenerate types (`npm run gen:types`). |
+
 ### Applied 2026-12-06 (Maintenance asks after an appointment instead of adding it)
 
 | Version | Name | Status |
