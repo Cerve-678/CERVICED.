@@ -234,6 +234,9 @@ export interface ProfileHeroLayoutProps {
   photoCaptions?: readonly string[] | undefined;
   /** Their star rating, for Groovy's starburst. Left out when there are no CERVICED reviews. */
   rating?: string | null;
+  /** True where the page shows no rating at all (the website), so Raw leaves
+   *  out its rating cell rather than calling a rated provider "NEW". */
+  ratingHidden?: boolean;
   /** The verified tick beside the name, for the layouts that draw the name themselves. */
   isVerified?: boolean;
   /** The theme's backdrop colour (the gradient's first stop): Calling Card's
@@ -310,6 +313,7 @@ function ProfileHeroLayoutBody({
   photoUris,
   photoCaptions,
   rating,
+  ratingHidden = false,
   isVerified,
   heroColour,
   cardColour,
@@ -636,10 +640,16 @@ function ProfileHeroLayoutBody({
             <View style={[layout.rawCellLogo, { borderColor: heroText }]}>
               <View style={layout.rawLogo}>{renderLogo(RAW_LOGO_SIZE)}</View>
             </View>
-            <View style={[layout.rawCell, { borderColor: heroText }]}>
-              <Text style={[layout.rawBig, { color: heroText }]}>{rating ? rating : "NEW"}</Text>
-              <Text style={[layout.rawMono, { color: heroSub }]}>{rating ? "RATING" : "ON CERVICED"}</Text>
-            </View>
+            {ratingHidden ? (
+              // Nothing beside the logo but Book; with no Book either, an
+              // empty cell keeps the ruled row the page's width.
+              onBookNow ? null : <View style={[layout.rawCell, layout.rawCellLast]} />
+            ) : (
+              <View style={[layout.rawCell, { borderColor: heroText }]}>
+                <Text style={[layout.rawBig, { color: heroText }]}>{rating ? rating : "NEW"}</Text>
+                <Text style={[layout.rawMono, { color: heroSub }]}>{rating ? "RATING" : "ON CERVICED"}</Text>
+              </View>
+            )}
             {onBookNow ? (
               <TouchableOpacity
                 style={[layout.rawCell, layout.rawCellLast, { backgroundColor: accent }]}
