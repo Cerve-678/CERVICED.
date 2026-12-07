@@ -5,9 +5,9 @@
 
 #generated
 
-**4847 functions** across **759 files**.
+**4845 functions** across **760 files**.
 
-### `src/components/` (33)
+### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -29,6 +29,7 @@
 - `IslandPillTabBar.tsx` — goToTab · IslandPillTabBar · **tabBarSpotlightRect**
 - `KeyboardDismissView.tsx` — **KeyboardDismissView**
 - `memoWhileHidden.ts` — **memoWhileHidden**
+- `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
 - `SignUpHeader.tsx` — SignUpHeader
@@ -282,7 +283,7 @@
 - `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
 - `bookingCalendarSync.ts` — **getBookingsCalendar** · isWritten · removeUpcomingEvents · run · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar** · **useAutoBookingsCalendarSync**
 - `bookingCtaVisibility.ts` — **shouldShowBookingCta**
-- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · onSettle · pickCentred · renderCard · toggleOptions · zoomOut
+- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · renderThumb · toggleOptions
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
 - `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
 - `CategoryTabPill.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · webPress

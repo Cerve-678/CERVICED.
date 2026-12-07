@@ -165,8 +165,6 @@ export default function BrandingScreen({ navigation }: any) {
   const finishRailScrolledRef = useRef(false);
   const [cardShape, setCardShape]             = useState<CardShape>(DEFAULT_CARD_SHAPE);
   const [pageStyle, setPageStyle]             = useState<PageStyleKey>(DEFAULT_PAGE_STYLE);
-  // The style their page is saved with, for the Preview's "Saved:" line.
-  const [savedPageStyle, setSavedPageStyle]   = useState<PageStyleKey>(DEFAULT_PAGE_STYLE);
   const [policyLook, setPolicyLook]           = useState<PolicyPictureLook>(DEFAULT_POLICY_PICTURE_LOOK);
   // Branding → Custom's picks; they only show while the page style is Custom.
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
@@ -251,7 +249,6 @@ export default function BrandingScreen({ navigation }: any) {
         const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles, motion: cachedMotion } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
-        setSavedPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
@@ -285,10 +282,9 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: loadedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles, motion: savedMotion } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles, motion: savedMotion } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
-          setPageStyle(loadedPageStyle);
-          setSavedPageStyle(loadedPageStyle);
+          setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
@@ -832,7 +828,6 @@ export default function BrandingScreen({ navigation }: any) {
           <BrandingPreviewFrame
             onClose={() => { setPreviewOpen(false); setTapPart(null); }}
             pageStyle={pageStyle}
-            savedPageStyle={savedPageStyle}
             onPickStyle={setPageStyle}
             isLocked={key => limited && key !== DEFAULT_PAGE_STYLE}
             onLockedPress={() => {
@@ -887,8 +882,8 @@ export default function BrandingScreen({ navigation }: any) {
               photoUris={previewPhotoUris}
               photoFrames={previewPhotoFrames}
               portfolio={portfolioItems}
-              // Clears the bar along the preview's foot and All styles above it.
-              pinnedBarBottom={190}
+              // Clears the row of page styles along the preview's foot.
+              pinnedBarBottom={120}
               content={previewContent}
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}
