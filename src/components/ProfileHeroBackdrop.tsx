@@ -173,6 +173,7 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
 export default function ProfileHeroBackdrop({
   motion,
   ground,
+  cartoonsLeft,
   ...props
 }: React.ComponentProps<typeof FinishBackdrop> & {
   /** Branding's moving background; still when left out. */
@@ -183,6 +184,10 @@ export default function ProfileHeroBackdrop({
    *  width, which on a screen with a short top (My Profile) puts them behind
    *  the sheet. */
   ground?: number | undefined;
+  /** Where the free space starts on a small card with its own words in the
+   *  bottom-left (Branding's preview): the cartoons get the part to the right
+   *  of it, in proportion, rather than the whole card at page size. */
+  cartoonsLeft?: number | undefined;
 }) {
   if (!motion || motion === 'none') return <FinishBackdrop {...props} ground={ground} />;
   const from = props.colors[0] ?? '#000000';
@@ -190,7 +195,7 @@ export default function ProfileHeroBackdrop({
   return (
     <View style={[props.style, styles.clip]}>
       <FinishBackdrop {...props} ground={ground} style={StyleSheet.absoluteFill} />
-      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} />
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} cartoonsLeft={cartoonsLeft} />
     </View>
   );
 }

@@ -362,8 +362,11 @@ const MOTIONS: Record<Exclude<HeroMotion, 'none'>, (props: Drawn) => React.React
   ...CARTOONS,
 };
 
-export default function ProfileHeroMotion({ motion, from, second, light, ground }: {
+export default function ProfileHeroMotion({ motion, from, second, light, ground, cartoonsLeft }: {
   motion: HeroMotion;
+  /** Where the cartoons' stage starts, across; left out, the whole width.
+   *  The rest of the moving backgrounds always fill it. */
+  cartoonsLeft?: number | undefined;
   /** How far down the content sheet starts, when the screen has measured it.
    *  Left out, a guess from the width. */
   ground?: number | undefined;
@@ -386,9 +389,17 @@ export default function ProfileHeroMotion({ motion, from, second, light, ground 
   // measured it, otherwise the same guess from the width as the finishes.
   const hero = size ? Math.min(size.height, ground !== undefined && ground > 0 ? ground : size.width * HERO_HEIGHT_PER_WIDTH) : 0;
   const edge = hero;
+  // A cartoon on a stage to the right of a card's words: drawn to that
+  // stage's width. It isn't clipped there, so the Bird and the Snail come out
+  // from behind the words rather than appearing at a hard edge.
+  const left = cartoonsLeft !== undefined && motion in CARTOONS && size ? Math.min(Math.max(cartoonsLeft, 0), size.width * 0.6) : 0;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none" onLayout={onLayout}>
-      {size ? <Draw width={size.width} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} /> : null}
+      {size ? (
+        <View style={[styles.abs, { left, top: 0, width: size.width - left, height: size.height }]}>
+          <Draw width={size.width - left} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} />
+        </View>
+      ) : null}
     </View>
   );
 }
