@@ -601,8 +601,7 @@ export default function BrandingScreen({ navigation }: any) {
   const previewInk = previewOnLight ? '#26201E' : '#FFFFFF';
   const accentInk = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
-  // The Layout tab's settings, as elements both the tab and the full
-  // Preview's Options drawer render, so the two never drift apart.
+  // The Layout tab's settings.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
@@ -836,21 +835,6 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
-            options={(
-              <>
-                {heroPhotosSection || sectionTitlesSection ? (
-                  <Text style={[styles.drawerOverline, { color: P.sub }]}>
-                    {tr('providerProfile.ui.previewOptionsFor', { style: getPageStyle(pageStyle).name })}
-                  </Text>
-                ) : null}
-                {heroPhotosSection}
-                {sectionTitlesSection}
-                <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
-                {policyPicturesSection}
-                {cardShapeSection}
-                {portraitSection}
-              </>
-            )}
             renderBar={tapPart ? bottomInset => (
               <CustomTapPanel
                 part={tapPart}
@@ -882,8 +866,6 @@ export default function BrandingScreen({ navigation }: any) {
               photoUris={previewPhotoUris}
               photoFrames={previewPhotoFrames}
               portfolio={portfolioItems}
-              // Clears the row of page styles along the preview's foot.
-              pinnedBarBottom={120}
               content={previewContent}
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}
@@ -1610,7 +1592,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Headings inside the full Preview's Options drawer.
-  drawerOverline: { fontFamily: 'BakbakOne-Regular', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
   saveBtnText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,
