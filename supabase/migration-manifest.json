@@ -4,15 +4,29 @@
   "requiredBeforeFreshDeployment": [
     {
       "file": "supabase/fix_users_table_pii_leak.sql",
-      "area": "privacy"
+      "area": "privacy",
+      "baselineObjects": [
+        "\"get_user_public_profiles\""
+      ],
+      "baselineAbsent": [
+        "users_public_profile_read"
+      ]
     },
     {
       "file": "supabase/security_audit_2026-08-02_rls_and_hardening.sql",
-      "area": "security and provider visibility"
+      "area": "security and provider visibility",
+      "baselineObjects": [
+        "\"get_trending_providers\"",
+        "\"providers_public_read\"",
+        "\"reviews_public_read\"",
+        "\"portfolio_public_read\"",
+        "\"availability_public_read\""
+      ]
     },
     {
       "file": "supabase/fix_portfolio_items_category.sql",
-      "area": "portfolio discovery"
+      "area": "portfolio discovery",
+      "retired": "Data-only: a one-off UPDATE that filled portfolio_items.category on rows that existed in August. A new database has no rows to fill, so there is nothing to rebuild."
     },
     {
       "file": "supabase/fix_reschedule_request_rls_forgery_gap.sql",
@@ -22,20 +36,27 @@
       "file": "supabase/fix_cart_checkout_slot_hold.sql",
       "area": "cart slot holds",
       "status": "recovered_from_active_schema",
-      "note": "Recovered from the linked active project on 2026-08-08 using pg_get_functiondef(), pg_constraint, information_schema.columns and cron.job. The original deployment is not represented in Supabase migration history."
+      "note": "Recovered from the linked active project on 2026-08-08 using pg_get_functiondef(), pg_constraint, information_schema.columns and cron.job. The original deployment is not represented in Supabase migration history. Its hold/claim/release functions were dropped on 2026-11-26 (20261126120000_checkout_only_through_payment); expire_cart_holds and its cron job are still live.",
+      "baselineObjects": [
+        "\"expire_cart_holds\"",
+        "cron.schedule('expire-cart-holds'"
+      ]
     },
     {
       "file": "supabase/fix_hold_cart_booking_slots_missing_snapshots.sql",
-      "area": "cart slot holds"
+      "area": "cart slot holds",
+      "retired": "Retired 2026-11-26: 20261126120000_checkout_only_through_payment dropped hold_cart_booking_slots, claim_cart_booking_slots and release_cart_booking_slots (a client booking is made only by paying). Nothing in this file exists live any more."
     },
     {
       "file": "supabase/fix_claim_cart_booking_slots_ambiguous_column.sql",
-      "area": "cart slot holds"
+      "area": "cart slot holds",
+      "retired": "Retired 2026-11-26: 20261126120000_checkout_only_through_payment dropped hold_cart_booking_slots, claim_cart_booking_slots and release_cart_booking_slots (a client booking is made only by paying). Nothing in this file exists live any more."
     },
     {
       "file": "supabase/fix_claim_cart_booking_slots_uses_real_address.sql",
       "area": "address release",
-      "note": "Ensures cart-hold checkout snapshots provider_private_details.full_address rather than public location_text."
+      "note": "Ensures cart-hold checkout snapshots provider_private_details.full_address rather than public location_text.",
+      "retired": "Retired 2026-11-26: 20261126120000_checkout_only_through_payment dropped hold_cart_booking_slots, claim_cart_booking_slots and release_cart_booking_slots (a client booking is made only by paying). Nothing in this file exists live any more."
     },
     {
       "file": "supabase/provider_busy_spans_rpc.sql",
@@ -63,11 +84,27 @@
     },
     {
       "file": "supabase/fix_missing_notifications.sql",
-      "area": "notification completeness"
+      "area": "notification completeness",
+      "baselineObjects": [
+        "\"attach_info_pack_to_booking\"",
+        "\"handle_attach_info_packs\"",
+        "\"handle_intake_form_completed\"",
+        "\"handle_new_info_pack\"",
+        "\"handle_provider_gone_live\"",
+        "\"notify_on_new_chat_message\"",
+        "\"trg_provider_gone_live\"",
+        "\"on_booking_attach_info_packs\"",
+        "\"on_info_pack_created\"",
+        "\"on_intake_form_completed\"",
+        "\"trg_notify_new_chat_message\""
+      ]
     },
     {
       "file": "supabase/fix_go_live_services_bypass.sql",
-      "area": "provider go-live"
+      "area": "provider go-live",
+      "baselineObjects": [
+        "\"handle_availability_window_change\""
+      ]
     },
     {
       "file": "supabase/fix_provider_status_transition_guard.sql",
@@ -75,7 +112,10 @@
     },
     {
       "file": "supabase/fix_reschedule_request_conflict.sql",
-      "area": "reschedule concurrency"
+      "area": "reschedule concurrency",
+      "baselineObjects": [
+        "\"booking_reschedule_requests_booking_id_key\""
+      ]
     },
     {
       "file": "supabase/fix_dev_reset_and_reschedule_reminder_anon_grants.sql",
@@ -84,7 +124,12 @@
     {
       "file": "supabase/provider_schedule_gating.sql",
       "area": "provider go-live",
-      "note": "Required by the provider go-live flow but not included in RUN_ALL_MIGRATIONS.sql."
+      "note": "Required by the provider go-live flow but not included in RUN_ALL_MIGRATIONS.sql.",
+      "baselineObjects": [
+        "\"handle_provider_availability_change\"",
+        "\"on_provider_availability_upsert\"",
+        "\"idx_providers_has_gone_live\""
+      ]
     },
     {
       "file": "supabase/require_services_for_go_live.sql",
@@ -101,5 +146,11 @@
       "area": "waitlist reservation",
       "note": "Required for exclusive waitlist holds; not included in RUN_ALL_MIGRATIONS.sql."
     }
-  ]
+  ],
+  "baseline": {
+    "file": "supabase/baseline/20261207120000_live_schema.sql",
+    "capturedAtVersion": "20261206120000",
+    "provenInCleanEnvironment": false,
+    "note": "pg_dump --schema-only of the live project plus storage, pg_cron and Realtime. A fresh environment is this file, then supabase/migrations/ above capturedAtVersion. Set provenInCleanEnvironment to true only after that has been applied to a clean Supabase (supabase start, needs Docker) and npm run verify:live-contract passes against it."
+  }
 }

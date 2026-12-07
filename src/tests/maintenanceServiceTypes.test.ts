@@ -11,7 +11,7 @@ import { MAINTENANCE_SERVICE_TYPES } from '../constants/maintenanceServiceTypes'
 const migrationsDir = path.join(__dirname, '..', '..', 'supabase', 'migrations');
 const readMigration = (file: string): string => fs.readFileSync(path.join(migrationsDir, file), 'utf8');
 const migration = readMigration('20261018180000_beauty_maintenance.sql');
-const moreTypes = readMigration('20261019120000_maintenance_more_types_and_notes.sql');
+const moreTypes = readMigration('20261019013034_maintenance_more_types_and_notes.sql');
 
 // The live table is whatever the newest seeding migration restated, so that's
 // the copy the app table must match.
