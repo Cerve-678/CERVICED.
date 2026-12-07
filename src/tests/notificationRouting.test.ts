@@ -346,7 +346,7 @@ describe('notification preferences gate the push', () => {
       service.indexOf('async function mergeNotificationPreferences'),
       service.indexOf('/** Turn Beauty Maintenance pushes on or off'),
     );
-    expect(section).toContain('notification_preferences: { ...stored, ...patch }');
+    expect(section).toContain('notification_preferences: toJson({ ...stored, ...patch })');
     expect(section).toContain('mergeNotificationPreferences(pickPreferences(DEFAULT_NOTIF_PREFS');
     expect(section).toContain('mergeNotificationPreferences(pickPreferences(DEFAULT_PROVIDER_NOTIF_PREFS');
   });

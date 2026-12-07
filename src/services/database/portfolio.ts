@@ -8,6 +8,7 @@ import { parseHeroPhotoFrame } from "../../utils/heroPhotoFrame";
 import { COLLECTION_COLORS, type CollectionColor, type ExploreCollection } from "../../types/collections";
 import { getSessionUser, ownProviderIdExclusion } from "./account";
 import { DEFAULT_PROVIDER_QUERY_LIMIT } from "./providers";
+import { toJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // PORTFOLIO
@@ -197,7 +198,7 @@ export async function setHeroPhotoFrames(
     Object.entries(frames).map(([itemId, frame]) =>
       supabase
         .from("portfolio_items")
-        .update({ hero_frame: frame })
+        .update({ hero_frame: toJson(frame) })
         .eq("provider_id", providerId)
         .eq("id", itemId),
     ),

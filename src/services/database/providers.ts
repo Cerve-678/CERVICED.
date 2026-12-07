@@ -153,7 +153,8 @@ export async function getProviders(
 
   const { data, error } = await query;
   if (error) throw error;
-  return data ?? [];
+  // Free text in the database, held to the app's union types by CHECK constraints.
+  return (data ?? []) as PublicProviderSummary[];
 }
 
 /**
@@ -1346,7 +1347,8 @@ async function getProviderProfileForUserId(
     .maybeSingle();
 
   if (error) throw error;
-  return data ?? null;
+  // Free text in the database, held to the app's union types by CHECK constraints.
+  return (data as DbProvider | null) ?? null;
 }
 
 /** Fetch the provider row that belongs to the currently logged-in user */

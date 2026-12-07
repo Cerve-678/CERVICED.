@@ -387,11 +387,13 @@ export async function getInfoPackDeliveries(
     .order("created_at", { ascending: false })
     .limit(5000);
   if (error) throw error;
-  return (data ?? []).map((r: { info_pack_id: string; booking_id: string; viewed_at: string | null }) => ({
+  // info_pack_id is nullable in the table, but the .in() filter above only
+  // matches rows that have one.
+  return (data ?? []).flatMap((r) => r.info_pack_id === null ? [] : [{
     infoPackId: r.info_pack_id,
     bookingId: r.booking_id,
     viewedAt: r.viewed_at ?? null,
-  }));
+  }]);
 }
 
 /** Delete an info pack by id */

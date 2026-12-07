@@ -114,6 +114,8 @@ export async function joinWaitlist(
       user_name_snapshot: params.userNameSnapshot ?? null,
       preferred_dates: params.preferredDates ?? null,
       notes: params.notes ?? null,
+      // Overwritten before insert by trg_waitlist_position (end of the line).
+      position: 0,
     })
     .select("*")
     .single();

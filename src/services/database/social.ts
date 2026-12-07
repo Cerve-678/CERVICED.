@@ -7,6 +7,7 @@ import { type CircleRow, groupCircleRows } from "../../features/social/presentat
 import type { CircleByProvider, ContactMatch, FollowStatus, PeopleListKind, PersonListEntry, PersonSummary, ProviderSharing, SocialSettings, SocialSettingsUpdate } from "../../features/social/types";
 import { getSessionUser } from "./account";
 import { DEFAULT_PROVIDER_QUERY_LIMIT, PUBLIC_PROVIDER_SUMMARY_SELECT } from "./providers";
+import { fromJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // BOOKMARKS
@@ -220,7 +221,7 @@ function mapPerson(row: PersonRow): PersonSummary {
 export async function getMySocialSettings(): Promise<SocialSettings> {
   const { data, error } = await supabase.rpc('get_my_social_settings');
   if (error) throw error;
-  return mapSocialSettings(data as SocialSettingsRow);
+  return mapSocialSettings(fromJson<SocialSettingsRow>(data));
 }
 
 export async function updateMySocialSettings(
@@ -232,7 +233,7 @@ export async function updateMySocialSettings(
     p_findable_by_phone: update.findableByPhone ?? null,
   });
   if (error) throw error;
-  return mapSocialSettings(data as SocialSettingsRow);
+  return mapSocialSettings(fromJson<SocialSettingsRow>(data));
 }
 
 export async function markWhereIGoNoticeSeen(): Promise<void> {

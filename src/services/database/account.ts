@@ -7,6 +7,7 @@ import { clearCachedReads, createDetachedAuthClient, supabase } from "../../lib/
 import type { AuthChangeEvent, AuthError, Session, User } from "@supabase/supabase-js";
 import type { DbBookingRescheduleRequest } from "../../types/database";
 import { logger, reportError } from "../../utils/logger";
+import type { TablesInsert } from "../../types/supabase";
 
 export interface AuthSessionSummary {
   userId: string;
@@ -428,7 +429,7 @@ export function sanitizeIlikeTerm(term: string): string {
  * account's email. Auth verification remains in the screen; database writes
  * stay behind this shared service boundary. */
 export async function upsertVerifiedUserProfile(
-  profile: { id: string } & Record<string, unknown>,
+  profile: TablesInsert<"users">,
 ): Promise<{ role: string | null; hasClientProfile: boolean; deletionRequested: boolean }> {
   // Read back what the row actually holds, so the app opens from the server's
   // answer rather than the sign-up details it sent.

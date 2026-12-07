@@ -6,6 +6,7 @@ import type { DbBookingRescheduleRequest } from "../../types/database";
 import { isUuid } from "./social";
 import { mapCancellationPolicyRow } from "./availability";
 import type { ProviderAddressPolicy } from "./addressRelease";
+import { fromJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // RESCHEDULE REQUESTS
@@ -423,11 +424,12 @@ export async function getProviderBookingDetailMetadata(params: {
     reschedulePolicy: mapReschedulePolicyRow(data),
     cancellationNoticeHours: bookingNoticeHours ?? mapCancellationPolicyRow(data),
     bookingPolicies:
-      (data?.booking_policies as Record<string, unknown> | null) ?? null,
+      fromJson<Record<string, unknown> | null>(data?.booking_policies) ?? null,
     addressPolicy: data
       ? {
-          business_type: data.business_type,
-          address_release_policy: data.address_release_policy,
+          // Free text in the database, held to these values by its CHECK constraints.
+          business_type: data.business_type as ProviderAddressPolicy["business_type"],
+          address_release_policy: data.address_release_policy as ProviderAddressPolicy["address_release_policy"],
         }
       : null,
   };

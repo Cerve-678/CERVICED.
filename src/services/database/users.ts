@@ -22,6 +22,8 @@ export async function getUserProfileById(
     if (error.code === "PGRST116") return null;
     throw error;
   }
+  // The hand-written row type is stricter than the table: these nullable
+  // columns all have defaults (now(), true, 0…) that never leave them null.
   return data as DbUser;
 }
 

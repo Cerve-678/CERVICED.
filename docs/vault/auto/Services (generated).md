@@ -5,7 +5,7 @@
 
 #generated
 
-**71 service modules.** Curated overview: [[Services]].
+**72 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -129,6 +129,9 @@ _no named exports_
 
 ### `src/services/database/infoPacks.ts`
 `ACTIVITY_DONE_DAYS` · `attachInfoPackToBooking` · `createInfoPack` · `deleteInfoPack` · `getInfoPackDeliveries` · `getInfoPacksByBooking` · `getMyActivity` · `getMyBookingActionItems` · `getProviderInfoPacksByUserId` · `markInfoPackViewed` · `updateInfoPack`
+
+### `src/services/database/json.ts`
+`fromJson` · `toJson`
 
 ### `src/services/database/maintenance.ts`
 `addMaintenanceItems` · `deleteMaintenanceItem` · `getMaintenanceBookingContext` · `getMaintenanceItems` · `getMaintenanceRebookTarget` · `getMaintenanceSettings` · `getUpcomingMaintenanceCoverage` · `saveMaintenanceSettings` · `updateMaintenanceItem` · `upsertUserAfterVerification`

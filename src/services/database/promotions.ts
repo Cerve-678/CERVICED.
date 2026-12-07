@@ -102,7 +102,9 @@ export async function getMyPromotions(): Promise<DbPromotion[]> {
     .limit(200);
 
   if (error) throw error;
-  return data ?? [];
+  // The hand-written row type is stricter than the table: these nullable
+  // columns all have defaults (now(), true, 0…) that never leave them null.
+  return (data ?? []) as DbPromotion[];
 }
 
 export interface UpsertPromotionInput {
