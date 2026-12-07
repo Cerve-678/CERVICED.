@@ -33,6 +33,7 @@ import {
   CLIENT_BECCA_SCREENS,
   PROVIDER_PUSH_NAV,
   PROVIDER_TAB_NAV,
+  PROVIDER_TAB_ROOTS,
 } from "../../services/becca/navigationContract";
 import beccaStorageService, {
   StoredSession,
@@ -976,11 +977,15 @@ export default function BeccaScreen({
         return;
       }
       // Genuine tab switches (a tab's own root screen).
+      // A page further into a tab (Profile → Notifications) keeps that tab's
+      // main page underneath (`initial: false`), so its Back button has
+      // somewhere to go even when the tab hadn't been opened yet.
       const tabTarget = PROVIDER_TAB_NAV[screen];
       if (tabTarget) {
         (navigation.getParent() as any)?.navigate(tabTarget.tab, {
           screen: tabTarget.screen,
           ...(params ? { params } : {}),
+          ...(PROVIDER_TAB_ROOTS.has(tabTarget.screen) ? {} : { initial: false }),
         });
       }
       return;
@@ -1001,10 +1006,18 @@ export default function BeccaScreen({
       // Terms and About are website pages now, not screens on that stack.
       if (profileScreen === "Terms") {
         openLegalPage("terms");
+      } else if (profileScreen === "Privacy") {
+        openLegalPage("privacy");
       } else if (profileScreen === "About") {
         openAboutPage();
       } else if (typeof profileScreen === "string") {
-        navigation.getParent()?.navigate("Profile", { screen: profileScreen });
+        // `initial: false` keeps the Profile page underneath, so Back from
+        // the page Becca opened lands on Profile rather than nowhere when
+        // the Profile tab hadn't been opened yet. Not for Profile itself,
+        // which would then sit on top of a second copy of itself.
+        navigation.getParent()?.navigate("Profile", profileScreen === "ProfileMain"
+          ? { screen: profileScreen }
+          : { screen: profileScreen, initial: false });
       }
       return;
     }

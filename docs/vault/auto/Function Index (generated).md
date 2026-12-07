@@ -5,7 +5,7 @@
 
 #generated
 
-**4893 functions** across **764 files**.
+**4896 functions** across **765 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -584,9 +584,10 @@
 - `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
-### `src/services/becca/` (13)
+### `src/services/becca/` (14)
 - `aiRuntime.ts` — **configureBeccaAI** · **getBeccaAIInterpreter**
 - `askNormaliser.ts` — **normalizeAsk** · repairReschedule
+- `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
 - `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
 - `entityResolver.ts` — **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · **resolveTimeOfDay** · single
 - `matcher.ts` — containsGappedPhrase · containsPhraseWithTypos · escape · isKnownWord · phraseWords · plainAsk · scoreEntities · scorePhrases · **understand** · wordsOf

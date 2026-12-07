@@ -10,13 +10,13 @@ Live counts of the codebase. The generated detail notes below refresh on every c
 | Area | Count | Detail | Curated |
 |---|---|---|---|
 | Screens | 84 | [[Screens (generated)]] | [[Screens & Navigation]] |
-| Services | 72 | [[Services (generated)]] | [[Services]] |
+| Services | 73 | [[Services (generated)]] | [[Services]] |
 | Contexts | 8 | [[Contexts (generated)]] | [[Contexts]] |
 | Routes | 101 | [[Routes (generated)]] | [[Screens & Navigation]] |
 | Screen flow | 84 | [[Screen Flow (generated)]] | [[Screens & Navigation]] |
 | Nav edges | 166 | [[Navigation Graph (generated)]] | [[Screens & Navigation]] |
 | DB objects | 294 | [[Database Objects (generated)]] | [[Data Layer — Supabase]] |
-| Functions | 4893 | [[Function Index (generated)]] | — |
+| Functions | 4896 | [[Function Index (generated)]] | — |
 | Feature map | 11 | [[Feature Map (generated)]] | — |
 | Code TODOs | 1 | [[TODO Backlog (generated)]] | — |
 
