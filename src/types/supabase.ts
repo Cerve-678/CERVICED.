@@ -5544,10 +5544,12 @@ export type Database = {
           customer_phone: string | null
           declined_at: string | null
           deposit_amount: number | null
+          emergency_ack_at: string | null
           end_time: string | null
           group_booking_count: number | null
           group_booking_id: string | null
           id: string | null
+          is_emergency_request: boolean | null
           is_group_booking: boolean | null
           late_reschedule_from: string | null
           late_reschedule_rule_applies: boolean | null
@@ -5561,7 +5563,9 @@ export type Database = {
           payment_method: string | null
           payment_status: string | null
           payment_type: string | null
+          policy_accepted_at: string | null
           policy_retained_amount: number | null
+          policy_snapshot: Json | null
           promo_discount: number | null
           provider: Json | null
           provider_address_snapshot: string | null

@@ -5,7 +5,7 @@
 
 #generated
 
-**73 service modules.** Curated overview: [[Services]].
+**72 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -43,9 +43,6 @@ _no named exports_
 ### `src/services/becca/capabilities/shared.ts`
 `askChip` · `chip` · `dayLabel` · `money` · `navChip` · `NEAR_ME_RE` · `oneOf` · `possessive` · `providerFromDb` · `providerWords` · `resolveProviderDbId` · `serviceWords` · `sortByProximity`
 
-### `src/services/becca/clientNavigation.ts`
-`clientDestination` · `isClientNavigationAsk`
-
 ### `src/services/becca/engine.ts`
 `chooseLayout` · `confirmToken` · `converse` · `isConfirmToken` · `respond`
 
@@ -59,7 +56,7 @@ _no named exports_
 `abandonMiss` · `trackTurn`
 
 ### `src/services/becca/navigationContract.ts`
-`CLIENT_BECCA_SCREENS` · `CLIENT_PROFILE_SCREENS` · `CLIENT_WEBSITE_PAGES` · `isBeccaNavigationSuggestion` · `LINK_ONLY_PROVIDER_NAV` · `PROVIDER_PUSH_NAV` · `PROVIDER_TAB_NAV` · `PROVIDER_TAB_ROOTS`
+`CLIENT_BECCA_SCREENS` · `CLIENT_PROFILE_SCREENS` · `CLIENT_WEBSITE_PAGES` · `isBeccaNavigationSuggestion` · `LINK_ONLY_PROVIDER_NAV` · `PROVIDER_PUSH_NAV` · `PROVIDER_TAB_NAV`
 
 ### `src/services/becca/nvidiaInterpreter.ts`
 `nvidiaBeccaInterpreter`

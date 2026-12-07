@@ -62,6 +62,12 @@ OWNER:  (none)
 |---|---|---|
 | 20261207150000 | `service_search_keeps_names_with_numbers` | **Not applied.** Redefines `search_rewrite_query` from live behind an md5 guard (`eb4d641b…`), changing only step b: a word holding any digit is left as typed (was: only an all-digit word). "24looks" had been corrected to "looks" and matched nearly every service. Live max `20261207130000` (#1097); lock `(none)`. Forced-rollback dry run 2026-12-07: `24looks` → `{24looks}`, `shelac` → `{shellac}`, `brades` → `{braids}`, `lip filler 2ml` unchanged, ranked `24looks` 0 rows, `gel nails` 9; live unchanged afterwards (same md5, max not moved). |
 
+### Applied 2026-12-07 (a client's own booking carries the policy they agreed to)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261207130000 | `client_bookings_agreed_policy` | **APPLIED 2026-12-07** on the owner's "apply", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before was `20261206120000` and the view md5 `a64e91bb…`, both re-checked at apply time; lock `(none)`; no other open PR has a December migration. Verified live: version recorded (live max), 64 columns ending in the four new ones, `security_invoker=true`, authenticated can select, 117 rows carry a snapshot; new view md5 `69e3602d…`. Types regenerated in the same PR. Adds `policy_snapshot`, `policy_accepted_at`, `is_emergency_request`, `emergency_ack_at` to the end of `client_bookings`, redefined from the live view behind an md5 guard (`a64e91bb…`). `security_invoker` and the address-release columns are unchanged. Live max is `20261206120000`; lock `(none)`; every open PR's migrations are far below. A forced-rollback dry run on 2026-12-07 passed the guard, gave 64 columns (was 60), kept `security_invoker=true` and the grants, and left live unchanged (re-checked: 60 columns, same md5, version not recorded). A second dry run as `authenticated` read the four columns with no permission error; as one real client (also a provider) it returned 143 rows across 7 users, 68 with a snapshot, which is bookings' two SELECT policies ORed, as before (`getMyBookings` filters to `user_id`). Security review: OK to apply. |
+
 ### Ledger reconciliation and live-schema baseline, 2026-12-07 (repo only, nothing applied)
 
 Lock not taken: no SQL ran against production and no `schema_migrations` row was written. Live max is still `20261206120000`.
