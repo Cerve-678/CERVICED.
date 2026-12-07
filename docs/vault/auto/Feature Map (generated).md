@@ -85,7 +85,7 @@ Curated: [[Payments]] · **275 files**
 - `src/screens/client/BookingDetailScreen.tsx` _(107)_
 - `src/features/bookings/receipt.ts` _(103)_
 - `src/components/MultiBookingSheet.tsx` _(99)_
-- `src/web/WebPaymentStep.tsx` _(97)_
+- `src/web/WebPaymentStep.tsx` _(98)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
@@ -135,10 +135,10 @@ Curated: [[Booking Flow]] · **525 files**
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(116)_
+- `src/web/WebPaymentStep.tsx` _(116)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - `src/services/database/infoPacks.ts` _(110)_
-- `src/i18n/catalogs/en/clientBooking.ts` _(109)_
 - … +495 more
 
 ## Notifications
@@ -354,16 +354,16 @@ Curated: [[Payments]] · **144 files**
 - `src/i18n/catalogs/es/cart.ts` _(241)_
 - `src/i18n/catalogs/fr/cart.ts` _(241)_
 - `src/features/cart/StripePaymentSheet.tsx` _(119)_
-- `src/web/WebPaymentStep.tsx` _(84)_
+- `src/web/WebPaymentStep.tsx` _(91)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(63)_
-- `src/services/database/services.ts` _(59)_
+- `src/services/database/services.ts` _(60)_
 - `src/features/cart/presentation.ts` _(45)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/components/BookingSheet.tsx` _(39)_
 - `src/web/ProviderWebPage.tsx` _(36)_
+- `src/web/webCheckout.ts` _(35)_
 - `src/services/AvailabilityService.ts` _(33)_
 - `src/screens/client/PaymentMethodsScreen.tsx` _(32)_
-- `src/web/webCheckout.ts` _(31)_
 - `src/contexts/CartContext.tsx` _(30)_
 - `src/services/becca/capabilities/client.ts` _(28)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(23)_

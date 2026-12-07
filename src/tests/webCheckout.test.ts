@@ -3,6 +3,7 @@ import type { CheckoutFee, CheckoutHoldPlan } from '../services/databaseService'
 import type { WebBookingChoice } from '../web/webBooking';
 import {
   bookedMoneyLine,
+  checkoutFeeLines,
   depositIsNonRefundable,
   dueNowLine,
   feeGroups,
@@ -166,5 +167,27 @@ describe('webPayButtonLabel', () => {
     expect(webPayButtonLabel(plan({ chargeNowPence: 0, heldPence: 6865, requestCount: 1 }), 68.65))
       .toBe('Send request · hold £68.65');
     expect(webPayButtonLabel(plan(), 11.99)).toBe('Pay £11.99');
+  });
+});
+
+describe('checkoutFeeLines', () => {
+  it('shows the booking and the platform fee, adding up to the total', () => {
+    // £45 paid in full: fee 5% + 40p = £2.65, total £47.65.
+    expect(checkoutFeeLines(47.65, 2.65, false)).toEqual([
+      { label: 'Booking', amount: 45 },
+      { label: 'Platform fee', amount: 2.65 },
+    ]);
+  });
+
+  it('calls the in-app part the deposit for a deposit booking', () => {
+    // £80 deposit: fee £4.40, total £84.40.
+    expect(checkoutFeeLines(84.4, 4.4, true)).toEqual([
+      { label: 'Deposit', amount: 80 },
+      { label: 'Platform fee', amount: 4.4 },
+    ]);
+  });
+
+  it('shows no breakdown when the checkout carries no fee', () => {
+    expect(checkoutFeeLines(30, 0, false)).toEqual([]);
   });
 });
