@@ -701,6 +701,13 @@ export const providerProfile = {
   'providerProfile.ui.heroMotionButterfly': "A fine-line butterfly flutters in, rests near your name, then flies off",
   'providerProfile.ui.heroMotionSparkle': "Tiny stars twinkling in and out around your name",
   'providerProfile.ui.heroMotionFlow': "Your two colours slowly flowing across each other",
+  'providerProfile.ui.heroMotionPolish': "A bottle of polish hops in, tilts its head at you, a little heart, then hops back out",
+  'providerProfile.ui.heroMotionPuff': "A powder puff bounces in with a little cloud of powder, wiggles, then floats away",
+  'providerProfile.ui.heroMotionCat': "A cat asleep on the edge of your page, its tail flicking and little z's drifting up",
+  'providerProfile.ui.heroMotionBee': "A bee loops round the top of your page, stops to hover, then carries on",
+  'providerProfile.ui.heroMotionBird': "A little bird hops along the edge, pecks, sings a note, then flies off",
+  'providerProfile.ui.heroMotionSnail': "A snail taking its time across the edge of your page",
+  'providerProfile.ui.heroMotionDoodles': "Hearts, a sparkle and an underline drawn on by hand, then fading",
   'providerProfile.ui.howBookedClientsContactYouAnd':
     'How booked clients contact you, and your details for them',
   'providerProfile.ui.howThePolicyPicturesYouAdded':

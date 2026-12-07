@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { HeroMotion } from '../constants/providerThemes';
+import { CARTOONS } from './ProfileHeroCartoons';
 
 const TAU = Math.PI * 2;
 
@@ -343,6 +344,8 @@ interface Drawn {
   height: number;
   /** The height that shows as the hero. */
   hero: number;
+  /** Where the content sheet starts; the cartoons on the edge stand on it. */
+  ground: number;
   from: string;
   second: string;
   light: string;
@@ -356,10 +359,14 @@ const MOTIONS: Record<Exclude<HeroMotion, 'none'>, (props: Drawn) => React.React
   butterfly: Butterfly,
   sparkle: Sparkle,
   flow: Flow,
+  ...CARTOONS,
 };
 
-export default function ProfileHeroMotion({ motion, from, second, light }: {
+export default function ProfileHeroMotion({ motion, from, second, light, ground }: {
   motion: HeroMotion;
+  /** How far down the content sheet starts, when the screen has measured it.
+   *  Left out, the bottom of the hero. */
+  ground?: number | undefined;
   /** The hero's first colour. */
   from: string;
   /** The second colour the newer finishes draw with (finishSecondColour). */
@@ -376,9 +383,10 @@ export default function ProfileHeroMotion({ motion, from, second, light }: {
   if (motion === 'none') return null;
   const Draw = MOTIONS[motion];
   const hero = size ? Math.min(size.height, size.width * HERO_HEIGHT_PER_WIDTH) : 0;
+  const edge = size ? Math.min(size.height, ground ?? hero) : 0;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none" onLayout={onLayout}>
-      {size ? <Draw width={size.width} height={size.height} hero={hero} from={from} second={second} light={light} still={still} /> : null}
+      {size ? <Draw width={size.width} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} /> : null}
     </View>
   );
 }
