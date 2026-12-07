@@ -708,9 +708,12 @@ const FindabilityCard = React.memo(function FindabilityCard({
           end={{ x: 0, y: 1 }}
           style={styles.cardHighlight}
         />
-        <View style={styles.menuCardHeader}>
+        {/* The title over its line, not beside it: the line is a whole
+            sentence, and beside the title it took the row and squeezed the
+            title down to a letter a line. */}
+        <View style={[styles.menuCardHeader, styles.menuCardHeaderStacked]}>
           <Text style={[styles.menuCardTitle, { color: palette.text }]}>{tr('providerProfile.ui.helpClientsFindYourServices')}</Text>
-          <Text style={[styles.menuCardCount, { color: palette.sub }]}>
+          <Text style={[styles.menuCardCount, styles.menuCardNote, { color: palette.sub }]}>
             {needing.length === 1
               ? tr('providerProfile.ui.n1ServiceIsHardToFind')
               : tr('providerProfile.ui.hardToFind', { count: needing.length })}
@@ -3123,6 +3126,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '800',
     fontSize: 11,
+  },
+  // Help clients find your services: its line is a sentence, so it sits
+  // under the title across the card's full width.
+  menuCardHeaderStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    gap: 4,
+  },
+  menuCardNote: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   menuCardFold: {
     flexDirection: 'row',
