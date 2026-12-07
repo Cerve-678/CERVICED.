@@ -70,7 +70,7 @@ Curated: [[Availability & Slots]] · **309 files**
 - `src/components/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- `src/features/providers/page/ProviderPageHero.tsx` _(27)_
+- `src/features/providers/page/ProviderPageHero.tsx` _(28)_
 - … +279 more
 
 ## Payments

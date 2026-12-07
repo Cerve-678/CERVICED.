@@ -162,9 +162,6 @@ export interface ProfileStylePreviewProps {
   children?: React.ReactNode;
   /** After the portfolio (Info Reg adds Venue). */
   afterPortfolio?: React.ReactNode;
-  /** How far above the screen's foot Riviera's pinned Book bar sits, so it
-   *  clears whatever the screen puts along the bottom (Branding's styles row). */
-  pinnedBarBottom?: number;
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
@@ -227,7 +224,6 @@ export function ProfileStylePreview({
   portfolio,
   children,
   afterPortfolio,
-  pinnedBarBottom = 40,
   editParts,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -878,7 +874,7 @@ export function ProfileStylePreview({
     </ScrollView>
       {/* Riviera: the Book bar pinned over the foot of the page. */}
       {pageStyle.pinnedBookBar ? (
-        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: pinnedBarBottom, backgroundColor: OP.card, borderColor: OP.border }]}>
+        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: 40, backgroundColor: OP.card, borderColor: OP.border }]}>
           <View style={styles.pinnedText}>
             {pinnedLines.length > 0 ? (
               <PinnedBarServiceText

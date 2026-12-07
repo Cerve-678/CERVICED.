@@ -1,7 +1,9 @@
 import React from "react";
 import {
   Alert,
+  Animated,
   Linking,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -123,17 +125,26 @@ function ProviderPageHeroInner({
 }: ProviderPageHeroProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  // The website's "Available in the app", shown in the pill for a moment.
+  // The website's "Available in the app": a small bubble that pops up over
+  // the pill for a moment, then fades (owner, 2026-12-07).
   const [showInAppNote, setShowInAppNote] = React.useState(false);
+  const [pillWidth, setPillWidth] = React.useState(0);
+  const [inAppPop] = React.useState(() => new Animated.Value(0));
   const inAppNoteTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(() => () => {
     if (inAppNoteTimer.current) clearTimeout(inAppNoteTimer.current);
   }, []);
   const sayInApp = React.useCallback(() => {
     setShowInAppNote(true);
+    inAppPop.stopAnimation();
+    Animated.spring(inAppPop, { toValue: 1, friction: 6, tension: 160, useNativeDriver: Platform.OS !== "web" }).start();
     if (inAppNoteTimer.current) clearTimeout(inAppNoteTimer.current);
-    inAppNoteTimer.current = setTimeout(() => setShowInAppNote(false), 2500);
-  }, []);
+    inAppNoteTimer.current = setTimeout(() => {
+      Animated.timing(inAppPop, { toValue: 0, duration: 180, useNativeDriver: Platform.OS !== "web" }).start(({ finished }) => {
+        if (finished) setShowInAppNote(false);
+      });
+    }, 1800);
+  }, [inAppPop]);
   const {
     OP,
     pageStyle,
@@ -415,9 +426,7 @@ function ProviderPageHeroInner({
                     </View>
                   );
                 }
-                const pillText = showInAppNote
-                  ? tr('discover.page.availableInApp')
-                  : slotsPillText(provider.scheduleReleaseDay, provider.scheduleReleaseTime);
+                const pillText = slotsPillText(provider.scheduleReleaseDay, provider.scheduleReleaseTime);
                 // The bell subscribes to this provider's release
                 // notification, but it is also the general "tell me when
                 // this provider opens up" control, so it renders for every
@@ -433,9 +442,32 @@ function ProviderPageHeroInner({
                 // The bell stays in: it acts on this provider's
                 // availability, which is exactly what the pill is about.
                 <View style={[styles.slotsRowOuter, (detailsInOneRow(pageStyle) || detailsSideBySide(pageStyle)) && styles.detailsInline]}>
+                  {updatesInAppOnly && showInAppNote ? (
+                    <Animated.View
+                      pointerEvents="none"
+                      accessibilityLiveRegion="polite"
+                      style={[
+                        styles.inAppPopWrap,
+                        pillWidth > 0 && { width: pillWidth },
+                        {
+                          opacity: inAppPop,
+                          transform: [
+                            { translateY: inAppPop.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) },
+                            { scale: inAppPop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
+                          ],
+                        },
+                      ]}
+                    >
+                      <View style={[styles.inAppPop, { backgroundColor: OP.text }]}>
+                        <Text style={[styles.inAppPopText, { color: OP.bg }]}>{tr('discover.page.availableInApp')}</Text>
+                      </View>
+                      <View style={[styles.inAppPopArrow, { borderTopColor: OP.text }]} />
+                    </Animated.View>
+                  ) : null}
                   <BlurView
                     intensity={cardBlurIntensity}
                     tint={cardBlurTint}
+                    onLayout={updatesInAppOnly ? event => setPillWidth(event.nativeEvent.layout.width) : undefined}
                     style={[
                       styles.slotsRow,
                       { backgroundColor: cardBg, borderColor: OP.border },
@@ -451,7 +483,6 @@ function ProviderPageHeroInner({
                       style={[styles.slotsText, { color: OP.sub }]}
                       onPress={updatesInAppOnly ? sayInApp : undefined}
                       accessibilityRole={updatesInAppOnly ? "button" : undefined}
-                      accessibilityLiveRegion={updatesInAppOnly ? "polite" : undefined}
                     >
                       {pillText}
                     </Text>
@@ -704,6 +735,34 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
     gap: 8,
     marginBottom: 4,
+    zIndex: 5, // the website's in-app bubble sits over the line above
+  },
+  // The website's "Available in the app" bubble, centred over the pill.
+  inAppPopWrap: {
+    position: "absolute",
+    bottom: "100%",
+    left: 0,
+    marginBottom: 6,
+    alignItems: "center",
+    zIndex: 10,
+  },
+  inAppPop: {
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  inAppPopText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  inAppPopArrow: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 6,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
   },
   slotsText: {
     fontFamily: "BakbakOne-Regular",
