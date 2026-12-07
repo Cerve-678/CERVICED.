@@ -365,7 +365,7 @@ const MOTIONS: Record<Exclude<HeroMotion, 'none'>, (props: Drawn) => React.React
 export default function ProfileHeroMotion({ motion, from, second, light, ground }: {
   motion: HeroMotion;
   /** How far down the content sheet starts, when the screen has measured it.
-   *  Left out, the bottom of the hero. */
+   *  Left out, a guess from the width. */
   ground?: number | undefined;
   /** The hero's first colour. */
   from: string;
@@ -382,8 +382,10 @@ export default function ProfileHeroMotion({ motion, from, second, light, ground 
   };
   if (motion === 'none') return null;
   const Draw = MOTIONS[motion];
-  const hero = size ? Math.min(size.height, size.width * HERO_HEIGHT_PER_WIDTH) : 0;
-  const edge = size ? Math.min(size.height, ground ?? hero) : 0;
+  // The part that shows as the hero: down to the sheet when the screen has
+  // measured it, otherwise the same guess from the width as the finishes.
+  const hero = size ? Math.min(size.height, ground !== undefined && ground > 0 ? ground : size.width * HERO_HEIGHT_PER_WIDTH) : 0;
+  const edge = hero;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none" onLayout={onLayout}>
       {size ? <Draw width={size.width} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} /> : null}

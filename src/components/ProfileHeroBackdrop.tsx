@@ -126,6 +126,22 @@ export function intoPageLocations(share: number): [number, number, number, numbe
 const INTO_PAGE_FROM = 0.76;
 const INTO_PAGE_TO = 1;
 
+/** Where Horizon's line falls, as a share of the part of the top that
+ *  shows. Just over halfway: on Classic that is the gap between the logo and
+ *  the name, where the options page had it. At 0.62 of a top guessed from the
+ *  width it ran through the name on the profile and sat behind the sheet on
+ *  My Profile (owner, 2026-12-07: "slightly too low or you can't really see
+ *  it"). */
+export const HORIZON_AT = 0.55;
+const HORIZON_LINE = 2;
+
+/** Horizon's line: light on a dark top, a deeper shade of the first colour on
+ *  a pale one, where a white line between two pale colours didn't show.
+ *  Exported so the test can pin it. */
+export function horizonLine(from: string, second: string): string {
+  return isDarkColor(from) ? blend(second, '#FFFFFF', 0.5) : blend(from, '#000000', 0.18);
+}
+
 const GRAIN = require('../../assets/images/hero-grain.png');
 
 /** A soft elliptical glow, drawn in its own box so the ellipse comes out the
@@ -161,16 +177,19 @@ export default function ProfileHeroBackdrop({
 }: React.ComponentProps<typeof FinishBackdrop> & {
   /** Branding's moving background; still when left out. */
   motion?: HeroMotion;
-  /** How far down the content sheet starts, for the cartoons that stand on
-   *  its edge. Left out, the bottom of the hero. */
+  /** How far down the content sheet starts, as the screen measured it. The
+   *  finish and the moving background are laid out over the part above it,
+   *  and the cartoons on the edge stand on it. Left out, a guess from the
+   *  width, which on a screen with a short top (My Profile) puts them behind
+   *  the sheet. */
   ground?: number | undefined;
 }) {
-  if (!motion || motion === 'none') return <FinishBackdrop {...props} />;
+  if (!motion || motion === 'none') return <FinishBackdrop {...props} ground={ground} />;
   const from = props.colors[0] ?? '#000000';
   const second = finishSecondColour(from, props.colors[1] ?? from);
   return (
     <View style={[props.style, styles.clip]}>
-      <FinishBackdrop {...props} style={StyleSheet.absoluteFill} />
+      <FinishBackdrop {...props} ground={ground} style={StyleSheet.absoluteFill} />
       <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} />
     </View>
   );
@@ -180,6 +199,7 @@ function FinishBackdrop({
   colors,
   finish,
   contentArea,
+  ground,
   style,
 }: {
   /** The saved hero gradient; the first colour leads in every finish. */
@@ -189,6 +209,10 @@ function FinishBackdrop({
    *  back to the second colour, which is the content area when there's no
    *  saved gradient. */
   contentArea?: string;
+  /** How far down the content sheet starts, when the screen has measured
+   *  it: the finishes are laid out over the part above it, the part that
+   *  shows. Left out, a guess from the width. */
+  ground?: number | undefined;
   style?: StyleProp<ViewStyle>;
 }) {
   const from = colors[0] ?? '#000000';
@@ -204,7 +228,7 @@ function FinishBackdrop({
   };
   const W = size?.width ?? window.width;
   const H = size?.height ?? window.height;
-  const share = finishHeightShare(W, H);
+  const share = ground !== undefined && ground > 0 && H > 0 ? Math.min(1, ground / H) : finishHeightShare(W, H);
   // The height that shows as the hero, which the newer finishes are laid out over.
   const HH = H * share;
   // Svg ids are global on the web page, and the Branding row draws many of these.
@@ -284,12 +308,13 @@ function FinishBackdrop({
   }
 
   if (finish === 'horizon') {
-    const y = HH * 0.62;
+    const y = HH * HORIZON_AT;
+    const line = horizonLine(from, second);
     return (
       <View style={[style, { backgroundColor: second }]} onLayout={onLayout}>
         <Svg style={StyleSheet.absoluteFill} {...svgBox}>
           <Rect x="0" y="0" width={W} height={y} fill={from} />
-          <Rect x="0" y={y - 0.75} width={W} height={1.5} fill={light} />
+          <Rect x="0" y={y - HORIZON_LINE / 2} width={W} height={HORIZON_LINE} fill={line} />
         </Svg>
       </View>
     );

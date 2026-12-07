@@ -21,6 +21,7 @@ import { BarePageWash } from '../../features/providers/page/BarePageWash';
 import { ProviderPageHero } from '../../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../../features/providers/page/ProviderPageSheet';
+import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { buildProviderPagePalette } from '../../features/providers/page/providerPagePalette';
 import { SAMPLE_OPENING_HOURS, SAMPLE_REVIEWS, samplePageProvider } from './samplePageProvider';
 
@@ -40,6 +41,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const [selectedCategory, setSelectedCategory] = useState(categoryNames[0] ?? '');
   const shownCategory = categoriesForType[selectedCategory] ? selectedCategory : categoryNames[0] ?? '';
   const [listWidth, setListWidth] = useState(0);
+  const [sheetTop, onSheetTop] = useSheetTop();
   const [expanded, setExpanded] = useState<Set<string | number>>(new Set());
 
   const serviceCountsByType = useMemo(() => {
@@ -115,6 +117,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
             colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
             motion={parseThemeKey(provider.profileTheme).motion}
+            ground={sheetTop}
             contentArea={palette.baseTheme.bg}
             style={StyleSheet.absoluteFill}
           />
@@ -142,6 +145,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
               onRecordStat={noop}
             />
             <ProviderPageSheet
+              onTopMeasured={onSheetTop}
               provider={provider}
               palette={palette}
               isLinkOnly={false}

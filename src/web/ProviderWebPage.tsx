@@ -32,6 +32,7 @@ import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/j
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../features/providers/page/ProviderPageSheet';
+import { useSheetTop } from '../features/providers/page/useSheetTop';
 import { useProviderPagePalette } from '../features/providers/page/providerPagePalette';
 import { PolicyStoryViewer, usePolicyEdgeColours } from '../features/providers/PolicyPages';
 import { policyImageEdges, policyImageUrls } from '../features/providers/policyImages';
@@ -148,6 +149,8 @@ function ProviderWebPageContent({
     ? selectedCategoryServices
     : selectedCategoryServices.slice(0, SERVICES_COLLAPSED_LIMIT);
   const [listWidth, setListWidth] = useState(0);
+  // Where the sheet starts, for the hero finish and moving background.
+  const [sheetTop, onSheetTop] = useSheetTop();
   const [expanded, setExpanded] = useState<Set<string | number>>(new Set());
   const serviceCountsByType = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -473,6 +476,7 @@ function ProviderWebPageContent({
               colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
               finish={parseThemeKey(provider.profileTheme).finish}
               motion={parseThemeKey(provider.profileTheme).motion}
+              ground={sheetTop}
               contentArea={palette.baseTheme.bg}
               style={StyleSheet.absoluteFill}
             />
@@ -517,6 +521,7 @@ function ProviderWebPageContent({
               onRecordStat={noop}
             />
             <ProviderPageSheet
+              onTopMeasured={provider.backgroundImage ? undefined : onSheetTop}
               provider={provider}
               palette={palette}
               isLinkOnly={isLinkOnly}

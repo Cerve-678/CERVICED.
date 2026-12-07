@@ -49,6 +49,7 @@ import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import ProfileHeroBackdrop from "../../components/ProfileHeroBackdrop";
+import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { LogoZoomViewer, type LogoOrigin } from "../../components/LogoZoomViewer";
 import { policyImageEdges, policyImageUrls } from "../../features/providers/policyImages";
@@ -105,7 +106,6 @@ import {
   accentOnSheet,
   blend,
   parseThemeKey,
-  heroMotionStandsOnSheet,
   resolveProviderTheme,
   withAlpha,
   isDarkColor,
@@ -1656,13 +1656,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     showReviewsModal,
   ]);
 
-  // Where the content sheet starts, so the cartoon moving backgrounds that
-  // live on the edge of the page stand on it. Measured only for those, and
-  // only a real change re-renders.
-  const [sheetTop, setSheetTop] = useState<number | undefined>(undefined);
-  const handleSheetTop = useCallback((y: number) => {
-    setSheetTop(prev => (prev !== undefined && Math.abs(prev - y) < 1 ? prev : y));
-  }, []);
+  // Where the content sheet starts, so the hero finish and the moving
+  // background are laid out over the part of the top that shows, and the
+  // cartoons that live on the edge of the page stand on it. Measured only
+  // without a photo (the finish is behind it), and only a real change
+  // re-renders.
+  const [sheetTop, handleSheetTop] = useSheetTop();
 
   // Scroll plumbing for the offers "Book Now" jump-to-services behaviour
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -4689,7 +4688,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onPublicContactLink={handlePublicContactLink}
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
-              onTopMeasured={heroMotionStandsOnSheet(parseThemeKey(provider.profileTheme).motion) ? handleSheetTop : undefined}
+              onTopMeasured={provider.backgroundImage ? undefined : handleSheetTop}
             />
           </ScrollView>
         </SafeAreaView>
