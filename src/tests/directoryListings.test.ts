@@ -114,13 +114,29 @@ describe("Search's Speciality chips on a listing", () => {
 });
 
 describe('listingLink', () => {
-  it('treats booking pages as booking, opened in the app', () => {
+  it('calls a booking system their page, without naming it, opened in the app', () => {
     expect(listingLink('https://fshairruk.as.me')).toEqual({
       label: 'Book on their page',
       url: 'https://fshairruk.as.me/',
       opensInApp: true,
     });
-    expect(listingLink('linktr.ee/zawigs')?.opensInApp).toBe(true);
+    expect(listingLink('https://www.fresha.com/a/some-salon')?.label).toBe('Book on their page');
+    expect(listingLink('https://widget.treatwell.co.uk/place/x')?.label).toBe('Book on their page');
+    expect(listingLink('https://booksolo.co/someone')?.label).toBe('Book on their page');
+  });
+
+  it('names a page that is not a booking system for what it is', () => {
+    expect(listingLink('https://www.facebook.com/somesalon')).toMatchObject({
+      label: 'See them on Facebook',
+      opensInApp: false,
+    });
+    expect(listingLink('linktr.ee/zawigs')).toMatchObject({ label: 'See their links', opensInApp: true });
+    expect(listingLink('https://www.townhouse.co.uk/salon')).toMatchObject({
+      label: 'Visit their website',
+      opensInApp: true,
+    });
+    // A look-alike domain is not the booking system.
+    expect(listingLink('https://notfresha.com/x')?.label).toBe('Visit their website');
   });
 
   it('labels TikTok and WhatsApp links for what they are', () => {

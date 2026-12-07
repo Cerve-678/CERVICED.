@@ -1,4 +1,5 @@
 import { normalizeExternalBookingUrl } from './externalBookingLink';
+import { knownBookingSite } from '../bookings/externalBookings';
 import { filtersAllowLinkOnly, type LinkOnlyFilterInput } from './linkOnlySearch';
 import { ALL_SERVICE_TYPE_OPTS } from '../business-details/options';
 import { tr } from '../../i18n/translate';
@@ -97,22 +98,34 @@ export interface ListingLink {
 }
 
 /**
- * What a listing's website link really is. The import took the link from
- * the business's Instagram bio, which is usually a booking page (Acuity,
- * Linktree, Fresha) but sometimes TikTok or WhatsApp, and those shouldn't be
- * labelled as booking.
+ * What a listing's website link really is, said plainly. The import took the
+ * link from the business's Instagram bio or a directory: a booking system
+ * (knownBookingSite), a Facebook page, a link page (Linktree), TikTok,
+ * WhatsApp, or their own website. Only a booking system says "Book on their
+ * page", without naming the system; anything else is named for what it is
+ * (product owner, 2026-12-06).
  */
 export function listingLink(raw: string | null | undefined): ListingLink | null {
   const url = normalizeExternalBookingUrl(raw);
   if (!url) return null;
   const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
-  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
+  const is = (domain: string) => host === domain || host.endsWith(`.${domain}`);
+  if (is('tiktok.com')) {
     return { label: tr('discover.page.openTheirTiktok'), url, opensInApp: false };
   }
-  if (host === 'wa.me' || host === 'whatsapp.com' || host.endsWith('.whatsapp.com')) {
+  if (is('wa.me') || is('whatsapp.com')) {
     return { label: tr('discover.page.messageOnWhatsapp'), url, opensInApp: false };
   }
-  return { label: tr('discover.page.bookOnTheirPage'), url, opensInApp: true };
+  if (is('facebook.com') || is('fb.com')) {
+    return { label: tr('discover.page.seeThemOnFacebook'), url, opensInApp: false };
+  }
+  if (is('linktr.ee') || is('beacons.ai')) {
+    return { label: tr('discover.page.seeTheirLinks'), url, opensInApp: true };
+  }
+  if (knownBookingSite(url)) {
+    return { label: tr('discover.page.bookOnTheirPage'), url, opensInApp: true };
+  }
+  return { label: tr('discover.page.visitTheirWebsite'), url, opensInApp: true };
 }
 
 /** A listing's Instagram profile URL, or null if the handle isn't one. */

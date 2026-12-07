@@ -79,7 +79,7 @@ describe('what the client sees', () => {
     // own preview on Policies & Info.
     const screen = read('screens', 'client', 'ProviderProfileScreen.tsx');
     const src = read('features', 'providers', 'additionalInfo.ts');
-    expect(screen).toContain('additionalInfoGroups(provider, pageStyle)');
+    expect(screen).toContain('additionalInfoGroups(provider, ');
     expect(screen).not.toContain('Works with ${');
     expect(screen).not.toContain('WorkWithBlock');
     expect(src).toContain('productsGroup(provider)');

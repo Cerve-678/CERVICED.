@@ -946,7 +946,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
         }
       }, 300);
     }
-  }, [navigation, navigateProviderHome, defer, dismissThenNavigate, dismissOnly]);
+  }, [navigateProviderHome, defer, dismissThenNavigate, dismissOnly]);
 
   // ✅ Format timestamp (relative time)
   const formatTimestamp = (timestamp: string) => {

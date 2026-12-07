@@ -9,7 +9,7 @@
 
 import type { Provider } from "../ProviderDataService";
 import type { ConfirmedBooking } from "../../types/booking";
-import type { AddToCartParams } from "../../contexts/CartContext";
+import type { AddToCartParams } from "../../types/cart";
 
 // ==================== CHAT MESSAGE SHAPE ====================
 // These types live here, with Becca, rather than in the service that happens

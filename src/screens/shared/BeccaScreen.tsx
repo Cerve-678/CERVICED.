@@ -395,7 +395,7 @@ export default function BeccaScreen({
         },
       ],
     };
-  }, [bookings, isProviderMode, isLinkOnly]);
+  }, [bookings, isProviderMode, isLinkOnly, t, tp]);
 
   // The miss log (services/becca/missLog.ts): a question Becca didn't catch
   // is held until the person's next move shows how it ended, then recorded

@@ -241,7 +241,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
         </TouchableOpacity>
       ),
     });
-  }, [navigation, providerName, openChatMenu, OP.text]);
+  }, [navigation, providerName, openChatMenu, OP.text, t]);
 
   const postMessage = useCallback(
     async (text: string) => {
@@ -289,7 +289,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
       Alert.alert(t('clientAccount.chat.messageNotSent'), toUserMessageAllowingDbGuard(err, "Check your connection and try again.", "ProviderChatScreen.sendMessage"));
     }
     setSending(false);
-  }, [inputText, conversationId, userId, sending, postMessage]);
+  }, [inputText, conversationId, userId, sending, postMessage, t]);
 
   // Prompts go into the composer rather than sending immediately, so the
   // client can review or edit every message. Get In Touch opens with booking
@@ -443,7 +443,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
       Alert.alert(t('clientAccount.chat.addressNotSent'), t('clientAccount.chat.checkConnection'));
     }
     setSendingAddress(false);
-  }, [addressText, selectedBooking, sendingAddress, postMessage, providerDbId]);
+  }, [addressText, selectedBooking, sendingAddress, postMessage, providerDbId, t]);
 
   const renderMessage = useCallback(
     ({ item, index }: { item: Message; index: number }) => {

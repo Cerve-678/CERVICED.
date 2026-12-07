@@ -1,4 +1,4 @@
-import type { CartItem } from '../../contexts/CartContext';
+import type { CartItem } from '../../types/cart';
 import type { ProviderDepositPolicy } from '../../services/databaseService';
 import { BookingService, DEPOSIT_PERCENTAGE, type DepositPolicy } from '../../services/bookingService';
 import { calculatePlatformFee } from './platformFee';

@@ -38,7 +38,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { KeyboardDismissView } from './KeyboardDismissView';
 import { ModernBeautyCalendar } from './ModernBeautyCalendar';
 import { EmergencyBookingPrompt } from './EmergencyBookingPrompt';
-import type { EmergencyRequest } from '../contexts/CartContext';
+import type { EmergencyRequest } from '../types/cart';
 import {
   AvailabilityService,
   type BackToBackSlot,
@@ -441,9 +441,10 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
         .catch(error => logger.error('Error auto-resolving separate service slot:', error))
         .finally(() => setResolvingSeparate(prev => ({ ...prev, [key]: false })));
     });
-    // lengthOf is read for each newly-separated service's first lookup only;
-    // a later add-on change is caught by the calendar's own fit check.
-  }, [separateServicesList, providerIdentifier]);
+    // lengthOf is read for each newly-separated service's first lookup only:
+    // separateResolvedRef stops a second lookup, so a new lengthOf re-runs
+    // nothing. A later add-on change is caught by the calendar's own fit check.
+  }, [separateServicesList, providerIdentifier, lengthOf]);
 
   // Fetch this one provider's deposit policy once — shared across every
   // selected service, since they're all the same provider.
