@@ -24,10 +24,10 @@ Curated: [[Address Release]] · **178 files**
 - `supabase/restrict_provider_full_address.sql` _(35)_
 - `src/i18n/catalogs/en/discover.ts` _(33)_
 - `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
-- `src/services/database/bookings.ts` _(33)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
+- `src/services/database/bookings.ts` _(31)_
 - `src/services/database/edgeFunctions.ts` _(29)_
 - `src/screens/client/BookingDetailScreen.tsx` _(28)_
 - `src/services/bookingService.ts` _(27)_

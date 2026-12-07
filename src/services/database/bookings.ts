@@ -2,7 +2,8 @@
 // Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
 import { clearCachedReads, supabase } from "../../lib/supabase";
-import type { BookingWithAddOns, DbBookingRescheduleRequest, DbClientExternalBooking, DbProvider, LogoFraming } from "../../types/database";
+import type { BookingWithAddOns, DbBookingAddOn, DbBookingRescheduleRequest, DbClientExternalBooking, DbProvider, LogoFraming } from "../../types/database";
+import { fromJson } from "./json";
 import { getSessionUser } from "./account";
 import { DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT, DEFAULT_PROVIDER_QUERY_LIMIT, getMyProviderProfile } from "./providers";
 import { UUID_RE } from "./social";
@@ -74,12 +75,8 @@ export async function getMyBookings(
     .limit(DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT);
 
   if (error) throw error;
-  // KNOWN GAP: client_bookings has no policy_snapshot, policy_accepted_at,
-  // is_emergency_request or emergency_ack_at, so on a client's own bookings
-  // those are always undefined (the booking screen falls back to the
-  // provider's current policy). Fixing it means adding them to the view; the
-  // regenerated types will then make this cast unnecessary.
-  return (data ?? []) as unknown as BookingWithAddOns[];
+  // add_ons is built as jsonb by the view; status is held to BookingStatus by CHECK.
+  return (data ?? []).map((b) => ({ ...b, add_ons: fromJson<DbBookingAddOn[]>(b.add_ons) })) as BookingWithAddOns[];
 }
 
 /** One appointment the signed-in client already has, as the cart needs it:
@@ -162,8 +159,8 @@ export async function getOlderBookings(
     .limit(limit);
 
   if (error) throw error;
-  // KNOWN GAP: see getMyBookings above (client_bookings lacks the agreed-policy columns).
-  return (data ?? []) as unknown as BookingWithAddOns[];
+  // add_ons is built as jsonb by the view; status is held to BookingStatus by CHECK.
+  return (data ?? []).map((b) => ({ ...b, add_ons: fromJson<DbBookingAddOn[]>(b.add_ons) })) as BookingWithAddOns[];
 }
 
 /**
