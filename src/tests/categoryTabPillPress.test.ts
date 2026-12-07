@@ -6,7 +6,7 @@ import { join } from 'path';
 // an onPress, so a pill that changed tab in onPressOut ignored quick taps and
 // clicks. The tab must change on onPress.
 describe('CategoryTabPill', () => {
-  const source = readFileSync(join(__dirname, '..', 'components', 'CategoryTabPill.tsx'), 'utf8');
+  const source = readFileSync(join(__dirname, '..', 'features', 'providers', 'CategoryTabPill.tsx'), 'utf8');
 
   it('changes tab on onPress, not onPressOut', () => {
     expect(source).toMatch(/onPress=\{handlePress\}/);
@@ -25,7 +25,7 @@ describe('CategoryTabPill', () => {
 // slightest finger movement in the sideways-scrolling row, so taps had to be
 // repeated. The website switches tab on the browser's own click instead.
 describe('CategoryTabPill on the website', () => {
-  const source = readFileSync(join(__dirname, '..', 'components', 'CategoryTabPill.tsx'), 'utf8');
+  const source = readFileSync(join(__dirname, '..', 'features', 'providers', 'CategoryTabPill.tsx'), 'utf8');
 
   it("switches tab on the browser's click, not the touch responder", () => {
     const web = source.slice(source.indexOf("if (Platform.OS === 'web')"), source.indexOf('return (\n      <TouchableOpacity'));

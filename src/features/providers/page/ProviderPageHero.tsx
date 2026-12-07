@@ -12,7 +12,7 @@ import {
 import type { ViewInstance } from "react-native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
-import type { LogoOrigin } from "../../../components/LogoZoomViewer";
+import type { LogoOrigin } from "../LogoZoomViewer";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 

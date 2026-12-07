@@ -58,8 +58,8 @@ import { ThemedBackground } from '../../components/ThemedBackground';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
 import { useAppDialog } from '../../components/AppDialog';
-import { BookingSheet, type BookingSheetResult } from '../../components/BookingSheet';
-import { ModernBeautyCalendar } from '../../components/ModernBeautyCalendar';
+import { BookingSheet, type BookingSheetResult } from '../../features/bookings/BookingSheet';
+import { ModernBeautyCalendar } from '../../features/bookings/ModernBeautyCalendar';
 
 import { logger } from '../../utils/logger';
 import { formatDurationMinutes, formatLongDateNoYear, formatShortDayDate, formatTime12 } from '../../utils/dateUtils';
@@ -72,7 +72,7 @@ import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { useTranslation, tr, localeForLanguage } from '../../i18n';
 import { openLegalPage } from '../../utils/legalPage';
 import { durationWithAddOns } from '../../features/bookings/addOnTime';
-import { WaitlistHoldCountdown } from '../../components/WaitlistHoldCountdown';
+import { WaitlistHoldCountdown } from '../../features/bookings/WaitlistHoldCountdown';
 import { holdSecondsLeft } from '../../features/bookings/waitlist';
 import { readableDialog } from '../../constants/readableWidth';
 

@@ -23,7 +23,7 @@ import {
   accentOnHero,
   resolveProviderTheme,
 } from '../constants/providerThemes';
-import { HORIZON_AT, finishHeightShare, finishLight, finishSecondColour, horizonLine, intoPageColors, intoPageLocations, shadeSteps, sheenColors } from '../components/ProfileHeroBackdrop';
+import { HORIZON_AT, finishHeightShare, finishLight, finishSecondColour, horizonLine, intoPageColors, intoPageLocations, shadeSteps, sheenColors } from '../features/providers/ProfileHeroBackdrop';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5]

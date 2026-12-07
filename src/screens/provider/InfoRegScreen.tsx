@@ -35,7 +35,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { SafeAreaView, WindowControlsInsetProvider } from '../../components/SafeArea';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import ProfileHeroBackdrop from '../../components/ProfileHeroBackdrop';
+import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { StackScreenProps } from '@react-navigation/stack';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
@@ -43,7 +43,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 // Icon imports
 import { BellIcon } from '../../components/IconLibrary';
-import CategoryTabPill from '../../components/CategoryTabPill';
+import CategoryTabPill from '../../features/providers/CategoryTabPill';
 import { ProfileStylePreview } from '../../features/providers/ProfileStylePreview';
 import { heroLabelsFrom, previewContentFrom } from '../../features/providers/previewContent';
 import { policyImageEdges, policyImageUrls } from '../../features/providers/policyImages';

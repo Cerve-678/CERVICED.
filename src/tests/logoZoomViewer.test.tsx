@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, render, fireEvent } from '@testing-library/react-native';
-import { LogoZoomViewer } from '../components/LogoZoomViewer';
+import { LogoZoomViewer } from '../features/providers/LogoZoomViewer';
 
 const logo = 'https://example.com/logo.png';
 

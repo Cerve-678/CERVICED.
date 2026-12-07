@@ -5,94 +5,46 @@
 
 #generated
 
-**4889 functions** across **765 files**.
+**4884 functions** across **762 files**.
 
-### `src/components/` (71)
-- `AchievementSeal.tsx` — AchievementSeal
-- `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
+### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
 - `AreaPicker.tsx` — AreaPicker · back · close · confirmFreeText · exactly · freeMatches · inTown · isPicked · matches · matchRow · open · pickArea · pickCity · pickCounty · pickMatch · pickOtherCity · pickRegion · pickSearchedArea · pickWholeTown · regionData · rowEnd · startAreaOther · useTypedPlace
-- `AreasYouCoverPicker.tsx` — add · addSuggestion · AreasYouCoverPicker · remove
-- `AvailabilityCard.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · highlightColors
-- `BookingPaymentTimeline.tsx` — BookingPaymentTimeline · feePence · Line · money · Step · steps
-- `BookingSheet.tsx` — appointmentDuration · **BookingSheet** · cancelEmergency · confirmEmergency · depositPolicyArg · goToStep · handleBack · handleLocalApplyPromo · handleLocalRemovePromo · handleNext · handleSelectDate · handleSelectTime · handleSubmit · localPromoDiscount · nudgeNotesAboveKeyboard · onAccentColor · policyPages · stepBlocker · summaryRemaining · toggleAddOn · tokens · totalAddOnsPrice
-- `CategoryTabPill.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · webPress
 - `ChatComponents.tsx` — ActionCard · along · **AmbientMark** · animatedStyle · **AnswerAfter** · **AnswerBefore** · **answerListsProviders** · **answerRevealStart** · Appear · CardView · **ChatBubble** · **ChatInput** · content · handleImagePick · handlePress · handlePressIn · handlePressOut · handleSend · HeadlineView · **InspirationGallery** · **Mark** · PillChip · press · **ProviderRecommendations** · renderInlineRichText · **renderRichText** · splitEditorialCopy · **stripRichText** · **Suggestions** · **ThinkingIndicator** · toggle · WorkFold · WorkSteps
 - `CircleStack.tsx` — CircleSheet · CircleStackInner · Face · label · layout · onClose · onOpen
 - `CityMultiSelect.tsx` — add · addArea · addCounty · addOther · **CityMultiSelect** · close · filtered · placeMatches · remove · toggleExpand · toggleWholeCity
 - `CoachMarkTour.tsx` — advance · **CoachMarkTour** · goBack · goToStep · halo · skip · tap
-- `ColourWheelPicker.tsx` — ColourWheelPicker · commit · onBar · onHexText · onSquare
 - `DynamicText.tsx` — **DynamicText**
-- `EmergencyBookingPrompt.tsx` — **EmergencyBookingPrompt** · handleConfirm · reasonText
 - `ErrorBoundary.tsx` — component · DefaultFallback
 - `FocusAwareStatusBar.tsx` — **FocusAwareStatusBar** · reassert
 - `FramedLogo.tsx` — **FramedLogo** · **LogoCircle**
 - `FreezeWhenFar.tsx` — **FreezeWhenFar**
 - `FullImageViewer.tsx` — clampX · clampY · close · **FullImageViewer** · onZoomChange · report · settle · ZoomablePage
-- `FullyBookedCertificate.tsx` — ConfettiPiece · FullyBookedCertificate · **fullyBookedLine** · makePieces · pieces
-- `HairTypeSelector.tsx` — **HairTypeSelector**
 - `HowItWorksSheet.tsx` — at · hide · **HowItWorksSheet** · jumpTo · pause · play · show · showOnArrival · stepAt · **useHowItWorks**
 - `IconLibrary.tsx` — **AutoAwesomeIcon** · **BarsIcon** · **BasketIcon** · **BellIcon** · **BookmarkIcon** · **Brightness6Icon** · **BugReportIcon** · **CalendarIcon** · **ChatDotsIcon** · **ContrastIcon** · **CopyrightIcon** · **DevicesIcon** · **EarthIcon** · **EmailIcon** · **ExperimentIcon** · **FormatSizeIcon** · **GavelIcon** · **GridLayoutIcon** · **HeartIcon** · **HelpIcon** · **HouseIcon** · Icon · **InfoIcon** · **KeyIcon** · **LanguageIcon** · **LockIcon** · **LogoutIcon** · **MessageIcon** · **NotificationsIcon** · **PaymentIcon** · **PhoneIcon** · **PrivacyTipIcon** · **ReceiptIcon** · **SearchIcon** · **SecurityIcon** · **SettingsApplicationsIcon** · **ShareIcon** · **ShieldCheckIcon** · **SlidersIcon** · **StarIcon** · **UserIcon**
 - `ImageCropModal.tsx` — begin · bounds · handleBox · handleMark · handleUsePhoto · **ImageCropModal** · make · photo · pinch · pinchOf · responders · twoFingers
-- `ImageDetailModal.tsx` — cancelPendingCarouselFrame · carouselPanResponder · closeThen · handleBookmark · handleBookNow · handleImageAspectRatio · handleSheetScroll · handleViewProfile · **ImageDetailModal** · initialImageIndex · ModalBody · onMomentumScrollEnd · rememberActivePhoto · runPendingNavigation · selectImageIndex · trackCarouselOffset
 - `IslandPillTabBar.tsx` — goToTab · IslandPillTabBar · **tabBarSpotlightRect**
-- `IssueRefundSheet.tsx` — close · formatPence · formatRefundDate · IssueRefundSheet · loadState · preview · re · requestSteps · submit · toggleCancelAfterRefund
-- `JoinNudgeBar.tsx` — expand
 - `KeyboardDismissView.tsx` — **KeyboardDismissView**
-- `LiquidGlassCard.tsx` — LiquidGlassCard
-- `LocationModal.tsx` — LocationModal · matches
-- `LogoZoomViewer.tsx` — close · **LogoZoomViewer**
-- `MasonryGrid.tsx` — and · columns · **columnWindow** · component · **masonryColumnsForWidth** · MasonryGridInner · moveWindowTo · type
 - `memoWhileHidden.ts` — **memoWhileHidden**
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
-- `ModernBeautyCalendar.tsx` — generateWeeklyAvailability · handleCalendarDaySelect · handleDateClick · handleExpand · handlePanelPickTime · handleRequestDateChange · handleTimeClick · maxDate · **ModernBeautyCalendar** · navigateMonth · navigateWeek · popupBorder · releaseNote · renderGroup · requestPanel · requestTimesForDate · selectDateFromTap · tooFarAheadNote
-- `MultiBookingSheet.tsx` — cancelSeparateEmergency · confirmSeparateEmergency · depositPolicyArg · goToStep · groupRangeText · groupSchedule · groupServices · groupSlotResolver · handleBack · handleNext · handleSeparateDate · handleSeparateTime · handleSubmit · lengthOf · **MultiBookingSheet** · onAccentColor · separateServicesList · servicesTotal · stepBlocker · toggleSeparate · tokens · totalAddOnsPrice
-- `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
-- `PageStylePicker.tsx` — card · dividerNode · headingNode · logo · **MiniProfile** · PageStylePicker · photoRow · serviceCard · serviceInside
 - `PasswordRequirements.tsx` — **PasswordRequirements**
-- `PortfolioCard.tsx` — handleBookmark · PortfolioCardInner
-- `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishHeightShare** · **finishLight** · **finishSecondColour** · **horizonLine** · **intoPageColors** · **intoPageLocations** · onLayout · pearlShimmer · ProfileHeroBackdrop · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
-- `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
-- `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
-- `PromoCodeRow.tsx` — handleApplyPromoPress · **PromoCodeRow** · runShake
-- `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
-- `ProviderPayoutSummaryCard.tsx` — arrival · handlePress · money · paydays · ProviderPayoutSummaryCard
-- `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderStripePayments.tsx` — balances · cancelRefundBooking · chargeableByBooking · chooseInterval · chooseSchedule · date · EmptyState · feesByBooking · feesToCharge · handleRefunded · load · loadMore · money · Notice · openStripe · openTimeline · PaymentAction · PaymentRow · pick · ProviderStripePayments · refundable · ScheduleOption · tipGroups
-- `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
-- `QuickActionButtons.tsx` — handleAddOns · handleQuickBook · **QuickActionButtons**
-- `RefundRequestTimeline.tsx` — RefundRequestTimeline
-- `RequestTimePanel.tsx` — commitPickedMinutes · handleDateChange · handlePick · openWheel · **RequestTimePanel**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
 - `SignUpHeader.tsx` — SignUpHeader
 - `SlideUpOnMount.tsx` — **SlideUpOnMount**
 - `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs · spring
 - `SpecialityMultiSelect.tsx` — addCustom · close · customCandidate · filtered · **SpecialityMultiSelect** · toggle
-- `StatusBarBlur.tsx` — StatusBarBlur
 - `TabIcon.tsx` — renderIcon · TabIcon
 - `TapToEditTextInput.tsx` — **TapToEditTextInput**
 - `ThemedBackground.tsx` — **ThemedBackground**
 - `TodoMark.tsx` — **TodoMark**
 - `TypedConfirmDialog.tsx` — **matchesConfirmWord** · **TypedConfirmDialog**
-- `WaitlistHoldCountdown.tsx` — tick · **WaitlistHoldCountdown**
 - `WelcomeIntro.tsx` — DealtCard · DroppingLetter · onWordLayout · WelcomeIntro
 
 ### `src/components/analytics/` (1)
 - `AnalyticsKit.tsx` — **accentColor** · **AnalyticsHeader** · **AnimatedNumber** · **BarChart** · **DeckCard** · handlePress · **HeroGradient** · **InsightStrip** · **LivePulse** · pressIn · pressOut · **PressScale** · **RangeSelector** · **Reveal** · **SectionLabel** · **StatTile** · **tileWidth**
-
-### `src/components/collections/` (9)
-- `AddToCollectionSheet.tsx` — **AddToCollectionSheet** · ensureSaved · handleCreate · handleToggle · SheetFolder
-- `CollectionEditorSheet.tsx` — **CollectionEditorSheet** · handleDelete · handleSave
-- `CollectionFolder.tsx` — animatePress · **CollectionFolder** · handlePress · Paper
-- `CollectionForm.tsx` — **CollectionForm**
-- `CollectionOfferBar.tsx` — **CollectionOfferBar**
-- `CollectionOpenFlight.tsx` — **CollectionFlightTarget** · **CollectionOpenFlight** · FlyingLook · handleFinished · handleLanded · land · launch · measure · subscribeToNothing
-- `CollectionSheetFrame.tsx` — **CollectionSheetFrame**
-- `CollectionsRow.tsx` — **CollectionsRow** · handleLongPress · handlePress · RowFolder · tap
-- `OpenCollectionHeader.tsx` — **OpenCollectionHeader** · tap
 
 ### `src/components/signup/` (2)
 - `FormKit.tsx` — backFrom · box · **Chip** · **ChipWrap** · **DobField** · **FieldRow** · **FormCard** · **PrimaryButton** · **QuestionCard** · **ScreenTitle** · **SectionLabel** · setDay · setMonth · setYear · **SwitchRow** · **useFieldInputStyle** · **useSuccessColors**
@@ -128,8 +80,9 @@
 - `languages.ts` — **recognizeLanguage**
 - `portfolioFeed.ts` — **getAllPortfolioItems** · **getPortfolioByCategory** · **getPortfolioByProvider** · **getPortfolioItemById** · **getProviderForItem** · **searchPortfolio**
 
-### `src/features/achievements/` (1)
+### `src/features/achievements/` (2)
 - `achievementPresentation.ts` — **buildAchievementsView** · progressLabel · toItem
+- `AchievementSeal.tsx` — AchievementSeal
 
 ### `src/features/admin/` (4)
 - `dashboardPresentation.ts` — **buildProblemRows** · **describeDelta** · **formatCount** · **pounds** · **updatedLabel** · **weekLabel**
@@ -152,9 +105,10 @@
 - `tailoredOptions.ts` — fromPicks · hairBecause · hairFamily · joinLower · split · **tailoredOptions**
 - `useBeautyProfileTodo.ts` — **useBeautyProfileTodo**
 
-### `src/features/bookings/` (37)
+### `src/features/bookings/` (46)
 - `activityCentre.ts` — **activityTimeline** · appointmentMs · beforeDay · **bookingTodoCounts** · **buildClientActivity** · byDueDate · isoMs · isStillAhead · localDayKey · names · needsYouPulse · pounds · shortDay · when
 - `ActivityLive.tsx` — **ActivityTile** · **LiveDot** · remember · **StatusPill** · **TimelineGroup** · **TimelineRail** · useEntrance · **useReduceMotion**
+- `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
 - `addOnTime.ts` — **addOnExtraMinutes** · **durationWithAddOns** · **formatAddOnExtraTime**
 - `AnonymousReviewToggle.tsx` — **AnonymousReviewToggle**
 - `beforeYouBook.ts` — **accountStillLoading** · **missingBookingDetails**
@@ -164,19 +118,26 @@
 - `bookingFeeRules.ts` — **bookingFeeButtons** · **feeChargeWindow** · **feeCountsToYou** · **feeDisputeOpen** · **feesToChargeNow** · **isChargeableLateCancel** · **liveFee**
 - `bookingForms.ts` — **formsToDoFirst**
 - `BookingListRow.tsx` — badgeColor · badgeText · createStyles · handlePress · styles
+- `BookingSheet.tsx` — appointmentDuration · **BookingSheet** · cancelEmergency · confirmEmergency · depositPolicyArg · goToStep · handleBack · handleLocalApplyPromo · handleLocalRemovePromo · handleNext · handleSelectDate · handleSelectTime · handleSubmit · localPromoDiscount · nudgeNotesAboveKeyboard · onAccentColor · policyPages · stepBlocker · summaryRemaining · toggleAddOn · tokens · totalAddOnsPrice
 - `bookingSupportRequest.ts` — **buildBookingSupportDescription** · **composePassOnReason** · **describeRefundScope** · **fileBookingSupportRequest** · **getRefundRequestScope** · hasReadableDate · **hasRefundRequestDeadline** · **isRefundRequestWindowOpen** · **isSupportRequestReady** · money · **passRefundRequestOn** · **refundRequestLastDay** · ticket
 - `cancelConfirm.ts` — **describeCancelConfirm**
 - `clientBookingPresentation.ts` — **formatNoticeWindow** · **isLongBookingInfoPack**
 - `datePresentation.ts` — **bookingIsoToDate** · **dateToBookingIso** · **formatBookingDisplayDate**
+- `EmergencyBookingPrompt.tsx` — **EmergencyBookingPrompt** · handleConfirm · reasonText
 - `ExternalBookingCard.tsx` — createStyles · styles
 - `externalBookings.ts` — **bookedOnLabel** · **bookingSiteName** · **externalBookingStart** · **knownBookingSite** · **splitExternalBookings**
+- `ModernBeautyCalendar.tsx` — generateWeeklyAvailability · handleCalendarDaySelect · handleDateClick · handleExpand · handlePanelPickTime · handleRequestDateChange · handleTimeClick · maxDate · **ModernBeautyCalendar** · navigateMonth · navigateWeek · popupBorder · releaseNote · renderGroup · requestPanel · requestTimesForDate · selectDateFromTap · tooFarAheadNote
+- `MultiBookingSheet.tsx` — cancelSeparateEmergency · confirmSeparateEmergency · depositPolicyArg · goToStep · groupRangeText · groupSchedule · groupServices · groupSlotResolver · handleBack · handleNext · handleSeparateDate · handleSeparateTime · handleSubmit · lengthOf · **MultiBookingSheet** · onAccentColor · separateServicesList · servicesTotal · stepBlocker · toggleSeparate · tokens · totalAddOnsPrice
 - `noShowDispute.ts` — **fileNoShowDispute**
 - `paymentPresentation.ts` — **calculateBookingPaymentBreakdown** · **cancelsWithRefund** · **describeCancelRefund** · **describeRefundOutcome** · **describeSettlementTiming** · money · **paymentMethodLabel** · **previewProviderRefund**
 - `paymentStatus.ts` — **mapDbPaymentStatus**
 - `presentation.ts` — **formatBookingDate** · **formatBookingRef** · **resolveServiceCategory**
+- `PromoCodeRow.tsx` — handleApplyPromoPress · **PromoCodeRow** · runShake
 - `rebook.ts` — **buildRebookCartItem** · durationLabel · **rebookAddOns**
 - `receipt.ts` — appointmentWhen · **buildClientReceiptHTML** · **buildProviderInvoiceHTML** · escapeHtml · invoiceMethodLabel · methodLabel · money · renderDocument
+- `RefundRequestSteps.tsx` — RefundRequestSteps
 - `refundRequestTimeline.ts` — day · **describeRefundRequestTimeline** · **isRefundRequestOpen** · **refundReplyDeadline**
+- `RequestTimePanel.tsx` — commitPickedMinutes · handleDateChange · handlePick · openWheel · **RequestTimePanel**
 - `requestWindow.ts` — **clientRequestNote** · day · **formatAnswerBy** · **providerRequestNote** · **requestAnswerDeadline**
 - `rescheduleAvailability.ts` — **fetchRealRescheduleDates**
 - `reviewState.ts` — **mergeBookingReviewStates**
@@ -188,6 +149,7 @@
 - `useWaitlistHoldActions.ts` — confirmAndPay · passOnHold · removeHoldFromCart · **useWaitlistHoldActions**
 - `waitlist.ts` — **buildWaitlistHoldCartItem** · durationLabel · **firstNameOf** · **formatCountdown** · **heldTimeRangeLabel** · **holdEndLabel** · **holdSecondsLeft** · inOrder · **isOutsideHoursRefusal** · **nextWaitingFor** · **offeredSlotLabel** · **placeInLineLabel** · **providerOfferRefusalMessage** · **sortWaitlistPlaces** · **waitlistCardState** · **waitlistDatesLabel**
 - `WaitlistDatesSheet.tsx` — createStyles · openPicker · save · styles · **WaitlistDatesSheet**
+- `WaitlistHoldCountdown.tsx` — tick · **WaitlistHoldCountdown**
 - `WaitlistPlaceCard.tsx` — createStyles · styles
 - `WaitlistTicket.tsx` — createStyles · HoldRing · placeNumber · queueDots · row · styles · tick · ticketCut · ticketEdge · **WaitlistTicket**
 
@@ -211,14 +173,30 @@
 - `requestHolds.ts` — **checkoutSuccessMessage** · count · **holdCheckPrompt** · **holdNeedsCheck** · **holdPlanNote** · **holdResultLine** · money · **payButtonLabel**
 - `StripePaymentSheet.tsx` — handleClose · handlePayment · lateCancelFees · showCards · timestamp · visitFees
 
-### `src/features/explore/` (1)
+### `src/features/explore/` (4)
+- `ImageDetailModal.tsx` — cancelPendingCarouselFrame · carouselPanResponder · closeThen · handleBookmark · handleBookNow · handleImageAspectRatio · handleSheetScroll · handleViewProfile · **ImageDetailModal** · initialImageIndex · ModalBody · onMomentumScrollEnd · rememberActivePhoto · runPendingNavigation · selectImageIndex · trackCarouselOffset
+- `MasonryGrid.tsx` — and · columns · **columnWindow** · component · **masonryColumnsForWidth** · MasonryGridInner · moveWindowTo · type
 - `moreLikeThis.ts` — **buildMoreLikeThis**
+- `PortfolioCard.tsx` — handleBookmark · PortfolioCardInner
+
+### `src/features/explore/collections/` (9)
+- `AddToCollectionSheet.tsx` — **AddToCollectionSheet** · ensureSaved · handleCreate · handleToggle · SheetFolder
+- `CollectionEditorSheet.tsx` — **CollectionEditorSheet** · handleDelete · handleSave
+- `CollectionFolder.tsx` — animatePress · **CollectionFolder** · handlePress · Paper
+- `CollectionForm.tsx` — **CollectionForm**
+- `CollectionOfferBar.tsx` — **CollectionOfferBar**
+- `CollectionOpenFlight.tsx` — **CollectionFlightTarget** · **CollectionOpenFlight** · FlyingLook · handleFinished · handleLanded · land · launch · measure · subscribeToNothing
+- `CollectionSheetFrame.tsx` — **CollectionSheetFrame**
+- `CollectionsRow.tsx` — **CollectionsRow** · handleLongPress · handlePress · RowFolder · tap
+- `OpenCollectionHeader.tsx` — **OpenCollectionHeader** · tap
 
 ### `src/features/help/` (1)
 - `helpTopics.ts` — **helpAudienceFor** · **helpSectionsFor**
 
-### `src/features/home/` (4)
+### `src/features/home/` (6)
+- `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeSnapshot.ts` — **homeSnapshotKey** · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
+- `LocationModal.tsx` — LocationModal · matches
 - `SkeletonSection.tsx` — **SkeletonSection**
 - `useReshuffleWhenHidden.ts` — **createReshuffleWhenHidden** · **useReshuffleWhenHidden**
 - `useRevealTogether.ts` — **allPartsDone** · markDone · **useRevealTogether**
@@ -251,29 +229,35 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/notifications/` (2)
+### `src/features/notifications/` (3)
+- `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
 - `notificationPresentation.ts` — **isCertificateNotification** · **isScheduleAutoClosedNotification** · **notificationAmount** · **notificationDayHeadings** · **notificationDayLabel** · **notificationKindLabel** · startOfDay
 - `useUnreadNotificationCount.ts` — refresh · scheduleRefresh · **useUnreadNotificationCount**
 
-### `src/features/payments/` (7)
+### `src/features/payments/` (10)
 - `bankDisputeStatus.ts` — **bankDisputeStates** · **bookingDisputeLabel** · **feeDisputeLabel** · stageOf
 - `bookingPaymentTimeline.ts` — appointmentWhen · **bookingPaymentTimeline** · dayAndTime · parseDay · **payoutNeedsAttention** · **payoutStatusLabel** · **shortDay** · **tipStatusLabel**
+- `BookingPaymentTimelineSheet.tsx` — BookingPaymentTimelineSheet · feePence · Line · money · Step · steps
 - `paydayForecast.ts` — addDays · **addWorkingDays** · **clearsOn** · isWeekend · lastDayOfMonth · **nextPayday** · onItsWay · **paydayLabel** · place · startOfDay · **upcomingPaydays** · validDate · ymd
 - `PaymentsCardKit.tsx` — **InfoLabel** · **PayCard** · **PaySection** · **ProcessingLabel** · **StatusChip**
 - `paymentSheetAppearance.ts` — **buildPaymentSheetAppearance**
+- `ProviderPayoutSummaryCard.tsx` — arrival · handlePress · money · paydays · ProviderPayoutSummaryCard
+- `ProviderStripePayments.tsx` — balances · cancelRefundBooking · chargeableByBooking · chooseInterval · chooseSchedule · date · EmptyState · feesByBooking · feesToCharge · handleRefunded · load · loadMore · money · Notice · openStripe · openTimeline · PaymentAction · PaymentRow · pick · ProviderStripePayments · refundable · ScheduleOption · tipGroups
 - `savedCards.ts` — **formatSavedCardExpiry** · **savedCardBadge** · **savedCardBrandName** · **savedCardExpiryLabel** · **savedCardExpiryState**
 - `tipsByBooking.ts` — **groupTipsByBooking**
 
-### `src/features/provider-bookings/` (2)
+### `src/features/provider-bookings/` (3)
 - `calendarViewPreference.ts` — listener · **loadCalendarView** · **nextCalendarView** · **parseCalendarView** · save · **saveCalendarView** · **useCalendarViewPreference**
+- `IssueRefundSheet.tsx` — close · formatPence · formatRefundDate · IssueRefundSheet · loadState · preview · re · requestSteps · submit · toggleCancelAfterRefund
 - `tipPresentation.ts` — **formatTipAmount** · pounds · **providerTipNote**
 
-### `src/features/provider-registration/` (20)
+### `src/features/provider-registration/` (21)
 - `AddOnEditorModal.tsx` — **AddOnEditorModal** · categoryNames · handleDelete · handleSave · listNames · placementHint · setCategoryPicked · toggleCategory · toggleService
 - `AddOnGuide.tsx` — **AddOnGuide**
 - `addOnLibrary.ts` — **addOnAppliesTo** · **addOnKeysForSavedService** · **applyRuleToServices** · **buildAddOnSaveItems** · **defaultAddOnKeysForCategory** · **describeAddOnRule** · joinNames · **libraryItemFromRow** · mapServices · **mergeAddOns** · **newAddOnKey** · **removeAddOnFromServices** · **removeCategoryFromLibrary** · **renameCategoryInLibrary** · **ruleCovers** · **servicesWithAddOn** · **setAddOnOnService** · **suggestAddOns** · **validateAddOn** · withKey
 - `AddOnLibrarySection.tsx` — **AddOnLibrarySection**
 - `addOnUi.tsx` — **AddOnChip** · **addOnMetaLine** · **ExtraTimeChips** · **formatAddOnPrice** · **tapLight** · **tapMedium** · **tapSelect** · **tapWarn** · **TickBox**
+- `AreasYouCoverPicker.tsx` — add · addSuggestion · AreasYouCoverPicker · remove
 - `BufferPicker.tsx` — **BufferPicker**
 - `ChipSelect.tsx` — **ChipSelect**
 - `DurationPicker.tsx` — **DurationPicker**
@@ -290,10 +274,11 @@
 - `signupAnswers.ts` — **fillProfileFromSignup** · **signupPricing**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (67)
+### `src/features/providers/` (80)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
+- `AvailabilityCard.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · highlightColors
 - `BecomeFullMemberSheet.tsx` — **BecomeFullMemberSheet** · close · confirm · onPhaseChange · onRequestClose
 - `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
 - `bookingCalendarSync.ts` — **getBookingsCalendar** · isWritten · removeUpcomingEvents · run · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar** · **useAutoBookingsCalendarSync**
@@ -301,7 +286,9 @@
 - `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · renderThumb
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
 - `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
+- `CategoryTabPill.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · webPress
 - `CloseScheduleSection.tsx` — CloseScheduleSection · handleClose · handleReopen · keepBooking · loadUpcoming · onDateChange · openBooking · openSheet · reopensLabel · tomorrow
+- `ColourWheelPicker.tsx` — ColourWheelPicker · commit · onBar · onHexText · onSquare
 - `contactOptions.ts` — **providerContactOptions**
 - `conversionSteps.ts` — **buildConversionSteps** · **countLeftToGoLive**
 - `CustomPageMaker.tsx` — **CustomPageMaker** · CustomPartPicker · **CustomTapPanel** · FontRow · guard · LayoutSketch · set · tap
@@ -314,31 +301,41 @@
 - `externalBookingLink.ts` — **displayExternalBookingUrl** · **normalizeExternalBookingUrl** · **openExternalBookingPage** · **waitUntilBackFromBrowser**
 - `FullCervicedLockedSheet.tsx` — **FullCervicedLockedSheet** · seeMore
 - `FullMemberConversion.tsx` — createStyles · **FullMemberConversion** · MockTab · run · steps · styles
+- `FullyBookedCertificate.tsx` — ConfettiPiece · FullyBookedCertificate · **fullyBookedLine** · makePieces · pieces
 - `goLiveStatus.ts` — **buildGoLiveHeadline** · **buildGoLiveSteps** · **buildLinkOnlyGoLiveSteps** · **deriveAutomationsSet** · **deriveRecommendedGoLiveFields** · **deriveStripeGoLiveField** · **fetchGoLiveStatus** · **fetchLinkOnlyGoLiveStatus** · **goLiveCardLeads**
 - `HeroPhoto.tsx` — **FramedPhoto** · **HeroPhoto** · **heroPhotoFramesOf** · onLayout · onLoad
 - `HeroPhotoAdjust.tsx` — box · **HeroPhotoAdjustRow** · HeroPhotoAdjustSheet · onAreaLayout · responder · zoomBy
 - `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf
 - `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **markHeroPicks** · **savedHeroPicks** · **toggleHeroPhotoPick**
 - `inboxFilters.ts` — **filterInboxConversations** · **hasInboxFilters** · matchesDate · startOfDay
+- `JoinNudgeBar.tsx` — expand
 - `linkOnlyAnalytics.ts` — **bookTapRatio** · **lastSevenDaysOfBookTaps** · **sumLinkOnlyStats**
 - `linkOnlyDashboard.ts` — **buildProfileStrength** · **busiestBookTapLine** · **compactTime** · **compareWeeks** · **greetingFor** · **joinNudgeBarCount** · **remainingStepsLine** · strengthCopy · **todayHoursLabel** · **trendLabel**
 - `linkOnlySearch.ts` — **filtersAllowLinkOnly**
+- `LogoZoomViewer.tsx` — close · **LogoZoomViewer**
 - `ManageScheduleRows.tsx` — **ManageScheduleRows**
 - `myProfileTour.ts` — **myProfileTourSteps**
 - `ownSections.ts` — cleanText · **filledOwnSections** · **hasHalfFilledCustom** · **hasHalfFilledFaq** · **normalizeOwnSections** · **ownSectionByline** · **ownSectionsChanged**
 - `pageParts.tsx` — **PagePattern** · **SectionDivider**
+- `PageStylePicker.tsx` — card · dividerNode · headingNode · logo · **MiniProfile** · PageStylePicker · photoRow · serviceCard · serviceInside
 - `policyImages.ts` — band · channelMedian · **edgeColoursFromPixels** · hex · **policyImageEdges** · **policyImageFields** · **policyImageUrls** · **prunePolicyImageEdges**
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
 - `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · handlePress · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
+- `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishHeightShare** · **finishLight** · **finishSecondColour** · **horizonLine** · **intoPageColors** · **intoPageLocations** · onLayout · pearlShimmer · ProfileHeroBackdrop · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
+- `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
+- `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
 - `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · categories · lines · list · noop · previewPrice · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
+- `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
+- `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
 - `ProviderProfileSections.tsx` — columns · contactRowsOf · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
+- `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
 - `RecentBookingRow.tsx` — **RecentBookingRow**
 - `releaseQuickView.ts` — **describeReleaseQuickView**

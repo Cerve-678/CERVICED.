@@ -45,7 +45,7 @@ describe('client screen performance contracts', () => {
   it('progressively mounts Explore cards and only measures fallback ratios', () => {
     const source = readScreen('ExploreScreen');
     const cardSource = fs.readFileSync(
-      path.join(__dirname, '..', 'components', 'PortfolioCard.tsx'),
+      path.join(__dirname, '..', 'features', 'explore', 'PortfolioCard.tsx'),
       'utf8',
     );
 

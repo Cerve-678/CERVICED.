@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ProviderThemePicker, { type ThemeSelection } from '../components/ProviderThemePicker';
+import ProviderThemePicker, { type ThemeSelection } from '../features/providers/ProviderThemePicker';
 
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));

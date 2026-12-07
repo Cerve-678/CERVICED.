@@ -9,7 +9,7 @@ import { Animated, Easing, FlatList, StyleSheet, Text, TouchableOpacity, View, u
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
-import { MiniProfile } from '../../components/PageStylePicker';
+import { MiniProfile } from './PageStylePicker';
 import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';

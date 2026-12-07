@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react-native";
-import { ModernBeautyCalendar } from "../components/ModernBeautyCalendar";
+import { ModernBeautyCalendar } from "../features/bookings/ModernBeautyCalendar";
 
 // The picker has to stop at the provider's booking window itself. Nothing
 // passed it the window since July, so the month view offered every working

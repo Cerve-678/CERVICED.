@@ -55,7 +55,7 @@
  * (legacy fallback) plus the `providers` row (what clients and cron jobs
  * actually read). A setting written to only one of the two silently misbehaves.
  */
-import ProviderStripePayments from '../../components/ProviderStripePayments';
+import ProviderStripePayments from '../../features/payments/ProviderStripePayments';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { PayCard } from '../../features/payments/PaymentsCardKit';

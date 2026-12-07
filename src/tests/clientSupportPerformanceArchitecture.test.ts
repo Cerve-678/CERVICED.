@@ -103,7 +103,7 @@ describe('client support screen performance contracts', () => {
   });
 
   it('flushes a pending notification preference when leaving the screen', () => {
-    const source = read('components', 'NotificationPreferencesView.tsx');
+    const source = read('features', 'notifications', 'NotificationPreferencesView.tsx');
 
     expect(source).toContain('const pendingPrefs = useRef<T | null>(null)');
     expect(source).toContain('if (saveTimer.current) clearTimeout(saveTimer.current)');

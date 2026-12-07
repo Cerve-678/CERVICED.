@@ -2,7 +2,7 @@ import React from 'react';
 import NotificationPreferencesView, {
   type AlwaysOnRow,
   type NotificationPreferenceSection,
-} from '../../components/NotificationPreferencesView';
+} from '../../features/notifications/NotificationPreferencesView';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   DEFAULT_PROVIDER_NOTIF_PREFS,

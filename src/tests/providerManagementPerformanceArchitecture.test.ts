@@ -94,9 +94,9 @@ describe('provider management performance contracts', () => {
 
   it('keeps provider refund controls usable while typing a reason', () => {
     // One sheet serves the booking detail screen and Payments → Booking payments.
-    const source = read('components/IssueRefundSheet.tsx');
+    const source = read('features/provider-bookings/IssueRefundSheet.tsx');
     expect(read('screens/provider/ProviderBookingDetailScreen.tsx')).toContain('<IssueRefundSheet');
-    expect(read('components/ProviderStripePayments.tsx')).toContain('<IssueRefundSheet');
+    expect(read('features/payments/ProviderStripePayments.tsx')).toContain('<IssueRefundSheet');
 
     // The sheet rides above the keyboard, and focusing the amount or note
     // scrolls the form so the field stays in view while typing.

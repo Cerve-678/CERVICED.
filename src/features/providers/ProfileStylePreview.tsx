@@ -18,11 +18,11 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import ProfileHeroBackdrop from "../../components/ProfileHeroBackdrop";
+import ProfileHeroBackdrop from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
-import CategoryTabPill from "../../components/CategoryTabPill";
+import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";

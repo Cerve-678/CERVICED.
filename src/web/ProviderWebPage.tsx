@@ -14,11 +14,11 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { BookingSheet } from '../components/BookingSheet';
-import type { BookingSheetProps, BookingSheetResult } from '../components/BookingSheet';
+import { BookingSheet } from '../features/bookings/BookingSheet';
+import type { BookingSheetProps, BookingSheetResult } from '../features/bookings/BookingSheet';
 import { FullImageViewer } from '../components/FullImageViewer';
-import { LogoZoomViewer, type LogoOrigin } from '../components/LogoZoomViewer';
-import ProfileHeroBackdrop from '../components/ProfileHeroBackdrop';
+import { LogoZoomViewer, type LogoOrigin } from '../features/providers/LogoZoomViewer';
+import ProfileHeroBackdrop from '../features/providers/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';

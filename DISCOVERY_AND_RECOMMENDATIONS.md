@@ -331,7 +331,7 @@ parallel, disconnected row.
   You as a standalone row — a personalized recommendation that's also
   correctly close by is strictly more useful than one that requires a
   30-minute commute, and right now the score has no way to express that.
-- **Let the user override/refine location.** `src/components/LocationModal.tsx`
+- **Let the user override/refine location.** `src/features/home/LocationModal.tsx`
   already exists — a full city + radius picker — but isn't wired into any
   screen. It's the natural home for "change your area" (useful for browsing
   a different city, or when GPS is denied) rather than only relying on a raw

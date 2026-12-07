@@ -11,8 +11,8 @@ import {
   encodeThemeKey,
   parseThemeKey,
 } from '../constants/providerThemes';
-import { flightProgress, seededRandoms } from '../components/ProfileHeroMotion';
-import { BUTTON_ROW, CARTOONS, EASE, beeAt, channels, edgeRestSpans, pathLength, track, wobbled } from '../components/ProfileHeroCartoons';
+import { flightProgress, seededRandoms } from '../features/providers/ProfileHeroMotion';
+import { BUTTON_ROW, CARTOONS, EASE, beeAt, channels, edgeRestSpans, pathLength, track, wobbled } from '../features/providers/ProfileHeroCartoons';
 
 const withoutMotion = (key: string) => key.split('|').slice(0, 7).join('|');
 

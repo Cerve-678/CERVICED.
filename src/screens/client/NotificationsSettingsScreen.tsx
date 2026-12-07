@@ -2,7 +2,7 @@ import React from 'react';
 import NotificationPreferencesView, {
   type ComingUpRow,
   type NotificationPreferenceSection,
-} from '../../components/NotificationPreferencesView';
+} from '../../features/notifications/NotificationPreferencesView';
 import {
   DEFAULT_NOTIF_PREFS,
   getNotificationPreferences,

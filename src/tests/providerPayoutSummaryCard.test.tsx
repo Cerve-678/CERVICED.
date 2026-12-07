@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import ProviderPayoutSummaryCard from '../components/ProviderPayoutSummaryCard';
+import ProviderPayoutSummaryCard from '../features/payments/ProviderPayoutSummaryCard';
 import {
   getPayoutSchedule, getProviderFinance, getProviderPayouts, getProviderTipEarnings,
 } from '../services/providerPaymentService';

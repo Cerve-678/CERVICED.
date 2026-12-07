@@ -58,7 +58,7 @@ import {
 import { describeRefundRequestTimeline, isRefundRequestOpen } from '../../features/bookings/refundRequestTimeline';
 import { describeCancelConfirm } from '../../features/bookings/cancelConfirm';
 import { clientRequestNote, requestAnswerDeadline } from '../../features/bookings/requestWindow';
-import RefundRequestTimeline from '../../components/RefundRequestTimeline';
+import RefundRequestSteps from '../../features/bookings/RefundRequestSteps';
 import { FullImageViewer } from '../../components/FullImageViewer';
 import { policyImageUrls, type PolicyImageFields } from '../../features/providers/policyImages';
 import { formatShortDate, formatShortDayDate, formatTime12, formatTime12Safe } from '../../utils/dateUtils';
@@ -1186,7 +1186,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
             {refundTimeline && (
               <View style={[st.refundNotice, { backgroundColor: C.card, borderColor: C.border }]}>
                 <Text style={{ color: C.text, fontWeight: '700', fontSize: 14, marginBottom: 4 }}>{tr('clientBooking.detail.refundRequest')}</Text>
-                <RefundRequestTimeline steps={refundTimeline} colors={C} />
+                <RefundRequestSteps steps={refundTimeline} colors={C} />
               </View>
             )}
             {!showReceipt ? (

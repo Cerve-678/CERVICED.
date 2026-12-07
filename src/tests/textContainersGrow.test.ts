@@ -26,7 +26,7 @@ const GUARDED: ReadonlyArray<[string, readonly string[]]> = [
   ['screens/provider/ProviderMyProfileScreen.tsx', ['primaryAction']],
   ['screens/provider/ProviderConversationScreen.tsx', ['header']],
   ['screens/client/SearchScreen.tsx', ['filterModalDone']],
-  ['components/LocationModal.tsx', ['applyButton']],
+  ['features/home/LocationModal.tsx', ['applyButton']],
 ];
 
 const read = (rel: string) =>

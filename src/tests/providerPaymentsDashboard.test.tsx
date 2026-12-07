@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
-import ProviderStripePayments from '../components/ProviderStripePayments';
+import ProviderStripePayments from '../features/payments/ProviderStripePayments';
 import { getConnectStatus, getProviderPayouts, getProviderFinance, getProviderRefundState, getProviderFeeEarnings, getFeeChargeCandidates, getProviderTipEarnings, getPayoutSchedule, setPayoutSchedule } from '../services/providerPaymentService';
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn().mockResolvedValue({ type: 'dismiss' }) }));

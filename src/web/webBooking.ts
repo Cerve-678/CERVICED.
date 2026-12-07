@@ -6,7 +6,7 @@
  * tick, payment and Booked (WebPaymentStep). One service
  * per booking, as in the app (MULTI_SERVICE_BOOKING_ENABLED is off there too).
  */
-import type { BookingSheetProps, BookingSheetResult } from '../components/BookingSheet';
+import type { BookingSheetProps, BookingSheetResult } from '../features/bookings/BookingSheet';
 import type { ProviderProfileService } from '../features/providers/profileTypes';
 import { formatLongDateNoYear, formatTime12Safe } from '../utils/dateUtils';
 

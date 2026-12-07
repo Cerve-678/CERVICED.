@@ -17,7 +17,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import CategoryTabItem from "../../../components/CategoryTabPill";
+import CategoryTabItem from "../CategoryTabPill";
 import { MULTI_SERVICE_BOOKING_ENABLED } from "../../../constants/featureFlags";
 import { menuNumber } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";

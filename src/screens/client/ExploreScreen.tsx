@@ -39,9 +39,9 @@ import SlidingTabs from '../../components/SlidingTabs';
 import { dimensions, fonts, spacing } from '../../constants/PlatformDimensions';
 
 // Discover components
-import { MasonryGrid, MasonryGridHandle, masonryColumnsForWidth } from '../../components/MasonryGrid';
-import { PortfolioCard } from '../../components/PortfolioCard';
-import { ImageDetailModal } from '../../components/ImageDetailModal';
+import { MasonryGrid, MasonryGridHandle, masonryColumnsForWidth } from '../../features/explore/MasonryGrid';
+import { PortfolioCard } from '../../features/explore/PortfolioCard';
+import { ImageDetailModal } from '../../features/explore/ImageDetailModal';
 import { withTimeout } from '../../utils/withTimeout';
 
 // Data types
@@ -60,17 +60,17 @@ import type { PortfolioItemWithProvider, DiscoverServiceWithProvider } from '../
 import { useBookmarkStore } from '../../stores/useBookmarkStore';
 import { useCollectionsStore } from '../../stores/useCollectionsStore';
 import type { ExploreCollection } from '../../types/collections';
-import { CollectionsRow } from '../../components/collections/CollectionsRow';
-import { OpenCollectionHeader } from '../../components/collections/OpenCollectionHeader';
-import { CollectionOfferBar } from '../../components/collections/CollectionOfferBar';
-import { AddToCollectionSheet } from '../../components/collections/AddToCollectionSheet';
-import { CollectionEditorSheet } from '../../components/collections/CollectionEditorSheet';
-import type { FolderPaperRect } from '../../components/collections/CollectionFolder';
+import { CollectionsRow } from '../../features/explore/collections/CollectionsRow';
+import { OpenCollectionHeader } from '../../features/explore/collections/OpenCollectionHeader';
+import { CollectionOfferBar } from '../../features/explore/collections/CollectionOfferBar';
+import { AddToCollectionSheet } from '../../features/explore/collections/AddToCollectionSheet';
+import { CollectionEditorSheet } from '../../features/explore/collections/CollectionEditorSheet';
+import type { FolderPaperRect } from '../../features/explore/collections/CollectionFolder';
 import {
   CollectionFlight,
   CollectionFlightTarget,
   CollectionOpenFlight,
-} from '../../components/collections/CollectionOpenFlight';
+} from '../../features/explore/collections/CollectionOpenFlight';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
 import { logger } from '../../utils/logger';

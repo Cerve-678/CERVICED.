@@ -8,7 +8,7 @@ const read = (...parts: string[]) => readFileSync(join(__dirname, '..', ...parts
 // screen in the same colour, so one now replaces the other in place.
 describe('website booking → checkout handover', () => {
   const page = read('web', 'ProviderWebPage.tsx');
-  const sheet = read('components', 'BookingSheet.tsx');
+  const sheet = read('features', 'bookings', 'BookingSheet.tsx');
   const checkout = read('web', 'WebCheckoutSheet.tsx');
 
   it("keeps the app's booking sheet sliding by default", () => {
