@@ -158,6 +158,8 @@ export default function BrandingScreen({ navigation }: any) {
   const [sheetColor, setSheetColor]           = useState(SHEET_BG);
   const [heroFinish, setHeroFinish]           = useState<HeroFinish>(DEFAULT_HERO_FINISH);
   const [heroMotion, setHeroMotion]           = useState<HeroMotion>(DEFAULT_HERO_MOTION);
+  // Where the preview card's words end, across, for the cartoons' stage.
+  const [previewWordsRight, setPreviewWordsRight] = useState<number | undefined>(undefined);
   // True once the provider has chosen a finish (or saved one other than the
   // default), so picking another background no longer switches it to Sheen.
   const finishPickedRef = useRef(false);
@@ -906,7 +908,7 @@ export default function BrandingScreen({ navigation }: any) {
                 />
               </>
             ) : (
-              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
+              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} cartoonsLeft={previewWordsRight} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
             )}
             {/* Opens the full preview: the top of the profile as clients
                 will see it with these choices, saved or not. */}
@@ -924,11 +926,15 @@ export default function BrandingScreen({ navigation }: any) {
               <Text style={styles.previewButtonText}>{tr('providerProfile.ui.preview')}</Text>
             </TouchableOpacity>
             <View style={styles.previewContent}>
+              {/* Measured so the cartoon moving backgrounds play to the right
+                  of these words, not behind them. */}
+              <View style={styles.previewWords} onLayout={e => { const { x, width } = e.nativeEvent.layout; const right = Math.ceil(x + width); setPreviewWordsRight(prev => (prev === right ? prev : right)); }}>
               <View style={[styles.previewAccentChip, { backgroundColor: accentColor }]}>
                 <Text style={[styles.previewAccentLabel, { color: accentInk }]}>{tr('providerProfile.themePicker.accent')}</Text>
               </View>
               <Text style={[styles.previewName, { fontFamily: resolveProviderFontFamily(brandFont), fontSize: 20 * resolveProviderFontScale(brandFont), color: previewInk }, !previewOnLight && styles.previewShadow]}>{tr('providerProfile.branding.previewName')}</Text>
               <Text style={[styles.previewSub, { color: previewInk, opacity: 0.75 }]}>{tr('providerProfile.branding.previewSub')}</Text>
+              </View>
             </View>
           </View>
 
@@ -1383,6 +1389,7 @@ const styles = StyleSheet.create({
   previewContent: {
     padding: 18,
   },
+  previewWords: { alignSelf: 'flex-start' },
   previewAccentChip: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
