@@ -13,7 +13,7 @@
 //  - What CAN change it, in order: an interval the client set (always wins),
 //    the provider's own recommendation, then how often the client's own
 //    completed bookings of the type actually were (server-side, see
-//    supabase/migrations/20261019150000_maintenance_learned_intervals.sql).
+//    supabase/migrations/20261019022516_maintenance_learned_intervals.sql).
 //    The default applies only when none of those exists.
 //  - Skin tone is not read anywhere in this feature.
 //  - Bookable services only. No at-home routines, no product restock.
@@ -26,7 +26,7 @@
 // THIS TABLE IS MIRRORED IN SQL. The completion trigger has to choose an
 // interval server-side, so `public.maintenance_service_types` holds exactly
 // these rows, restated in full by the newest migration that seeds it
-// (currently 20261019120000_maintenance_more_types_and_notes.sql).
+// (currently 20261019013034_maintenance_more_types_and_notes.sql).
 // src/tests/maintenanceServiceTypes.test.ts parses that seed and fails if the
 // two copies ever disagree. Change both, in the same commit.
 //

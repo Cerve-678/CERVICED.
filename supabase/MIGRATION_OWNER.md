@@ -56,6 +56,15 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Ledger reconciliation and live-schema baseline, 2026-12-07 (repo only, nothing applied)
+
+Lock not taken: no SQL ran against production and no `schema_migrations` row was written. Live max is still `20261206120000`.
+
+- **All 387 recorded versions now have a file.** Renamed to their recorded version (content identical once comments are ignored): `20261019120000_maintenance_more_types_and_notes` → `20261019013034` (this was the duplicate `20261019120000`), `20261019150000_maintenance_learned_intervals` → `20261019022516`, `20261019091157_prevent_self_booking_all_paths` → `20261019091207`, `20260826110000_atomic_provider_weekly_schedule` → `20260901021349`. That last one is listed below as "deliberately parked", but it **was applied live on 2026-09-01**, with its follow-up `20260901170907`. 20 more versions, applied through the MCP/CLI since August without a file, were recovered from `schema_migrations.statements`. `20261103183657`, `20261104135806` and `20261104143326` are recorded with **no statements**, so their files say so and point to the baseline.
+- **Files with no live record (5, unchanged):** the four with a `PROVENANCE:` header (`20260928220000`, `20261002120000`, `20261002130000`, `20261002140000`) were re-checked live today and are in effect, plus the SUPERSEDED `20260810180952`.
+- **`DRAFT_stripe_connect_gate_go_live.sql` moved to `supabase/drafts/stripe_connect_gate_go_live.sql`.** Still held; the same rules apply when it's time to number and apply it.
+- **`supabase/baseline/20261207120000_live_schema.sql`** is the whole live schema (see `supabase/README.md`). It is a record, **never** something to apply here.
+
 ### Applied 2026-12-06 (Maintenance asks after an appointment instead of adding it)
 
 | Version | Name | Status |
@@ -964,7 +973,7 @@ do not treat this list as the whole ledger.
 | 20260929050657 | `guard_provider_stripe_columns_server_only` | **NEW, not in original drafts.** BEFORE UPDATE trigger (`enforce_provider_stripe_columns_server_only`, SECURITY **INVOKER**) rejects a client-role write to any `stripe_*` column — the real enforcement the no-op REVOKE never gave. Verified functionally (rolled-back): authenticated own-row write to `stripe_charges_enabled` rejected with `check_violation`; service_role writes pass. |
 | 20260929052423 | `provider_payout_release_job` | `process_due_payouts()` SECURITY DEFINER; pg_cron job `release-due-payouts` `*/15 * * * *`. Short-circuits when nothing due. `release-payouts` edge fn deployed; vault `service_role_key` present. |
 
-**NOT applied, deliberately held:** `DRAFT_stripe_connect_gate_go_live.sql`
+**NOT applied, deliberately held:** `supabase/drafts/stripe_connect_gate_go_live.sql`
 (still DRAFT). It adds `stripe_charges_enabled = TRUE` to the go-live gate and
 would dark all 7 currently-live providers (0 onboarded). Apply ONLY after
 providers have onboarded via a shipped build carrying `STRIPE_CONNECT_PAYOUTS_

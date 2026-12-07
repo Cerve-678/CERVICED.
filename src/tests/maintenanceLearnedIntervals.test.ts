@@ -7,7 +7,7 @@ import { MAINTENANCE_SERVICE_TYPES } from '../constants/maintenanceServiceTypes'
  * can't run here, so each assertion pins a decision tsc and Jest can't see.
  */
 const sql = fs.readFileSync(
-  path.join(__dirname, '..', '..', 'supabase', 'migrations', '20261019150000_maintenance_learned_intervals.sql'),
+  path.join(__dirname, '..', '..', 'supabase', 'migrations', '20261019022516_maintenance_learned_intervals.sql'),
   'utf8',
 );
 const fn = (name: string): string => {

@@ -27,7 +27,7 @@
  *    split again on 2026-12-02 so the grouped setup checklist can say which
  *    half is missing. The stripe row is emitted ONLY when the flag is on —
  *    because its matching server gate (stripe_charges_enabled in
- *    check_and_set_provider_live, DRAFT_stripe_connect_gate_go_live.sql) is
+ *    check_and_set_provider_live, supabase/drafts/stripe_connect_gate_go_live.sql) is
  *    deliberately HELD until providers have onboarded (applying it darks
  *    every not-yet-onboarded provider). The flag is the coordination point:
  *    the checklist gains the step exactly when the flag is flipped, and the
