@@ -5,7 +5,7 @@
 
 #generated
 
-**4849 functions** across **763 files**.
+**4850 functions** across **763 files**.
 
 ### `src/components/` (70)
 - `AchievementSeal.tsx` — AchievementSeal
@@ -401,7 +401,7 @@
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · **wantsSectionLinks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
-- `ProviderPageHero.tsx` — ProviderPageHeroInner · socialButton
+- `ProviderPageHero.tsx` — ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
 - `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner

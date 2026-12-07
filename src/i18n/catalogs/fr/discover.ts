@@ -468,6 +468,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.shortcuts': 'Raccourcis',
   'discover.page.showingYourNewest': 'Affichage des plus récentes',
   'discover.page.startFromALook': "Partir d'un style",
+  'discover.page.availableInApp': 'Disponible dans l’app',
   'discover.page.stayUpdated': 'Restez informé',
   'discover.page.syncNow': 'Synchroniser maintenant',
   'discover.page.syncMyBookings': 'Synchroniser mes réservations',

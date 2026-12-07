@@ -25,6 +25,8 @@ interface ProviderReviewsModalProps {
   squareCards: boolean;
   /** Signed-in app only (not the website): each review gets a Report link. */
   onReportReview?: (reviewId: string) => void;
+  /** False on the website, which shows no rating: the header leaves out the average. */
+  showAverage?: boolean;
 }
 
 export const ProviderReviewsModal: React.FC<ProviderReviewsModalProps> = React.memo(
@@ -37,6 +39,7 @@ export const ProviderReviewsModal: React.FC<ProviderReviewsModalProps> = React.m
     providerGradient,
     squareCards,
     onReportReview,
+    showAverage = true,
   }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -73,7 +76,7 @@ export const ProviderReviewsModal: React.FC<ProviderReviewsModalProps> = React.m
                 <View>
                   <Text style={styles.modalTitle}>{tr('discover.profile.allReviews')}</Text>
                   <Text style={styles.modalSubtitle}>
-                    @{providerName} • {averageRating} ★ ({allReviews.length}{" "}
+                    @{providerName} • {showAverage ? `${averageRating} ★ ` : ""}({allReviews.length}{" "}
                     reviews)
                   </Text>
                 </View>
