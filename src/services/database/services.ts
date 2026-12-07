@@ -352,7 +352,10 @@ export type CheckoutIntentItem = {
 
 export type PreparedCheckout = {
   checkoutBatchId: string;
+  /** The whole checkout, the platform fee included. */
   amountDue: number;
+  /** The platform fee the database added to amountDue (0 when none). */
+  platformFee: number;
   expiresAt: string;
 };
 
@@ -374,7 +377,7 @@ export async function prepareCheckout(
   // build works the cart's fee out differently.
   const { data: batch, error: batchError } = await supabase
     .from("checkout_batches")
-    .select("amount_due, expires_at")
+    .select("amount_due, platform_fee, expires_at")
     .eq("id", row.checkout_batch_id)
     .single();
   if (batchError || !batch)
@@ -382,6 +385,7 @@ export async function prepareCheckout(
   return {
     checkoutBatchId: row.checkout_batch_id,
     amountDue: Number(batch.amount_due),
+    platformFee: Number(batch.platform_fee ?? 0),
     expiresAt: batch.expires_at,
   };
 }
