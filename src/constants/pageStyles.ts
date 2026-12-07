@@ -214,6 +214,7 @@ export type PagePolicies =
   | 'boxes'     // two-up bordered boxes
   | 'discTiles' // two-up flat tiles, each with its icon in a filled disc
   | 'circles'   // two-up, each under an outlined circle icon
+  | 'circleRow' // one straight row of outlined circles, each policy under its circle, swiped sideways (Artist)
   | 'band'      // two-up on a band of the accent colour with wavy edges
   | 'hairline'  // quiet rows between hairlines
   | 'bubbles'   // two-up rounded tiles
@@ -1026,7 +1027,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // the owner swapped the glass oval for the "Sheer Ring" mockup's ring:
     // a fine double line, no glass.
     key: 'artist', name: 'Artist', description: 'Your photo under a dark veil down the whole page, your name in thin capitals and glowing script, everything else inside one tall ring of fine lines',
-    heading: 'artistCaps', cards: 'oval', policies: 'circles', logo: 'circle',
+    // Policies in one row of circles swiped sideways, never pairs or a
+    // stack (owner, 2026-12-07: "it should be in one horizontal line").
+    heading: 'artistCaps', cards: 'oval', policies: 'circleRow', logo: 'circle',
     hero: 'artistSpotlight', aboutInHero: false, veilPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill',
