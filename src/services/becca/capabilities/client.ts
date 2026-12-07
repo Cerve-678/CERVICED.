@@ -825,6 +825,11 @@ const rebook: Capability = {
     "last appointment again", "last booking again", "last one again",
     "previous appointment", "previous booking", "same appointment again",
     "book it again",
+    // How Becca's own help describes it: "put your last appointment back in
+    // your cart". Without these, "my cart" sent the ask to the cart page.
+    "back in my cart", "back in my basket", "back into my cart", "back into my basket",
+    "last appointment * cart", "last appointment * basket",
+    "last booking * cart", "last booking * basket",
   ],
   async run({ bookings, addToCart }): Promise<CapabilityResult> {
     const past = bookings

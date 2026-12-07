@@ -113,4 +113,22 @@ describe("Becca hears the ways people ask to rebook", () => {
     const expected = ask.startsWith("when was") ? "booking.routine" : "booking.rebook";
     expect(understand(normalizeAsk(ask), {}, "client").capabilityId).toBe(expected);
   });
+
+  // Becca's own help says "put your last appointment back in your cart";
+  // the words "my cart" used to send those asks to the cart page instead.
+  it.each([
+    "Put my last appointment back in my cart",
+    "put my last booking back in my basket",
+    "add my last appointment to my cart",
+    "can you put my last booking in my cart",
+  ])("%s → booking.rebook", (ask) => {
+    expect(understand(normalizeAsk(ask), {}, "client").capabilityId).toBe("booking.rebook");
+  });
+
+  it.each(["Open my cart", "Where is my basket?", "Take me to checkout"])(
+    "%s still opens the cart",
+    (ask) => {
+      expect(understand(normalizeAsk(ask), {}, "client").capabilityId).toBe("meta.app_navigation");
+    },
+  );
 });
