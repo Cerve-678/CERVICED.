@@ -3,6 +3,7 @@
 // ../databaseService, never from this file directly.
 import type { MissRecord as BeccaMissRecord } from "../becca/missLog";
 import { supabase } from "../../lib/supabase";
+import { toJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // BECCA — chat sessions & messages
@@ -98,7 +99,9 @@ export async function updateBeccaSession(
 
 /** Insert or update a single message. */
 export async function upsertBeccaMessage(row: DbBeccaMessage): Promise<void> {
-  const { error } = await supabase.from("becca_chat_messages").upsert(row);
+  const { error } = await supabase
+    .from("becca_chat_messages")
+    .upsert({ ...row, metadata: toJson(row.metadata) });
   if (error) throw error;
 }
 

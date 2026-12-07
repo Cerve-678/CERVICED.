@@ -24,10 +24,10 @@ Curated: [[Address Release]] · **178 files**
 - `supabase/restrict_provider_full_address.sql` _(35)_
 - `src/i18n/catalogs/en/discover.ts` _(33)_
 - `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
+- `src/services/database/bookings.ts` _(33)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
-- `src/services/database/bookings.ts` _(31)_
 - `src/services/database/edgeFunctions.ts` _(29)_
 - `src/screens/client/BookingDetailScreen.tsx` _(28)_
 - `src/services/bookingService.ts` _(27)_
@@ -120,7 +120,7 @@ Curated: [[Booking Flow]] · **525 files**
 - `src/types/supabase.ts` _(300)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/becca/capabilities/provider.ts` _(215)_
-- `src/services/database/bookings.ts` _(201)_
+- `src/services/database/bookings.ts` _(203)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/import_beauty_providers_sheet.sql` _(181)_
@@ -135,8 +135,8 @@ Curated: [[Booking Flow]] · **525 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
+- `src/services/database/registration.ts` _(117)_
 - `src/web/WebPaymentStep.tsx` _(117)_
-- `src/services/database/registration.ts` _(116)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
 - … +495 more
@@ -146,7 +146,7 @@ Curated: [[Notifications]] · **262 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(423)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
-- `src/services/database/notifications.ts` _(118)_
+- `src/services/database/notifications.ts` _(119)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(106)_
 - `supabase/notification_recipient_role.sql` _(91)_
 - `src/screens/provider/ProviderPromotionsScreen.tsx` _(86)_
@@ -216,7 +216,7 @@ Curated: [[Booking Flow]] · **132 files**
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
 - `supabase/waitlist_holds.sql` _(75)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(67)_
-- `src/services/database/waitlist.ts` _(56)_
+- `src/services/database/waitlist.ts` _(57)_
 - `src/services/becca/capabilities/client.ts` _(54)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(40)_
 - `src/i18n/catalogs/en/providerBookings.ts` _(40)_

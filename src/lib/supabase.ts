@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '../types/supabase';
 import { largeSecureStore } from './largeSecureStore';
 import { createCoalescingFetch, createTimedFetch, labelSupabaseRequest } from '../utils/requestTiming';
 import { createReadCache } from '../utils/readCache';
@@ -41,7 +42,7 @@ const readCache = createReadCache(coalescedFetch, {
  *  events and on explicit refreshes; screens go through its wrapper. */
 export const clearCachedReads = readCache.clear;
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     storage: largeSecureStore,
     autoRefreshToken: true,

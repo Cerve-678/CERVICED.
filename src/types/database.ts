@@ -1,5 +1,13 @@
-// Auto-generated Supabase database types for CERVICED
-// Keep in sync with supabase/phase1_schema.sql
+// Hand-written, app-facing row types for CERVICED.
+//
+// The database's own types are GENERATED in ./supabase.ts (`npm run gen:types`)
+// and the Supabase client is typed with them, so every query is checked
+// against the live schema. The types here sit on top: they narrow free-text
+// columns to the unions the CHECK constraints allow (BookingStatus,
+// ServiceCategory, NotificationType…) and some treat defaulted columns as
+// never null. Where one disagrees with the table, the database layer narrows
+// it once, with a comment. Prefer `Tables<'name'>` from ./supabase for new
+// code that doesn't need the narrowing.
 import type { ServiceTypeKey } from '../constants/serviceTypes';
 
 export type Json =
@@ -253,7 +261,6 @@ export interface DbUser {
   price_bands: string[];
   preferred_contact_methods: string[] | null;
   preferred_payment_methods: string[] | null;
-  is_verified: boolean;
   created_at: string;
   updated_at: string;
   deletion_requested_at: string | null;
@@ -902,7 +909,7 @@ export interface DbBookingRescheduleRequest {
 
 export interface DbReview {
   id: string;
-  booking_id: string;
+  booking_id: string | null;
   user_id: string;
   provider_id: string;
   service_id: string | null;

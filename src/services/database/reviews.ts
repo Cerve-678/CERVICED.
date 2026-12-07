@@ -69,7 +69,9 @@ export async function submitReview(review: {
     .single();
 
   if (error) throw error;
-  return data;
+  // The hand-written row type is stricter than the table: these nullable
+  // columns all have defaults (now(), true, 0…) that never leave them null.
+  return data as DbReview;
 }
 
 /** Check if current user has already reviewed a booking */
@@ -110,8 +112,9 @@ export async function getBookingReviewStates(
   if (reviewError) throw reviewError;
   if (tipError) throw tipError;
   return mergeBookingReviewStates(
-    (reviews ?? []).map((row: { booking_id: string }) => row.booking_id),
-    (tips ?? []).map((row: { booking_id: string }) => row.booking_id),
+    // .in("booking_id", ids) above only matches rows that have one.
+    (reviews ?? []).flatMap((row) => (row.booking_id ? [row.booking_id] : [])),
+    (tips ?? []).map((row) => row.booking_id),
   );
 }
 

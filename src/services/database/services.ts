@@ -7,6 +7,7 @@ import type { DbBooking, DbPromotion, DbService, NotificationType } from "../../
 import { getSessionUser } from "./account";
 import { DEFAULT_PROVIDER_QUERY_LIMIT } from "./providers";
 import { UUID_RE } from "./social";
+import { toJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // SERVICE CATALOGUE — the owner's own read/write
@@ -363,7 +364,7 @@ export async function prepareCheckout(
   items: CheckoutIntentItem[],
 ): Promise<PreparedCheckout> {
   const { data, error } = await supabase.rpc("prepare_checkout", {
-    p_items: items,
+    p_items: toJson(items),
   });
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
@@ -619,7 +620,8 @@ export async function getClientBookingHistory(
     .order("booking_date", { ascending: false });
 
   if (error) throw error;
-  return data ?? [];
+  // Free text in the database, held to the app's union types by CHECK constraints.
+  return (data ?? []) as import("../../types/database").DbBooking[];
 }
 
 export interface ClientReliabilityStats {
@@ -757,7 +759,7 @@ export async function sendProviderClientNotifications(
       p_priority: input.priority ?? "medium",
       p_is_actionable: input.isActionable ?? false,
       p_booking_id: input.bookingId ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: toJson(input.metadata ?? {}),
     },
   );
   if (error) throw error;

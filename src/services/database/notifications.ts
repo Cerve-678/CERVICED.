@@ -9,6 +9,7 @@ import { logger } from "../../utils/logger";
 import type { ProviderAchievements } from "../../types/achievements";
 import { getSessionUser } from "./account";
 import { DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT, getMyProviderProfile, LIVE_SERVICE_DESCRIPTIONS_QUERY_LIMIT, SPECIALITY_USES_QUERY_LIMIT } from "./providers";
+import { fromJson, toJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // NOTIFICATIONS
@@ -49,7 +50,8 @@ export async function getMyNotifications(
     .limit(Math.min(Math.max(Math.trunc(limit), 1), 100));
 
   if (error) throw error;
-  return data ?? [];
+  // Free text in the database, held to the app's union types by CHECK constraints.
+  return (data ?? []) as DbNotification[];
 }
 
 type NotificationListener = {
@@ -290,7 +292,7 @@ async function mergeNotificationPreferences(patch: object): Promise<void> {
   const { userId, stored } = await readStoredNotificationPreferences();
   const { error } = await supabase
     .from("users")
-    .update({ notification_preferences: { ...stored, ...patch } })
+    .update({ notification_preferences: toJson({ ...stored, ...patch }) })
     .eq("id", userId);
   if (error) throw error;
 }
@@ -336,7 +338,7 @@ export async function markFullyBookedSeen(fillId: string): Promise<void> {
 export async function getMyProviderAchievements(): Promise<ProviderAchievements> {
   const { data, error } = await supabase.rpc('get_my_provider_achievements');
   if (error) throw error;
-  return data as ProviderAchievements;
+  return fromJson<ProviderAchievements>(data);
 }
 
 /** Persist the provider hat's notification switches, leaving the client's alone. */

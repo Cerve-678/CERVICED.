@@ -16,7 +16,9 @@ export async function getMyEventPlans(): Promise<DbEventPlan[]> {
     .order("event_date", { ascending: true });
 
   if (error) throw error;
-  return data ?? [];
+  // The hand-written row type is stricter than the table: these nullable
+  // columns all have defaults (now(), true, 0…) that never leave them null.
+  return (data ?? []) as DbEventPlan[];
 }
 
 /** Fetch tasks and checklist for an event plan */
@@ -41,7 +43,8 @@ export async function getEventPlanDetails(eventPlanId: string): Promise<{
   if (checklistResult.error) throw checklistResult.error;
 
   return {
-    tasks: tasksResult.data ?? [],
-    checklist: checklistResult.data ?? [],
+    // Hand-written row types, stricter than the tables' nullability (see above).
+    tasks: (tasksResult.data ?? []) as DbEventTask[],
+    checklist: (checklistResult.data ?? []) as DbEventChecklistItem[],
   };
 }
