@@ -9,6 +9,8 @@ import {
 import { FEE_POSSIBLE_STATUSES, feeCardNeededUntilMs } from '../_shared/bookingFeePlan.ts';
 import { londonWallTimeToUtcMs } from '../_shared/londonTime.ts';
 import { isLateClientCancel } from '../_shared/cancellationSettlement.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // A client's saved cards, for the Payment Methods screen.
 //
@@ -52,7 +54,7 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('client-saved-cards', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -173,7 +175,7 @@ Deno.serve(async (req: Request) => {
 
     return json({ error: 'Unknown action' }, 400);
   } catch (err) {
-    console.error(`[client-saved-cards] fatal: ${String(err)}`);
+    reportError(`[client-saved-cards] fatal: ${String(err)}`);
     // Friendly to the client, real reason in the logs (error-message-sweep).
     return json({ error: 'Could not load your saved cards. Please try again.' }, 500);
   }

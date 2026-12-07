@@ -8,6 +8,8 @@ import Stripe from 'npm:stripe@17.4.0';
 import { closeBankDispute, openBankDispute, updateBankDispute } from '../_shared/bankDispute.ts';
 import { sendSupportAlert } from '../_shared/supportAlert.ts';
 import { payoutFailedSupportEmail } from '../_shared/emailTemplates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Signed Stripe events reconcile checkout capture, refunds, connected-account
 // capabilities, and provider transfers. Always retrieve current Stripe state:
@@ -32,7 +34,7 @@ const admin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 );
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('stripe-webhook', async (req: Request) => {
   // Stripe only ever POSTs; no CORS/OPTIONS handling needed (it isn't a
   // browser caller).
   if (req.method !== 'POST') {
@@ -65,7 +67,7 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     // A bad signature is the security boundary of this endpoint — reject it,
     // real reason to logs only.
-    console.error(`[stripe-webhook] signature verification failed: ${String(err)}`);
+    reportError(`[stripe-webhook] signature verification failed: ${String(err)}`);
     return new Response('Invalid signature', { status: 400 });
   }
 
@@ -166,7 +168,7 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     // Returning 500 tells Stripe to retry later, which is what we want if a
     // handler failed transiently (DB blip). Real reason to logs.
-    console.error(`[stripe-webhook] handler for ${event.type} failed: ${String(err)}`);
+    reportError(`[stripe-webhook] handler for ${event.type} failed: ${String(err)}`);
     return new Response('Handler error', { status: 500 });
   }
 

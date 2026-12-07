@@ -34,6 +34,8 @@ import { manageBookingCancel, manageLinkStillOpen, providerNoticeHours } from '.
 import { formatBookingRef } from '../_shared/bookingDates.ts';
 import { londonWallTimeToUtcMs } from '../_shared/londonTime.ts';
 import { londonToday } from '../_shared/reminderEmailTiming.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -115,7 +117,7 @@ async function sessionUserId(authHeader: string | null): Promise<string | null> 
   return data.user.id;
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('manage-booking', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ code: 'bad_request' }, 405);
 
@@ -222,7 +224,7 @@ Deno.serve(async (req: Request) => {
         provider_id: booking.provider_id,
         recipient_role: 'client',
       });
-      if (noticeError) console.error(`[manage-booking] client notice for ${booking.id} failed: ${noticeError.message}`);
+      if (noticeError) reportError(`[manage-booking] client notice for ${booking.id} failed: ${noticeError.message}`);
       return json({ cancelled: true });
     }
 
@@ -272,7 +274,7 @@ Deno.serve(async (req: Request) => {
       providerHandle: provider?.has_gone_live === true && provider.slug ? provider.slug : null,
     });
   } catch (error) {
-    console.error(`[manage-booking] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    reportError(`[manage-booking] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ code: 'server_error' }, 500);
   }
 });

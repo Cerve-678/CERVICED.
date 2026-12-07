@@ -17,6 +17,8 @@ import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
 import { layoutTypeSvg, parseTypeRequest, type TypeFont } from '../_shared/typeImage.ts';
 import { typeLinkPayload, typeLinkSignatureOk, typeSecret } from '../_shared/typeSignature.ts';
 import { BAKBAK_ONE_LATIN_BASE64 } from './bakbakFont.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESVG_WASM = 'https://cdn.jsdelivr.net/npm/@resvg/resvg-wasm@2.6.2/index_bg.wasm';
 /** SHA-256 of that exact file (the npm package's own copy matches). The
@@ -39,7 +41,7 @@ function load(): Promise<TypeFont> {
   return ready;
 }
 
-Deno.serve(async (req) => {
+serveWithReporting('email-type', async (req) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Not found', { status: 404 });
   const params = new URL(req.url).searchParams;
   const request = parseTypeRequest(params);
@@ -66,7 +68,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     // A failed start (the WebAssembly download, say) shouldn't stick: try again next time.
     ready = null;
-    console.error('email-type failed', error instanceof Error ? error.message : error);
+    reportError('email-type failed', error instanceof Error ? error.message : error);
     return new Response('Could not draw', { status: 500 });
   }
 });

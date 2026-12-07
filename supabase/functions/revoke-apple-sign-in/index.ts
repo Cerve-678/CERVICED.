@@ -18,8 +18,9 @@
 //   APPLE_SIGN_IN_KEY_ID          the key's 10-character Key ID
 //   APPLE_SIGN_IN_PRIVATE_KEY     the .p8 file's contents (PEM, newlines kept)
 //   APPLE_BUNDLE_ID               optional, defaults to com.cerviced.app
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token';
 const APPLE_REVOKE_URL = 'https://appleid.apple.com/auth/revoke';
@@ -82,7 +83,7 @@ async function appleClientSecret(teamId: string, keyId: string, pem: string, cli
   return `${signingInput}.${base64Url(new Uint8Array(signature))}`;
 }
 
-serve(async (req) => {
+serveWithReporting('revoke-apple-sign-in', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
@@ -109,7 +110,7 @@ serve(async (req) => {
     const privateKey = Deno.env.get('APPLE_SIGN_IN_PRIVATE_KEY');
     const clientId = Deno.env.get('APPLE_BUNDLE_ID') || 'com.cerviced.app';
     if (!teamId || !keyId || !privateKey) {
-      console.error('[revoke-apple-sign-in] Apple key secrets are not set');
+      reportError('[revoke-apple-sign-in] Apple key secrets are not set');
       return json({ error: 'Apple sign-in revocation is not configured.' }, 500);
     }
 
@@ -127,7 +128,7 @@ serve(async (req) => {
     });
     const tokens = await tokenRes.json().catch(() => ({}));
     if (!tokenRes.ok || typeof tokens.refresh_token !== 'string') {
-      console.error('[revoke-apple-sign-in] code exchange failed', tokenRes.status, tokens?.error);
+      reportError('[revoke-apple-sign-in] code exchange failed', { status: tokenRes.status, error: tokens?.error });
       return json({ error: 'Apple did not accept the code.' }, 502);
     }
 
@@ -136,7 +137,7 @@ serve(async (req) => {
     const appleSub = typeof tokens.id_token === 'string' ? decodeJwtPayload(tokens.id_token).sub : null;
     const identitySub = appleIdentity.identity_data?.sub ?? appleIdentity.id;
     if (!appleSub || appleSub !== identitySub) {
-      console.error('[revoke-apple-sign-in] code belongs to a different Apple account', user.id);
+      reportError('[revoke-apple-sign-in] code belongs to a different Apple account', user.id);
       return json({ error: 'That Apple account is not the one linked to this account.' }, 403);
     }
 
@@ -151,13 +152,13 @@ serve(async (req) => {
       }),
     });
     if (!revokeRes.ok) {
-      console.error('[revoke-apple-sign-in] revoke failed', revokeRes.status, await revokeRes.text());
+      reportError('[revoke-apple-sign-in] revoke failed', { status: revokeRes.status, body: await revokeRes.text() });
       return json({ error: 'Apple did not revoke the link.' }, 502);
     }
 
     return json({ revoked: true });
   } catch (e) {
-    console.error('[revoke-apple-sign-in] unexpected error', e);
+    reportError('[revoke-apple-sign-in] unexpected error', e);
     return json({ error: 'Something went wrong.' }, 500);
   }
 });

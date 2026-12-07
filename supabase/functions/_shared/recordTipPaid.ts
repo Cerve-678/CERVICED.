@@ -1,5 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.100.0';
 import type Stripe from 'npm:stripe@17.4.0';
+import { reportError } from './reportError.ts';
 
 const PAYOUT_HOLD_MS = 24 * 60 * 60 * 1000;
 
@@ -24,14 +25,14 @@ export async function recordTipPaid(admin: SupabaseClient, stripe: Stripe, tipId
   if (intent.status !== 'succeeded') return false;
   const paid = intent.amount_received;
   if (intent.currency !== 'gbp' || intent.metadata.booking_tip_id !== tip.id || paid < 100 || paid > 50000) {
-    console.error(`[recordTipPaid] refusing intent ${intentId} for tip ${tip.id}: ${intent.currency} ${paid}, metadata tip ${intent.metadata.booking_tip_id}`);
+    reportError(`[recordTipPaid] refusing intent ${intentId} for tip ${tip.id}: ${intent.currency} ${paid}, metadata tip ${intent.metadata.booking_tip_id}`);
     return false;
   }
   // What Stripe actually took is the truth. If it differs from the ledger (a
   // race between two starts), record the real amount rather than leave a paid
   // tip unrecorded and its provider unpaid.
   if (paid !== tip.amount_pence) {
-    console.error(`[recordTipPaid] tip ${tip.id} ledger said ${tip.amount_pence}p, Stripe took ${paid}p; recording ${paid}p`);
+    reportError(`[recordTipPaid] tip ${tip.id} ledger said ${tip.amount_pence}p, Stripe took ${paid}p; recording ${paid}p`);
   }
 
   const { data: updated, error: updateError } = await admin.from('booking_tips').update({

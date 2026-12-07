@@ -11,6 +11,8 @@ import {
 } from '../_shared/cancellationSettlement.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Live in Stripe TEST mode from 2026-10-03 (security-reviewed; migration
 // 20261003100000 adds the partially_refunded status, the booking_refunds
@@ -77,7 +79,7 @@ function noticeHours(cancellationNoticeHours: unknown, policies: Record<string, 
   }
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('apply-cancellation-refund', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
@@ -244,7 +246,7 @@ Deno.serve(async (req: Request) => {
             } catch (err) {
               // No transfer went out: give the deduction back so the provider still owes it.
               const { error: releaseErr } = await admin.rpc('release_provider_shortfalls', { p_payout_id: payout.id });
-              if (releaseErr) console.error(`[apply-cancellation-refund] could not give back shortfall deductions on ${payout.id}: ${String(releaseErr)}`);
+              if (releaseErr) reportError(`[apply-cancellation-refund] could not give back shortfall deductions on ${payout.id}: ${String(releaseErr)}`);
               throw err;
             }
           }
@@ -317,7 +319,7 @@ Deno.serve(async (req: Request) => {
     await notifySettlement(booking, provider, keptAs, hours, settlement, movedLate, settlement.depositRuleOnly, topUp);
     return json({ status: 'settled', clientRefundPence: settlement.clientRefundPence, providerKeepPence: settlement.providerKeepPence }, 200);
   } catch (err) {
-    console.error(`[apply-cancellation-refund] fatal: ${String(err)}`);
+    reportError(`[apply-cancellation-refund] fatal: ${String(err)}`);
     return json({ error: 'Could not settle the cancellation. Please try again.' }, 500);
   }
 });
@@ -345,7 +347,7 @@ async function notifySettlement(
   const { count, error: seenErr } = await admin.from('notifications')
     .select('id', { count: 'exact', head: true })
     .eq('booking_id', booking.id).eq('type', 'cancellation_settled');
-  if (seenErr) console.error(`[apply-cancellation-refund] notification check failed: ${String(seenErr.message ?? seenErr)}`);
+  if (seenErr) reportError(`[apply-cancellation-refund] notification check failed: ${String(seenErr.message ?? seenErr)}`);
   if ((count ?? 0) > 0) return;
   const kept = `£${(settlement.providerKeepPence / 100).toFixed(2)}`;
   const what = keptAs === 'amount' ? kept : keptAs === 'half' ? `${kept}, half the price,` : `the ${kept} deposit`;
@@ -392,7 +394,7 @@ async function notifySettlement(
     },
   ];
   const { error } = await admin.from('notifications').insert(rows);
-  if (error) console.error(`[apply-cancellation-refund] settled but notification failed: ${String(error.message ?? error)}`);
+  if (error) reportError(`[apply-cancellation-refund] settled but notification failed: ${String(error.message ?? error)}`);
 }
 
 /** "Sat 15 Nov, 11:00" in UK time. */

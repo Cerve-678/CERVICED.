@@ -13,11 +13,12 @@
 // The website inserts with the public anon key and has no rate limit of its
 // own, so this stops emailing after OVERALL_MAX sign-ups in an hour. The
 // sign-ups are all still saved; only the emails stop.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { sendSupportAlert } from '../_shared/supportAlert.ts';
 import { waitlistSignupEmail } from '../_shared/emailTemplates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const OVERALL_MAX = 30;
 const WINDOW_MS = 60 * 60 * 1000;
@@ -34,7 +35,7 @@ function oneLine(value: string | null | undefined): string | null {
   return v || null;
 }
 
-serve(async (req) => {
+serveWithReporting('send-waitlist-signup-email', async (req) => {
   if (req.method !== 'POST') return json({ error: 'Not allowed.' }, 405);
   if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
     return json({ error: 'Not allowed.' }, 403);
@@ -61,7 +62,7 @@ serve(async (req) => {
     if (!signup) return json({ error: 'Unknown sign-up.' }, 404);
 
     if ((count ?? 0) > OVERALL_MAX) {
-      console.error(`[waitlist-email] ${count} sign-ups in the last hour; not emailing ${signupId}`);
+      reportError(`[waitlist-email] ${count} sign-ups in the last hour; not emailing ${signupId}`);
       return json({ sent: false, reason: 'hourly limit' });
     }
 
@@ -80,7 +81,7 @@ serve(async (req) => {
     const sent = await sendSupportAlert({ ...mail, replyTo: email || undefined }, 'waitlist-email');
     return json({ sent });
   } catch (error) {
-    console.error('[waitlist-email] failed:', error);
+    reportError('[waitlist-email] failed:', error);
     return json({ error: 'Something went wrong.' }, 500);
   }
 });

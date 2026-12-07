@@ -3,6 +3,8 @@ import { planRefund } from '../_shared/refundPlan.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Step 4 of the Connect build: refunds. Provider-initiated or admin, never
 // automatic for a client cancellation (apply-cancellation-refund owns that).
@@ -55,7 +57,7 @@ interface RequestBody {
   requestId?: string;
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('refund-payment', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -222,7 +224,7 @@ Deno.serve(async (req: Request) => {
 
     return json({ status: 'refunded', refundId: refund.id, amount: refund.amount }, 200);
   } catch (err) {
-    console.error(`[refund-payment] fatal: ${String(err)}`);
+    reportError(`[refund-payment] fatal: ${String(err)}`);
     return json({ error: 'Could not process the refund. Please try again.' }, 500);
   }
 });

@@ -1,4 +1,3 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   BOOKING_BUNDLE_TYPES,
@@ -7,6 +6,8 @@ import {
   isBundleCandidate,
   type SiblingNotification,
 } from '../_shared/bookingPushBundle.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { flushReports, reportError } from '../_shared/reportError.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -76,15 +77,18 @@ async function pollReceiptAndLog(
         console.log(`[push] receipt ok ticket=${ticketId} user=${userId}`);
       } else {
         // status === 'error' — the previously-invisible delivery failure
-        console.error(
+        const line =
           `[push] receipt ERROR ticket=${ticketId} user=${userId} ` +
-            `apns=${receipt?.details?.error ?? 'unknown'} msg=${receipt?.message ?? ''}`,
-        );
+          `apns=${receipt?.details?.error ?? 'unknown'} msg=${receipt?.message ?? ''}`;
+        // DeviceNotRegistered is expected (the app was removed): handlePushError
+        // clears the token, so it's a log line, not a failure to report.
+        if (receipt?.details?.error === 'DeviceNotRegistered') console.warn(line);
+        else reportError(line);
         await handlePushError(supabase, userId, pushToken, receipt?.details?.error);
       }
       return;
     } catch (e) {
-      console.error(`[push] receipt poll attempt ${attempt} failed: ${String(e)}`);
+      reportError(`[push] receipt poll attempt ${attempt} failed: ${String(e)}`);
     }
   }
   console.warn(
@@ -110,7 +114,7 @@ async function handlePushError(
       .eq('id', userId)
       .eq('push_token', pushToken);
     if (error) {
-      console.error(`[push] failed clearing dead token user=${userId}: ${error.message}`);
+      reportError(`[push] failed clearing dead token user=${userId}: ${error.message}`);
     } else {
       console.warn(`[push] cleared DeviceNotRegistered token user=${userId}`);
     }
@@ -330,12 +334,12 @@ async function alreadyBuzzedForBooking(
     );
     return buzzedEarlier({ id: record.id, claimedAt }, siblings, allowed);
   } catch (e) {
-    console.error(`[push] booking bundle check failed notification=${record.id}: ${String(e)}`);
+    reportError(`[push] booking bundle check failed notification=${record.id}: ${String(e)}`);
     return false;
   }
 }
 
-serve(async (req) => {
+serveWithReporting('send-push-notification', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -376,7 +380,7 @@ serve(async (req) => {
     );
 
     if (claimError) {
-      console.error(
+      reportError(
         `[push] claim failed notification=${payload.record.id}: ${claimError.message}`,
       );
       return new Response(JSON.stringify({ error: 'claim_failed' }), {
@@ -500,16 +504,18 @@ serve(async (req) => {
     // --- Surface the delivery outcome instead of failing silently ---
     if (ticket?.status === 'error') {
       // Rejected at the /send stage (e.g. malformed token, DeviceNotRegistered)
-      console.error(
+      const line =
         `[push] send ERROR user=${user_id} ` +
-          `err=${ticket?.details?.error ?? 'unknown'} msg=${ticket?.message ?? ''}`,
-      );
+        `err=${ticket?.details?.error ?? 'unknown'} msg=${ticket?.message ?? ''}`;
+      if (ticket?.details?.error === 'DeviceNotRegistered') console.warn(line);
+      else reportError(line);
       await handlePushError(supabase, user_id, pushToken, ticket?.details?.error);
     } else if (ticket?.id) {
       console.log(`[push] send ok user=${user_id} ticket=${ticket.id} — polling receipt`);
       // Poll the receipt so APNs/FCM errors reach the logs. Use waitUntil so it
       // runs after the response and isn't cut off by the pg_net 5s caller timeout.
-      const receiptWork = pollReceiptAndLog(supabase, ticket.id, user_id, pushToken);
+      // It runs after the response, so it sends its own reports when it ends.
+      const receiptWork = pollReceiptAndLog(supabase, ticket.id, user_id, pushToken).finally(flushReports);
       // @ts-ignore  EdgeRuntime is provided by the Supabase Edge runtime
       if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime?.waitUntil) {
         // @ts-ignore
@@ -523,7 +529,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[push] fatal: ${String(err)}`);
+    reportError(`[push] fatal: ${String(err)}`);
     return new Response(JSON.stringify({ error: String(err) }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

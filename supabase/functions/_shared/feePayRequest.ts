@@ -3,6 +3,7 @@ import type Stripe from 'npm:stripe@17.4.0';
 import { feePaymentRequestEmail } from './emailTemplates.ts';
 import { isRetryableDecline, nextRetryAt } from './feeRetrySchedule.ts';
 import { feeKindLabel, type FeeKind } from './bookingFeePlan.ts';
+import { reportError } from './reportError.ts';
 export { isRetryableDecline, termsAllowRetries } from './feeRetrySchedule.ts';
 
 // Late/no-show fees the saved card couldn't pay (user decisions 2026-10-19,
@@ -95,7 +96,7 @@ export async function requestClientPayment(
 
   if (args.failedIntentId && args.failedIntentId !== intentId) {
     await stripe.paymentIntents.cancel(args.failedIntentId).catch((err) => {
-      console.error(`[feePayRequest] could not cancel failed intent ${args.failedIntentId}: ${String(err)}`);
+      reportError(`[feePayRequest] could not cancel failed intent ${args.failedIntentId}: ${String(err)}`);
     });
   }
 
@@ -113,7 +114,7 @@ export async function requestClientPayment(
     recipient_role: 'client',
     metadata: { fee_charge_id: fee.id, amount_pence: fee.amount_pence, kind: fee.kind },
   });
-  if (notifyError) console.error(`[feePayRequest] notification failed for ${fee.id}: ${String(notifyError.message ?? notifyError)}`);
+  if (notifyError) reportError(`[feePayRequest] notification failed for ${fee.id}: ${String(notifyError.message ?? notifyError)}`);
 
   await emailClient(admin, fee, {
     amount, providerName: args.providerName, service: args.serviceName ?? 'your appointment',
@@ -142,9 +143,9 @@ async function emailClient(
       headers: { Authorization: `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: FROM_EMAIL, to: user.email, subject, html }),
     });
-    if (!res.ok) console.error(`[feePayRequest] email for ${fee.id} failed: ${await res.text()}`);
+    if (!res.ok) reportError(`[feePayRequest] email for ${fee.id} failed: ${await res.text()}`);
   } catch (err) {
-    console.error(`[feePayRequest] email for ${fee.id} failed: ${String(err)}`);
+    reportError(`[feePayRequest] email for ${fee.id} failed: ${String(err)}`);
   }
 }
 
@@ -171,7 +172,7 @@ export async function recordFeePaid(
   const intent = await stripe.paymentIntents.retrieve(intentId, { expand: ['latest_charge.balance_transaction'] });
   if (intent.status !== 'succeeded' || intent.amount_received !== fee.amount_pence ||
       intent.currency !== 'gbp' || intent.metadata?.fee_charge_id !== fee.id) {
-    console.error(`[feePayRequest] intent ${intentId} doesn't match fee ${fee.id}; not recorded`);
+    reportError(`[feePayRequest] intent ${intentId} doesn't match fee ${fee.id}; not recorded`);
     return null;
   }
 
@@ -213,7 +214,7 @@ export async function lapseFeePayRequests(admin: SupabaseClient, stripe: Stripe,
         `Your client didn't pay the ${feeLabel(fee.kind)} within ${PAY_REQUEST_DAYS} days, so the request has closed. Nothing was taken.`);
       lapsed++;
     } catch (err) {
-      console.error(`[feePayRequest] could not lapse ${fee.id}: ${String(err)}`);
+      reportError(`[feePayRequest] could not lapse ${fee.id}: ${String(err)}`);
     }
   }
   return lapsed;
@@ -235,7 +236,7 @@ export async function closeFeeRequest(
       const recorded = fee.payment_intent_id ? await recordFeePaid(admin, stripe, fee.id, fee.payment_intent_id) : null;
       // Paid some other way (e.g. a Stripe customer credit balance): no card
       // payment to record, so it needs a person to look at it.
-      if (!recorded) console.error(`[feePayRequest] invoice ${invoice.id} is paid but fee ${fee.id} couldn't be recorded — check it by hand`);
+      if (!recorded) reportError(`[feePayRequest] invoice ${invoice.id} is paid but fee ${fee.id} couldn't be recorded — check it by hand`);
       return 'paid';
     }
     if (invoice.status === 'open') {
@@ -266,7 +267,7 @@ async function notifyProvider(
 ): Promise<void> {
   const { data: provider, error } = await admin.from('providers').select('user_id').eq('id', fee.provider_id).maybeSingle();
   if (error || !provider?.user_id) {
-    console.error(`[feePayRequest] no provider user for ${fee.provider_id}: ${String(error?.message ?? 'missing')}`);
+    reportError(`[feePayRequest] no provider user for ${fee.provider_id}: ${String(error?.message ?? 'missing')}`);
     return;
   }
   const { error: notifyError } = await admin.from('notifications').insert({
@@ -281,7 +282,7 @@ async function notifyProvider(
     recipient_role: 'provider',
     metadata: { fee_charge_id: fee.id, amount_pence: fee.amount_pence, kind: fee.kind },
   });
-  if (notifyError) console.error(`[feePayRequest] ${type} notification failed for ${fee.id}: ${String(notifyError.message ?? notifyError)}`);
+  if (notifyError) reportError(`[feePayRequest] ${type} notification failed for ${fee.id}: ${String(notifyError.message ?? notifyError)}`);
 }
 
 /**
@@ -305,7 +306,7 @@ export async function retryDueFees(admin: SupabaseClient, stripe: Stripe, limit:
       if (outcome === 'failed') failed++;
     } catch (err) {
       // One bad row must not stop the rest; it's picked up again next run.
-      console.error(`[feePayRequest] retry of ${fee.id} errored: ${String(err)}`);
+      reportError(`[feePayRequest] retry of ${fee.id} errored: ${String(err)}`);
     }
   }
   return { paid, failed };
@@ -392,7 +393,7 @@ async function notifyClient(
     recipient_role: 'client',
     metadata: { fee_charge_id: fee.id, amount_pence: fee.amount_pence, kind: fee.kind, ...extra },
   });
-  if (error) console.error(`[feePayRequest] ${type} notification failed for ${fee.id}: ${String(error.message ?? error)}`);
+  if (error) reportError(`[feePayRequest] ${type} notification failed for ${fee.id}: ${String(error.message ?? error)}`);
 }
 
 /** How long a fee row may sit at 'processing' before it counts as stuck.
@@ -434,7 +435,7 @@ export async function settleStuckFees(admin: SupabaseClient, stripe: Stripe, lim
       if (outcome === 'charged') charged++;
       if (outcome === 'released') released++;
     } catch (err) {
-      console.error(`[feePayRequest] could not settle stuck fee ${fee.id}: ${String(err)}`);
+      reportError(`[feePayRequest] could not settle stuck fee ${fee.id}: ${String(err)}`);
     }
   }
   return { charged, released };

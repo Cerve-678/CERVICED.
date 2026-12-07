@@ -18,7 +18,6 @@
 // reminder switch, group bookings and the reminder throttle.
 //
 // CALLER: the service role only, as send-booking-confirmation.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   addressSharedEmail,
@@ -33,6 +32,8 @@ import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
 import { manageBookingUrl } from '../_shared/manageLink.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -63,7 +64,7 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-serve(async (req) => {
+serveWithReporting('send-booking-update-email', async (req) => {
   try {
     if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
       return json({ error: 'This endpoint is called by the database only.' }, 403);
@@ -209,7 +210,7 @@ serve(async (req) => {
         // Not sent: release it so the next notification can try again.
         const { error: releaseError } = await supabase
           .from('booking_info_packs').update({ emailed_at: null }).eq('id', pack.id);
-        if (releaseError) console.error(`[booking-update-email] releasing info pack ${pack.id} failed: ${releaseError.message}`);
+        if (releaseError) reportError(`[booking-update-email] releasing info pack ${pack.id} failed: ${releaseError.message}`);
       }
       return json({ sent, type });
     }
@@ -283,7 +284,7 @@ serve(async (req) => {
     // One email per notification row, however often this is called.
     return await send(booking.customer_email, { ...mail, idempotencyKey: `booking-update-${notification.id}` }, type);
   } catch (error) {
-    console.error(`[booking-update-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    reportError(`[booking-update-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
@@ -299,7 +300,7 @@ async function send(to: string, mail: Mail, type: EmailedType): Promise<Response
     body: JSON.stringify({ from: FROM_EMAIL, to, subject: mail.subject, html: mail.html }),
   });
   if (!res.ok) {
-    console.error(`[booking-update-email] ${type} ${mail.idempotencyKey} failed: ${await res.text()}`);
+    reportError(`[booking-update-email] ${type} ${mail.idempotencyKey} failed: ${await res.text()}`);
     return json({ error: 'Send failed.' }, 502);
   }
   return json({ sent: true, type });

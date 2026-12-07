@@ -19,7 +19,6 @@
 // service_role_key. Checked with isServiceRoleRequest(), which accepts either
 // key format the project has; an exact string compare is what 403'd every
 // release-payouts run (2026-10-11).
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   LINK_ONLY_GO_LIVE_STEPS,
@@ -27,6 +26,8 @@ import {
   linkOnlyLiveEmail,
 } from '../_shared/emailTemplates.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const FROM_EMAIL = 'CERVICED <noreply@cerviced.co>';
@@ -41,7 +42,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-serve(async (req) => {
+serveWithReporting('send-link-only-email', async (req) => {
   try {
     if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
       return json({ error: 'This endpoint is called by the database only.' }, 403);
@@ -145,13 +146,13 @@ serve(async (req) => {
 
     if (!res.ok) {
       const errText = await res.text();
-      console.error(`[link-only-email] ${kind} for ${userId} failed: ${errText}`);
+      reportError(`[link-only-email] ${kind} for ${userId} failed: ${errText}`);
       return json({ error: 'Send failed.' }, 502);
     }
 
     return json({ sent: true });
   } catch (error) {
-    console.error(`[link-only-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    reportError(`[link-only-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: 'Unexpected error.' }, 500);
   }
 });

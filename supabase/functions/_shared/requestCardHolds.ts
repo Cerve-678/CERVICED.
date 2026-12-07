@@ -2,6 +2,7 @@ import type Stripe from 'npm:stripe@17.4.0';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.100.0';
 import { escapeHtml } from './escapeHtml.ts';
 import { sendSupportAlert } from './supportAlert.ts';
+import { reportError } from './reportError.ts';
 
 // One card hold per request in a checkout, charged only when its provider
 // accepts. See supabase/migrations/20261116100000_request_card_hold.sql for
@@ -66,7 +67,7 @@ async function cancelQuietly(stripe: Stripe, intentId: string, holdId: string): 
   try {
     await stripe.paymentIntents.cancel(intentId, {}, { idempotencyKey: `request_hold_cancel_${holdId}` });
   } catch (err) {
-    console.error(`[requestCardHolds] could not cancel ${intentId} for hold ${holdId}: ${String(err)}`);
+    reportError(`[requestCardHolds] could not cancel ${intentId} for hold ${holdId}: ${String(err)}`);
   }
 }
 
@@ -142,7 +143,7 @@ export async function placeRequestHolds(
   // with requests; if it does, the request was never sent and the client is
   // told plainly rather than left waiting.
   if (!customer || !paymentMethod) {
-    console.error(`[requestCardHolds] ${sheetIntent.id} has no saved card to hold ${holds.length} request(s) on`);
+    reportError(`[requestCardHolds] ${sheetIntent.id} has no saved card to hold ${holds.length} request(s) on`);
     for (const hold of holds) await recordPlaced(admin, stripe, hold.id, null, 'failed');
     return;
   }
@@ -293,7 +294,7 @@ export async function sweepRequestHolds(admin: SupabaseClient, stripe: Stripe): 
       await placeRequestHolds(admin, stripe, await stripe.paymentIntents.retrieve(intentId));
       count('placed');
     } catch (err) {
-      console.error(`[requestCardHolds] sweep placement for ${intentId}: ${String(err)}`);
+      reportError(`[requestCardHolds] sweep placement for ${intentId}: ${String(err)}`);
       count('place_failed');
     }
   }
@@ -306,7 +307,7 @@ export async function sweepRequestHolds(admin: SupabaseClient, stripe: Stripe): 
     try {
       count(`check_${await checkRequestHold(admin, stripe, row.id as string)}`);
     } catch (err) {
-      console.error(`[requestCardHolds] sweep check for ${row.id}: ${String(err)}`);
+      reportError(`[requestCardHolds] sweep check for ${row.id}: ${String(err)}`);
       count('check_failed');
     }
   }
@@ -322,7 +323,7 @@ export async function sweepRequestHolds(admin: SupabaseClient, stripe: Stripe): 
     try {
       count(await settleRequestHold(admin, stripe, row.id as string));
     } catch (err) {
-      console.error(`[requestCardHolds] sweep settle for ${row.id}: ${String(err)}`);
+      reportError(`[requestCardHolds] sweep settle for ${row.id}: ${String(err)}`);
       count('settle_failed');
     }
   }

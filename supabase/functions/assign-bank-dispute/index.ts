@@ -1,6 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
 import { takeBackForDispute } from '../_shared/bankDispute.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // An admin's answer to "which booking(s) is this bank dispute about?", for a
 // dispute whose amount matched no booking on the payment (_shared/disputePlan.ts).
@@ -41,7 +43,7 @@ interface RequestBody {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('assign-bank-dispute', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -93,7 +95,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ ok: true }, 200);
   } catch (err) {
-    console.error(`[assign-bank-dispute] failed: ${String(err)}`);
+    reportError(`[assign-bank-dispute] failed: ${String(err)}`);
     return json({ error: "Couldn't finish that. Nothing is taken twice; try again." }, 500);
   }
 });

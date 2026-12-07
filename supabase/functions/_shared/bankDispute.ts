@@ -8,6 +8,7 @@ import {
   combineDisputeVerdicts, type DisputeCandidate, type DisputePayoutVerdict, disputePayoutVerdict,
   planDisputeAttribution,
 } from './disputePlan.ts';
+import { reportError } from './reportError.ts';
 
 // Bank disputes (chargebacks), booking by booking. One checkout is one card
 // payment that can pay several providers; a dispute takes money back only
@@ -335,7 +336,7 @@ async function describeBookings(admin: SupabaseClient, bookingIds: string[]): Pr
     .select('id, service_name_snapshot, provider_name_snapshot, booking_date, amount_paid')
     .in('id', bookingIds).limit(50);
   if (error || !data) {
-    console.error(`[bank-dispute] couldn't describe bookings for an alert: ${String(error)}`);
+    reportError(`[bank-dispute] couldn't describe bookings for an alert: ${String(error)}`);
     return bookingIds;
   }
   return data.map(b => `${b.service_name_snapshot ?? 'Booking'} with ${b.provider_name_snapshot ?? 'a provider'}, ${b.booking_date ?? ''}, ${money(pence(b.amount_paid))} (${b.id})`);

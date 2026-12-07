@@ -2,6 +2,7 @@ import type Stripe from 'npm:stripe@17.4.0';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.100.0';
 import { chargeWasApproved } from './checkoutCharge.ts';
 import { placeRequestHolds } from './requestCardHolds.ts';
+import { reportError } from './reportError.ts';
 
 // What the client paid with, in the app's own vocabulary
 // (paymentPresentation.ts PAYMENT_METHOD_LABELS), so receipts and booking
@@ -30,7 +31,7 @@ async function recordPaymentMethod(admin: SupabaseClient, stripe: Stripe, intent
       .eq('payment_intent_id', intent.id).is('payment_method', null);
     if (error) throw error;
   } catch (err) {
-    console.error(`[settleCheckout] could not record payment method for ${intent.id}: ${String(err)}`);
+    reportError(`[settleCheckout] could not record payment method for ${intent.id}: ${String(err)}`);
   }
 }
 
@@ -47,7 +48,7 @@ async function recordOutcome(admin: SupabaseClient, batchId: string, outcome: Ch
   const { error } = await admin.rpc('record_checkout_outcome', {
     p_checkout_batch_id: batchId, p_outcome: outcome,
   });
-  if (error) console.error(`[settleCheckout] could not record ${outcome} for ${batchId}: ${String(error.message ?? error)}`);
+  if (error) reportError(`[settleCheckout] could not record ${outcome} for ${batchId}: ${String(error.message ?? error)}`);
 }
 
 // A cancelled payment says something to the client only if the card had been
@@ -76,7 +77,7 @@ async function placeHoldsQuietly(admin: SupabaseClient, stripe: Stripe, intent: 
   try {
     await placeRequestHolds(admin, stripe, intent);
   } catch (err) {
-    console.error(`[settleCheckout] request holds for ${intent.id} not all placed yet: ${String(err)}`);
+    reportError(`[settleCheckout] request holds for ${intent.id} not all placed yet: ${String(err)}`);
   }
 }
 
