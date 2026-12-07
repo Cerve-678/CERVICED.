@@ -198,10 +198,27 @@ export function buildLocationTerms(phrase: string): string[] {
   });
 }
 
+// Words a client runs straight onto the category ("lashtech", "nailbar",
+// "browlift"). Only these complete a joined word, so "lashing" or "skinny"
+// never reads as a category.
+const TRADE_SUFFIXES = [
+  'tech', 'techs', 'technician', 'technicians', 'artist', 'artists', 'specialist', 'specialists',
+  'stylist', 'stylists', 'studio', 'salon', 'bar', 'lift', 'lifts',
+];
+
 function detectCategory(query: string): ServiceCategory | null {
   const lower = ` ${query.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  const words = new Set(lower.trim().split(' '));
   for (const [category, keywords] of CATEGORY_KEYWORDS) {
-    if (keywords.some(k => lower.includes(` ${k.replace(/-/g, ' ')} `))) return category;
+    const found = keywords.some(k => {
+      const spaced = k.replace(/-/g, ' ');
+      const joined = spaced.replace(/ /g, '');
+      // As typed ("lash tech"), run together ("nailart"), or joined to a trade word ("lashtech").
+      return lower.includes(` ${spaced} `)
+        || words.has(joined)
+        || TRADE_SUFFIXES.some(suffix => words.has(joined + suffix));
+    });
+    if (found) return category;
   }
   return null;
 }

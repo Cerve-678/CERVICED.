@@ -41,20 +41,43 @@ const coveredBy = (file) => {
 const missing = [];
 const uncovered = [];
 
+// The live-schema baseline (supabase/baseline/, added 2026-12-07) is the other
+// way an entry can be covered: the objects it created are in the baseline, and
+// anything it removed is absent. An entry whose work no longer exists live, or
+// was data-only, is marked `retired` with the reason.
+const baseline = manifest.baseline ?? null;
+const baselineText =
+  baseline && (await exists(baseline.file)) ? await readFile(path.join(root, baseline.file), 'utf8') : null;
+
+const inBaseline = (migration) => {
+  if (!baselineText || !Array.isArray(migration.baselineObjects) || migration.baselineObjects.length === 0) return false;
+  const present = migration.baselineObjects.every((o) => baselineText.includes(o));
+  const absent = (migration.baselineAbsent ?? []).every((o) => !baselineText.includes(o));
+  return present && absent;
+};
+
+const retired = [];
+const viaBaseline = [];
+
 for (const migration of migrations) {
   if (!(await exists(migration.file))) {
     missing.push(migration);
     continue;
   }
-  if (!coveredBy(migration.file)) uncovered.push(migration);
+  if (migration.retired) retired.push(migration);
+  else if (coveredBy(migration.file)) continue;
+  else if (inBaseline(migration)) viaBaseline.push(migration);
+  else uncovered.push(migration);
 }
 
 const present = migrations.length - missing.length;
 console.log(`Migration inventory: ${migrations.length} required files`);
 console.log(`Present in repository: ${present}`);
 console.log(`Missing from repository: ${missing.length}`);
-console.log(`Represented in the canonical supabase/migrations/ chain: ${present - uncovered.length}`);
-console.log(`Not represented in the chain: ${uncovered.length}`);
+console.log(`Represented in the canonical supabase/migrations/ chain: ${present - uncovered.length - viaBaseline.length - retired.length}`);
+console.log(`Represented in the live-schema baseline: ${viaBaseline.length}`);
+console.log(`Retired (no longer live, or data-only): ${retired.length}`);
+console.log(`Not represented anywhere: ${uncovered.length}`);
 
 if (uncovered.length > 0) {
   console.log(
@@ -73,6 +96,17 @@ if (missing.length > 0) {
   for (const migration of missing) {
     console.error(`- ${migration.file}: ${migration.note ?? migration.area}`);
   }
+  process.exitCode = 1;
+}
+
+if (uncovered.length === 0 && missing.length === 0 && baseline && !baseline.provenInCleanEnvironment) {
+  console.error(
+    `\nUNPROVEN: every entry is covered, through ${baseline.file}, but that\n` +
+      'baseline has not yet been applied to a clean Supabase environment\n' +
+      '(supabase start, which needs Docker) and checked with verify:live-contract.\n' +
+      'Until then it is the best record of production, not a tested rebuild.\n' +
+      'See supabase/README.md. Do not silence this failure.',
+  );
   process.exitCode = 1;
 }
 

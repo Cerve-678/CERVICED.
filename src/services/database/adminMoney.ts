@@ -7,6 +7,7 @@ import type { RefundRequest, RefundRequestStatus } from "../../types/booking";
 import { cancellationNoticeHours } from "../../utils/policyDisplay";
 import type { AdminBankDispute, AdminMoneyOverview } from "../../types/adminMoney";
 import type { AdminDashboardOverview, AdminDashboardPeriod } from "../../types/adminDashboard";
+import { fromJson } from "./json";
 
 // ── Admin Money screen (admin_users accounts only) ─────────────────────────
 // The server enforces who is an admin; these just call it. An admin approves
@@ -220,7 +221,7 @@ export async function getAdminBankDisputes(): Promise<AdminBankDispute[]> {
   const { data, error } = await supabase.rpc('admin_bank_disputes');
   if (error) throw error;
   if (!Array.isArray(data)) throw new Error('The dispute list came back in an unexpected shape.');
-  return data as AdminBankDispute[];
+  return fromJson<AdminBankDispute[]>(data);
 }
 
 /** An admin's answer to which booking(s) a bank dispute is about. Takes the

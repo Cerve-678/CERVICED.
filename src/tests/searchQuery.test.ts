@@ -80,4 +80,15 @@ describe('search intent', () => {
     expect(parseSearchQuery('lip filler 2ml')).toMatchObject({ serviceText: 'lip filler 2ml', maxPrice: null });
     expect(parseSearchQuery('lace frontal 13x6').maxPrice).toBeNull();
   });
+  it('knows the category when its word is joined to the trade ("lashtech", "nailart")', () => {
+    expect(parseSearchQuery('lashtech in liverpool')).toMatchObject({ locationTerms: ['liverpool'], categoryHint: 'LASHES' });
+    expect(parseSearchQuery('nailtech liverpool').categoryHint).toBe('NAILS');
+    expect(parseSearchQuery('browtechs').categoryHint).toBe('BROWS');
+    expect(parseSearchQuery('lashlift near me').categoryHint).toBe('LASHES');
+    expect(parseSearchQuery('nailart').categoryHint).toBe('NAILS');
+    expect(parseSearchQuery('makeupartist in leeds').categoryHint).toBe('MUA');
+    // Only a trade word completes it: a longer word that merely starts the same isn't the category.
+    expect(parseSearchQuery('lashing').categoryHint).toBeNull();
+    expect(parseSearchQuery('skinny').categoryHint).toBeNull();
+  });
 });

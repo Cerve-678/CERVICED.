@@ -7,6 +7,7 @@ import { getSessionUser } from "./account";
 import { getMyProviderProfile } from "./providers";
 import { sendProviderClientNotifications } from "./services";
 import { mapIntakeForm } from "./providerDetails";
+import { fromJson, toJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
 // INTAKE FORMS
@@ -92,7 +93,7 @@ export async function getMyProviderTermsText(): Promise<string> {
     .eq("is_terms", true)
     .maybeSingle();
   if (error) throw error;
-  const questions = (data?.questions ?? []) as IntakeFormQuestion[];
+  const questions = fromJson<IntakeFormQuestion[] | null>(data?.questions) ?? [];
   return questions
     .filter(question => question.type === "policy" && (question.body ?? "").trim() !== "")
     .map(question => (question.body ?? "").trim())
@@ -116,7 +117,7 @@ export async function saveMyProviderTermsText(body: string): Promise<void> {
   if (existing) {
     const { error } = await supabase
       .from("provider_form_library")
-      .update({ questions, updated_at: new Date().toISOString() })
+      .update({ questions: toJson(questions), updated_at: new Date().toISOString() })
       .eq("id", existing.id);
     if (error) throw error;
     return;
@@ -125,7 +126,7 @@ export async function saveMyProviderTermsText(body: string): Promise<void> {
   const { error } = await supabase.from("provider_form_library").insert({
     provider_id: provider.id,
     title: "Terms & Conditions",
-    questions,
+    questions: toJson(questions),
     service_names: [],
     auto_send: false,
     requires_signature: false,
@@ -188,7 +189,7 @@ export async function saveFormToLibrary(params: {
     .insert({
       provider_id: provider.id,
       title: params.title,
-      questions: params.questions,
+      questions: toJson(params.questions),
       service_names: params.serviceNames,
       auto_send: params.autoSend,
       requires_signature: params.requiresSignature,
@@ -272,7 +273,7 @@ export async function sendLibraryFormToBookings(
   if (libraryRead.error || !lf) throw new Error("Library form not found");
   // Never send a client an empty form (formProblem gives the screen the
   // reason; this is the last stop).
-  const problem = formProblem((lf.questions ?? []) as IntakeFormQuestion[]);
+  const problem = formProblem(fromJson<IntakeFormQuestion[] | null>(lf.questions) ?? []);
   if (problem) throw new Error(problem);
   const already = new Set(bookingsHoldingForm(sentRows, libraryFormId, lf.title));
 
@@ -404,7 +405,7 @@ export async function createIntakeForm(
       provider_id: providerId,
       client_user_id: clientUserId,
       title,
-      questions,
+      questions: toJson(questions),
     })
     .select()
     .single();

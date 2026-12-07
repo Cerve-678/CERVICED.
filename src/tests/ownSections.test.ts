@@ -124,7 +124,7 @@ describe('own sections on the profile', () => {
   });
 
   it('is saved cleaned with the agreement time, only when it changed, and only once agreed', () => {
-    expect(readDatabaseLayer()).toMatch(/update\(\{ profile_sections: \{ \.\.\.normalizeOwnSections\(sections\), agreedAt \} \}\)/);
+    expect(readDatabaseLayer()).toMatch(/update\(\{ profile_sections: toJson\(\{ \.\.\.normalizeOwnSections\(sections\), agreedAt \}\) \}\)/);
     const screen = read('screens/provider/PoliciesScreen.tsx');
     expect(screen).toMatch(/const ownChanged = ownSectionsChanged\(ownDraft, loadedOwn\)/);
     expect(screen).toMatch(/if \(ownChanged && !termsAcknowledged\) \{/);

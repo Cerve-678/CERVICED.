@@ -9,6 +9,7 @@ import { type BankDisputeState, type BankDisputeStateRow, bankDisputeStates } fr
 import type { ProviderBookingTip } from "../../features/provider-bookings/tipPresentation";
 import { getSessionUser, invalidateOwnProviderIds } from "./account";
 import type { BookingFeeCharge, BookingFeeKind } from "./edgeFunctions";
+import { toJson } from "./json";
 
 // ── Provider registration persistence ──────────────────────────────────────
 
@@ -125,7 +126,7 @@ export async function replaceProviderServiceCatalog(
 ): Promise<void> {
   const { error } = await supabase.rpc("replace_provider_services", {
     p_provider_id: providerId,
-    p_services: services,
+    p_services: toJson(services),
   });
   if (error) throw error;
 }
@@ -208,7 +209,7 @@ export async function replaceProviderAddOns(
 ): Promise<{ client_key: string; add_on_id: string }[]> {
   const { data, error } = await supabase.rpc("replace_provider_add_ons", {
     p_provider_id: providerId,
-    p_add_ons: addOns,
+    p_add_ons: toJson(addOns),
   });
   if (error) throw error;
   return (data ?? []) as { client_key: string; add_on_id: string }[];
@@ -240,7 +241,8 @@ export async function getProviderRegistrationRecord(userId: string): Promise<DbP
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  // Free text in the database, held to the app's union types by CHECK constraints.
+  return data as DbProvider | null;
 }
 
 export async function getProviderRegistrationDetails(providerId: string): Promise<{
@@ -313,7 +315,7 @@ export async function saveProviderBookingPolicies(
   if (!data) return false;
   const { error } = await supabase
     .from("providers")
-    .update({ booking_policies: policies })
+    .update({ booking_policies: toJson(policies) })
     .eq("id", data.id);
   if (error) throw error;
   return true;
@@ -433,12 +435,14 @@ export async function getProviderPayouts(): Promise<ProviderPayout[]> {
   if (bookingsError) throw bookingsError;
   if (requestsError) throw requestsError;
   const open = new Set((openRequests ?? []).map(r => r.booking_id));
+  // Free text in the database (payout and booking status), held to the app's
+  // union types by CHECK constraints.
   return data.map(row => ({
     ...row,
     booking: bookings?.find(booking => booking.id === row.booking_id),
     refundRequestOpen: open.has(row.booking_id),
     bankDispute: disputes.byBooking.get(row.booking_id) ?? null,
-  }));
+  })) as ProviderPayout[];
 }
 
 interface BankDisputeStateDbRow {

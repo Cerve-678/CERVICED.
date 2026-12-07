@@ -7,6 +7,8 @@ import type { DbProvider, DbProviderAvailability, DbProviderAvailabilityOverride
 import { BoundedTtlCache } from "../../utils/boundedTtlCache";
 import { type BookingHorizonSettings, toReleaseDay, toReleaseTime } from "../../utils/bookingHorizon";
 import { UUID_RE } from "./social";
+import { fromJson, toJson } from "./json";
+import type { Json } from "../../types/supabase";
 
 // ─────────────────────────────────────────────────────────
 // AVAILABILITY
@@ -43,7 +45,12 @@ export async function getAvailabilityWeeklyScheduleRows(providerId: string): Pro
   ]);
   if (windows.error) throw windows.error;
   if (legacy.error) throw legacy.error;
-  return { windowRows: windows.data ?? [], legacyRows: legacy.data ?? [] };
+  return {
+    windowRows: windows.data ?? [],
+    // is_closed defaults to false and has never been null live; the column
+    // just lacks NOT NULL.
+    legacyRows: (legacy.data ?? []).map((r) => ({ ...r, is_closed: r.is_closed ?? false })),
+  };
 }
 
 type ServiceBufferRow = {
@@ -126,7 +133,8 @@ export async function getAvailabilityNoticeSettings(providerId: string): Promise
     .eq("id", providerId)
     .maybeSingle();
   if (error) throw error;
-  return data;
+  // The column defaults to 0 and has never been null live; it just lacks NOT NULL.
+  return data ? { ...data, min_booking_notice_hrs: data.min_booking_notice_hrs ?? 0 } : null;
 }
 
 /** The emergency-request opt-ins plus the provider's chosen request window.
@@ -614,7 +622,7 @@ export async function getProviderAvailability(
     .eq("provider_id", providerId)
     .order("day_of_week");
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map((r) => ({ ...r, is_closed: r.is_closed ?? false }));
 }
 
 /** Return every recurring working period, ordered for direct calendar display. */
@@ -824,7 +832,7 @@ export async function updateProviderProfileSections(
 ): Promise<void> {
   const { error } = await supabase
     .from("providers")
-    .update({ profile_sections: { ...normalizeOwnSections(sections), agreedAt } })
+    .update({ profile_sections: toJson({ ...normalizeOwnSections(sections), agreedAt }) })
     .eq("id", providerId);
   if (error) throw error;
 }
@@ -860,7 +868,7 @@ export async function mergeProviderAutomationSettings(
 export function mapCancellationPolicyRow(
   data: {
     cancellation_notice_hours: number | null;
-    booking_policies: { cancelNotice?: string } | null;
+    booking_policies: Json | null;
   } | null,
 ): number {
   const hours = data?.cancellation_notice_hours ?? 0;
@@ -871,7 +879,8 @@ export function mapCancellationPolicyRow(
     "48h": 48,
     "72h": 72,
   };
-  return noticeMap[data?.booking_policies?.cancelNotice ?? "none"] ?? 0;
+  const policies = fromJson<{ cancelNotice?: string } | null>(data?.booking_policies);
+  return noticeMap[policies?.cancelNotice ?? "none"] ?? 0;
 }
 
 /** Fetch a provider's cancellation notice window by display name. */
