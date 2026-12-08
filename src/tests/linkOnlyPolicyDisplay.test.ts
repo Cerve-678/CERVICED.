@@ -29,7 +29,7 @@ test('a link-only profile shows only plain policy text, no deposits, penalties o
 
 test('a link-only profile ignores the enforced notice column, which defaults to 24 for everyone', () => {
   const rows = buildPolicyDisplayRows({ cancelNote: 'Text me' }, 24, { linkOnly: true });
-  expect(rows).toEqual([{ icon: 'time-outline', label: 'Cancellation', value: 'Text me' }]);
+  expect(rows).toEqual([{ icon: 'time-outline', label: 'Cancellation', value: 'Text me', ownWords: true }]);
 });
 
 test('a full provider still sees every row', () => {

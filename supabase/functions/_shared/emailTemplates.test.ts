@@ -48,7 +48,7 @@ import {
   supportRequestEmail,
   waitlistSignupEmail,
 } from './emailTemplates.ts';
-import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue } from './reminderEmailTiming.ts';
+import { EMAILED_REMINDER_TIMING, dayBeforeReminderComing, londonToday, reminderIsDue } from './reminderEmailTiming.ts';
 
 /** No whitespace: firstNameOf() splits on it, so this survives whole. */
 const HOSTILE = `<script>alert(1)</script>&"'`;
@@ -344,6 +344,27 @@ describe('booking confirmation money', () => {
     expect(bookingConfirmationEmail(BOOKING).html).not.toMatch(/>Deposit paid<\/td>/);
   });
 
+  it('says what other emails a confirmed booking will bring, and only those', () => {
+    const all = bookingConfirmationEmail({ ...BOOKING, whatNext: { reminder: true, addressComing: true } }).html;
+    expect(all).toContain('What happens next');
+    expect(all).toContain('We’ll email you a reminder the day before.');
+    expect(all).toContain('Amara Lash Studio’s address comes by email before your appointment.');
+    expect(all).toContain('If Amara Lash Studio has to cancel, we’ll email you straight away.');
+
+    const neither = bookingConfirmationEmail({ ...BOOKING, whatNext: { reminder: false, addressComing: false } }).html;
+    expect(neither).toContain('What happens next');
+    expect(neither).not.toContain('a reminder the day before');
+    expect(neither).not.toContain('address comes by email');
+    expect(neither).toContain('has to cancel, we’ll email you');
+  });
+
+  it('leaves What happens next off a request that hasn’t been accepted yet', () => {
+    const { html } = bookingConfirmationEmail({
+      ...BOOKING, isRequest: true, whatNext: { reminder: true, addressComing: true },
+    });
+    expect(html).not.toContain('What happens next');
+  });
+
   it('never calls a hand-added unpaid booking paid in full', () => {
     const { html } = bookingConfirmationEmail({
       ...BOOKING,
@@ -356,6 +377,24 @@ describe('booking confirmation money', () => {
     expect(html).toContain('Awaiting payment');
     expect(html).not.toContain('platform fee');
     expect(html).toContain('£73.00');
+  });
+
+  it('says a booking the provider added is theirs to pay at the appointment, booked in by them', () => {
+    const { html } = bookingConfirmationEmail({
+      ...BOOKING,
+      serviceCharge: 0,
+      amountPaid: 0,
+      paymentType: 'full',
+      paymentStatus: 'pending',
+      addedByProvider: true,
+    });
+    expect(html).toContain('Due at appointment');
+    expect(html).not.toContain('Awaiting payment');
+    // No "Paid £0.00" row: nothing was ever going to be paid through CERVICED.
+    expect(html).not.toMatch(/>Paid<\/td>/);
+    expect(html).toMatch(/>Due at Appointment<\/td>\s*<td[^>]*>£73\.00</);
+    expect(html).toContain('Amara Lash Studio booked you in on CERVICED.');
+    expect(html).not.toContain('because you booked on CERVICED');
   });
 
   // Link-only pros book on their own page: nothing sent to them may tell them
@@ -611,6 +650,16 @@ describe('the reminder email', () => {
     const { html } = appointmentReminderEmail({ ...base, daysAhead: 1, where: { kind: 'mobile', address: '1 High St' } });
     expect(html).toContain('Amara Lash Studio comes to you at 1 High St');
     expect(html).not.toContain('Open in Maps');
+  });
+});
+
+describe('promising the day-before reminder in a confirmation', () => {
+  it('only when the once-a-day job will still pick the booking up', () => {
+    expect(dayBeforeReminderComing('2026-11-27', '2026-11-25')).toBe(true);
+    expect(dayBeforeReminderComing('2026-12-20', '2026-11-25')).toBe(true);
+    // Tomorrow: the 08:00 run may already have gone.
+    expect(dayBeforeReminderComing('2026-11-26', '2026-11-25')).toBe(false);
+    expect(dayBeforeReminderComing('2026-11-25', '2026-11-25')).toBe(false);
   });
 });
 
