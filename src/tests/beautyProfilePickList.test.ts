@@ -45,8 +45,8 @@ describe('one shape everywhere', () => {
 
   it('sign-up and the Beauty Profile editor offer the same chip lists', () => {
     const signup = read('screens/auth/SignUpStep4Screen.tsx');
-    expect(signup).toContain("import { SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';");
-    expect(signup).not.toMatch(/const (SKIN_TYPES|STYLE_VIBES)\s*=/);
+    expect(signup).toContain("import { ALLERGENS, SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';");
+    expect(signup).not.toMatch(/const (ALLERGENS|SKIN_TYPES|STYLE_VIBES)\s*=/);
   });
 
   it('the editor toggles both and still shows a saved answer that is off the list', () => {
