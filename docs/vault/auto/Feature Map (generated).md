@@ -120,7 +120,7 @@ Curated: [[Booking Flow]] · **526 files**
 - `src/types/supabase.ts` _(300)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/becca/capabilities/provider.ts` _(215)_
-- `src/services/database/bookings.ts` _(203)_
+- `src/services/database/bookings.ts` _(205)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/import_beauty_providers_sheet.sql` _(181)_
