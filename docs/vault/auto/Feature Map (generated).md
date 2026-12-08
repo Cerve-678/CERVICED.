@@ -101,17 +101,17 @@ Curated: [[Payments]] · **278 files**
 - `src/features/cart/pricing.ts` _(58)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
+- `src/utils/policyDisplay.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
-- `src/utils/policyDisplay.ts` _(43)_
 - … +248 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **530 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(590)_
 - `src/screens/client/CartScreen.tsx` _(568)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
