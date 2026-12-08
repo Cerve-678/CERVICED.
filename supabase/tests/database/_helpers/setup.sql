@@ -115,6 +115,10 @@ BEGIN
   SELECT v_id, d, '00:00', '23:59' FROM generate_series(0, 6) AS d;
   INSERT INTO public.services (provider_id, category_name, name, price, duration_minutes, is_active)
   VALUES (v_id, 'Nails', 'Gel Manicure', 34.30, 60, true);
+  -- Adding a service re-checks go-live readiness (logo, coordinates, policy
+  -- keys…) and switches this bare fixture off; these tests are about what
+  -- happens once a provider IS live, so say so last.
+  UPDATE public.providers SET has_gone_live = true WHERE id = v_id;
   RETURN v_id;
 END $$;
 
