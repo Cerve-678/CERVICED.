@@ -1172,7 +1172,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // booking site" videos (Stacy's NAILS.), with the top's photos moving and
   // the portfolio left still (heroes/HeadlineHero).
   {
-    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in arches, bold capital titles',
+    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in squares, bold capital titles',
     heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
     hero: 'headlineTop', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
