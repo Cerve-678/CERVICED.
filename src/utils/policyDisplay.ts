@@ -307,3 +307,34 @@ export function cancellationNoticeHours(
     default: return 0;
   }
 }
+
+/** Past this many characters of the provider's own notes, a policies section
+ *  folds them behind "Read more" (owner, 2026-12-08). */
+const POLICY_NOTES_FOLD_AT = 160;
+/** How much of a row's notes shows while folded. */
+const FOLDED_NOTE_LENGTH = 70;
+
+function clipAtWord(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, '')}…`;
+}
+
+/**
+ * A long policies section, folded: every rule line (the label and the value,
+ * where the deposit, fees and notice live) stays whole, and only the
+ * provider's own notes under them shorten to a line. `folded` is false when
+ * the notes are short enough to show in full, so no "Read more" is needed.
+ */
+export function foldPolicyNotes(rows: PolicyDisplayRow[]): { rows: PolicyDisplayRow[]; folded: boolean } {
+  const total = rows.reduce((sum, row) => sum + (row.notes ?? []).join(' ').length, 0);
+  if (total <= POLICY_NOTES_FOLD_AT) return { rows, folded: false };
+  return {
+    folded: true,
+    rows: rows.map(row => {
+      if (!row.notes?.length) return row;
+      return { ...row, notes: [clipAtWord(row.notes.join(' '), FOLDED_NOTE_LENGTH)] };
+    }),
+  };
+}
