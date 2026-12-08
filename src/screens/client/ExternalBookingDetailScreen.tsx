@@ -27,6 +27,7 @@ import { BUSINESS_TYPE_LABEL } from '../../features/providers/profilePresentatio
 import {
   EXTERNAL_BOOKING_DISCLAIMER,
   bookedOnLabel,
+  externalBookingCanMessage,
   externalBookingStart,
 } from '../../features/bookings/externalBookings';
 import { formatLongDateNoYear, formatTime12Safe } from '../../utils/dateUtils';
@@ -235,7 +236,7 @@ const ExternalBookingDetailScreen: React.FC<Props> = ({ navigation, route }) => 
               <Ionicons name="open-outline" size={15} color={P.onAccent} />
             </TouchableOpacity>
           ) : null}
-          {provider ? (
+          {externalBookingCanMessage(provider) ? (
             <TouchableOpacity style={styles.secondary} onPress={handleMessage} activeOpacity={0.85}>
               <Text style={styles.secondaryText}>{t('clientBooking.external.message', { provider: name.toUpperCase() })}</Text>
             </TouchableOpacity>
