@@ -1,7 +1,7 @@
 // Database access: Loyalty cards (an artist's own stamp card, kept by her
 // clients). Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
-// Tables and functions: supabase/migrations/20261208170000_loyalty_cards.sql.
+// Tables and functions: supabase/migrations/20261208200000_loyalty_cards.sql.
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/supabase";
 import type {

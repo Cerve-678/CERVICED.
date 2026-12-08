@@ -1,4 +1,4 @@
--- Loyalty cards (20261208170000): stamps land by themselves when a booking is
+-- Loyalty cards (20261208200000): stamps land by themselves when a booking is
 -- completed or by the artist's hand, one per day, a full card becomes a
 -- reward on the terms the client started on, and prepare_checkout takes that
 -- reward off the next booking with the artist. Run by scripts/sql-harness.sh.

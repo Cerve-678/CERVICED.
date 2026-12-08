@@ -245,7 +245,7 @@ DECLARE
 BEGIN
   -- Frozen at booking time: nothing may change what the client agreed to.
   -- Except while prepare_checkout still holds the booking and puts a loyalty
-  -- reward on it (20261208170000): that's before the client is shown any fee
+  -- reward on it (20261208200000): that's before the client is shown any fee
   -- or agrees to one, so the fees are worked out again on the price after
   -- the reward, as they would have been had it been priced in at insert.
   IF TG_OP = 'UPDATE' AND NOT (
@@ -697,7 +697,7 @@ DECLARE
   v_wl_hold public.bookings%ROWTYPE;
   v_wl_count integer;
   v_is_wl boolean;
-  -- The client's loyalty reward with each artist (20261208170000).
+  -- The client's loyalty reward with each artist (20261208200000).
   v_lcands jsonb := '[]'::jsonb;
   v_lprovider uuid;
   v_reward public.loyalty_rewards%ROWTYPE;
@@ -735,7 +735,7 @@ BEGIN
           WHERE NULLIF(i.value->>'provider_id', '')::uuid = b.provider_id
             AND (NULLIF(i.value->>'booking_date', '')::date = b.booking_date
                  -- Or one holding the client's loyalty reward with this artist
-                 -- (20261208170000): a retry from the cart gets the reward,
+                 -- (20261208200000): a retry from the cart gets the reward,
                  -- not full price while the abandoned try still holds it.
                  OR b.loyalty_reward_id IS NOT NULL)
        )
@@ -1048,7 +1048,7 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- Loyalty rewards (20261208170000). A client whose card with an artist is
+  -- Loyalty rewards (20261208200000). A client whose card with an artist is
   -- full gets the reward on this booking with her, without asking: the
   -- oldest ready reward, on the eligible service it takes the most off (the
   -- first one, on a tie). Priced like a promo code: a percentage of service
@@ -1240,7 +1240,7 @@ BEGIN
 END $$;
 
 INSERT INTO supabase_migrations.schema_migrations (version, name)
-VALUES ('20261208170000', 'loyalty_cards')
+VALUES ('20261208200000', 'loyalty_cards')
 ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

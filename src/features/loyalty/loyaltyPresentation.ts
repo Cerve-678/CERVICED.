@@ -1,6 +1,6 @@
 // What a loyalty card says and what colours it wears. Pure, so the wording
 // the app shows matches the notifications the database writes
-// (loyalty_reward_phrase / loyalty_add_stamp in 20261208170000_loyalty_cards.sql).
+// (loyalty_reward_phrase / loyalty_add_stamp in 20261208200000_loyalty_cards.sql).
 import {
   accentOnSheet,
   contrastRatio,

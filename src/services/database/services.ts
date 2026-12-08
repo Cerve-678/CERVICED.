@@ -382,7 +382,7 @@ export async function prepareCheckout(
   const { data: batch, error: batchError } = await supabase
     .from("checkout_batches")
     // "*", not a column list: loyalty_discount arrives with migration
-    // 20261208170000, and naming a column the database doesn't have yet would
+    // 20261208200000, and naming a column the database doesn't have yet would
     // fail every checkout if this code shipped first.
     .select("*")
     .eq("id", row.checkout_batch_id)
