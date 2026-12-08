@@ -6,6 +6,8 @@ import {
 } from '../_shared/payoutSchedule.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Express onboarding for CERVICED providers. Chosen model: "buyers purchase
 // from you" + split payouts (Uber-Eats pattern) — the platform is merchant of
@@ -56,12 +58,12 @@ async function applyDefaultPayoutSchedule(admin: AdminClient, providerId: string
   } catch (err) {
     const { error: releaseError } = await admin.from('providers')
       .update({ stripe_payout_schedule_set_at: null }).eq('id', providerId);
-    if (releaseError) console.error(`[create-connect-account] could not release payout schedule claim for ${providerId}: ${String(releaseError)}`);
+    if (releaseError) reportError(`[create-connect-account] could not release payout schedule claim for ${providerId}: ${String(releaseError)}`);
     throw err;
   }
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('create-connect-account', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -140,7 +142,7 @@ Deno.serve(async (req: Request) => {
       const applied = provider.stripe_payout_schedule_set_at
         ? null
         : await applyDefaultPayoutSchedule(admin, provider.id, accountId).catch(err => {
-          console.error(`[create-connect-account] default payout schedule not applied for ${provider.id}: ${String(err)}`);
+          reportError(`[create-connect-account] default payout schedule not applied for ${provider.id}: ${String(err)}`);
           return null;
         });
       return json({ schedule: applied ?? await getStripePayoutSchedule(secret, accountId) });
@@ -161,7 +163,7 @@ Deno.serve(async (req: Request) => {
       } catch (err) {
         const { error: restoreError } = await admin.from('providers')
           .update({ stripe_payout_schedule_set_at: provider.stripe_payout_schedule_set_at ?? null }).eq('id', provider.id);
-        if (restoreError) console.error(`[create-connect-account] could not restore payout schedule stamp for ${provider.id}: ${String(restoreError)}`);
+        if (restoreError) reportError(`[create-connect-account] could not restore payout schedule stamp for ${provider.id}: ${String(restoreError)}`);
         throw err;
       }
     }
@@ -194,7 +196,7 @@ Deno.serve(async (req: Request) => {
       // Start the new account on the default bank schedule. Not fatal: if
       // Stripe refuses, the next Payments read applies it instead.
       await applyDefaultPayoutSchedule(admin, provider.id, accountId)
-        .catch(err => console.error(`[create-connect-account] default payout schedule not applied for ${provider.id}: ${String(err)}`));
+        .catch(err => reportError(`[create-connect-account] default payout schedule not applied for ${provider.id}: ${String(err)}`));
 
     }
 
@@ -211,7 +213,7 @@ Deno.serve(async (req: Request) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (err) {
-    console.error(`[create-connect-account] fatal: ${String(err)}`);
+    reportError(`[create-connect-account] fatal: ${String(err)}`);
     // Friendly to the client, real reason in the logs (error-message-sweep).
     return new Response(
       JSON.stringify({ code: 'stripe_setup_unavailable', error: 'Stripe account setup is unavailable. Please try again or contact support.' }),

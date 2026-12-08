@@ -5,7 +5,7 @@
 
 #generated
 
-**4893 functions** across **764 files**.
+**4902 functions** across **767 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -333,7 +333,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactRowsOf · featureTile · images · openFromModal · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
+- `ProviderProfileSections.tsx` — columns · contactRowsOf · featureTile · images · openFromModal · OwnSectionText · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -392,7 +392,7 @@
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
-### `src/features/providers/page/` (11)
+### `src/features/providers/page/` (13)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -402,7 +402,9 @@
 - `ProviderPageHero.tsx` — ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
-- `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner
+- `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner · selfiePhotos
+- `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
+- `shortLineItems.ts` — **shortLineItems**
 - `useSheetTop.ts` — onSheetTop · **useSheetTop**
 
 ### `src/features/safety/` (3)
@@ -513,7 +515,7 @@
 ### `src/screens/provider/` (34)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — AddBookingScreen · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
@@ -584,9 +586,10 @@
 - `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
-### `src/services/becca/` (13)
+### `src/services/becca/` (14)
 - `aiRuntime.ts` — **configureBeccaAI** · **getBeccaAIInterpreter**
 - `askNormaliser.ts` — **normalizeAsk** · repairReschedule
+- `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
 - `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
 - `entityResolver.ts` — **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · **resolveTimeOfDay** · single
 - `matcher.ts` — containsGappedPhrase · containsPhraseWithTypos · escape · isKnownWord · phraseWords · plainAsk · scoreEntities · scorePhrases · **understand** · wordsOf

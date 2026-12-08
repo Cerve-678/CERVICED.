@@ -237,8 +237,15 @@ it isn't hers to make.
 | "Who's the best rated? / any new providers?" | `getTopRatedProviders`, `getNewProviders` |
 
 #### Navigation & help
-"How do I change my password / see my saved photos / turn off notifications"
-→ deep-link (`meta.app_navigation`). "How do I pay / can I tip / where's my
+"Where do I change my language / how do I turn on Face ID / where's the
+privacy policy" → `meta.app_navigation` (2026-12-07): it names the path as
+the client sees it ("Go to **Profile → Accessibility & Support → Language &
+Region**") and opens that page. The places live in
+`src/services/becca/clientNavigation.ts`, the client counterpart of
+`providerNavigation.ts`, and a "where/how do I/open/turn off…" ask that
+names one is routed there before phrase scoring (`matcher.ts`). Saved
+providers and looks, bookings and messages are left out on purpose: Becca
+answers those with the client's own data and a link to the record. "How do I pay / can I tip / where's my
 receipt / gift cards / can I bring a friend" → `account.payments_help`
 (2026-12-02), worded from the Help Centre's own answers so the two can't
 disagree. Gift cards don't exist, and a booking is for one person; Becca
@@ -269,7 +276,8 @@ existing:
 | "Can I reschedule / cancel / refund / mark a no-show / charge a late fee?" | `getProviderUpcomingBookings`, `getProviderBookingsByDateRange` | ✅ built 2026-12-02 (`pv.booking_action`): names the button on the booking page and opens the bookings it applies to (reschedule opens straight into the sheet). Becca never does the action herself |
 | "Any requests waiting?" | `getProviderUpcomingBookings` (pending, not yet started) | ✅ built 2026-12-02, same capability |
 | "Add a booking / a walk-in" | → deep-link Add Booking | ✅ built 2026-12-02 (`pv.add_booking`) |
-| "Change my password / log out / delete my account / go live / ID check / tax" | → deep-link Profile tab, Home, Payments | ✅ built 2026-12-02 (`pv.account`). Tax: says it's the provider's own responsibility, that CERVICED reports earnings to HMRC (Provider Terms §14), and points at Payments & payouts. Money and tax wording must stay in step with the Terms and Help Centre |
+| "Where do I turn off notifications / change my language / find the help centre / see past bookings?" | → deep-link that page (`providerNavigation.ts`) | ✅ built 2026-12-07 (`pv.app_navigation`): the rest of the Profile tab (Notifications, Account Info, Achievements, Booking History, Text Size & Font, Language & Region, Help Centre, Report a Problem, For Clients, App Info & Legal) joins the business settings it already found. A link-only pro gets the directions without a button |
+| "Change my password / log out / delete my account / go live / ID check / tax" | → deep-link Change Password, Account Info, Profile tab, Home, Payments | ✅ built 2026-12-02 (`pv.account`); password and delete open their own page since 2026-12-07. Tax: says it's the provider's own responsibility, that CERVICED reports earnings to HMRC (Provider Terms §14), and points at Payments & payouts. Money and tax wording must stay in step with the Terms and Help Centre |
 | Proactive: "3 clients haven't filled forms for tomorrow" | daily digest |
 
 💰 **Hard boundary:** Becca must never report, total, or attest to money that

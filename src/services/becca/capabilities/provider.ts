@@ -66,6 +66,9 @@ const appNavigation: Capability = {
   hat: "provider",
   describe: "Where do I set or change a business setting in the app",
   thinking: ["Finding the right setting…"],
+  // Password, log out and delete account are pv.account's: "how do I
+  // change my password" shouldn't win here on "how do i change" alone.
+  excludeWhen: /\b(?:password|log ?out|sign ?out|(?:delete|close) (?:my )?account)\b/i,
   phrases: [
     "where do i set", "where can i change", "how do i change", "how can i set", "take me to", "show me where",
     "payouts", "payout", "get paid", "bank details", "where is my money", "where's my money",
@@ -1806,7 +1809,10 @@ const account: Capability = {
     const profileChip = linkOnly ? [] : [navChip("account", "Open Profile", "account")];
     switch (topic) {
       case "password":
-        return { text: "## Change your password\nGo to **Profile**, then **Change Password**.", suggestions: profileChip };
+        return {
+          text: "## Change your password\nGo to **Profile**, then **Change Password**.",
+          suggestions: linkOnly ? [] : [navChip("password", "Open Change Password", "changePassword")],
+        };
       case "logout":
         return { text: "## Log out\nGo to **Profile** and tap **Log Out** at the bottom.", suggestions: profileChip };
       case "delete":
@@ -1814,7 +1820,7 @@ const account: Capability = {
           text:
             "## Delete your account\nGo to **Profile**, then **Account Info**, and tap **Delete Account**. " +
             "It'll explain what happens before anything's deleted.",
-          suggestions: profileChip,
+          suggestions: linkOnly ? [] : [navChip("account-info", "Open Account Info", "accountInfo")],
         };
       case "verify":
         return {

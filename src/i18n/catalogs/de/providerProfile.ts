@@ -725,6 +725,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Behalte den vollen Preis jeder Buchung und lass CERVICED deinen Kalender füllen.',
   'providerProfile.ui.kids': 'Kinder',
   'providerProfile.ui.layout': 'Layout',
+  'providerProfile.ui.selfieSignOff': 'Selfie-Abschluss',
+  'providerProfile.ui.selfieSignOffHelp': 'Bittet Kundinnen, dich zu markieren, ganz unten auf deiner Seite.',
   'providerProfile.ui.magazineCoverSerifs': 'Serifenschriften wie auf Magazincovern',
   'providerProfile.ui.manyClientsLookForProvidersWho':
     'Viele suchen Anbieter:innen, die bestimmte Marken nutzen. Wähle die, die du verwendest.',

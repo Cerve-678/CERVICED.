@@ -15,6 +15,7 @@ export const CLIENT_BECCA_SCREENS = new Set([
   "ClientIntakeForm",
   "Notifications",
   "CartMain",
+  "ActivityCentre",
 ]);
 
 export const CLIENT_PROFILE_SCREENS = new Set([
@@ -27,15 +28,18 @@ export const CLIENT_PROFILE_SCREENS = new Set([
   "HelpCentre",
   "ReportProblem",
   "Points",
+  "TextSizing",
+  "LanguageRegion",
 ]);
 
 /**
  * Profile-tab destinations that are pages on the public website, not screens:
- * the Terms (cerviced.co/legal) and About (cerviced.co/about). BeccaScreen
+ * the Terms and Privacy Policy (cerviced.co/legal) and About
+ * (cerviced.co/about). BeccaScreen
  * opens them in the in-app browser instead of navigating. Both used to be
  * screens; navigating to the deleted "Terms" route silently did nothing.
  */
-export const CLIENT_WEBSITE_PAGES = new Set(["Terms", "About"]);
+export const CLIENT_WEBSITE_PAGES = new Set(["Terms", "Privacy", "About"]);
 
 export const PROVIDER_PUSH_NAV: Record<string, string> = {
   schedule: "ProviderSchedule",
@@ -60,7 +64,19 @@ export const PROVIDER_TAB_NAV: Record<string, { tab: string; screen: string }> =
   home: { tab: "ProviderHome", screen: "ProviderHomeMain" },
   services: { tab: "MyServices", screen: "ProviderServicesMain" },
   account: { tab: "Profile", screen: "ProviderAccountMain" },
+  // Pages on the Profile tab's own stack, opened over its main page.
+  notificationSettings: { tab: "Profile", screen: "NotificationSettings" },
+  changePassword: { tab: "Profile", screen: "ChangePassword" },
+  accountInfo: { tab: "Profile", screen: "AccountInfo" },
+  achievements: { tab: "Profile", screen: "Achievements" },
+  textSizing: { tab: "Profile", screen: "TextSizing" },
+  languageRegion: { tab: "Profile", screen: "LanguageRegion" },
+  helpCentre: { tab: "Profile", screen: "HelpCentre" },
+  reportProblem: { tab: "Profile", screen: "ReportProblem" },
 };
+
+/** Each provider tab's own main page: the screens a tab opens on. */
+export const PROVIDER_TAB_ROOTS = new Set(["ProviderHomeMain", "ProviderServicesMain", "ProviderAccountMain"]);
 
 /**
  * The provider destinations a link-only pro (booking_mode 'external') can use.

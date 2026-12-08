@@ -1,5 +1,5 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -97,7 +97,7 @@ const errorPage = (message: string) =>
     body: `${message}. Open the CERVICED app and request a new verification email — the new link will work straight away.`,
   });
 
-serve(async (req) => {
+serveWithReporting('confirm-email', async (req) => {
   const url = new URL(req.url);
   const token_hash = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type') ?? 'signup';

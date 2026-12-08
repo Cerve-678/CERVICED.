@@ -2,6 +2,8 @@
 // an alert that can't be sent must not undo or block the money work that
 // prompted it, so a failure is logged and reported as false.
 
+import { reportError } from './reportError.ts';
+
 const SUPPORT_EMAIL = 'support@cerviced.co';
 const FROM_EMAIL = 'CERVICED alerts <noreply@cerviced.co>';
 
@@ -11,7 +13,7 @@ export async function sendSupportAlert(
 ): Promise<boolean> {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key) {
-    console.error(`[${tag}] support alert not sent: RESEND_API_KEY is not set`);
+    reportError(`[${tag}] support alert not sent: RESEND_API_KEY is not set`);
     return false;
   }
   try {
@@ -29,7 +31,7 @@ export async function sendSupportAlert(
     if (!res.ok) throw new Error(await res.text());
     return true;
   } catch (err) {
-    console.error(`[${tag}] support alert not sent: ${String(err)}`);
+    reportError(`[${tag}] support alert not sent: ${String(err)}`);
     return false;
   }
 }

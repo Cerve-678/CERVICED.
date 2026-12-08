@@ -20,9 +20,10 @@
 // send-support-request: the support_requests row (source = 'website') is
 // written first, and the send outcome is written back to notified_at /
 // notify_error.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { supportRequestEmail } from '../_shared/emailTemplates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -95,7 +96,7 @@ async function senderKey(ip: string): Promise<string> {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-serve(async (req) => {
+serveWithReporting('send-website-contact', async (req) => {
   const rawOrigin = req.headers.get('Origin');
   const origin = rawOrigin && ALLOWED_ORIGINS.some((re) => re.test(rawOrigin)) ? rawOrigin : null;
 
@@ -154,7 +155,8 @@ serve(async (req) => {
       );
     }
     if ((overall.count ?? 0) >= OVERALL_MAX) {
-      console.error('[website-contact] overall hourly limit reached');
+      // Public form: a log line, not a report, so a flood can't fill Sentry.
+      console.warn('[website-contact] overall hourly limit reached');
       return json({ error: 'We can’t take messages for a little while. Please try again later.' }, 429, origin);
     }
 
@@ -208,14 +210,14 @@ serve(async (req) => {
     if (!emailRes.ok) {
       const errText = await emailRes.text();
       await supabase.from('support_requests').update({ notify_error: errText.slice(0, 2000) }).eq('id', ticket.id);
-      console.error(`[website-contact] ${ref} saved but not emailed: ${errText}`);
+      reportError(`[website-contact] ${ref} saved but not emailed: ${errText}`);
       return json({ saved: true, notified: false, ticketNumber: ticket.ticket_number }, 200, origin);
     }
 
     await supabase.from('support_requests').update({ notified_at: new Date().toISOString() }).eq('id', ticket.id);
     return json({ saved: true, notified: true, ticketNumber: ticket.ticket_number }, 200, origin);
   } catch (error) {
-    console.error('[website-contact] failed:', error);
+    reportError('[website-contact] failed:', error);
     return json({ error: 'Something went wrong on our side.' }, 500, origin);
   }
 });

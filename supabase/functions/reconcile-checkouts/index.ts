@@ -5,6 +5,8 @@ import { outcomeOfCancelledIntent, settleCheckout } from '../_shared/settleCheck
 import { declineKey } from '../_shared/checkoutCharge.ts';
 import { sendSupportAlert } from '../_shared/supportAlert.ts';
 import { escapeHtml } from '../_shared/escapeHtml.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Finishes checkouts that a payment was started for but nobody finished.
 //
@@ -53,7 +55,7 @@ const BATCH_LIMIT = 25;
 const MIN_AGE_MS = 3 * 60 * 1000;
 const UNPAID = new Set(['requires_payment_method', 'requires_confirmation', 'requires_action']);
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('reconcile-checkouts', async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
   }
@@ -114,7 +116,7 @@ Deno.serve(async (req: Request) => {
         tally(await settleCheckout(admin, stripe, intent.id));
       } catch (err) {
         // One bad checkout must not stop the rest; it is retried next run.
-        console.error(`[reconcile-checkouts] ${batch.id} failed: ${String(err)}`);
+        reportError(`[reconcile-checkouts] ${batch.id} failed: ${String(err)}`);
         tally('error');
       }
     }
@@ -124,7 +126,7 @@ Deno.serve(async (req: Request) => {
       headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[reconcile-checkouts] fatal: ${String(err)}`);
+    reportError(`[reconcile-checkouts] fatal: ${String(err)}`);
     return new Response(JSON.stringify({ error: 'Could not reconcile checkouts.' }), {
       status: 500, headers: { 'Content-Type': 'application/json' },
     });
@@ -139,7 +141,7 @@ async function closeMissingPayment(batchId: string, paymentIntentId: string) {
     p_checkout_batch_id: batchId, p_outcome: 'abandoned',
   });
   if (error) throw error;
-  console.error(`[reconcile-checkouts] ${batchId}: Stripe has no payment ${paymentIntentId}; closed as abandoned`);
+  reportError(`[reconcile-checkouts] ${batchId}: Stripe has no payment ${paymentIntentId}; closed as abandoned`);
   await sendSupportAlert({
     subject: 'A checkout pointed at a payment Stripe doesn\'t have',
     html: `<p>Checkout <code>${escapeHtml(batchId)}</code> was still open with payment <code>${escapeHtml(paymentIntentId)}</code>, which the app's Stripe account has no record of. It has been closed as abandoned, and the client wasn't told anything.</p>`

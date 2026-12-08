@@ -1,5 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.100.0';
 import type Stripe from 'npm:stripe@17.4.0';
+import { reportError } from './reportError.ts';
 
 /** The client's existing Stripe Customer id, or null if they've never saved a
  *  card or checked out. client_stripe_customers is service-role only, so this
@@ -96,6 +97,6 @@ export async function getOrCreateStripeCustomer(
 
 async function deleteOrphan(stripe: Stripe, customerId: string): Promise<void> {
   await stripe.customers.del(customerId).catch((err) => {
-    console.error(`[stripeCustomer] could not delete orphaned customer ${customerId}: ${String(err)}`);
+    reportError(`[stripeCustomer] could not delete orphaned customer ${customerId}: ${String(err)}`);
   });
 }

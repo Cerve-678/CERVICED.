@@ -5,6 +5,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
 import { takeBackFromProvider } from '../_shared/takeBack.ts';
 import { closeFeeRequest, isRetryableDecline, recordFeePaid, requestClientPayment, termsAllowRetries } from '../_shared/feePayRequest.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Late-arrival and no-show fees (auto-memory late-and-no-show-fees-decision),
 // and the late cancellation fee: the rest up to half the price on a
@@ -53,7 +55,7 @@ type RequestBody =
   | { action: 'charge'; bookingId: string; kind: FeeKind }
   | { action: 'refund' | 'cancel_request' | 'pay' | 'paid'; chargeId: string };
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('booking-fee', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
@@ -89,7 +91,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: 'Invalid request' }, 400);
   } catch (err) {
-    console.error(`[booking-fee] fatal: ${String(err)}`);
+    reportError(`[booking-fee] fatal: ${String(err)}`);
     return json({ error: 'Something went wrong with this fee. Please try again.' }, 500);
   }
 });
@@ -300,9 +302,9 @@ async function charge(provider: ProviderRow, bookingId: string, kind: FeeKind): 
   // Records the payout (CERVICED takes no cut). The webhook would too.
   const { error: updateError } = await admin.from('booking_fee_charges')
     .update({ payment_intent_id: intent.id }).eq('id', row.id).eq('status', 'processing');
-  if (updateError) console.error(`[booking-fee] charged ${intent.id} but could not bind fee ${row.id}: ${String(updateError.message ?? updateError)}`);
+  if (updateError) reportError(`[booking-fee] charged ${intent.id} but could not bind fee ${row.id}: ${String(updateError.message ?? updateError)}`);
   await recordFeePaid(admin, stripe, row.id, intent.id)
-    .catch(e => console.error(`[booking-fee] charged ${intent.id} but could not record fee ${row.id}: ${String(e)}`));
+    .catch(e => reportError(`[booking-fee] charged ${intent.id} but could not record fee ${row.id}: ${String(e)}`));
 
   const amount = `£${(eligibility.amountPence / 100).toFixed(2)}`;
   const providerName = booking.provider_name_snapshot?.trim() || 'Your provider';
@@ -318,7 +320,7 @@ async function charge(provider: ProviderRow, bookingId: string, kind: FeeKind): 
     recipient_role: 'client',
     metadata: { fee_charge_id: row.id, amount_pence: eligibility.amountPence, kind },
   });
-  if (notifyError) console.error(`[booking-fee] fee charged but notification failed: ${String(notifyError.message ?? notifyError)}`);
+  if (notifyError) reportError(`[booking-fee] fee charged but notification failed: ${String(notifyError.message ?? notifyError)}`);
 
   return json({ status: 'charged', chargeId: row.id, amountPence: eligibility.amountPence }, 200);
 }
@@ -376,7 +378,7 @@ async function refund(provider: ProviderRow, chargeId: string): Promise<Response
     status: 'refunded', stripe_refund_id: stripeRefund.id, payout_status: payoutStatus,
     ...(openDispute ? { dispute_outcome: 'refunded', dispute_resolved_at: new Date().toISOString() } : {}),
   }).eq('id', fee.id);
-  if (updateError) console.error(`[booking-fee] refunded ${stripeRefund.id} but could not record it on ${fee.id}: ${String(updateError.message ?? updateError)}`);
+  if (updateError) reportError(`[booking-fee] refunded ${stripeRefund.id} but could not record it on ${fee.id}: ${String(updateError.message ?? updateError)}`);
 
   const { data: booking } = await admin.from('bookings').select('provider_name_snapshot').eq('id', fee.booking_id).maybeSingle();
   const amount = `£${(fee.amount_pence / 100).toFixed(2)}`;
@@ -392,7 +394,7 @@ async function refund(provider: ProviderRow, chargeId: string): Promise<Response
     recipient_role: 'client',
     metadata: { fee_charge_id: fee.id, outcome: 'refunded' },
   });
-  if (notifyError) console.error(`[booking-fee] refunded but notification failed: ${String(notifyError.message ?? notifyError)}`);
+  if (notifyError) reportError(`[booking-fee] refunded but notification failed: ${String(notifyError.message ?? notifyError)}`);
 
   return json({ status: 'refunded' }, 200);
 }
@@ -420,7 +422,7 @@ async function askClientToPay(
     });
     return json({ status: 'awaiting_client', chargeId: feeId, payBy }, 200);
   } catch (err) {
-    console.error(`[booking-fee] could not ask the client to pay ${feeId}: ${String(err)}`);
+    reportError(`[booking-fee] could not ask the client to pay ${feeId}: ${String(err)}`);
     await admin.from('booking_fee_charges').update({ status: 'failed', failure_reason: failureReason.slice(0, 500) })
       .eq('id', feeId).eq('status', 'processing');
     return json({ code: 'fee_not_collected', error: "Couldn't collect this fee — the client's bank declined it or needs them to approve it." }, 402);

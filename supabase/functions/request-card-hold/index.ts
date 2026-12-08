@@ -1,6 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
 import { checkRequestHold } from '../_shared/requestCardHolds.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // The client's side of a request hold their bank wants to check. Right after
 // checkout the success screen lists any such hold; the app asks for it here
@@ -34,7 +36,7 @@ function clientState(state: string): 'authorised' | 'needs_action' | 'dropped' {
   return 'authorised';
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('request-card-hold', async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -75,7 +77,7 @@ Deno.serve(async (req: Request) => {
 
     return json({ state: clientState(await checkRequestHold(admin, stripe, hold.id)) });
   } catch (err) {
-    console.error(`[request-card-hold] ${String(err)}`);
+    reportError(`[request-card-hold] ${String(err)}`);
     return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

@@ -2,6 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { settleRequestHold, sweepRequestHolds } from '../_shared/requestCardHolds.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Takes or releases a request's card hold once it's answered. Called by the
 // database only: on_held_request_answered posts one hold, and the
@@ -21,7 +23,7 @@ function json(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('settle-held-payment', async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) return json({ error: 'Forbidden' }, 403);
 
@@ -36,7 +38,7 @@ Deno.serve(async (req: Request) => {
     try {
       return json({ status: await settleRequestHold(admin, stripe, body.holdId) });
     } catch (err) {
-      console.error(`[settle-held-payment] ${body.holdId}: ${String(err)}`);
+      reportError(`[settle-held-payment] ${body.holdId}: ${String(err)}`);
       return json({ error: 'Not settled; the sweep will retry' }, 500);
     }
   }
@@ -45,7 +47,7 @@ Deno.serve(async (req: Request) => {
     try {
       return json({ swept: await sweepRequestHolds(admin, stripe) });
     } catch (err) {
-      console.error(`[settle-held-payment] sweep failed: ${String(err)}`);
+      reportError(`[settle-held-payment] sweep failed: ${String(err)}`);
       return json({ error: 'Sweep failed' }, 500);
     }
   }

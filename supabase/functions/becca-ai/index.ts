@@ -10,8 +10,9 @@
 // discarded on any mismatch. So the model owns how an answer reads, never
 // what it claims. In both modes the deterministic capability is what actually
 // reads the database and builds the actions.
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const NVIDIA_ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
 const NVIDIA_MODEL = "nvidia/nemotron-3-super-120b-a12b";
@@ -57,7 +58,7 @@ function parseModelJson(content: unknown): { capabilityId: string | null; confid
   }
 }
 
-serve(async (req) => {
+serveWithReporting('becca-ai', async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
@@ -132,7 +133,7 @@ serve(async (req) => {
       if (!composeResponse.ok) {
         // Status-only diagnostics distinguish credentials, quota and
         // request-shape failures without recording prompts or factual data.
-        console.error("[becca-ai] NVIDIA request failed", {
+        reportError("[becca-ai] NVIDIA request failed", {
           mode: "compose",
           status: composeResponse.status,
           statusText: composeResponse.statusText,
@@ -202,7 +203,7 @@ serve(async (req) => {
     });
     if (!nvidiaResponse.ok) {
       // Status only — never log the user's message or tool payload.
-      console.error("[becca-ai] NVIDIA request failed", {
+      reportError("[becca-ai] NVIDIA request failed", {
         mode: "route",
         status: nvidiaResponse.status,
         statusText: nvidiaResponse.statusText,

@@ -10,6 +10,8 @@ import { findPayoutTransfer } from '../_shared/payoutTransfer.ts';
 import { disputeVerdictForBooking } from '../_shared/bankDispute.ts';
 import { sendSupportAlert } from '../_shared/supportAlert.ts';
 import { payoutFailedSupportEmail } from '../_shared/emailTemplates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // Step 3 of the Connect build (handoff: stripe-connect-payouts-build-handoff):
 // the release job. It finds 'held' payout rows whose hold has elapsed
@@ -50,7 +52,7 @@ const admin = createClient(
 const BATCH_LIMIT = 50;
 
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('release-payouts', async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
   }
@@ -114,7 +116,7 @@ Deno.serve(async (req: Request) => {
         .eq('id', row.booking_id)
         .maybeSingle();
       if (bookingError) {
-        console.error(`[release-payouts] could not read booking ${row.booking_id}: ${String(bookingError)}`);
+        reportError(`[release-payouts] could not read booking ${row.booking_id}: ${String(bookingError)}`);
         skipped++;
         continue;
       }
@@ -127,7 +129,7 @@ Deno.serve(async (req: Request) => {
           .update({ status: 'cancelled', failure_reason: `booking status ${booking?.status ?? 'missing'} at release` })
           .eq('id', row.id)
           .eq('status', 'held');
-        if (cancelErr) console.error(`[release-payouts] cancel write failed for ${row.id}: ${String(cancelErr)}`);
+        if (cancelErr) reportError(`[release-payouts] cancel write failed for ${row.id}: ${String(cancelErr)}`);
         else cancelled++;
         continue;
       }
@@ -168,13 +170,13 @@ Deno.serve(async (req: Request) => {
         // bank dispute is about wait, and are dropped if CERVICED loses it
         // (_shared/bankDispute.ts). Can't tell -> wait.
         const verdict = await disputeVerdictForBooking(admin, charge.id, row.booking_id)
-          .catch((err) => { console.error(`[release-payouts] dispute check failed for ${row.id}: ${String(err)}`); return 'wait' as const; });
+          .catch((err) => { reportError(`[release-payouts] dispute check failed for ${row.id}: ${String(err)}`); return 'wait' as const; });
         if (verdict === 'wait') { skipped++; continue; }
         if (verdict === 'cancel') {
           const { error: cancelErr } = await admin.from('provider_payouts')
             .update({ status: 'cancelled', failure_reason: 'the client\'s bank upheld their dispute' })
             .eq('id', row.id).eq('status', 'held');
-          if (cancelErr) console.error(`[release-payouts] cancel write failed for ${row.id}: ${String(cancelErr)}`);
+          if (cancelErr) reportError(`[release-payouts] cancel write failed for ${row.id}: ${String(cancelErr)}`);
           else cancelled++;
           continue;
         }
@@ -271,7 +273,7 @@ Deno.serve(async (req: Request) => {
           // 'held' so a later run retries the write; the idempotency key means
           // that retry re-fetches this exact transfer rather than making a new
           // one. Log loudly.
-          console.error(`[release-payouts] transfer ${transfer.id} succeeded but status write failed for payout ${row.id}: ${String(writeErr)}`);
+          reportError(`[release-payouts] transfer ${transfer.id} succeeded but status write failed for payout ${row.id}: ${String(writeErr)}`);
         }
         transferred++;
       } catch (err) {
@@ -288,7 +290,7 @@ Deno.serve(async (req: Request) => {
         }
         if (!madeTransfer) {
           const { error: releaseErr } = await admin.rpc('release_provider_shortfalls', { p_payout_id: row.id });
-          if (releaseErr) console.error(`[release-payouts] could not give back shortfall deductions on ${row.id}: ${String(releaseErr)}`);
+          if (releaseErr) reportError(`[release-payouts] could not give back shortfall deductions on ${row.id}: ${String(releaseErr)}`);
         }
         // Try again later, up to PAYOUT_MAX_ATTEMPTS tries, by leaving the row
         // 'held' with a later release_after. Only when we know no transfer
@@ -306,8 +308,8 @@ Deno.serve(async (req: Request) => {
           })
           .eq('id', row.id)
           .eq('status', 'held');
-        if (failWriteErr) console.error(`[release-payouts] fail-status write errored for ${row.id}: ${String(failWriteErr)}`);
-        console.error(`[release-payouts] transfer failed for payout ${row.id} (try ${attempts}): ${String(err)}`);
+        if (failWriteErr) reportError(`[release-payouts] fail-status write errored for ${row.id}: ${String(failWriteErr)}`);
+        reportError(`[release-payouts] transfer failed for payout ${row.id} (try ${attempts}): ${String(err)}`);
         await reportPayoutFailure(row, err, attempts, retryAt, madeTransfer);
         failed++;
       }
@@ -317,13 +319,13 @@ Deno.serve(async (req: Request) => {
     const tips = await releaseTipPayouts();
     // Declined fees whose next automatic retry on the saved card is due.
     const feeRetries = await retryDueFees(admin, stripe, BATCH_LIMIT)
-      .catch((err) => { console.error(`[release-payouts] fee retries failed: ${String(err)}`); return null; });
+      .catch((err) => { reportError(`[release-payouts] fee retries failed: ${String(err)}`); return null; });
     // Requests to pay a fee the saved card couldn't, past their 7 days.
     const lapsedFeeRequests = await lapseFeePayRequests(admin, stripe, BATCH_LIMIT)
-      .catch((err) => { console.error(`[release-payouts] fee request lapse failed: ${String(err)}`); return -1; });
+      .catch((err) => { reportError(`[release-payouts] fee request lapse failed: ${String(err)}`); return -1; });
     // Fee charges left at 'processing' when booking-fee stopped part-way.
     const stuckFees = await settleStuckFees(admin, stripe, BATCH_LIMIT)
-      .catch((err) => { console.error(`[release-payouts] stuck fee settle failed: ${String(err)}`); return null; });
+      .catch((err) => { reportError(`[release-payouts] stuck fee settle failed: ${String(err)}`); return null; });
 
     console.log(`[release-payouts] done: transferred=${transferred} cancelled=${cancelled} failed=${failed} skipped=${skipped} considered=${(due ?? []).length} fees=${JSON.stringify(fees)} tips=${JSON.stringify(tips)} lapsedFeeRequests=${lapsedFeeRequests} feeRetries=${JSON.stringify(feeRetries)} stuckFees=${JSON.stringify(stuckFees)}`);
     return new Response(
@@ -331,7 +333,7 @@ Deno.serve(async (req: Request) => {
       { status: 200, headers: { 'Content-Type': 'application/json' } },
     );
   } catch (err) {
-    console.error(`[release-payouts] fatal: ${String(err)}`);
+    reportError(`[release-payouts] fatal: ${String(err)}`);
     return new Response(JSON.stringify({ error: 'Release run failed' }), {
       status: 500, headers: { 'Content-Type': 'application/json' },
     });
@@ -384,10 +386,10 @@ async function reportPayoutFailure(
         recipient_role: 'provider',
         metadata: { payout_id: row.id },
       });
-      if (error) console.error(`[release-payouts] provider not told about failed payout ${row.id}: ${String(error)}`);
+      if (error) reportError(`[release-payouts] provider not told about failed payout ${row.id}: ${String(error)}`);
     }
   } catch (e) {
-    console.error(`[release-payouts] could not report failed payout ${row.id}: ${String(e)}`);
+    reportError(`[release-payouts] could not report failed payout ${row.id}: ${String(e)}`);
   }
 }
 
@@ -413,8 +415,8 @@ async function recordCheckFailure(row: DuePayout, cause: unknown) {
     })
     .eq('id', row.id)
     .eq('status', 'held');
-  if (writeErr) console.error(`[release-payouts] fail-status write errored for ${row.id}: ${String(writeErr)}`);
-  console.error(`[release-payouts] ${err.message} (payout ${row.id}, try ${attempts})`);
+  if (writeErr) reportError(`[release-payouts] fail-status write errored for ${row.id}: ${String(writeErr)}`);
+  reportError(`[release-payouts] ${err.message} (payout ${row.id}, try ${attempts})`);
   await reportPayoutFailure(row, err, attempts, retryAt, false);
 }
 
@@ -439,7 +441,7 @@ async function releaseFeePayouts() {
       const { error: cancelErr } = await admin.from('booking_fee_charges')
         .update({ payout_status: 'cancelled', payout_failure_reason: `fee status ${fee.status} at release` })
         .eq('id', fee.id).eq('payout_status', 'held');
-      if (cancelErr) console.error(`[release-payouts] fee cancel write failed for ${fee.id}: ${String(cancelErr)}`);
+      if (cancelErr) reportError(`[release-payouts] fee cancel write failed for ${fee.id}: ${String(cancelErr)}`);
       else counts.cancelled++;
       continue;
     }
@@ -494,10 +496,10 @@ async function releaseFeePayouts() {
         .update({ payout_status: 'transferred', stripe_transfer_id: transfer.id, payout_failure_reason: null })
         .eq('id', fee.id).eq('payout_status', 'held')
         .select('id');
-      if (writeErr) console.error(`[release-payouts] fee transfer ${transfer.id} succeeded but write failed for ${fee.id}: ${String(writeErr)}`);
+      if (writeErr) reportError(`[release-payouts] fee transfer ${transfer.id} succeeded but write failed for ${fee.id}: ${String(writeErr)}`);
       // Money went out but the row had already left 'held' (the claim should
       // prevent this). Nothing will take this transfer back by itself.
-      else if (!written?.length) console.error(`[release-payouts] fee transfer ${transfer.id} sent but fee ${fee.id} was no longer held; check it by hand`);
+      else if (!written?.length) reportError(`[release-payouts] fee transfer ${transfer.id} sent but fee ${fee.id} was no longer held; check it by hand`);
       counts.transferred++;
     } catch (err) {
       // As for booking payouts: if nothing was sent, give the deduction back
@@ -509,12 +511,12 @@ async function releaseFeePayouts() {
       }
       if (!madeTransfer) {
         const { error: releaseErr } = await admin.rpc('release_fee_payout_shortfalls', { p_fee_id: fee.id });
-        if (releaseErr) console.error(`[release-payouts] could not give back shortfall deductions on fee ${fee.id}: ${String(releaseErr)}`);
+        if (releaseErr) reportError(`[release-payouts] could not give back shortfall deductions on fee ${fee.id}: ${String(releaseErr)}`);
       }
       await admin.from('booking_fee_charges')
         .update({ payout_status: 'failed', payout_failure_reason: String(err).slice(0, 500) })
         .eq('id', fee.id).eq('payout_status', 'held');
-      console.error(`[release-payouts] fee transfer failed for ${fee.id}: ${String(err)}`);
+      reportError(`[release-payouts] fee transfer failed for ${fee.id}: ${String(err)}`);
       counts.failed++;
     }
   }
@@ -556,7 +558,7 @@ async function releaseTipPayouts() {
       counts.transferred++;
     } catch (err) {
       await admin.from('booking_tips').update({ payout_status: 'failed', failure_reason: String(err).slice(0, 500) }).eq('id', tip.id).eq('payout_status', 'held');
-      console.error(`[release-payouts] tip transfer failed for ${tip.id}: ${String(err)}`);
+      reportError(`[release-payouts] tip transfer failed for ${tip.id}: ${String(err)}`);
       counts.failed++;
     }
   }
