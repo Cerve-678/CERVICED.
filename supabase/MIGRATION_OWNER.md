@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  section-order session (feat/page-section-order), 2026-12-08 — 20261208140000_providers_section_order.sql, written, NOT applied (waiting on the owner's OK)
 ```
 
 ### Applied 2026-12-08 (a client's "Did you book?" note can be saved against a listing)

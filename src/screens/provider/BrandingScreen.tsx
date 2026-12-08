@@ -72,6 +72,7 @@ import {
 import { DEFAULT_PROVIDER_FONT, LINK_ONLY_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
 import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
+import { normalizeSectionOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
 import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
 import { HeroPhotoPicker } from '../../features/providers/HeroPhotoPicker';
@@ -186,6 +187,9 @@ export default function BrandingScreen({ navigation }: any) {
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
   const [selfies, setSelfies]               = useState(false);
+  // Branding → Layout: the provider's own order of their page sections. Null
+  // follows the page style; it's kept when they change style.
+  const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -269,6 +273,7 @@ export default function BrandingScreen({ navigation }: any) {
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
+        setSectionOrder(cached.sectionOrder ?? null);
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -307,6 +312,7 @@ export default function BrandingScreen({ navigation }: any) {
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
+          setSectionOrder(normalizeSectionOrder(data.section_order));
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -536,6 +542,7 @@ export default function BrandingScreen({ navigation }: any) {
         background_image_url: backgroundImage,
         portrait_url: portraitUrl,
         profile_theme: resolvedProfileTheme,
+        section_order: sectionOrder,
         brand_font: brandFont,
       });
       // The picked photos live on the portfolio rows, so they save on their own.
@@ -565,6 +572,7 @@ export default function BrandingScreen({ navigation }: any) {
           accentColor: resolvedAccent,
           backgroundImage,
           profileTheme: resolvedProfileTheme,
+          sectionOrder,
         });
       }
 
@@ -575,7 +583,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
