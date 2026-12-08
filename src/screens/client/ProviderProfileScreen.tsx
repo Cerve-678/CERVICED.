@@ -1351,7 +1351,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // A resolved `null` is meaningful (this viewer owns no provider); an
   // unresolved or failed lookup stays `undefined` so the hook retains its
   // authenticated fallback check.
-  const { myProviderId, myProviderIdStatus, hatState, session } = useAuth();
+  const { myProviderId, myProviderIdStatus, hatState } = useAuth();
+  // Who's signed in, for a directory listing's page (see listingViewerId).
+  const { session } = useAuth();
   const viewerOwnershipHint =
     myProviderIdStatus === "resolved" ? myProviderId : undefined;
   const {
