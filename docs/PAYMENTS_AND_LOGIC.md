@@ -321,8 +321,8 @@ that, putting it right means taking money back from Jo (section 2.8).
    the reward in person and taps **Mark reward given** on the client's
    sheet, which only records that she gave it (section 2.9). Receipts and
    the confirmation email list the service at full price and the reward as
-   its own "Loyalty card" line. *On branch `feat/loyalty-card` (migration
-   `20261208200000_loyalty_cards`), not applied. Order when it goes out:
+   its own "Loyalty card" line. *Written in migration
+   `20261208200000_loyalty_cards`, not applied. Order when it goes out:
    apply the migration, then deploy `send-booking-confirmation` (it reads
    `bookings.loyalty_discount`), then release the app build.*
 2. **Add the fee** from section 1.3.

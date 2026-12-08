@@ -56,6 +56,16 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Pending 2026-12-08 (artist loyalty cards)
+
+Migration `20261208200000_loyalty_cards.sql` is written and unapplied. It was
+renumbered above the live `20261208180000` frontier and the other open
+December 8 migration branches. The live md5 guards for
+`snapshot_booking_fees()`, `prepare_checkout(jsonb)`, and `client_bookings`
+matched at the last read-only check; recheck all three and the frontier
+immediately before applying. The owner has requested the code merge, not a
+production migration or app release.
+
 ### Applied 2026-12-08 (a provider's own order of their page sections)
 
 20261208140000_providers_section_order.sql — applied 2026-12-08 via `supabase db query --linked -f`; column is text[] NULL, anon/authenticated grants match profile_theme, 0 rows set.
