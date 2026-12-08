@@ -2,6 +2,8 @@ import { cityFilterKeys, matchesCityFilter } from '../utils/providerCity';
 import { matchesAnySpeciality } from '../utils/fuzzyMatch';
 import { textNamesCategory } from '../utils/searchQuery';
 import {
+  listingMatchScore,
+  listingQueryTerms,
   filtersAllowDirectoryListings,
   listingCategoryLabel,
   listingInitial,
@@ -250,5 +252,23 @@ describe('textNamesCategory word starts', () => {
     expect(textNamesCategory('Russian eyelash extensions', 'LASHES')).toBe(true);
     expect(textNamesCategory('Muay Thai & massage', 'MUA')).toBe(false);
     expect(textNamesCategory('Nails & MUA', 'MUA')).toBe(true);
+  });
+});
+
+describe('listingMatchScore (Search orders listings best match first)', () => {
+  const score = (name: string, specialities: string[], query: string) =>
+    listingMatchScore(name, specialities, listingQueryTerms(query)!);
+  it('puts a listing whose name holds the whole search first', () => {
+    expect(score('24lookss', [], '24looks')).toBe(100);
+    expect(score('Lash Lounge', ['Russian volume'], '@24looks')).toBe(0);
+  });
+  it('counts the service words a listing shares, not the trade word', () => {
+    expect(score('Lash Lounge', ['Russian volume', 'Classic lashes'], 'russian volume lashes in manchester')).toBe(2);
+    expect(score('Lash Lounge', ['Classic lashes'], 'russian volume lashes')).toBe(0);
+    expect(score('Lash Lounge', ['Russian volume'], 'russain volume')).toBe(2);
+  });
+  it('has nothing to rank when only the trade or a place was typed', () => {
+    expect(listingQueryTerms('lashes in liverpool')!.words).toEqual([]);
+    expect(listingQueryTerms('   ')).toBeNull();
   });
 });

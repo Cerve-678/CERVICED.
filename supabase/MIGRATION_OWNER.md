@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-07 (service search leaves names with numbers as typed)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261207150000 | `service_search_keeps_names_with_numbers` | **APPLIED 2026-12-07** on the owner's "apply", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before `20261207130000` and function md5 `eb4d641b…`, both re-checked at apply time; lock `(none)`. Verified live: version recorded (live max), new md5 `b1647aa2…`, `24looks` → `{24looks}` and 0 ranked services, `shelac` → shellac, `brades` → braids, `gel nails` 9, anon/authenticated execute grants kept. Redefines `search_rewrite_query` from live behind an md5 guard (`eb4d641b…`), changing only step b: a word holding any digit is left as typed (was: only an all-digit word). "24looks" had been corrected to "looks" and matched nearly every service. Live max `20261207130000` (#1097); lock `(none)`. Forced-rollback dry run 2026-12-07: `24looks` → `{24looks}`, `shelac` → `{shellac}`, `brades` → `{braids}`, `lip filler 2ml` unchanged, ranked `24looks` 0 rows, `gel nails` 9; live unchanged afterwards (same md5, max not moved). |
+
 ### Applied 2026-12-07 (a client's own booking carries the policy they agreed to)
 
 | Version | Name | Status |
