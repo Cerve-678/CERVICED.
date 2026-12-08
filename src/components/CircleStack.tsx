@@ -10,11 +10,10 @@
 // nobody you follow has been, so cards look exactly as before.
 
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../contexts/ThemeContext';
 import { useCircleFor } from '../stores/useCircleStore';
 import {
@@ -26,13 +25,15 @@ import {
 } from '../features/social/presentation';
 import type { CirclePerson } from '../features/social/types';
 import TabIcon from './TabIcon';
-import { readableSheet } from '../constants/readableWidth';
+import { FloatingSheet } from './FloatingSheet';
 import { tr } from '../i18n';
 import { useTranslation } from '../i18n';
 
 const FACE = 20;
 const OVERLAP = 7;
 const RING = 1.5;
+/** A face in the sheet, the size of the booking detail rows' icon tiles. */
+const SHEET_FACE = 40;
 
 interface CircleStackProps {
   providerId: string | null | undefined;
@@ -50,6 +51,7 @@ const Face = memo(function Face({
   fill,
   onFill,
   heartFill,
+  size = FACE,
 }: {
   person: CirclePerson;
   index: number;
@@ -57,25 +59,30 @@ const Face = memo(function Face({
   fill: string;
   onFill: string;
   heartFill: string;
+  /** Diameter in px. The card row uses FACE; the sheet shows them larger. */
+  size?: number;
 }) {
+  const inner = size - RING * 2;
+  const innerSize = size === FACE ? null : { width: inner, height: inner, borderRadius: inner / 2 };
   return (
     <View
       style={[
         styles.face,
+        size !== FACE && { width: size, height: size, borderRadius: size / 2 },
         { borderColor: ringColor, marginLeft: index === 0 ? 0 : -OVERLAP, zIndex: 10 - index },
       ]}
     >
       {person.avatarUrl ? (
         <Image
           source={{ uri: person.avatarUrl }}
-          style={styles.faceImage}
+          style={[styles.faceImage, innerSize]}
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={0}
         />
       ) : (
-        <View style={[styles.faceImage, styles.initials, { backgroundColor: fill }]}>
-          <Text style={[styles.initialsText, { color: onFill }]}>{initialsFor(person.name)}</Text>
+        <View style={[styles.faceImage, innerSize, styles.initials, { backgroundColor: fill }]}>
+          <Text style={[styles.initialsText, size !== FACE && { fontSize: Math.round(size * 0.36) }, { color: onFill }]}>{initialsFor(person.name)}</Text>
         </View>
       )}
       {person.recommends && (
@@ -150,34 +157,29 @@ function CircleSheet({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const { palette: P } = useTheme();
-  const insets = useSafeAreaInsets();
+  // The client booking detail's floating ⋯ card, with one row per person in
+  // the same shape as its option rows.
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr('common.close')} />
-      <View
-        style={[
-          styles.sheet,
-          { backgroundColor: P.surfaceRaised, paddingBottom: Math.max(insets.bottom, 16) + 8 },
-        ]}
-      >
-        <View style={[styles.grabber, { backgroundColor: P.border }]} />
-        <Text style={[styles.sheetTitle, { color: P.text }]}>
-          {people.some((p) => !p.isMe) ? tr('shared.newc.peopleYouFollow') : tr('shared.newc.yourRecommendation')}
+    <FloatingSheet visible onClose={onClose}>
+      <Text style={[styles.sheetTitle, { color: P.text }]}>
+        {people.some((p) => !p.isMe) ? tr('shared.newc.peopleYouFollow') : tr('shared.newc.yourRecommendation')}
+      </Text>
+      {providerName ? (
+        <Text style={[styles.sheetSub, { color: P.sub }]} numberOfLines={1}>
+          at {providerName}
         </Text>
-        {providerName ? (
-          <Text style={[styles.sheetSub, { color: P.sub }]} numberOfLines={1}>
-            at {providerName}
-          </Text>
-        ) : null}
+      ) : null}
+      <View style={styles.sheetRows}>
         {people.map((person) => (
-          <View key={person.personId} style={[styles.sheetRow, { borderColor: P.sep }]}>
+          <View key={person.personId} style={[styles.sheetRow, { backgroundColor: P.card, borderColor: P.border }]}>
             <Face
               person={person}
               index={0}
-              ringColor={P.surfaceRaised}
+              ringColor={P.card}
               fill={P.accent}
               onFill={P.onAccent}
               heartFill="#FF2D78"
+              size={SHEET_FACE}
             />
             <Text style={[styles.sheetName, { color: P.text }]} numberOfLines={1}>
               {person.isMe ? tr('profile.youFallback') : firstName(person.name)}
@@ -188,7 +190,7 @@ function CircleSheet({
           </View>
         ))}
       </View>
-    </Modal>
+    </FloatingSheet>
   );
 }
 
@@ -233,21 +235,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   moreText: { color: '#FFFFFF', fontSize: 8, fontWeight: '700' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
-  sheet: { ...readableSheet,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
-  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: 14 },
   sheetTitle: { fontSize: 17, fontWeight: '700' },
-  sheetSub: { fontSize: 13, marginTop: 2, marginBottom: 6 },
+  sheetSub: { fontSize: 13, marginTop: 2 },
+  sheetRows: { gap: 8, marginTop: 14 },
   sheetRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 14,
     gap: 12,
   },
   sheetName: { flex: 1, fontSize: 15, fontWeight: '600' },
