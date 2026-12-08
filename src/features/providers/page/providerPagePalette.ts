@@ -45,7 +45,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // the policy layout and the logo frame, on top of the colours. Classic is
   // the profile exactly as it was.
   const themeParts = parseThemeKey(provider?.profileTheme);
-  const pageStyle = getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.scriptTitles, themeParts.nameCase);
+  const pageStyle = getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.styleExtra, themeParts.nameCase);
   // Branding → Custom's text font, laid over the page's body text; null on
   // every other style, which keeps Jura.
   const bodyFont = customTextStyle(pageStyle);

@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Switch,
   TouchableOpacity,
   Image,
   Alert,
@@ -172,8 +173,15 @@ export default function BrandingScreen({ navigation }: any) {
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
   // Monogram's letters (Name tab); '' takes the initials of their name.
   const [monogramLetters, setMonogramLetters] = useState('');
-  // Typeset's section titles in Serenade's script (Layout tab).
-  const [scriptTitles, setScriptTitles]       = useState(false);
+  // The style whose own on/off extra is switched on (STYLE_EXTRA_PART:
+  // Typeset's script titles, Outline's selfie sign-off), so one style's choice
+  // never switches another's on as the provider tries styles.
+  // Each style's own on/off extra (Typeset's script titles, Outline's selfie
+  // sign-off), kept per style: trying another style and coming back keeps the
+  // choice, and one style's choice never switches another's on.
+  const [extras, setExtras]                 = useState<Partial<Record<PageStyleKey, boolean>>>({});
+  const styleExtra = !!extras[pageStyle];
+  const setStyleExtra = useCallback((on: boolean) => setExtras(prev => ({ ...prev, [pageStyle]: on })), [pageStyle]);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -248,13 +256,13 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles, motion: cachedMotion } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
-        setScriptTitles(cachedScriptTitles);
+        setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -284,13 +292,13 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles, motion: savedMotion } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
-          setScriptTitles(savedScriptTitles);
+          setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -506,7 +514,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, heroMotion);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -559,7 +567,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -571,7 +579,7 @@ export default function BrandingScreen({ navigation }: any) {
     policyLook,
     customChoices,
     monogramLetters,
-    scriptTitles,
+    styleExtra,
     heroMotion,
   );
 
@@ -775,14 +783,14 @@ export default function BrandingScreen({ navigation }: any) {
     </Text>
     <View style={styles.titleChoiceRow}>
       {([false, true] as const).map(script => {
-        const on = scriptTitles === script;
+        const on = styleExtra === script;
         return (
           <TouchableOpacity
             key={script ? 'script' : 'caps'}
             style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
-              setScriptTitles(script);
+              setStyleExtra(script);
             }}
             activeOpacity={0.85}
             accessibilityRole="button"
@@ -798,6 +806,28 @@ export default function BrandingScreen({ navigation }: any) {
       })}
     </View>
             </View>
+  ) : null;
+  // Outline's selfie sign-off at the foot of the page, off to start with
+  // (owner, 2026-12-08: "can be optional").
+  const selfieSignOffSection = pageStyle === 'outline' ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <View style={styles.switchRow}>
+        <View style={styles.switchText}>
+          <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.selfieSignOff')}</Text>
+          <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.selfieSignOffHelp')}</Text>
+        </View>
+        <Switch
+          value={styleExtra}
+          onValueChange={on => {
+            Haptics.selectionAsync().catch(() => {});
+            setStyleExtra(on);
+          }}
+          trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+          thumbColor={styleExtra ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+          accessibilityLabel={tr('providerProfile.ui.selfieSignOff')}
+        />
+      </View>
+    </View>
   ) : null;
 
   if (loading) {
@@ -1191,6 +1221,7 @@ export default function BrandingScreen({ navigation }: any) {
           )}
 
           {part === 'layout' && sectionTitlesSection}
+          {part === 'layout' && selfieSignOffSection}
 
           {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
@@ -1476,6 +1507,9 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
+  // Outline's sign-off: the words on the left, the switch on the right.
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  switchText: { flex: 1 },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '700',

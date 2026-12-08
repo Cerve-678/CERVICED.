@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   View,
   useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -34,6 +36,7 @@ import {
   type PageStylePalette,
   SectionFrame,
   framesOwnSections,
+  barePageLineAccent,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -44,6 +47,7 @@ import { groupOpeningHours } from "./page/groupOpeningHours";
 import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
+import { shortLineItems } from "./page/shortLineItems";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
@@ -156,10 +160,20 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   openingHours,
   loading = false,
   palette: rawPalette,
+  sectionStyle,
+  compact = false,
 }: {
   openingHours: WeeklyOpeningHoursDay[] | null;
   loading?: boolean;
   palette: SectionPalette;
+  /** Outline: the section's own place in the side-by-side pair with Contact. */
+  sectionStyle?: StyleProp<ViewStyle>;
+  /**
+   * Outline's half-width frame: days with the same hours folded together
+   * ("Monday – Friday"), each name over its hours, as Collage's pair does.
+   * A day name beside "10:00am - 6:00pm" is wider than half a phone.
+   */
+  compact?: boolean;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -167,7 +181,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   const palette = usePourPalette(rawPalette, "hours");
   if (loading) {
     return (
-      <View style={[styles.loadingSection, { borderColor: palette.border, backgroundColor: palette.cardBackground }, palette.squareCards && styles.square]}>
+      <View style={[styles.loadingSection, { borderColor: palette.border, backgroundColor: palette.cardBackground }, palette.squareCards && styles.square, sectionStyle]}>
         <Text style={[styles.cardTitle, { color: palette.text }]}>{tr('discover.profile.openingHours')}</Text>
         <View style={[styles.loadingLine, { backgroundColor: palette.separator }]} />
         <View style={[styles.loadingLine, styles.loadingLineShort, { backgroundColor: palette.separator }]} />
@@ -181,7 +195,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   if (palette.pageStyle?.metalRows) {
     const metalInk = velvetMetalInk(palette.accent);
     return (
-      <PageSection section="hours" palette={palette}>
+      <PageSection section="hours" palette={palette} style={sectionStyle}>
         {openingHours.map(day => (
           <View key={day.dayOfWeek} style={[styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]}>
             <VelvetSheen accent={palette.accent} />
@@ -192,8 +206,26 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
       </PageSection>
     );
   }
+  if (compact) {
+    const runs = groupOpeningHours(openingHours);
+    return (
+      <PageSection section="hours" palette={palette} style={sectionStyle}>
+        {runs.map((run, index) => (
+          <View
+            key={run.label}
+            style={[styles.compactHoursRow, { borderBottomColor: ink.separator }, index === runs.length - 1 && styles.lastRow]}
+          >
+            <Text style={[styles.hoursLabel, styles.centred, { color: ink.sub }]}>{run.label}</Text>
+            <Text style={[styles.hoursValue, styles.centred, { color: run.isOpen ? ink.text : ink.sub }]}>
+              {run.isOpen ? run.hours : tr('discover.profile.closed')}
+            </Text>
+          </View>
+        ))}
+      </PageSection>
+    );
+  }
   return (
-    <PageSection section="hours" palette={palette}>
+    <PageSection section="hours" palette={palette} style={sectionStyle}>
       {openingHours.map((day, index) => (
         <View
           key={day.dayOfWeek}
@@ -255,12 +287,18 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onOpenLink,
   onOpenPublicLink,
   onGetInTouch,
+  sectionStyle,
+  compact = false,
 }: {
   contact: ContactDetails;
   palette: SectionPalette;
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
   onGetInTouch: () => void;
+  /** Outline: the section's own place in the side-by-side pair with Opening hours. */
+  sectionStyle?: StyleProp<ViewStyle>;
+  /** Outline's half-width frame: each value under its label, as the hours beside it are. */
+  compact?: boolean;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -272,15 +310,22 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   // Velvet: each way to get in touch a pill of brushed metal.
   const metal = !!palette.pageStyle?.metalRows;
   const metalInk = velvetMetalInk(palette.accent);
-  const rowStyle = metal ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }] : [styles.contactRow, { borderBottomColor: ink.separator }];
+  const rowStyle = metal
+    ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]
+    : [compact ? styles.compactHoursRow : styles.contactRow, { borderBottomColor: ink.separator }];
   return (
-    <PageSection section="contact" palette={palette}>
+    <PageSection section="contact" palette={palette} style={sectionStyle}>
       {rows.map(row => {
         const content = metal ? (
           <>
             <VelvetSheen accent={palette.accent} />
             <Text style={[styles.metalLabel, { color: metalInk }]}>{row.label}</Text>
             <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+          </>
+        ) : compact ? (
+          <>
+            <Text style={[styles.hoursLabel, styles.centred, { color: ink.sub }]}>{row.label}</Text>
+            <Text style={[styles.hoursValue, styles.centred, { color: ink.text }]} numberOfLines={2}>{row.value}</Text>
           </>
         ) : (
           <>
@@ -503,6 +548,24 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   );
 });
 
+/** One of the provider's own sections' words: on Outline a short list
+ *  (page/shortLineItems) is a two-up grid of small outlined boxes in thin
+ *  capitals; anything else, and every other style, is the text as written. */
+function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
+  const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
+  if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  return (
+    <View style={styles.shortBoxGrid}>
+      {items.map((item, index) => (
+        // An item can repeat, so its place among the same words keeps the key unique.
+        <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.shortBox, { borderColor: withAlpha(barePageLineAccent(palette.pageStyle, palette.accent, palette.background), 0.6) }]}>
+          <Text style={[styles.shortBoxText, { color: ink.text }]} numberOfLines={2}>{item}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** The provider's own sections (Key Information, FAQs, Aftercare,
  *  Disclaimer, Custom sections), each its own section under Additional Information,
  *  in a fixed order. A Custom section is headed with the name the provider
@@ -528,7 +591,7 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
         // and then the whole profile reloads.
         (sections.custom ?? []).map((item, index) => (
           <PageSection key={`custom-${index}`} section="custom" title={item.title} palette={own}>
-            <Text style={[styles.infoText, { color: ink.text }]}>{item.body}</Text>
+            <OwnSectionText text={item.body} palette={own} ink={ink} />
           </PageSection>
         ))
       ) : (
@@ -544,7 +607,7 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
               </View>
             ))
           ) : (
-            <Text style={[styles.infoText, { color: ink.text }]}>{sections[kind]}</Text>
+            <OwnSectionText text={sections[kind] ?? ""} palette={own} ink={ink} />
           )}
           {ownSectionByline(kind, providerName) ? (
             <Text style={[styles.ownByline, { color: ink.sub }]}>{ownSectionByline(kind, providerName)}</Text>
@@ -1048,6 +1111,10 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
 });
 
 const styles = StyleSheet.create({
+  // Outline: a short list as small outlined boxes, two across.
+  shortBoxGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  shortBox: { width: "48.5%", borderWidth: 1, paddingVertical: 6, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  shortBoxText: { fontFamily: "Jost-Light", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", textAlign: "center" },
   plainSection: { marginTop: 20, marginBottom: 20 },
   plainTitle: { fontFamily: "BakbakOne-Regular", fontSize: 20, marginBottom: 15 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -1072,6 +1139,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   lastRow: { borderBottomWidth: 0 },
+  compactHoursRow: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, gap: 2 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
   // Velvet: a pill of brushed metal, the words in spaced caps.
   metalRow: {
