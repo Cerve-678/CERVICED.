@@ -86,3 +86,16 @@ describe('Classic\'s Policy tab', () => {
     expect(screen.getByText(LONG_NOTE)).toBeTruthy();
   });
 });
+
+describe('the deposit note on the page', () => {
+  const { buildPolicyDisplayRows } = require('../utils/policyDisplay');
+  it('sits under the Deposit line, as the booking sheet shows it', () => {
+    const rows = buildPolicyDisplayRows({ depositMode: 'deposit_required', depositType: 'fixed', depositAmount: '15', depositNote: '  Paid to secure your slot and taken off the price on the day.  ' });
+    expect(rows[0]).toEqual(expect.objectContaining({ label: 'Deposit', notes: ['Paid to secure your slot and taken off the price on the day.'] }));
+  });
+
+  it('never shows a note left over once they stop taking a deposit', () => {
+    const rows = buildPolicyDisplayRows({ depositMode: 'full_only', depositAmount: '15', depositNote: 'Old note' });
+    expect(JSON.stringify(rows)).not.toContain('Old note');
+  });
+});
