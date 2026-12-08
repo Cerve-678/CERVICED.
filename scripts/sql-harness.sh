@@ -36,6 +36,12 @@ echo "── 1. Baseline: $BASELINE (live at $BASELINE_VERSION)"
 run_sql -f "$BASELINE" > /dev/null
 
 echo "── 2. Migrations above $BASELINE_VERSION"
+# The Supabase CLI makes this table on a project's first migration, and this
+# repo's migration files record themselves in it (applied with `db query`).
+# Same shape as the CLI's.
+run_sql -c "CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+  CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (
+    version text PRIMARY KEY, statements text[], name text);" > /dev/null
 applied=0
 for file in supabase/migrations/*.sql; do
   version="$(basename "$file" | cut -c1-14)"
