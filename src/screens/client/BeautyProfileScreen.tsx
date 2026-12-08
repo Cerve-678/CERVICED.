@@ -237,6 +237,7 @@ export default function BeautyProfileScreen({ navigation, route }: ProfileScreen
           personality_type:    draftSnapshot.personalityType || null,
           beauty_era:          draftSnapshot.beautyEra || null,
           beauty_meaning:      draftSnapshot.beautyMeaning,
+          music_taste:         draftSnapshot.musicTaste,
           medical_notes:       draftSnapshot.medicalNotes        || null,
           photography_consent: draftSnapshot.photographyConsent,
           treatment_history:   draftSnapshot.treatmentHistory,

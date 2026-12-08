@@ -5296,6 +5296,7 @@ export type Database = {
           personality_type: string | null
           beauty_era: string | null
           beauty_meaning: string[]
+          music_taste: string[]
           style_vibe: string[] | null
           team_size: string | null
           tiktok: string | null
@@ -5389,6 +5390,7 @@ export type Database = {
           personality_type?: string | null
           beauty_era?: string | null
           beauty_meaning?: string[]
+          music_taste?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null
@@ -5481,6 +5483,7 @@ export type Database = {
           personality_type?: string | null
           beauty_era?: string | null
           beauty_meaning?: string[]
+          music_taste?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null

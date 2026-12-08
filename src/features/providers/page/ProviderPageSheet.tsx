@@ -12,7 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
-import { buildPolicyDisplayRows } from "../../../utils/policyDisplay";
+import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -185,6 +185,8 @@ function ProviderPageSheetInner({
   } = palette;
   // Classic's About | Policy switch.
   const [infoTab, setInfoTab] = useState<"about" | "policy">("about");
+  // Classic's Policy tab: the provider's long notes, opened with "Read more".
+  const [classicNotesOpen, setClassicNotesOpen] = useState(false);
   // Latte and Torn Paper: each section on its own band (the same palette on every other style).
   const banded = isBanded(pageStyle);
   // Latte only: its Book bar at the foot.
@@ -339,11 +341,15 @@ function ProviderPageSheetInner({
             ) : (
               /* Policy tab content */
               (() => {
-                const rows = buildPolicyDisplayRows(
+                const allRows = buildPolicyDisplayRows(
                   provider.bookingPolicies,
                   provider.cancellationNoticeHours,
                   { linkOnly: isLinkOnly },
                 );
+                // A long policy folds the provider's own notes behind "Read
+                // more"; every rule line always shows (owner, 2026-12-08).
+                const fold = foldPolicyNotes(allRows);
+                const rows = classicNotesOpen ? allRows : fold.rows;
                 return (
                   <View style={{ paddingTop: 8 }}>
                     {rows.map((row, i) => (
@@ -400,6 +406,22 @@ function ProviderPageSheetInner({
                         </View>
                       </View>
                     ))}
+                    {fold.folded ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          Haptics.selectionAsync().catch(() => {});
+                          setClassicNotesOpen(open => !open);
+                        }}
+                        activeOpacity={0.7}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        style={styles.policyReadMore}
+                      >
+                        <Text style={[styles.policyReadMoreText, { color: OP.text }]}>
+                          {classicNotesOpen ? tr('common.showLess') : tr('common.readMore')}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                     {/* Link-only: the booking happens on their own
                         site, so CERVICED applies none of this. */}
                     {isLinkOnly && rows.length > 0 && (
@@ -820,6 +842,8 @@ function ProviderPageSheetInner({
 }
 
 const styles = StyleSheet.create({
+  policyReadMore: { alignSelf: "flex-start", marginTop: 10, paddingVertical: 2 },
+  policyReadMoreText: { fontSize: 13, fontWeight: "600", textDecorationLine: "underline" },
   aboutCard: {
     padding: 22,
     borderRadius: 26,

@@ -29,6 +29,7 @@ export function beautyDataFromRow(m: UserBeautyProfileRow | null): BeautyData {
     personalityType: m.personality_type ?? '',
     beautyEra: m.beauty_era ?? '',
     beautyMeaning: m.beauty_meaning ?? [],
+    musicTaste: m.music_taste ?? [],
     gender: (m.gender as Gender | null) ?? null, has_kids: m.has_kids ?? false,
     allergies: m.allergies ?? [], medicalNotes: m.medical_notes ?? '',
     photographyConsent: m.photography_consent ?? true,

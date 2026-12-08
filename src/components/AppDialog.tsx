@@ -16,6 +16,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { tabBarClearance } from '../utils/tabBarGeometry';
 import { readableAbsoluteSheet } from '../constants/readableWidth';
 import { tr } from '../i18n';
+import { POP_RISE, POP_SPRING } from './PopSheet';
 
 // The toast is anchored to the bottom edge, and the floating tab bar is an
 // overlay the Tab.Navigator draws on top of every nested screen — so a toast
@@ -150,12 +151,7 @@ function ConfirmDialog({
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.spring(anim, {
-      toValue: visible ? 1 : 0,
-      useNativeDriver: true,
-      speed: 18,
-      bounciness: 4,
-    }).start();
+    Animated.spring(anim, { toValue: visible ? 1 : 0, ...POP_SPRING }).start();
   }, [anim, visible]);
 
   const isCentered = placement === 'center';
@@ -171,7 +167,7 @@ function ConfirmDialog({
           // sheet keeps its rise from the bottom edge it IS attached to.
           transform: isCentered
             ? [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }]
-            : [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
+            : [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [POP_RISE, 0] }) }],
         },
       ]}
       pointerEvents={visible ? 'auto' : 'none'}

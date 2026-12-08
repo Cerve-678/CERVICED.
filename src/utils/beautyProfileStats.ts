@@ -84,7 +84,7 @@ const CATEGORY_FIELDS: Record<CategoryKey, readonly (keyof BeautyData)[]> = {
   nails:           ['nailCondition', 'nailService', 'nailLength', 'nailShape', 'nailStyle', 'nailColours'],
   lashesBrows:     ['eyeShape', 'lashStatus', 'lashStyle', 'lashCurl', 'lashMap', 'browCondition', 'browStyle'],
   makeup:          ['faceShape', 'eyeColour', 'makeupCoverage', 'makeupFinish', 'makeupEyes', 'blushStyle', 'makeupLips'],
-  general:         ['styleVibe', 'styleAesthetics', 'styleOccasions', 'styleRoutine', 'personalityType', 'beautyEra', 'beautyMeaning', 'serviceInterests'],
+  general:         ['styleVibe', 'styleAesthetics', 'styleOccasions', 'styleRoutine', 'personalityType', 'beautyEra', 'beautyMeaning', 'musicTaste', 'serviceInterests'],
   personalisation: ['gender'],
   consent:         [],
 };
