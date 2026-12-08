@@ -16,7 +16,6 @@
 // so the row looks identical to a dual-hat account of long standing and cannot
 // say which hat was just taken on. It only selects between our own templates
 // going to the user's own address, so it carries no authority.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   clientWelcomeEmail,
@@ -29,6 +28,8 @@ import {
   linkOnlyHatAddedEmail,
   linkOnlyClientHatAddedEmail,
 } from '../_shared/emailTemplates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const FROM_EMAIL = 'CERVICED <noreply@cerviced.co>';
@@ -60,7 +61,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-serve(async (req) => {
+serveWithReporting('send-account-email', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -163,7 +164,7 @@ serve(async (req) => {
 
     if (!res.ok) {
       const errText = await res.text();
-      console.error(`[account-email] ${kind} for ${user.id} failed: ${errText}`);
+      reportError(`[account-email] ${kind} for ${user.id} failed: ${errText}`);
       return json({ error: 'Send failed.' }, 502);
     }
 
@@ -174,7 +175,7 @@ serve(async (req) => {
     // address hides a wrong one on file.
     return json({ sent: true, to });
   } catch (error) {
-    console.error(`[account-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    reportError(`[account-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });

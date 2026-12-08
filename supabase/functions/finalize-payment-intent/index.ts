@@ -2,6 +2,8 @@ import { settleCheckout } from '../_shared/settleCheckout.ts';
 import { declineKey } from '../_shared/checkoutCharge.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +25,7 @@ interface RequestBody {
   action: 'capture' | 'cancel' | 'decline_seen';
 }
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('finalize-payment-intent', async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -105,7 +107,7 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[finalize-payment-intent] fatal: ${String(err)}`);
+    reportError(`[finalize-payment-intent] fatal: ${String(err)}`);
     return new Response(JSON.stringify({ error: 'Payment confirmation is pending. Check your bookings before trying again.' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

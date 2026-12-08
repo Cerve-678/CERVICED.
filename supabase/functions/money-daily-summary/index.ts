@@ -3,6 +3,8 @@ import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { sendSupportAlert } from '../_shared/supportAlert.ts';
 import { moneySummaryEmail } from '../_shared/emailTemplates.ts';
 import { summarizeMoneyAttention, type MoneyAttention } from '../_shared/payoutRetry.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 // The daily email to support listing every money thing waiting on a person:
 // failed payouts to providers, money providers owe, open refund requests, and
@@ -15,7 +17,7 @@ const admin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 );
 
-Deno.serve(async (req: Request) => {
+serveWithReporting('money-daily-summary', async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
     return new Response(JSON.stringify({ error: 'Forbidden' }), {
@@ -33,7 +35,7 @@ Deno.serve(async (req: Request) => {
       status: 200, headers: { 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error(`[money-daily-summary] failed: ${String(err)}`);
+    reportError(`[money-daily-summary] failed: ${String(err)}`);
     return new Response(JSON.stringify({ error: 'Summary failed' }), {
       status: 500, headers: { 'Content-Type': 'application/json' },
     });

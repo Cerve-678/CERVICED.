@@ -2,6 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
 import Stripe from 'npm:stripe@17.4.0';
 import { getOrCreateStripeCustomer } from '../_shared/stripeCustomer.ts';
 import { recordTipPaid } from '../_shared/recordTipPaid.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, { apiVersion: '2024-12-18.acacia', httpClient: Stripe.createFetchHttpClient() });
@@ -25,7 +27,7 @@ function tipWindowOpen(date: string, time: string, now = Date.now()): boolean {
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-Deno.serve(async (req) => {
+serveWithReporting('booking-tip', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
     const auth = req.headers.get('Authorization');
@@ -93,7 +95,7 @@ Deno.serve(async (req) => {
     const ephemeral = await stripe.ephemeralKeys.create({ customer: customerId }, { apiVersion: '2024-12-18.acacia' });
     return json({ tipId: tip.id, clientSecret: intent.client_secret, customerId, ephemeralKeySecret: ephemeral.secret, livemode: intent.livemode });
   } catch (error) {
-    console.error(`[booking-tip] ${String(error)}`);
+    reportError(`[booking-tip] ${String(error)}`);
     return json({ error: 'Could not take this tip. Please try again.' }, 500);
   }
 });

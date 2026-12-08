@@ -10,9 +10,10 @@
 // a subsequent invocation (see provider_scrape_pipeline_cron.sql) picks up
 // where this one left off — no per-invocation coordination needed since
 // each source is claimed via its own status update before being processed.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { extractProviderProfile, type ExtractedProviderProfile } from '../_shared/extractProviderProfile.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -70,7 +71,7 @@ function computeScrapedFields(extracted: ExtractedProviderProfile): string[] {
     .map(([column]) => column);
 }
 
-serve(async (req) => {
+serveWithReporting('run-scrape-job', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -222,7 +223,7 @@ serve(async (req) => {
         if (servicesPayload.length > 0) {
           const { error: svcError } = await supabase.from('services').insert(servicesPayload);
           if (svcError) {
-            console.error(`[run-scrape-job] services insert failed for provider=${newProvider.id}: ${svcError.message}`);
+            reportError(`[run-scrape-job] services insert failed for provider=${newProvider.id}: ${svcError.message}`);
           }
         }
 
@@ -232,7 +233,7 @@ serve(async (req) => {
         created++;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        console.error(`[run-scrape-job] source failed url=${source.source_url}: ${message}`);
+        reportError(`[run-scrape-job] source failed url=${source.source_url}: ${message}`);
         await supabase.from('provider_scrape_sources')
           .update({ status: 'failed', error: message })
           .eq('id', source.id);

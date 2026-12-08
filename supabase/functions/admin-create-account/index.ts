@@ -28,6 +28,8 @@
 // which Admin → Accounts you created lists (admin_created_accounts()), and
 // also stamped on the auth user's app_metadata, which its holder can't edit.
 import { createClient } from 'npm:@supabase/supabase-js@2.100.0';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -178,7 +180,7 @@ function generatePassword(): string {
   }
 }
 
-Deno.serve(async (req) => {
+serveWithReporting('admin-create-account', async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
 
@@ -216,7 +218,7 @@ Deno.serve(async (req) => {
       .eq('user_id', caller.id)
       .maybeSingle();
     if (adminError) {
-      console.error('[admin-create-account] admin check failed:', adminError);
+      reportError('[admin-create-account] admin check failed:', adminError);
       return json({ error: 'Something went wrong.' }, 500);
     }
     if (!adminRow) return json({ error: 'Admin accounts only.' }, 403);
@@ -227,7 +229,7 @@ Deno.serve(async (req) => {
     if (action === 'add_details') return await addDetails(admin, caller.id, body);
     return json({ error: 'Unknown action.' }, 400);
   } catch (err) {
-    console.error('[admin-create-account] unexpected error:', err);
+    reportError('[admin-create-account] unexpected error:', err);
     return json({ error: 'Something went wrong.' }, 500);
   }
 });
@@ -262,7 +264,7 @@ async function createLoginAndProfile(admin: Admin, callerId: string, account: {
   if (createError || !created?.user) {
     const known = emailTakenResponse(createError);
     if (known) return known;
-    console.error('[admin-create-account] createUser failed:', createError);
+    reportError('[admin-create-account] createUser failed:', createError);
     return json({ error: 'Something went wrong.' }, 500);
   }
   const userId = created.user.id;
@@ -284,9 +286,9 @@ async function createLoginAndProfile(admin: Admin, callerId: string, account: {
   if (profileError) {
     // Don't leave a login with no profile behind: undo it so the admin can
     // simply try again.
-    console.error('[admin-create-account] profile insert failed, removing the login:', profileError);
+    reportError('[admin-create-account] profile insert failed, removing the login:', profileError);
     const { error: undoError } = await admin.auth.admin.deleteUser(userId);
-    if (undoError) console.error('[admin-create-account] could not remove the login:', undoError);
+    if (undoError) reportError('[admin-create-account] could not remove the login:', undoError);
     return json({ error: 'Something went wrong.' }, 500);
   }
 
@@ -302,7 +304,7 @@ async function createLoginAndProfile(admin: Admin, callerId: string, account: {
       ...(account.detailsPending ? { details_pending: true } : {}),
     },
   });
-  if (logError) console.error('[admin-create-account] could not log the account in admin_actions:', logError);
+  if (logError) reportError('[admin-create-account] could not log the account in admin_actions:', logError);
 
   console.log(`[admin-create-account] ${callerId} created ${account.role} account ${userId}${account.detailsPending ? ' (blank)' : ''}`);
   return { userId };
@@ -364,7 +366,7 @@ async function openBlank(admin: Admin, callerId: string, body: Record<string, un
   const password = generatePassword();
   const { error } = await admin.auth.admin.updateUserById(user.id, { password });
   if (error) {
-    console.error('[admin-create-account] open_blank could not set a password:', error);
+    reportError('[admin-create-account] open_blank could not set a password:', error);
     return json({ error: 'Something went wrong.' }, 500);
   }
   console.log(`[admin-create-account] ${callerId} reopened blank account ${user.id}`);
@@ -390,7 +392,7 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
     .eq('id', user.id)
     .maybeSingle();
   if (readError || !before) {
-    console.error('[admin-create-account] add_details could not read the users row:', readError);
+    reportError('[admin-create-account] add_details could not read the users row:', readError);
     return json({ error: 'Something went wrong.' }, 500);
   }
 
@@ -402,7 +404,7 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
     .eq('id', user.id);
   if (rowError) {
     if ((rowError as { code?: string }).code === '23505') return emailTakenResponse({ code: 'email_exists' })!;
-    console.error('[admin-create-account] add_details could not update the users row:', rowError);
+    reportError('[admin-create-account] add_details could not update the users row:', rowError);
     return json({ error: 'Something went wrong.' }, 500);
   }
 
@@ -420,10 +422,10 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
   });
   if (authError) {
     const { error: undoError } = await admin.from('users').update(before).eq('id', user.id);
-    if (undoError) console.error('[admin-create-account] add_details could not restore the users row:', undoError);
+    if (undoError) reportError('[admin-create-account] add_details could not restore the users row:', undoError);
     const known = emailTakenResponse(authError);
     if (known) return known;
-    console.error('[admin-create-account] add_details could not update the login:', authError);
+    reportError('[admin-create-account] add_details could not update the login:', authError);
     return json({ error: 'Something went wrong.' }, 500);
   }
 
@@ -436,11 +438,11 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
     .select('id')
     .eq('user_id', user.id);
   if (providersError) {
-    console.error('[admin-create-account] add_details could not read the provider rows:', providersError);
+    reportError('[admin-create-account] add_details could not read the provider rows:', providersError);
   } else {
     for (const row of (providerRows ?? []) as Array<{ id: string }>) {
       const { error: liveError } = await admin.rpc('check_and_set_provider_live', { p_provider_id: row.id });
-      if (liveError) console.error('[admin-create-account] add_details could not re-check going live:', liveError);
+      if (liveError) reportError('[admin-create-account] add_details could not re-check going live:', liveError);
     }
   }
 

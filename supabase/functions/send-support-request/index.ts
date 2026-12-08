@@ -22,10 +22,11 @@
 // Neither step can fail the report.
 //
 // Requires a signed-in user (verify_jwt = true in config.toml).
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { refundRequestedProviderEmail, supportRequestEmail } from '../_shared/emailTemplates.ts';
 import { formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const FROM_EMAIL = 'CERVICED <noreply@cerviced.co>';
@@ -158,7 +159,7 @@ async function notifyProviderOfRefundRequest(
     if (!res.ok) throw new Error(await res.text());
     return true;
   } catch (e) {
-    console.error(`[support] refund request ${refundRequestId}: provider not emailed:`, e);
+    reportError(`[support] refund request ${refundRequestId}: provider not emailed:`, e);
     return false;
   }
 }
@@ -263,7 +264,7 @@ function clip(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
-serve(async (req) => {
+serveWithReporting('send-support-request', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -455,7 +456,7 @@ serve(async (req) => {
         .from('support_requests')
         .update({ notify_error: errText.slice(0, 2000) })
         .eq('id', ticket.id);
-      console.error(`[support] ${ref} saved but not emailed: ${errText}`);
+      reportError(`[support] ${ref} saved but not emailed: ${errText}`);
       return json({ saved: true, notified: false, providerNotified: await providerEmailed, ticketNumber: ticket.ticket_number });
     }
 

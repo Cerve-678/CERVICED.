@@ -15,13 +15,14 @@
 // CALLER: the service role only. The trigger authenticates with the
 // service_role key from vault, exactly as send_push_on_notification_insert()
 // already does — this is not reachable by a user session.
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { bookingConfirmationEmail, requestNotAcceptedEmail } from '../_shared/emailTemplates.ts';
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { manageBookingUrl } from '../_shared/manageLink.ts';
 import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
+import { serveWithReporting } from '../_shared/serveWithReporting.ts';
+import { reportError } from '../_shared/reportError.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -39,7 +40,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-serve(async (req) => {
+serveWithReporting('send-booking-confirmation', async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -104,7 +105,7 @@ serve(async (req) => {
         body: JSON.stringify({ from: FROM_EMAIL, to: booking.customer_email, subject, html }),
       });
       if (!sent.ok) {
-        console.error(`[booking-confirmation] request-ended ${booking.id} failed: ${await sent.text()}`);
+        reportError(`[booking-confirmation] request-ended ${booking.id} failed: ${await sent.text()}`);
         return json({ error: 'Send failed.' }, 502);
       }
       return json({ sent: true, kind: 'request declined' });
@@ -145,7 +146,7 @@ serve(async (req) => {
     if (addOnsError) throw addOnsError;
     if (venueError) throw venueError;
 
-    if (photosError) console.error('booking email photo read failed', photosError.message);
+    if (photosError) reportError('booking email photo read failed', photosError.message);
     const photoUrl = pickBookingPhoto(photos ?? [], booking.service_id);
 
     const isMobile = provider?.business_type === 'mobile';
@@ -214,7 +215,7 @@ serve(async (req) => {
         .from('bookings')
         .update({ confirmation_email_error: errText.slice(0, 2000) })
         .eq('id', booking.id);
-      console.error(`[booking-confirmation] ${booking.id} failed: ${errText}`);
+      reportError(`[booking-confirmation] ${booking.id} failed: ${errText}`);
       return json({ error: 'Send failed.' }, 502);
     }
 
@@ -234,12 +235,12 @@ serve(async (req) => {
       .eq('id', booking.id);
     const { error: stampError } = await (isRequest ? stamp.eq('status', 'pending') : stamp.neq('status', 'pending'));
     if (stampError) {
-      console.error(`[booking-confirmation] ${booking.id} sent but could not be recorded: ${stampError.message}`);
+      reportError(`[booking-confirmation] ${booking.id} sent but could not be recorded: ${stampError.message}`);
     }
 
     return json({ sent: true });
   } catch (error) {
-    console.error(`[booking-confirmation] unhandled: ${error instanceof Error ? error.message : String(error)}`);
+    reportError(`[booking-confirmation] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
 });
