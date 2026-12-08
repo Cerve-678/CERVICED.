@@ -176,15 +176,16 @@ export default function BrandingScreen({ navigation }: any) {
   const [monogramLetters, setMonogramLetters] = useState('');
   // The name's lettering (Name tab): AA, Ab or aa; null keeps the style's own.
   const [nameCase, setNameCase]               = useState<NameCase | null>(null);
-  // The style whose own on/off extra is switched on (STYLE_EXTRA_PART:
-  // Typeset's script titles, Outline's selfie sign-off), so one style's choice
-  // never switches another's on as the provider tries styles.
-  // Each style's own on/off extra (Typeset's script titles, Outline's selfie
-  // sign-off), kept per style: trying another style and coming back keeps the
-  // choice, and one style's choice never switches another's on.
+  // Each style's own on/off extra (Typeset's script titles), kept per style:
+  // trying another style and coming back keeps the choice, and one style's
+  // choice never switches another's on.
   const [extras, setExtras]                 = useState<Partial<Record<PageStyleKey, boolean>>>({});
   const styleExtra = !!extras[pageStyle];
   const setStyleExtra = useCallback((on: boolean) => setExtras(prev => ({ ...prev, [pageStyle]: on })), [pageStyle]);
+  // The selfie sign-off at the foot of the page, on any style (owner,
+  // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
+  // the provider changes style.
+  const [selfies, setSelfies]               = useState(false);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -259,7 +260,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -267,6 +268,7 @@ export default function BrandingScreen({ navigation }: any) {
         setMonogramLetters(cachedMonogram);
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
+        setSelfies(cachedSelfies);
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -296,7 +298,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -304,6 +306,7 @@ export default function BrandingScreen({ navigation }: any) {
           setMonogramLetters(savedMonogram);
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
+          setSelfies(savedSelfies);
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -519,7 +522,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -572,7 +575,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -587,6 +590,7 @@ export default function BrandingScreen({ navigation }: any) {
     styleExtra,
     heroMotion,
     nameCase,
+    selfies,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -813,9 +817,9 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
             </View>
   ) : null;
-  // Outline's selfie sign-off at the foot of the page, off to start with
-  // (owner, 2026-12-08: "can be optional").
-  const selfieSignOffSection = pageStyle === 'outline' ? (
+  // The selfie sign-off at the foot of the page, on every style, off to
+  // start with (owner, 2026-12-08: "can be optional", then "all layouts").
+  const selfieSignOffSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <View style={styles.switchRow}>
         <View style={styles.switchText}>
@@ -823,18 +827,18 @@ export default function BrandingScreen({ navigation }: any) {
           <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.selfieSignOffHelp')}</Text>
         </View>
         <Switch
-          value={styleExtra}
+          value={selfies}
           onValueChange={on => {
             Haptics.selectionAsync().catch(() => {});
-            setStyleExtra(on);
+            setSelfies(on);
           }}
           trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
-          thumbColor={styleExtra ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+          thumbColor={selfies ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
           accessibilityLabel={tr('providerProfile.ui.selfieSignOff')}
         />
       </View>
     </View>
-  ) : null;
+  );
 
   if (loading) {
     return (

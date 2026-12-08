@@ -62,8 +62,8 @@ export function SelfieSignOff({
   );
 }
 
-const PHONE_W = 62;
-const PHONE_H = 118;
+const PHONE_W = 56;
+const PHONE_H = 108;
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 24 },
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   phoneFront: { left: PHONE_W - 12, top: 0, transform: [{ rotate: '6deg' }] },
   photo: { width: '100%', height: '100%' },
   words: { flex: 1, alignItems: 'center' },
-  thanks: { fontFamily: 'Jost-Light', fontSize: 10, letterSpacing: 1.5, textTransform: 'uppercase', textAlign: 'center' },
+  thanks: { fontFamily: 'Jost-Light', fontSize: 10, letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center' },
   tag: { fontFamily: 'LeagueGothic-Regular', fontSize: 30, lineHeight: 34, letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center', marginTop: 4 },
   love: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 32, lineHeight: 42, textAlign: 'center' },
   handle: { fontFamily: 'Jost-Light', fontSize: 12, letterSpacing: 1, marginTop: 2 },

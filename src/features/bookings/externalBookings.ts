@@ -94,3 +94,10 @@ export function bookedOnLabel(url: string | null | undefined): string {
 /** The line every booked-elsewhere surface carries, so the wording stays one.
  *  A liability statement, so it is held in English (clientBookingHeld). */
 export const EXTERNAL_BOOKING_DISCLAIMER = tr('clientBooking.external.disclaimer');
+
+/** Whether a booked-elsewhere entry's detail page offers "Message {provider}".
+ *  A directory listing isn't on CERVICED, so it has no inbox; a provider no
+ *  longer on CERVICED has none either. */
+export function externalBookingCanMessage(provider: ClientExternalBookingWithProvider['provider']): boolean {
+  return !!provider && !provider.is_listing;
+}
