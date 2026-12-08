@@ -19,9 +19,10 @@
 -- schema; never run it there. It is not recorded in
 -- supabase_migrations.schema_migrations and should not be.
 --
--- Not yet proven: it has not been applied to a clean Supabase environment
--- (that needs Docker for `supabase start`). Until it has, treat it as the best
--- record of production rather than a tested rebuild. See supabase/README.md.
+-- Proven: CI builds a clean Supabase from it on every pull request (the
+-- Database job, scripts/sql-harness.sh), first on 2026-12-08, and its catalog
+-- matches live apart from three cosmetic differences listed in
+-- supabase/README.md.
 --
 -- Secrets: none. Functions read the service-role key from Vault at run time
 -- (`vault.decrypted_secrets`); a fresh environment needs its own Vault secret
