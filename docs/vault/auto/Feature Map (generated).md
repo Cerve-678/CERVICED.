@@ -115,7 +115,7 @@ Curated: [[Booking Flow]] · **532 files**
 - `src/screens/client/CartScreen.tsx` _(568)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
-- `src/screens/client/BookingsScreen.tsx` _(429)_
+- `src/screens/client/BookingsScreen.tsx` _(430)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/types/supabase.ts` _(300)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_

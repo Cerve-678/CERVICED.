@@ -63,7 +63,6 @@ import { AnonymousReviewToggle } from '../../features/bookings/AnonymousReviewTo
 import { externalBookingStart, splitExternalBookings } from '../../features/bookings/externalBookings';
 import { formatBookingDate, resolveServiceCategory } from '../../features/bookings/presentation';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
-import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { useAppDialog } from '../../components/AppDialog';
 import { getRescheduleBlock, getStaleRequestBlock, type OpenRequestStatus } from '../../utils/rescheduleBlockedReason';
 import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
@@ -71,6 +70,7 @@ import { readableDialog, readableSheet } from '../../constants/readableWidth';
 import { tr } from '../../i18n';
 import { trp } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { FloatingActionSheet, type FloatingSheetAction } from '../../components/FloatingSheet';
 
 const useStripe: typeof import('@stripe/stripe-react-native').useStripe =
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -135,7 +135,6 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
   const { showAlert, showConfirm, DialogHost } = useAppDialog();
   useFont();
   const { theme, isDarkMode, palette: P } = useTheme();
-  const modalBottomGap = useSystemBottomInset() + 16;
   // Measured per render, not captured at module load, so the full-screen modal
   // backdrops still cover the window after a rotation or in split-screen.
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -606,6 +605,30 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
       promptMode: booking.status === BookingStatus.PENDING ? 'enquiry' : 'conversation',
     });
   }, [navigation]);
+
+  const contactSheetActions = useMemo<FloatingSheetAction[]>(() => {
+    const info = contactSheetInfo;
+    const methods = info?.preferred_contact_methods ?? [];
+    const leaveFor = (url: string) => () => { setContactSheetVisible(false); Linking.openURL(url); };
+    return [
+      {
+        key: 'in_app',
+        icon: 'chatbubble-ellipses-outline',
+        title: tr('clientBooking.contact.inApp'),
+        subtitle: tr('clientBooking.contact.inAppDesc'),
+        onPress: () => { setContactSheetVisible(false); if (contactSheetBooking) openProviderChat(contactSheetBooking); },
+      },
+      ...(methods.includes('email') && info?.email
+        ? [{ key: 'email', icon: 'mail-outline' as const, title: tr('clientBooking.contact.email'), subtitle: info.email, onPress: leaveFor(`mailto:${info.email}`) }]
+        : []),
+      ...(methods.includes('whatsapp') && info?.whatsapp_number
+        ? [{ key: 'whatsapp', icon: 'logo-whatsapp' as const, title: 'WhatsApp', subtitle: info.whatsapp_number, onPress: leaveFor(`https://wa.me/${info.whatsapp_number.replace(/\D/g, '')}`) }]
+        : []),
+      ...(methods.includes('phone') && info?.phone
+        ? [{ key: 'phone', icon: 'call-outline' as const, title: tr('clientBooking.contact.phone'), subtitle: info.phone, onPress: leaveFor(`tel:${info.phone}`) }]
+        : []),
+    ];
+  }, [contactSheetBooking, contactSheetInfo, openProviderChat]);
 
   // In-app messaging is always available — the old ±72-hour window around the
   // appointment is gone. (Signature kept so the call sites stay unchanged.)
@@ -2151,75 +2174,18 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
         />
 
 
-        {/* ─── Contact Sheet ─── */}
-        <Modal visible={contactSheetVisible} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setContactSheetVisible(false)}>
-          <Pressable style={csSt.overlay} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setContactSheetVisible(false); }}>
-            <Pressable style={[csSt.sheet, { backgroundColor: P.card, paddingBottom: Math.max(40, modalBottomGap) }]} onPress={e => e.stopPropagation()}>
-              <View style={[csSt.handle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)' }]} />
-              <Text style={[csSt.title, { color: P.text }]}>{tr('clientBooking.list.contact')} {contactSheetBooking?.providerName}</Text>
-              <Text style={[csSt.subtitle, { color: '#7E6667' }]}>{tr('clientBooking.contact.subtitle')}</Text>
-              {contactSheetLoading ? <ActivityIndicator color={P.accent} style={{ marginVertical: 24 }} /> : (
-                <View style={csSt.options}>
-                  <TouchableOpacity
-                    style={[csSt.option, { backgroundColor: P.surface }]}
-                    activeOpacity={0.7}
-                    onPress={() => { setContactSheetVisible(false); if (contactSheetBooking) openProviderChat(contactSheetBooking); }}
-                  >
-                    <View style={[csSt.optionIcon, { backgroundColor: '#5B1E32' }]}><Ionicons name="chatbubble-ellipses-outline" size={20} color="#fff" /></View>
-                    <View style={csSt.optionText}>
-                      <Text style={[csSt.optionLabel, { color: P.text }]}>{tr('clientBooking.contact.inApp')}</Text>
-                      <Text style={[csSt.optionDesc, { color: '#7E6667' }]}>{tr('clientBooking.contact.inAppDesc')}</Text>
-                    </View>
-                    <Text style={[csSt.optionChevron, { color: P.sub }]}>›</Text>
-                  </TouchableOpacity>
-                  {contactSheetInfo?.preferred_contact_methods?.includes('email') && contactSheetInfo.email && (
-                    <TouchableOpacity
-                      style={[csSt.option, { backgroundColor: P.surface }]}
-                      activeOpacity={0.7}
-                      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setContactSheetVisible(false); Linking.openURL(`mailto:${contactSheetInfo!.email}`); }}
-                    >
-                      <View style={[csSt.optionIcon, { backgroundColor: '#1C3A5B' }]}><Ionicons name="mail-outline" size={20} color="#fff" /></View>
-                      <View style={csSt.optionText}>
-                        <Text style={[csSt.optionLabel, { color: P.text }]}>{tr('clientBooking.contact.email')}</Text>
-                        <Text style={[csSt.optionDesc, { color: '#7E6667' }]} numberOfLines={1}>{contactSheetInfo.email}</Text>
-                      </View>
-                      <Text style={[csSt.optionChevron, { color: P.sub }]}>›</Text>
-                    </TouchableOpacity>
-                  )}
-                  {contactSheetInfo?.preferred_contact_methods?.includes('whatsapp') && contactSheetInfo.whatsapp_number && (
-                    <TouchableOpacity
-                      style={[csSt.option, { backgroundColor: P.surface }]}
-                      activeOpacity={0.7}
-                      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setContactSheetVisible(false); Linking.openURL(`https://wa.me/${contactSheetInfo!.whatsapp_number!.replace(/\D/g, '')}`); }}
-                    >
-                      <View style={[csSt.optionIcon, { backgroundColor: '#1A3D2B' }]}><Ionicons name="logo-whatsapp" size={20} color="#fff" /></View>
-                      <View style={csSt.optionText}>
-                        <Text style={[csSt.optionLabel, { color: P.text }]}>WhatsApp</Text>
-                        <Text style={[csSt.optionDesc, { color: '#7E6667' }]}>{contactSheetInfo.whatsapp_number}</Text>
-                      </View>
-                      <Text style={[csSt.optionChevron, { color: P.sub }]}>›</Text>
-                    </TouchableOpacity>
-                  )}
-                  {contactSheetInfo?.preferred_contact_methods?.includes('phone') && contactSheetInfo.phone && (
-                    <TouchableOpacity
-                      style={[csSt.option, { backgroundColor: P.surface }]}
-                      activeOpacity={0.7}
-                      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setContactSheetVisible(false); Linking.openURL(`tel:${contactSheetInfo!.phone}`); }}
-                    >
-                      <View style={[csSt.optionIcon, { backgroundColor: '#2B2B1A' }]}><Ionicons name="call-outline" size={20} color="#fff" /></View>
-                      <View style={csSt.optionText}>
-                        <Text style={[csSt.optionLabel, { color: P.text }]}>{tr('clientBooking.contact.phone')}</Text>
-                        <Text style={[csSt.optionDesc, { color: '#7E6667' }]}>{contactSheetInfo.phone}</Text>
-                      </View>
-                      <Text style={[csSt.optionChevron, { color: P.sub }]}>›</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-              <View style={{ height: 10 }} />
-            </Pressable>
-          </Pressable>
-        </Modal>
+        {/* ─── Contact Sheet ───
+            The client booking detail's floating ⋯ card. In-app messaging is
+            always offered; email, WhatsApp and phone only when the provider
+            prefers them and has given the detail. */}
+        <FloatingActionSheet
+          visible={contactSheetVisible}
+          onClose={() => setContactSheetVisible(false)}
+          title={`${tr('clientBooking.list.contact')} ${contactSheetBooking?.providerName ?? ''}`.trim()}
+          subtitle={tr('clientBooking.contact.subtitle')}
+          loading={contactSheetLoading}
+          actions={contactSheetActions}
+        />
 
         {/* ─── Rebook add-ons confirm — the original booking had add-ons, so
             ask whether to carry them into the new one. This modal was
@@ -4376,23 +4342,9 @@ intakeFormTodoBadgeText: {
 // ── Contact Sheet Styles ──────────────────────────────────────────────────────
 // Layout only — colors are theme-dependent and applied at the call site via
 // isDarkMode-branched overrides, same pattern as popSt below.
-const csSt = StyleSheet.create({
-  overlay:     { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' },
-  sheet: { ...readableSheet, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 40, paddingHorizontal: 20 },
-  handle:      { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 20 },
-  title:       { fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 4 },
-  subtitle:    { fontSize: 13, textAlign: 'center', marginBottom: 20 },
-  options:     { gap: 10 },
-  option:      { flexDirection: 'row', alignItems: 'center', borderRadius: 14, padding: 14, gap: 14 },
-  optionIcon:  { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  optionText:  { flex: 1 },
-  optionLabel: { fontSize: 15, fontWeight: '600' },
-  optionDesc:  { fontSize: 12, marginTop: 2 },
-  optionChevron: { fontSize: 22, fontWeight: '300' },
-});
 
-// Centered popup-card modals (confirmations, rate, tip) — as opposed to csSt's
-// bottom sheet, which is reserved for the multi-option Contact Sheet.
+// Centered popup-card modals (confirmations, rate, tip) — as opposed to the
+// Contact Sheet, which is the floating card of options (FloatingActionSheet).
 const popSt = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 },
   sheetContent: { borderRadius: 20, padding: 24, width: '100%', maxWidth: 400 },
