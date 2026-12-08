@@ -34,6 +34,10 @@ function wireSentry(functionName: string): void {
       defaultIntegrations: false,
       sendDefaultPii: false,
       tracesSampleRate: 0,
+      // Off, and not only for privacy: with client reports on, init starts a
+      // timer and hands it to Deno.unrefTimer, which Supabase's runtime
+      // rejects ("TypeError: expected f64"), so Sentry never started.
+      sendClientReports: false,
       environment: 'production',
       initialScope: {
         tags: {
