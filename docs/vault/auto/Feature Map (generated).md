@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **180 files**
+Curated: [[Address Release]] · **181 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **180 files**
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
-- … +150 more
+- … +151 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **314 files**
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **279 files**
 - … +249 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **532 files**
+Curated: [[Booking Flow]] · **533 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **532 files**
 - `src/services/database/registration.ts` _(117)_
 - `src/web/WebPaymentStep.tsx` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +502 more
+- … +503 more
 
 ## Notifications
 Curated: [[Notifications]] · **263 files**
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **323 files**
 - … +293 more
 
 ## Auth
-Curated: [[Contexts]] · **293 files**
+Curated: [[Contexts]] · **294 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **293 files**
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
-- … +263 more
+- … +264 more
 
 ## Becca / AI
 Curated: [[Services]] · **102 files**
