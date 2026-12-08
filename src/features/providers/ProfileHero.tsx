@@ -1913,7 +1913,7 @@ function ProfileHeroLayoutBody({
 
     case "headlineTop":
       // Headline: the last word of the name huge with a full stop, the rest in
-      // script across it, the chosen photos drifting past in arches (heroes/HeadlineHero).
+      // script across it, the chosen photos drifting past in squares (heroes/HeadlineHero).
       return (
         <HeadlineHero
           name={name}
