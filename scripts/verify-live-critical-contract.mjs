@@ -63,7 +63,11 @@ const raw = execFileSync(
   ['db', 'query', ...target, '--output-format', 'json', sql],
   { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
 );
-const rows = JSON.parse(raw.slice(raw.indexOf('{'))).rows ?? [];
+// The linked project answers {"rows": [...]}; a --db-url database a bare
+// array, after a "Connecting…" line. Parse from whichever comes first.
+const starts = [raw.indexOf('{'), raw.indexOf('[')].filter((i) => i >= 0);
+const parsed = JSON.parse(raw.slice(Math.min(...starts)));
+const rows = (Array.isArray(parsed) ? parsed : parsed.rows) ?? [];
 const missing = rows.filter((row) => !row.present);
 
 console.table(rows);
