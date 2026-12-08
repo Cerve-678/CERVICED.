@@ -98,10 +98,9 @@ describe('provider management performance contracts', () => {
     expect(read('screens/provider/ProviderBookingDetailScreen.tsx')).toContain('<IssueRefundSheet');
     expect(read('features/payments/ProviderStripePayments.tsx')).toContain('<IssueRefundSheet');
 
-    // The sheet (a PopSheet) rides above the keyboard, and focusing the amount or note
+    // The sheet rides above the keyboard, and focusing the amount or note
     // scrolls the form so the field stays in view while typing.
-    expect(source).toContain('<PopSheet');
-    expect(read('components/PopSheet.tsx')).toContain('<KeyboardDismissView');
+    expect(source).toContain('<KeyboardAvoidingView');
     expect(source).toContain('scrollRef.current?.scrollToEnd');
     expect(source).toContain('keyboardShouldPersistTaps="handled"');
     expect(source).toContain('Issue a refund');
