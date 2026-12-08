@@ -12,6 +12,18 @@
 -- 20261018200000_link_only_providers.sql. No payment, deposit or status is
 -- stored: the entry is the client's note, not a booking CERVICED handles.
 
+BEGIN;
+
+-- Refuse if the live rule changed since this was written (md5 of its
+-- WITH CHECK as live had it on 2026-12-08).
+DO $$
+BEGIN
+  IF (SELECT md5(pg_get_expr(polwithcheck, polrelid)) FROM pg_policy
+      WHERE polname = 'client_external_bookings_insert_own') IS DISTINCT FROM '0677c4ed066207b8f15bed3e6831cc4b' THEN
+    RAISE EXCEPTION 'client_external_bookings_insert_own changed since this migration was written; redefine it from live';
+  END IF;
+END $$;
+
 drop policy if exists client_external_bookings_insert_own on public.client_external_bookings;
 create policy client_external_bookings_insert_own
   on public.client_external_bookings for insert to authenticated
@@ -34,3 +46,9 @@ create policy client_external_bookings_insert_own
       where mine.client_id = auth.uid()
     ) < 500
   );
+
+INSERT INTO supabase_migrations.schema_migrations (version, name)
+VALUES ('20261208120000', 'external_bookings_accept_listings')
+ON CONFLICT DO NOTHING;
+
+COMMIT;
