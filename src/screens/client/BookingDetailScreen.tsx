@@ -3,8 +3,7 @@
 import React, { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert,
-  Linking, Platform, Modal, Pressable, ActivityIndicator, TextInput,
-  Keyboard, KeyboardAvoidingView, TouchableWithoutFeedback,
+  Linking, Modal, ActivityIndicator, TextInput,
   LayoutAnimation,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
@@ -15,14 +14,13 @@ import { SafeAreaView } from '../../components/SafeArea';
 import { useFocusEffect } from '@react-navigation/native';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import { Ionicons } from '@expo/vector-icons';
-import { SlideUpOnMount } from '../../components/SlideUpOnMount';
+import { PopSheet } from '../../components/PopSheet';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as Haptics from 'expo-haptics';
 import { useFont } from '../../contexts/FontContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { ThemedBackground } from '../../components/ThemedBackground';
-import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { useBooking, ConfirmedBooking, BookingStatus, createBookingDateTime } from '../../contexts/BookingContext';
 import { canDisputeNoShow, hasDirectionsDestination, isAddressPending, isMobileBooking, PaymentStatus, type RefundRequest } from '../../types/booking';
 import { directionsUrlFor } from '../../utils/mapsLink';
@@ -83,7 +81,6 @@ import { buildRebookCartItem } from '../../features/bookings/rebook';
 import { formsToDoFirst } from '../../features/bookings/bookingForms';
 import { RecommendBookingButton } from '../../features/social/RecommendBookingButton';
 import { RecommendAfterRatingBar, useRecommendAfterRating } from '../../features/social/RecommendAfterRating';
-import { readableSheet } from '../../constants/readableWidth';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { trp } from '../../i18n';
@@ -671,7 +668,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
     setShowMoreMenu(false);
     setSupportReason(null);
     setSupportMessage('');
-    // Let the menu's fade finish before the next Modal mounts — two Modals
+    // Let the menu close before the next Modal mounts — two Modals
     // animating at once on iOS can leave the second one never presented.
     setTimeout(() => setSupportKind(kind), 260);
   }, []);
@@ -1678,10 +1675,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
             on the notice window (it only records a late cancel against the
             client's reliability). Its catch still surfaces the guards that do
             genuinely stop a cancel ("can no longer be cancelled"). */}
-        <Modal visible={showCancelModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowCancelModal(false)}>
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={st.overlay}>
-              <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showCancelModal} onClose={() => setShowCancelModal(false)}>
                 {cancelConfirm.warning ? (
                   <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
                 ) : null}
@@ -1704,16 +1698,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                     {isLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: '600', textAlign: 'center' }}>{cancelConfirm.confirmLabel}</Text>}
                   </TouchableOpacity>
                 </View>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Success Modal ─── */}
-        <Modal visible={showSuccessModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent
-          onRequestClose={() => { setShowSuccessModal(false); if (shouldNavigateToCart) { setShouldNavigateToCart(false); navigation.getParent()?.navigate('Cart'); } }}>
-          <View style={st.overlay}>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showSuccessModal} onClose={() => { setShowSuccessModal(false); if (shouldNavigateToCart) { setShouldNavigateToCart(false); navigation.getParent()?.navigate('Cart'); } }}>
               <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>{successIcon}</Text>
               <Text style={[st.sheetTitle, { color: C.text }]}>{successIcon === '✓' ? tr('clientBooking.notice.success') : tr('clientBooking.notice.notice')}</Text>
               <Text style={[st.sheetSub, { color: C.sub }]}>{successMessage}</Text>
@@ -1728,14 +1716,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <Text style={{ color: C.onAccent, fontWeight: '600', textAlign: 'center' }}>{tr('common.gotIt')}</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Cooldown Modal ─── */}
-        <Modal visible={showCooldownModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowCooldownModal(false)}>
-          <View style={st.overlay}>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showCooldownModal} onClose={() => setShowCooldownModal(false)}>
               <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
               <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.detail.cannotReschedule')}</Text>
               <Text style={[st.sheetSub, { color: C.sub }]}>{cooldownMessage}</Text>
@@ -1744,17 +1728,13 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <Text style={{ color: C.onAccent, fontWeight: '600', textAlign: 'center' }}>{tr('common.gotIt')}</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Late Reschedule Modal ───
             Shown before the Reschedule screen when the client is already
             inside the cancellation window. Rescheduling stays allowed; this
             only says what it keeps in place. */}
-        <Modal visible={lateRescheduleNoticeHrs != null} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setLateRescheduleNoticeHrs(null)}>
-          <View style={st.overlay}>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={lateRescheduleNoticeHrs != null} onClose={() => setLateRescheduleNoticeHrs(null)}>
               <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
               <Text style={[st.sheetTitle, { color: C.text, textAlign: 'center' }]}>Inside the Cancellation Window</Text>
               <Text style={[st.sheetSub, { color: C.sub, textAlign: 'center' }]}>
@@ -1768,9 +1748,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <Text style={{ color: C.onAccent, fontWeight: '600', textAlign: 'center' }}>{tr('clientBooking.detail.reschedule')}</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Provider No-Show Modal ─────────────────────────────────────
             Same in-app sheet as Cancel/Cooldown above, deliberately NOT a
@@ -1780,9 +1758,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
             ProviderBookingDetailScreen.handleStatusChange) — the accused
             party isn't here to answer, and the status is terminal
             (TERMINAL_BOOKING_STATUSES; the RPC refuses to write over it). */}
-        <Modal visible={showProviderNoShowModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowProviderNoShowModal(false)}>
-          <View style={st.overlay}>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showProviderNoShowModal} onClose={() => setShowProviderNoShowModal(false)}>
               <Text style={{ fontSize: 40, textAlign: 'center', marginBottom: 12 }}>⚠️</Text>
               <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.detail.providerNoShowTitle')}</Text>
               <Text style={[st.sheetSub, { color: C.sub }]}>
@@ -1803,17 +1779,13 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   {isLoading ? <ActivityIndicator size="small" color="#FFF" /> : <Text style={{ color: '#FFF', fontWeight: '600', textAlign: 'center' }}>{tr('common.confirm')}</Text>}
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Dispute Modal ──────────────────────────────────────────────
             A reason is required and is not optional politeness: it is the
             entire content of the support ticket, and a dispute that says
             nothing gives whoever reads it nothing to act on. */}
-        <Modal visible={showDisputeModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowDisputeModal(false)}>
-          <KeyboardDismissView style={st.overlay} dismissOnTap>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showDisputeModal} onClose={() => setShowDisputeModal(false)}>
               <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.detail.disputeTitle')}</Text>
               <Text style={[st.sheetSub, { color: C.sub }]}>
                 {booking.providerName} marked this appointment as missed. Tell us what actually happened — they'll see it, and so will Cerviced support.
@@ -1848,16 +1820,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                     : <Text style={{ color: C.onAccent, fontWeight: '600', textAlign: 'center' }}>{tr('clientBooking.detail.sendDispute')}</Text>}
                 </TouchableOpacity>
               </View>
-            </View>
-          </KeyboardDismissView>
-        </Modal>
+        </PopSheet>
 
         {/* ─── More (⋯) menu ─── */}
-        <Modal visible={showMoreMenu} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowMoreMenu(false)}>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', paddingHorizontal: 10 }} onPress={() => setShowMoreMenu(false)}>
-            <SlideUpOnMount>
-            <Pressable style={[st.moreMenuSheet, { backgroundColor: C.surfaceRaised, marginBottom: Math.max(insets.bottom, 10) }]} onPress={e => e.stopPropagation()}>
-              <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)', alignSelf: 'center', marginBottom: 16 }} />
+        <PopSheet visible={showMoreMenu} onClose={() => setShowMoreMenu(false)}>
               <View style={{ gap: 8 }}>
                 {/* Offered unless a refund already happened: an off-app booking
                     opens to an explanation that it's between them and the
@@ -1877,10 +1843,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <Text style={{ color: C.sub, fontSize: 20 }}>›</Text>
                 </TouchableOpacity>
               </View>
-            </Pressable>
-            </SlideUpOnMount>
-          </Pressable>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Refund request / complaint sheet ───────────────────────────
             A bottom sheet, same shape as the provider's Issue Refund sheet.
@@ -1889,20 +1852,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
             never a refund. A refund request goes to the provider (note
             included) as well as support, so it says so; a complaint goes to
             support only. */}
-        <Modal visible={supportKind !== null} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => { if (!supportBusy) setSupportKind(null); }}>
-          {/* Keep the form above the keyboard; the body scrolls to its focused
-              note without hiding it behind the keyboard. */}
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          >
-          <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-            <Pressable
-              style={[st.supportOverlay, StyleSheet.absoluteFill]}
-              onPress={() => { if (!supportBusy) setSupportKind(null); }}
-            />
-            <View style={[st.supportSheet, { backgroundColor: C.surfaceRaised, paddingBottom: Math.max(insets.bottom, 16) }]}>
-              <View style={[st.supportHandle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)' }]} />
+        <PopSheet visible={supportKind !== null} onClose={() => { if (!supportBusy) setSupportKind(null); }} style={{ paddingHorizontal: 0 }}>
               <ScrollView ref={supportFormScrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}>
                 <View style={st.supportHead}>
                   <View style={[st.contactIcon, { backgroundColor: C.accent + '22' }]}>
@@ -2024,15 +1974,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   );
                 })()}
               </View>
-            </View>
-          </View>
-          </KeyboardAvoidingView>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Rating Modal ─── */}
-        <Modal visible={showRatingModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => { setShowRatingModal(false); setRating(0); setReviewText(''); setReviewAnonymous(false); }}>
-          <KeyboardDismissView style={st.overlay} dismissOnTap>
-              <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showRatingModal} onClose={() => { setShowRatingModal(false); setRating(0); setReviewText(''); setReviewAnonymous(false); }}>
                 {!hasRated ? (
                   <>
                     <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.rating.title')}</Text>
@@ -2071,14 +2016,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                     <Text style={[st.sheetSub, { color: C.sub }]}>{tr('clientBooking.rating.thanksBody')}</Text>
                   </>
                 )}
-              </View>
-          </KeyboardDismissView>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Tip Modal ─── */}
-        <Modal visible={showTipModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => { setShowTipModal(false); setTipAmount(0); }}>
-          <KeyboardDismissView style={st.overlay} dismissOnTap>
-              <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showTipModal} onClose={() => { setShowTipModal(false); setTipAmount(0); }}>
                 <Text style={[st.sheetTitle, { color: C.text }]}>Leave a tip</Text>
                 <Text style={[st.sheetSub, { color: C.sub }]}>Show your appreciation for {booking.providerName}. You can tip for 48 hours after your appointment. Tips can't be refunded.</Text>
                 <View style={{ flexDirection: 'row', gap: 8, marginVertical: 16 }}>
@@ -2101,14 +2042,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                     <Text style={{ color: tipAmount <= 0 ? C.text : C.onAccent, fontWeight: '600' }}>Send tip</Text>
                   </TouchableOpacity>
                 </View>
-              </View>
-          </KeyboardDismissView>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Rebook Add-ons Modal ─── */}
-        <Modal visible={showRebookAddOnsModal} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowRebookAddOnsModal(false)}>
-          <View style={st.overlay}>
-            <View style={[st.sheetContent, { backgroundColor: C.surfaceRaised }]}>
+        <PopSheet visible={showRebookAddOnsModal} onClose={() => setShowRebookAddOnsModal(false)}>
               <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.rebook.includeAddOnsTitle')}</Text>
               <Text style={[st.sheetSub, { color: C.sub }]}>{tr('clientBooking.rebook.includeAddOns')}</Text>
               {booking.addOns?.map((a, i) => (
@@ -2125,15 +2062,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   <Text style={{ color: C.onAccent, fontWeight: '600' }}>{tr('clientBooking.rebook.withAddOns')}</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </View>
-        </Modal>
+        </PopSheet>
 
         {/* ─── Contact Sheet ─── */}
-        <Modal visible={contactSheetVisible} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setContactSheetVisible(false)}>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }} onPress={() => setContactSheetVisible(false)}>
-            <Pressable style={[st.contactSheet, { backgroundColor: C.surfaceRaised }]} onPress={e => e.stopPropagation()}>
-              <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)', alignSelf: 'center', marginBottom: 16 }} />
+        <PopSheet visible={contactSheetVisible} onClose={() => setContactSheetVisible(false)}>
               <Text style={[st.sheetTitle, { color: C.text }]}>{tr('clientBooking.list.contact')} {booking.providerName}</Text>
               {contactSheetLoading ? <ActivityIndicator color={C.accent} style={{ marginVertical: 24 }} /> : (
                 <View style={{ gap: 8, marginTop: 8 }}>
@@ -2166,10 +2098,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   )}
                 </View>
               )}
-              <View style={{ height: 30 }} />
-            </Pressable>
-          </Pressable>
-        </Modal>
+        </PopSheet>
 
         {/* The local-only "in-app message" fallback modal was removed: it wrote
             to component state only, so every message a client sent from here was
@@ -2237,9 +2166,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
 
         {/* ─── Info Pack Popup — short packs, as a small sheet instead of a
             takeover screen ─── */}
-        <Modal visible={!!viewingPack && !isLongBookingInfoPack(viewingPack)} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setViewingPack(null)}>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center', padding: 28 }} onPress={() => setViewingPack(null)}>
-            <Pressable style={{ width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, backgroundColor: C.surfaceRaised }} onPress={e => e.stopPropagation()}>
+        <PopSheet visible={!!viewingPack && !isLongBookingInfoPack(viewingPack)} onClose={() => setViewingPack(null)}>
               {viewingPack && (
                 <>
                   <View style={{
@@ -2265,9 +2192,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   </TouchableOpacity>
                 </>
               )}
-            </Pressable>
-          </Pressable>
-        </Modal>
+        </PopSheet>
       </SafeAreaView>
       <RecommendAfterRatingBar {...recommendAfterRating.bar} P={C} />
     </ThemedBackground>
@@ -2323,8 +2248,6 @@ const st = StyleSheet.create({
   },
   mapActionBtnText: { fontFamily: 'BakbakOne-Regular', fontSize: 13, fontWeight: 'bold' },
   mapActionBtnDisabled: { opacity: 0.5 },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  sheetContent: { borderRadius: 20, padding: 24, width: '100%', maxWidth: 400 },
   sheetTitle: { fontSize: 18, fontWeight: '800', textAlign: 'center', marginBottom: 8 },
   sheetSub: { fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: 16 },
   // width: '100%' matters here — a lone flex:1 button (Success/Cooldown
@@ -2341,18 +2264,8 @@ const st = StyleSheet.create({
   sheetBtn: { flex: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth },
   reviewInput: { borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, padding: 12, minHeight: 80, fontSize: 14, marginBottom: 16 },
   tipChip: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth },
-  contactSheet: { maxHeight: '75%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, paddingBottom: 40 },
-  // The ⋯ menu floats: inset from the edges, rounded on all four corners.
-  // The 10pt side gap is the backdrop's padding, so on an iPad the menu can
-  // centre at the column's width instead of pinning to the left margin.
-  moreMenuSheet: { ...readableSheet, borderRadius: 28, padding: 18 },
   contactOption: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 12 },
   contactIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  supportOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
-  // Full-width bottom modal; its backdrop sits behind it so the top rounding
-  // is not obscured by a separate overlay edge.
-  supportSheet: { ...readableSheet, maxHeight: '88%', borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden', paddingTop: 10 },
-  supportHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },
   supportHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   supportTitle: { fontSize: 18, fontWeight: '800' },
   supportCard: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
