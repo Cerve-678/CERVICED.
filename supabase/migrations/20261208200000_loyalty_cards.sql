@@ -317,7 +317,7 @@ LANGUAGE sql IMMUTABLE
 SET search_path TO 'public', 'pg_temp'
 AS $$
   SELECT CASE
-    WHEN p_type = 'percent' THEN trim(to_char(p_value, 'FM990.##'), '.') || '% off'
+    WHEN p_type = 'percent' THEN trim(trailing '.' from trim(trailing '0' from to_char(round(p_value, 2), 'FM999990.00'))) || '% off'
       || CASE WHEN p_cap IS NOT NULL THEN ' (up to ' || public.loyalty_money(p_cap) || ')' ELSE '' END
     ELSE public.loyalty_money(p_value) || ' off'
   END;
