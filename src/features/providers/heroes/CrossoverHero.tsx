@@ -20,6 +20,8 @@ import { GlowText } from "./NeonHero";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Each section's two words: the capitals, then the handwritten word through them. */
 export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
@@ -200,6 +202,7 @@ export function CrossoverHero({
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const uris = photoUris.slice(0, 2);
   // The circles' box: two photos overlap down it; the logo sits on its lower left.
   const circlesHeight = uris.length > 1 ? CIRCLE + CIRCLE_DROP : CIRCLE + LOGO_CIRCLE * 0.45;
@@ -237,7 +240,7 @@ export function CrossoverHero({
             accessibilityRole="header"
             accessibilityLabel={name}
           >
-            {name.toUpperCase()}
+            {letterName(name, "upper", nameCase)}
           </Text>
           {phrase ? <Text style={[styles.what, { color: nameColour }]} numberOfLines={2}>{phrase.toUpperCase()}</Text> : null}
           {area || tick ? (

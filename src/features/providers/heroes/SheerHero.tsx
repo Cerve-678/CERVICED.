@@ -14,6 +14,8 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { blend, buildThemeTokens, isDarkColor, type ProviderThemeTokens } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** White ink on the veil, and the lines and panels drawn on it. */
 export const VEIL_INK = {
@@ -74,6 +76,7 @@ export function SheerHero({
   /** The double-lined ring round the logo (Sheer). Sheer Floating and Sheer Boxed drop it. */
   ring?: boolean;
 }) {
+  const nameCase = useHeroNameCase();
   return (
     <View style={styles.wrap}>
       <View style={styles.center}>
@@ -87,7 +90,7 @@ export function SheerHero({
 
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
           <Text style={styles.name} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
-            {name.toUpperCase()}
+            {letterName(name, "upper", nameCase)}
           </Text>
           {tick}
         </View>

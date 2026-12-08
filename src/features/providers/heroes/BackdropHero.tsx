@@ -18,6 +18,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { HeroPhoto } from "../HeroPhoto";
 import { withAlpha } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The small words that join two parts of a name, set small beside the second line. */
 const JOINERS = new Set(["by", "&", "and", "the", "x", "with", "at"]);
@@ -27,20 +29,21 @@ const JOINERS = new Set(["by", "&", "and", "the", "x", "with", "at"]);
  * small before the second ("NAILS" / "by" "NARA"). Without one, the last word
  * is the second line; one word is a single line.
  */
-export function backdropName(name: string): { first: string; joiner: string; second: string } {
+export function backdropName(name: string, nameCase: NameCase | null = null): { first: string; joiner: string; second: string } {
+  const caps = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2) return { first: (words[0] ?? "").toUpperCase(), joiner: "", second: "" };
+  if (words.length < 2) return { first: caps(words[0] ?? ""), joiner: "", second: "" };
   // The last joining word with words on both sides of it.
   for (let i = words.length - 2; i >= 1; i--) {
     if (JOINERS.has(words[i]!.toLowerCase())) {
       return {
-        first: words.slice(0, i).join(" ").toUpperCase(),
-        joiner: words[i]!.toLowerCase() === "&" ? "&" : words[i]!.toUpperCase(),
-        second: words.slice(i + 1).join(" ").toUpperCase(),
+        first: caps(words.slice(0, i).join(" ")),
+        joiner: words[i]!.toLowerCase() === "&" ? "&" : caps(words[i]!),
+        second: caps(words.slice(i + 1).join(" ")),
       };
     }
   }
-  return { first: words.slice(0, -1).join(" ").toUpperCase(), joiner: "", second: words[words.length - 1]!.toUpperCase() };
+  return { first: caps(words.slice(0, -1).join(" ")), joiner: "", second: caps(words[words.length - 1]!) };
 }
 
 /** Most rows the chosen group's services are split into. */
@@ -72,8 +75,8 @@ const CAPS_MAX = 64;
 const CAPS_MIN = 30;
 
 /** The size the name's lines are drawn at in a box `width` wide: the longer line fits. */
-export function backdropNameSize(name: string, width: number): number {
-  const { first, joiner, second } = backdropName(name);
+export function backdropNameSize(name: string, width: number, nameCase: NameCase | null = null): number {
+  const { first, joiner, second } = backdropName(name, nameCase);
   // The joining word is drawn at a fifth of the size, beside the second line.
   const longest = Math.max(first.length, second.length + (joiner ? joiner.length * 0.25 + 0.5 : 0));
   if (longest === 0 || width <= 0) return CAPS_MAX;
@@ -120,10 +123,11 @@ export function BackdropHero({
   about: React.ReactNode;
   details: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { first, joiner, second } = backdropName(name);
-  const size = backdropNameSize(name, Math.max(0, width - 32));
+  const { first, joiner, second } = backdropName(name, nameCase);
+  const size = backdropNameSize(name, Math.max(0, width - 32), nameCase);
   const line = Math.round(size * 1.05);
   const tagLine = backdropTagLine(kicker, location);
   return (

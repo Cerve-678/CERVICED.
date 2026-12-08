@@ -16,6 +16,8 @@ import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The name split for the top: the first word in capitals, the rest in script ("" for a one-word name). */
 export function artistNameParts(name: string): { lead: string; script: string } {
@@ -50,6 +52,7 @@ export function ArtistHero({
   /** Their Business Name Font for the capitals, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   const { lead, script } = artistNameParts(name);
   const area = location.split(",")[0]?.trim() ?? "";
   const line = [kicker, area.toUpperCase()].filter(Boolean).join(" · ");
@@ -66,7 +69,7 @@ export function ArtistHero({
             adjustsFontSizeToFit
             minimumFontScale={0.5}
           >
-            {lead.toUpperCase()}
+            {letterName(lead, "upper", nameCase)}
           </Text>
           {script ? null : tick}
         </View>

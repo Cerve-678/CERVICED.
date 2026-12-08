@@ -25,6 +25,8 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle } from "react-native";
 import { balancedLines } from "./ChromeText";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The biggest the name is drawn. */
 const MAX_SIZE = 168;
@@ -53,7 +55,8 @@ const SCRIPT_LINE = 1.7;
 export type ObjectNameLine = { text: string; script: boolean };
 
 /** The name's lines and the sizes they're drawn at, for a box `width` wide. */
-export function objectNameLayout(name: string, width: number): { lines: ObjectNameLine[]; size: number; scriptSize: number } {
+export function objectNameLayout(name: string, width: number, nameCase: NameCase | null = null): { lines: ObjectNameLine[]; size: number; scriptSize: number } {
+  const upper = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
   const fit = (line: string) => Math.min(MAX_SIZE, width / Math.max(0.01, antonWidth(line)));
   // The fewest lines (up to `most`) that keep the capitals big; a short run stays on one.
@@ -66,13 +69,13 @@ export function objectNameLayout(name: string, width: number): { lines: ObjectNa
     return lines;
   };
   if (words.length < 2) {
-    const lines = capsLines(words.join(" ").toUpperCase(), 3);
+    const lines = capsLines(upper(words.join(" ")), 3);
     return { lines: lines.map(text => ({ text, script: false })), size: Math.floor(Math.min(...lines.map(fit))), scriptSize: 0 };
   }
   // The first word, the second in script, then the rest in capitals on up to two lines.
-  const first = words[0]!.toUpperCase();
+  const first = upper(words[0]!);
   const second = words[1]!;
-  const rest = words.slice(2).join(" ").toUpperCase();
+  const rest = upper(words.slice(2).join(" "));
   const after = rest ? capsLines(rest, 2) : [];
   const caps = [first, ...after];
   const size = Math.floor(Math.min(...caps.map(fit)));
@@ -105,10 +108,11 @@ export function ObjectHero({
   /** Their Business Name Font for the name, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   const area = location.split(",")[0]?.trim() ?? "";
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { lines, size, scriptSize } = objectNameLayout(name, width);
+  const { lines, size, scriptSize } = objectNameLayout(name, width, nameCase);
   const lineHeight = Math.ceil(size * ANTON_LINE);
   // Pull the lines together: the empty room above the capitals and the
   // descent under them, so the block sits tight like a poster.
