@@ -482,6 +482,7 @@ export async function updateUserBeautyProfile(
     personality_type?: string | null;
     beauty_era?: string | null;
     beauty_meaning?: string[];
+    music_taste?: string[];
     lash_style?: string[] | null;
     lash_status?: string | null;
     lash_curl?: string | null;
@@ -535,6 +536,8 @@ export interface UserBeautyProfileRow {
   personality_type: string | null;
   beauty_era: string | null;
   beauty_meaning: string[];
+  /** Added 2026-12-08 (20261208150000). */
+  music_taste: string[];
   lash_style: string[] | string | null;
   lash_status: string | null;
   /** Added 2026-11-27 (20261127110000). */
@@ -571,7 +574,7 @@ export async function getUserBeautyProfile(
   const { data, error } = await supabase
     .from("users")
     .select(
-      "hair_type, scalp_condition, hair_goals, treatment_history, skin_type, skin_tone, skin_concerns, sensitive_areas, nail_length, nail_shape, nail_condition, nail_service, nail_style, nail_colours, lash_style, lash_status, lash_curl, eye_shape, lash_map, face_shape, eye_colour, blush_style, hair_porosity, hair_thickness, skin_undertone, brow_style, brow_condition, makeup_coverage, makeup_finish, makeup_eyes, makeup_lips, style_vibe, style_aesthetics, style_occasions, style_routine, personality_type, beauty_era, beauty_meaning, service_interests, gender, has_kids, allergies, medical_notes, photography_consent",
+      "hair_type, scalp_condition, hair_goals, treatment_history, skin_type, skin_tone, skin_concerns, sensitive_areas, nail_length, nail_shape, nail_condition, nail_service, nail_style, nail_colours, lash_style, lash_status, lash_curl, eye_shape, lash_map, face_shape, eye_colour, blush_style, hair_porosity, hair_thickness, skin_undertone, brow_style, brow_condition, makeup_coverage, makeup_finish, makeup_eyes, makeup_lips, style_vibe, style_aesthetics, style_occasions, style_routine, personality_type, beauty_era, beauty_meaning, music_taste, service_interests, gender, has_kids, allergies, medical_notes, photography_consent",
     )
     .eq("id", userId)
     .maybeSingle();
