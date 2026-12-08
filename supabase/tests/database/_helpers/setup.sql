@@ -75,14 +75,16 @@ END $$;
 
 -- ── People and places ───────────────────────────────────────────────────────
 
-CREATE FUNCTION tests.make_user(p_name text) RETURNS uuid
+-- users.role must be 'user' or 'provider': its column default, 'client', fails
+-- its own check (live too, 2026-12-08), so every sign-up has to name a role.
+CREATE FUNCTION tests.make_user(p_name text, p_role text DEFAULT 'user') RETURNS uuid
 LANGUAGE plpgsql AS $$
 DECLARE
   v_id uuid := gen_random_uuid();
   v_email text := lower(replace(p_name, ' ', '.')) || '.' || left(v_id::text, 8) || '@test.invalid';
 BEGIN
   INSERT INTO auth.users (id, email, aud, role) VALUES (v_id, v_email, 'authenticated', 'authenticated');
-  INSERT INTO public.users (id, email, name, phone) VALUES (v_id, v_email, p_name, '07700900123');
+  INSERT INTO public.users (id, email, name, phone, role) VALUES (v_id, v_email, p_name, '07700900123', p_role);
   RETURN v_id;
 END $$;
 
@@ -95,7 +97,7 @@ CREATE FUNCTION tests.make_provider(
 ) RETURNS uuid
 LANGUAGE plpgsql AS $$
 DECLARE
-  v_owner uuid := tests.make_user('Test Provider');
+  v_owner uuid := tests.make_user('Test Provider', 'provider');
   v_id uuid := gen_random_uuid();
 BEGIN
   INSERT INTO public.providers (
