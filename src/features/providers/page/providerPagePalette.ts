@@ -21,6 +21,7 @@ import {
 } from "../ProfilePageStyle";
 import { BUSINESS_TYPE_LABEL } from "../profilePresentation";
 import type { ProviderProfileData } from "../profileTypes";
+import { resolveBlockOrder, sectionSlots } from "./sectionOrder";
 import { getPageStyle, policyPicturePlacement } from "../../../constants/pageStyles";
 import {
   accentOnSheet,
@@ -130,8 +131,13 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   const pageInk = sheetInk(OP.bg);
   // Latte's services sit on their own band of the pour, in its ink.
   // Desktop's services sit in a window on the card colour, in the card's ink.
+  // On a provider's own order the price list takes the band of the place it
+  // holds (page/sectionOrder.ts), as its heading and band do.
+  const servicesPlace = isBanded(pageStyle) && provider?.sectionOrder
+    ? sectionSlots(resolveBlockOrder(provider.sectionOrder, pageStyle), pageStyle, provider.isLinkOnly)?.services ?? "services"
+    : "services";
   const serviceInk = isBanded(pageStyle)
-    ? sheetInk(sectionBand(pageStyle, adaptiveAccentColor, OP.bg, "services"))
+    ? sheetInk(sectionBand(pageStyle, adaptiveAccentColor, OP.bg, servicesPlace))
     : pageStyle.cards === "window" ? sheetInk(OP.card) : pageInk;
   const SV = servicesSitOnPage(pageStyle)
     ? { ...OP, text: serviceInk.text, sub: serviceInk.sub, border: serviceInk.border, sep: serviceInk.separator }
