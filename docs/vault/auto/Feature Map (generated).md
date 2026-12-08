@@ -128,7 +128,7 @@ Curated: [[Booking Flow]] · **526 files**
 - `supabase/notification_recipient_role.sql` _(178)_
 - `src/services/database/edgeFunctions.ts` _(165)_
 - `src/services/becca/engine.ts` _(148)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(145)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(147)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(141)_
 - `supabase/waitlist_holds.sql` _(134)_
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **322 files**
 - … +292 more
 
 ## Auth
-Curated: [[Contexts]] · **292 files**
+Curated: [[Contexts]] · **293 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **292 files**
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
-- … +262 more
+- … +263 more
 
 ## Becca / AI
 Curated: [[Services]] · **102 files**
