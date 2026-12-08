@@ -108,10 +108,10 @@ Curated: [[Payments]] · **278 files**
 - … +248 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **535 files**
+Curated: [[Booking Flow]] · **534 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(590)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
 - `src/screens/client/CartScreen.tsx` _(574)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **535 files**
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
-- … +505 more
+- … +504 more
 
 ## Notifications
 Curated: [[Notifications]] · **267 files**

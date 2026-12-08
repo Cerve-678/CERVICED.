@@ -63,8 +63,12 @@ renumbered above the live `20261208180000` frontier and the other open
 December 8 migration branches. The live md5 guards for
 `snapshot_booking_fees()`, `prepare_checkout(jsonb)`, and `client_bookings`
 matched at the last read-only check; recheck all three and the frontier
-immediately before applying. The owner has requested the code merge, not a
-production migration or app release.
+immediately before applying. Apply it only on the owner's "apply"; a code merge alone
+doesn't apply it.
+
+### Applied 2026-12-08 (an account created without a role is a client account)
+
+20261208180000_users_role_default_user.sql — applied 2026-12-08 on the owner's "do it", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208150000` re-checked at apply time; numbered above feat/loyalty-card's unapplied `20261208170000`. Forced-rollback dry run first (both guards passed, live unchanged). Verified live: default `'user'`, version recorded (live max), users RLS still on, no row changed. `supabase/tests/database/users_role.sql` pins it in CI.
 
 ### Applied 2026-12-08 (a provider's own order of their page sections)
 
