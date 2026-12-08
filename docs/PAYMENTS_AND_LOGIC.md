@@ -321,10 +321,12 @@ that, putting it right means taking money back from Jo (section 2.8).
    the reward in person and taps **Mark reward given** on the client's
    sheet, which only records that she gave it (section 2.9). Receipts and
    the confirmation email list the service at full price and the reward as
-   its own "Loyalty card" line. *Written in migration
-   `20261208230000_loyalty_cards`, not applied. Order when it goes out:
-   apply the migration, then deploy `send-booking-confirmation` (it reads
-   `bookings.loyalty_discount`), then release the app build.*
+   its own "Loyalty card" line. *Migration
+   `20261208230000_loyalty_cards` applied live 2026-12-08; the code is on
+   branch `feat/loyalty-card` (PR #1120). Still to go out, in order: deploy
+   `send-booking-confirmation` (it reads `bookings.loyalty_discount`), then
+   release the app build. Until the build ships no artist can set up a card,
+   so no reward can come off a booking.*
 2. **Add the fee** from section 1.3.
 3. **Check the provider can be paid.** If any provider in the basket hasn't
    finished setting up their Stripe account, checkout is refused.

@@ -53,18 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  Claude session on feat/loyalty-card — applying 20261208230000_loyalty_cards (2026-12-08)
+OWNER:  (none)
 ```
 
-### Pending 2026-12-08 (artist loyalty cards)
+### Applied 2026-12-08 (artist loyalty cards)
 
-Migration `20261208230000_loyalty_cards.sql` is written and unapplied. It was
-renumbered twice: above the live `20261208180000` frontier, then above
-`20261208220000` once #1129 and #1131 were applied. The live md5 guards for
-`snapshot_booking_fees()`, `prepare_checkout(jsonb)`, and `client_bookings`
-matched at the last read-only check; recheck all three and the frontier
-immediately before applying. Apply it only on the owner's "apply"; a code merge alone
-doesn't apply it.
+20261208230000_loyalty_cards.sql — applied 2026-12-08 on the owner's "apply", via `supabase db query --linked -f`, in one transaction with its ledger row. Renumbered twice first (from `20261208170000`, then `20261208200000`) to sit above the live frontier; live max `20261208220000` and the three md5 guards (`snapshot_booking_fees()`, `prepare_checkout(jsonb)`, `client_bookings`) re-checked immediately before, and the renumbered order passed the CI Database job. No live dry run: the live rolled-back dry run was refused earlier in this work. Verified live: version recorded (live max), four `loyalty_*` tables with RLS on, the booking and checkout_batches columns, `client_bookings` still `security_invoker` with `loyalty_discount`, `notifications_type_check` 62 → 63 types (`loyalty_stamp`), no SECURITY DEFINER loyalty function executable by anon, 0 bookings touched. `send-booking-confirmation` NOT yet redeployed from this branch. `supabase/tests/database/loyalty_cards.sql` pins it in CI.
 
 ### Applied 2026-12-08 (moving a booking from the website's booking page)
 
