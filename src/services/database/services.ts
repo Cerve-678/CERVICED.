@@ -505,6 +505,43 @@ export async function providerCreateManualBooking(input: {
   return data as string;
 }
 
+/** A booking the server refused, with the database's own reason and code
+ * (P0001 guard wording, 23P01 overlap) — the shape a PostgREST error has, so
+ * callers treat both routes the same. */
+export class BookingRefusedError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+    this.name = "BookingRefusedError";
+  }
+}
+
+/** The same appointment as providerCreateManualBooking, for someone who isn't
+ * on CERVICED yet. provider-add-client-booking opens a website-style account
+ * for the email (or uses the one it already has) and books it, so the client
+ * gets the website's booking emails. */
+export async function providerAddNewClientBooking(input: {
+  client: { name: string; email: string; phone: string };
+  booking: Omit<Parameters<typeof providerCreateManualBooking>[0], "clientUserId">;
+}): Promise<string> {
+  const { data, error } = await supabase.functions.invoke("provider-add-client-booking", {
+    body: { client: input.client, booking: input.booking },
+  });
+  if (error) {
+    // 4xx bodies carry the reason the provider should see; a 5xx body never does.
+    const res = (error as { context?: Response }).context;
+    if (res && res.status >= 400 && res.status < 500) {
+      const body = await res.json().catch(() => null) as { error?: unknown; code?: unknown } | null;
+      if (typeof body?.error === "string" && body.error) {
+        throw new BookingRefusedError(body.error, typeof body.code === "string" ? body.code : undefined);
+      }
+    }
+    throw error;
+  }
+  const bookingId = (data as { bookingId?: unknown } | null)?.bookingId;
+  if (typeof bookingId !== "string") throw new Error("Booking could not be created. Please try again.");
+  return bookingId;
+}
+
 /** Claim a promotion's scheduled notification. Returns false when another
  *  sender (the scheduled-promotion cron job) already claimed it — callers
  *  must claim BEFORE sending so clients never get the blast twice. */

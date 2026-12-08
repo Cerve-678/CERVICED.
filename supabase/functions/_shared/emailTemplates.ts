@@ -1110,6 +1110,10 @@ export interface BookingConfirmationParams {
   isOutOfHours?: boolean;
   /** Where this email is going, for the "Sign in with …" line. */
   clientEmail?: string;
+  /** The provider put this booking in themselves (bookings.added_by_provider).
+   *  Nothing was paid through CERVICED, so the price reads as due at the
+   *  appointment, and the email says the provider booked them in. */
+  addedByProvider?: boolean;
   /** The booking's private www.cerviced.co/booking link (_shared/manageLink.ts),
    *  or null when the link secret isn't set. */
   manageUrl?: string | null;
@@ -1156,7 +1160,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
 
   const state = isHeld
     ? 'Held, not taken'
-    : isUnpaid ? 'Awaiting payment' : isDeposit ? 'Deposit paid' : 'Paid in full';
+    : isUnpaid ? (params.addedByProvider ? 'Due at appointment' : 'Awaiting payment') : isDeposit ? 'Deposit paid' : 'Paid in full';
   const stateAmount = isHeld ? heldAmount : isUnpaid ? total : paidAmount;
 
   const cell = (text: string, opts: { right?: boolean; muted?: boolean; strong?: boolean; top?: boolean } = {}) =>
@@ -1184,7 +1188,11 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     ? payRow('Held on your card', heldAmount, remaining <= 0) +
       (remaining > 0 ? payRow('Due at Appointment', remaining, true) : '')
     : (depositPaid > 0 ? payRow('Deposit paid', depositPaid, false) : '') +
-      payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0) +
+      // Nothing goes through CERVICED for a booking the provider added, so a
+      // "Paid £0.00" line would only read as a payment still owed to us.
+      (params.addedByProvider && paidAmount === 0
+        ? ''
+        : payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0)) +
       payRow('Due at Appointment', remaining, remaining > 0);
 
   const e = {
@@ -1229,7 +1237,9 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     preview: params.isRequest
       ? `${e.date} at ${e.time} · ${e.reference} · ${e.providerName} will accept or decline it.`
       : `${e.date} at ${e.time} · ${e.reference}`,
-    reason: 'You’re getting this because you booked on CERVICED.',
+    reason: params.addedByProvider
+      ? `You’re getting this because ${e.providerName} booked you in on CERVICED.`
+      : 'You’re getting this because you booked on CERVICED.',
     content:
       (params.photoUrl ? heroOval(P, params.photoUrl) : '') +
       eyebrow(P, params.isRequest ? 'Request sent' : 'Booking confirmed') +

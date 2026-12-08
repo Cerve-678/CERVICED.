@@ -26,6 +26,7 @@ import {
   getProviderAvailabilityWindows,
   getProviderAvailabilityOverrides,
   providerCreateManualBooking,
+  providerAddNewClientBooking,
 } from '../../services/databaseService';
 import { AvailabilityService } from '../../services/AvailabilityService';
 import { mapDbBookingToConfirmed } from '../../services/bookingService';
@@ -48,6 +49,7 @@ import { formatAddOnExtraTime } from '../../features/bookings/addOnTime';
 import { readableSheet } from '../../constants/readableWidth';
 import { useTranslation } from '../../i18n';
 import { tr } from '../../i18n';
+import { validateEmail, validatePhone } from '../../utils/validation';
 
 const WARN = '#E8A13A';
 
@@ -100,12 +102,20 @@ export default function AddBookingScreen() {
   const insets = useSafeAreaInsets();
 
   const [loading, setLoading] = useState(true);
-  // Provider-added appointment — intentionally limited to existing app
-  // clients. External/walk-in contacts need their own consent-aware model;
-  // never fabricate a user id just to force a booking through this route.
+  // Provider-added appointment: one of the provider's clients (clientId), or
+  // someone new to CERVICED (newClient). Someone new gets a website-style
+  // account from provider-add-client-booking, never a made-up user id.
   const [clients, setClients] = useState<ClienteleMember[]>([]);
   const [services, setServices] = useState<DbService[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
+  // The new client's details once 'Use these details' accepts them; the form
+  // fields below are what's being typed before that.
+  const [newClient, setNewClient] = useState<{ name: string; email: string; phone: string } | null>(null);
+  const [addingNew, setAddingNew] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [showNewErrors, setShowNewErrors] = useState(false);
   const [clientSearch, setClientSearch] = useState('');
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [serviceSearch, setServiceSearch] = useState('');
@@ -228,6 +238,24 @@ export default function AddBookingScreen() {
   }
 
   const selectedClient = clients.find(c => c.user_id === clientId) ?? null;
+  const hasClient = !!selectedClient || !!newClient;
+  const newNameError = newName.trim() ? null : t('providerBookings.add.new.nameRequired');
+  const newEmailError = validateEmail(newEmail.trim()) ? null : t('providerBookings.add.new.emailInvalid');
+  const newPhoneError = validatePhone(newPhone) ? t('providerBookings.add.new.phoneInvalid') : null;
+
+  function acceptNewClientDetails() {
+    if (newNameError || newEmailError || newPhoneError) { setShowNewErrors(true); return; }
+    setNewClient({ name: newName.trim().replace(/\s+/g, ' '), email: newEmail.trim().toLowerCase(), phone: newPhone.trim() });
+    setAddingNew(false);
+    setShowNewErrors(false);
+  }
+
+  function changeClient() {
+    // A new client's details stay in the form, so Change is an edit, not a retype.
+    if (newClient) setAddingNew(true);
+    setNewClient(null);
+    setClientId(null);
+  }
   const selectedService = services.find(s => s.id === serviceId) ?? null;
   const serviceAddOns = selectedService?.add_ons ?? [];
 
@@ -395,7 +423,7 @@ export default function AddBookingScreen() {
   // guards against a stale Custom time silently carrying over) are the only
   // hard stops here — none of these is something the DB will ever let
   // through, override or not.
-  const canContinue = !!clientId && !!serviceId && !conflictBooking && !bufferClash && !isTimeAlreadyPassed && selectedSlotIsValid;
+  const canContinue = hasClient && !!serviceId && !conflictBooking && !bufferClash && !isTimeAlreadyPassed && selectedSlotIsValid;
   // Gates the Confirm phase's final "Add Booking" submit.
   const canSubmit = canContinue && (!safetyRequired || safetyAcknowledged);
 
@@ -411,7 +439,7 @@ export default function AddBookingScreen() {
     : '';
 
   function handleContinue() {
-    if (!clientId || !serviceId) {
+    if (!hasClient || !serviceId) {
       showToast(t('providerBookings.add.toast.chooseFirst'), 'info');
       return;
     }
@@ -451,8 +479,7 @@ export default function AddBookingScreen() {
   async function submitBooking(overrideScheduling: boolean) {
     setCreating(true);
     try {
-      await providerCreateManualBooking({
-        clientUserId: clientId!,
+      const booking = {
         serviceId: serviceId!,
         bookingDate: dateToYMD(date),
         bookingTime: hhmmss(time),
@@ -461,7 +488,12 @@ export default function AddBookingScreen() {
         safetyAck: safetyAcknowledged,
         overrideScheduling,
         extraMinutes,
-      });
+      };
+      if (newClient) {
+        await providerAddNewClientBooking({ client: newClient, booking });
+      } else {
+        await providerCreateManualBooking({ clientUserId: clientId!, ...booking });
+      }
       showToast(t('providerBookings.add.toast.added'), 'success');
       // AddBooking is presented as a modal (see ProviderHomeNavigator's modal
       // Group) — navigating straight to a card-presented tab route without
@@ -537,7 +569,7 @@ export default function AddBookingScreen() {
   }
 
   function handleCreate() {
-    if (!clientId || !serviceId) {
+    if (!hasClient || !serviceId) {
       showToast(t('providerBookings.add.toast.chooseFirst'), 'info');
       return;
     }
@@ -610,19 +642,67 @@ export default function AddBookingScreen() {
                   the list while picking. ── */}
               <View style={s.sectionHead}>
                 <Text style={[s.label, { color: P.text }]}>{t('providerBookings.add.label.client')}</Text>
-                {selectedClient && (
-                  <TouchableOpacity onPress={() => setClientId(null)}><Text style={[s.changeLink, { color: P.accent }]}>{t('common.change')}</Text></TouchableOpacity>
+                {hasClient && (
+                  <TouchableOpacity onPress={changeClient}><Text style={[s.changeLink, { color: P.accent }]}>{t('common.change')}</Text></TouchableOpacity>
                 )}
               </View>
-              {clients.length === 0 ? (
-                <Text style={[s.empty, { color: P.sub }]}>{t('providerBookings.add.noClients')}</Text>
-              ) : selectedClient ? (
+              {selectedClient ? (
                 <View style={[s.choice, { backgroundColor: P.surface, borderColor: P.accent }]}>
                   <View><Text style={[s.choiceTitle, { color: P.text }]}>{selectedClient.customer_name}</Text><Text style={[s.choiceMeta, { color: P.sub }]}>{selectedClient.customer_email || t('providerBookings.add.cervicedClient')}</Text></View>
                   <Ionicons name="checkmark-circle" size={21} color={P.accent} />
                 </View>
+              ) : newClient ? (
+                <View style={[s.choice, { backgroundColor: P.surface, borderColor: P.accent }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[s.choiceTitle, { color: P.text }]}>{newClient.name}</Text>
+                    <Text style={[s.choiceMeta, { color: P.sub }]}>{newClient.email} · {t('providerBookings.add.new.meta')}</Text>
+                  </View>
+                  <Ionicons name="checkmark-circle" size={21} color={P.accent} />
+                </View>
+              ) : addingNew ? (
+                <View style={[s.newForm, { backgroundColor: P.surface, borderColor: P.border }]}>
+                  <Text style={[s.choiceTitle, { color: P.text }]}>{t('providerBookings.add.new.title')}</Text>
+                  <Text style={[s.choiceMeta, { color: P.sub, marginBottom: 4 }]}>{t('providerBookings.add.new.hint')}</Text>
+                  {([
+                    { key: 'name', value: newName, set: setNewName, error: newNameError, props: { autoCapitalize: 'words' as const, autoComplete: 'name' as const, textContentType: 'name' as const } },
+                    { key: 'email', value: newEmail, set: setNewEmail, error: newEmailError, props: { autoCapitalize: 'none' as const, autoComplete: 'email' as const, keyboardType: 'email-address' as const, textContentType: 'emailAddress' as const } },
+                    { key: 'mobile', value: newPhone, set: setNewPhone, error: newPhoneError, props: { autoComplete: 'tel' as const, keyboardType: 'phone-pad' as const, textContentType: 'telephoneNumber' as const } },
+                  ]).map(field => (
+                    <View key={field.key}>
+                      <TextInput
+                        value={field.value}
+                        onChangeText={field.set}
+                        placeholder={t(`providerBookings.add.new.${field.key}` as 'providerBookings.add.new.name')}
+                        placeholderTextColor={P.sub}
+                        style={[s.newInput, { color: P.text, backgroundColor: P.card, borderColor: showNewErrors && field.error ? WARN : P.border }]}
+                        autoCorrect={false}
+                        {...field.props}
+                      />
+                      {showNewErrors && field.error && <Text style={[s.choiceMeta, { color: WARN }]}>{field.error}</Text>}
+                    </View>
+                  ))}
+                  <View style={s.newActions}>
+                    <TouchableOpacity onPress={() => { setAddingNew(false); setShowNewErrors(false); }} activeOpacity={0.7}>
+                      <Text style={[s.changeLink, { color: P.sub }]}>{t('common.cancel')}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={acceptNewClientDetails} style={[s.newUseBtn, { backgroundColor: P.accent }]} activeOpacity={0.8}>
+                      <Text style={[s.newUseText, { color: onAccent }]}>{t('providerBookings.add.new.use')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
               ) : (
                 <>
+                  <TouchableOpacity onPress={() => setAddingNew(true)} style={[s.choice, { backgroundColor: P.surface, borderColor: P.border, justifyContent: 'flex-start', gap: 10 }]} activeOpacity={0.75}>
+                    <Ionicons name="person-add-outline" size={19} color={P.accent} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[s.choiceTitle, { color: P.text }]}>{t('providerBookings.add.new.title')}</Text>
+                      <Text style={[s.choiceMeta, { color: P.sub }]}>{t('providerBookings.add.new.hint')}</Text>
+                    </View>
+                  </TouchableOpacity>
+                  {clients.length === 0 ? (
+                    <Text style={[s.empty, { color: P.sub }]}>{t('providerBookings.add.noClients')}</Text>
+                  ) : (
+                  <>
                   <View style={[s.searchRow, { backgroundColor: P.surface, borderColor: P.border }]}>
                     <Ionicons name="search" size={15} color={P.sub} />
                     <TextInput value={clientSearch} onChangeText={setClientSearch} placeholder={t('providerBookings.add.searchClients')} placeholderTextColor={P.sub} style={[s.searchInput, { color: P.text }]} autoCorrect={false} />
@@ -637,6 +717,8 @@ export default function AddBookingScreen() {
                       <View><Text style={[s.choiceTitle, { color: P.text }]}>{client.customer_name}</Text><Text style={[s.choiceMeta, { color: P.sub }]}>{client.customer_email || t('providerBookings.add.cervicedClient')}</Text></View>
                     </TouchableOpacity>
                   ))}
+                  </>
+                  )}
                 </>
               )}
 
@@ -646,7 +728,7 @@ export default function AddBookingScreen() {
                   there's no useful "When" step to show before this exists.
                   Collapses to the picked service once chosen so its add-ons
                   take focus rather than the full service list. ── */}
-              {clientId && (
+              {hasClient && (
               <>
               <View style={s.sectionHead}>
                 <Text style={[s.label, { color: P.text }]}>{t('providerBookings.add.label.service')}</Text>
@@ -951,11 +1033,14 @@ export default function AddBookingScreen() {
               <Text style={[s.label, { color: P.text, marginTop: 0 }]}>{t('providerBookings.add.label.client')}</Text>
               <View style={[s.choice, { backgroundColor: P.surface, borderColor: P.border }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[s.choiceTitle, { color: P.text }]}>{selectedClient?.customer_name}</Text>
-                  <Text style={[s.choiceMeta, { color: P.sub }]}>{selectedClient?.customer_email || t('providerBookings.add.cervicedClient')}</Text>
-                  <Text style={[s.choiceMeta, { color: P.sub }]}>{clientPhone || t('providerBookings.add.noPhone')}</Text>
+                  <Text style={[s.choiceTitle, { color: P.text }]}>{newClient?.name ?? selectedClient?.customer_name}</Text>
+                  <Text style={[s.choiceMeta, { color: P.sub }]}>{newClient?.email ?? (selectedClient?.customer_email || t('providerBookings.add.cervicedClient'))}</Text>
+                  <Text style={[s.choiceMeta, { color: P.sub }]}>{newClient?.phone ?? (clientPhone || t('providerBookings.add.noPhone'))}</Text>
                 </View>
               </View>
+              {newClient && (
+                <Text style={[s.choiceMeta, { color: P.sub }]}>{t('providerBookings.add.new.emailNote', { name: newClient.name.split(' ')[0] ?? newClient.name })}</Text>
+              )}
 
               <Text style={[s.label, { color: P.text }]}>{t('providerBookings.add.label.appointment')}</Text>
               <View style={[s.choice, { backgroundColor: P.surface, borderColor: P.border }]}>
@@ -1086,6 +1171,11 @@ const s = StyleSheet.create({
   choice:      { minHeight: 54, paddingHorizontal: 13, paddingVertical: 10, borderWidth: 1, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   choiceTitle: { fontSize: 14, fontWeight: '600' },
   choiceMeta:  { fontSize: 12, marginTop: 2 },
+  newForm:     { borderWidth: 1, borderRadius: 12, padding: 13, gap: 8 },
+  newInput:    { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  newActions:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 18, marginTop: 4 },
+  newUseBtn:   { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+  newUseText:  { fontSize: 13, fontWeight: '700' },
   whenBtn:     { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 12, borderRadius: 10 },
   whenText:    { fontSize: 13, fontWeight: '600' },
   whenTabs:    { flexDirection: 'row', height: 42, borderRadius: 10, padding: 4, marginTop: 4 },
