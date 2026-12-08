@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-08 (bookings a provider adds themselves are marked)
+
+20261208210000_bookings_added_by_provider.sql — applied 2026-12-08 on the owner's "apply them and deploy", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208180000` re-checked at apply time; numbered above feat/loyalty-card's unapplied `20261208200000`, which touches none of the same objects but now sits below the applied frontier and needs renumbering above `20261208220000` before it is applied. Forced-rollback dry run first (md5 guard passed, live unchanged). Verified live: `bookings.added_by_provider` exists, `provider_create_manual_booking` sets it and is still SECURITY DEFINER with authenticated EXECUTE and no anon, 0 rows marked. `send-booking-confirmation` (v46) and the new `provider-add-client-booking` deployed straight after. `supabase/tests/database/manual_booking.sql` pins it in CI.
+
 ### Applied 2026-12-08 (an account created without a role is a client account)
 
 20261208180000_users_role_default_user.sql — applied 2026-12-08 on the owner's "do it", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208150000` re-checked at apply time; numbered above feat/loyalty-card's unapplied `20261208170000`. Forced-rollback dry run first (both guards passed, live unchanged). Verified live: default `'user'`, version recorded (live max), users RLS still on, no row changed. `supabase/tests/database/users_role.sql` pins it in CI.
