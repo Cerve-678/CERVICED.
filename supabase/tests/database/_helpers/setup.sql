@@ -135,4 +135,28 @@ LANGUAGE sql AS $$
   ) || p_extra
 $$;
 
+-- A booking paid for the way the app does it: prepare_checkout as the client,
+-- then finalize_checkout as the Stripe edge function would (service role).
+-- Returns the booking's id; it is 'pending', or 'confirmed' for auto-accept.
+CREATE FUNCTION tests.paid_booking(p_client uuid, p_provider uuid, p_extra jsonb DEFAULT '{}'::jsonb) RETURNS uuid
+LANGUAGE plpgsql AS $$
+DECLARE
+  v_batch uuid;
+  v_booking uuid;
+  v_intent text := 'pi_test_' || left(gen_random_uuid()::text, 8);
+BEGIN
+  PERFORM tests.sign_in(p_client);
+  SELECT c.checkout_batch_id INTO v_batch
+    FROM public.prepare_checkout(jsonb_build_array(tests.item(p_provider, p_extra))) c;
+  PERFORM tests.sign_out();
+  UPDATE public.checkout_batches SET payment_intent_id = v_intent WHERE id = v_batch;
+  PERFORM set_config('role', 'service_role', true);
+  SELECT f.booking_id INTO v_booking FROM public.finalize_checkout(v_batch, v_intent) f;
+  PERFORM tests.sign_out();
+  RETURN v_booking;
+END $$;
+
+CREATE FUNCTION tests.provider_user(p_provider_id uuid) RETURNS uuid
+LANGUAGE sql AS $$ SELECT user_id FROM public.providers WHERE id = p_provider_id $$;
+
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tests TO anon, authenticated, service_role;

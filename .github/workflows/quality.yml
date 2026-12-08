@@ -42,6 +42,9 @@ jobs:
       # builds it from the baseline instead.
       - name: Start an empty local Supabase
         run: |
+          # The project id "CERVICED." ends in a dot, which ends up in the
+          # containers' hostnames; give the CI copy a plain one.
+          sed -i 's/^project_id = .*/project_id = "cerviced-ci"/' supabase/config.toml
           mv supabase/migrations "$RUNNER_TEMP/migrations"
           supabase start --debug -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           mv "$RUNNER_TEMP/migrations" supabase/migrations
