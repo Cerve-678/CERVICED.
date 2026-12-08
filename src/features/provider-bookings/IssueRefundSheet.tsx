@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, ScrollView, StyleSheet,
+  ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet,
   Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getProviderRefundState, refundProviderBooking, type ProviderRefundState } from '../../services/providerPaymentService';
 import { getRefundRequestsForBooking } from '../../services/databaseService';
 import { describeRefundRequestTimeline, isRefundRequestOpen } from '../bookings/refundRequestTimeline';
@@ -15,7 +16,7 @@ import { newRequestId } from '../../utils/requestId';
 import { logger } from '../../utils/logger';
 import { toUserMessage } from '../../utils/userFacingError';
 import { isDarkColor } from '../../constants/providerThemes';
-import { PopSheet } from '../../components/PopSheet';
+import { readableSheet } from '../../constants/readableWidth';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -87,6 +88,7 @@ export default function IssueRefundSheet({ booking, palette: P, isDarkMode, onCl
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+  const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const requestId = useRef<string>(newRequestId());
   const [reason, setReason] = useState<string | null>(null);
@@ -216,8 +218,13 @@ export default function IssueRefundSheet({ booking, palette: P, isDarkMode, onCl
   const summaryOnly = !!state && (state.heldPence <= 0 || (!!state.policySettlement && !partialOpen));
 
   return (
-    // Rises above the keyboard and scrolls focused fields into view.
-    <PopSheet visible onClose={close} style={{ backgroundColor: P.bg, paddingHorizontal: 0 }}>
+    <Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={close}>
+      {/* Keep the form above the keyboard and scroll focused fields into view. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <TouchableOpacity style={[styles.overlay, StyleSheet.absoluteFill]} activeOpacity={1} onPress={close} />
+          <View style={[styles.sheet, { backgroundColor: P.bg, paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <View style={[styles.handle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.13)' }]} />
             <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 12 }}>
               <View style={styles.head}>
                 <View style={[styles.headIcon, { backgroundColor: P.iconBg }]}>
@@ -501,11 +508,17 @@ export default function IssueRefundSheet({ booking, palette: P, isDarkMode, onCl
                 </>
               )}
             </View>
-    </PopSheet>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
+  sheet: { ...readableSheet, maxHeight: '90%', borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden', paddingTop: 8 },
+  handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 14 },
   headIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: 'BakbakOne-Regular', fontSize: 21 },

@@ -14,17 +14,19 @@ import {
   Modal,
   TextInput,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from '../../components/SafeArea';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
-import { PopSheet } from '../../components/PopSheet';
+import { SlideUpOnMount } from '../../components/SlideUpOnMount';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { BookingStatus, ConfirmedBooking, createBookingDateTime, mapDbBookingStatus } from '../../contexts/BookingContext';
 import { canDisputeNoShow, PaymentStatus, type RefundRequest } from '../../types/booking';
 import { composePassOnReason, PASS_ON_REASONS, passRefundRequestOn, type PassOnReason } from '../../features/bookings/bookingSupportRequest';
@@ -97,7 +99,7 @@ import { RESCHEDULE_REPLY_MINUTES } from '../../constants/reschedule';
 import { rescheduleReplyBy } from '../../utils/rescheduleReplyBy';
 import { closeWithinTab } from '../../navigation/closeWithinTab';
 import { ClientBeautyProfileDetails } from '../../features/beauty-profile/ClientBeautyProfileDetails';
-import { readableSheet } from '../../constants/readableWidth';
+import { readableDialog, readableSheet } from '../../constants/readableWidth';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -2303,7 +2305,14 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
       </ScrollView>
 
       {/* ── Client history modal ── */}
-      <PopSheet visible={clientHistoryVisible} onClose={() => setClientHistoryVisible(false)} style={{ backgroundColor: P.card, paddingHorizontal: 24, maxHeight: '80%' }}>
+      <Modal
+        visible={clientHistoryVisible}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={() => setClientHistoryVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.respondModal, { backgroundColor: P.card, maxHeight: '80%', paddingBottom: Math.max(40, insets.bottom + 16) }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
               <Text style={[styles.respondModalTitle, { color: P.text }]}>
                 {booking?.customerName ? tr('providerBookings.detail.historyOf', { name: booking.customerName }) : tr('providerBookings.detail.clientHistory')}
@@ -2371,7 +2380,9 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                 })}
               </ScrollView>
             )}
-      </PopSheet>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── Reschedule proposal modal — single merged UI for both flows:
           responding to a client's pending reschedule request, and a
@@ -2381,7 +2392,14 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
           RESCHEDULE · RESPONDED banner above and ● the group modal's
           equivalent copy. See handleInitRescheduleSubmit for the RPC
           branch. ── */}
-      <PopSheet visible={showInitRescheduleModal} onClose={closeInitRescheduleModal} style={{ backgroundColor: P.card, paddingHorizontal: 24 }}>
+      <Modal
+        visible={showInitRescheduleModal}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={closeInitRescheduleModal}
+      >
+        <KeyboardDismissView style={styles.modalOverlay} dismissOnTap>
+          <View style={[styles.respondModal, { backgroundColor: P.card, paddingBottom: Math.max(40, insets.bottom + 16) }]}>
             {initSent ? (
               <View style={styles.sentState}>
                 <Text style={styles.sentIcon}>{dbReschedule?.status === 'rejected' ? '✕' : '✓'}</Text>
@@ -2704,13 +2722,22 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                 </View>
               </ScrollView>
             )}
-      </PopSheet>
+          </View>
+        </KeyboardDismissView>
+      </Modal>
 
       {/* ── Group reschedule-initiate modal — every one of this provider's
           own sibling services in the group moves together to a shared new
           day. Reuses ModernBeautyCalendar with a chain-aware slotResolver,
           same pattern CartScreen.tsx uses client-side pre-booking. ── */}
-      <PopSheet visible={showGroupRescheduleModal} onClose={closeGroupRescheduleModal} style={{ backgroundColor: P.card, paddingHorizontal: 24 }}>
+      <Modal
+        visible={showGroupRescheduleModal}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={closeGroupRescheduleModal}
+      >
+        <KeyboardDismissView style={styles.modalOverlay} dismissOnTap>
+          <View style={[styles.respondModal, { backgroundColor: P.card, paddingBottom: Math.max(40, insets.bottom + 16) }]}>
             {initSent ? (
               <View style={styles.sentState}>
                 <Text style={styles.sentIcon}>✓</Text>
@@ -2807,7 +2834,9 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                 </View>
               </ScrollView>
             )}
-      </PopSheet>
+          </View>
+        </KeyboardDismissView>
+      </Modal>
 
       {/* ── Help dropdown ── */}
       <Modal
@@ -2850,9 +2879,17 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
       </Modal>
 
       {/* ── ⋯ sheet ──────────────────────────────────────────────────────
-          Pops up like every other sheet here, same row shape as the client's ⋯
-          sheet. Reschedule still lives on its own button in the receipt body. */}
-      <PopSheet visible={showMoreSheet} onClose={() => setShowMoreSheet(false)} style={{ backgroundColor: P.bg, paddingHorizontal: 14 }}>
+          A floating card, same row shape as the client's ⋯ sheet. Reschedule still lives on its own button in the
+          receipt body. */}
+      <Modal
+        visible={showMoreSheet}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={() => setShowMoreSheet(false)}
+      >
+        <TouchableOpacity style={styles.moreSheetOverlay} activeOpacity={1} onPress={() => setShowMoreSheet(false)} />
+        <SlideUpOnMount style={[styles.moreSheet, { backgroundColor: P.bg, bottom: Math.max(insets.bottom, 10) }]}>
+          <View style={[styles.moreSheetHandle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.13)' }]} />
           <View style={{ gap: 8 }}>
             {/* Issue a refund — only when there's an app-taken payment left to
                 return (deposit, full, or partly refunded already). Hidden once
@@ -2892,13 +2929,26 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
               <Ionicons name="chevron-forward" size={16} color={P.sub} />
             </TouchableOpacity>
           </View>
-      </PopSheet>
+        </SlideUpOnMount>
+      </Modal>
 
       {/* ── Dispute dialog ──────────────────────────────────────────────
           Same dialog shell as the confirm/decline one below, with a required
           reason: that text is the entire content of the support ticket, and a
           dispute that says nothing gives whoever reads it nothing to act on. */}
-      <PopSheet visible={showDisputeModal} onClose={() => { if (!disputeBusy) { setShowDisputeModal(false); setDisputeReason(''); } }} style={{ backgroundColor: P.card, paddingHorizontal: 0 }}>
+      <Modal
+        visible={showDisputeModal}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={() => setShowDisputeModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.dialogOverlay}
+          activeOpacity={1}
+          onPress={() => { if (!disputeBusy) { setShowDisputeModal(false); setDisputeReason(''); } }}
+        />
+        <View style={styles.dialogPositioner} pointerEvents="box-none">
+          <View style={[styles.dialog, { backgroundColor: P.card }]}>
             <Text style={[styles.dialogTitle, { color: P.text }]}>{tr('providerBookings.detail.dispute.title')}</Text>
             <Text style={[styles.dialogMessage, { color: P.text + '88' }]}>
               {booking.customerName || 'Your client'} reported that you didn't show up. Tell us what actually happened — they'll see it, and so will Cerviced support.
@@ -2944,13 +2994,29 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
             >
               <Text style={[styles.dialogBtnText, { color: P.text + 'AA' }]}>{tr('common.cancel')}</Text>
             </TouchableOpacity>
-      </PopSheet>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── Pass a client's refund request to Cerviced ──────────────────
           Never a final "no" from the provider: Cerviced decides, so a
           reason is required (picked, plus an optional note; 'Other' needs
           the note) and goes to support, not to the client. */}
-      <PopSheet visible={showPassOnModal} onClose={() => { if (!passOnBusy) setShowPassOnModal(false); }} style={{ backgroundColor: P.bg, paddingHorizontal: 0 }}>
+      <Modal
+        visible={showPassOnModal}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={() => { if (!passOnBusy) setShowPassOnModal(false); }}
+      >
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <TouchableOpacity
+            style={[styles.refundOverlay, StyleSheet.absoluteFill]}
+            activeOpacity={1}
+            onPress={() => { if (!passOnBusy) setShowPassOnModal(false); }}
+          />
+          <View style={[styles.refundSheet, { backgroundColor: P.bg, paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <View style={[styles.moreSheetHandle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.13)' }]} />
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 12 }}>
               <View style={styles.refundHead}>
                 <View style={[styles.refundHeadIcon, { backgroundColor: P.iconBg }]}>
@@ -3015,7 +3081,10 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                   : <Text style={[styles.refundCtaText, { color: P.onAccent }]}>{tr('providerBookings.detail.passToCerviced')}</Text>}
               </TouchableOpacity>
             </View>
-      </PopSheet>
+          </View>
+        </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {refundOpen && booking && (
         <IssueRefundSheet
@@ -3029,9 +3098,20 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
       )}
 
       {/* ── Confirm/decline dialog ── */}
-      <PopSheet visible={!!pendingConfirm} onClose={() => setPendingConfirm(null)} style={{ backgroundColor: P.card, paddingHorizontal: 0 }}>
+      <Modal
+        visible={!!pendingConfirm}
+        transparent statusBarTranslucent navigationBarTranslucent
+        animationType="fade"
+        onRequestClose={() => setPendingConfirm(null)}
+      >
+        <TouchableOpacity
+          style={styles.dialogOverlay}
+          activeOpacity={1}
+          onPress={() => setPendingConfirm(null)}
+        />
         {pendingConfirm && (
-          <>
+          <View style={styles.dialogPositioner} pointerEvents="box-none">
+            <View style={[styles.dialog, { backgroundColor: P.card }]}>
               <Text style={[styles.dialogTitle, { color: P.text }]}>{pendingConfirm.title}</Text>
               <Text style={[styles.dialogMessage, { color: P.text + '88' }]}>{pendingConfirm.message}</Text>
               <View style={[styles.dialogDivider, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' }]} />
@@ -3083,9 +3163,10 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
               >
                 <Text style={[styles.dialogBtnText, { color: P.text + 'AA' }]}>{tr('maintenance.menu.keep')}</Text>
               </TouchableOpacity>
-          </>
+            </View>
+          </View>
         )}
-      </PopSheet>
+      </Modal>
 
       <DialogHost />
     </View>
@@ -3699,6 +3780,18 @@ const styles = StyleSheet.create({
   },
 
   // ── Respond modal ──
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  respondModal: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    padding: 24,
+    paddingBottom: 40,
+    maxHeight: '88%',
+  },
   respondModalTitle: {
     fontSize: 20,
     fontFamily: 'BakbakOne-Regular',
@@ -3727,6 +3820,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginBottom: 10,
   },
+  refundOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
+  // Full-width bottom modal; its backdrop sits behind it so the top rounding
+  // is not obscured by a separate overlay edge.
+  refundSheet: { maxHeight: '90%', borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden', paddingTop: 8 },
   refundHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 14 },
   refundHeadIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   refundTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 21 },
@@ -3946,6 +4043,27 @@ const styles = StyleSheet.create({
   },
 
   // More options sheet
+  moreSheetOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  // Floats: inset from the edges, rounded on all four corners.
+  moreSheet: {
+    position: 'absolute',
+    left: 10,
+    right: 10,
+    borderRadius: 28,
+    paddingBottom: 14,
+    paddingTop: 10,
+    paddingHorizontal: 14,
+  },
+  moreSheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
   moreSheetRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3974,6 +4092,21 @@ const styles = StyleSheet.create({
   },
 
   // Confirm/decline dialog
+  dialogOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  dialogPositioner: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+  },
+  dialog: { ...readableDialog,
+    width: '100%',
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
   dialogTitle: {
     fontSize: 17,
     fontWeight: '700',
