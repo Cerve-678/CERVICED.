@@ -387,7 +387,7 @@ BEGIN
 
   -- Only on a service the reward covers.
   UPDATE public.loyalty_rewards SET service_ids = ARRAY[v_cheap] WHERE client_id = v_client;
-  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(31))));
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(29))));
   PERFORM tests.is(tests.due(v_batch), 34.30::numeric, 'a service the card doesn''t cover pays full price');
   PERFORM tests.sign_in(v_client);
   PERFORM public.cancel_checkout(v_batch);
@@ -397,7 +397,7 @@ BEGIN
   -- Never with a promo code on the same service.
   INSERT INTO public.promotions (provider_id, title, promo_code, discount_percent, valid_until)
   VALUES (v_provider, 'Ten off', 'TENOFF', 10, current_date + 60);
-  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(32) || '{"promo_code": "TENOFF"}')));
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(27) || '{"promo_code": "TENOFF"}')));
   PERFORM tests.is(tests.due(v_batch), 30.87::numeric, 'a promo code and the reward don''t stack: the code alone applies');
   PERFORM tests.is((tests.held(v_batch)).loyalty_reward_id, NULL::uuid, 'and the reward waits for the next booking');
   PERFORM tests.sign_in(v_client);
@@ -444,7 +444,7 @@ BEGIN
   PERFORM tests.sign_out();
 
   -- Paid for, it's a real booking: the fees stay as agreed.
-  v_id := tests.paid_booking(v_client, v_provider, tests.day(31) || '{"use_deposit": true}');
+  v_id := tests.paid_booking(v_client, v_provider, tests.day(29) || '{"use_deposit": true}');
   SELECT * INTO v_b FROM public.bookings WHERE id = v_id;
   PERFORM tests.is(v_b.loyalty_discount, 17.15::numeric(10,2), 'paid for with the reward on it');
   UPDATE public.bookings SET loyalty_discount = 0 WHERE id = v_id;
@@ -477,7 +477,7 @@ BEGIN
   PERFORM tests.card(v_free, 4, 'amount', 40);
   PERFORM tests.earn(v_client, v_free, 4, 15);
   PERFORM tests.sign_in(v_client);
-  PERFORM tests.refuses(format('SELECT public.prepare_checkout(%L)', jsonb_build_array(tests.item(v_free, tests.day(31)))),
+  PERFORM tests.refuses(format('SELECT public.prepare_checkout(%L)', jsonb_build_array(tests.item(v_free, tests.day(29)))),
     'covers the whole booking', 'a reward worth the whole booking is refused plainly, and kept');
   PERFORM tests.sign_out();
   PERFORM tests.is(tests.ready(v_client, v_free), 1, 'the refused checkout didn''t spend it');
