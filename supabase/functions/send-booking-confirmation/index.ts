@@ -23,6 +23,7 @@ import { manageBookingUrl } from '../_shared/manageLink.ts';
 import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
 import { serveWithReporting } from '../_shared/serveWithReporting.ts';
 import { reportError } from '../_shared/reportError.ts';
+import { dayBeforeReminderComing, londonToday } from '../_shared/reminderEmailTiming.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -129,6 +130,7 @@ serveWithReporting('send-booking-confirmation', async (req) => {
       { data: addOns, error: addOnsError },
       { data: venueRows, error: venueError },
       { data: photos, error: photosError },
+      { data: client, error: clientError },
     ] = await Promise.all([
       supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
       supabase.from('booking_add_ons').select('name_snapshot, price_snapshot').eq('booking_id', booking.id).limit(50),
@@ -142,8 +144,13 @@ serveWithReporting('send-booking-confirmation', async (req) => {
         .eq('provider_id', booking.provider_id)
         .order('created_at', { ascending: false })
         .limit(30),
+      // Whether they'll get the day-before reminder: it only goes to clients
+      // with reminders on (process_client_appointment_reminders).
+      supabase.from('users').select('reminder_enabled').eq('id', booking.user_id).maybeSingle(),
     ]);
     if (addOnsError) throw addOnsError;
+    // Only decides one line, so a failed read leaves the line out, never the email.
+    if (clientError) reportError('booking email reminder setting read failed', clientError.message);
     if (venueError) throw venueError;
 
     if (photosError) reportError('booking email photo read failed', photosError.message);
@@ -181,6 +188,12 @@ serveWithReporting('send-booking-confirmation', async (req) => {
       isRequest,
       isOutOfHours: booking.is_emergency_request === true,
       clientEmail: booking.customer_email,
+      whatNext: {
+        reminder: client?.reminder_enabled === true && dayBeforeReminderComing(booking.booking_date, londonToday()),
+        // Held back until nearer the time; the address_released email brings it.
+        // A mobile provider comes to the client, so there's no address to send.
+        addressComing: !isMobile && !releasedAddress,
+      },
       addedByProvider: booking.added_by_provider === true,
       // Only a client with an account can be cancelled for (manage-booking
       // cancels as the booking's client). Every booking has one today,
