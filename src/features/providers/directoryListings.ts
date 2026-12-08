@@ -170,6 +170,32 @@ export function listingLink(raw: string | null | undefined): ListingLink | null 
   return { label: tr('discover.page.visitTheirWebsite'), url, opensInApp: true };
 }
 
+/**
+ * Whether to ask "Did you book?" when the client comes back from a listing's
+ * link: only after a page that opened in the in-app browser (a booking site,
+ * their website, a link page), the same moment a link-only provider's profile
+ * asks. Instagram, Facebook, WhatsApp and TikTok open another app, so the
+ * return can't be told apart from leaving.
+ */
+export function listingAsksDidYouBook(link: ListingLink | null, viewerCanSave: boolean): boolean {
+  return viewerCanSave && link?.opensInApp === true;
+}
+
+/** Whether this viewer can save a "Did you book?" note on a listing: signed
+ *  in, and wearing the client hat (a provider account has no Bookings tab).
+ *  A listing page doesn't load the profile viewer context, so the caller
+ *  passes the session's own user id. */
+export function listingViewerCanSave(userId: string | null | undefined, activeHat: string): boolean {
+  return !!userId && activeHat !== 'provider';
+}
+
+/** "What are you having" choices for a listing's "Did you book?" sheet: what
+ *  it says it does, or its trade when it names nothing more specific. */
+export function listingDidYouBookServices(customServiceType: string | null | undefined, category: string): string[] {
+  const specialities = listingSpecialities(customServiceType);
+  return specialities.length > 0 ? specialities : [listingCategoryLabel(category)];
+}
+
 /** A listing's Instagram profile URL, or null if the handle isn't one. */
 export function listingInstagramUrl(handle: string | null | undefined): string | null {
   const clean = handle?.trim().replace(/^@+/, '');

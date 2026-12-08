@@ -232,10 +232,13 @@ visibly slow:
   and capability contracts, booking/cart/date presentation, profile mappers,
   receipts and the platform fee, so it catches real regressions in exactly
   the areas most likely to break. Many architecture tests only read source
-  text, and nothing yet runs the SQL in `prepare_checkout`, the
-  `client_bookings` view or the notification triggers, so a green suite says
-  little about money or address-release logic that lives in the database. Add a test alongside new logic in those areas rather than leaving
-  the suite behind.
+  text. The SQL that lives in the database (`prepare_checkout`, the
+  `client_bookings` view, the notification triggers) is tested separately:
+  the CI Database job builds a clean Supabase from
+  `supabase/baseline/` and runs `supabase/tests/database/*.sql` against it
+  (`scripts/sql-harness.sh`; needs Docker, so it runs in CI, not locally).
+  Add a test there alongside any new money, address-release or notification
+  logic in SQL, rather than leaving the suite behind.
 - `npm run lint` works (`eslint.config.js`, ESLint 9 flat config) and the
   Quality workflow (`.github/workflows/quality.yml`) runs it, with typecheck
   and tests, on every PR. It reports 0 errors and about 1,400 warnings, most

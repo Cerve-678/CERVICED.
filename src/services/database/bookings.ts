@@ -825,40 +825,52 @@ export async function getProviderRecentBookings(
 // CLIENT EXTERNAL BOOKINGS — "Did you book?" entries
 // ─────────────────────────────────────────────────────────
 
-/** The public provider fields a booked-elsewhere card and its detail need. */
+/** The public provider fields a booked-elsewhere card and its detail need.
+ *  is_claimed, source and website tell a directory listing apart (a business
+ *  not on CERVICED yet, whose booking link is its website). */
 const EXTERNAL_BOOKING_SELECT =
   "id, client_id, provider_id, booking_date, start_time, service_label, created_at, " +
-  "provider:providers(id, slug, display_name, logo_url, logo_framing, location_text, business_type, external_booking_url, has_gone_live, is_active)";
+  "provider:providers(id, slug, display_name, logo_url, logo_framing, location_text, business_type, external_booking_url, has_gone_live, is_active, is_claimed, source, website)";
 
 export type ClientExternalBookingWithProvider = DbClientExternalBooking & {
-  /** Null once the provider is no longer live — their row stops being
-   *  readable, but the client's own note of the booking stays theirs. */
-  provider: Pick<
+  /** Null once the provider is no longer live (or a listing is switched off
+   *  or claimed but not live yet): the client's own note of the booking stays
+   *  theirs. For a directory listing, is_listing is true and
+   *  external_booking_url holds the listing's website, its booking link. */
+  provider: (Pick<
     DbProvider,
     "id" | "slug" | "display_name" | "logo_url" | "logo_framing" | "location_text" | "business_type" | "external_booking_url"
-  > | null;
+  > & { is_listing: boolean }) | null;
 };
 
-function mapExternalBookingRow(row: unknown): ClientExternalBookingWithProvider {
+export function mapExternalBookingRow(row: unknown): ClientExternalBookingWithProvider {
   const r = row as DbClientExternalBooking & {
-    provider: (ClientExternalBookingWithProvider["provider"] & {
+    provider: (Omit<NonNullable<ClientExternalBookingWithProvider["provider"]>, "is_listing"> & {
       has_gone_live: boolean;
       is_active: boolean;
+      is_claimed: boolean | null;
+      source: string | null;
+      website: string | null;
     }) | null;
   };
   // Client-facing: a provider that has gone offline is not shown, even
-  // though their row may still be readable.
-  const live = r.provider && r.provider.has_gone_live && r.provider.is_active;
-  const provider = live && r.provider
+  // though their row may still be readable. A directory listing never goes
+  // live; it's shown while it's an active, unclaimed listing (the same scope
+  // as getDirectoryListings).
+  const p = r.provider;
+  const live = !!p && p.has_gone_live && p.is_active;
+  const listing = !!p && !live && p.is_active && p.is_claimed === false && p.source === "scraped";
+  const provider = p && (live || listing)
     ? {
-        id: r.provider.id,
-        slug: r.provider.slug,
-        display_name: r.provider.display_name,
-        logo_url: r.provider.logo_url,
-        logo_framing: r.provider.logo_framing ?? null,
-        location_text: r.provider.location_text,
-        business_type: r.provider.business_type,
-        external_booking_url: r.provider.external_booking_url,
+        id: p.id,
+        slug: p.slug,
+        display_name: p.display_name,
+        logo_url: p.logo_url,
+        logo_framing: p.logo_framing ?? null,
+        location_text: p.location_text,
+        business_type: p.business_type,
+        external_booking_url: listing ? p.website : p.external_booking_url,
+        is_listing: listing,
       }
     : null;
   return {
