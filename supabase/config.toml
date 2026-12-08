@@ -550,3 +550,9 @@ verify_jwt = false
 # and every confirmation link fails.
 [functions.confirm-email]
 verify_jwt = false
+
+# Add booking for someone not on CERVICED yet: a signed-in provider only
+# (checked inside against providers). Opens a website-style account for the
+# client and books them with the provider's own session.
+[functions.provider-add-client-booking]
+verify_jwt = true

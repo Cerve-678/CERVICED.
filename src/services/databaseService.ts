@@ -158,6 +158,7 @@ export {
   prepareCheckout,
   cancelCheckout,
   providerCreateManualBooking,
+  providerAddNewClientBooking,
   markScheduledNotifSent,
   getProviderClientele,
   getClientBookingHistory,

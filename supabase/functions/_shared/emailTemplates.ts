@@ -1110,6 +1110,16 @@ export interface BookingConfirmationParams {
   isOutOfHours?: boolean;
   /** Where this email is going, for the "Sign in with …" line. */
   clientEmail?: string;
+  /** The emails still to come about this booking, listed under "What happens
+   *  next" on a confirmed booking. Only what will really be sent:
+   *  `reminder` when the day-before reminder will go out (they have
+   *  reminders on, and it's at least two days away), `addressComing` when
+   *  the provider's address is held back until nearer the time. */
+  whatNext?: { reminder: boolean; addressComing: boolean };
+  /** The provider put this booking in themselves (bookings.added_by_provider).
+   *  Nothing was paid through CERVICED, so the price reads as due at the
+   *  appointment, and the email says the provider booked them in. */
+  addedByProvider?: boolean;
   /** The booking's private www.cerviced.co/booking link (_shared/manageLink.ts),
    *  or null when the link secret isn't set. */
   manageUrl?: string | null;
@@ -1156,7 +1166,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
 
   const state = isHeld
     ? 'Held, not taken'
-    : isUnpaid ? 'Awaiting payment' : isDeposit ? 'Deposit paid' : 'Paid in full';
+    : isUnpaid ? (params.addedByProvider ? 'Due at appointment' : 'Awaiting payment') : isDeposit ? 'Deposit paid' : 'Paid in full';
   const stateAmount = isHeld ? heldAmount : isUnpaid ? total : paidAmount;
 
   const cell = (text: string, opts: { right?: boolean; muted?: boolean; strong?: boolean; top?: boolean } = {}) =>
@@ -1184,7 +1194,11 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     ? payRow('Held on your card', heldAmount, remaining <= 0) +
       (remaining > 0 ? payRow('Due at Appointment', remaining, true) : '')
     : (depositPaid > 0 ? payRow('Deposit paid', depositPaid, false) : '') +
-      payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0) +
+      // Nothing goes through CERVICED for a booking the provider added, so a
+      // "Paid £0.00" line would only read as a payment still owed to us.
+      (params.addedByProvider && paidAmount === 0
+        ? ''
+        : payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0)) +
       payRow('Due at Appointment', remaining, remaining > 0);
 
   const e = {
@@ -1229,7 +1243,9 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     preview: params.isRequest
       ? `${e.date} at ${e.time} · ${e.reference} · ${e.providerName} will accept or decline it.`
       : `${e.date} at ${e.time} · ${e.reference}`,
-    reason: 'You’re getting this because you booked on CERVICED.',
+    reason: params.addedByProvider
+      ? `You’re getting this because ${e.providerName} booked you in on CERVICED.`
+      : 'You’re getting this because you booked on CERVICED.',
     content:
       (params.photoUrl ? heroOval(P, params.photoUrl) : '') +
       eyebrow(P, params.isRequest ? 'Request sent' : 'Booking confirmed') +
@@ -1247,6 +1263,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
         [{ tone: 'white', label: `Your booking · ${e.reference}`, html: receipt }],
       ]) +
       (manage ? button(P, manage, 'Manage booking') : '') +
+      (!params.isRequest ? whatHappensNext(P, e.providerName, params.whatNext) : '') +
       box(
         P,
         'The CERVICED app is coming soon',
@@ -1329,6 +1346,24 @@ export function requestNotAcceptedEmail(params: {
  *  the website anywhere else. */
 export function mapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
+/** The emails still to come about a confirmed booking, so the client knows
+ *  what to look out for. Every line is one we really send: the address
+ *  (address_released), the day-before reminder (booking_reminder, 24h) and a
+ *  cancellation by the provider (booking_cancelled). `providerName` is
+ *  already escaped. */
+function whatHappensNext(
+  P: EmailPalette,
+  providerName: string,
+  next: BookingConfirmationParams['whatNext'],
+): string {
+  const lines = [
+    next?.reminder ? 'We’ll email you a reminder the day before.' : null,
+    next?.addressComing ? `${providerName}’s address comes by email before your appointment.` : null,
+    `If ${providerName} has to cancel, we’ll email you straight away.`,
+  ].filter((line): line is string => line !== null);
+  return box(P, 'What happens next', lines.join('<br />'));
 }
 
 /** Until the app is out: what a client does to change or cancel. With the
