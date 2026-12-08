@@ -104,7 +104,7 @@ Curated: [[Payments]] · **278 files**
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
-- `src/features/bookings/bookingSupportRequest.ts` _(42)_
+- `src/utils/policyDisplay.ts` _(43)_
 - … +248 more
 
 ## Booking flow

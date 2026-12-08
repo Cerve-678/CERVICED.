@@ -31,6 +31,7 @@ export const common = {
   'common.seeAll': 'See all',
   'common.viewAll': 'View all',
   'common.showMore': 'Show more',
+  'common.readMore': 'Read more',
   'common.showLess': 'Show less',
   'common.optional': 'Optional',
   'common.required': 'Required',
