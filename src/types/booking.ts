@@ -386,6 +386,9 @@ export interface ConfirmedBooking {
   /** £ the provider's promo code took off the service. `price` is already
    *  the discounted price; this is shown as its own receipt line. */
   promoDiscount?: number | undefined;
+  /** £ the artist's loyalty card reward took off the service. Also already
+   *  out of `price`; its own receipt line. */
+  loyaltyDiscount?: number | undefined;
   /** £ the provider kept under their cancellation policy, set by the server
    *  when a client's late cancellation was settled. */
   policyRetainedAmount?: number | undefined;

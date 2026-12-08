@@ -24,10 +24,15 @@ describe('a price that changed after it went in the cart', () => {
   it('compares the server total with what the summary showed, and passes it to the sheet', () => {
     expect(CART).toContain('setPriceChangedTotal(priceChangedFrom(frozenCheckoutTotals.total, prepared.amountDue));');
     expect(CART).toContain('previousTotal={priceChangedTotal}');
+    // A loyalty reward the server applied differently gets its own words,
+    // not "the price has changed".
+    expect(CART).toContain('setPriceChangeReason(loyaltyPriceChangeReason(snapshotLoyaltyTotalRef.current, prepared.loyaltyDiscount));');
+    expect(CART).toContain('priceChangeReason={priceChangeReason}');
   });
 
   it('says so in the sheet and hides the old per-service prices', () => {
-    expect(PAY_SHEET).toContain("t('cart.payment.priceChanged'");
+    expect(PAY_SHEET).toContain("price: 'cart.payment.priceChanged'");
+    expect(PAY_SHEET).toContain('t(PRICE_CHANGED_KEYS[priceChangeReason]');
     expect(PAY_SHEET).toContain('previousTotal == null &&');
   });
 });

@@ -43,6 +43,7 @@ Curated overview: [[Screens & Navigation]].
 - `ProviderInbox`
 - `ProviderConversation`
 - `Promotions`
+- `LoyaltyCard`
 - `InfoPacks`
 - `ProviderIntakeForm`
 - `Analytics`

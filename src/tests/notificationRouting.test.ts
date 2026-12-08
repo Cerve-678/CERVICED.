@@ -186,11 +186,12 @@ describe('notification routing — deep-link payload', () => {
     // dumped the client on the notifications list. Points lives at 'Points' in
     // the client Profile tab's stack.
     const tap = tapHandler();
-    expect(tap).toContain("if (type === 'points_earned')");
+    // A loyalty card stamp (loyalty_stamp) lands in the same place.
+    expect(tap).toContain("if (type === 'points_earned' || type === 'loyalty_stamp')");
     expect(tap).toContain("navigateNested('Profile', 'Points')");
 
     const screen = notificationsScreen();
-    expect(screen).toContain("} else if (notification.type === 'points_earned') {");
+    expect(screen).toContain("} else if (notification.type === 'points_earned' || notification.type === 'loyalty_stamp') {");
     expect(screen).toContain("navigateNested('Profile', 'Points')");
     // Client-only, so a provider tap must not leak into the client navigator.
     const clientOnly = screen.slice(

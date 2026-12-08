@@ -87,7 +87,7 @@ interface Notification {
       | 'announcement'       | 'intake_form_received' | 'waitlist_slot_available'
       | 'info_pack_received' | 'intake_form_completed' | 'address_released'
       | 'birthday_greeting'  | 'post_appt_check_in'   | 'rebooking_nudge' | 'daily_recap'
-      | 'schedule_fully_booked' | 'points_earned'
+      | 'schedule_fully_booked' | 'points_earned' | 'loyalty_stamp'
       | 'maintenance_due'    | 'aftercare_available'
       | 'provider_saved'     | 'follow_request'     | 'waitlist_joined'
       | 'address_release_reminder' | 'address_not_sent';
@@ -668,6 +668,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
       'post_appt_check_in',
       'rebooking_nudge',
       'points_earned',
+      'loyalty_stamp',
       'maintenance_due',
       'aftercare_available',
       'follow_request',
@@ -889,7 +890,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
           );
         }, 300);
       }
-    } else if (notification.type === 'points_earned') {
+    } else if (notification.type === 'points_earned' || notification.type === 'loyalty_stamp') {
       // Client-only reward. Lands on the Points screen (in the Profile tab's
       // stack), where the balance and rewards live — not on the booking the
       // award came from, which is why it's not treated as a booking deep-link.
@@ -1128,6 +1129,7 @@ export default function NotificationsScreen({ navigation }: HomeScreenProps<'Not
       case 'waitlist_joined':
         return 'View Waitlist';
       case 'points_earned':
+      case 'loyalty_stamp':
         return t('shared.notifications.action.viewPoints');
       case 'maintenance_due':
         return t('shared.notifications.action.viewMaintenance');

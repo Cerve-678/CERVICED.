@@ -8,6 +8,7 @@ tags: [screen, provider]
 
 ## → Navigates to
 - [[ProviderClienteleScreen\|Clientele]]
+- [[ProviderLoyaltyCardScreen\|LoyaltyCard]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]

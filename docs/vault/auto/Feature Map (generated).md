@@ -77,15 +77,15 @@ Curated: [[Availability & Slots]] · **314 files**
 Curated: [[Payments]] · **279 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
-- `src/features/cart/StripePaymentSheet.tsx` _(177)_
+- `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(172)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
 - `src/features/bookings/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
-- `src/screens/client/BookingDetailScreen.tsx` _(107)_
+- `src/screens/client/BookingDetailScreen.tsx` _(109)_
+- `src/features/bookings/receipt.ts` _(105)_
 - `src/features/bookings/MultiBookingSheet.tsx` _(104)_
-- `src/features/bookings/receipt.ts` _(103)_
 - `src/web/WebPaymentStep.tsx` _(98)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
@@ -96,10 +96,10 @@ Curated: [[Payments]] · **279 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(74)_
 - `src/services/bookingService.ts` _(70)_
 - `src/services/database/edgeFunctions.ts` _(65)_
-- `src/types/database.ts` _(62)_
+- `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/i18n/catalogs/en/cart.ts` _(56)_
+- `src/i18n/catalogs/en/cart.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
@@ -108,11 +108,11 @@ Curated: [[Payments]] · **279 files**
 - … +249 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **532 files**
+Curated: [[Booking Flow]] · **537 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
-- `src/screens/client/CartScreen.tsx` _(568)_
+- `src/screens/client/CartScreen.tsx` _(574)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
@@ -132,19 +132,19 @@ Curated: [[Booking Flow]] · **532 files**
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(141)_
 - `supabase/waitlist_holds.sql` _(134)_
+- `src/features/cart/StripePaymentSheet.tsx` _(125)_
 - `supabase/phase1_schema.sql` _(125)_
-- `src/features/cart/StripePaymentSheet.tsx` _(124)_
+- `src/services/database/services.ts` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
-- `src/services/database/services.ts` _(122)_
+- `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
-- `src/web/WebPaymentStep.tsx` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +502 more
+- … +507 more
 
 ## Notifications
-Curated: [[Notifications]] · **263 files**
+Curated: [[Notifications]] · **267 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
-- `src/screens/shared/NotificationsScreen.tsx` _(423)_
+- `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
 - `src/services/database/notifications.ts` _(119)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(106)_
@@ -173,10 +173,10 @@ Curated: [[Notifications]] · **263 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +233 more
+- … +237 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **134 files**
+Curated: [[Provider Onboarding & Go-Live]] · **135 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
@@ -207,7 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **134 files**
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/services/database/bookings.ts` _(6)_
 - `src/services/database/notifications.ts` _(6)_
-- … +104 more
+- … +105 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **132 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **132 files**
 - … +102 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **323 files**
+Curated: [[Booking Flow]] · **324 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -254,7 +254,7 @@ Curated: [[Booking Flow]] · **323 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(187)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(164)_
 - `src/services/database/reschedule.ts` _(138)_
-- `src/screens/client/CartScreen.tsx` _(118)_
+- `src/screens/client/CartScreen.tsx` _(121)_
 - `src/i18n/catalogs/es/clientBooking.ts` _(116)_
 - `src/i18n/catalogs/pl/clientBooking.ts` _(109)_
 - `src/i18n/catalogs/de/clientBooking.ts` _(105)_
@@ -275,10 +275,10 @@ Curated: [[Booking Flow]] · **323 files**
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
-- … +293 more
+- … +294 more
 
 ## Auth
-Curated: [[Contexts]] · **293 files**
+Curated: [[Contexts]] · **294 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **293 files**
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
-- … +263 more
+- … +264 more
 
 ## Becca / AI
 Curated: [[Services]] · **102 files**
@@ -323,7 +323,7 @@ Curated: [[Services]] · **102 files**
 - `src/i18n/catalogs/es/shared.ts` _(54)_
 - `src/components/ChatComponents.tsx` _(46)_
 - `src/services/becca/types.ts` _(43)_
-- `src/navigation/provider/tabs/ProviderBeccaNavigator.tsx` _(39)_
+- `src/navigation/provider/tabs/ProviderBeccaNavigator.tsx` _(40)_
 - `src/services/database/becca.ts` _(39)_
 - `src/services/beccaStorageService.ts` _(28)_
 - `src/navigation/types.ts` _(24)_
@@ -346,18 +346,18 @@ Curated: [[Services]] · **102 files**
 - … +72 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **146 files**
-- `src/screens/client/CartScreen.tsx` _(567)_
-- `src/i18n/catalogs/en/cart.ts` _(283)_
-- `src/i18n/catalogs/pl/cart.ts` _(249)_
-- `src/i18n/catalogs/de/cart.ts` _(241)_
-- `src/i18n/catalogs/es/cart.ts` _(241)_
-- `src/i18n/catalogs/fr/cart.ts` _(241)_
-- `src/features/cart/StripePaymentSheet.tsx` _(119)_
-- `src/web/WebPaymentStep.tsx` _(91)_
+Curated: [[Payments]] · **148 files**
+- `src/screens/client/CartScreen.tsx` _(583)_
+- `src/i18n/catalogs/en/cart.ts` _(290)_
+- `src/i18n/catalogs/pl/cart.ts` _(256)_
+- `src/i18n/catalogs/de/cart.ts` _(248)_
+- `src/i18n/catalogs/es/cart.ts` _(248)_
+- `src/i18n/catalogs/fr/cart.ts` _(248)_
+- `src/features/cart/StripePaymentSheet.tsx` _(123)_
+- `src/web/WebPaymentStep.tsx` _(92)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(63)_
-- `src/services/database/services.ts` _(60)_
-- `src/features/cart/presentation.ts` _(45)_
+- `src/services/database/services.ts` _(62)_
+- `src/features/cart/presentation.ts` _(48)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/types/supabase.ts` _(43)_
 - `src/features/bookings/BookingSheet.tsx` _(39)_
@@ -374,7 +374,7 @@ Curated: [[Payments]] · **146 files**
 - `src/services/stripeService.ts` _(17)_
 - `src/features/cart/pricing.ts` _(16)_
 - `src/features/cart/checkoutOutcome.ts` _(15)_
+- `src/screens/client/BookingDetailScreen.tsx` _(15)_
 - `src/services/database/checkout.ts` _(15)_
-- `src/screens/client/BookingDetailScreen.tsx` _(14)_
 - `src/screens/client/BookingsScreen.tsx` _(14)_
-- … +116 more
+- … +118 more

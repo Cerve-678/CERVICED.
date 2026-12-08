@@ -156,6 +156,8 @@ export const settings: AreaCatalog<typeof en> = {
   'providerAccount.myBusiness.inbox.sub': 'Anfragen und Kundennachrichten',
   'providerAccount.myBusiness.history.title': 'Buchungsverlauf',
   'providerAccount.myBusiness.history.sub': 'Vergangene Buchungen ansehen',
+  'providerAccount.myBusiness.loyalty.title': 'Treuekarte',
+  'providerAccount.myBusiness.loyalty.sub': 'Deine Stempelkarte',
 
   'providerAccount.pref.darkMode': 'Dunkelmodus',
 

@@ -5,6 +5,7 @@ import AdminCreateAccountScreen from '../../../screens/shared/AdminCreateAccount
 import InfoRegScreen from '../../../screens/provider/InfoRegScreen';
 import ProviderIntakeFormScreen from '../../../screens/provider/ProviderIntakeFormScreen';
 import ProviderPromotionsScreen from '../../../screens/provider/ProviderPromotionsScreen';
+import ProviderLoyaltyCardScreen from '../../../screens/provider/ProviderLoyaltyCardScreen';
 import ProviderClienteleScreen from '../../../screens/provider/ProviderClienteleScreen';
 import ProviderBookingHistoryScreen from '../../../screens/provider/ProviderBookingHistoryScreen';
 import ProviderInfoPackScreen from '../../../screens/provider/ProviderInfoPackScreen';
@@ -85,6 +86,11 @@ export default function ProviderServicesNavigator() {
         name="Promotions"
         component={ProviderPromotionsScreen}
         options={{ headerShown: false, presentation: 'card' }}
+      />
+      <ProviderServicesStack.Screen
+        name="LoyaltyCard"
+        component={ProviderLoyaltyCardScreen}
+        options={{ headerShown: true, title: 'Loyalty card', headerBackTitle: 'Back', headerTransparent: true }}
       />
       <ProviderServicesStack.Screen
         name="Clientele"

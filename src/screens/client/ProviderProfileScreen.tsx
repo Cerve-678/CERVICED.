@@ -127,6 +127,7 @@ import { ProviderPageHero } from "../../features/providers/page/ProviderPageHero
 import { ProviderPageSheet } from "../../features/providers/page/ProviderPageSheet";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "../../features/providers/page/PinnedBarServices";
 import { ProviderPageServices, type ProviderPageServicesProps } from "../../features/providers/page/ProviderPageServices";
+import { useProviderPageLoyalty } from "../../features/loyalty/ProviderPageLoyaltyCard";
 import { keepIfSameItems, keepIfShallowEqual, keepWhileSource } from "../../utils/keepIfUnchanged";
 import { revealIfScrolledPast } from "../../features/providers/ExpandableAboutText";
 import { heroPhotoPickLimit } from "../../constants/pageStyles";
@@ -1425,6 +1426,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // provider row), so who's signed in comes from the session.
   const listingViewerId = currentUserId ?? session?.user?.id ?? null;
   const listingCanSave = listingViewerCanSave(listingViewerId, hatState.active);
+  // The artist's loyalty card, above her price list. Not on a link-only page
+  // (no price list there); Keep it in my Rewards only for a signed-in client.
+  const pageLoyalty = useProviderPageLoyalty(providerDbId, {
+    enabled: provider !== null && !provider.isLinkOnly,
+    signedInClient: canSaveProvider && !isOwnProvider,
+  });
 
   // Link-only provider (booking_mode 'external'): Book opens their own page,
   // and there's no price list, rating or reviews on this profile.
@@ -3785,10 +3792,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const inlineShowAll = showAllFor(openAllServices);
   const inlineServicesProps = keepIfShallowEqual(
     inlineServicesPropsRef,
-    serviceBlockProps(
-      keepIfSameItems(inlineServicesListRef, visibleServices),
-      inlineShowAll ? keepIfShallowEqual(inlineShowAllRef, inlineShowAll) : null,
-    ),
+    {
+      ...serviceBlockProps(
+        keepIfSameItems(inlineServicesListRef, visibleServices),
+        inlineShowAll ? keepIfShallowEqual(inlineShowAllRef, inlineShowAll) : null,
+      ),
+      loyalty: pageLoyalty,
+    },
   );
   const renderInlineServices = keepWhileSource(
     renderInlineServicesRef,

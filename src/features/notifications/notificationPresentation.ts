@@ -105,6 +105,7 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
   review_received: 'Review',
   schedule_fully_booked: 'Milestone',
   points_earned: 'Points',
+  loyalty_stamp: 'Loyalty card',
   new_message: 'Message',
   provider_message: 'Message',
   intake_form_reminder: 'Form',

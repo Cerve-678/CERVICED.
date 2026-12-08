@@ -1253,6 +1253,12 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                       <Text style={{ color: C.sub, fontSize: 13 }}>−£{payment.promoDiscount.toFixed(2)}</Text>
                     </View>
                   )}
+                  {payment.loyaltyDiscount > 0 && (
+                    <View style={st.rcptRow}>
+                      <Text style={{ color: C.sub, fontSize: 13 }}>{tr('cart.loyaltyReward')}</Text>
+                      <Text style={{ color: C.sub, fontSize: 13 }}>−£{payment.loyaltyDiscount.toFixed(2)}</Text>
+                    </View>
+                  )}
                   {payment.addOnsTotal > 0 && (
                     <View style={st.rcptRow}>
                       <Text style={{ color: C.text, fontSize: 13 }}>{tr('clientBooking.detail.receipt.subtotal')}</Text>
