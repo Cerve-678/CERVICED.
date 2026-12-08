@@ -22,7 +22,6 @@ import type { StripeElementsOptions } from '@stripe/stripe-js';
 import { WaitlistHoldCountdown } from '../features/bookings/WaitlistHoldCountdown';
 import type { ProviderThemeTokens } from '../constants/providerThemes';
 import { isDarkColor } from '../constants/providerThemes';
-import { SUPPORT_EMAIL, supportMailtoUrl } from '../constants/support';
 import {
   FEE_CONSENT_LINE,
   FEE_TERMS_BODY,
@@ -210,8 +209,7 @@ export function WebPaymentStep({
             (owner, 2026-12-02). The emails carry the Manage booking link. */}
         <View style={[styles.manageBox, { borderColor: tokens.border }]}>
           <Text style={[styles.body, { color: tokens.sub }]}>
-            To see or cancel this booking, use Manage booking in that email. To move it to another time, email{' '}
-            <Text style={[styles.supportLink, { color: accentColor }]} onPress={() => void Linking.openURL(supportMailtoUrl())} accessibilityRole="link">{SUPPORT_EMAIL}</Text>.
+            To see, move or cancel this booking, use Manage booking in that email.
           </Text>
         </View>
       </View>
@@ -688,7 +686,6 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, minHeight: 64 },
   notice: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 12, gap: 6 },
   manageBox: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginTop: 4, gap: 6 },
-  supportLink: { fontWeight: '700', textDecorationLine: 'underline' },
   tickRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   tickBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   tickMark: { fontSize: 14, fontWeight: '700' },
