@@ -5,7 +5,7 @@
 
 #generated
 
-**4902 functions** across **767 files**.
+**4912 functions** across **768 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -392,7 +392,7 @@
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
-### `src/features/providers/page/` (13)
+### `src/features/providers/page/` (14)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -403,6 +403,7 @@
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
 - `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner · selfiePhotos
+- `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `shortLineItems.ts` — **shortLineItems**
 - `useSheetTop.ts` — onSheetTop · **useSheetTop**
