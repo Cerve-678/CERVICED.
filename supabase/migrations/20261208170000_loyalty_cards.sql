@@ -219,6 +219,66 @@ CREATE TRIGGER before_booking_insert_no_loyalty_reward
   BEFORE INSERT ON public.bookings
   FOR EACH ROW EXECUTE FUNCTION public.bookings_loyalty_reward_set_by_checkout_only();
 
+-- The late, no-show and late cancellation fees are snapshotted from the price
+-- when a booking is inserted and frozen on every update. prepare_checkout
+-- puts the reward on by an update after the insert, so without this the fees
+-- would stay on the full price (a client could be charged more for a no-show
+-- than the booking cost them). Redefined from live (md5 of pg_get_functiondef
+-- on 2026-12-08) with that one exception.
+DO $$
+BEGIN
+  IF md5(pg_get_functiondef('public.snapshot_booking_fees()'::regprocedure))
+     IS DISTINCT FROM '1978c4ab1c453a06dccf4240a2a51ba5' THEN
+    RAISE EXCEPTION 'snapshot_booking_fees changed since this migration was written; redefine it from live';
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.snapshot_booking_fees()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_policies jsonb;
+  v_notice_column integer;
+BEGIN
+  -- Frozen at booking time: nothing may change what the client agreed to.
+  -- Except while prepare_checkout still holds the booking and puts a loyalty
+  -- reward on it (20261208170000): that's before the client is shown any fee
+  -- or agrees to one, so the fees are worked out again on the price after
+  -- the reward, as they would have been had it been priced in at insert.
+  IF TG_OP = 'UPDATE' AND NOT (
+       OLD.status = 'on_hold' AND NEW.status = 'on_hold'
+       AND NEW.loyalty_discount IS DISTINCT FROM OLD.loyalty_discount
+     ) THEN
+    NEW.late_fee_pence := OLD.late_fee_pence;
+    NEW.no_show_fee_pence := OLD.no_show_fee_pence;
+    NEW.late_cancel_fee_pence := OLD.late_cancel_fee_pence;
+    RETURN NEW;
+  END IF;
+
+  SELECT p.booking_policies, p.cancellation_notice_hours
+    INTO v_policies, v_notice_column
+    FROM public.providers p WHERE p.id = NEW.provider_id;
+  NEW.late_fee_pence := public.booking_fee_pence(v_policies->>'lateFee', NEW.base_price);
+  -- 'half': the rest up to half the price on a deposit-only booking
+  -- (20261113200000). Otherwise a typed £ fee, from older app builds.
+  NEW.no_show_fee_pence := CASE
+    WHEN v_policies->>'noShowAction' = 'half'
+    THEN public.booking_half_price_balance_pence(NEW.payment_type, NEW.base_price, NEW.add_ons_total, NEW.deposit_amount)
+    ELSE public.booking_fee_pence(v_policies->>'noShowFee', NEW.base_price)
+  END;
+  -- Always computed here, never taken from the inserted row. Runs before
+  -- freeze_cancel_notice_hours_on_insert (trigger order is by name), so the
+  -- notice period is read the same way that trigger reads it.
+  NEW.late_cancel_fee_pence := public.booking_late_cancel_fee_pence(
+    v_policies->>'cancelPenalty', NEW.payment_type, NEW.base_price, NEW.add_ons_total,
+    NEW.deposit_amount, public.cancel_notice_hours(v_notice_column, v_policies));
+  RETURN NEW;
+END;
+$function$;
+
 CREATE FUNCTION public.loyalty_reward_in_use(p_reward_id uuid)
 RETURNS boolean
 LANGUAGE sql STABLE
@@ -228,12 +288,14 @@ AS $$
     SELECT 1 FROM public.bookings b
      WHERE b.loyalty_reward_id = p_reward_id
        AND (b.status IN ('pending', 'confirmed', 'in_progress', 'completed', 'no_show')
-            -- A hold keeps it until it lets go, or for good once a payment
-            -- started on it (that payment may still finish).
+            -- A hold keeps it until it lets go, or past that while a payment
+            -- started on its checkout may still finish (the checkout is still
+            -- open). An expired or cancelled checkout lets it go.
             OR (b.status = 'on_hold'
                 AND (b.hold_expires_at IS NULL OR b.hold_expires_at > now()
                      OR EXISTS (SELECT 1 FROM public.checkout_batches cb
-                                 WHERE cb.id = b.hold_batch_id AND cb.payment_intent_id IS NOT NULL))))
+                                 WHERE cb.id = b.hold_batch_id AND cb.status = 'prepared'
+                                   AND cb.payment_intent_id IS NOT NULL))))
   );
 $$;
 REVOKE ALL ON FUNCTION public.loyalty_reward_in_use(uuid) FROM PUBLIC, anon, authenticated;
@@ -408,9 +470,11 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.loyalty_cards c WHERE c.provider_id = v_provider_id AND c.is_active) THEN
     RAISE EXCEPTION 'Turn on your loyalty card first';
   END IF;
-  -- A confirmed or completed booking, not just any row: a provider can insert
-  -- a booking row for any user id (bookings_provider_insert), so "any row"
-  -- would let her stamp a stranger.
+  -- A booking she has accepted (confirmed, under way or done), so a request
+  -- she hasn't answered doesn't make someone her client. This is not proof of
+  -- a real visit: an artist can also add a booking row for any account herself
+  -- (bookings_provider_insert), as she already can to send them a booking.
+  -- The stamp only ever costs her, and records that she added it.
   IF p_client_id IS NULL OR p_client_id = auth.uid() OR NOT EXISTS (
     SELECT 1 FROM public.bookings b
      WHERE b.provider_id = v_provider_id AND b.user_id = p_client_id
@@ -569,7 +633,9 @@ GRANT EXECUTE ON FUNCTION public.get_loyalty_cards(uuid, uuid) TO authenticated;
 
 -- ── prepare_checkout takes the reward off ────────────────────────────────────
 -- Redefined from live (md5 of pg_get_functiondef on 2026-12-08). Changes:
--- loyalty_reward_id/loyalty_discount reset on a reused waitlist hold, the
+-- an abandoned, unpaid checkout of the client's own holding their reward
+-- with an artist in this one is let go first (as one on the same day already
+-- is), loyalty_reward_id/loyalty_discount reset on a reused waitlist hold, the
 -- reward section after the items loop, a plain refusal when a reward leaves
 -- nothing to pay, and checkout_batches.loyalty_discount.
 DO $$
@@ -667,7 +733,11 @@ BEGIN
        AND EXISTS (
          SELECT 1 FROM jsonb_array_elements(p_items) AS i(value)
           WHERE NULLIF(i.value->>'provider_id', '')::uuid = b.provider_id
-            AND NULLIF(i.value->>'booking_date', '')::date = b.booking_date
+            AND (NULLIF(i.value->>'booking_date', '')::date = b.booking_date
+                 -- Or one holding the client's loyalty reward with this artist
+                 -- (20261208170000): a retry from the cart gets the reward,
+                 -- not full price while the abandoned try still holds it.
+                 OR b.loyalty_reward_id IS NOT NULL)
        )
   LOOP
     PERFORM public.cancel_checkout(v_stale_batch_id);

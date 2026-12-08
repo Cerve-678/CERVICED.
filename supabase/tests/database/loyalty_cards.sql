@@ -81,6 +81,9 @@ DECLARE
 BEGIN
   INSERT INTO public.services (provider_id, category_name, name, price, duration_minutes, is_active)
   VALUES (v_provider, 'Nails', 'Removal', 10, 30, true) RETURNING id INTO v_other;
+  -- Adding a service re-checks go-live readiness and switches the bare
+  -- fixture off (see tests.make_provider).
+  UPDATE public.providers SET has_gone_live = true WHERE id = v_provider;
   PERFORM tests.card(v_provider, 5, 'amount', 10, ARRAY[v_other]);
   PERFORM tests.complete(tests.paid_booking(v_client, v_provider, tests.day(7)));
   PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'a service the artist left off the card adds no stamp');
@@ -308,14 +311,26 @@ BEGIN
     'the checkout says what the reward took off');
   PERFORM tests.is(tests.ready(v_client, v_provider), 0, 'while it''s held for payment the card doesn''t show it as ready');
 
+  -- Once a payment has started on it, another checkout can't have it.
+  UPDATE public.checkout_batches SET payment_intent_id = 'pi_test_paying' WHERE id = v_batch;
   v_second := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(21))));
-  PERFORM tests.is(tests.due(v_second), 34.30::numeric, 'a second checkout at the same time pays full price');
+  PERFORM tests.is(tests.due(v_second), 34.30::numeric, 'a second checkout while the first is being paid pays full price');
 
   PERFORM tests.sign_in(v_client);
   PERFORM public.cancel_checkout(v_second);
   PERFORM public.cancel_checkout(v_batch);
   PERFORM tests.sign_out();
   PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'backing out of the checkout gives the reward back');
+
+  -- An unpaid try the client walked away from doesn't keep it from a retry.
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(24))));
+  v_second := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(25))));
+  PERFORM tests.is(tests.due(v_second), 17.15::numeric, 'a retry from the cart gets the reward');
+  PERFORM tests.is((SELECT status FROM public.checkout_batches WHERE id = v_batch), 'cancelled',
+    'and the abandoned unpaid try is let go');
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_second);
+  PERFORM tests.sign_out();
   PERFORM tests.sign_in(v_client);
   PERFORM tests.is((SELECT c.next_reward_value FROM public.get_loyalty_cards(NULL, v_provider) c), 50.00::numeric,
     'with its terms, for the cart to show');
@@ -352,6 +367,9 @@ BEGIN
   v_gel := tests.service_of(v_provider);
   INSERT INTO public.services (provider_id, category_name, name, price, duration_minutes, is_active)
   VALUES (v_provider, 'Nails', 'File and polish', 10, 30, true) RETURNING id INTO v_cheap;
+  -- Adding a service re-checks go-live readiness and switches the bare
+  -- fixture off (see tests.make_provider).
+  UPDATE public.providers SET has_gone_live = true WHERE id = v_provider;
   PERFORM tests.card(v_provider, 4, 'percent', 50);
   PERFORM tests.earn(v_client, v_provider, 4, 7);
 
@@ -394,6 +412,44 @@ BEGIN
     FROM public.loyalty_rewards r WHERE r.client_id = v_client;
   PERFORM tests.sign_out();
   PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'a booking inserted with a reward on it doesn''t take the reward');
+END $$;
+
+-- ── Fees follow the price after the reward ─────────────────────────────────
+DO $$
+DECLARE
+  v_client uuid := tests.make_user('Kit');
+  v_provider uuid := tests.make_provider(
+    '{"depositRequired": true, "depositType": "percentage", "depositAmount": 20, "noShowAction": "half", "cancelPenalty": "half"}');
+  v_batch uuid;
+  v_b public.bookings;
+  v_id uuid;
+BEGIN
+  PERFORM tests.card(v_provider, 4, 'percent', 50);
+  PERFORM tests.earn(v_client, v_provider, 4, 7);
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(30) || '{"use_deposit": true}')));
+  v_b := tests.held(v_batch);
+  PERFORM tests.is(v_b.loyalty_discount, 17.15::numeric(10,2), 'the reward is on this deposit booking');
+  PERFORM tests.is(v_b.no_show_fee_pence,
+    public.booking_half_price_balance_pence(v_b.payment_type, v_b.base_price, v_b.add_ons_total, v_b.deposit_amount),
+    'a no-show fee is worked out on the price after the reward');
+  PERFORM tests.ok(v_b.no_show_fee_pence < public.booking_half_price_balance_pence('deposit', 34.30, 0, 6.86),
+    'not on the full price');
+  PERFORM tests.is(v_b.late_cancel_fee_pence,
+    public.booking_late_cancel_fee_pence('half', v_b.payment_type, v_b.base_price, v_b.add_ons_total, v_b.deposit_amount,
+      public.cancel_notice_hours((SELECT cancellation_notice_hours FROM public.providers WHERE id = v_provider),
+                                 (SELECT booking_policies FROM public.providers WHERE id = v_provider))),
+    'and so is the late cancellation fee');
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_batch);
+  PERFORM tests.sign_out();
+
+  -- Paid for, it's a real booking: the fees stay as agreed.
+  v_id := tests.paid_booking(v_client, v_provider, tests.day(31) || '{"use_deposit": true}');
+  SELECT * INTO v_b FROM public.bookings WHERE id = v_id;
+  PERFORM tests.is(v_b.loyalty_discount, 17.15::numeric(10,2), 'paid for with the reward on it');
+  UPDATE public.bookings SET loyalty_discount = 0 WHERE id = v_id;
+  PERFORM tests.is((SELECT no_show_fee_pence FROM public.bookings WHERE id = v_id), v_b.no_show_fee_pence,
+    'after checkout the fees are frozen again');
 END $$;
 
 -- ── Caps, deposits, and a reward that covers everything ─────────────────────
