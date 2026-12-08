@@ -64,6 +64,7 @@ import {
   LatteBookBar,
   pourBandStyle,
   pourPalette,
+  showsDividerAbove,
   ovalSheetStyle,
   OvalInnerRing,
   TORN_SHEET_STYLE,
@@ -81,6 +82,7 @@ import { OS_CHROME, OS_FRAME, OS_INK } from "./heroes/DesktopHero";
 import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
 import { AboutWithPortrait } from "./page/AboutPortrait";
+import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./page/sectionOrder";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -165,6 +167,9 @@ export interface ProfileStylePreviewProps {
   children?: React.ReactNode;
   /** After the portfolio (Info Reg adds Venue). */
   afterPortfolio?: React.ReactNode;
+  /** Branding → Layout: the provider's order of their sections as they drag
+   *  it. Null (the default) follows the page style. */
+  sectionOrder?: readonly PageBlockKey[] | null;
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
@@ -227,6 +232,7 @@ export function ProfileStylePreview({
   portfolio,
   children,
   afterPortfolio,
+  sectionOrder = null,
   editParts,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -309,11 +315,22 @@ export function ProfileStylePreview({
   const banded = isBanded(pageStyle);
   // Latte only: its Book bar at the foot.
   const pour = pageStyle.cards === "pour";
-  const aboutPalette = pourPalette(palette, "about");
-  const policiesPalette = pourPalette(palette, "policies");
-  const servicesPalette = pourPalette(palette, "services");
-  const policyPagesPalette = pourPalette(palette, "policyPages");
-  const reviewsPalette = pourPalette(palette, "reviews");
+  // The provider's order as they drag it, or the style's; banded and
+  // alternating styles colour each section by its place, as the page does.
+  const previewOrder = useMemo(() => resolveBlockOrder(sectionOrder, pageStyle), [sectionOrder, pageStyle]);
+  const previewSlots = useMemo(() => sectionSlots(previewOrder, pageStyle, false), [previewOrder, pageStyle]);
+  const orderedPalette = useMemo(
+    () => (previewSlots ? { ...palette, sectionSlots: previewSlots } : palette),
+    [palette, previewSlots],
+  );
+  const classicCombined = isClassicCombined(pageStyle);
+  // The sheet's own top is the first place's colour, whichever section holds it.
+  const topPalette = pourPalette(palette, "about");
+  const aboutPalette = pourPalette(orderedPalette, "about");
+  const policiesPalette = pourPalette(orderedPalette, "policies");
+  const servicesPalette = pourPalette(orderedPalette, "services");
+  const policyPagesPalette = pourPalette(orderedPalette, "policyPages");
+  const reviewsPalette = pourPalette(orderedPalette, "reviews");
   const cheapest = pour && content?.services?.length
     ? content.services.reduce((low, service) => (service.price < low.price ? service : low))
     : null;
@@ -418,7 +435,7 @@ export function ProfileStylePreview({
     ? (portfolio as DbPortfolioItem[])
     : full ? [] : PLACEHOLDER_PORTFOLIO;
   const portfolioSection = (
-    <ProviderPortfolioSection items={portfolioItems} palette={palette} onOpenImage={noop} interactiveImages={false} />
+    <ProviderPortfolioSection items={portfolioItems} palette={orderedPalette} onOpenImage={noop} interactiveImages={false} />
   );
   // Riviera's pinned Book bar: their cheapest service, as on the profile.
   const pinnedLines: PinnedBarLine[] = pinnedBarServices(content?.services ?? []).map((service, index) => ({
@@ -429,6 +446,305 @@ export function ProfileStylePreview({
   const squareButtons = pageStyle.buttonShape === "square";
   // Where the sheet starts, for the hero finish and moving background.
   const [sheetTop, onSheetTop] = useSheetTop();
+
+  // The sections the preview draws, by key, in the provider's order
+  // (Branding → Layout) or the style's own (page/sectionOrder.ts). Info Reg's
+  // extra pieces ride with the section they follow.
+  const previewBlocks: Partial<Record<PageBlockKey, React.ReactNode>> = {
+    // Classic's tabbed About / Policy card, at About's place.
+    about: classicCombined ? (
+      // Classic's tabbed About / Policy card.
+      <BlurView
+        intensity={blurIntensity}
+        tint={blurTint}
+        style={[styles.aboutCard, { backgroundColor: cardBg, borderColor: OP.border }, squareCards && styles.square]}
+      >
+        <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />
+        <View style={[styles.tabs, { borderBottomColor: OP.border }]}>
+          <View style={[styles.tab, { borderBottomColor: accent, borderBottomWidth: 2 }]}>
+            <Text style={[styles.tabText, { color: OP.text }]}>{tr('discover.profile.tab.about')}</Text>
+          </View>
+          <View style={styles.tab}>
+            <Text style={[styles.tabText, { color: OP.sub }]}>{tr('discover.profile.tab.policy')}</Text>
+          </View>
+        </View>
+        {aboutBody(OP.text, OP.sep)}
+      </BlurView>
+    ) : (
+      !pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
+                      <AccentBandSection section="about" palette={orderedPalette} waves={false}>
+                        {aboutBody(onAccentInk(accent).text, withAlpha(onAccentInk(accent).text, 0.35))}
+                      </AccentBandSection>
+                    ) : !pageStyle.aboutInHero ? (
+                      zone("surface", "Sections", (
+                        <PageSection section="about" palette={aboutPalette}>
+                          {aboutBody(sectionInk(aboutPalette).text, sectionInk(aboutPalette).separator)}
+                        </PageSection>
+                      ))
+                    ) : null
+    ),
+    policies: classicCombined ? null : (
+      pageStyle.policies === "band" ? (
+                      <AccentBandSection section="policies" palette={orderedPalette}>
+                        <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={orderedPalette} ink={onAccentInk(accent)} />
+                      </AccentBandSection>
+                    ) : zone("policies", "Policies", (
+                      <PageSection section="policies" palette={policiesPalette} bare={policiesBringOwnSurface(pageStyle)}>
+                        <StyledPolicyList
+                          rows={PREVIEW_POLICY_ROWS}
+                          palette={policiesPalette}
+                          ink={policiesBringOwnSurface(pageStyle) ? sheetInk(policiesPalette.background) : sectionInk(policiesPalette)}
+                        />
+                      </PageSection>
+                    ))
+    ),
+    // Services (on Latte, all of it on the services band).
+    services: (
+      <View style={pourBandStyle(servicesPalette)}>
+        {bandEdge(servicesPalette)}
+      {framesOwnSections(pageStyle) || boxesServices(pageStyle) ? null : pageStyle.heading === "plain" ? (
+        <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
+      ) : zone("headingStyle", "Headings", (
+        <View>
+          {pageStyle.divider && showsDividerAbove(servicesPalette, "services") ? <SectionDivider divider={pageStyle.divider} accent={accent} /> : null}
+          <View
+            style={[
+              pageStyle.cards === "none" && [styles.servicesRule, { borderTopColor: page.separator }],
+              // Stripes: the title sits lower on its strip, as on the profile.
+              pageStyle.cards === "stripes" && styles.stripesServicesHeading,
+              pageStyle.heading === "scriptLegend" && styles.centredServicesHeading,
+            ]}
+          >
+            <PageSectionHeading section="services" palette={servicesPalette} />
+          </View>
+        </View>
+      ))}
+      {(() => {
+      const list = (<>
+      {categories.length > 0 ? (
+        // The profile's own pills: frosted, springing on press, and the
+        // row scrolls rather than cutting names off.
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.pillScroll}
+          contentContainerStyle={styles.pillScrollContent}
+        >
+          {categories.map(category => {
+            const on = category === selectedCategory;
+            return (
+              <CategoryTabPill
+                key={category}
+                category={category}
+                isSelected={on}
+                onPress={() => setSelectedCategory(category)}
+                cardBg={on ? sheetAccent : cardBg}
+                blurIntensity={blurIntensity}
+                blurTint={blurTint}
+                borderColor={on ? "transparent" : OP.border}
+                textColor={on ? onAccentInk(sheetAccent).text : OP.text}
+                square={squareCards}
+              />
+            );
+          })}
+        </ScrollView>
+      ) : (
+        <View style={styles.pillRow}>
+          {[0, 1].map(index => (
+            <View
+              key={index}
+              style={[
+                styles.categoryPill,
+                index === 0 ? { backgroundColor: sheetAccent } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
+                squareCards && styles.square,
+              ]}
+            >
+              <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(sheetAccent).text, 0.6) : OP.sep }]} />
+            </View>
+          ))}
+        </View>
+      )}
+      {categoryDescription ? (
+        <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
+      ) : null}
+      {backdropCards ? zone("services", "Services", (
+        <View>
+          {(services.length > 0 ? backdropRowSplit(services) : [[null, null, null]]).map((row, rowIndex) => (
+            <ScrollView
+              key={`backdrop-row-${rowIndex}`}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              nestedScrollEnabled
+              style={styles.backdropRow}
+              contentContainerStyle={styles.backdropRowContent}
+            >
+              {row.map((service, index) => (
+                <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.backdropCard, { borderBottomColor: OP.border }]}>
+                  <View style={[styles.backdropFrame, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: OP.border }]}>
+                    {service?.imageUri ? (
+                      <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} />
+                    ) : (
+                      <Text style={[styles.backdropLetter, { color: serviceInk.sub }]}>{service?.name.trim().charAt(0).toUpperCase() || "S"}</Text>
+                    )}
+                  </View>
+                  {service ? (
+                    <>
+                      <Text style={[styles.backdropName, { color: serviceInk.text }]} numberOfLines={1}>{service.name}</Text>
+                      <View style={styles.backdropMeta}>
+                        <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>{formatDurationMinutes(service.minutes)}</Text>
+                        <Text style={[styles.backdropPrice, { color: serviceInk.text }]}>{previewPrice(service.price)}</Text>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
+                      <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
+                    </>
+                  )}
+                  <View style={[styles.bookPill, styles.bookOutline, styles.backdropBook, { borderColor: serviceInk.text, backgroundColor: "transparent" }]}>
+                    <Text style={[styles.bookText, { color: serviceInk.text }]}>{pageStyle.bookLabel ?? "Book"}</Text>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          ))}
+        </View>
+      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
+        <BlurView
+          key={index}
+          intensity={surface ? 0 : blurIntensity}
+          tint={blurTint}
+          style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), pageStyle.serviceLayout === "insertCards" && insertCardTilt(index), squareCards && styles.square, tiles && styles.tile]}
+        >
+          {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
+          {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
+          {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
+          <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
+            {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
+            {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
+            {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
+            {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || satinMenu ? null : (
+            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
+              {services[index]?.imageUri && !pageStyle.numberedServices ? (
+                <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
+              ) : (
+                <Text style={[styles.serviceThumbText, { color: accent }]}>
+                  {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : (services[index]?.name.trim().charAt(0).toUpperCase() || "S")}
+                </Text>
+              )}
+            </View>
+            )}
+            {services[index] ? (
+              <View style={styles.serviceText}>
+                {pills ? (
+                  <View style={styles.menuRow}>
+                    <View style={[styles.pillName, { backgroundColor: accent }]}>
+                      <Text style={[styles.pillNameText, { color: onAccentInk(accent).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
+                    </View>
+                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
+                  </View>
+                ) : capsNames ? (
+                  <View style={styles.menuRow}>
+                    <Text style={[styles.pillNameText, styles.capsNameText, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
+                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
+                  </View>
+                ) : tagged ? (
+                  // Moodboard: the name in a serif, the price in light type.
+                  <View style={styles.menuRow}>
+                    <Text style={[styles.serviceName, styles.menuName, styles.taggedName, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name}</Text>
+                    <Text style={[styles.taggedPrice, { color: serviceInk.text }]}>{previewPrice(services[index].price)}</Text>
+                  </View>
+                ) : menu ? (
+                  // Muse: the printed menu line, as on the profile.
+                  <View style={styles.menuRow}>
+                    <Text style={[styles.serviceName, styles.menuName, { color: serviceInk.text }, bodyFont]} numberOfLines={1}>{services[index].name}</Text>
+                    <View style={[styles.menuLeader, { borderBottomColor: serviceInk.sub }]} />
+                    <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows ? services[index].name.toUpperCase() : services[index].name}</Text>
+                )}
+                <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
+                  {slots
+                    ? previewPrice(services[index].price)
+                    : menu || tagged
+                    ? formatDurationMinutes(services[index].minutes)
+                    : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.serviceText}>
+                <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
+                <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
+              </View>
+            )}
+            <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
+              {chromeBook ? <ChromeSheen radius={100} /> : null}
+              {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
+              {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
+              {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
+              <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
+              {arrowBook ? (
+                <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
+                  <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
+                </View>
+              ) : null}
+            </View>
+          </View>
+          {services[index]?.addOns?.length ? (
+            <View style={[styles.addOns, { borderTopColor: OP.border }]}>
+              <Text style={[styles.addOnsLabel, { color: serviceInk.sub }, bodyFont]}>{tr('discover.page.addOnsAvailable')}</Text>
+              {services[index]!.addOns!.map(addOn => (
+                <View key={addOn.key} style={styles.addOnRow}>
+                  <Text style={[styles.addOnName, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>
+                    + {addOn.name}{addOn.extraMinutes > 0 ? ` (${formatAddOnExtraTime(addOn.extraMinutes)})` : ""}
+                  </Text>
+                  <Text style={[styles.addOnPrice, { color: accent }]}>+{previewPrice(addOn.price)}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </BlurView>
+      ))}</View>)}
+      </>);
+      // Stepped's rail and Desktop's window round the price list; Velvet's
+      // outlined box, as the policies have.
+      if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
+      if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
+      return list;
+      })()}
+      </View>
+    ),
+    policyPictures: (
+      showPolicyPages && policyPlacement === "afterServices" ? (
+                  <View style={pourBandStyle(policyPagesPalette)}>
+                    {bandEdge(policyPagesPalette)}
+                  {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
+                    <PolicyPagesShowcase urls={pages} edges={edges} look={policyLook} palette={policyPagesPalette} onOpenPage={noop} onOpenAll={noop} />
+                  ) : policyLook === "thumbs" || policyLook === "button" ? (
+                    <PolicyPagesCompact urls={pages} look={policyLook} palette={policyPagesPalette} onOpenPage={noop} onOpenAll={noop} />
+                  ) : (
+                    <PolicyPagesInline urls={pages} edges={edges} look={policyLook} palette={policyPagesPalette} onOpen={noop} />
+                  )}
+                  </View>
+                ) : null
+    ),
+    reviews: (
+      <>
+        <PageSection section="reviews" palette={reviewsPalette} style={styles.reviews}>
+          {lines(sectionInk(reviewsPalette).separator, [100, 76])}
+        </PageSection>
+        {children}
+      </>
+    ),
+    photos: (
+      <>
+        {portfolioSection}
+        {afterPortfolio}
+      </>
+    ),
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: OP.bg }]}>
@@ -551,7 +867,7 @@ export function ProfileStylePreview({
           style={[
             styles.sheet,
             // Latte: the sheet is the first band's colour, as on the profile.
-            { backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
+            { backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? topPalette.background : OP.bg },
             // As on the profile: over a background photo the sheet is pulled
             // in so the photo shows down its sides.
             (backgroundImage || veilTheme) && !pageStyle.barePage ? styles.sheetFloating : null,
@@ -568,7 +884,7 @@ export function ProfileStylePreview({
           {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
           {/* Artist: the ring's second hairline. */}
           {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
-          {bandEdge(aboutPalette)}
+          {bandEdge(topPalette)}
           {pageStyle.pagePattern ? (
             <PagePattern pattern={pageStyle.pagePattern} accent={accent} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
           ) : null}
@@ -590,292 +906,11 @@ export function ProfileStylePreview({
             <PolicyStoryRings urls={pages} accent={accent} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} onOpen={noop} />
           ) : null}
 
-          {!pageStyle.separateAboutAndPolicies ? (
-            // Classic's tabbed About / Policy card.
-            <BlurView
-              intensity={blurIntensity}
-              tint={blurTint}
-              style={[styles.aboutCard, { backgroundColor: cardBg, borderColor: OP.border }, squareCards && styles.square]}
-            >
-              <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />
-              <View style={[styles.tabs, { borderBottomColor: OP.border }]}>
-                <View style={[styles.tab, { borderBottomColor: accent, borderBottomWidth: 2 }]}>
-                  <Text style={[styles.tabText, { color: OP.text }]}>{tr('discover.profile.tab.about')}</Text>
-                </View>
-                <View style={styles.tab}>
-                  <Text style={[styles.tabText, { color: OP.sub }]}>{tr('discover.profile.tab.policy')}</Text>
-                </View>
-              </View>
-              {aboutBody(OP.text, OP.sep)}
-            </BlurView>
-          ) : (
-            <>
-              {/* Work first (Posy, Noir): the portfolio straight after the top. */}
-              {pageStyle.portfolioFirst ? portfolioSection : null}
-              {!pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
-                <AccentBandSection section="about" palette={palette} waves={false}>
-                  {aboutBody(onAccentInk(accent).text, withAlpha(onAccentInk(accent).text, 0.35))}
-                </AccentBandSection>
-              ) : !pageStyle.aboutInHero ? (
-                zone("surface", "Sections", (
-                  <PageSection section="about" palette={aboutPalette}>
-                    {aboutBody(sectionInk(aboutPalette).text, sectionInk(aboutPalette).separator)}
-                  </PageSection>
-                ))
-              ) : null}
-              {pageStyle.policies === "band" ? (
-                <AccentBandSection section="policies" palette={palette}>
-                  <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={palette} ink={onAccentInk(accent)} />
-                </AccentBandSection>
-              ) : zone("policies", "Policies", (
-                <PageSection section="policies" palette={policiesPalette} bare={policiesBringOwnSurface(pageStyle)}>
-                  <StyledPolicyList
-                    rows={PREVIEW_POLICY_ROWS}
-                    palette={policiesPalette}
-                    ink={policiesBringOwnSurface(pageStyle) ? sheetInk(policiesPalette.background) : sectionInk(policiesPalette)}
-                  />
-                </PageSection>
-              ))}
-            </>
-          )}
-
-          {/* Services (on Latte, all of it on the services band) */}
-          <View style={pourBandStyle(servicesPalette)}>
-            {bandEdge(servicesPalette)}
-          {framesOwnSections(pageStyle) || boxesServices(pageStyle) ? null : pageStyle.heading === "plain" ? (
-            <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
-          ) : zone("headingStyle", "Headings", (
-            <View>
-              {pageStyle.divider ? <SectionDivider divider={pageStyle.divider} accent={accent} /> : null}
-              <View
-                style={[
-                  pageStyle.cards === "none" && [styles.servicesRule, { borderTopColor: page.separator }],
-                  // Stripes: the title sits lower on its strip, as on the profile.
-                  pageStyle.cards === "stripes" && styles.stripesServicesHeading,
-                  pageStyle.heading === "scriptLegend" && styles.centredServicesHeading,
-                ]}
-              >
-                <PageSectionHeading section="services" palette={servicesPalette} />
-              </View>
+          {previewOrder.map(key => (previewBlocks[key] ? (
+            <View key={key} testID={`preview-block-${key}`}>
+              {previewBlocks[key]}
             </View>
-          ))}
-          {(() => {
-          const list = (<>
-          {categories.length > 0 ? (
-            // The profile's own pills: frosted, springing on press, and the
-            // row scrolls rather than cutting names off.
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.pillScroll}
-              contentContainerStyle={styles.pillScrollContent}
-            >
-              {categories.map(category => {
-                const on = category === selectedCategory;
-                return (
-                  <CategoryTabPill
-                    key={category}
-                    category={category}
-                    isSelected={on}
-                    onPress={() => setSelectedCategory(category)}
-                    cardBg={on ? sheetAccent : cardBg}
-                    blurIntensity={blurIntensity}
-                    blurTint={blurTint}
-                    borderColor={on ? "transparent" : OP.border}
-                    textColor={on ? onAccentInk(sheetAccent).text : OP.text}
-                    square={squareCards}
-                  />
-                );
-              })}
-            </ScrollView>
-          ) : (
-            <View style={styles.pillRow}>
-              {[0, 1].map(index => (
-                <View
-                  key={index}
-                  style={[
-                    styles.categoryPill,
-                    index === 0 ? { backgroundColor: sheetAccent } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
-                    squareCards && styles.square,
-                  ]}
-                >
-                  <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(sheetAccent).text, 0.6) : OP.sep }]} />
-                </View>
-              ))}
-            </View>
-          )}
-          {categoryDescription ? (
-            <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
-          ) : null}
-          {backdropCards ? zone("services", "Services", (
-            <View>
-              {(services.length > 0 ? backdropRowSplit(services) : [[null, null, null]]).map((row, rowIndex) => (
-                <ScrollView
-                  key={`backdrop-row-${rowIndex}`}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  nestedScrollEnabled
-                  style={styles.backdropRow}
-                  contentContainerStyle={styles.backdropRowContent}
-                >
-                  {row.map((service, index) => (
-                    <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.backdropCard, { borderBottomColor: OP.border }]}>
-                      <View style={[styles.backdropFrame, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: OP.border }]}>
-                        {service?.imageUri ? (
-                          <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} />
-                        ) : (
-                          <Text style={[styles.backdropLetter, { color: serviceInk.sub }]}>{service?.name.trim().charAt(0).toUpperCase() || "S"}</Text>
-                        )}
-                      </View>
-                      {service ? (
-                        <>
-                          <Text style={[styles.backdropName, { color: serviceInk.text }]} numberOfLines={1}>{service.name}</Text>
-                          <View style={styles.backdropMeta}>
-                            <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>{formatDurationMinutes(service.minutes)}</Text>
-                            <Text style={[styles.backdropPrice, { color: serviceInk.text }]}>{previewPrice(service.price)}</Text>
-                          </View>
-                        </>
-                      ) : (
-                        <>
-                          <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
-                          <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
-                        </>
-                      )}
-                      <View style={[styles.bookPill, styles.bookOutline, styles.backdropBook, { borderColor: serviceInk.text, backgroundColor: "transparent" }]}>
-                        <Text style={[styles.bookText, { color: serviceInk.text }]}>{pageStyle.bookLabel ?? "Book"}</Text>
-                      </View>
-                    </View>
-                  ))}
-                </ScrollView>
-              ))}
-            </View>
-          )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
-            <BlurView
-              key={index}
-              intensity={surface ? 0 : blurIntensity}
-              tint={blurTint}
-              style={[styles.serviceCard, { backgroundColor: cardBg, borderColor: OP.border }, surface, pageStyle.cards === "capsule" && capsuleServiceSurface(accent, OP.bg, OP.card, index), pageStyle.serviceLayout === "insertCards" && insertCardTilt(index), squareCards && styles.square, tiles && styles.tile]}
-            >
-              {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
-              {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
-              {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
-              <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
-                {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
-                {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
-                {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
-                {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-                {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || satinMenu ? null : (
-                <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
-                  {services[index]?.imageUri && !pageStyle.numberedServices ? (
-                    <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
-                  ) : (
-                    <Text style={[styles.serviceThumbText, { color: accent }]}>
-                      {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : (services[index]?.name.trim().charAt(0).toUpperCase() || "S")}
-                    </Text>
-                  )}
-                </View>
-                )}
-                {services[index] ? (
-                  <View style={styles.serviceText}>
-                    {pills ? (
-                      <View style={styles.menuRow}>
-                        <View style={[styles.pillName, { backgroundColor: accent }]}>
-                          <Text style={[styles.pillNameText, { color: onAccentInk(accent).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
-                        </View>
-                        <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                      </View>
-                    ) : capsNames ? (
-                      <View style={styles.menuRow}>
-                        <Text style={[styles.pillNameText, styles.capsNameText, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
-                        <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                      </View>
-                    ) : tagged ? (
-                      // Moodboard: the name in a serif, the price in light type.
-                      <View style={styles.menuRow}>
-                        <Text style={[styles.serviceName, styles.menuName, styles.taggedName, { color: serviceInk.text }]} numberOfLines={1}>{services[index].name}</Text>
-                        <Text style={[styles.taggedPrice, { color: serviceInk.text }]}>{previewPrice(services[index].price)}</Text>
-                      </View>
-                    ) : menu ? (
-                      // Muse: the printed menu line, as on the profile.
-                      <View style={styles.menuRow}>
-                        <Text style={[styles.serviceName, styles.menuName, { color: serviceInk.text }, bodyFont]} numberOfLines={1}>{services[index].name}</Text>
-                        <View style={[styles.menuLeader, { borderBottomColor: serviceInk.sub }]} />
-                        <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
-                      </View>
-                    ) : (
-                      <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows ? services[index].name.toUpperCase() : services[index].name}</Text>
-                    )}
-                    <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
-                      {slots
-                        ? previewPrice(services[index].price)
-                        : menu || tagged
-                        ? formatDurationMinutes(services[index].minutes)
-                        : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={styles.serviceText}>
-                    <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(serviceInk.text, 0.22) }]} />
-                    <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
-                  </View>
-                )}
-                <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
-                  {chromeBook ? <ChromeSheen radius={100} /> : null}
-                  {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
-                  {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
-                  {metalBook ? <VelvetSheen accent={accent} radius={100} /> : null}
-                  <Text style={[styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? accent : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], chromeBook && styles.bookChromeText, dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }]]}>{arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : pageStyle.bookLabel ?? "Book"}</Text>
-                  {arrowBook ? (
-                    <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
-                      <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-              {services[index]?.addOns?.length ? (
-                <View style={[styles.addOns, { borderTopColor: OP.border }]}>
-                  <Text style={[styles.addOnsLabel, { color: serviceInk.sub }, bodyFont]}>{tr('discover.page.addOnsAvailable')}</Text>
-                  {services[index]!.addOns!.map(addOn => (
-                    <View key={addOn.key} style={styles.addOnRow}>
-                      <Text style={[styles.addOnName, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>
-                        + {addOn.name}{addOn.extraMinutes > 0 ? ` (${formatAddOnExtraTime(addOn.extraMinutes)})` : ""}
-                      </Text>
-                      <Text style={[styles.addOnPrice, { color: accent }]}>+{previewPrice(addOn.price)}</Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </BlurView>
-          ))}</View>)}
-          </>);
-          // Stepped's rail and Desktop's window round the price list; Velvet's
-          // outlined box, as the policies have.
-          if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
-          if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
-          return list;
-          })()}
-          </View>
-
-          {showPolicyPages && policyPlacement === "afterServices" ? (
-            <View style={pourBandStyle(policyPagesPalette)}>
-              {bandEdge(policyPagesPalette)}
-            {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
-              <PolicyPagesShowcase urls={pages} edges={edges} look={policyLook} palette={policyPagesPalette} onOpenPage={noop} onOpenAll={noop} />
-            ) : policyLook === "thumbs" || policyLook === "button" ? (
-              <PolicyPagesCompact urls={pages} look={policyLook} palette={policyPagesPalette} onOpenPage={noop} onOpenAll={noop} />
-            ) : (
-              <PolicyPagesInline urls={pages} edges={edges} look={policyLook} palette={policyPagesPalette} onOpen={noop} />
-            )}
-            </View>
-          ) : null}
-
-          <PageSection section="reviews" palette={reviewsPalette} style={styles.reviews}>
-            {lines(sectionInk(reviewsPalette).separator, [100, 76])}
-          </PageSection>
-          {children}
-          {/* Every other style keeps its portfolio further down the page. */}
-          {pageStyle.portfolioFirst && pageStyle.separateAboutAndPolicies ? null : portfolioSection}
-          {afterPortfolio}
+          ) : null))}
           {/* Latte: the page ends on its deepest band, the lowest price and Book. */}
           {pour ? (
             <LatteBookBar palette={palette} price={cheapest ? previewPrice(cheapest.price) : undefined} serviceName={cheapest?.name} />

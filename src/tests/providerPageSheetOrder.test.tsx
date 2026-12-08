@@ -7,6 +7,7 @@ import { mapProviderProfileData } from '../features/providers/profileMapper';
 import type { ProviderProfileData } from '../features/providers/profileTypes';
 import { ProviderPageSheet } from '../features/providers/page/ProviderPageSheet';
 import { buildProviderPagePalette } from '../features/providers/page/providerPagePalette';
+import { ProfileStylePreview } from '../features/providers/ProfileStylePreview';
 import type { PageBlockKey } from '../features/providers/page/sectionOrder';
 
 jest.mock('../contexts/DisplaySettingsContext', () => ({
@@ -122,5 +123,39 @@ describe('the page in the provider\'s order', () => {
     const price = seen.findIndex(item => item.includes('£40'));
     expect(lastBlock).toBeGreaterThan(-1);
     expect(price).toBeGreaterThan(lastBlock);
+  });
+});
+
+describe('the Branding preview in the provider\'s order', () => {
+  const preview = (sectionOrder: PageBlockKey[] | null) => render(
+    <ProfileStylePreview
+      themeKey={encodeThemeKey('app', undefined, undefined, undefined, 'velvet')}
+      gradient={['#4A2C20', '#F5F1EC']}
+      accent="#4A2C1E"
+      backgroundImage={null}
+      brandFont="default"
+      name="Amara Lashes"
+      logoUri={null}
+      logoFraming={null}
+      metaLabels={['LASHES']}
+      pillLabels={['LASHES']}
+      kicker="LASHES"
+      location="Peckham"
+      rating="5.0"
+      full
+      sectionOrder={sectionOrder}
+    />,
+  );
+  const previewOrder = (root: ReturnType<typeof preview>) =>
+    root.queryAllByTestId(/^preview-block-/).map(node => String(node.props['testID']).replace('preview-block-', ''));
+
+  it('shows Photos, then Reviews, then About when the provider put them there', () => {
+    expect(previewOrder(preview(['photos', 'reviews'])).slice(0, 3)).toEqual(['photos', 'reviews', 'about']);
+  });
+
+  it('is the style\'s own order with nothing saved', () => {
+    const order = previewOrder(preview(null));
+    expect(order[0]).toBe('about');
+    expect(order.indexOf('reviews')).toBeLessThan(order.indexOf('photos'));
   });
 });
