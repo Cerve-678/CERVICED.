@@ -955,6 +955,8 @@ export type Database = {
           late_cancel_fee_pence: number | null
           late_fee_pence: number | null
           late_reschedule_from: string | null
+          loyalty_discount: number
+          loyalty_reward_id: string | null
           no_show_counted_at: string | null
           no_show_dispute_reason: string | null
           no_show_disputed_at: string | null
@@ -1037,6 +1039,8 @@ export type Database = {
           late_cancel_fee_pence?: number | null
           late_fee_pence?: number | null
           late_reschedule_from?: string | null
+          loyalty_discount?: number
+          loyalty_reward_id?: string | null
           no_show_counted_at?: string | null
           no_show_dispute_reason?: string | null
           no_show_disputed_at?: string | null
@@ -1118,6 +1122,8 @@ export type Database = {
           late_cancel_fee_pence?: number | null
           late_fee_pence?: number | null
           late_reschedule_from?: string | null
+          loyalty_discount?: number
+          loyalty_reward_id?: string | null
           no_show_counted_at?: string | null
           no_show_dispute_reason?: string | null
           no_show_disputed_at?: string | null
@@ -1296,6 +1302,7 @@ export type Database = {
           fee_consent_at: string | null
           finalised_at: string | null
           id: string
+          loyalty_discount: number
           outcome: string | null
           payment_intent_id: string | null
           platform_fee: number
@@ -1312,6 +1319,7 @@ export type Database = {
           fee_consent_at?: string | null
           finalised_at?: string | null
           id?: string
+          loyalty_discount?: number
           outcome?: string | null
           payment_intent_id?: string | null
           platform_fee?: number
@@ -1327,6 +1335,7 @@ export type Database = {
           fee_consent_at?: string | null
           finalised_at?: string | null
           id?: string
+          loyalty_discount?: number
           outcome?: string | null
           payment_intent_id?: string | null
           platform_fee?: number
@@ -5613,6 +5622,7 @@ export type Database = {
           is_group_booking: boolean | null
           late_reschedule_from: string | null
           late_reschedule_rule_applies: boolean | null
+          loyalty_discount: number | null
           no_show_counted_at: string | null
           no_show_dispute_reason: string | null
           no_show_disputed_at: string | null
@@ -6248,6 +6258,10 @@ export type Database = {
           provider_name: string
           provider_slug: string | null
           ready_reward_ids: string[]
+          next_reward_cap: number | null
+          next_reward_service_ids: string[] | null
+          next_reward_type: string | null
+          next_reward_value: number | null
           reward_cap: number | null
           reward_type: string
           reward_value: number

@@ -160,12 +160,14 @@ function renderDocument(theme: Letterhead, doc: DocumentContent): string {
   </main></body></html>`;
 }
 
-// The service at its full price, its add-ons, then any promo discount (an
-// amount taken off, shown with a minus; the total already reflects it).
-const serviceLines = (booking: ConfirmedBooking, payment: { listPrice: number; promoDiscount: number }): Line[] => [
+// The service at its full price, its add-ons, then any promo or loyalty
+// discount (an amount taken off, shown with a minus; the total already
+// reflects it).
+const serviceLines = (booking: ConfirmedBooking, payment: { listPrice: number; promoDiscount: number; loyaltyDiscount: number }): Line[] => [
   { label: booking.serviceName ?? 'Service', amount: payment.listPrice },
   ...(booking.addOns ?? []).map(addOn => ({ label: addOn.name, amount: Number(addOn.price) || 0, kind: 'addon' as const })),
   ...(payment.promoDiscount > 0 ? [{ label: tr('cart.promoDiscount'), amount: payment.promoDiscount, kind: 'discount' as const }] : []),
+  ...(payment.loyaltyDiscount > 0 ? [{ label: tr('cart.loyaltyReward'), amount: payment.loyaltyDiscount, kind: 'discount' as const }] : []),
 ];
 
 const appointmentWhen = (booking: ConfirmedBooking) =>

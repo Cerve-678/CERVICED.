@@ -8,6 +8,16 @@ export type LoyaltyCardLook = 'stamps' | 'mark';
 /** Percentage off, or pounds off. */
 export type LoyaltyRewardType = 'percent' | 'amount';
 
+/** A reward that's ready: the terms of the round that earned it. Checkout
+ *  takes it off the client's next booking with the artist by itself. */
+export interface NextLoyaltyReward {
+  type: LoyaltyRewardType;
+  value: number;
+  cap: number | null;
+  /** Services it can go on. Empty = any of hers. */
+  serviceIds: string[];
+}
+
 /** The artist's card, as she set it up. */
 export interface LoyaltyCardSettings {
   providerId: string;
@@ -43,6 +53,8 @@ export interface LoyaltyCardProgress {
   stamps: number;
   lastStampedOn: string | null;
   lastStampSource: 'booking' | 'manual' | null;
-  /** Full rounds not yet used, oldest first. */
+  /** Full rounds not yet given in person or on a booking, oldest first. */
   readyRewardIds: string[];
+  /** The oldest of them, which checkout takes off next. */
+  nextReward: NextLoyaltyReward | null;
 }

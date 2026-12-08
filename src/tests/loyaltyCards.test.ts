@@ -13,6 +13,9 @@ import {
 } from '../features/loyalty/loyaltyPresentation';
 import { validateLoyaltyCardForm, type LoyaltyCardForm } from '../features/loyalty/loyaltyCardForm';
 import { contrastRatio, PROVIDER_THEMES } from '../constants/providerThemes';
+import { loyaltyDiscountsForCart, loyaltyRewardSaving, type LoyaltyCheckoutLine } from '../features/loyalty/loyaltyCheckout';
+import { calculateBookingPaymentBreakdown } from '../features/bookings/paymentPresentation';
+import { loyaltyRewardLine } from '../web/webCheckout';
 
 const read = (rel: string) => fs.readFileSync(path.join(__dirname, '..', '..', rel), 'utf8');
 
@@ -110,5 +113,52 @@ describe('loyalty stamp notifications', () => {
   it('is allowed by the database', () => {
     const sql = read('supabase/migrations/20261208170000_loyalty_cards.sql');
     expect(sql).toContain("v_types := v_types || 'loyalty_stamp'::text;");
+  });
+});
+
+describe('the reward at checkout (same rules as prepare_checkout)', () => {
+  const half = { type: 'percent' as const, value: 50, cap: null, serviceIds: [] };
+  const line = (id: string, over: Partial<LoyaltyCheckoutLine> = {}): LoyaltyCheckoutLine => ({
+    id, providerId: 'amara', serviceId: 'gel', price: 34.3, addOnsTotal: 0, promoDiscount: 0, ...over,
+  });
+
+  it('prices a reward the way the server does', () => {
+    expect(loyaltyRewardSaving(half, 34.3, 0)).toBe(17.15);
+    expect(loyaltyRewardSaving({ ...half, cap: 10 }, 34.3, 0)).toBe(10);
+    expect(loyaltyRewardSaving({ ...half, value: 12.5 }, 34.3, 0)).toBe(4.29);
+    // Add-ons count towards a percentage, but never more than the service price.
+    expect(loyaltyRewardSaving(half, 10, 30)).toBe(10);
+    expect(loyaltyRewardSaving({ type: 'amount', value: 40, cap: null, serviceIds: [] }, 34.3, 0)).toBe(34.3);
+  });
+
+  it('goes on the line it takes most off, once per artist, never beside a promo code', () => {
+    const lines = [
+      line('elsewhere', { providerId: 'someone-else' }),
+      line('cheap', { serviceId: 'polish', price: 10 }),
+      line('gel'),
+      line('second-gel'),
+    ];
+    expect(loyaltyDiscountsForCart(lines, { amara: half })).toEqual({ gel: 17.15 });
+    expect(loyaltyDiscountsForCart([line('gel', { promoDiscount: 3.43 })], { amara: half })).toEqual({});
+    expect(loyaltyDiscountsForCart(lines, { amara: { ...half, serviceIds: ['polish'] } })).toEqual({ cheap: 5 });
+    expect(loyaltyDiscountsForCart(lines, {})).toEqual({});
+  });
+
+  it('matches the numbers the SQL tests pin', () => {
+    const sql = read('supabase/tests/database/loyalty_cards.sql');
+    expect(sql).toContain("'the next booking with her is 50% off: £17.15 of £34.30'");
+    expect(sql).toContain("'a capped percentage takes off no more than its cap'");
+    expect(sql).toContain("(34.30 + 10 + 17.15)::numeric");
+  });
+
+  it('shows on the receipt as its own line, with the service at full price', () => {
+    const payment = calculateBookingPaymentBreakdown({ price: 17.15, loyaltyDiscount: 17.15 } as Parameters<typeof calculateBookingPaymentBreakdown>[0]);
+    expect(payment.listPrice).toBe(34.3);
+    expect(payment.loyaltyDiscount).toBe(17.15);
+  });
+
+  it('is named on the website when the server took it off', () => {
+    expect(loyaltyRewardLine(17.15, 'Amara')).toBe('Your loyalty card with Amara took £17.15 off.');
+    expect(loyaltyRewardLine(0, 'Amara')).toBeNull();
   });
 });

@@ -204,7 +204,7 @@ the keys switch to live.**
 | Feature | Status | Where |
 |---|---|---|
 | CERVICED points | ✅ earning only | `client_points_ledger` + triggers (completed booking, first booking, review, profile, birthday booking); `PointsScreen.tsx` reads `get_client_points_balance/history`. Spending points isn't built. |
-| Artists' loyalty cards | 🚧 branch `feat/loyalty-card`, not applied | The artist's own stamp card (Promotions → Loyalty card, `ProviderLoyaltyCardScreen`), two looks (Stamps / her mark) in her Branding colours. Completed bookings stamp themselves; she adds stamps by hand from her client sheet in Clientele (one a day). A full card becomes a reward on the terms the client started on. Clients see cards in Rewards and on her page. Migration `20261208170000_loyalty_cards`. The reward coming off the next booking at checkout and Apple Wallet are still to come. |
+| Artists' loyalty cards | 🚧 branch `feat/loyalty-card`, not applied | The artist's own stamp card (Promotions → Loyalty card, `ProviderLoyaltyCardScreen`), two looks (Stamps / her mark) in her Branding colours. Completed bookings stamp themselves; she adds stamps by hand from her client sheet in Clientele (one a day). A full card becomes a reward on the terms the client started on. Clients see cards in Rewards and on her page. The reward comes off the client's next booking with her by itself (`prepare_checkout`; cart line, website line, receipts, email; never with a promo code on the same service; see `docs/PAYMENTS_AND_LOGIC.md` 2.1). Migration `20261208170000_loyalty_cards`. Apple Wallet is still to come. |
 
 ### Infrastructure
 

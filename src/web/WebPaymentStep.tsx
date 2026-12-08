@@ -54,6 +54,7 @@ import type { WebBookingChoice } from './webBooking';
 import {
   bookedMoneyLine,
   checkoutFeeLines,
+  loyaltyRewardLine,
   depositIsNonRefundable,
   dueNowLine,
   isRequestCheckout,
@@ -356,6 +357,7 @@ function PayPhase({
   const hasFees = (fees?.length ?? 0) > 0;
   const feesAgreed = (groups.visit.length === 0 || agreedToFees) && (groups.lateCancel.length === 0 || agreedToLateCancel);
   const heldNote = holdPlanNote(plan);
+  const loyaltyNote = loyaltyRewardLine(checkout.loyaltyDiscount, providerName);
   const due = dueNowLine(plan, checkout.amountDue, isDeposit);
   // The booking and the platform fee on their own lines, as the app's cart
   // shows them before paying. When part of the total is only held (a
@@ -453,6 +455,7 @@ function PayPhase({
           <Text style={[styles.strong, { color: tokens.text }]}>£{due.amount.toFixed(2)}</Text>
         </View>
       </View>
+      {loyaltyNote ? <Text style={[styles.small, { color: tokens.sub }]}>{loyaltyNote}</Text> : null}
       {heldNote ? <Text style={[styles.small, { color: tokens.sub }]}>{heldNote}</Text> : null}
 
       {loadFailed ? (

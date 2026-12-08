@@ -51,6 +51,15 @@ function toProgress(row: ProgressRow): LoyaltyCardProgress {
     lastStampedOn: row.last_stamped_on,
     lastStampSource: row.last_stamp_source as LoyaltyCardProgress["lastStampSource"],
     readyRewardIds: row.ready_reward_ids ?? [],
+    nextReward:
+      row.next_reward_type && row.next_reward_value !== null
+        ? {
+            type: row.next_reward_type as LoyaltyRewardType,
+            value: Number(row.next_reward_value),
+            cap: row.next_reward_cap === null ? null : Number(row.next_reward_cap),
+            serviceIds: row.next_reward_service_ids ?? [],
+          }
+        : null,
   };
 }
 

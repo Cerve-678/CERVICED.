@@ -7,6 +7,7 @@ export const cart = {
   "cart.subtotal": "Subtotal",
   "cart.platformFee": "Platform Fee",
   "cart.promoDiscount": "Promo Discount",
+  "cart.loyaltyReward": "Loyalty card",
   "cart.depositDueNow": "Deposit due now",
   "cart.bookAll": "Book All • {amount}",
   "cart.viewBookings": "View Bookings",

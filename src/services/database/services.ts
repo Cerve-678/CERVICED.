@@ -357,6 +357,9 @@ export type PreparedCheckout = {
   amountDue: number;
   /** The platform fee the database added to amountDue (0 when none). */
   platformFee: number;
+  /** What artists' loyalty rewards took off, already out of amountDue
+   *  (0 when none). prepare_checkout applies them by itself. */
+  loyaltyDiscount: number;
   expiresAt: string;
 };
 
@@ -378,7 +381,7 @@ export async function prepareCheckout(
   // build works the cart's fee out differently.
   const { data: batch, error: batchError } = await supabase
     .from("checkout_batches")
-    .select("amount_due, platform_fee, expires_at")
+    .select("amount_due, platform_fee, loyalty_discount, expires_at")
     .eq("id", row.checkout_batch_id)
     .single();
   if (batchError || !batch)
@@ -387,6 +390,7 @@ export async function prepareCheckout(
     checkoutBatchId: row.checkout_batch_id,
     amountDue: Number(batch.amount_due),
     platformFee: Number(batch.platform_fee ?? 0),
+    loyaltyDiscount: Number(batch.loyalty_discount ?? 0),
     expiresAt: batch.expires_at,
   };
 }

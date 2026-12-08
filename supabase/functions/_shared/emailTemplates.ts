@@ -1094,6 +1094,9 @@ export interface BookingConfirmationParams {
   /** £ a promo code took off. basePrice is already after it; the email lists
    *  the service at its full price and the discount as its own line. */
   promoDiscount?: number;
+  /** £ the artist's loyalty card reward took off. Also already out of
+   *  basePrice, and its own line. */
+  loyaltyDiscount?: number;
   addOns: Array<{ name: string; price: number }>;
   serviceCharge: number;
   depositAmount: number;
@@ -1169,10 +1172,12 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
               <tr>${cell(name, { muted: !strong, strong })}${cell(gbp(amount), { right: true, strong })}</tr>`;
 
   const promoDiscount = Math.max(0, params.promoDiscount ?? 0);
+  const loyaltyDiscount = Math.max(0, params.loyaltyDiscount ?? 0);
   const lines =
-    line(params.service, params.basePrice + promoDiscount, false) +
+    line(params.service, params.basePrice + promoDiscount + loyaltyDiscount, false) +
     params.addOns.map(a => line(`+ ${a.name}`, Number(a.price) || 0, true)).join('') +
     (promoDiscount > 0 ? line('Promo discount', promoDiscount, true, true) : '') +
+    (loyaltyDiscount > 0 ? line('Loyalty card', loyaltyDiscount, true, true) : '') +
     (params.serviceCharge > 0 ? line('Cerviced platform fee', params.serviceCharge, true) : '');
 
   // The deposit, once paid, listed under Total with the payment — same as the

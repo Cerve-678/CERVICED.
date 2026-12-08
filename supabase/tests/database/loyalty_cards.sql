@@ -1,8 +1,12 @@
 -- Loyalty cards (20261208170000): stamps land by themselves when a booking is
--- completed or by the artist's hand, one per day, and a full card becomes a
--- reward on the terms the client started on. Run by scripts/sql-harness.sh.
+-- completed or by the artist's hand, one per day, a full card becomes a
+-- reward on the terms the client started on, and prepare_checkout takes that
+-- reward off the next booking with the artist. Run by scripts/sql-harness.sh.
 BEGIN;
 \ir _helpers/setup.sql
+
+-- Every row written in this one transaction shares now(), so a notification
+-- is found by what it carries, never by "the newest".
 
 CREATE FUNCTION tests.complete(p_booking uuid) RETURNS void
 LANGUAGE sql AS $$ UPDATE public.bookings SET status = 'completed' WHERE id = $1 $$;
@@ -48,7 +52,7 @@ BEGIN
   PERFORM tests.complete(v_b);
   PERFORM tests.is(tests.stamps(v_client, v_provider), 1, 'completing a booking adds a stamp');
   PERFORM tests.is((SELECT message FROM public.notifications
-                     WHERE user_id = v_client AND type = 'loyalty_stamp' ORDER BY created_at DESC LIMIT 1),
+                     WHERE user_id = v_client AND type = 'loyalty_stamp'),  -- the only one so far
                    'That''s 1 of 4. 3 more visits and you get 50% off your next booking.',
                    'and tells the client how far along they are');
 
@@ -63,7 +67,7 @@ BEGIN
   PERFORM tests.is(tests.rewards(v_client, v_provider), 1, 'the fourth visit fills the card and makes a reward');
   PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'and the next round starts empty');
   PERFORM tests.is((SELECT message FROM public.notifications
-                     WHERE user_id = v_client AND type = 'loyalty_stamp' ORDER BY created_at DESC LIMIT 1),
+                     WHERE user_id = v_client AND type = 'loyalty_stamp' AND metadata ? 'reward_id'),
                    'Your card is full: 50% off your next booking with Test Studio.',
                    'the client is told the card is full');
 END $$;
@@ -189,7 +193,7 @@ BEGIN
     PERFORM tests.complete(tests.paid_booking(v_client, v_provider, tests.day(i)));
   END LOOP;
   PERFORM tests.is((SELECT message FROM public.notifications
-                     WHERE user_id = v_client AND type = 'loyalty_stamp' ORDER BY created_at DESC LIMIT 1),
+                     WHERE user_id = v_client AND type = 'loyalty_stamp' AND metadata ? 'reward_id'),
                    'Your card is full: £7.50 off your next booking with Test Studio.',
                    'an amount reads in pounds and pence');
   SELECT id INTO v_reward FROM public.loyalty_rewards WHERE client_id = v_client;
@@ -232,6 +236,195 @@ BEGIN
   PERFORM tests.refuses(format('SELECT public.keep_loyalty_card(%L)', v_provider),
     'your own loyalty card', 'an artist can''t keep her own card');
   PERFORM tests.sign_out();
+END $$;
+
+-- ═════════════════════════════════════════════════════════════════════════════
+-- The reward at checkout
+-- ═════════════════════════════════════════════════════════════════════════════
+CREATE FUNCTION tests.earn(p_client uuid, p_provider uuid, p_visits integer, p_from_day integer) RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE i integer;
+BEGIN
+  FOR i IN 0..p_visits - 1 LOOP
+    PERFORM tests.complete(tests.paid_booking(p_client, p_provider, tests.day(p_from_day + i)));
+  END LOOP;
+END $$;
+
+-- prepare_checkout as the client; returns the checkout's id.
+CREATE FUNCTION tests.prepare(p_client uuid, p_items jsonb) RETURNS uuid
+LANGUAGE plpgsql AS $$
+DECLARE v_batch uuid;
+BEGIN
+  PERFORM tests.sign_in(p_client);
+  SELECT c.checkout_batch_id INTO v_batch FROM public.prepare_checkout(p_items) c;
+  PERFORM tests.sign_out();
+  RETURN v_batch;
+END $$;
+
+-- What the card is charged, before CERVICED's platform fee.
+CREATE FUNCTION tests.due(p_batch uuid) RETURNS numeric
+LANGUAGE sql AS $$ SELECT amount_due - platform_fee FROM public.checkout_batches WHERE id = $1 $$;
+
+CREATE FUNCTION tests.held(p_batch uuid, p_service uuid DEFAULT NULL) RETURNS public.bookings
+LANGUAGE sql AS $$
+  SELECT b.* FROM public.bookings b
+   WHERE b.hold_batch_id = $1 AND ($2 IS NULL OR b.service_id = $2)
+   ORDER BY b.booking_time LIMIT 1
+$$;
+
+CREATE FUNCTION tests.ready(p_client uuid, p_provider uuid) RETURNS integer
+LANGUAGE plpgsql AS $$
+DECLARE v integer;
+BEGIN
+  PERFORM tests.sign_in(p_client);
+  SELECT cardinality(c.ready_reward_ids) INTO v FROM public.get_loyalty_cards(NULL, p_provider) c;
+  PERFORM tests.sign_out();
+  RETURN v;
+END $$;
+
+-- ── A full card comes off the next booking, without a code ──────────────────
+DO $$
+DECLARE
+  v_client uuid := tests.make_user('Hana');
+  v_provider uuid := tests.make_provider();
+  v_batch uuid;
+  v_second uuid;
+  v_b uuid;
+  v_reward uuid;
+BEGIN
+  PERFORM tests.card(v_provider, 4, 'percent', 50);
+  PERFORM tests.earn(v_client, v_provider, 4, 7);
+  PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'four visits make one reward');
+  SELECT id INTO v_reward FROM public.loyalty_rewards WHERE client_id = v_client AND provider_id = v_provider;
+
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(20))));
+  PERFORM tests.is(tests.due(v_batch), 17.15::numeric, 'the next booking with her is 50% off: £17.15 of £34.30');
+  PERFORM tests.is((tests.held(v_batch)).loyalty_discount, 17.15::numeric(10,2), 'the reward is recorded on the booking');
+  PERFORM tests.is((tests.held(v_batch)).base_price, 17.15::numeric(10,2),
+    'base_price is stored after it, so the fee, payout and refund follow what was charged');
+  PERFORM tests.is((tests.held(v_batch)).loyalty_reward_id, v_reward, 'the booking carries the reward');
+  PERFORM tests.is((tests.held(v_batch)).notes, 'Loyalty card reward: −£17.15', 'and a note tells the artist why it''s less');
+  PERFORM tests.is((SELECT loyalty_discount FROM public.checkout_batches WHERE id = v_batch), 17.15::numeric(10,2),
+    'the checkout says what the reward took off');
+  PERFORM tests.is(tests.ready(v_client, v_provider), 0, 'while it''s held for payment the card doesn''t show it as ready');
+
+  v_second := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(21))));
+  PERFORM tests.is(tests.due(v_second), 34.30::numeric, 'a second checkout at the same time pays full price');
+
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_second);
+  PERFORM public.cancel_checkout(v_batch);
+  PERFORM tests.sign_out();
+  PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'backing out of the checkout gives the reward back');
+  PERFORM tests.sign_in(v_client);
+  PERFORM tests.is((SELECT c.next_reward_value FROM public.get_loyalty_cards(NULL, v_provider) c), 50.00::numeric,
+    'with its terms, for the cart to show');
+  PERFORM tests.sign_out();
+
+  v_b := tests.paid_booking(v_client, v_provider, tests.day(22));
+  PERFORM tests.is((SELECT loyalty_discount FROM public.bookings WHERE id = v_b), 17.15::numeric(10,2), 'a paid booking keeps it');
+  PERFORM tests.is((SELECT loyalty_discount FROM public.client_bookings WHERE id = v_b), 17.15::numeric(10,2),
+    'and the client''s own booking shows what it took off');
+  PERFORM tests.sign_in(tests.provider_user(v_provider));
+  PERFORM tests.refuses(format('SELECT public.mark_loyalty_reward_given(%L)', v_reward),
+    'already been used', 'a reward on a booking can''t also be given in person');
+  PERFORM tests.sign_out();
+
+  UPDATE public.bookings SET status = 'cancelled' WHERE id = v_b;
+  PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'a cancelled booking gives the reward back');
+
+  v_b := tests.paid_booking(v_client, v_provider, tests.day(23));
+  PERFORM tests.complete(v_b);
+  PERFORM tests.is(tests.ready(v_client, v_provider), 0, 'once that visit is done the reward is spent');
+  PERFORM tests.is(tests.stamps(v_client, v_provider), 1, 'and the visit is the first stamp of the next card');
+END $$;
+
+-- ── Only her bookings, only services that count, never twice ────────────────
+DO $$
+DECLARE
+  v_client uuid := tests.make_user('Ines');
+  v_provider uuid := tests.make_provider();
+  v_elsewhere uuid := tests.make_provider();
+  v_cheap uuid;
+  v_gel uuid;
+  v_batch uuid;
+BEGIN
+  v_gel := tests.service_of(v_provider);
+  INSERT INTO public.services (provider_id, category_name, name, price, duration_minutes, is_active)
+  VALUES (v_provider, 'Nails', 'File and polish', 10, 30, true) RETURNING id INTO v_cheap;
+  PERFORM tests.card(v_provider, 4, 'percent', 50);
+  PERFORM tests.earn(v_client, v_provider, 4, 7);
+
+  -- Another artist's booking in the same checkout pays full price.
+  v_batch := tests.prepare(v_client, jsonb_build_array(
+    tests.item(v_elsewhere, tests.day(30)),
+    tests.item(v_provider, tests.day(30) || jsonb_build_object('service_id', v_cheap, 'booking_time', '09:00')),
+    tests.item(v_provider, tests.day(30) || '{"booking_time": "12:00"}')));
+  PERFORM tests.is(tests.due(v_batch), (34.30 + 10 + 17.15)::numeric,
+    'it goes on the service it takes most off, only with the artist who owes it');
+  PERFORM tests.is((tests.held(v_batch, v_cheap)).loyalty_discount, 0.00::numeric(10,2), 'not on the cheaper one too');
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_batch);
+  PERFORM tests.sign_out();
+
+  -- Only on a service the reward covers.
+  UPDATE public.loyalty_rewards SET service_ids = ARRAY[v_cheap] WHERE client_id = v_client;
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(31))));
+  PERFORM tests.is(tests.due(v_batch), 34.30::numeric, 'a service the card doesn''t cover pays full price');
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_batch);
+  PERFORM tests.sign_out();
+  UPDATE public.loyalty_rewards SET service_ids = '{}' WHERE client_id = v_client;
+
+  -- Never with a promo code on the same service.
+  INSERT INTO public.promotions (provider_id, title, promo_code, discount_percent, valid_until)
+  VALUES (v_provider, 'Ten off', 'TENOFF', 10, current_date + 60);
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_provider, tests.day(32) || '{"promo_code": "TENOFF"}')));
+  PERFORM tests.is(tests.due(v_batch), 30.87::numeric, 'a promo code and the reward don''t stack: the code alone applies');
+  PERFORM tests.is((tests.held(v_batch)).loyalty_reward_id, NULL::uuid, 'and the reward waits for the next booking');
+  PERFORM tests.sign_in(v_client);
+  PERFORM public.cancel_checkout(v_batch);
+  PERFORM tests.sign_out();
+
+  -- A provider can't put a client's reward on a booking she makes herself.
+  PERFORM set_config('role', 'service_role', true);
+  INSERT INTO public.bookings (user_id, provider_id, service_id, status, booking_date, booking_time,
+                               base_price, loyalty_reward_id, loyalty_discount)
+  SELECT v_client, v_provider, v_gel, 'confirmed', current_date + 40, '10:00', 34.30, r.id, 17.15
+    FROM public.loyalty_rewards r WHERE r.client_id = v_client;
+  PERFORM tests.sign_out();
+  PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'a booking inserted with a reward on it doesn''t take the reward');
+END $$;
+
+-- ── Caps, deposits, and a reward that covers everything ─────────────────────
+DO $$
+DECLARE
+  v_client uuid := tests.make_user('Jo');
+  v_deposits uuid := tests.make_provider('{"depositRequired": true, "depositType": "percentage", "depositAmount": 25}');
+  v_capped uuid := tests.make_provider();
+  v_free uuid := tests.make_provider();
+  v_batch uuid;
+BEGIN
+  PERFORM tests.card(v_deposits, 4, 'percent', 50);
+  PERFORM tests.earn(v_client, v_deposits, 4, 7);
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_deposits, tests.day(30) || '{"use_deposit": true}')));
+  -- £34.30 - £17.15 = £17.15; 25% of that is £4.2875, so £4.29.
+  PERFORM tests.is(tests.due(v_batch), 4.29::numeric, 'the deposit is worked out on the price after the reward');
+  PERFORM tests.is((tests.held(v_batch)).remaining_balance, 12.86::numeric(10,2), 'and so is what''s left to pay');
+
+  PERFORM tests.card(v_capped, 4, 'percent', 50);
+  UPDATE public.loyalty_cards SET reward_cap = 10 WHERE provider_id = v_capped;
+  PERFORM tests.earn(v_client, v_capped, 4, 11);
+  v_batch := tests.prepare(v_client, jsonb_build_array(tests.item(v_capped, tests.day(30))));
+  PERFORM tests.is(tests.due(v_batch), 24.30::numeric, 'a capped percentage takes off no more than its cap');
+
+  PERFORM tests.card(v_free, 4, 'amount', 40);
+  PERFORM tests.earn(v_client, v_free, 4, 15);
+  PERFORM tests.sign_in(v_client);
+  PERFORM tests.refuses(format('SELECT public.prepare_checkout(%L)', jsonb_build_array(tests.item(v_free, tests.day(31)))),
+    'covers the whole booking', 'a reward worth the whole booking is refused plainly, and kept');
+  PERFORM tests.sign_out();
+  PERFORM tests.is(tests.ready(v_client, v_free), 1, 'the refused checkout didn''t spend it');
 END $$;
 
 ROLLBACK;

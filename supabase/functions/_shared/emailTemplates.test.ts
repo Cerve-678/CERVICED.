@@ -286,6 +286,14 @@ describe('booking confirmation money', () => {
     expect(html).toContain('£64.99');
   });
 
+  it('lists a loyalty card reward the same way', () => {
+    // £65 service, 50% off with the artist's card: base_price is stored as £32.50.
+    const { html } = bookingConfirmationEmail({ ...BOOKING, basePrice: 32.5, loyaltyDiscount: 32.5, amountPaid: 34.99 });
+    expect(html).toContain('£65.00');
+    expect(html).toContain('Loyalty card');
+    expect(html).toContain('−£32.50');
+  });
+
   it('itemises the services, the platform fee and a pay-in-full total', () => {
     const { html } = bookingConfirmationEmail(BOOKING);
     expect(html).toContain('Lash bath');

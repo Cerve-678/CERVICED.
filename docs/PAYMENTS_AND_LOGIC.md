@@ -292,6 +292,39 @@ that, putting it right means taking money back from Jo (section 2.8).
    `20261113100000_promo_code_charged_at_checkout` the code never reached the
    server, so the card was charged full price while the cart showed the
    discount. The app needs a new build to send the code.*
+   **Loyalty card rewards are priced here too, by themselves.** An artist can
+   give out her own loyalty card (Promotions → Loyalty card): a number of
+   visits (4 to 10), then a reward of a percentage off (with an optional £
+   cap) or a fixed £ off. When a client's card with her is full, the server
+   takes the reward off the client's next booking with her without being
+   asked: no code, nothing sent by the app. Per artist in the basket it
+   takes the oldest ready reward and puts it on the eligible service it
+   takes the most off (the first one, on a tie): a percentage of the
+   service and its add-ons, no more than the reward's cap, or the fixed
+   amount, and never more than the service price. It never goes on a
+   service a promo code already took money off (the two don't stack; the
+   reward waits for the next booking). **The artist pays for it**, exactly
+   like a promo code: `base_price` is stored after it, `loyalty_discount`
+   and `loyalty_reward_id` record how much and which reward, and the fee,
+   deposit, payout, late/no-show caps and refunds follow what was charged.
+   The server also adds "Loyalty card reward: −£X" to the booking's notes so
+   the artist sees why the price is lower, and `checkout_batches.loyalty_discount`
+   tells the cart and the website what came off. The reward row is locked
+   during checkout, so two checkouts can't both use it. A reward counts as
+   used while a booking carrying it is held for payment (until the hold lets
+   go), a request, confirmed, under way, completed or a client no-show; a
+   booking cancelled for any reason, or marked as the artist's no-show,
+   gives the reward back for the next booking, whatever was refunded. A
+   reward that would leave nothing to pay is refused plainly (Stripe can't
+   take £0) and kept; the artist can add that booking herself and mark the
+   reward given. If the next visit happens outside the app, the artist gives
+   the reward in person and taps **Mark reward given** on the client's
+   sheet, which only records that she gave it (section 2.9). Receipts and
+   the confirmation email list the service at full price and the reward as
+   its own "Loyalty card" line. *On branch `feat/loyalty-card` (migration
+   `20261208170000_loyalty_cards`), not applied. Order when it goes out:
+   apply the migration, then deploy `send-booking-confirmation` (it reads
+   `bookings.loyalty_discount`), then release the app build.*
 2. **Add the fee** from section 1.3.
 3. **Check the provider can be paid.** If any provider in the basket hasn't
    finished setting up their Stripe account, checkout is refused.
@@ -1132,6 +1165,11 @@ remaining balance**. This is a deliberate liability boundary (Terms,
 "Deposits & Remaining Balances"). Never build a feature that records such
 payments, and never tell a client or provider that CERVICED knows whether one
 was made.
+
+An artist's **Mark reward given** (loyalty cards, section 2.1) is not an
+exception: it records only that she gave her own reward in person, which
+starts the client's next card. It records no payment and says nothing about
+what was paid for that visit.
 
 ---
 

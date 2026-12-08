@@ -39,7 +39,9 @@ import {
   validatePromoCode,
   getServiceSafetyFlags,
   prepareCheckout, cancelCheckout, getMyLastClientAddress, getMyEarlierCheckoutPayments,
-  listSavedCards, type CheckoutHoldPlan } from '../../services/databaseService';
+  listSavedCards, getMyLoyaltyCards, type CheckoutHoldPlan } from '../../services/databaseService';
+import type { NextLoyaltyReward } from '../../types/loyalty';
+import { loyaltyDiscountsForCart } from '../../features/loyalty/loyaltyCheckout';
 import { cancelPaymentIntent } from '../../services/stripeService';
 import { releaseEarlierPayments } from '../../features/cart/releaseEarlierPayments';
 import { checkoutSuccessMessage } from '../../features/cart/requestHolds';
@@ -980,6 +982,7 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
   itemPromoDiscounts,
   subtotal,
   promoSavings,
+  loyaltySavings,
   platformFee,
   finalTotal,
   isLoading,
@@ -992,6 +995,9 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
   itemPromoDiscounts: Record<string, number>;
   subtotal: number;
   promoSavings: number;
+  /** What artists' loyalty rewards take off: prepare_checkout applies them
+   *  by itself, so the cart shows it before paying. */
+  loyaltySavings: number;
   platformFee: number;
   finalTotal: number;
   isLoading: boolean;
@@ -1031,6 +1037,12 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
           <View style={styles.summaryRow}>
             <Text style={[styles.summaryLabel, { color: '#30D158' }]}>{t('cart.promoDiscount')}</Text>
             <Text style={[styles.summaryValue, { color: '#30D158' }]}>−£{promoSavings.toFixed(2)}</Text>
+          </View>
+        ) : null}
+        {loyaltySavings > 0 ? (
+          <View style={styles.summaryRow}>
+            <Text style={[styles.summaryLabel, { color: '#30D158' }]}>{t('cart.loyaltyReward')}</Text>
+            <Text style={[styles.summaryValue, { color: '#30D158' }]}>−£{loyaltySavings.toFixed(2)}</Text>
           </View>
         ) : null}
         {platformFee > 0 ? (
@@ -1128,6 +1140,8 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
 
   // State management
   const [providerDepositPolicies, setProviderDepositPolicies] = useState<Record<string, ProviderDepositPolicy>>({});
+  // The client's ready loyalty rewards, keyed by providers.id.
+  const [loyaltyRewards, setLoyaltyRewards] = useState<Record<string, NextLoyaltyReward>>({});
   // BookingSheet in edit mode — opened per cart item via ServiceCard's Edit button
   const [showBookingSheet, setShowBookingSheet] = useState(false);
   const [editingItem, setEditingItem] = useState<CartItem | null>(null);
@@ -1953,6 +1967,49 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
     return discounts;
   }, [appliedPromos, items]);
 
+  // A full loyalty card comes off the client's next booking with that artist
+  // by itself: prepare_checkout puts the oldest ready reward on the service
+  // it takes most off, never with a promo code on the same service. Worked
+  // out the same way here so the cart shows what the card is charged.
+  useFocusEffect(useCallback(() => {
+    if (!user?.id) {
+      setLoyaltyRewards({});
+      return undefined;
+    }
+    let cancelled = false;
+    // Best effort: if this can't load, the server still takes the reward
+    // off, and the payment sheet says the price changed.
+    getMyLoyaltyCards()
+      .then(cards => {
+        if (cancelled) return;
+        const next: Record<string, NextLoyaltyReward> = {};
+        for (const card of cards) {
+          if (card.nextReward && card.readyRewardIds.length > 0) next[card.providerId] = card.nextReward;
+        }
+        setLoyaltyRewards(next);
+      })
+      .catch(error => logger.warn('[cart] loyalty rewards did not load', error));
+    return () => { cancelled = true; };
+  }, [user?.id]));
+
+  const itemLoyaltyDiscounts = useMemo(
+    (): Record<string, number> => loyaltyDiscountsForCart(
+      items.map(item => {
+        const price = Number(item.price) || 0;
+        return {
+          id: item.id,
+          providerId: item.providerId,
+          serviceId: item.serviceId,
+          price,
+          addOnsTotal: getCartItemFullPrice(item) - price,
+          promoDiscount: itemPromoDiscounts[item.id] ?? 0,
+        };
+      }),
+      loyaltyRewards,
+    ),
+    [items, itemPromoDiscounts, loyaltyRewards],
+  );
+
   // Read-model derived straight from each CartItem — scheduling, notes, and
   // payment choice all live on the item now (set on the provider profile, or
   // changed later via BookingSheet's edit mode + updateCartItem), so this
@@ -1998,23 +2055,27 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
     [bookingsByItemId]
   );
 
-  // Compute effective total considering per-service deposits - FIXED NESTED HOOK
-  const effectiveTotal = useMemo(() => {
+  // What the card is charged for the cart, each deposit service counted as
+  // its deposit, after the given per-item discounts. Discounts come off
+  // before any deposit is worked out, as prepare_checkout does.
+  const chargedTotal = useCallback((discountMaps: readonly Record<string, number>[]): number => {
     return items.reduce((sum, item) => {
       const booking = getServiceBooking(item.id);
-      // Promo discount comes off before any deposit is calculated
-      const itemTotalPrice = getCartItemFullPrice(item) - (itemPromoDiscounts[item.id] ?? 0);
-      let effectiveItemPrice: number;
+      const off = discountMaps.reduce((total, map) => total + (map[item.id] ?? 0), 0);
+      const itemTotalPrice = getCartItemFullPrice(item) - off;
       if (booking.isDepositOnly) {
         const provName = item.providerDisplayName ?? item.providerName;
         const policyArg = resolveDepositPolicyArg(providerDepositPolicies, provName);
-        effectiveItemPrice = BookingService.calculateDeposit(itemTotalPrice, policyArg);
-      } else {
-        effectiveItemPrice = itemTotalPrice;
+        return sum + BookingService.calculateDeposit(itemTotalPrice, policyArg);
       }
-      return sum + effectiveItemPrice;
+      return sum + itemTotalPrice;
     }, 0);
-  }, [items, getServiceBooking, providerDepositPolicies, itemPromoDiscounts]);
+  }, [items, getServiceBooking, providerDepositPolicies]);
+
+  const effectiveTotal = useMemo(
+    () => chargedTotal([itemPromoDiscounts, itemLoyaltyDiscounts]),
+    [chargedTotal, itemPromoDiscounts, itemLoyaltyDiscounts],
+  );
 
   // Everything wrong with the cart that needs no network: a line with no time,
   // a date that didn't survive being stored, and two services for the same
@@ -2130,25 +2191,20 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
     [effectiveTotal, platformFee]
   );
 
-  // Same as effectiveTotal but WITHOUT promo discounts — used so the summary
-  // reads Subtotal − Promo + Fee = Total exactly, even for deposit-only items
-  // (where a promo only reduces the deposit proportionally).
-  const effectiveTotalNoPromo = useMemo(() => {
-    return items.reduce((sum, item) => {
-      const booking = getServiceBooking(item.id);
-      const itemTotalPrice = getCartItemFullPrice(item);
-      if (booking.isDepositOnly) {
-        const provName = item.providerDisplayName ?? item.providerName;
-        const policyArg = resolveDepositPolicyArg(providerDepositPolicies, provName);
-        return sum + BookingService.calculateDeposit(itemTotalPrice, policyArg);
-      }
-      return sum + itemTotalPrice;
-    }, 0);
-  }, [items, getServiceBooking, providerDepositPolicies]);
+  // The same with no discounts, and with promo codes only, so the summary
+  // reads Subtotal − Promo − Loyalty + Fee = Total exactly, even for
+  // deposit-only items (where a discount only lowers the deposit
+  // proportionally).
+  const effectiveTotalNoPromo = useMemo(() => chargedTotal([]), [chargedTotal]);
+  const effectiveTotalPromoOnly = useMemo(() => chargedTotal([itemPromoDiscounts]), [chargedTotal, itemPromoDiscounts]);
 
   const promoSavingsShown = useMemo(
-    () => Math.max(0, effectiveTotalNoPromo - effectiveTotal),
-    [effectiveTotalNoPromo, effectiveTotal]
+    () => Math.max(0, effectiveTotalNoPromo - effectiveTotalPromoOnly),
+    [effectiveTotalNoPromo, effectiveTotalPromoOnly]
+  );
+  const loyaltySavingsShown = useMemo(
+    () => Math.max(0, effectiveTotalPromoOnly - effectiveTotal),
+    [effectiveTotalPromoOnly, effectiveTotal]
   );
 
   // Splits one provider's items into render units: services sharing a
@@ -2646,6 +2702,13 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
     const snapshotBookings: Record<string, ServiceBooking> = { ...bookingsByItemId };
     const snapshotItems = items.map(item => {
       const discount = itemPromoDiscounts[item.id] ?? 0;
+      // A loyalty reward is applied by prepare_checkout itself (nothing to
+      // send); taking it off here keeps the review and payment totals equal
+      // to what the server charges. It never shares a line with a code.
+      const loyaltyOff = itemLoyaltyDiscounts[item.id] ?? 0;
+      if (discount <= 0 && loyaltyOff > 0) {
+        return { ...item, price: Math.max(0, (Number(item.price) || 0) - loyaltyOff) };
+      }
       if (discount <= 0) return item;
       const promo = appliedPromos[item.providerName];
       const existing = snapshotBookings[item.id];
@@ -2724,7 +2787,7 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
   } finally {
     setIsLoading(false);
   }
-}, [items, getServiceBooking, bookingsByItemId, user, appliedPromos, itemPromoDiscounts, showAlert, mobileProviderNames, identifyCartConflicts, localItemIssues, itemsByProvider, checkoutMetadataError, providerDepositPolicies, resolvedProviderNames, holdForDetails]);
+}, [items, getServiceBooking, bookingsByItemId, user, appliedPromos, itemPromoDiscounts, itemLoyaltyDiscounts, showAlert, mobileProviderNames, identifyCartConflicts, localItemIssues, itemsByProvider, checkoutMetadataError, providerDepositPolicies, resolvedProviderNames, holdForDetails]);
 handleCheckoutRef.current = handleCheckout;
 
   // Handle review modal confirmation
@@ -4009,6 +4072,7 @@ const handlePaymentSuccess = useCallback(async () => {
                 itemPromoDiscounts={itemPromoDiscounts}
                 subtotal={effectiveTotalNoPromo}
                 promoSavings={promoSavingsShown}
+                loyaltySavings={loyaltySavingsShown}
                 platformFee={platformFee}
                 finalTotal={effectiveFinalTotal}
                 isLoading={isLoading || isCheckoutMetadataLoading}

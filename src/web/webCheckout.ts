@@ -103,6 +103,13 @@ export function checkoutFeeLines(
   ];
 }
 
+/** The line under the total when the client's loyalty card with this artist
+ *  was full: the server already took the reward off. */
+export function loyaltyRewardLine(loyaltyDiscount: number, providerName: string): string | null {
+  if (!(loyaltyDiscount > 0)) return null;
+  return `Your loyalty card with ${providerName} took £${loyaltyDiscount.toFixed(2)} off.`;
+}
+
 /** The pay button. A request (a provider who reviews every booking, or a time
  *  outside their hours) only holds the money, and a bare "Hold £X" didn't
  *  read as the button that sends it. */

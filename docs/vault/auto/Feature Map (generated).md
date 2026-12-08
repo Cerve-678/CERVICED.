@@ -75,7 +75,7 @@ Curated: [[Availability & Slots]] · **313 files**
 
 ## Payments
 Curated: [[Payments]] · **278 files**
-- `src/screens/client/CartScreen.tsx` _(324)_
+- `src/screens/client/CartScreen.tsx` _(322)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
 - `src/types/supabase.ts` _(172)_
@@ -83,9 +83,9 @@ Curated: [[Payments]] · **278 files**
 - `src/features/bookings/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
-- `src/screens/client/BookingDetailScreen.tsx` _(107)_
+- `src/screens/client/BookingDetailScreen.tsx` _(109)_
+- `src/features/bookings/receipt.ts` _(105)_
 - `src/features/bookings/MultiBookingSheet.tsx` _(104)_
-- `src/features/bookings/receipt.ts` _(103)_
 - `src/web/WebPaymentStep.tsx` _(98)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/services/database/checkout.ts` _(91)_
@@ -96,7 +96,7 @@ Curated: [[Payments]] · **278 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(74)_
 - `src/services/bookingService.ts` _(70)_
 - `src/services/database/edgeFunctions.ts` _(65)_
-- `src/types/database.ts` _(62)_
+- `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
@@ -108,11 +108,11 @@ Curated: [[Payments]] · **278 files**
 - … +248 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **533 files**
+Curated: [[Booking Flow]] · **534 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
-- `src/screens/client/CartScreen.tsx` _(568)_
+- `src/screens/client/CartScreen.tsx` _(571)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
 - `src/screens/client/BookingsScreen.tsx` _(429)_
@@ -135,11 +135,11 @@ Curated: [[Booking Flow]] · **533 files**
 - `supabase/phase1_schema.sql` _(125)_
 - `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
+- `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
-- `src/web/WebPaymentStep.tsx` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
-- … +503 more
+- … +504 more
 
 ## Notifications
 Curated: [[Notifications]] · **267 files**
@@ -254,7 +254,7 @@ Curated: [[Booking Flow]] · **323 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(187)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(164)_
 - `src/services/database/reschedule.ts` _(138)_
-- `src/screens/client/CartScreen.tsx` _(118)_
+- `src/screens/client/CartScreen.tsx` _(121)_
 - `src/i18n/catalogs/es/clientBooking.ts` _(116)_
 - `src/i18n/catalogs/pl/clientBooking.ts` _(109)_
 - `src/i18n/catalogs/de/clientBooking.ts` _(105)_
@@ -346,17 +346,17 @@ Curated: [[Services]] · **102 files**
 - … +72 more
 
 ## Cart & checkout
-Curated: [[Payments]] · **146 files**
-- `src/screens/client/CartScreen.tsx` _(567)_
-- `src/i18n/catalogs/en/cart.ts` _(283)_
-- `src/i18n/catalogs/pl/cart.ts` _(249)_
-- `src/i18n/catalogs/de/cart.ts` _(241)_
-- `src/i18n/catalogs/es/cart.ts` _(241)_
-- `src/i18n/catalogs/fr/cart.ts` _(241)_
+Curated: [[Payments]] · **148 files**
+- `src/screens/client/CartScreen.tsx` _(577)_
+- `src/i18n/catalogs/en/cart.ts` _(284)_
+- `src/i18n/catalogs/pl/cart.ts` _(250)_
+- `src/i18n/catalogs/de/cart.ts` _(242)_
+- `src/i18n/catalogs/es/cart.ts` _(242)_
+- `src/i18n/catalogs/fr/cart.ts` _(242)_
 - `src/features/cart/StripePaymentSheet.tsx` _(119)_
-- `src/web/WebPaymentStep.tsx` _(91)_
+- `src/web/WebPaymentStep.tsx` _(92)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(63)_
-- `src/services/database/services.ts` _(60)_
+- `src/services/database/services.ts` _(61)_
 - `src/features/cart/presentation.ts` _(45)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/types/supabase.ts` _(43)_
@@ -374,7 +374,7 @@ Curated: [[Payments]] · **146 files**
 - `src/services/stripeService.ts` _(17)_
 - `src/features/cart/pricing.ts` _(16)_
 - `src/features/cart/checkoutOutcome.ts` _(15)_
+- `src/screens/client/BookingDetailScreen.tsx` _(15)_
 - `src/services/database/checkout.ts` _(15)_
-- `src/screens/client/BookingDetailScreen.tsx` _(14)_
 - `src/screens/client/BookingsScreen.tsx` _(14)_
-- … +116 more
+- … +118 more

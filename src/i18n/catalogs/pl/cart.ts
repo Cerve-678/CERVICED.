@@ -7,6 +7,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.subtotal": "Suma częściowa",
   "cart.platformFee": "Opłata serwisowa",
   "cart.promoDiscount": "Rabat promocyjny",
+  "cart.loyaltyReward": "Karta lojalnościowa",
   "cart.depositDueNow": "Zaliczka do zapłaty teraz",
   "cart.bookAll": "Zarezerwuj wszystko • {amount}",
   "cart.viewBookings": "Zobacz rezerwacje",
