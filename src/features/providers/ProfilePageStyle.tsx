@@ -467,16 +467,23 @@ export function PageSectionHeading({
       // Outline: a small outlined box set into the frame's top line (the page
       // colour behind it breaks the line), a handwritten word in the accent
       // beside tall narrow capitals in the ink. Policies reads capitals first,
-      // "BOOKING Policies", as on the booking site it's drawn from.
+      // "BOOKING Policies", as on the booking site it's drawn from. Each word
+      // shrinks to one line, so a long title or a half-width frame never spills
+      // past the box or wraps it over the frame's content.
       const [lead, rest] = pair;
       const capsFirst = section === "policies" && !custom;
       const script = capsFirst ? rest : lead;
       const caps = capsFirst ? lead : rest;
+      // Contact and Opening hours always share the width side by side on
+      // Outline, so their titles are set a size down to fit half a phone.
+      const half = section === "hours" || section === "contact";
+      const capsStyle = [headingStyles.tabCaps, half && headingStyles.tabCapsHalf, { color: ink }];
+      const scriptStyle = [headingStyles.tabScript, half && headingStyles.tabScriptHalf, { color: accent }];
       return (
         <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: withAlpha(barePageLineAccent(style, palette.accent, palette.background), 0.6), backgroundColor: palette.background }]}>
-          {capsFirst ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
-          {script ? <Text style={[headingStyles.tabScript, { color: accent }]}>{script}</Text> : null}
-          {!capsFirst && caps ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
+          {capsFirst ? <Text style={capsStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text> : null}
+          {script ? <Text style={scriptStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{script}</Text> : null}
+          {!capsFirst && caps ? <Text style={capsStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text> : null}
         </View>
       );
     }
@@ -3116,8 +3123,10 @@ const headingStyles = StyleSheet.create({
   galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
   // Outline: the box sits across the frame's top line (legendWrap pins it 16 above the line; the box is about 40 tall).
   tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -4, maxWidth: "92%" },
-  tabScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
-  tabCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
+  tabScript: { flexShrink: 1, fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
+  tabCaps: { flexShrink: 1, fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
+  tabScriptHalf: { fontSize: 23, lineHeight: 32 },
+  tabCapsHalf: { fontSize: 20, lineHeight: 28 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),

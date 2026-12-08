@@ -5,11 +5,16 @@ import { useTranslation, tr } from '../../../i18n';
 import { accentOnSheet, isDarkColor } from '../../../constants/providerThemes';
 import { sheetInk, type PageStylePalette } from '../ProfilePageStyle';
 
-/** The handle out of however it was typed: "mia", "@mia" or a profile link. */
+/**
+ * The handle out of however it was typed: "mia", "@mia" or a profile link.
+ * Anything else, such as a Linktree link, gives no handle rather than being
+ * printed large as "@https://…".
+ */
 export function instagramHandle(raw: string): string {
   const trimmed = raw.trim();
   const fromLink = trimmed.match(/instagram\.com\/([^/?#\s]+)/i)?.[1];
-  return (fromLink ?? trimmed).replace(/^@+/, '');
+  const handle = (fromLink ?? trimmed).replace(/^@+/, '');
+  return /[/:\s]/.test(handle) ? '' : handle;
 }
 
 /**

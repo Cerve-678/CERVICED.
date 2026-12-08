@@ -731,12 +731,14 @@ function ProviderPageSheetInner({
             onOpenPublicLink={onPublicContactLink}
             onGetInTouch={onGetInTouch}
             sectionStyle={styles.framedPairSide}
+            compact
           />
           <ProviderOpeningHoursSection
             openingHours={openingHours}
             loading={openingHoursLoading}
             palette={sectionPalette}
             sectionStyle={styles.framedPairSide}
+            compact
           />
         </View>
       ) : (

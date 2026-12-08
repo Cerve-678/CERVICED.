@@ -176,9 +176,12 @@ export default function BrandingScreen({ navigation }: any) {
   // The style whose own on/off extra is switched on (STYLE_EXTRA_PART:
   // Typeset's script titles, Outline's selfie sign-off), so one style's choice
   // never switches another's on as the provider tries styles.
-  const [extraOnFor, setExtraOnFor]         = useState<PageStyleKey | null>(null);
-  const styleExtra = extraOnFor === pageStyle;
-  const setStyleExtra = useCallback((on: boolean) => setExtraOnFor(on ? pageStyle : null), [pageStyle]);
+  // Each style's own on/off extra (Typeset's script titles, Outline's selfie
+  // sign-off), kept per style: trying another style and coming back keeps the
+  // choice, and one style's choice never switches another's on.
+  const [extras, setExtras]                 = useState<Partial<Record<PageStyleKey, boolean>>>({});
+  const styleExtra = !!extras[pageStyle];
+  const setStyleExtra = useCallback((on: boolean) => setExtras(prev => ({ ...prev, [pageStyle]: on })), [pageStyle]);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -259,7 +262,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
-        setExtraOnFor(cachedStyleExtra ? cachedPageStyle : null);
+        setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -295,7 +298,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
-          setExtraOnFor(savedStyleExtra ? savedPageStyle : null);
+          setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -819,7 +822,8 @@ export default function BrandingScreen({ navigation }: any) {
             Haptics.selectionAsync().catch(() => {});
             setStyleExtra(on);
           }}
-          trackColor={{ false: P.border, true: P.accent }}
+          trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+          thumbColor={styleExtra ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
           accessibilityLabel={tr('providerProfile.ui.selfieSignOff')}
         />
       </View>

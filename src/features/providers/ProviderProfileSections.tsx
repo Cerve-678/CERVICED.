@@ -161,12 +161,19 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   loading = false,
   palette: rawPalette,
   sectionStyle,
+  compact = false,
 }: {
   openingHours: WeeklyOpeningHoursDay[] | null;
   loading?: boolean;
   palette: SectionPalette;
   /** Outline: the section's own place in the side-by-side pair with Contact. */
   sectionStyle?: StyleProp<ViewStyle>;
+  /**
+   * Outline's half-width frame: days with the same hours folded together
+   * ("Monday – Friday"), each name over its hours, as Collage's pair does.
+   * A day name beside "10:00am - 6:00pm" is wider than half a phone.
+   */
+  compact?: boolean;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -174,7 +181,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   const palette = usePourPalette(rawPalette, "hours");
   if (loading) {
     return (
-      <View style={[styles.loadingSection, { borderColor: palette.border, backgroundColor: palette.cardBackground }, palette.squareCards && styles.square]}>
+      <View style={[styles.loadingSection, { borderColor: palette.border, backgroundColor: palette.cardBackground }, palette.squareCards && styles.square, sectionStyle]}>
         <Text style={[styles.cardTitle, { color: palette.text }]}>{tr('discover.profile.openingHours')}</Text>
         <View style={[styles.loadingLine, { backgroundColor: palette.separator }]} />
         <View style={[styles.loadingLine, styles.loadingLineShort, { backgroundColor: palette.separator }]} />
@@ -194,6 +201,24 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
             <VelvetSheen accent={palette.accent} />
             <Text style={[styles.metalLabel, { color: metalInk }, day.dayOfWeek === today && styles.metalToday]}>{day.label}</Text>
             <Text style={[styles.metalValue, { color: metalInk }]}>{day.isOpen ? day.hours : tr('discover.profile.closed')}</Text>
+          </View>
+        ))}
+      </PageSection>
+    );
+  }
+  if (compact) {
+    const runs = groupOpeningHours(openingHours);
+    return (
+      <PageSection section="hours" palette={palette} style={sectionStyle}>
+        {runs.map((run, index) => (
+          <View
+            key={run.label}
+            style={[styles.compactHoursRow, { borderBottomColor: ink.separator }, index === runs.length - 1 && styles.lastRow]}
+          >
+            <Text style={[styles.hoursLabel, styles.centred, { color: ink.sub }]}>{run.label}</Text>
+            <Text style={[styles.hoursValue, styles.centred, { color: run.isOpen ? ink.text : ink.sub }]}>
+              {run.isOpen ? run.hours : tr('discover.profile.closed')}
+            </Text>
           </View>
         ))}
       </PageSection>
@@ -263,6 +288,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onOpenPublicLink,
   onGetInTouch,
   sectionStyle,
+  compact = false,
 }: {
   contact: ContactDetails;
   palette: SectionPalette;
@@ -271,6 +297,8 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onGetInTouch: () => void;
   /** Outline: the section's own place in the side-by-side pair with Opening hours. */
   sectionStyle?: StyleProp<ViewStyle>;
+  /** Outline's half-width frame: each value under its label, as the hours beside it are. */
+  compact?: boolean;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -282,7 +310,9 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   // Velvet: each way to get in touch a pill of brushed metal.
   const metal = !!palette.pageStyle?.metalRows;
   const metalInk = velvetMetalInk(palette.accent);
-  const rowStyle = metal ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }] : [styles.contactRow, { borderBottomColor: ink.separator }];
+  const rowStyle = metal
+    ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]
+    : [compact ? styles.compactHoursRow : styles.contactRow, { borderBottomColor: ink.separator }];
   return (
     <PageSection section="contact" palette={palette} style={sectionStyle}>
       {rows.map(row => {
@@ -291,6 +321,11 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
             <VelvetSheen accent={palette.accent} />
             <Text style={[styles.metalLabel, { color: metalInk }]}>{row.label}</Text>
             <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+          </>
+        ) : compact ? (
+          <>
+            <Text style={[styles.hoursLabel, styles.centred, { color: ink.sub }]}>{row.label}</Text>
+            <Text style={[styles.hoursValue, styles.centred, { color: ink.text }]} numberOfLines={2}>{row.value}</Text>
           </>
         ) : (
           <>
@@ -1104,6 +1139,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   lastRow: { borderBottomWidth: 0 },
+  compactHoursRow: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, gap: 2 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
   // Velvet: a pill of brushed metal, the words in spaced caps.
   metalRow: {

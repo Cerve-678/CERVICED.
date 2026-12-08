@@ -19,6 +19,11 @@ describe('instagramHandle', () => {
     expect(instagramHandle('instagram.com/mialashes?igsh=abc')).toBe('mialashes');
     expect(instagramHandle('  ')).toBe('');
   });
+
+  it('gives no handle for a link that is not an Instagram profile', () => {
+    expect(instagramHandle('https://linktr.ee/mia')).toBe('');
+    expect(instagramHandle('https://instagram.com/')).toBe('');
+  });
 });
 
 describe('SelfieSignOff', () => {
