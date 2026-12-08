@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
+import { SelfieSignOff } from "./SelfieSignOff";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -196,6 +197,11 @@ function ProviderPageSheetInner({
     return all.length ? all.reduce((low, service) => (service.price < low.price ? service : low)) : null;
   }, [pour, provider.categories]);
 
+  // Outline's sign-off: the first two work photos, in the portfolio's order.
+  const selfiePhotos = useMemo(
+    () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
+    [workPortfolio],
+  );
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -764,6 +770,11 @@ function ProviderPageSheetInner({
       />
 
       <ProviderOwnSections sections={provider.ownSections} palette={sectionPalette} providerName={provider.displayName} />
+
+      {/* Outline's optional selfie sign-off: always the very foot of the page. */}
+      {pageStyle.selfieSignOff ? (
+        <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={sectionPalette} />
+      ) : null}
 
       {/* Latte: the page ends on its deepest band, the lowest price and Book. */}
       {pour && !isLinkOnly && cheapest ? (

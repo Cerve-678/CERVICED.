@@ -728,6 +728,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Quédate con el precio completo de cada reserva y deja que CERVICED llene tu agenda.',
   'providerProfile.ui.kids': 'Niños',
   'providerProfile.ui.layout': 'Diseño',
+  'providerProfile.ui.selfieSignOff': 'Despedida con selfies',
+  'providerProfile.ui.selfieSignOffHelp': 'Pide a tus clientes que te etiqueten, al final de tu página.',
   'providerProfile.ui.magazineCoverSerifs': 'Serifas de portada de revista',
   'providerProfile.ui.manyClientsLookForProvidersWho':
     'Muchos clientes buscan profesionales que usen ciertas marcas. Elige las que usas.',

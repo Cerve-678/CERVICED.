@@ -728,6 +728,8 @@ export const providerProfile = {
     'Keep the full price of every booking, and let CERVICED fill your diary.',
   'providerProfile.ui.kids': 'Kids',
   'providerProfile.ui.layout': 'Layout',
+  'providerProfile.ui.selfieSignOff': 'Selfie sign-off',
+  'providerProfile.ui.selfieSignOffHelp': 'Asks clients to tag you, at the very bottom of your page.',
   'providerProfile.ui.magazineCoverSerifs': 'Magazine-cover serifs',
   'providerProfile.ui.manyClientsLookForProvidersWho':
     'Many clients look for providers who use certain brands. Pick the ones you use.',

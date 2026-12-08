@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Switch,
   TouchableOpacity,
   Image,
   Alert,
@@ -172,8 +173,12 @@ export default function BrandingScreen({ navigation }: any) {
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
   // Monogram's letters (Name tab); '' takes the initials of their name.
   const [monogramLetters, setMonogramLetters] = useState('');
-  // Typeset's section titles in Serenade's script (Layout tab).
-  const [styleExtra, setStyleExtra]       = useState(false);
+  // The style whose own on/off extra is switched on (STYLE_EXTRA_PART:
+  // Typeset's script titles, Outline's selfie sign-off), so one style's choice
+  // never switches another's on as the provider tries styles.
+  const [extraOnFor, setExtraOnFor]         = useState<PageStyleKey | null>(null);
+  const styleExtra = extraOnFor === pageStyle;
+  const setStyleExtra = useCallback((on: boolean) => setExtraOnFor(on ? pageStyle : null), [pageStyle]);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -254,7 +259,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
-        setStyleExtra(cachedStyleExtra);
+        setExtraOnFor(cachedStyleExtra ? cachedPageStyle : null);
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -290,7 +295,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
-          setStyleExtra(savedStyleExtra);
+          setExtraOnFor(savedStyleExtra ? savedPageStyle : null);
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -799,6 +804,27 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
             </View>
   ) : null;
+  // Outline's selfie sign-off at the foot of the page, off to start with
+  // (owner, 2026-12-08: "can be optional").
+  const selfieSignOffSection = pageStyle === 'outline' ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <View style={styles.switchRow}>
+        <View style={styles.switchText}>
+          <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.selfieSignOff')}</Text>
+          <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.selfieSignOffHelp')}</Text>
+        </View>
+        <Switch
+          value={styleExtra}
+          onValueChange={on => {
+            Haptics.selectionAsync().catch(() => {});
+            setStyleExtra(on);
+          }}
+          trackColor={{ false: P.border, true: P.accent }}
+          accessibilityLabel={tr('providerProfile.ui.selfieSignOff')}
+        />
+      </View>
+    </View>
+  ) : null;
 
   if (loading) {
     return (
@@ -1191,6 +1217,7 @@ export default function BrandingScreen({ navigation }: any) {
           )}
 
           {part === 'layout' && sectionTitlesSection}
+          {part === 'layout' && selfieSignOffSection}
 
           {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
@@ -1476,6 +1503,9 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
+  // Outline's sign-off: the words on the left, the switch on the right.
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  switchText: { flex: 1 },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '700',
