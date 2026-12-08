@@ -133,6 +133,7 @@ import { heroPhotoPickLimit } from "../../constants/pageStyles";
 import { heroPhotoFramesOf } from "../../features/providers/HeroPhoto";
 import { heroPhotosForPage } from "../../features/providers/heroPhotos";
 import { pageJumpTargets, wantsSectionLinks } from "../../features/providers/page/jumpTargets";
+import { resolveBlockOrder } from "../../features/providers/page/sectionOrder";
 import { shouldShowBookingCta } from "../../features/providers/bookingCtaVisibility";
 import { openExternalBookingPage, waitUntilBackFromBrowser } from "../../features/providers/externalBookingLink";
 import {
@@ -2147,7 +2148,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           policies: policiesSectionRef,
           policyPages: policyPagesRef,
           reviews: reviewsSectionRef,
-        })
+        }, provider.sectionOrder ? resolveBlockOrder(provider.sectionOrder, pageStyle) : null)
       : [],
     [provider, pageStyle, policyPages.length],
   );

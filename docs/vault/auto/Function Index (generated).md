@@ -5,7 +5,7 @@
 
 #generated
 
-**4929 functions** across **770 files**.
+**4933 functions** across **770 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -399,12 +399,12 @@
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
 - `heroTopPadding.ts` — **heroTopPadding**
-- `jumpTargets.ts` — **pageJumpTargets** · **wantsSectionLinks**
+- `jumpTargets.ts` — **pageJumpTargets** · place · **wantsSectionLinks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
-- `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner · selfiePhotos · signOffPalette
+- `ProviderPageSheet.tsx` — cheapest · footer · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `shortLineItems.ts` — **shortLineItems**

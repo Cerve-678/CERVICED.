@@ -15,6 +15,7 @@ import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pag
 import { buildPolicyDisplayRows } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { SelfieSignOff } from "./SelfieSignOff";
+import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -41,6 +42,7 @@ import {
   sectionInk,
   sheetInk,
   usePourPalette,
+  showsDividerAbove,
   AboutSignOff,
   SectionFrame,
   framesOwnSections,
@@ -187,10 +189,22 @@ function ProviderPageSheetInner({
   const banded = isBanded(pageStyle);
   // Latte only: its Book bar at the foot.
   const pour = pageStyle.cards === "pour";
-  const aboutPalette = usePourPalette(sectionPalette, "about");
-  const policiesPalette = usePourPalette(sectionPalette, "policies");
-  const servicesPalette = usePourPalette(sectionPalette, "services");
-  const policyPagesPalette = usePourPalette(sectionPalette, "policyPages");
+  // The provider's own order of the sections, or the style's. Styles whose
+  // colours step down the page (Latte, Torn Paper, Velvet's tab sides, the
+  // dividers) colour each section by the place it holds.
+  const order = useMemo(() => resolveBlockOrder(provider.sectionOrder ?? null, pageStyle), [provider.sectionOrder, pageStyle]);
+  const slots = useMemo(() => sectionSlots(order, pageStyle, isLinkOnly), [order, pageStyle, isLinkOnly]);
+  const orderedPalette = useMemo(
+    () => (slots ? { ...sectionPalette, sectionSlots: slots } : sectionPalette),
+    [sectionPalette, slots],
+  );
+  const classicCombined = isClassicCombined(pageStyle);
+  // The sheet's own top is the first place's colour, whichever section holds it.
+  const topPalette = usePourPalette(sectionPalette, "about");
+  const aboutPalette = usePourPalette(orderedPalette, "about");
+  const policiesPalette = usePourPalette(orderedPalette, "policies");
+  const servicesPalette = usePourPalette(orderedPalette, "services");
+  const policyPagesPalette = usePourPalette(orderedPalette, "policyPages");
   // Latte's foot: the lowest price on the menu, for its Book bar.
   const cheapest = useMemo(() => {
     if (!pour) return null;
@@ -204,7 +218,8 @@ function ProviderPageSheetInner({
     [workPortfolio],
   );
   // The sign-off on a banded style (Latte, Torn Paper) is the last band: the
-  // pour's deepest shade, so the page still ends on its foot.
+  // pour's deepest shade, so the page still ends on its foot whatever order
+  // the sections above it are in.
   const signOffPalette = useMemo(() => pourPalette(sectionPalette, "disclaimer"), [sectionPalette]);
   const portfolio = (
     <ProviderPortfolioSection
@@ -212,109 +227,17 @@ function ProviderPageSheetInner({
       loading={portfolioLoading}
       loadError={portfolioError}
       onRetry={onRetryPortfolio}
-      palette={sectionPalette}
+      palette={orderedPalette}
       onOpenImage={onOpenImage}
     />
   );
 
-  return (
-    // The sheet rises over the hero with its own large top corners (see
-    // contentSheet.borderTopLeftRadius/Right), like a floating card.
-    <View
-      onLayout={onTopMeasured ? e => onTopMeasured(e.nativeEvent.layout.y) : undefined}
-      style={[
-        styles.contentSheet,
-        // Latte: the sheet is the first band's colour, so its top reads as that band.
-        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? aboutPalette.background : OP.bg },
-        // With a background image, inset the sheet so the photo shows
-        // along its sides — the content reads as a card floating over
-        // the image rather than covering it edge to edge. A veil page
-        // always floats: its sheet is a see-through glass card.
-        (provider.backgroundImage || veilTheme) && !pageStyle.barePage ? styles.contentSheetFloating : null,
-        // Sheer Floating/Boxed: no glass, the content straight on the veil.
-        veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
-        // Typeset and Serenade: no content area; sections sit on the background colour.
-        pageStyle.barePage ? styles.contentSheetBare : null,
-        // Artist: the whole content inside one tall double-lined ring.
-        pageStyle.cards === "oval" ? ovalSheetStyle() : null,
-        // Torn Paper: a torn top, not rounded corners.
-        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
-        // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
-        pageStyle.pinnedBookBar ? styles.contentSheetPinnedBar : null,
-      ]}
-    >
-      {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
-      {/* Artist: the ring's second hairline. */}
-      {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
-      {bandEdge(aboutPalette)}
-      {/* Posy's gingham and the other printed pages: under everything on the sheet. */}
-      {pageStyle.pagePattern ? (
-        <PagePattern pattern={pageStyle.pagePattern} accent={adaptiveAccentColor} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
-      ) : null}
-      {/* Cover: a bar of links to the main sections. Lounge: the
-          same links between two fine rules. */}
-      {pageStyle.jumpBar && pageStyle.jumpBarRuled ? (
-        <RuledJumpBar
-          sections={jumpTargets.map(({ key }) => key)}
-          sheet={sheetColour}
-          onJump={(section) => {
-            Haptics.selectionAsync().catch(() => {});
-            onScrollToSection(jumpTargets.find(({ key }) => key === section)?.ref.current ?? null);
-          }}
-        />
-      ) : pageStyle.jumpBar ? (
-        <View
-          style={[
-            styles.jumpBar,
-            { backgroundColor: adaptiveAccentColor },
-            squareCards && styles.squareCard,
-          ]}
-        >
-          {jumpTargets.map(({ key, ref }) => (
-            <TouchableOpacity
-              key={key}
-              style={styles.jumpBarItem}
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {});
-                onScrollToSection(ref.current);
-              }}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={tr('discover.page.goToA11y', { name: PAGE_SECTION_TITLES[key] })}
-            >
-              <Text
-                style={[styles.jumpBarText, { color: onAccentInk(adaptiveAccentColor).text }]}
-                numberOfLines={1}
-                // Several titles share one pill-shaped row, so at a
-                // larger text size they shrink to fit rather than
-                // ending in "…".
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-              >
-                {PAGE_SECTION_TITLES[key].toUpperCase()}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      ) : null}
-
-      {/* Templates only, when Branding → Policy Pictures is Story:
-          their policy pictures as one story circle; a tap opens them full
-          screen, one page at a time. Classic keeps the round button on
-          the About card. */}
-      {pageStyle.key !== "classic" && policyPlacement === "top" && policyPages.length > 0 ? (
-        <View ref={policyPagesRef} collapsable={false}>
-          <PolicyStoryRings
-            urls={policyPages}
-            accent={adaptiveAccentColor}
-            sheet={OP.bg}
-            onOpen={() => onOpenPolicyStory(0)}
-          />
-        </View>
-      ) : null}
-
-      {!pageStyle.separateAboutAndPolicies ? (
-        <>
+  // Each section of the page by its key, drawn in the provider's order
+  // (Branding → Layout) or the style's own (page/sectionOrder.ts).
+  const blocks: Record<PageBlockKey, React.ReactNode> = {
+    // Classic: About and Policies are one card with a switch, at About's place.
+    about: classicCombined ? (
+      <>
         {/* About / Policy tabbed card */}
         <View ref={aboutCardRef} style={[styles.aboutCardShadowWrap, squareCards && styles.squareCard]}>
           <BlurView
@@ -514,97 +437,90 @@ function ProviderPageSheetInner({
             ) : null}
           </BlurView>
         </View>
-        </>
-      ) : (
-        <>
-          {/* Work first (Posy): the portfolio straight after the top of the page. */}
-          {pageStyle.portfolioFirst ? portfolio : null}
-          {/* Every style but Classic gives About and Policies a
-              section each, in the style's own headings and layout. */}
-          {!pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
-            // Editorial: their About on a full-width band of the accent.
-            <View ref={aboutCardRef} collapsable={false}>
-              <AccentBandSection section="about" palette={sectionPalette} waves={false}>
-                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={onAccentInk(adaptiveAccentColor).text}>
-                  <ExpandableAboutText
-                    text={provider.aboutText}
-                    translate
-                    textStyle={[styles.aboutText, { color: onAccentInk(adaptiveAccentColor).sub }, bodyFont]}
-                    linkStyle={styles.moreButton}
-                    linkTextStyle={[styles.moreButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}
-                    onCollapse={onAboutCollapse}
-                  />
-                </AboutWithPortrait>
-              </AccentBandSection>
-            </View>
-          ) : !pageStyle.aboutInHero ? (
-            <View ref={aboutCardRef} collapsable={false}>
-              <PageSection section="about" palette={aboutPalette}>
-                <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
-                  <ExpandableAboutText
-                    text={provider.aboutText}
-                    translate
-                    textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
-                    linkStyle={styles.moreButton}
-                    linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                    onCollapse={onAboutCollapse}
-                  />
-                </AboutWithPortrait>
-                {pageStyle.signOff && provider.aboutText?.trim() ? (
-                  <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                ) : null}
-              </PageSection>
-            </View>
-          ) : null}
-          {hasProviderPolicyInfo(provider) ? (
-            <View ref={policiesSectionRef} collapsable={false}>
-              {(() => {
-                const rows = buildPolicyDisplayRows(
-                  provider.bookingPolicies,
-                  provider.cancellationNoticeHours,
-                  { linkOnly: isLinkOnly },
-                );
-                const footer = (ink: { text: string; sub: string }) =>
-                  isLinkOnly && rows.length > 0 ? (
-                    <Text style={[styles.policyHandledNote, { color: ink.sub }]}>
-                      {tr('discover.page.thesePoliciesAreHandledOnTheir')}
-                    </Text>
-                  ) : null;
-                if (pageStyle.policies === "band") {
-                  const ink = onAccentInk(adaptiveAccentColor);
-                  return (
-                    <AccentBandSection section="policies" palette={sectionPalette}>
-                      <StyledPolicyList rows={rows} palette={sectionPalette} ink={ink} />
-                      {footer(ink)}
+      </>
+    ) : (
+      !pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
+                  // Editorial: their About on a full-width band of the accent.
+                  <View ref={aboutCardRef} collapsable={false}>
+                    <AccentBandSection section="about" palette={orderedPalette} waves={false}>
+                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={onAccentInk(adaptiveAccentColor).text}>
+                        <ExpandableAboutText
+                          text={provider.aboutText}
+                          translate
+                          textStyle={[styles.aboutText, { color: onAccentInk(adaptiveAccentColor).sub }, bodyFont]}
+                          linkStyle={styles.moreButton}
+                          linkTextStyle={[styles.moreButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}
+                          onCollapse={onAboutCollapse}
+                        />
+                      </AboutWithPortrait>
                     </AccentBandSection>
-                  );
-                }
-                const bare = policiesBringOwnSurface(pageStyle);
-                // Latte's policies sit on their band, in its ink.
-                const ink = bare ? (banded ? sheetInk(policiesPalette.background) : pageInk) : sectionInk(policiesPalette);
-                return (
-                  <PageSection section="policies" palette={policiesPalette} bare={bare}>
-                    <StyledPolicyList rows={rows} palette={policiesPalette} ink={ink} />
-                    {footer(ink)}
-                  </PageSection>
-                );
-              })()}
-            </View>
-          ) : null}
-        </>
-      )}
-
-      {isLinkOnly && (
-        <ProviderSpecialitiesSection
-          specialities={provider.specialties}
-          textColor={pageInk.text}
-          accent={adaptiveAccentColor}
-        />
-      )}
-
-      {/* Services Section — the price list. A link-only provider's
-          prices live on their own booking page. */}
-      {!isLinkOnly && (
+                  </View>
+                ) : !pageStyle.aboutInHero ? (
+                  <View ref={aboutCardRef} collapsable={false}>
+                    <PageSection section="about" palette={aboutPalette}>
+                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
+                        <ExpandableAboutText
+                          text={provider.aboutText}
+                          translate
+                          textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
+                          linkStyle={styles.moreButton}
+                          linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                          onCollapse={onAboutCollapse}
+                        />
+                      </AboutWithPortrait>
+                      {pageStyle.signOff && provider.aboutText?.trim() ? (
+                        <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                      ) : null}
+                    </PageSection>
+                  </View>
+                ) : null
+    ),
+    policies: classicCombined ? null : (
+      hasProviderPolicyInfo(provider) ? (
+                  <View ref={policiesSectionRef} collapsable={false}>
+                    {(() => {
+                      const rows = buildPolicyDisplayRows(
+                        provider.bookingPolicies,
+                        provider.cancellationNoticeHours,
+                        { linkOnly: isLinkOnly },
+                      );
+                      const footer = (ink: { text: string; sub: string }) =>
+                        isLinkOnly && rows.length > 0 ? (
+                          <Text style={[styles.policyHandledNote, { color: ink.sub }]}>
+                            {tr('discover.page.thesePoliciesAreHandledOnTheir')}
+                          </Text>
+                        ) : null;
+                      if (pageStyle.policies === "band") {
+                        const ink = onAccentInk(adaptiveAccentColor);
+                        return (
+                          <AccentBandSection section="policies" palette={orderedPalette}>
+                            <StyledPolicyList rows={rows} palette={orderedPalette} ink={ink} />
+                            {footer(ink)}
+                          </AccentBandSection>
+                        );
+                      }
+                      const bare = policiesBringOwnSurface(pageStyle);
+                      // Latte's policies sit on their band, in its ink.
+                      const ink = bare ? (banded ? sheetInk(policiesPalette.background) : pageInk) : sectionInk(policiesPalette);
+                      return (
+                        <PageSection section="policies" palette={policiesPalette} bare={bare}>
+                          <StyledPolicyList rows={rows} palette={policiesPalette} ink={ink} />
+                          {footer(ink)}
+                        </PageSection>
+                      );
+                    })()}
+                  </View>
+                ) : null
+    ),
+    // A link-only provider's prices live on their own booking page: their
+    // specialities take the price list's place.
+    services: isLinkOnly ? (
+      <ProviderSpecialitiesSection
+        specialities={provider.specialties}
+        textColor={pageInk.text}
+        accent={adaptiveAccentColor}
+      />
+    ) : (
       <View
         style={[styles.servicesSection, pourBandStyle(servicesPalette)]}
         ref={servicesSectionRef}
@@ -640,7 +556,7 @@ function ProviderPageSheetInner({
           </Text>
         ) : (
           <>
-          {pageStyle.divider ? <SectionDivider divider={pageStyle.divider} accent={adaptiveAccentColor} /> : null}
+          {pageStyle.divider && showsDividerAbove(servicesPalette, "services") ? <SectionDivider divider={pageStyle.divider} accent={adaptiveAccentColor} /> : null}
           <View
             style={[
               styles.styledServicesHeading,
@@ -665,117 +581,222 @@ function ProviderPageSheetInner({
         </>
         )}
       </View>
-      )}
-
-      {/* Templates only: their policy pictures after the price list,
-          in the design Branding → Policy Pictures picks. Story puts
-          them at the top instead. Classic keeps them behind the round
-          button. */}
-      {pageStyle.key !== "classic" && policyPages.length > 0 && policyPlacement === "afterServices" ? (
-        <View ref={policyPagesRef} collapsable={false} style={pourBandStyle(policyPagesPalette)}>
-          {bandEdge(policyPagesPalette)}
-          {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
-            <PolicyPagesShowcase
-              urls={policyPages}
-              edges={policyEdges}
-              look={policyLook}
-              palette={policyPagesPalette}
-              onOpenPage={onOpenPolicyStory}
-              onOpenAll={() => onOpenPolicyImage()}
-            />
-          ) : policyLook === "thumbs" || policyLook === "button" ? (
-            <PolicyPagesCompact
-              urls={policyPages}
-              look={policyLook}
-              palette={policyPagesPalette}
-              onOpenPage={onOpenPolicyStory}
-              onOpenAll={() => onOpenPolicyImage()}
-            />
-          ) : (
-            <PolicyPagesInline
-              urls={policyPages}
-              edges={policyEdges}
-              look={policyLook}
-              palette={policyPagesPalette}
-              onOpen={() => onOpenPolicyImage()}
-            />
-          )}
-        </View>
-      ) : null}
-
-      {!isLinkOnly && (
+    ),
+    // Templates only: their policy pictures after the price list, in the
+    // design Branding → Policy Pictures picks. Story puts them at the top
+    // instead (drawn before the sections). Classic keeps them behind the
+    // round button.
+    policyPictures: (
+      pageStyle.key !== "classic" && policyPages.length > 0 && policyPlacement === "afterServices" ? (
+              <View ref={policyPagesRef} collapsable={false} style={pourBandStyle(policyPagesPalette)}>
+                {bandEdge(policyPagesPalette)}
+                {policyLook === "framed" || policyLook === "swipe" || policyLook === "fan" || policyLook === "peek" ? (
+                  <PolicyPagesShowcase
+                    urls={policyPages}
+                    edges={policyEdges}
+                    look={policyLook}
+                    palette={policyPagesPalette}
+                    onOpenPage={onOpenPolicyStory}
+                    onOpenAll={() => onOpenPolicyImage()}
+                  />
+                ) : policyLook === "thumbs" || policyLook === "button" ? (
+                  <PolicyPagesCompact
+                    urls={policyPages}
+                    look={policyLook}
+                    palette={policyPagesPalette}
+                    onOpenPage={onOpenPolicyStory}
+                    onOpenAll={() => onOpenPolicyImage()}
+                  />
+                ) : (
+                  <PolicyPagesInline
+                    urls={policyPages}
+                    edges={policyEdges}
+                    look={policyLook}
+                    palette={policyPagesPalette}
+                    onOpen={() => onOpenPolicyImage()}
+                  />
+                )}
+              </View>
+            ) : null
+    ),
+    reviews: isLinkOnly ? null : (
       <View ref={reviewsSectionRef} collapsable={false}>
         <ProviderReviewPreviewSection
           reviews={reviews}
           loading={reviewsLoading}
-          palette={sectionPalette}
+          palette={orderedPalette}
           onSeeAll={onOpenReviews}
         />
       </View>
-      )}
+    ),
+    hoursContact: (
+      pageStyle.pairedHoursContact ? (
+              // Collage: Contact and Opening hours side by side in ink tiles.
+              <ProviderHoursContactPair
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.framedHoursContact ? (
+              // Outline: Contact and Opening hours side by side, each in its own
+              // frame under its own title. With no hours, Contact takes the width.
+              <View style={styles.framedPair}>
+                <ProviderContactSection
+                  contact={contactDetails}
+                  palette={orderedPalette}
+                  onOpenLink={onContactLink}
+                  onOpenPublicLink={onPublicContactLink}
+                  onGetInTouch={onGetInTouch}
+                  sectionStyle={styles.framedPairSide}
+                  compact
+                />
+                <ProviderOpeningHoursSection
+                  openingHours={openingHours}
+                  loading={openingHoursLoading}
+                  palette={orderedPalette}
+                  sectionStyle={styles.framedPairSide}
+                  compact
+                />
+              </View>
+            ) : (
+              <>
+                <ProviderContactSection
+                  contact={contactDetails}
+                  palette={orderedPalette}
+                  onOpenLink={onContactLink}
+                  onOpenPublicLink={onPublicContactLink}
+                  onGetInTouch={onGetInTouch}
+                />
 
-      {pageStyle.pairedHoursContact ? (
-        // Collage: Contact and Opening hours side by side in ink tiles.
-        <ProviderHoursContactPair
-          contact={contactDetails}
-          openingHours={openingHoursLoading ? null : openingHours}
-          palette={sectionPalette}
-          onOpenLink={onContactLink}
-          onOpenPublicLink={onPublicContactLink}
-          onGetInTouch={onGetInTouch}
-        />
-      ) : pageStyle.framedHoursContact ? (
-        // Outline: Contact and Opening hours side by side, each in its own
-        // frame under its own title. With no hours, Contact takes the width.
-        <View style={styles.framedPair}>
-          <ProviderContactSection
-            contact={contactDetails}
-            palette={sectionPalette}
-            onOpenLink={onContactLink}
-            onOpenPublicLink={onPublicContactLink}
-            onGetInTouch={onGetInTouch}
-            sectionStyle={styles.framedPairSide}
-            compact
-          />
-          <ProviderOpeningHoursSection
-            openingHours={openingHours}
-            loading={openingHoursLoading}
-            palette={sectionPalette}
-            sectionStyle={styles.framedPairSide}
-            compact
-          />
-        </View>
-      ) : (
-        <>
-          <ProviderContactSection
-            contact={contactDetails}
-            palette={sectionPalette}
-            onOpenLink={onContactLink}
-            onOpenPublicLink={onPublicContactLink}
-            onGetInTouch={onGetInTouch}
-          />
-
-          <ProviderOpeningHoursSection
-            openingHours={openingHours}
-            loading={openingHoursLoading}
-            palette={sectionPalette}
-          />
-        </>
-      )}
-
-      {pageStyle.portfolioFirst && pageStyle.key !== "classic" ? null : portfolio}
-
+                <ProviderOpeningHoursSection
+                  openingHours={openingHours}
+                  loading={openingHoursLoading}
+                  palette={orderedPalette}
+                />
+              </>
+            )
+    ),
+    photos: portfolio,
+    additionalInfo: (
       <ProviderAdditionalInfoSection
         groups={additionalInfo.groups}
         qualifications={provider.qualifications.trim()}
         goodToKnow={additionalInfo.goodToKnow}
         howToGetThere={additionalInfo.directions}
         venueItems={venuePortfolio}
-        palette={sectionPalette}
+        palette={orderedPalette}
         onOpenImage={onOpenImage}
       />
+    ),
+    ownSections: (
+      <ProviderOwnSections sections={provider.ownSections} palette={orderedPalette} providerName={provider.displayName} />
+    ),
+  };
 
-      <ProviderOwnSections sections={provider.ownSections} palette={sectionPalette} providerName={provider.displayName} />
+  return (
+    // The sheet rises over the hero with its own large top corners (see
+    // contentSheet.borderTopLeftRadius/Right), like a floating card.
+    <View
+      onLayout={onTopMeasured ? e => onTopMeasured(e.nativeEvent.layout.y) : undefined}
+      style={[
+        styles.contentSheet,
+        // Latte: the sheet is the first band's colour, so its top reads as that band.
+        { minHeight, backgroundColor: veilTheme ? veilTheme.sheetFill : banded ? topPalette.background : OP.bg },
+        // With a background image, inset the sheet so the photo shows
+        // along its sides — the content reads as a card floating over
+        // the image rather than covering it edge to edge. A veil page
+        // always floats: its sheet is a see-through glass card.
+        (provider.backgroundImage || veilTheme) && !pageStyle.barePage ? styles.contentSheetFloating : null,
+        // Sheer Floating/Boxed: no glass, the content straight on the veil.
+        veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
+        // Typeset and Serenade: no content area; sections sit on the background colour.
+        pageStyle.barePage ? styles.contentSheetBare : null,
+        // Artist: the whole content inside one tall double-lined ring.
+        pageStyle.cards === "oval" ? ovalSheetStyle() : null,
+        // Torn Paper: a torn top, not rounded corners.
+        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
+        // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
+        pageStyle.pinnedBookBar ? styles.contentSheetPinnedBar : null,
+      ]}
+    >
+      {/* Torn Paper: the sheet's own top is torn, in the first band's colour. */}
+      {/* Artist: the ring's second hairline. */}
+      {pageStyle.cards === "oval" ? <OvalInnerRing /> : null}
+      {bandEdge(topPalette)}
+      {/* Posy's gingham and the other printed pages: under everything on the sheet. */}
+      {pageStyle.pagePattern ? (
+        <PagePattern pattern={pageStyle.pagePattern} accent={adaptiveAccentColor} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
+      ) : null}
+      {/* Cover: a bar of links to the main sections. Lounge: the
+          same links between two fine rules. */}
+      {pageStyle.jumpBar && pageStyle.jumpBarRuled ? (
+        <RuledJumpBar
+          sections={jumpTargets.map(({ key }) => key)}
+          sheet={sheetColour}
+          onJump={(section) => {
+            Haptics.selectionAsync().catch(() => {});
+            onScrollToSection(jumpTargets.find(({ key }) => key === section)?.ref.current ?? null);
+          }}
+        />
+      ) : pageStyle.jumpBar ? (
+        <View
+          style={[
+            styles.jumpBar,
+            { backgroundColor: adaptiveAccentColor },
+            squareCards && styles.squareCard,
+          ]}
+        >
+          {jumpTargets.map(({ key, ref }) => (
+            <TouchableOpacity
+              key={key}
+              style={styles.jumpBarItem}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                onScrollToSection(ref.current);
+              }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={tr('discover.page.goToA11y', { name: PAGE_SECTION_TITLES[key] })}
+            >
+              <Text
+                style={[styles.jumpBarText, { color: onAccentInk(adaptiveAccentColor).text }]}
+                numberOfLines={1}
+                // Several titles share one pill-shaped row, so at a
+                // larger text size they shrink to fit rather than
+                // ending in "…".
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {PAGE_SECTION_TITLES[key].toUpperCase()}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+
+      {/* Templates only, when Branding → Policy Pictures is Story:
+          their policy pictures as one story circle; a tap opens them full
+          screen, one page at a time. Classic keeps the round button on
+          the About card. */}
+      {pageStyle.key !== "classic" && policyPlacement === "top" && policyPages.length > 0 ? (
+        <View ref={policyPagesRef} collapsable={false}>
+          <PolicyStoryRings
+            urls={policyPages}
+            accent={adaptiveAccentColor}
+            sheet={OP.bg}
+            onOpen={() => onOpenPolicyStory(0)}
+          />
+        </View>
+      ) : null}
+
+      {order.map(key => (blocks[key] ? (
+        <View key={key} testID={`page-block-${key}`}>
+          {blocks[key]}
+        </View>
+      ) : null))}
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
