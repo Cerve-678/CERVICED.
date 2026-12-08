@@ -543,3 +543,10 @@ verify_jwt = true
 # checks the private link's key, or the signed-in client, itself.
 [functions.manage-booking]
 verify_jwt = false
+
+# The link in the sign-up confirmation email. Whoever clicks it isn't signed in
+# yet, so no gateway JWT check: the one-time token_hash in the link is what
+# Supabase Auth verifies. Without this entry a plain deploy turns the check on
+# and every confirmation link fails.
+[functions.confirm-email]
+verify_jwt = false
