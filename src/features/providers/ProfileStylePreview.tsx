@@ -22,6 +22,7 @@ import ProfileHeroBackdrop from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
+import { letterName } from "../../constants/nameCase";
 import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
@@ -254,8 +255,8 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra } = parseThemeKey(themeKey);
-  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase } = parseThemeKey(themeKey);
+  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra, nameCase);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
@@ -486,7 +487,7 @@ export function ProfileStylePreview({
                 style={[
                   styles.name,
                   pageStyle.heroNameFont
-                    ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, HERO_NAME_SIZE * scale, pickedNameFont(pageStyle, brandFont)) }
+                    ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, HERO_NAME_SIZE * scale, pickedNameFont(pageStyle, brandFont), pageStyle.nameCase ?? null) }
                     : {
                         color: heroText,
                         fontFamily: resolveProviderFontFamily(brandFont),
@@ -497,7 +498,7 @@ export function ProfileStylePreview({
                   heroIsDark && styles.textShadow,
                 ]}
               >
-                {name}
+                {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
               </Text>
             )}
             meta={

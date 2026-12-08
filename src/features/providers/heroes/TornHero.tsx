@@ -19,6 +19,8 @@ import { balancedLines } from "./ChromeText";
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Which band each section sits on: 0 the page colour, 1 near black, 2 a tint of the accent. */
 export const TORN_BANDS: Record<PageSectionKey, 0 | 1 | 2> = {
@@ -78,8 +80,8 @@ const LOGO_SIZE = 46;
 
 /** The name's lines and the one size they share: one line when it fits big,
  *  else two balanced lines, sized so the longest fits beside the logo. */
-export function tornNameLines(name: string): { lines: string[]; size: number } {
-  const whole = name.trim().replace(/\s+/g, " ").toUpperCase();
+export function tornNameLines(name: string, nameCase: NameCase | null = null): { lines: string[]; size: number } {
+  const whole = letterName(name.trim().replace(/\s+/g, " "), "upper", nameCase);
   const lines = whole.length <= 8 ? [whole] : balancedLines(whole, 2);
   const longest = Math.max(1, ...lines.map(l => l.length));
   // About 330pt beside the logo, at roughly 0.66 of the size per letter.
@@ -106,7 +108,8 @@ export function TornHero({
   /** Their Business Name Font for the big word, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
-  const { lines, size } = tornNameLines(name);
+  const nameCase = useHeroNameCase();
+  const { lines, size } = tornNameLines(name, nameCase);
   // The sticker's hard shadow in the top's own ink: dark on a pale top, white on a dark one.
   const sticker = heroText;
   const bigStyle: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.05), ...(pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null) };

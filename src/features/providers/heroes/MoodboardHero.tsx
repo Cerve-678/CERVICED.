@@ -16,6 +16,8 @@ import { HeroPhoto } from "../HeroPhoto";
 import { balancedLines } from "./ChromeText";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The four prints, as placed on the canvas's 320pt-wide board: left or
  *  right edge, top, size and tilt. The fourth is the round one. */
@@ -58,8 +60,8 @@ const TICK_ROOM = 30;
 /** The whole name in lowercase as the board sets it, for a board `width`
  *  wide: on one line while that keeps it big, otherwise split evenly onto
  *  two, both at the size the longer one fits. */
-export function moodboardNameLines(name: string, width: number): { lines: string[]; size: number } {
-  const text = name.trim().toLowerCase();
+export function moodboardNameLines(name: string, width: number, nameCase: NameCase | null = null): { lines: string[]; size: number } {
+  const text = letterName(name.trim(), "lower", nameCase);
   const room = Math.max(1, width - TICK_ROOM);
   const fit = (line: string) => Math.min(NAME_MAX, room / Math.max(1, line.length * JOST_ADVANCE));
   let lines = [text];
@@ -112,6 +114,7 @@ export function MoodboardHero({
   onBookNow?: (() => void) | undefined;
   onOpenPhoto?: ((index: number) => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const { paper, shadow } = moodboardPrint(sheetColour);
@@ -124,7 +127,7 @@ export function MoodboardHero({
   };
   const [boardWidth, setBoardWidth] = useState(0);
   const onBoardLayout = (e: LayoutChangeEvent) => setBoardWidth(Math.round(e.nativeEvent.layout.width));
-  const { lines: nameLines, size: nameSize } = moodboardNameLines(name, boardWidth);
+  const { lines: nameLines, size: nameSize } = moodboardNameLines(name, boardWidth, nameCase);
   // A second line hangs lower still, so the first stays where a one-line
   // name sits and doesn't climb onto the white of the prints.
   const extraDrop = nameLines.length > 1 ? Math.round(nameSize * (1.32 - 0.3)) : 0;
