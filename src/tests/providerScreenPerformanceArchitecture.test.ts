@@ -140,11 +140,7 @@ describe('provider screen performance contracts', () => {
     expect(clientele).not.toContain('marginBottom: BOTTOM_SAFE_GAP');
     expect(detail).toContain("const PROVIDER_IN_PROGRESS_PURPLE = '#7B2FBE'");
     expect(detail).toContain("color={P.accent} label={tr('providerBookings.detail.action.complete')}");
-    // The detail's sheets are PopSheets, which pad by the live system inset.
-    const popSheet = fs.readFileSync(path.join(__dirname, '..', 'components', 'PopSheet.tsx'), 'utf8');
-    expect(detail).toContain('<PopSheet visible={showInitRescheduleModal}');
-    expect(popSheet).toContain('const bottomInset = useSystemBottomInset();');
-    expect(popSheet).toContain('paddingBottom: bottomInset + 20');
+    expect(detail).toContain('paddingBottom: Math.max(40, insets.bottom + 16)');
     expect(detail).not.toContain('styles.modalOverlay, { paddingBottom:');
     expect(detail).not.toContain('styles.pickerModalWrap, { paddingBottom:');
     expect(clientele).not.toContain('anSt.pickerModalWrap, { paddingBottom:');
