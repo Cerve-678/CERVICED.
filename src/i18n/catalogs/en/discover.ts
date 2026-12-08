@@ -610,6 +610,7 @@ export const discover = {
   'discover.page.photoOfFull': 'Photo {n} of {total}. Tap to see it full size',
   'discover.page.coverPhoto': '{name} cover photo',
   'discover.page.locatedInLower': 'located in',
+  'discover.page.welcomeToMyPage': 'Welcome to my page',
   'discover.page.ratedA11y': 'Rated {rating}',
   'discover.page.myWorkLower': 'my work',
   'discover.page.fromPrice': 'from {price}',

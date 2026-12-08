@@ -594,6 +594,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.photoOfFull': 'Foto {n} de {total}. Toca para verla a tamaño completo',
   'discover.page.coverPhoto': 'Foto de portada de {name}',
   'discover.page.locatedInLower': 'ubicado en',
+  'discover.page.welcomeToMyPage': 'Bienvenidos a mi página',
   'discover.page.ratedA11y': 'Valoración {rating}',
   'discover.page.myWorkLower': 'mi trabajo',
   'discover.page.fromPrice': 'desde {price}',

@@ -460,6 +460,23 @@ export function PageSectionHeading({
           {title}
         </Text>
       );
+    case "tabPair": {
+      // Outline: a small outlined box set into the frame's top line (the page
+      // colour behind it breaks the line), a handwritten word in the accent
+      // beside tall narrow capitals in the ink. Policies reads capitals first,
+      // "BOOKING Policies", as on the booking site it's drawn from.
+      const [lead, rest] = pair;
+      const capsFirst = section === "policies" && !custom;
+      const script = capsFirst ? rest : lead;
+      const caps = capsFirst ? lead : rest;
+      return (
+        <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: ink, backgroundColor: palette.background }]}>
+          {capsFirst ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
+          {script ? <Text style={[headingStyles.tabScript, { color: accent }]}>{script}</Text> : null}
+          {!capsFirst && caps ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
+        </View>
+      );
+    }
     case "plannerTab":
       // Planner: a handwritten title on the left, a small caps label on the
       // right, a fine rule under both, like a diary page's heading.
@@ -1585,7 +1602,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "tabPair" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -3093,6 +3110,10 @@ const headingStyles = StyleSheet.create({
   galleryBand: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
   galleryTitle: { fontFamily: "GildaDisplay-Regular", fontSize: 14, lineHeight: 20, letterSpacing: 4.5, flexShrink: 1 },
   galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
+  // Outline: the box sits on the frame's top line (the frame's padding is 16).
+  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -34, marginBottom: 6, maxWidth: "92%" },
+  tabScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
+  tabCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),
