@@ -36,6 +36,7 @@ import {
   type PageStylePalette,
   SectionFrame,
   framesOwnSections,
+  barePageLineAccent,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -522,7 +523,7 @@ function OwnSectionText({ text, palette, ink }: { text: string; palette: Section
     <View style={styles.shortBoxGrid}>
       {items.map((item, index) => (
         // An item can repeat, so its place among the same words keeps the key unique.
-        <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.shortBox, { borderColor: ink.text }]}>
+        <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.shortBox, { borderColor: withAlpha(barePageLineAccent(palette.pageStyle, palette.accent, palette.background), 0.6) }]}>
           <Text style={[styles.shortBoxText, { color: ink.text }]} numberOfLines={2}>{item}</Text>
         </View>
       ))}

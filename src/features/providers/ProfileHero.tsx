@@ -986,7 +986,7 @@ function ProfileHeroLayoutBody({
         <>
           <View style={layout.sideRow}>
             <View testID="outline-logo-glow" style={[layout.outlineGlow, { shadowColor: accent, backgroundColor: withAlpha(accent, 0.18) }]}>
-              {renderLogo(96)}
+              {renderLogo(92)}
             </View>
             <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
@@ -2509,7 +2509,7 @@ const layout = StyleSheet.create({
   sideText: { flex: 1, alignItems: "center" },
   // Outline: a soft halo of the accent round the logo (the shadow is iOS's
   // glow; the tinted disc carries it on Android and the web).
-  outlineGlow: { padding: 6, borderRadius: 999, shadowOpacity: 0.6, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
+  outlineGlow: { width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", shadowOpacity: 0.6, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
   outlineText: { flex: 1 },
   outlineWelcome: { fontFamily: "Jost-Light", fontSize: 9, letterSpacing: 2.5 },
   outlineScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 56, lineHeight: 66, marginTop: 2 },

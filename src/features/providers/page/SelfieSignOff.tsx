@@ -63,7 +63,7 @@ const PHONE_H = 118;
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, marginBottom: 24 },
   wrapCentred: { justifyContent: 'center' },
-  phones: { width: PHONE_W * 2 - 6, height: PHONE_H + 14 },
+  phones: { width: PHONE_W * 2 - 6, height: PHONE_H + 14, marginLeft: 8 },
   phone: { position: 'absolute', width: PHONE_W, height: PHONE_H, borderRadius: 14, borderWidth: 3, overflow: 'hidden' },
   phoneBack: { left: 0, top: 8, transform: [{ rotate: '-10deg' }] },
   phoneFront: { left: PHONE_W - 12, top: 0, transform: [{ rotate: '6deg' }] },

@@ -2,7 +2,8 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { getPageStyle } from '../constants/pageStyles';
 import { View } from 'react-native';
-import { PageSectionHeading, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import { PageSectionHeading, barePageLineAccent, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import { contrastRatio } from '../constants/providerThemes';
 import { ProfileHeroLayout } from '../features/providers/ProfileHero';
 import { ProviderOwnSections } from '../features/providers/ProviderProfileSections';
 import { normalizeOwnSections } from '../features/providers/ownSections';
@@ -72,5 +73,12 @@ describe('Outline\'s short lists as little boxes', () => {
     const list = normalizeOwnSections({ keyInfo: 'No makeup\nArrive on time' });
     const classic = { ...palette('#F5EEE9'), pageStyle: getPageStyle('classic') };
     expect(render(<ProviderOwnSections sections={list} palette={classic} providerName="Mia" />).queryAllByTestId('short-line-box')).toHaveLength(0);
+  });
+});
+
+describe('Outline\'s fine lines', () => {
+  it('lift a black accent until the frames, boxes and circles read on a black page', () => {
+    const line = barePageLineAccent(getPageStyle('outline'), '#000000', '#000000');
+    expect(contrastRatio(line, '#000000')).toBeGreaterThanOrEqual(3);
   });
 });

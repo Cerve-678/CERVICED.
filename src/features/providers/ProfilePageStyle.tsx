@@ -221,7 +221,10 @@ export function sectionAccent(palette: PageStylePalette, minContrast = 3): strin
  *  moved until it reads there at 3:1. On a page with a content area the
  *  accent is kept as it is, so the styles drawn on a sheet don't change. */
 export function barePageLineAccent(style: PageStyle | undefined, accent: string, ground: string): string {
-  return style?.barePage && isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
+  // Outline is all fine lines in the accent on the page, so they're lifted the
+  // same way (a black accent on a black page would leave no frames at all).
+  const lifts = style?.barePage || style?.key === "outline";
+  return lifts && isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
 }
 
 /** Storefront's quiet overline: the ink half way to the page, deepened until
@@ -470,7 +473,7 @@ export function PageSectionHeading({
       const script = capsFirst ? rest : lead;
       const caps = capsFirst ? lead : rest;
       return (
-        <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: ink, backgroundColor: palette.background }]}>
+        <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: withAlpha(barePageLineAccent(style, palette.accent, palette.background), 0.6), backgroundColor: palette.background }]}>
           {capsFirst ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
           {script ? <Text style={[headingStyles.tabScript, { color: accent }]}>{script}</Text> : null}
           {!capsFirst && caps ? <Text style={[headingStyles.tabCaps, { color: ink }]}>{caps.toUpperCase()}</Text> : null}
@@ -1550,7 +1553,8 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
 
 /** Velvet frames the price list; Serenade places it straight on the page. */
 export function boxesServices(style: PageStyle | undefined): boolean {
-  return style?.cards === "velvetTab" && style.key !== "serenade";
+  // Outline frames its price list like every other section (owner, 2026-12-08).
+  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline";
 }
 
 /**
@@ -3110,8 +3114,8 @@ const headingStyles = StyleSheet.create({
   galleryBand: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
   galleryTitle: { fontFamily: "GildaDisplay-Regular", fontSize: 14, lineHeight: 20, letterSpacing: 4.5, flexShrink: 1 },
   galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
-  // Outline: the box sits across the frame's top line (the outline card's paddingTop is 30, the box about 38 tall).
-  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -49, marginBottom: 6, maxWidth: "92%" },
+  // Outline: the box sits across the frame's top line (legendWrap pins it 16 above the line; the box is about 40 tall).
+  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -4, maxWidth: "92%" },
   tabScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
   tabCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
