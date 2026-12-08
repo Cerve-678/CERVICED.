@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { PageSectionHeading, barePageLineAccent, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { contrastRatio } from '../constants/providerThemes';
 import { ProfileHeroLayout } from '../features/providers/ProfileHero';
-import { ProviderContactSection, ProviderOpeningHoursSection, ProviderOwnSections } from '../features/providers/ProviderProfileSections';
+import { ProviderContactSection, ProviderOpeningHoursSection, ProviderOwnSections, ProviderPortfolioSection } from '../features/providers/ProviderProfileSections';
 import { normalizeOwnSections } from '../features/providers/ownSections';
 
 const palette = (background: string): PageStylePalette => ({
@@ -130,5 +130,14 @@ describe('Outline\'s contact in the half-width frame', () => {
     );
     const value = root.getByText('@halo.lashandbrow ›');
     expect(value.props['numberOfLines']).toBe(2);
+  });
+});
+
+describe('Outline\'s photos title', () => {
+  it('has the whole row, so its box is never squeezed beside "See all"', () => {
+    const items = [1, 2, 3, 4, 5].map(n => ({ id: `p${n}`, image_url: `p${n}.jpg` })) as never;
+    const root = render(<ProviderPortfolioSection items={items} palette={palette('#F5EEE9')} onOpenImage={() => {}} />);
+    const wrap = root.getByTestId('portfolio-styled-heading');
+    expect(StyleSheet.flatten(wrap.props['style'])).toEqual(expect.objectContaining({ flexGrow: 1 }));
   });
 });

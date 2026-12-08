@@ -56,6 +56,12 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-08 (a client's "Did you book?" note can be saved against a listing)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261208120000 | `external_bookings_accept_listings` | **APPLIED 2026-12-08** on the owner's "apply", via `supabase db query --linked -f`, in one transaction with its `schema_migrations` row. Live max before `20261207150000` and the policy's WITH CHECK md5 `0677c4ed…`, both re-checked at apply time; no open branch has a newer migration. Forced-rollback dry run first; live unchanged after it. Verified live: version recorded (live max), new WITH CHECK md5 `75d2e61f…` with the listing branch, still 3 policies on the table. Rolled-back check as a real client after applying: active listing accepted; a live provider who isn't link-only and another client's id refused (42501); nothing kept. Widens `client_external_bookings_insert_own`: alongside a live link-only provider, it accepts an active, unclaimed, scraped listing (`getDirectoryListings`' scope). Security review: OK. |
+
 ### Applied 2026-12-07 (service search leaves names with numbers as typed)
 
 | Version | Name | Status |

@@ -777,7 +777,12 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             inside a card, so it keeps its own Text; a page style draws its
             own heading here. */}
         {palette.pageStyle && palette.pageStyle.heading !== "plain" ? (
-          <View style={styles.portfolioStyledHeading}>
+          <View
+            testID="portfolio-styled-heading"
+            // Outline's boxed title takes the row and centres in it, so it's
+            // never squeezed beside "See all".
+            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading]}
+          >
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
         ) : (
@@ -1207,6 +1212,7 @@ const styles = StyleSheet.create({
   loadingLineShort: { width: "68%" },
   portfolioHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   portfolioStyledHeading: { flexShrink: 1, paddingTop: 16 },
+  portfolioTabHeading: { flexGrow: 1 },
   portfolioSeeAll: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12 },
   portfolioLoadError: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, marginTop: 10, marginBottom: 8 },
   columns: { flexDirection: "row", gap: COLUMN_GAP },

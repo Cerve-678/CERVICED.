@@ -1,6 +1,7 @@
 import {
   bookedOnLabel,
   bookingSiteName,
+  externalBookingCanMessage,
   externalBookingStart,
   splitExternalBookings,
 } from '../features/bookings/externalBookings';
@@ -49,5 +50,25 @@ describe('bookingSiteName', () => {
 
   it('builds the tag text', () => {
     expect(bookedOnLabel('https://fresha.com/x')).toBe('Booked on Fresha');
+  });
+});
+
+describe('externalBookingCanMessage', () => {
+  const live = {
+    id: 'p1', slug: 'p1', display_name: 'Lash Studio', logo_url: null, logo_framing: null,
+    location_text: 'Leeds', business_type: null, external_booking_url: 'https://fresha.com/a/x',
+    is_listing: false,
+  };
+
+  it('a provider no longer on CERVICED cannot be messaged', () => {
+    expect(externalBookingCanMessage(null)).toBe(false);
+  });
+
+  it('a listing cannot be messaged', () => {
+    expect(externalBookingCanMessage({ ...live, is_listing: true })).toBe(false);
+  });
+
+  it('a live provider can be messaged', () => {
+    expect(externalBookingCanMessage(live)).toBe(true);
   });
 });

@@ -136,11 +136,14 @@ import { pageJumpTargets, wantsSectionLinks } from "../../features/providers/pag
 import { shouldShowBookingCta } from "../../features/providers/bookingCtaVisibility";
 import { openExternalBookingPage, waitUntilBackFromBrowser } from "../../features/providers/externalBookingLink";
 import {
+  listingAsksDidYouBook,
   listingCategoryLabel,
+  listingDidYouBookServices,
   listingInstagramUrl,
   listingLink,
   listingNotice,
   listingServiceKind,
+  listingViewerCanSave,
 } from "../../features/providers/directoryListings";
 import { ListingInitialBadge } from "../../components/ListingInitialBadge";
 import { JoinNudgeBar, JoinNudgeSideToast } from "../../features/providers/JoinNudgeBar";
@@ -864,10 +867,17 @@ const LISTING_HERO = {
 function UnclaimedProviderView({
   provider,
   currentUserId,
+  canAskDidYouBook,
+  onOpenPageThenAsk,
   onClaim,
 }: {
   provider: DirectoryListingDetail;
   currentUserId: string | null | undefined;
+  /** The viewer can save a "Did you book?" note (signed in, client hat). */
+  canAskDidYouBook: boolean;
+  /** Opens the page in the in-app browser and asks "Did you book?" once the
+   *  client is back — the same flow as a link-only provider's Book. */
+  onOpenPageThenAsk: (url: string) => void;
   onClaim: () => void;
 }) {
   // Re-render when the language changes (the text below uses tr()).
@@ -886,6 +896,10 @@ function UnclaimedProviderView({
   const openLink = () => {
     if (!link) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (listingAsksDidYouBook(link, canAskDidYouBook)) {
+      onOpenPageThenAsk(link.url);
+      return;
+    }
     const opening = link.opensInApp ? openExternalBookingPage(link.url) : Linking.openURL(link.url);
     opening.catch((error: unknown) => {
       logger.error("[ProviderProfile] listing link failed to open", error);
@@ -1327,7 +1341,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  const { theme } = useTheme();
+  const { theme, palette: appPalette } = useTheme();
   // Measured per render, not captured at module load: the offers panel rests
   // one panel-width offscreen and the full-screen image modal pages by width.
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -1338,6 +1352,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // unresolved or failed lookup stays `undefined` so the hook retains its
   // authenticated fallback check.
   const { myProviderId, myProviderIdStatus, hatState } = useAuth();
+  // Who's signed in, for a directory listing's page (see listingViewerId).
+  const { session } = useAuth();
   const viewerOwnershipHint =
     myProviderIdStatus === "resolved" ? myProviderId : undefined;
   const {
@@ -1404,6 +1420,10 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const reportReview = useReportReview(hatState.active);
   const canSaveProvider =
     viewerChecked && canBookProvider && providerDbId !== null && !viewingOtherAsProvider;
+  // A listing page doesn't load the profile viewer context (that's for a real
+  // provider row), so who's signed in comes from the session.
+  const listingViewerId = currentUserId ?? session?.user?.id ?? null;
+  const listingCanSave = listingViewerCanSave(listingViewerId, hatState.active);
 
   // Link-only provider (booking_mode 'external'): Book opens their own page,
   // and there's no price list, rating or reviews on this profile.
@@ -2719,24 +2739,41 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // from their page we ask whether they booked, so the booking can sit in
   // their Upcoming list. Not asked of the owner previewing their own link, or
   // of a signed-out browser (there's nowhere to save the answer).
+  // Opens a booking page in the in-app browser and, once the client is back,
+  // asks "Did you book?" when `ask` is true. Shared by link-only profiles and
+  // directory listings, so both get the same sheet at the same moment.
+  const openPageThenAskDidYouBook = useCallback(
+    (url: string, ask: boolean) =>
+      openExternalBookingPage(url)
+        .then(waitUntilBackFromBrowser)
+        .then(() => {
+          if (!ask) return;
+          // Let the browser sheet finish dismissing — iOS drops a modal
+          // presented in the same tick another is closing.
+          setTimeout(() => {
+            setDidYouBookKey(k => k + 1);
+            setDidYouBookVisible(true);
+          }, 400);
+        }),
+    [],
+  );
+
   const continueToLinkOnlyBooking = useCallback((url: string) => {
     recordStat("book_tap");
-    openExternalBookingPage(url)
-      .then(waitUntilBackFromBrowser)
-      .then(() => {
-        if (!canSaveProvider) return;
-        // Let the browser sheet finish dismissing — iOS drops a modal
-        // presented in the same tick another is closing.
-        setTimeout(() => {
-          setDidYouBookKey(k => k + 1);
-          setDidYouBookVisible(true);
-        }, 400);
-      })
-      .catch((error: unknown) => {
-        logger.error('[ProviderProfile] external booking link failed to open', error);
-        Alert.alert(tr('discover.profile.bookingLinkFailed'), tr('discover.profile.tryAgainMoment'));
-      });
-  }, [recordStat, canSaveProvider]);
+    openPageThenAskDidYouBook(url, canSaveProvider).catch((error: unknown) => {
+      logger.error('[ProviderProfile] external booking link failed to open', error);
+      Alert.alert(tr('discover.profile.bookingLinkFailed'), tr('discover.profile.tryAgainMoment'));
+    });
+  }, [recordStat, canSaveProvider, openPageThenAskDidYouBook]);
+
+  // A listing's booking page or website (the listing view only calls this
+  // when listingAsksDidYouBook says to ask).
+  const openListingPageThenAsk = useCallback((url: string) => {
+    openPageThenAskDidYouBook(url, true).catch((error: unknown) => {
+      logger.error('[ProviderProfile] listing link failed to open', error);
+      Alert.alert(tr('discover.profile.pageOpenFailed'), tr('discover.profile.tryAgainMoment'));
+    });
+  }, [openPageThenAskDidYouBook]);
 
   const openLinkOnlyBooking = useCallback(() => {
     const url = provider?.externalBookingUrl;
@@ -2750,9 +2787,11 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 
   const handleDidYouBookSubmit = useCallback(
     async (result: DidYouBookResult) => {
-      if (!providerDbId) return;
+      // A link-only provider's row, or a directory listing's.
+      const entryProviderId = providerDbId ?? unclaimedProvider?.id ?? null;
+      if (!entryProviderId) return;
       try {
-        await addMyExternalBooking({ providerId: providerDbId, ...result });
+        await addMyExternalBooking({ providerId: entryProviderId, ...result });
       } catch (error) {
         showAlert(
           tr('discover.profile.addExternalFailed'),
@@ -2777,7 +2816,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         );
       }, 400);
     },
-    [providerDbId, showAlert, showConfirm, navigation],
+    [providerDbId, unclaimedProvider?.id, showAlert, showConfirm, navigation],
   );
 
   const handleQuickBook = useCallback(
@@ -3556,9 +3595,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     // one case where !provider is expected, not an error.
     if (!loading && unclaimedProvider) {
       return (
+        <>
         <UnclaimedProviderView
           provider={unclaimedProvider}
-          currentUserId={currentUserId}
+          currentUserId={listingViewerId}
+          canAskDidYouBook={listingCanSave}
+          onOpenPageThenAsk={openListingPageThenAsk}
           onClaim={() => {
             // ClaimProvider is a root-stack screen, several levels above
             // wherever this tab screen sits — navigating via the root ref
@@ -3573,6 +3615,29 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             }
           }}
         />
+        {/* The same "Did you book?" sheet and dialogs as a link-only
+            provider's profile. */}
+        {listingCanSave && (
+          <DidYouBookSheet
+            key={didYouBookKey}
+            visible={didYouBookVisible}
+            providerName={unclaimedProvider.displayName}
+            logoUrl={unclaimedProvider.logoUrl}
+            services={listingDidYouBookServices(unclaimedProvider.customServiceType, unclaimedProvider.serviceCategory)}
+            accentColor={appPalette.accent}
+            tokens={{
+              text: appPalette.text,
+              sub: appPalette.sub,
+              border: appPalette.border,
+              surface: appPalette.surface,
+              bg: appPalette.bg,
+            }}
+            onSubmit={handleDidYouBookSubmit}
+            onClose={() => setDidYouBookVisible(false)}
+          />
+        )}
+        <DialogHost />
+        </>
       );
     }
     // Show skeleton while loading, error text only when not found

@@ -12,6 +12,7 @@ import { veilAccent, veilPageTheme } from "../heroes/SheerHero";
 import {
   customTextStyle,
   isBanded,
+  isSolidHex,
   onAccentInk,
   sectionBand,
   servicesSitOnPage,
@@ -22,6 +23,7 @@ import { BUSINESS_TYPE_LABEL } from "../profilePresentation";
 import type { ProviderProfileData } from "../profileTypes";
 import { getPageStyle, policyPicturePlacement } from "../../../constants/pageStyles";
 import {
+  accentOnSheet,
   isDarkColor,
   parseThemeKey,
   readableProfileAccent,
@@ -45,7 +47,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // the policy layout and the logo frame, on top of the colours. Classic is
   // the profile exactly as it was.
   const themeParts = parseThemeKey(provider?.profileTheme);
-  const pageStyle = getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.styleExtra, themeParts.nameCase);
+  const pageStyle = getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.styleExtra, themeParts.nameCase, themeParts.selfies);
   // Branding → Custom's text font, laid over the page's body text; null on
   // every other style, which keeps Jura.
   const bodyFont = customTextStyle(pageStyle);
@@ -82,7 +84,13 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // When both the cards and the content area are dark, a dark custom accent
   // has no visible surface to sit on. Lift it enough to work as both a link
   // colour and a filled control with dark ink.
-  const adaptiveAccentColor = readableProfileAccent(accentForStyle, OP.bg, OP.card);
+  const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
+  // With no content area the page itself is what the Book buttons and links
+  // sit on, so the accent must read on it too (Outline, 2026-12-08: a brown
+  // accent on its own brown page). Only ever lifted, never lowered.
+  const adaptiveAccentColor = pageStyle.barePage && isSolidHex(readableAccent) && isSolidHex(OP.bg)
+    ? accentOnSheet(readableAccent, OP.bg, 3)
+    : readableAccent;
   // Recommend's badge on the logo wears this page's colours.
   const recommendBadgeTheme: RecommendBadgeTheme = {
     card: OP.card,
