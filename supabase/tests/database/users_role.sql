@@ -7,6 +7,7 @@ BEGIN;
 DO $$
 DECLARE
   v_id uuid := gen_random_uuid();
+  v_pro uuid := tests.make_user('Pro', 'provider');
 BEGIN
   INSERT INTO auth.users (id, email, aud, role) VALUES (v_id, 'no.role@test.invalid', 'authenticated', 'authenticated');
   INSERT INTO public.users (id, email, name) VALUES (v_id, 'no.role@test.invalid', 'No Role');
@@ -15,7 +16,7 @@ BEGIN
 
   PERFORM tests.refuses(format('UPDATE public.users SET role = %L WHERE id = %L', 'client', v_id),
     'users_role_check', '''client'' is still not a role');
-  PERFORM tests.ok((SELECT role FROM public.users WHERE id = tests.make_user('Pro', 'provider')) = 'provider',
+  PERFORM tests.is((SELECT role FROM public.users WHERE id = v_pro), 'provider',
     'a provider account keeps its role');
 END $$;
 
