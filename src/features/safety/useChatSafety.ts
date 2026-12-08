@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import type { DialogButton, DialogPlacement } from '../../components/AppDialog';
 import {
@@ -12,15 +12,15 @@ import { logger } from '../../utils/logger';
 import { toUserMessage } from '../../utils/userFacingError';
 import { reportDeviceContext } from './reportContext';
 import { tr } from '../../i18n/translate';
+import type { FloatingSheetAction } from '../../components/FloatingSheet';
 
 interface ChatDialogs {
   showConfirm: (title: string, message: string | undefined, buttons: DialogButton[], placement?: DialogPlacement) => void;
   showAlert: (title: string, message?: string, placement?: DialogPlacement) => void;
 }
 
-// A dialog button closes its dialog straight after running, so a second
-// dialog opened from inside one would be closed with it. Open it after the
-// first has gone.
+// A dialog or sheet closes straight after a choice, so a second one opened
+// from inside it would be closed with it. Open it after the first has gone.
 const NEXT_DIALOG_DELAY_MS = 350;
 
 /**
@@ -107,19 +107,29 @@ export function useChatSafety({
     );
   }, [conversationId, otherName, sendReport, showConfirm]);
 
-  /** The header "⋯" menu: report the other person, and block or unblock them. */
+  /** The header "⋯" menu: report the other person, and block or unblock
+   *  them. It's the client booking detail's floating ⋯ sheet; render it with
+   *  `<FloatingActionSheet {...chatMenu} />`. */
+  const [menuOpen, setMenuOpen] = useState(false);
   const openChatMenu = useCallback(() => {
     if (!conversationId) return;
-    Haptics.selectionAsync().catch(() => {});
-    const later = (fn: () => void) => () => { setTimeout(fn, NEXT_DIALOG_DELAY_MS); };
-    showConfirm(otherName, undefined, [
-      { text: tr('shared.newc2.reportName', { name: otherName }), style: 'destructive', onPress: later(confirmReportPerson) },
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setMenuOpen(true);
+  }, [conversationId]);
+  const closeChatMenu = useCallback(() => setMenuOpen(false), []);
+
+  const chatMenu = useMemo(() => {
+    // The sheet closes first; a confirm opened straight away would be a second
+    // Modal presenting while the first is still leaving.
+    const thenOpen = (fn: () => void) => () => { setMenuOpen(false); setTimeout(fn, NEXT_DIALOG_DELAY_MS); };
+    const actions: FloatingSheetAction[] = [
+      { key: 'report', icon: 'flag-outline', title: tr('shared.newc2.reportName', { name: otherName }), onPress: thenOpen(confirmReportPerson) },
       blockedByMe
-        ? { text: tr('shared.newc2.unblockName', { name: otherName }), onPress: () => { void setBlocked(false); } }
-        : { text: tr('shared.newc2.blockName', { name: otherName }), style: 'destructive', onPress: later(confirmBlock) },
-      { text: tr('common.cancel'), style: 'cancel' },
-    ]);
-  }, [blockedByMe, confirmBlock, confirmReportPerson, conversationId, otherName, setBlocked, showConfirm]);
+        ? { key: 'unblock', icon: 'lock-open-outline', title: tr('shared.newc2.unblockName', { name: otherName }), onPress: () => { setMenuOpen(false); void setBlocked(false); } }
+        : { key: 'block', icon: 'ban-outline', title: tr('shared.newc2.blockName', { name: otherName }), onPress: thenOpen(confirmBlock) },
+    ];
+    return { visible: menuOpen, onClose: closeChatMenu, actions };
+  }, [blockedByMe, closeChatMenu, confirmBlock, confirmReportPerson, menuOpen, otherName, setBlocked]);
 
   /** Press and hold on a message from the other person. */
   const confirmReportMessage = useCallback((messageId: string) => {
@@ -136,5 +146,5 @@ export function useChatSafety({
 
   const unblock = useCallback(() => { void setBlocked(false); }, [setBlocked]);
 
-  return { blockedByMe, openChatMenu, confirmReportMessage, unblock };
+  return { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, unblock };
 }

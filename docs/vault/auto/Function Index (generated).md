@@ -5,9 +5,9 @@
 
 #generated
 
-**4953 functions** across **771 files**.
+**4957 functions** across **772 files**.
 
-### `src/components/` (34)
+### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -19,6 +19,7 @@
 - `CoachMarkTour.tsx` — advance · **CoachMarkTour** · goBack · goToStep · halo · skip · tap
 - `DynamicText.tsx` — **DynamicText**
 - `ErrorBoundary.tsx` — component · DefaultFallback
+- `FloatingSheet.tsx` — **FloatingActionSheet** · **FloatingSheet**
 - `FocusAwareStatusBar.tsx` — **FocusAwareStatusBar** · reassert
 - `FramedLogo.tsx` — **FramedLogo** · **LogoCircle**
 - `FreezeWhenFar.tsx` — **FreezeWhenFar**
@@ -413,7 +414,7 @@
 
 ### `src/features/safety/` (3)
 - `reportContext.ts` — **reportDeviceContext**
-- `useChatSafety.ts` — confirmBlock · confirmReportMessage · confirmReportPerson · later · openChatMenu · sendReport · setBlocked · unblock · **useChatSafety**
+- `useChatSafety.ts` — chatMenu · closeChatMenu · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · sendReport · setBlocked · thenOpen · unblock · **useChatSafety**
 - `useReportReview.ts` — sendReport · **useReportReview**
 
 ### `src/features/social/` (12)
