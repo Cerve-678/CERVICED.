@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  Claude session on feat/loyalty-card — applying 20261208200000_loyalty_cards (2026-12-08)
 ```
 
 ### Pending 2026-12-08 (artist loyalty cards)
