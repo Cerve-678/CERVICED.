@@ -118,8 +118,10 @@ BEGIN
   RETURN v_id;
 END $$;
 
+-- Fixture lookups read as the tables' owner (SECURITY DEFINER), so they give
+-- the same answer whoever is signed in when a test builds its request.
 CREATE FUNCTION tests.service_of(p_provider_id uuid) RETURNS uuid
-LANGUAGE sql AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT id FROM public.services WHERE provider_id = p_provider_id ORDER BY created_at LIMIT 1
 $$;
 
@@ -159,6 +161,6 @@ BEGIN
 END $$;
 
 CREATE FUNCTION tests.provider_user(p_provider_id uuid) RETURNS uuid
-LANGUAGE sql AS $$ SELECT user_id FROM public.providers WHERE id = p_provider_id $$;
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT user_id FROM public.providers WHERE id = p_provider_id $$;
 
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tests TO anon, authenticated, service_role;

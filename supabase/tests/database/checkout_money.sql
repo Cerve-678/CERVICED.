@@ -27,6 +27,20 @@ LANGUAGE sql AS $$
    WHERE r.label = p_label ORDER BY b.booking_time LIMIT 1
 $$;
 
+-- ── What a signed-in client can see ─────────────────────────────────────────
+DO $$
+DECLARE
+  v_provider uuid := tests.make_provider();
+  v_service uuid := tests.service_of(v_provider);
+BEGIN
+  PERFORM tests.sign_in(tests.make_user('Zed'));
+  PERFORM tests.ok(EXISTS (SELECT 1 FROM public.providers WHERE id = v_provider),
+    'a signed-in client can see a live provider');
+  PERFORM tests.ok(EXISTS (SELECT 1 FROM public.services WHERE id = v_service),
+    'and that provider''s active service');
+  PERFORM tests.sign_out();
+END $$;
+
 -- ── Pay in full ─────────────────────────────────────────────────────────────
 SELECT tests.is(
   tests.checkout('full', tests.make_user('Ada'), jsonb_build_array(tests.item(tests.make_provider()))),
