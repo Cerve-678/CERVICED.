@@ -358,6 +358,24 @@ describe('booking confirmation money', () => {
     expect(html).toContain('£73.00');
   });
 
+  it('says a booking the provider added is theirs to pay at the appointment, booked in by them', () => {
+    const { html } = bookingConfirmationEmail({
+      ...BOOKING,
+      serviceCharge: 0,
+      amountPaid: 0,
+      paymentType: 'full',
+      paymentStatus: 'pending',
+      addedByProvider: true,
+    });
+    expect(html).toContain('Due at appointment');
+    expect(html).not.toContain('Awaiting payment');
+    // No "Paid £0.00" row: nothing was ever going to be paid through CERVICED.
+    expect(html).not.toMatch(/>Paid<\/td>/);
+    expect(html).toMatch(/>Due at Appointment<\/td>\s*<td[^>]*>£73\.00</);
+    expect(html).toContain('Amara Lash Studio booked you in on CERVICED.');
+    expect(html).not.toContain('because you booked on CERVICED');
+  });
+
   // Link-only pros book on their own page: nothing sent to them may tell them
   // to add services, prices or availability, which they don't have here.
   it.each([
