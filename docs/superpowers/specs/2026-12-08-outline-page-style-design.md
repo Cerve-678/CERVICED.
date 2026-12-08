@@ -79,3 +79,16 @@ is **Outline**. The owner can rename it.
 This is built before section ordering (`feat/page-section-order`), as its own
 PR. When section ordering lands, the sign-off is a fixed foot like Latte's
 Book bar, and contact and hours stay one block.
+
+## Changes after launch (owner, 2026-12-08, after #1105)
+
+- The selfie sign-off is on **every** page style ("add selfie stuff to all
+  layouts"), switched in Branding → Layout whatever the style. It's stored as a
+  ninth `profile_theme` part (`selfies`), not Outline's seventh part. An Outline
+  page saved with the old seventh-part `selfies` still reads as on. On banded
+  styles (Latte, Torn Paper) it's the last band, in the pour's deepest shade.
+- Outline has **no content area** (`barePage`): its frames sit on the page's own
+  colour. On bare pages the accent is lifted to 3:1 against the page, so Book
+  and Get in touch buttons show.
+- The handwritten first word of the name has a taller line, so it isn't cut
+  off, and the capitals sit right under it.

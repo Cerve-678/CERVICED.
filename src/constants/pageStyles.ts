@@ -1210,9 +1210,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // taken, so Outline. The grey look of the original is Outline with the
   // Grey & Black colour set.
   {
-    key: 'outline', name: 'Outline', description: 'Your sections in fine frames, each title in a box on the line, handwriting with tall capitals, and an optional selfie sign-off',
+    key: 'outline', name: 'Outline', description: 'Your sections in fine frames, each title in a box on the line, handwriting with tall capitals',
     heading: 'tabPair', cards: 'outline', policies: 'circleRow', logo: 'circle',
-    hero: 'glowWelcome', aboutInHero: false,
+    hero: 'glowWelcome', barePage: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     framedHoursContact: true, shortLineBoxes: true, buttonShape: 'square',
   },
@@ -1308,14 +1308,18 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, selfies = false): PageStyle {
+  const style = pageStyleWithExtra(key, custom, monogram, styleExtra);
+  // Branding → Layout's selfie sign-off, on any style (owner, 2026-12-08).
+  return selfies ? { ...style, selfieSignOff: true } : style;
+}
+
+function pageStyleWithExtra(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
   const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
   // Typeset can take Serenade's script titles in place of its heavy caps
   // (owner, 2026-12-02: "the Serenade text choice for the sections").
   if (style.key === 'typeset' && styleExtra) return { ...style, heading: 'scriptTab' };
-  // Outline's selfie sign-off at the foot (owner, 2026-12-08: "can be optional").
-  if (style.key === 'outline' && styleExtra) return { ...style, selfieSignOff: true };
   const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
 }

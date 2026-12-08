@@ -5,7 +5,7 @@
 
 #generated
 
-**4902 functions** across **767 files**.
+**4904 functions** across **767 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -54,7 +54,7 @@
 - `customPageStyle.ts` — **customHeadingFont** · **customPageStyle** · **customTextFont** · **encodeCustomChoices** · isCustomLayout · **matchingFontSet** · **matchingLook** · **parseCustomChoices** · **partsOf** · pick · sameParts · **withPart**
 - `hairTypes.ts` — **hairTypeFamily** · **hairTypeLabel** · **hasHairFamily**
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
-- `pageStyles.ts` — **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters**
+- `pageStyles.ts` — **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · pageStyleWithExtra · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
@@ -402,7 +402,7 @@
 - `ProviderPageHero.tsx` — ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor
-- `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner · selfiePhotos
+- `ProviderPageSheet.tsx` — cheapest · footer · ProviderPageSheetInner · selfiePhotos · signOffPalette
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `shortLineItems.ts` — **shortLineItems**
 - `useSheetTop.ts` — onSheetTop · **useSheetTop**

@@ -1,3 +1,4 @@
+import { contrastRatio } from '../constants/providerThemes';
 import { buildProviderPagePalette } from '../features/providers/page/providerPagePalette';
 import type { ProviderProfileData } from '../features/providers/profileTypes';
 
@@ -60,5 +61,18 @@ describe('buildProviderPagePalette', () => {
     expect(palette.cardBlurTint).toBe('light');
     expect(palette.cardBlurIntensity).toBe(25);
     expect(palette.sectionPalette.cardBackground).toBe(palette.cardBg);
+  });
+});
+
+describe('the accent on a page with no content area', () => {
+  it('lifts until filled buttons read on the page itself (Outline on its own brown)', () => {
+    const palette = buildProviderPagePalette(provider({ profileTheme: 'app|#F5F1EC|blend|rounded|outline', accentColor: '#4A2C20' }));
+    expect(palette.pageStyle.barePage).toBe(true);
+    expect(contrastRatio(palette.adaptiveAccentColor, palette.OP.bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('leaves an accent that already reads as it was picked', () => {
+    const palette = buildProviderPagePalette(provider({ profileTheme: 'app|#F5F1EC|blend|rounded|outline', accentColor: '#F2D7DD' }));
+    expect(palette.adaptiveAccentColor).toBe('#F2D7DD');
   });
 });

@@ -73,6 +73,7 @@ import {
   boxesServices,
   inkRowBox,
   inkRowBookWord,
+  isSolidHex,
 } from "./ProfilePageStyle";
 import { OutlineNumber } from "./heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "./heroes/DesktopHero";
@@ -254,15 +255,20 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra } = parseThemeKey(themeKey);
-  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, selfies } = parseThemeKey(themeKey);
+  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra, selfies);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
   const veilTheme = pageStyle.veilPage ? veilPageTheme(baseTheme) : null;
   const OP = veilTheme ?? (pageStyle.barePage ? { ...baseTheme, bg: gradient[0] ?? baseTheme.hero } : baseTheme);
   const accentForStyle = veilTheme ? veilAccent(rawAccent) : rawAccent;
-  const accent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
+  const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
+  // As on the real page (providerPagePalette): with no content area the
+  // accent must read on the page itself.
+  const accent = pageStyle.barePage && isSolidHex(readableAccent) && isSolidHex(OP.bg)
+    ? accentOnSheet(readableAccent, OP.bg, 3)
+    : readableAccent;
   const squareCards = shape === "square";
 
   // As ProviderProfileScreen works them out.

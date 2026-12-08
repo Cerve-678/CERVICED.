@@ -78,7 +78,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none',
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', selfies: false,
     });
   });
 
@@ -1682,8 +1682,8 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
-    // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page.
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead']);
+    // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page. Outline (12-08) neither: owner, "I don't want content area backdrop".
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead', 'outline']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);
@@ -1980,20 +1980,43 @@ describe('Letterhead (owner, 2026-12-04: "d should be a different branding templ
 });
 
 describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
-  it('saves the selfie sign-off as Outline\'s own extra and reads it back', () => {
-    const key = encodeThemeKey('app', undefined, undefined, undefined, 'outline', undefined, undefined, undefined, true);
-    expect(key.split('|')[6]).toBe('selfies');
-    expect(parseThemeKey(key).styleExtra).toBe(true);
-    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'outline')).styleExtra).toBe(false);
-    // Typeset's word doesn't switch Outline's on, nor the other way round.
-    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|outline|melt|script`).styleExtra).toBe(false);
-    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|typeset|melt|selfies`).styleExtra).toBe(false);
+  it('saves the selfie sign-off on any style as its own ninth part, and reads it back', () => {
+    const on = (style: Parameters<typeof encodeThemeKey>[4]) =>
+      encodeThemeKey('app', undefined, undefined, undefined, style, undefined, undefined, undefined, false, undefined, true);
+    for (const style of ['classic', 'latte', 'outline', 'monogram'] as const) {
+      expect(on(style).split('|')[8]).toBe('selfies');
+      expect(parseThemeKey(on(style)).selfies).toBe(true);
+      expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, style)).selfies).toBe(false);
+    }
   });
 
-  it('shows the sign-off only when it is switched on', () => {
-    expect(getPageStyle('outline').selfieSignOff).toBeFalsy();
-    expect(getPageStyle('outline', undefined, undefined, true).selfieSignOff).toBe(true);
+  it('keeps every other part as it was when the sign-off is on', () => {
+    const key = encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true, 'lava', true);
+    const parts = parseThemeKey(key);
+    expect(parts).toEqual(expect.objectContaining({ sheet: '#222222', pageStyle: 'typeset', policyLook: 'story', styleExtra: true, motion: 'lava', selfies: true }));
+    // Off, the key is exactly what it was before the sign-off existed.
+    expect(encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true)).toBe(`app|#222222|blend|rounded|typeset|story|script`);
+  });
+
+  it('still reads an Outline page saved with the sign-off before it went to every style', () => {
+    const parts = parseThemeKey(`app|${SHEET_BG}|blend|rounded|outline|melt|selfies`);
+    expect(parts.selfies).toBe(true);
+    expect(parts.styleExtra).toBe(false);
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|typeset|melt|selfies`).selfies).toBe(false);
+  });
+
+  it('shows the sign-off on any style only when it is switched on', () => {
+    for (const key of ['classic', 'latte', 'outline', 'typeset']) {
+      expect(getPageStyle(key).selfieSignOff).toBeFalsy();
+      expect(getPageStyle(key, undefined, undefined, false, true).selfieSignOff).toBe(true);
+    }
+    // Typeset's own extra is its script titles, never the sign-off.
     expect(getPageStyle('typeset', undefined, undefined, true).selfieSignOff).toBeFalsy();
+    expect(getPageStyle('outline', undefined, undefined, true).selfieSignOff).toBeFalsy();
+  });
+
+  it('has no content area: the sections sit on the page\'s own colour', () => {
+    expect(getPageStyle('outline').barePage).toBe(true);
   });
 
   it('is built from fine frames, tabbed titles, a row of policy circles and its own glowing top', () => {
