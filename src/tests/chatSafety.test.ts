@@ -42,7 +42,13 @@ function setup() {
     if (!button) throw new Error(`No "${label}" in "${title}"`);
     button.onPress?.();
   };
-  return { hook, alerts, press };
+  // A row in the header "⋯" sheet.
+  const pick = (title: string) => {
+    const action = hook.result.current.chatMenu.actions.find((a) => a.title === title);
+    if (!action) throw new Error(`No "${title}" in the ⋯ menu`);
+    action.onPress();
+  };
+  return { hook, alerts, press, pick };
 }
 
 describe('report and block in a chat', () => {
@@ -54,11 +60,13 @@ describe('report and block in a chat', () => {
   });
 
   it('blocks the other person after confirming, and shows them as blocked', async () => {
-    const { hook, press } = setup();
+    const { hook, press, pick } = setup();
     await waitFor(() => expect(mockGetBlockState).toHaveBeenCalledWith('conv-1'));
 
     act(() => hook.result.current.openChatMenu());
-    act(() => press('Ruby', 'Block Ruby'));
+    expect(hook.result.current.chatMenu.visible).toBe(true);
+    act(() => pick('Block Ruby'));
+    expect(hook.result.current.chatMenu.visible).toBe(false);
     await waitFor(() => press('Block Ruby?', 'Block'));
 
     await waitFor(() => expect(hook.result.current.blockedByMe).toBe(true));
@@ -67,11 +75,12 @@ describe('report and block in a chat', () => {
 
   it('offers Unblock once blocked, and unblocks without a second question', async () => {
     mockGetBlockState.mockResolvedValue(true);
-    const { hook, press } = setup();
+    const { hook, pick } = setup();
     await waitFor(() => expect(hook.result.current.blockedByMe).toBe(true));
 
     act(() => hook.result.current.openChatMenu());
-    await act(async () => { press('Ruby', 'Unblock Ruby'); });
+    expect(hook.result.current.chatMenu.actions.map((a) => a.title)).toEqual(['Report Ruby', 'Unblock Ruby']);
+    await act(async () => { pick('Unblock Ruby'); });
 
     expect(mockSetBlock).toHaveBeenCalledWith('conv-1', false);
     expect(hook.result.current.blockedByMe).toBe(false);
@@ -87,9 +96,9 @@ describe('report and block in a chat', () => {
   });
 
   it('reports the person in the chat from the menu', async () => {
-    const { hook, press } = setup();
+    const { hook, press, pick } = setup();
     act(() => hook.result.current.openChatMenu());
-    act(() => press('Ruby', 'Report Ruby'));
+    act(() => pick('Report Ruby'));
     await waitFor(() => press('Report Ruby?', 'Report'));
 
     await waitFor(() => expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({ kind: 'conversation', id: 'conv-1' })));
