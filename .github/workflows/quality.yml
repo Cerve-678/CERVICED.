@@ -27,3 +27,40 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm test -- --runInBand
+
+  database:
+    name: Database (clean build and SQL tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.110.0
+      # An empty Supabase: the migration chain alone can't build the database
+      # (supabase/README.md), so nothing is applied on start. sql-harness.sh
+      # builds it from the baseline instead.
+      - name: Start an empty local Supabase
+        run: |
+          # The project id "CERVICED." ends in a dot, which ends up in the
+          # containers' hostnames; give the CI copy a plain one.
+          sed -i 's/^project_id = .*/project_id = "cerviced-ci"/' supabase/config.toml
+          mv supabase/migrations "$RUNNER_TEMP/migrations"
+          supabase start --debug -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          mv "$RUNNER_TEMP/migrations" supabase/migrations
+      - name: Container logs (on failure)
+        if: failure()
+        run: |
+          docker ps -a
+          for c in $(docker ps -a --format '{{.Names}}'); do echo "=== $c"; docker logs --tail 60 "$c" 2>&1; done
+      - name: Build from the baseline and run the SQL tests
+        run: bash scripts/sql-harness.sh
+        env:
+          CATALOG_ITEMS_OUT: ${{ runner.temp }}/catalog-items.txt
+      - name: Keep the clean build's catalog
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-build-catalog
+          path: ${{ runner.temp }}/catalog-items*.txt
+          if-no-files-found: ignore
