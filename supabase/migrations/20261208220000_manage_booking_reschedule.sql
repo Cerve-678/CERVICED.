@@ -156,7 +156,7 @@ CREATE TRIGGER queue_booking_update_email_trigger
   EXECUTE FUNCTION public.queue_booking_update_email();
 
 INSERT INTO supabase_migrations.schema_migrations (version, name)
-VALUES ('20261208190000', 'manage_booking_reschedule')
+VALUES ('20261208220000', 'manage_booking_reschedule')
 ON CONFLICT (version) DO NOTHING;
 
 COMMIT;
