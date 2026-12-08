@@ -23,3 +23,13 @@ export function reminderIsDue(bookingDate: string, today: string, daysAhead: num
   const days = (Date.parse(`${bookingDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
   return Number.isFinite(days) && days > 0 && days <= daysAhead;
 }
+
+/** Whether a booking made now will still get the emailed day-before reminder.
+ *  The reminder job runs once a day (08:00 UTC) for the next day's
+ *  appointments, so one booked for tomorrow may already have been passed over;
+ *  two days or more ahead always gets it. A confirmation email only promises
+ *  the reminder when this is true. */
+export function dayBeforeReminderComing(bookingDate: string, today: string): boolean {
+  const days = (Date.parse(`${bookingDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  return Number.isFinite(days) && days >= 2;
+}
