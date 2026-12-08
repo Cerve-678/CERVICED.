@@ -23,6 +23,7 @@ import { ProviderPageServices } from '../../features/providers/page/ProviderPage
 import { ProviderPageSheet } from '../../features/providers/page/ProviderPageSheet';
 import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { buildProviderPagePalette } from '../../features/providers/page/providerPagePalette';
+import { normalizeSectionOrder } from '../../features/providers/page/sectionOrder';
 import { SAMPLE_OPENING_HOURS, SAMPLE_REVIEWS, samplePageProvider } from './samplePageProvider';
 
 /** The page is drawn at phone width, as the app draws it. */
@@ -31,7 +32,13 @@ const noop = () => {};
 
 export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const pageStyleKey = styleKey && isPageStyleKey(styleKey) ? styleKey : 'classic';
-  const provider = useMemo(() => samplePageProvider(pageStyleKey), [pageStyleKey]);
+  // ?order=photos,reviews draws the sections in that order, as a provider's
+  // own order from Branding → Layout would.
+  const orderParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('order') : null;
+  const provider = useMemo(
+    () => ({ ...samplePageProvider(pageStyleKey), sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null) }),
+    [pageStyleKey, orderParam],
+  );
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const { height } = useWindowDimensions();
 
