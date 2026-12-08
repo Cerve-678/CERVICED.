@@ -4,6 +4,8 @@ import { getPageStyle } from '../constants/pageStyles';
 import { View } from 'react-native';
 import { PageSectionHeading, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { ProfileHeroLayout } from '../features/providers/ProfileHero';
+import { ProviderOwnSections } from '../features/providers/ProviderProfileSections';
+import { normalizeOwnSections } from '../features/providers/ownSections';
 
 const palette = (background: string): PageStylePalette => ({
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
@@ -56,9 +58,6 @@ describe('Outline\'s glowing welcome top', () => {
 });
 
 describe('Outline\'s short lists as little boxes', () => {
-  // Imported here so the earlier tests don't load the sections module.
-  const { ProviderOwnSections } = require('../features/providers/ProviderProfileSections') as typeof import('../features/providers/ProviderProfileSections');
-  const { normalizeOwnSections } = require('../features/providers/ownSections') as typeof import('../features/providers/ownSections');
 
   it('draws a short Key Information list as boxes on Outline', () => {
     const sections = normalizeOwnSections({ keyInfo: 'No makeup\nArrive on time\nDress comfy' });
