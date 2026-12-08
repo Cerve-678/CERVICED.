@@ -1,12 +1,14 @@
 import React from 'react';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, type PageStyle } from '../constants/pageStyles';
 import { SectionOrderCard, draggableRows, orderAfterDrag } from '../features/providers/SectionOrderCard';
 import { resolveBlockOrder, type PageBlockKey, type SectionRowKey } from '../features/providers/page/sectionOrder';
 
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({
+  Ionicons: ({ name }: { name: string }) => require('react').createElement(require('react-native').Text, null, `icon:${name}`),
+}));
 jest.mock('expo-haptics', () => ({ selectionAsync: jest.fn(async () => {}), impactAsync: jest.fn(async () => {}), ImpactFeedbackStyle: {} }));
 
 const plain = getPageStyle('velvet');
@@ -64,7 +66,10 @@ describe('Branding → Order of your page', () => {
     expect(screen.queryByText('Back to how Velvet sets it')).toBeNull();
     const onReset = jest.fn();
     renderCard(plain, { saved: ['photos'], onReset });
-    fireEvent.press(screen.getByText('Back to how Velvet sets it'));
+    const reset = screen.getByRole('button', { name: /Back to how Velvet sets it/ });
+    // A chevron after the words, so it reads as a button, not a note.
+    expect(within(reset).getByText('icon:chevron-forward')).toBeTruthy();
+    fireEvent.press(reset);
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 });
