@@ -3,18 +3,18 @@
 // "Rings" (chosen 2026-11-08): small overlapping faces, or initials, of
 // people you follow who recommend or have been to this provider. A
 // recommender's face carries a tiny heart; a visitor's face is bare. Up to 4
-// faces, then "+N" (2 on narrow cards). Tapping pops up a sheet, rising like
-// the app's dialogs, saying who recommends and who has been, never which
-// service.
+// faces, then "+N" (2 on narrow cards). Tapping opens a sheet saying who
+// recommends and who has been, never which service.
 //
 // Position it from the card (it renders only the row). Renders nothing when
 // nobody you follow has been, so cards look exactly as before.
 
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../contexts/ThemeContext';
 import { useCircleFor } from '../stores/useCircleStore';
 import {
@@ -26,7 +26,7 @@ import {
 } from '../features/social/presentation';
 import type { CirclePerson } from '../features/social/types';
 import TabIcon from './TabIcon';
-import { PopSheet } from './PopSheet';
+import { readableSheet } from '../constants/readableWidth';
 import { tr } from '../i18n';
 import { useTranslation } from '../i18n';
 
@@ -150,8 +150,17 @@ function CircleSheet({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const { palette: P } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <PopSheet visible onClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr('common.close')} />
+      <View
+        style={[
+          styles.sheet,
+          { backgroundColor: P.surfaceRaised, paddingBottom: Math.max(insets.bottom, 16) + 8 },
+        ]}
+      >
+        <View style={[styles.grabber, { backgroundColor: P.border }]} />
         <Text style={[styles.sheetTitle, { color: P.text }]}>
           {people.some((p) => !p.isMe) ? tr('shared.newc.peopleYouFollow') : tr('shared.newc.yourRecommendation')}
         </Text>
@@ -178,7 +187,8 @@ function CircleSheet({
             </Text>
           </View>
         ))}
-    </PopSheet>
+      </View>
+    </Modal>
   );
 }
 
@@ -223,6 +233,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   moreText: { color: '#FFFFFF', fontSize: 8, fontWeight: '700' },
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  sheet: { ...readableSheet,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: 14 },
   sheetTitle: { fontSize: 17, fontWeight: '700' },
   sheetSub: { fontSize: 13, marginTop: 2, marginBottom: 6 },
   sheetRow: {

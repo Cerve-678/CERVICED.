@@ -5,7 +5,7 @@
 // bookings). Single source of truth so the two views can never silently
 // disagree on how a given policy field is worded.
 import type { Ionicons } from '@expo/vector-icons';
-import { depositNoteForClients, resolveDepositMode } from './depositPolicy';
+import { resolveDepositMode } from './depositPolicy';
 
 export interface PolicyDisplayData {
   cancelNotice?: string;
@@ -39,8 +39,6 @@ export interface PolicyDisplayData {
   /** Free text, like refundPolicyNote. Neither changes what can be booked or paid. */
   /** Kept whenever the client cancels, even in good time (cancellationSettlement.ts). */
   depositNonRefundable?: boolean;
-  /** Payments → the deposit's "Note to clients", shown under the Deposit line. */
-  depositNote?: string;
   travelPolicy?: string;
   emergencyBookingPolicy?: string;
 }
@@ -174,15 +172,10 @@ export function buildPolicyDisplayRows(
     const amount = policy.depositType === 'percent'
       ? `${policy.depositAmount}%`
       : `£${policy.depositAmount}`;
-    // Their note to clients goes under the line, as the booking sheet shows it
-    // (owner, 2026-12-08: "I want to be able to see it"); a long one folds
-    // behind "Read more" with the other notes.
-    const depositNote = depositNoteForClients(policy);
     rows.push({
       icon: 'card-outline',
       label: 'Deposit',
       value: `${depositMode === 'deposit_required' ? `${amount} required` : `${amount} (optional)`}${policy.depositNonRefundable ? ', non-refundable' : ''}`,
-      ...(depositNote ? { notes: [depositNote] } : {}),
     });
   } else if (options?.showNoDeposit) {
     rows.push({ icon: 'card-outline', label: 'Deposit', value: 'No deposit' });
