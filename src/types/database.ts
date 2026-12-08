@@ -310,6 +310,9 @@ export interface DbProvider {
   gradient: string[] | null;
   accent_color: string | null;
   background_image_url: string | null;
+  /** Branding → Layout: the provider's own order of their page sections
+   *  (features/providers/page/sectionOrder.ts). NULL follows the page style. */
+  section_order?: string[] | null;
   profile_theme: string | null; // preset key from src/constants/providerThemes.ts ('app', 'blush', …)
   brand_font: string | null; // key from src/constants/providerFonts.ts; null = Prata
   phone: string | null;
@@ -1082,6 +1085,7 @@ export type ProviderWithServices = Pick<
   | "accent_color"
   | "background_image_url"
   | "profile_theme"
+  | "section_order"
   | "brand_font"
   | "phone"
   | "email"

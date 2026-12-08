@@ -29,6 +29,7 @@ import { VelvetCurtain } from '../features/providers/heroes/VelvetHero';
 import { SpotlightSatin } from '../features/providers/heroes/SpotlightHero';
 import { BarePageWash } from '../features/providers/page/BarePageWash';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
+import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../features/providers/page/ProviderPageSheet';
@@ -214,7 +215,7 @@ function ProviderWebPageContent({
     policies: policiesSectionRef,
     policyPages: policyPagesRef,
     reviews: reviewsSectionRef,
-  }), [provider, pageStyle, policyPages.length]);
+  }, provider.sectionOrder ? resolveBlockOrder(provider.sectionOrder, pageStyle) : null), [provider, pageStyle, policyPages.length]);
   // The page scrolls inside this ScrollView, not the window, so a jump has to
   // move it: window.scrollBy did nothing here.
   const scrollRef = useRef<ScrollViewInstance>(null);

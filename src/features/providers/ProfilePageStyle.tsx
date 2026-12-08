@@ -69,6 +69,15 @@ export interface PageStylePalette {
   /** Latte: the page's own colour, kept when `background` is swapped for a
    *  section's band (pourPalette), so the pour is always worked out from it. */
   pourSheet?: string;
+  /** A provider's own section order (page/sectionOrder.ts): each section
+   *  mapped to the section whose place it holds, so a style whose colours
+   *  step down the page colours it by its place. Missing: the style's order. */
+  sectionSlots?: Partial<Record<PageSectionKey, PageSectionKey>>;
+}
+
+/** The section whose place on the page this one holds (itself, in the style's own order). */
+export function slotOf(palette: PageStylePalette, section: PageSectionKey): PageSectionKey {
+  return palette.sectionSlots?.[section] ?? section;
 }
 
 /** Latte: the palette for one section, its band in place of the page colour
@@ -78,7 +87,7 @@ export interface PageStylePalette {
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
-  const band = sectionBand(palette.pageStyle, palette.accent, sheet, section);
+  const band = sectionBand(palette.pageStyle, palette.accent, sheet, slotOf(palette, section));
   const ink = readableInk(band);
   return {
     ...palette,
@@ -1161,11 +1170,14 @@ interface PageSectionProps {
 }
 
 /** Whether this section has the style's divider above it: every section but
- *  the one that opens the page (About, or the portfolio on a work-first page). */
-export function showsDividerAbove(pageStyle: PageStyle | undefined, section: PageSectionKey): boolean {
+ *  the one that opens the page (About, or the portfolio on a work-first page),
+ *  judged by the place it holds in the provider's order. */
+export function showsDividerAbove(palette: PageStylePalette, section: PageSectionKey): boolean {
+  const pageStyle = palette.pageStyle;
   if (!pageStyle?.divider) return false;
-  if (section === "about") return !!pageStyle.portfolioFirst;
-  if (section === "portfolio") return !pageStyle.portfolioFirst;
+  const place = slotOf(palette, section);
+  if (place === "about") return !!pageStyle.portfolioFirst;
+  if (place === "portfolio") return !pageStyle.portfolioFirst;
   return true;
 }
 
@@ -1185,7 +1197,7 @@ const VELVET_TAB_SIDE: Partial<Record<PageSectionKey, "left" | "right">> = {
 
 export function PageSection(props: PageSectionProps) {
   const pageStyle = props.palette.pageStyle;
-  if (!pageStyle?.divider || !showsDividerAbove(pageStyle, props.section)) return <PageSectionSurface {...props} />;
+  if (!pageStyle?.divider || !showsDividerAbove(props.palette, props.section)) return <PageSectionSurface {...props} />;
   return (
     <>
       <SectionDivider divider={pageStyle.divider} accent={isSolidHex(props.palette.accent) && isSolidHex(props.palette.background) ? accentOnSheet(props.palette.accent, props.palette.background, 3) : props.palette.accent} />
@@ -1283,7 +1295,7 @@ function PageSectionSurface({
         </View>
       );
     }
-    const side = VELVET_TAB_SIDE[section] ?? "left";
+    const side = VELVET_TAB_SIDE[slotOf(palette, section)] ?? "left";
     return (
       <View style={[surfaceStyles.velvetBox, { borderColor: withAlpha(sheetInk(palette.background).text, 0.6) }, style]}>
         <View style={[surfaceStyles.velvetTab, side === "right" ? surfaceStyles.velvetTabRight : surfaceStyles.velvetTabLeft]} pointerEvents="box-none">

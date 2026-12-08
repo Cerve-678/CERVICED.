@@ -65,6 +65,7 @@ import {
   MONOGRAM_MAX_LETTERS,
   heroPhotoPickLimit,
   PAGE_STYLES,
+  policyPicturePlacement,
   POLICY_PICTURE_LOOKS,
   type PageStyleKey,
   type PolicyPictureLook,
@@ -72,6 +73,8 @@ import {
 import { DEFAULT_PROVIDER_FONT, LINK_ONLY_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
 import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
+import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
+import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
 import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
 import { HeroPhotoPicker } from '../../features/providers/HeroPhotoPicker';
@@ -186,6 +189,13 @@ export default function BrandingScreen({ navigation }: any) {
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
   const [selfies, setSelfies]               = useState(false);
+  // Branding → Layout: the provider's own order of their page sections. Null
+  // follows the page style; it's kept when they change style.
+  const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
+  // While a section row is carried, the screen holds still under the finger.
+  const [sectionDragging, setSectionDragging] = useState(false);
+  // A link-only page has no Reviews and shows Specialities for its prices.
+  const [isLinkOnly, setIsLinkOnly]         = useState(false);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -269,6 +279,8 @@ export default function BrandingScreen({ navigation }: any) {
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
+        setSectionOrder(cached.sectionOrder ?? null);
+        setIsLinkOnly(cached.bookingMode === 'external' && !!cached.externalBookingUrl?.trim());
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -307,6 +319,7 @@ export default function BrandingScreen({ navigation }: any) {
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
+          setSectionOrder(normalizeSectionOrder(data.section_order));
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -536,6 +549,7 @@ export default function BrandingScreen({ navigation }: any) {
         background_image_url: backgroundImage,
         portrait_url: portraitUrl,
         profile_theme: resolvedProfileTheme,
+        section_order: sectionOrder,
         brand_font: brandFont,
       });
       // The picked photos live on the portfolio rows, so they save on their own.
@@ -565,6 +579,7 @@ export default function BrandingScreen({ navigation }: any) {
           accentColor: resolvedAccent,
           backgroundImage,
           profileTheme: resolvedProfileTheme,
+          sectionOrder,
         });
       }
 
@@ -575,7 +590,12 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+
+  // The style on screen, and its sections in the order the provider has
+  // dragged them (or the style's own), for the order card and the preview.
+  const liveStyle = useMemo(() => getPageStyle(pageStyle, customChoices), [pageStyle, customChoices]);
+  const liveSectionOrder = useMemo(() => resolveBlockOrder(sectionOrder, liveStyle), [sectionOrder, liveStyle]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -912,6 +932,7 @@ export default function BrandingScreen({ navigation }: any) {
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}
               rating={previewRating}
+              sectionOrder={sectionOrder}
               editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
             >
               {/* Room for the taller Tap Your Page panel. */}
@@ -921,7 +942,7 @@ export default function BrandingScreen({ navigation }: any) {
         </SafeAreaProvider>
       </Modal>
       <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} scrollEnabled={!colourDragging}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} scrollEnabled={!colourDragging && !sectionDragging}>
 
           {/* Header */}
           <TouchableOpacity
@@ -1032,6 +1053,19 @@ export default function BrandingScreen({ navigation }: any) {
                   borderColor={P.border}
                 />
               </View>
+
+              <SectionOrderCard
+                order={liveSectionOrder}
+                hasSavedOrder={sectionOrder !== null}
+                style={liveStyle}
+                policyPlacement={policyPicturePlacement(policyLook)}
+                isLinkOnly={isLinkOnly}
+                styleName={liveStyle.name}
+                colours={P}
+                onChange={setSectionOrder}
+                onReset={() => setSectionOrder(null)}
+                onDraggingChange={setSectionDragging}
+              />
 
               {portraitSection}
               {heroPhotosSection}

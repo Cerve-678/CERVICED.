@@ -1,0 +1,136 @@
+// src/features/providers/page/sectionOrder.ts
+//
+// The order of the sections on a provider's page (owner, 2026-12-07): the
+// style's own order, unless the provider has dragged them into theirs in
+// Branding → Layout. A saved order is kept across page styles. The top of the
+// page, the jump bar, Latte's Book bar and Outline's selfie sign-off never
+// move. Spec: docs/superpowers/specs/2026-12-07-page-section-order-design.md.
+
+import type { PageSectionKey, PageStyle, policyPicturePlacement } from '../../../constants/pageStyles';
+
+export type PolicyPicturePlacement = ReturnType<typeof policyPicturePlacement>;
+
+/** A block: one or more sections that move together. */
+export type PageBlockKey =
+  | 'about' | 'policies' | 'services' | 'policyPictures' | 'reviews'
+  | 'hoursContact' | 'photos' | 'additionalInfo' | 'ownSections';
+
+/** Every block, in the order a plain style shows them. */
+export const PAGE_BLOCK_KEYS: readonly PageBlockKey[] = [
+  'about', 'policies', 'services', 'policyPictures', 'reviews',
+  'hoursContact', 'photos', 'additionalInfo', 'ownSections',
+];
+
+/** The sections each block draws, top to bottom. */
+export const BLOCK_SECTIONS: Record<PageBlockKey, readonly PageSectionKey[]> = {
+  about: ['about'],
+  policies: ['policies'],
+  services: ['services'],
+  policyPictures: ['policyPages'],
+  reviews: ['reviews'],
+  hoursContact: ['contact', 'hours'],
+  photos: ['portfolio'],
+  additionalInfo: ['info'],
+  ownSections: ['keyInfo', 'faq', 'aftercare', 'custom', 'disclaimer'],
+};
+
+const BLOCK_KEY_SET: ReadonlySet<string> = new Set(PAGE_BLOCK_KEYS);
+
+function isBlockKey(value: unknown): value is PageBlockKey {
+  return typeof value === 'string' && BLOCK_KEY_SET.has(value);
+}
+
+/** Classic: About and Policies are one card with a switch, so they move as one. */
+export function isClassicCombined(style: PageStyle): boolean {
+  return !style.separateAboutAndPolicies;
+}
+
+/** The style's own order, exactly as the page has always drawn it. */
+export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
+  if (style.portfolioFirst && !isClassicCombined(style)) {
+    return ['photos', ...PAGE_BLOCK_KEYS.filter(key => key !== 'photos')];
+  }
+  return [...PAGE_BLOCK_KEYS];
+}
+
+/** A saved order as read from the database: anything unusable is no order. */
+export function normalizeSectionOrder(raw: unknown): PageBlockKey[] | null {
+  if (!Array.isArray(raw)) return null;
+  const keys: PageBlockKey[] = [];
+  for (const item of raw) {
+    if (isBlockKey(item) && !keys.includes(item)) keys.push(item);
+  }
+  return keys.length > 0 ? keys : null;
+}
+
+/**
+ * The order the page shows: the style's own with no saved order; otherwise
+ * the saved one, with anything it doesn't name added in the style's order
+ * (so a section added later still shows). On Classic, Policies sits straight
+ * after About, as they are one card.
+ */
+export function resolveBlockOrder(saved: readonly PageBlockKey[] | null, style: PageStyle): PageBlockKey[] {
+  const own = styleBlockOrder(style);
+  if (!saved) return own;
+  const order: PageBlockKey[] = [];
+  for (const key of saved) if (isBlockKey(key) && !order.includes(key)) order.push(key);
+  for (const key of own) if (!order.includes(key)) order.push(key);
+  if (isClassicCombined(style)) {
+    const withoutPolicies: PageBlockKey[] = order.filter(key => key !== 'policies');
+    withoutPolicies.splice(withoutPolicies.indexOf('about') + 1, 0, 'policies');
+    return withoutPolicies;
+  }
+  return order;
+}
+
+/**
+ * Blocks that keep their place whatever the order: About on a style that
+ * puts it in the top, and the policy pictures when they're the Story circle
+ * at the top or, on Classic, a button on the About card.
+ */
+export function pinnedBlocks(style: PageStyle, policyPlacement: PolicyPicturePlacement): PageBlockKey[] {
+  const pinned: PageBlockKey[] = [];
+  if (style.aboutInHero) pinned.push('about');
+  if (policyPlacement === 'top' || isClassicCombined(style)) pinned.push('policyPictures');
+  return pinned;
+}
+
+/** A row in Branding's list: a block, or Classic's About and Policies card. */
+export type SectionRowKey = PageBlockKey | 'aboutPolicies';
+
+export function toRows(order: readonly PageBlockKey[], style: PageStyle): SectionRowKey[] {
+  if (!isClassicCombined(style)) return [...order];
+  return order.flatMap<SectionRowKey>(key => (key === 'about' ? ['aboutPolicies'] : key === 'policies' ? [] : [key]));
+}
+
+export function fromRows(rows: readonly SectionRowKey[], style: PageStyle): PageBlockKey[] {
+  const order = rows.flatMap<PageBlockKey>(row => (row === 'aboutPolicies' ? ['about', 'policies'] : [row]));
+  return isClassicCombined(style) ? resolveBlockOrder(order, style) : order;
+}
+
+function expand(order: readonly PageBlockKey[], isLinkOnly: boolean): PageSectionKey[] {
+  return order.flatMap(key => (key === 'services' && isLinkOnly ? ['specialities' as const] : BLOCK_SECTIONS[key]));
+}
+
+/**
+ * For styles whose colours step down the page (Latte, Torn Paper, Velvet's
+ * tab sides): each section mapped to the section whose place it now holds,
+ * so the nth section on the page takes the colour the nth has always had.
+ * Undefined when the order is the style's own, so nothing changes.
+ */
+export function sectionSlots(
+  order: readonly PageBlockKey[],
+  style: PageStyle,
+  isLinkOnly: boolean,
+): Partial<Record<PageSectionKey, PageSectionKey>> | undefined {
+  const own = styleBlockOrder(style);
+  if (order.length === own.length && order.every((key, index) => key === own[index])) return undefined;
+  const placed = expand(order, isLinkOnly);
+  const places = expand(own, isLinkOnly);
+  const slots: Partial<Record<PageSectionKey, PageSectionKey>> = {};
+  placed.forEach((section, index) => {
+    const place = places[index];
+    if (place) slots[section] = place;
+  });
+  return slots;
+}
