@@ -385,7 +385,7 @@
 - `NameLineHero.tsx` — **NameLineHero**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
-- `ObjectHero.tsx` — **antonWidth** · caps · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · **scriptWidth**
+- `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · **scriptWidth** · upper
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper

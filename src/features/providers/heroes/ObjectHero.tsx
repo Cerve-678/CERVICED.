@@ -56,7 +56,7 @@ export type ObjectNameLine = { text: string; script: boolean };
 
 /** The name's lines and the sizes they're drawn at, for a box `width` wide. */
 export function objectNameLayout(name: string, width: number, nameCase: NameCase | null = null): { lines: ObjectNameLine[]; size: number; scriptSize: number } {
-  const caps = (text: string) => letterName(text, "upper", nameCase);
+  const upper = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
   const fit = (line: string) => Math.min(MAX_SIZE, width / Math.max(0.01, antonWidth(line)));
   // The fewest lines (up to `most`) that keep the capitals big; a short run stays on one.
@@ -69,13 +69,13 @@ export function objectNameLayout(name: string, width: number, nameCase: NameCase
     return lines;
   };
   if (words.length < 2) {
-    const lines = capsLines(caps(words.join(" ")), 3);
+    const lines = capsLines(upper(words.join(" ")), 3);
     return { lines: lines.map(text => ({ text, script: false })), size: Math.floor(Math.min(...lines.map(fit))), scriptSize: 0 };
   }
   // The first word, the second in script, then the rest in capitals on up to two lines.
-  const first = caps(words[0]!);
+  const first = upper(words[0]!);
   const second = words[1]!;
-  const rest = caps(words.slice(2).join(" "));
+  const rest = upper(words.slice(2).join(" "));
   const after = rest ? capsLines(rest, 2) : [];
   const caps = [first, ...after];
   const size = Math.floor(Math.min(...caps.map(fit)));

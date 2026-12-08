@@ -1005,7 +1005,7 @@ function ProfileHeroLayoutBody({
               <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
               <Text style={[layout.outlineScript, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
               {caps ? (
-                <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text>
+                <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
               ) : null}
               {location ? (
                 <View style={layout.locatedRow}>
