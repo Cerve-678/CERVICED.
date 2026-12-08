@@ -1332,12 +1332,11 @@ export function mapsUrl(address: string): string {
 }
 
 /** Until the app is out: what a client does to change or cancel. With the
- *  private link, Manage booking cancels on the website; moving a booking is
- *  still by email until rescheduling comes to the website. */
+ *  private link, Manage booking moves or cancels it on the website. */
 function untilAppLine(P: EmailPalette, hasManageLink: boolean): string {
   const support = `<a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>`;
   return hasManageLink
-    ? `Until then, use Manage booking to see or cancel it. To move it to another time, email ${support}.`
+    ? 'Until then, use Manage booking to see, move or cancel it.'
     : `Until then, to change or cancel, email ${support}.`;
 }
 
@@ -1439,6 +1438,95 @@ export function bookingCancelledEmail(params: {
         ]) +
         lede(P, 'Any refund you’re due goes back to the card you paid with, and we’ll email you when it’s on its way.') +
         lede(P, `You can book another time with ${e.providerName} on their CERVICED page.`),
+    }),
+  };
+}
+
+/**
+ * A reply about moving a booking, for a client who may not have the app: the
+ * provider offered new times (they need to move it, or answered the client's
+ * ask), turned the ask down, or the change lapsed unanswered. Sent from the
+ * client's reschedule notifications by send-booking-update-email; the times
+ * themselves are picked on Manage booking.
+ */
+export function rescheduleUpdateEmail(params: {
+  kind: 'offered' | 'declined' | 'expired';
+  providerName: string;
+  service: string;
+  /** The booking as it stands. */
+  date: string;
+  time: string;
+  /** The provider's own note, as they wrote it. */
+  note?: string | null;
+  /** How long they have to pick, in words ("45 minutes"), for an offer. */
+  replyWithin?: string | null;
+  /** The provider asked to move it (rather than answering the client). */
+  byProvider?: boolean;
+  manageUrl?: string | null;
+}) {
+  const P = PLATINUM;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+  };
+  const manage = params.manageUrl ? esc(params.manageUrl) : '';
+  const noteLine = params.note?.trim()
+    ? lede(P, `Note from ${e.providerName}: ${esc(params.note.trim())}`)
+    : '';
+  const stands = rows(P, [
+    ['Service', e.service],
+    ['With', e.providerName],
+    ['Booked for', `${e.date} &middot; ${e.time}`],
+  ]);
+
+  if (params.kind === 'offered') {
+    const deadline = params.replyWithin
+      ? ` You have ${esc(params.replyWithin)} to choose, or your booking stays as it is.`
+      : ' If none of them work, your booking stays as it is.';
+    return {
+      subject: params.byProvider
+        ? `${params.providerName} needs to move your ${params.service}`
+        : `New times from ${params.providerName}`,
+      html: letter(P, {
+        preview: `Pick a new time for your ${e.service}.`,
+        content:
+          eyebrow(P, 'Moving your booking') +
+          headline(P, 'Pick a new time') +
+          standfirst(
+            P,
+            params.byProvider
+              ? `${e.providerName} needs to move your ${e.service} and has offered new times.`
+              : `${e.providerName} has offered new times for your ${e.service}.`,
+          ) +
+          stands +
+          noteLine +
+          lede(P, `Pick one on Manage booking.${deadline}`) +
+          (manage ? button(P, manage, 'Pick a new time') : ''),
+      }),
+    };
+  }
+
+  const declined = params.kind === 'declined';
+  return {
+    subject: declined
+      ? `${params.providerName} can’t move your ${params.service}`
+      : `Your ${params.service} stays as it was`,
+    html: letter(P, {
+      preview: `Your ${e.service} stays on ${e.date} at ${e.time}.`,
+      content:
+        eyebrow(P, 'Moving your booking') +
+        headline(P, 'Your booking stays as it was') +
+        standfirst(
+          P,
+          declined
+            ? `${e.providerName} can’t move your ${e.service}, so it stays on ${e.date} at ${e.time}.`
+            : `The change to your ${e.service} wasn’t settled in time, so it stays on ${e.date} at ${e.time}.`,
+        ) +
+        stands +
+        noteLine +
+        (manage ? button(P, manage, 'Manage booking', true) : ''),
     }),
   };
 }

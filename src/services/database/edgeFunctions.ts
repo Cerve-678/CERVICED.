@@ -701,17 +701,32 @@ export interface ManagedBooking {
   /** The provider's page handle (www.cerviced.co/@handle), where their
    *  cancellation policy is; null when their page isn't live. */
   providerHandle: string | null;
+  /** Moving it, as the app's reschedule screen does (manage-booking). */
+  reschedule: ManagedReschedule;
 }
+
+/** Where moving the booking stands, and whose diary to look in for times. */
+export type ManagedReschedule = {
+  providerId: string;
+  serviceId: string | null;
+  /** The provider only moves bookings within the same month. */
+  sameMonth: boolean;
+} & (
+  | { state: 'can_ask' }
+  | { state: 'asked'; asked: { date: string; time: string | null }[] }
+  | { state: 'offered'; offered: { date: string; times: string[] }[]; note: string | null; byProvider: boolean; cancelIfDeclined: boolean }
+  | { state: 'unavailable' }
+);
 
 /** Why the booking page can't go on: the link is wrong or isn't theirs, it has
  *  run out (after the appointment day), or the booking can't be cancelled now. */
 export type ManageBookingProblem =
-  | 'link_invalid' | 'link_expired' | 'cannot_cancel'
+  | 'link_invalid' | 'link_expired' | 'cannot_cancel' | 'cannot_reschedule'
   /** The cancel needs the emailed code: none was given, it was wrong, or too many were asked for. */
   | 'code_required' | 'code_invalid' | 'code_rate_limited';
 
 const MANAGE_BOOKING_PROBLEMS: readonly string[] = [
-  'link_invalid', 'link_expired', 'cannot_cancel', 'code_required', 'code_invalid', 'code_rate_limited',
+  'link_invalid', 'link_expired', 'cannot_cancel', 'cannot_reschedule', 'code_required', 'code_invalid', 'code_rate_limited',
 ];
 
 export class ManageBookingError extends Error {
@@ -724,8 +739,10 @@ export class ManageBookingError extends Error {
 async function manageBookingCall<T>(body: {
   bookingId: string;
   key: string | null;
-  action: 'view' | 'send_code' | 'cancel';
+  action: 'view' | 'send_code' | 'cancel' | 'reschedule_ask' | 'reschedule_pick' | 'reschedule_decline';
   code?: string | undefined;
+  date?: string;
+  time?: string;
 }): Promise<T> {
   const { data, error } = await supabase.functions.invoke('manage-booking', {
     body: {
@@ -733,6 +750,8 @@ async function manageBookingCall<T>(body: {
       action: body.action,
       ...(body.key ? { key: body.key } : {}),
       ...(body.code ? { code: body.code } : {}),
+      ...(body.date ? { date: body.date } : {}),
+      ...(body.time ? { time: body.time } : {}),
     },
   });
   if (!error) return data as T;
@@ -770,4 +789,21 @@ export async function sendManagedBookingCode(bookingId: string, key: string | nu
  *  `code` is the emailed code, when the booking page asked for one. */
 export async function cancelManagedBooking(bookingId: string, key: string | null, code?: string): Promise<void> {
   await manageBookingCall<{ cancelled: true }>({ bookingId, key, action: 'cancel', code });
+}
+
+/** Asks the provider to move it to `date` at `time` (HH:MM), as its client. */
+export async function askToMoveManagedBooking(bookingId: string, key: string | null, date: string, time: string): Promise<void> {
+  await manageBookingCall<{ asked: true }>({ bookingId, key, action: 'reschedule_ask', date, time });
+}
+
+/** Moves it to one of the times the provider offered. */
+export async function pickManagedBookingTime(bookingId: string, key: string | null, date: string, time: string): Promise<void> {
+  await manageBookingCall<{ moved: true }>({ bookingId, key, action: 'reschedule_pick', date, time });
+}
+
+/** Turns down the offered times. Answers whether that cancelled the booking
+ *  (the provider's offer said it would). */
+export async function declineManagedBookingTimes(bookingId: string, key: string | null): Promise<{ cancelled: boolean }> {
+  const data = await manageBookingCall<{ cancelled?: unknown }>({ bookingId, key, action: 'reschedule_decline' });
+  return { cancelled: data.cancelled === true };
 }
