@@ -150,7 +150,8 @@
   "baseline": {
     "file": "supabase/baseline/20261207120000_live_schema.sql",
     "capturedAtVersion": "20261206120000",
-    "provenInCleanEnvironment": false,
-    "note": "pg_dump --schema-only of the live project plus storage, pg_cron and Realtime. A fresh environment is this file, then supabase/migrations/ above capturedAtVersion. Set provenInCleanEnvironment to true only after that has been applied to a clean Supabase (supabase start, needs Docker) and npm run verify:live-contract passes against it."
+    "provenInCleanEnvironment": true,
+    "provenBy": "The Database job in .github/workflows/quality.yml (scripts/sql-harness.sh) builds a clean Supabase from this file plus supabase/migrations/ above capturedAtVersion, then runs the critical-contract check and supabase/tests/database/ against it, on every pull request. First passed 2026-12-08 (PR #1104).",
+    "note": "pg_dump --schema-only of the live project plus storage and pg_cron (Realtime is in the pg_dump part). A fresh environment is this file, then supabase/migrations/ above capturedAtVersion. If that CI job ever fails at the build steps, set provenInCleanEnvironment back to false until it passes."
   }
 }

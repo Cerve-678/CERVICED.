@@ -5,8 +5,8 @@
 -- grants), dumped with `pg_dump --schema-only` from the linked project when
 -- its newest recorded migration was 20261206120000_maintenance_asks_after_appointment.
 -- It holds no data. Section 2 adds what pg_dump leaves out because it lives in
--- platform schemas: storage buckets and their policies, pg_cron jobs, and the
--- tables published to Realtime.
+-- platform schemas: storage buckets and their policies, and pg_cron jobs. (The
+-- tables published to Realtime are already in section 1.)
 --
 -- Why it exists: supabase/migrations/ starts in July 2026, after the core tables
 -- (users, providers, services, bookings…) had already been built by hand, and
@@ -19,9 +19,10 @@
 -- schema; never run it there. It is not recorded in
 -- supabase_migrations.schema_migrations and should not be.
 --
--- Not yet proven: it has not been applied to a clean Supabase environment
--- (that needs Docker for `supabase start`). Until it has, treat it as the best
--- record of production rather than a tested rebuild. See supabase/README.md.
+-- Proven: CI builds a clean Supabase from it on every pull request (the
+-- Database job, scripts/sql-harness.sh), first on 2026-12-08, and its catalog
+-- matches live apart from three cosmetic differences listed in
+-- supabase/README.md.
 --
 -- Secrets: none. Functions read the service-role key from Vault at run time
 -- (`vault.decrypted_secrets`); a fresh environment needs its own Vault secret
@@ -33,7 +34,7 @@
 --   PATH=/opt/homebrew/opt/libpq/bin:$PATH bash /tmp/dump.sh > live_schema.sql
 --   rm /tmp/dump.sh     # it holds a short-lived login password
 -- then rebuild section 2 from storage.buckets, pg_policies (schema storage),
--- cron.job and pg_publication_tables.
+-- and cron.job.
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- 1. Schema (pg_dump --schema-only of the live project)
@@ -28249,11 +28250,9 @@ SELECT cron.schedule('settle-no-show-reliability', '20 3 * * *', 'SELECT public.
 SELECT cron.schedule('settle-request-card-holds', '*/5 * * * *', ' SELECT public.process_request_card_holds(); ');
 SELECT cron.schedule('user-24hr-reminders', '0 8 * * *', ' SELECT public.process_client_appointment_reminders(); ');
 
--- Realtime
-ALTER PUBLICATION supabase_realtime ADD TABLE public.booking_messages;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.booking_reschedule_requests;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.notifications;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.provider_conversations;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.provider_messages;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.provider_waitlist;
+-- Realtime: nothing to add here. pg_dump already writes the seven
+-- `ALTER PUBLICATION "supabase_realtime" ADD TABLE` lines in section 1
+-- (booking_messages, booking_reschedule_requests, bookings, notifications,
+-- provider_conversations, provider_messages, provider_waitlist); repeating
+-- them stopped a clean build ("already member of publication"), found by the
+-- first clean build in CI on 2026-12-08.
