@@ -4060,6 +4060,7 @@ export type Database = {
           products_used: string | null
           profile_sections: NonNullable<Json>
           profile_theme: string | null
+          section_order: string[] | null
           public_directions: string | null
           qualifications: string | null
           rating: number | null
@@ -4168,6 +4169,7 @@ export type Database = {
           products_used?: string | null
           profile_sections?: NonNullable<Json>
           profile_theme?: string | null
+          section_order?: string[] | null
           public_directions?: string | null
           qualifications?: string | null
           rating?: number | null
@@ -4275,6 +4277,7 @@ export type Database = {
           products_used?: string | null
           profile_sections?: NonNullable<Json>
           profile_theme?: string | null
+          section_order?: string[] | null
           public_directions?: string | null
           qualifications?: string | null
           rating?: number | null

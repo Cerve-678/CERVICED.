@@ -40,6 +40,7 @@ import {
 } from './databaseService';
 import { collapseDuplicateSavedServices } from '../features/provider-registration/serviceDraft';
 import { serviceDescriptionsMatch, type ExpectedServiceDescription } from '../features/provider-registration/serviceDescriptionVerification';
+import { normalizeSectionOrder, type PageBlockKey } from '../features/providers/page/sectionOrder';
 import type { DbProvider, BusinessType, LogoFraming, ProviderBookingMode } from '../types/database';
 import {
   reconcileAddressReleasePolicy,
@@ -124,6 +125,8 @@ export interface ProviderRegistrationData {
   hasCustomGradient: boolean;
   accentColor: string;
   profileTheme: string; // encoded colour-theme key (see src/constants/providerThemes.ts)
+  /** Branding → Layout: the provider's own section order; null follows the page style. */
+  sectionOrder?: PageBlockKey[] | null;
   /** Branding → Business Name Font (providers.brand_font), read only so
    *  previews letter the name as the profile does. Branding saves it. */
   brandFont?: string | null;
@@ -1059,6 +1062,7 @@ export function providerRowToRegistrationData(
     hasCustomGradient: !!(provider.gradient && provider.gradient.length >= 2),
     accentColor: provider.accent_color || themeBrandingColours(provider.profile_theme).accentColor,
     profileTheme: provider.profile_theme || 'app',
+    sectionOrder: normalizeSectionOrder(provider.section_order),
     logo: provider.logo_url || null,
     logoFraming: provider.logo_framing ?? null,
     categories: catalogue.categories,
@@ -1317,6 +1321,7 @@ export async function patchCachedProviderBranding(
     accentColor: string;
     backgroundImage: string | null;
     profileTheme: string;
+    sectionOrder: PageBlockKey[] | null;
   },
 ): Promise<void> {
   try {
@@ -1333,6 +1338,7 @@ export async function patchCachedProviderBranding(
       accentColor: branding.accentColor,
       backgroundImage: branding.backgroundImage,
       profileTheme: branding.profileTheme,
+      sectionOrder: branding.sectionOrder,
     };
     await AsyncStorage.setItem(`@provider_reg_data_${userId}`, JSON.stringify(updated));
   } catch (e) {

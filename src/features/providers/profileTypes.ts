@@ -1,5 +1,6 @@
 import type { OwnSections } from './ownSections';
 import type { BusinessType, LogoFraming } from '../../types/database';
+import type { PageBlockKey } from './page/sectionOrder';
 
 export interface ProviderProfileAddOn {
   id: string | number;
@@ -79,6 +80,8 @@ export interface ProviderProfileData {
   accentColor: string | null;
   backgroundImage: string | null;
   profileTheme: string;
+  /** Branding → Layout: the provider's own section order; null follows the page style. */
+  sectionOrder: PageBlockKey[] | null;
   brandFont: string | null;
   phone: string;
   email: string;

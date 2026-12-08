@@ -69,4 +69,12 @@ describe('mapProviderProfileData', () => {
     // An older cached row without the field is treated as not set up yet.
     expect(mapProviderProfileData(base as any).takesOnlinePayment).toBe(false);
   });
+
+  it('reads the provider\'s own section order, and no usable order as none', () => {
+    const base = { slug: 'studio-c', display_name: 'Studio C', service_category: 'Hair', services: [] };
+    expect(mapProviderProfileData({ ...base, section_order: ['reviews', 'photos'] } as any).sectionOrder).toEqual(['reviews', 'photos']);
+    expect(mapProviderProfileData({ ...base, section_order: null } as any).sectionOrder).toBeNull();
+    expect(mapProviderProfileData({ ...base, section_order: ['junk'] } as any).sectionOrder).toBeNull();
+    expect(mapProviderProfileData(base as any).sectionOrder).toBeNull();
+  });
 });

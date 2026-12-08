@@ -63,9 +63,13 @@ import {
 } from '../features/providers/ProfilePageStyle';
 import { LATTE_POUR, latteBand, latteGlass, latteInk, latteShade, latteStops } from '../features/providers/heroes/LatteHero';
 import { moodboardNameLines, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
-import { heroPhotoSlotAspect } from '../constants/pageStyles';
+import { heroPhotoSlotAspect, type PageStyle } from '../constants/pageStyles';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
 import { detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
+
+
+/** A palette carrying only the page style, for the rules that read nothing else. */
+const onStyle = (pageStyle: PageStyle): PageStylePalette => ({ pageStyle } as PageStylePalette);
 
 describe('page style in the stored theme key', () => {
   it('reads keys saved before page styles existed as Classic', () => {
@@ -483,14 +487,14 @@ describe('the styles built from Custom\'s parts', () => {
   it('draws the divider above every section but the one that opens the page', () => {
     const posy = getPageStyle('posy');
     // Work first: the portfolio opens the page, so About gets the line and the portfolio doesn't.
-    expect(showsDividerAbove(posy, 'portfolio')).toBe(false);
-    expect(showsDividerAbove(posy, 'about')).toBe(true);
-    expect(showsDividerAbove(posy, 'policies')).toBe(true);
+    expect(showsDividerAbove(onStyle(posy), 'portfolio')).toBe(false);
+    expect(showsDividerAbove(onStyle(posy), 'about')).toBe(true);
+    expect(showsDividerAbove(onStyle(posy), 'policies')).toBe(true);
     const plain = { ...posy, portfolioFirst: false };
-    expect(showsDividerAbove(plain, 'about')).toBe(false);
-    expect(showsDividerAbove(plain, 'portfolio')).toBe(true);
+    expect(showsDividerAbove(onStyle(plain), 'about')).toBe(false);
+    expect(showsDividerAbove(onStyle(plain), 'portfolio')).toBe(true);
     // No divider set, none drawn.
-    expect(showsDividerAbove(getPageStyle('pure'), 'policies')).toBe(false);
+    expect(showsDividerAbove(onStyle(getPageStyle('pure')), 'policies')).toBe(false);
   });
 
   it('round-trips in the stored theme key', () => {
@@ -563,8 +567,8 @@ describe('Muse', () => {
   });
 
   it('opens on its About, so the stars sit above every section after it', () => {
-    expect(showsDividerAbove(muse, 'about')).toBe(false);
-    expect(showsDividerAbove(muse, 'portfolio')).toBe(true);
+    expect(showsDividerAbove(onStyle(muse), 'about')).toBe(false);
+    expect(showsDividerAbove(onStyle(muse), 'portfolio')).toBe(true);
   });
 });
 

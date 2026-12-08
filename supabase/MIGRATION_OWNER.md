@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-08 (a provider's own order of their page sections)
+
+20261208140000_providers_section_order.sql — applied 2026-12-08 via `supabase db query --linked -f`; column is text[] NULL, anon/authenticated grants match profile_theme, 0 rows set.
+
 ### Applied 2026-12-08 (Beauty Profile General answers)
 
 | Version | Name | Status |
