@@ -5,7 +5,7 @@
 
 #generated
 
-**4948 functions** across **771 files**.
+**4952 functions** across **771 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -327,7 +327,7 @@
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
 - `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · categories · lines · list · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
@@ -700,7 +700,7 @@
 - `paymentRequestError.ts` — **getPaymentRequestError** · response
 - `performance.ts` — for
 - `phoneMatching.ts` — **normalisePhoneForMatching**
-- `policyDisplay.ts` — buildLinkOnlyPolicyRows · **buildPolicyDisplayRows** · **buildPolicySnapshot** · **cancellationNoticeHours** · feeLabel · **noticeChoiceForHours** · **noticeHoursToSave** · pushRow · pushWrittenPolicies · **readProviderTermsSnapshot** · rescheduleSummary · sectionRow
+- `policyDisplay.ts` — buildLinkOnlyPolicyRows · **buildPolicyDisplayRows** · **buildPolicySnapshot** · **cancellationNoticeHours** · clipAtWord · feeLabel · **foldPolicyNotes** · **noticeChoiceForHours** · **noticeHoursToSave** · pushRow · pushWrittenPolicies · **readProviderTermsSnapshot** · rescheduleSummary · sectionRow
 - `providerCity.ts` — **addCoveredArea** · addPlaceKeys · **cityFilterKeys** · **coveredAreaLabel** · **matchesCityFilter** · normalisePlace · **placeForLocation** · **samePlace** · **suggestedCoverTown**
 - `providerClientStats.ts` — **clientMix** · **hoursFromMinutes** · **minutesWorked** · toMinutes
 - `providerPriceMatch.ts` — **priceRangeMatchesBucket** · **priceSortKey** · **resolveProviderPriceRange**

@@ -7,6 +7,7 @@
 // style sees no change.
 
 import React, { useMemo, useState } from "react";
+import * as Haptics from "expo-haptics";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -26,7 +27,7 @@ import {
   type PageStyle,
 } from "../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
-import type { PolicyDisplayRow } from "../../utils/policyDisplay";
+import { foldPolicyNotes, type PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges, pressedFace } from "./heroes/EmbossedHero";
 import { BowGlyph, Pearl, ribbonColours, stripeColours } from "./heroes/demureOrnaments";
@@ -2270,7 +2271,39 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
  * `ink` is the text colour for wherever the list sits (the page, a card, or
  * the accent band).
  */
-export function StyledPolicyList({
+export function StyledPolicyList(props: {
+  rows: PolicyDisplayRow[];
+  palette: PageStylePalette;
+  ink: { text: string; sub: string };
+}) {
+  // A long section folds the provider's own notes behind "Read more"; every
+  // rule line (deposit, fees, notice) always shows (owner, 2026-12-08).
+  useTranslation();
+  const [open, setOpen] = useState(false);
+  const fold = useMemo(() => foldPolicyNotes(props.rows), [props.rows]);
+  if (!fold.folded) return <PolicyRowsLayout {...props} />;
+  return (
+    <View>
+      <PolicyRowsLayout {...props} rows={open ? props.rows : fold.rows} />
+      <TouchableOpacity
+        onPress={() => {
+          Haptics.selectionAsync().catch(() => {});
+          setOpen(!open);
+        }}
+        activeOpacity={0.7}
+        hitSlop={8}
+        accessibilityRole="button"
+        style={surfaceStyles.policyReadMore}
+      >
+        <Text style={[surfaceStyles.policyReadMoreText, { color: props.ink.text }]}>
+          {open ? tr('common.showLess') : tr('common.readMore')}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function PolicyRowsLayout({
   rows,
   palette,
   ink,
@@ -3242,6 +3275,8 @@ const headingStyles = StyleSheet.create({
 });
 
 const surfaceStyles = StyleSheet.create({
+  policyReadMore: { alignSelf: "flex-start", marginTop: 10, paddingVertical: 2 },
+  policyReadMoreText: { fontSize: 13, fontWeight: "600", textDecorationLine: "underline" },
   frosted: {
     padding: 22,
     borderRadius: 26,

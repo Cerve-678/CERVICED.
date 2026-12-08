@@ -29,6 +29,7 @@ export const common: AreaCatalog<typeof en> = {
   'common.seeAll': 'Zobacz wszystko',
   'common.viewAll': 'Pokaż wszystko',
   'common.showMore': 'Pokaż więcej',
+  'common.readMore': 'Czytaj więcej',
   'common.showLess': 'Pokaż mniej',
   'common.optional': 'Opcjonalne',
   'common.required': 'Wymagane',
