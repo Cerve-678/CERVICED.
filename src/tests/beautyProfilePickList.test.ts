@@ -51,8 +51,8 @@ describe('one shape everywhere', () => {
 
   it('the editor toggles both and still shows a saved answer that is off the list', () => {
     const editor = read('features/beauty-profile/CategoryEditor.tsx');
-    expect(editor).toContain("renderChips(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))");
-    expect(editor).toContain("renderChips(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))");
+    expect(editor).toContain("renderTiles(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))");
+    expect(editor).toContain("renderTiles(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))");
   });
 
   it('the migration rebuilds whichever provider read is live with text[] columns', () => {
