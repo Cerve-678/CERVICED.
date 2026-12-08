@@ -79,13 +79,19 @@ export const SKIN_CONCERNS    = [
 export const SENSITIVE_AREAS  = [
   'Face', 'Upper lip', 'Brows', 'Underarms', 'Arms', 'Legs', 'Back', 'Chest', 'Stomach', 'Bikini / Brazilian', 'Scalp', 'None',
 ];
-// Always shared with providers. The 2026-11-18 additions are the ones salon
-// products actually contain (lash glue, gel and acrylic, numbing cream, wax).
+// Always shared with providers. Keep these values stable because they are
+// stored on the client's users row and shown to providers.
 export const ALLERGENS        = [
   'Latex', 'Fragrances', 'Dyes / PPD', 'Nuts', 'Nickel',
   'Sulfates', 'Parabens', 'Lanolin', 'Shellfish', 'Gluten',
   'Lash glue (cyanoacrylate)', 'Gel & acrylic (acrylates / HEMA)', 'Numbing cream (lidocaine)',
-  'Wax / rosin', 'Formaldehyde', 'Essential oils', 'Henna', 'None known',
+  'Wax / rosin', 'Formaldehyde', 'Essential oils', 'Henna',
+  'Hair bleach (persulfates)', 'Hydrogen peroxide', 'Adhesive / medical tape',
+  'Beeswax / propolis', 'Coconut', 'Soy', 'Aloe vera',
+  'Preservatives (MI / MCI)', 'Chlorhexidine',
+  'Cobalt', 'Chromium', 'Cocamidopropyl betaine', 'Propylene glycol',
+  'Balsam of Peru', 'Sunscreen filters', 'Chemical peel acids',
+  'Other allergy (describe in medical notes)', 'None known',
 ];
 // Nails, lashes, brows and makeup were widened 2026-11-09 to the names UK
 // clients book under (BIAB-era nail menus, lash sets by style). Only the
@@ -224,6 +230,20 @@ export const STYLE_ROUTINES: readonly DescribedOption[] = [
   { name: 'A bit of effort', line: 'About 15 to 30 minutes most days' },
   { name: 'Full routine', line: 'Up to an hour or more, I love the process' },
   { name: 'Depends on the day', line: 'Quick in the week, more for going out' },
+];
+export const PERSONALITY_TYPES: readonly DescribedOption[] = [
+  { name: 'Type A · The planner', line: 'Organised, proactive, detail-oriented, structured and likes being in control.' },
+  { name: 'Type B · The free spirit', line: 'Relaxed, spontaneous, flexible and takes things as they come.' },
+  { name: 'Type C · The organised chaos', line: "A mixture of A and B. Loves having a plan but doesn't necessarily follow it. Organised in some areas, spontaneous in others." },
+];
+export const BEAUTY_ERAS = [
+  'My maintenance era', 'My soft life era', 'My reinvention era', 'My natural beauty era',
+  'My budget-conscious era', 'My experimental era', 'My self-care era', 'My luxury era',
+];
+export const BEAUTY_MEANINGS = [
+  'A form of self-expression.', 'A confidence boost.', 'A moment to myself.',
+  'Part of my everyday lifestyle.', 'A creative outlet.',
+  'A professional necessity.', 'Something I enjoy on special occasions.',
 ];
 /** The aesthetics that usually go with each vibe, shown first. */
 export const AESTHETICS_BY_VIBE: Record<string, readonly string[]> = {

@@ -16,7 +16,7 @@ import {
   ALLERGENS, BLUSH_STYLES, BROW_CONDITIONS, BROW_STYLES, EYE_COLOURS, EYE_SHAPES, FACE_SHAPES, LASH_MAP_PRESETS, GENDER_LABELS, HAIR_GOALS, HAIR_POROSITY, HAIR_THICKNESS,
   LASH_CURLS, LASH_STATUS, LASH_STYLES, SKIN_UNDERTONES,
   MAKEUP_COVERAGE, MAKEUP_EYES, MAKEUP_FINISH, MAKEUP_LIPS, NAIL_COLOURS, NAIL_CONDITIONS, NAIL_LENGTHS,
-  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, AESTHETICS_BY_VIBE,
+  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, AESTHETICS_BY_VIBE,
   type DescribedOption,
   SCALP_CONDITIONS, SENSITIVE_AREAS, SKIN_CONCERNS, SKIN_TYPES, STYLE_VIBES, TREATMENT_HISTORY, hairTreatmentHistory,
 } from './options';
@@ -167,6 +167,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
     isOn: (name: string) => boolean,
     onPress: (name: string) => void,
     columns: 2 | 1,
+    descriptionLines = 2,
   ) => (
     <View style={[styles.cards, columns === 1 && styles.cardsOne]}>
       {options.map(({ name, line }) => {
@@ -191,7 +192,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
                 {on ? <Text style={[styles.cardTickMark, { color: P.onAccent }]}>✓</Text> : null}
               </View>
             </View>
-            <Text style={[styles.cardLine, { color: P.sub }]} numberOfLines={2}>{line}</Text>
+            <Text style={[styles.cardLine, { color: P.sub }]} numberOfLines={descriptionLines}>{line}</Text>
           </TouchableOpacity>
         );
       })}
@@ -226,7 +227,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {renderChips(ALLERGENS, o => draft.allergies.includes(o), toggleAllergen)}
 
           {sectionHead('MEDICAL NOTES', undefined, { warning: true })}
-          {sub('Pregnancy, medications, health conditions that affect treatments')}
+          {sub('Other allergies, pregnancy, medications or health conditions that affect treatments')}
           <TextInput
             style={[styles.medicalInput, {
               color: P.text,
@@ -425,6 +426,18 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {sectionHead('TIME SPENT GETTING READY', { selected: draft.styleRoutine ? 1 : 0, total: 1 }, { optional: true })}
           {sub('On a normal day, how long do your hair and makeup take? It helps providers suggest looks you can keep up.')}
           {renderCards(STYLE_ROUTINES, o => draft.styleRoutine === o, o => setSingle('styleRoutine', o), 1)}
+
+          {sectionHead('ARE YOU TYPE A, B OR C?', { selected: draft.personalityType ? 1 : 0, total: 1 }, { optional: true })}
+          {sub('Which sounds most like you? Pick one.')}
+          {renderCards(PERSONALITY_TYPES, o => draft.personalityType === o, o => setSingle('personalityType', o), 1, 4)}
+
+          {sectionHead('WHAT ERA ARE YOU IN?', { selected: draft.beautyEra ? 1 : 0, total: 1 }, { optional: true })}
+          {sub('Pick the one that feels most like you right now.')}
+          {renderChips(BEAUTY_ERAS, o => draft.beautyEra === o, o => setSingle('beautyEra', o))}
+
+          {sectionHead('YOUR RELATIONSHIP WITH BEAUTY', { selected: draft.beautyMeaning.length, total: BEAUTY_MEANINGS.length }, { optional: true })}
+          {sub('What does beauty mean to you? Pick all that apply.')}
+          {renderChips(withSaved(BEAUTY_MEANINGS, draft.beautyMeaning), o => draft.beautyMeaning.includes(o), o => toggleMulti('beautyMeaning', o))}
         </>
       );
     }
