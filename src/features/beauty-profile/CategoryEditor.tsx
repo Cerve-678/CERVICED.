@@ -16,7 +16,7 @@ import {
   ALLERGENS, BLUSH_STYLES, BROW_CONDITIONS, BROW_STYLES, EYE_COLOURS, EYE_SHAPES, FACE_SHAPES, LASH_MAP_PRESETS, GENDER_LABELS, HAIR_GOALS, HAIR_POROSITY, HAIR_THICKNESS,
   LASH_CURLS, LASH_STATUS, LASH_STYLES, SKIN_UNDERTONES,
   MAKEUP_COVERAGE, MAKEUP_EYES, MAKEUP_FINISH, MAKEUP_LIPS, NAIL_COLOURS, NAIL_CONDITIONS, NAIL_LENGTHS,
-  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, AESTHETICS_BY_VIBE,
+  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, MUSIC_TASTES, AESTHETICS_BY_VIBE,
   type DescribedOption,
   SCALP_CONDITIONS, SENSITIVE_AREAS, SKIN_CONCERNS, SKIN_TYPES, STYLE_VIBES, TREATMENT_HISTORY, hairTreatmentHistory,
 } from './options';
@@ -473,6 +473,10 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {sectionHead('YOUR RELATIONSHIP WITH BEAUTY', { selected: draft.beautyMeaning.length, total: BEAUTY_MEANINGS.length }, { optional: true })}
           {sub('What does beauty mean to you? Pick all that apply.')}
           {renderTiles(withSaved(BEAUTY_MEANINGS, draft.beautyMeaning), o => draft.beautyMeaning.includes(o), o => toggleMulti('beautyMeaning', o), 1)}
+
+          {sectionHead('MUSIC TASTE', { selected: draft.musicTaste.length, total: MUSIC_TASTES.length }, { optional: true })}
+          {sub('What do you listen to? Pick all you love.')}
+          {renderTiles(withSaved(MUSIC_TASTES, draft.musicTaste), o => draft.musicTaste.includes(o), o => toggleMulti('musicTaste', o))}
         </>
       );
     }

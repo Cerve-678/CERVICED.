@@ -245,6 +245,10 @@ export const BEAUTY_MEANINGS = [
   'Part of my everyday lifestyle.', 'A creative outlet.',
   'A professional necessity.', 'Something I enjoy on special occasions.',
 ];
+export const MUSIC_TASTES = [
+  'Pop', 'R&B', 'Hip-hop', 'Afrobeats', 'Amapiano', 'Dancehall', 'House', 'Garage',
+  'Rap & drill', 'Soul', 'Indie & rock', 'Gospel', 'Podcasts', 'A bit of everything',
+];
 /** The aesthetics that usually go with each vibe, shown first. */
 export const AESTHETICS_BY_VIBE: Record<string, readonly string[]> = {
   Natural: ['Clean girl', 'Minimalist', 'Boho'],

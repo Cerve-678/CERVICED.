@@ -61,6 +61,7 @@ export interface BeautyData {
   personalityType:    string;
   beautyEra:          string;
   beautyMeaning:      string[];
+  musicTaste:         string[];
   serviceInterests:   string[];
   // Personalisation
   gender:             Gender | null;
@@ -77,7 +78,7 @@ export const EMPTY_BEAUTY_DATA: BeautyData = {
   nailCondition: [], nailService: [], nailLength: [], nailShape: [], nailStyle: [], nailColours: [],
   eyeShape: [], lashStyle: [], lashStatus: '', lashCurl: '', lashMap: [], browStyle: [], browCondition: [],
   faceShape: '', eyeColour: '', blushStyle: [], makeupCoverage: [], makeupFinish: [], makeupEyes: [], makeupLips: [],
-  styleVibe: [], styleAesthetics: [], styleOccasions: [], styleRoutine: '', personalityType: '', beautyEra: '', beautyMeaning: [], serviceInterests: [],
+  styleVibe: [], styleAesthetics: [], styleOccasions: [], styleRoutine: '', personalityType: '', beautyEra: '', beautyMeaning: [], musicTaste: [], serviceInterests: [],
   gender: null, has_kids: false,
   allergies: [], medicalNotes: '', photographyConsent: true,
 };

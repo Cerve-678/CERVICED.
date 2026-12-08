@@ -1,4 +1,4 @@
-import { PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, ALLERGENS } from '../features/beauty-profile/options';
+import { PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, MUSIC_TASTES, ALLERGENS } from '../features/beauty-profile/options';
 import { beautyDataFromRow } from '../features/beauty-profile/profileRow';
 import { computeBeautyProfileStats } from '../utils/beautyProfileStats';
 import { EMPTY_BEAUTY_DATA } from '../types/beautyProfile';
@@ -21,7 +21,7 @@ describe('General personality type', () => {
   it('counts the optional answer in General', () => {
     const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, personalityType: 'Type A · The planner' });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(8);
+    expect(stats.byCategory.general.fieldsTotal).toBe(9);
   });
 });
 
@@ -42,7 +42,7 @@ describe('Beauty era', () => {
   it('counts a selected era once in General', () => {
     const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, beautyEra: 'My luxury era' });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(8);
+    expect(stats.byCategory.general.fieldsTotal).toBe(9);
   });
 });
 
@@ -67,7 +67,7 @@ describe('Relationship with beauty', () => {
       beautyMeaning: ['A confidence boost.', 'A creative outlet.'],
     });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(8);
+    expect(stats.byCategory.general.fieldsTotal).toBe(9);
   });
 });
 
@@ -77,4 +77,25 @@ it('includes more product sensitivities while keeping None known last', () => {
     'Balsam of Peru', 'Sunscreen filters', 'Chemical peel acids',
   ]));
   expect(ALLERGENS.at(-1)).toBe('None known');
+});
+
+describe('Music taste', () => {
+  it('offers the genres, podcasts and a catch-all', () => {
+    expect(MUSIC_TASTES).toEqual([
+      'Pop', 'R&B', 'Hip-hop', 'Afrobeats', 'Amapiano', 'Dancehall', 'House', 'Garage',
+      'Rap & drill', 'Soul', 'Indie & rock', 'Gospel', 'Podcasts', 'A bit of everything',
+    ]);
+  });
+
+  it('reads several saved answers and treats older profiles as unanswered', () => {
+    expect(beautyDataFromRow({ music_taste: ['Afrobeats', 'Podcasts'] } as UserBeautyProfileRow).musicTaste)
+      .toEqual(['Afrobeats', 'Podcasts']);
+    expect(beautyDataFromRow({} as UserBeautyProfileRow).musicTaste).toEqual([]);
+  });
+
+  it('counts music taste once in General, however many are picked', () => {
+    const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, musicTaste: ['Pop', 'Soul', 'Podcasts'] });
+    expect(stats.byCategory.general.fieldsSet).toBe(1);
+    expect(stats.byCategory.general.fieldsTotal).toBe(9);
+  });
 });
