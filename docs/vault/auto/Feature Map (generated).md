@@ -101,10 +101,10 @@ Curated: [[Payments]] · **278 files**
 - `src/features/cart/pricing.ts` _(58)_
 - `src/i18n/catalogs/en/cart.ts` _(56)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
+- `src/utils/policyDisplay.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
-- `src/utils/policyDisplay.ts` _(43)_
 - … +248 more
 
 ## Booking flow
