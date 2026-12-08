@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-08 (an account created without a role is a client account)
+
+20261208180000_users_role_default_user.sql — applied 2026-12-08 on the owner's "do it", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208150000` re-checked at apply time; numbered above feat/loyalty-card's unapplied `20261208170000`. Forced-rollback dry run first (both guards passed, live unchanged). Verified live: default `'user'`, version recorded (live max), users RLS still on, no row changed. `supabase/tests/database/users_role.sql` pins it in CI.
+
 ### Applied 2026-12-08 (a provider's own order of their page sections)
 
 20261208140000_providers_section_order.sql — applied 2026-12-08 via `supabase db query --linked -f`; column is text[] NULL, anon/authenticated grants match profile_theme, 0 rows set.
