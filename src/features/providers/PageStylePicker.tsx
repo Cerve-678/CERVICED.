@@ -166,6 +166,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   monogram: { get text() { return tr('shared.newc.services'); } },
   monogramRows: { get text() { return tr('shared.newc.services'); } },
   letterhead: { lead: '03', text: 'SERVICES' },
+  outline: { lead: 'The', text: 'SERVICES' },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
   artist: { lead: 'The', text: 'SERVICES' },
