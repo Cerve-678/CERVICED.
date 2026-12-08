@@ -57,6 +57,14 @@ describe('loyalty wording', () => {
   });
 });
 
+describe('artist entry to the loyalty card', () => {
+  it('is reachable from Account while Offers are switched off', () => {
+    expect(read('src/constants/featureFlags.ts')).toContain('export const OFFERS_ENABLED = false');
+    const account = read('src/screens/provider/ProviderAccountScreen.tsx');
+    expect(account).toContain("onPress={() => navigation.navigate('LoyaltyCard')}");
+  });
+});
+
 describe('loyalty card set-up checks', () => {
   const base: LoyaltyCardForm = {
     look: 'stamps', visitsRequired: 6, rewardType: 'percent', rewardValue: '50', rewardCap: '',

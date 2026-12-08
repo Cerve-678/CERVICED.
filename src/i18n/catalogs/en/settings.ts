@@ -278,6 +278,8 @@ export const settings = {
   'providerAccount.myBusiness.inbox.sub': 'Enquiries and client messages',
   'providerAccount.myBusiness.history.title': 'Booking History',
   'providerAccount.myBusiness.history.sub': 'View past bookings',
+  'providerAccount.myBusiness.loyalty.title': 'Loyalty card',
+  'providerAccount.myBusiness.loyalty.sub': 'Your stamp card',
 
   'providerAccount.pref.darkMode': 'Dark Mode',
 

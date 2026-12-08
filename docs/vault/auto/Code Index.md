@@ -14,7 +14,7 @@ Live counts of the codebase. The generated detail notes below refresh on every c
 | Contexts | 8 | [[Contexts (generated)]] | [[Contexts]] |
 | Routes | 102 | [[Routes (generated)]] | [[Screens & Navigation]] |
 | Screen flow | 85 | [[Screen Flow (generated)]] | [[Screens & Navigation]] |
-| Nav edges | 167 | [[Navigation Graph (generated)]] | [[Screens & Navigation]] |
+| Nav edges | 168 | [[Navigation Graph (generated)]] | [[Screens & Navigation]] |
 | DB objects | 294 | [[Database Objects (generated)]] | [[Data Layer — Supabase]] |
 | Functions | 5003 | [[Function Index (generated)]] | — |
 | Feature map | 11 | [[Feature Map (generated)]] | — |
