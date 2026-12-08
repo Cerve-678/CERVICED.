@@ -36,6 +36,8 @@ import { neonHue } from "./ChromeHero";
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The biggest the capitals are drawn. */
 const CAPS_MAX = 150;
@@ -54,16 +56,17 @@ const SCRIPT_LINE = 1.6;
 
 /** The name as Headline draws it: all but the last word in script, the last
  *  word in capitals with a full stop. A one-word name is all capitals. */
-export function headlineName(name: string): { script: string; caps: string } {
+export function headlineName(name: string, nameCase: NameCase | null = null): { script: string; caps: string } {
+  const upper = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2) return { script: "", caps: `${(words[0] ?? "").toUpperCase()}.` };
+  if (words.length < 2) return { script: "", caps: `${upper(words[0] ?? "")}.` };
   const last = words[words.length - 1]!.replace(/[.!]+$/, "");
-  return { script: words.slice(0, -1).join(" "), caps: `${last.toUpperCase()}.` };
+  return { script: words.slice(0, -1).join(" "), caps: `${upper(last)}.` };
 }
 
 /** The sizes the two parts are drawn at in a box `width` wide. */
-export function headlineSizes(name: string, width: number): { capsSize: number; scriptSize: number } {
-  const { script, caps } = headlineName(name);
+export function headlineSizes(name: string, width: number, nameCase: NameCase | null = null): { capsSize: number; scriptSize: number } {
+  const { script, caps } = headlineName(name, nameCase);
   const capsSize = Math.floor(Math.min(CAPS_MAX, width / Math.max(0.01, antonWidth(caps))));
   // Big, as in the video: the pen line about as tall as the capitals' top
   // half and nearly the page's width (user, 12-04: "needs to be bigger").
@@ -194,10 +197,11 @@ export function HeadlineHero({
   /** Jumps to Services; left out for a link-only provider, and then there's no Book. */
   onBookNow?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { script, caps } = headlineName(name);
-  const { capsSize, scriptSize } = headlineSizes(name, width);
+  const { script, caps } = headlineName(name, nameCase);
+  const { capsSize, scriptSize } = headlineSizes(name, width, nameCase);
   // The pen line in the accent where it reads on the top. Over a dark top
   // the capitals are white, so a pale accent would melt into them: the
   // accent's own hue made vivid instead, like the red pen in the video.

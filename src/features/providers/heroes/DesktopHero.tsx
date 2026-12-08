@@ -22,6 +22,8 @@ import { ChromeSheen, ChromeText } from "./ChromeText";
 import { CHROME_LILAC, CHROME_LILAC_DEEP } from "./ChromeHero";
 import { artistNameParts } from "./ArtistHero";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The mockup's chrome bar (`.chromebar`), top to foot. */
 export const OS_CHROME: [string, string, string, string, string, string] = ["#FFFFFF", "#D6DCE2", "#8C95A0", "#4A525B", "#B9C0C8", "#F4F6F8"];
@@ -194,6 +196,7 @@ export function DesktopHero({
   tick: React.ReactNode;
   onBookNow?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const area = location.split(",")[0]?.trim() ?? "";
   const line = [kicker, area].filter(Boolean).join(" · ").toUpperCase();
   const windowCard = heroIsDark ? "#14111C" : "#FFFFFF";
@@ -207,7 +210,7 @@ export function DesktopHero({
           <ChromeText
             // The whole name, on two lines when it's long (owner, 2026-12-01:
             // a big first word over the rest in small caps read as two names).
-            text={name.trim().toLowerCase()}
+            text={letterName(name.trim(), "lower", nameCase)}
             accessibilityLabel={name}
             maxLines={2}
             fontFamily="LilitaOne-Regular"

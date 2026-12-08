@@ -78,7 +78,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', selfies: false,
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', nameCase: null, selfies: false,
     });
   });
 
@@ -1980,22 +1980,30 @@ describe('Letterhead (owner, 2026-12-04: "d should be a different branding templ
 });
 
 describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
-  it('saves the selfie sign-off on any style as its own ninth part, and reads it back', () => {
+  it('saves the selfie sign-off on any style as its own tenth part, and reads it back', () => {
     const on = (style: Parameters<typeof encodeThemeKey>[4]) =>
-      encodeThemeKey('app', undefined, undefined, undefined, style, undefined, undefined, undefined, false, undefined, true);
+      encodeThemeKey('app', undefined, undefined, undefined, style, undefined, undefined, undefined, false, undefined, null, true);
     for (const style of ['classic', 'latte', 'outline', 'monogram'] as const) {
-      expect(on(style).split('|')[8]).toBe('selfies');
+      expect(on(style).split('|')[9]).toBe('selfies');
       expect(parseThemeKey(on(style)).selfies).toBe(true);
       expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, style)).selfies).toBe(false);
     }
   });
 
   it('keeps every other part as it was when the sign-off is on', () => {
-    const key = encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true, 'lava', true);
+    const key = encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true, 'lava', 'asWritten', true);
     const parts = parseThemeKey(key);
-    expect(parts).toEqual(expect.objectContaining({ sheet: '#222222', pageStyle: 'typeset', policyLook: 'story', styleExtra: true, motion: 'lava', selfies: true }));
+    expect(parts).toEqual(expect.objectContaining({ sheet: '#222222', pageStyle: 'typeset', policyLook: 'story', styleExtra: true, motion: 'lava', nameCase: 'asWritten', selfies: true }));
     // Off, the key is exactly what it was before the sign-off existed.
     expect(encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true)).toBe(`app|#222222|blend|rounded|typeset|story|script`);
+  });
+
+  it('keeps the name\'s lettering in the ninth part whether or not the sign-off is on', () => {
+    const both = parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, 'lower', true));
+    expect(both).toEqual(expect.objectContaining({ nameCase: 'lower', selfies: true }));
+    const signOffOnly = encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, null, true);
+    expect(parseThemeKey(signOffOnly).nameCase).toBeNull();
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, 'lower')).not.toContain('selfies');
   });
 
   it('still reads an Outline page saved with the sign-off before it went to every style', () => {
@@ -2008,7 +2016,7 @@ describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
   it('shows the sign-off on any style only when it is switched on', () => {
     for (const key of ['classic', 'latte', 'outline', 'typeset']) {
       expect(getPageStyle(key).selfieSignOff).toBeFalsy();
-      expect(getPageStyle(key, undefined, undefined, false, true).selfieSignOff).toBe(true);
+      expect(getPageStyle(key, undefined, undefined, false, null, true).selfieSignOff).toBe(true);
     }
     // Typeset's own extra is its script titles, never the sign-off.
     expect(getPageStyle('typeset', undefined, undefined, true).selfieSignOff).toBeFalsy();

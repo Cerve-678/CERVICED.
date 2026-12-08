@@ -27,6 +27,7 @@ import {
   type PolicyPictureLook,
 } from './pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, encodeCustomChoices, parseCustomChoices, type CustomChoices } from './customPageStyle';
+import { isNameCase, type NameCase } from './nameCase';
 // Default beige content backdrop — matches the app background.
 import type { TranslationKey } from '../i18n/types';
 import { tr } from '../i18n/translate';
@@ -605,19 +606,24 @@ export function encodeThemeKey(
    *  the seventh (left empty when nothing else uses it), so a build from
    *  before it reads every other part exactly as before and stays still. */
   motion: HeroMotion = DEFAULT_HERO_MOTION,
+  /** Branding → Name's lettering for the name (AA, Ab, aa). Written as a
+   *  ninth part, after every other, so an older build reads the rest exactly
+   *  as before and keeps the style's own lettering. Null writes nothing. */
+  nameCase: NameCase | null = null,
   /** Branding → Layout's selfie sign-off at the foot of the page, on any
-   *  style. Written as a ninth part, so a build from before it reads every
-   *  other part exactly as before and shows no sign-off. */
+   *  style. Written as a tenth part (the ninth left empty when there's no
+   *  lettering), so an older build reads every other part as before. */
   selfies = false,
 ): string {
-  if (motion !== DEFAULT_HERO_MOTION || selfies) {
+  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
         : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
-    const parts = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
-    return selfies ? `${parts}|${SELFIES_PART}` : parts;
+    const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
+    if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
+    return nameCase ? `${eight}|${nameCase}` : eight;
   }
   if (pageStyle === 'custom') {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${encodeCustomChoices(custom)}`;
@@ -651,6 +657,8 @@ export function parseThemeKey(key: string | null | undefined): {
   styleExtra: boolean;
   /** The moving background behind the top, 'none' when it's still. */
   motion: HeroMotion;
+  /** Branding → Name's lettering for the name; null keeps the style's own. */
+  nameCase: NameCase | null;
   /** The selfie sign-off at the foot of the page is on. */
   selfies: boolean;
 } {
@@ -658,10 +666,10 @@ export function parseThemeKey(key: string | null | undefined): {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, selfies: false,
+      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, ninth] = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
@@ -677,9 +685,10 @@ export function parseThemeKey(key: string | null | undefined): {
     monogram: takesMonogramLetters(validPageStyle) ? cleanMonogramLetters(custom) : '',
     styleExtra: !!STYLE_EXTRA_PART[validPageStyle] && custom === STYLE_EXTRA_PART[validPageStyle],
     motion: isHeroMotion(motion) ? motion : DEFAULT_HERO_MOTION,
+    nameCase: isNameCase(nameCase) ? nameCase : null,
     // Outline had the sign-off as its seventh part on 2026-12-08, before it
     // went to every style; a page saved then still has it on.
-    selfies: ninth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
+    selfies: tenth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
   };
 }
 

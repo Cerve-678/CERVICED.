@@ -32,6 +32,8 @@ import { HeroPhoto } from "../HeroPhoto";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 
@@ -82,10 +84,11 @@ export function SpotlightSatin({ colour, style }: { colour: string; style?: obje
 
 /** The name as Spotlight sets it: the first word in script, the rest in
  *  serif capitals under it. A one-word name is all capitals. */
-export function spotlightName(name: string): { script: string; caps: string } {
+export function spotlightName(name: string, nameCase: NameCase | null = null): { script: string; caps: string } {
+  const upper = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2) return { script: "", caps: (words[0] ?? "").toUpperCase() };
-  return { script: words[0]!, caps: words.slice(1).join(" ").toUpperCase() };
+  if (words.length < 2) return { script: "", caps: upper(words[0] ?? "") };
+  return { script: words[0]!, caps: upper(words.slice(1).join(" ")) };
 }
 
 /** DM Serif Display's capitals, as a share of the size, with a little to spare. */
@@ -330,9 +333,10 @@ export function SpotlightHero({
   details: React.ReactNode;
   onBookNow?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { script, caps } = spotlightName(name);
+  const { script, caps } = spotlightName(name, nameCase);
   const capsSize = spotlightCapsSize(caps, Math.max(0, width - 36));
   const blockColour = spotlightAccent(accent, groundColour);
   const blockInk = isDarkColor(blockColour) ? "#FFFFFF" : "#17120A";
@@ -364,7 +368,7 @@ export function SpotlightHero({
       <View style={[styles.nav, { borderBottomColor: withAlpha(heroText, 0.14) }]}>
         <View style={styles.mark}>
           <View style={styles.logo}><View style={styles.logoNoGap}>{renderLogo(30)}</View></View>
-          <Text style={[styles.markText, { color: heroText }]} numberOfLines={1}>{name.toUpperCase()}</Text>
+          <Text style={[styles.markText, { color: heroText }]} numberOfLines={1}>{letterName(name, "upper", nameCase)}</Text>
         </View>
       </View>
       <View style={styles.stage} onLayout={onStageLayout}>

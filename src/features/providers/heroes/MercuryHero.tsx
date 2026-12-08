@@ -12,6 +12,8 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { ChromeDrop, ChromeSheen, ChromeText } from "./ChromeText";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 export function MercuryHero({
   name,
@@ -30,6 +32,7 @@ export function MercuryHero({
   details: React.ReactNode;
   tick: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const area = location.split(",")[0]?.trim() ?? "";
   const line = [kicker, area].filter(Boolean).join(" · ").toUpperCase();
   return (
@@ -49,7 +52,7 @@ export function MercuryHero({
         <View style={styles.logo}>{renderLogo(LOGO)}</View>
       </View>
       <ChromeText
-        text={name.trim().toLowerCase()}
+        text={letterName(name.trim(), "lower", nameCase)}
         accessibilityLabel={name}
         maxLines={2}
         fontFamily="LilitaOne-Regular"
