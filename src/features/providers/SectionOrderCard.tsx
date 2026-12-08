@@ -164,10 +164,10 @@ export function SectionOrderCard({
 
       {hasSavedOrder ? (
         <TouchableOpacity onPress={onReset} activeOpacity={0.7} hitSlop={8} style={styles.reset} accessibilityRole="button">
+          <Ionicons name="chevron-back" size={14} color={colours.accent} />
           <Text style={[styles.resetText, { color: colours.accent }]}>
             {tr('providerProfile.sectionOrder.reset', { style: styleName })}
           </Text>
-          <Ionicons name="chevron-forward" size={14} color={colours.accent} />
         </TouchableOpacity>
       ) : null}
     </View>

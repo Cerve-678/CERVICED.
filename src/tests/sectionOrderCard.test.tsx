@@ -67,8 +67,9 @@ describe('Branding → Order of your page', () => {
     const onReset = jest.fn();
     renderCard(plain, { saved: ['photos'], onReset });
     const reset = screen.getByRole('button', { name: /Back to how Velvet sets it/ });
-    // A chevron after the words, so it reads as a button, not a note.
-    expect(within(reset).getByText('icon:chevron-forward')).toBeTruthy();
+    // A back chevron before the words, so it reads as a button, not a note.
+    const parts = within(reset).getAllByText(/icon:|Back to how/).map(node => String(node.props['children']));
+    expect(parts[0]).toBe('icon:chevron-back');
     fireEvent.press(reset);
     expect(onReset).toHaveBeenCalledTimes(1);
   });
