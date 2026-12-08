@@ -103,11 +103,11 @@ BEGIN
   INSERT INTO public.providers (
     id, user_id, is_claimed, slug, display_name, service_category, service_categories,
     has_gone_live, is_active, business_type, address_release_policy, booking_policies,
-    location_text, min_booking_notice_hrs
+    location_text, min_booking_notice_hrs, stripe_account_id
   ) VALUES (
     v_id, v_owner, true, 'test-' || left(v_id::text, 8), 'Test Studio', 'NAILS', ARRAY['NAILS'],
     true, true, p_business_type, p_release_policy, p_policies,
-    'Shoreditch', 0
+    'Shoreditch', 0, 'acct_test_' || left(v_id::text, 8)
   );
   INSERT INTO public.provider_private_details (provider_id, full_address, how_to_get_there)
   VALUES (v_id, '12 Private Street, London', 'Ring the top bell');

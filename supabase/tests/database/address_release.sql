@@ -7,7 +7,7 @@ BEGIN;
 
 -- What `p_client` reads for one booking, as the app reads it.
 CREATE FUNCTION tests.seen_by(p_client uuid, p_booking uuid)
-RETURNS TABLE (found boolean, address text, directions text, has_policy boolean)
+RETURNS TABLE (visible boolean, address text, directions text, has_policy boolean)
 LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM tests.sign_in(p_client);
@@ -37,7 +37,7 @@ DECLARE
   v_booking uuid := tests.paid_booking(v_client, v_provider,
     '{"policy_snapshot": {"cancelPenalty": "half"}}');
 BEGIN
-  PERFORM tests.ok((SELECT found FROM tests.seen_by(v_client, v_booking)), 'the client sees their paid booking');
+  PERFORM tests.ok((SELECT visible FROM tests.seen_by(v_client, v_booking)), 'the client sees their paid booking');
   PERFORM tests.is(tests.address_seen(v_client, v_booking), NULL::text,
     'on_confirmation: no address while the request is pending');
   PERFORM tests.is((SELECT directions FROM tests.seen_by(v_client, v_booking)), NULL::text,
