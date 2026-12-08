@@ -8,8 +8,9 @@
 #   1. supabase/baseline/<version>_live_schema.sql  (the whole live schema)
 #   2. every supabase/migrations/ file numbered above the baseline's version
 #   3. scripts/verify-live-critical-contract.mjs against this database
-#   4. every supabase/tests/database/*.sql file, each in its own rolled-back
-#      transaction, stopping at the first failed assertion
+#   4. every supabase/tests/database/*.sql file. Each one runs in a single
+#      transaction it rolls back (see _helpers/setup.sql), and the run stops at
+#      the first failed assertion
 #
 # It needs an EMPTY local Supabase (Docker). CI provides one: see the
 # "Database" job in .github/workflows/quality.yml, which starts Supabase with
@@ -55,6 +56,6 @@ tests=(supabase/tests/database/*.sql)
 if [ ${#tests[@]} -eq 0 ]; then echo "   none"; fi
 for file in "${tests[@]}"; do
   echo "   $(basename "$file")"
-  run_sql -f supabase/tests/database/_helpers/assert.psql -f "$file"
+  run_sql -f "$file"
 done
 echo "sql-harness: clean build and all SQL tests passed"

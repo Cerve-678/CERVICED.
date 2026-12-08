@@ -43,7 +43,12 @@ jobs:
       - name: Start an empty local Supabase
         run: |
           mv supabase/migrations "$RUNNER_TEMP/migrations"
-          supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          supabase start --debug -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
           mv "$RUNNER_TEMP/migrations" supabase/migrations
+      - name: Container logs (on failure)
+        if: failure()
+        run: |
+          docker ps -a
+          for c in $(docker ps -a --format '{{.Names}}'); do echo "=== $c"; docker logs --tail 60 "$c" 2>&1; done
       - name: Build from the baseline and run the SQL tests
         run: bash scripts/sql-harness.sh
