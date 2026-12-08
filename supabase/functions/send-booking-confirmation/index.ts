@@ -66,7 +66,7 @@ serveWithReporting('send-booking-confirmation', async (req) => {
       .select(
         'id, user_id, customer_email, provider_name_snapshot, service_name_snapshot, ' +
         'client_address, booking_date, booking_time, provider_id, service_id, ' +
-        'booking_ref, base_price, promo_discount, service_charge, deposit_amount, amount_paid, payment_type, payment_status, status, is_emergency_request, declined_at',
+        'booking_ref, base_price, promo_discount, service_charge, deposit_amount, amount_paid, payment_type, payment_status, status, is_emergency_request, declined_at, added_by_provider',
       )
       .eq('id', bookingId)
       .maybeSingle();
@@ -194,8 +194,11 @@ serveWithReporting('send-booking-confirmation', async (req) => {
         // A mobile provider comes to the client, so there's no address to send.
         addressComing: !isMobile && !releasedAddress,
       },
+      addedByProvider: booking.added_by_provider === true,
       // Only a client with an account can be cancelled for (manage-booking
-      // cancels as the booking's client); a provider-added walk-in has none.
+      // cancels as the booking's client). Every booking has one today,
+      // including a provider-added client new to CERVICED
+      // (provider-add-client-booking opens one for them).
       manageUrl: booking.user_id
         ? await manageBookingUrl(Deno.env.get('MANAGE_BOOKING_LINK_SECRET'), booking.id)
         : null,
