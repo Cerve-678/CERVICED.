@@ -54,3 +54,24 @@ describe('Outline\'s glowing welcome top', () => {
     expect(root.getByTestId('logo')).toBeTruthy();
   });
 });
+
+describe('Outline\'s short lists as little boxes', () => {
+  // Imported here so the earlier tests don't load the sections module.
+  const { ProviderOwnSections } = require('../features/providers/ProviderProfileSections') as typeof import('../features/providers/ProviderProfileSections');
+  const { normalizeOwnSections } = require('../features/providers/ownSections') as typeof import('../features/providers/ownSections');
+
+  it('draws a short Key Information list as boxes on Outline', () => {
+    const sections = normalizeOwnSections({ keyInfo: 'No makeup\nArrive on time\nDress comfy' });
+    const root = render(<ProviderOwnSections sections={sections} palette={palette('#F5EEE9')} providerName="Mia" />);
+    expect(root.getAllByTestId('short-line-box')).toHaveLength(3);
+    expect(root.getByText('Arrive on time')).toBeTruthy();
+  });
+
+  it('keeps writing as text on Outline, and a list as text on any other style', () => {
+    const writing = normalizeOwnSections({ keyInfo: 'Please arrive with clean lashes and no mascara so we can start on time.' });
+    expect(render(<ProviderOwnSections sections={writing} palette={palette('#F5EEE9')} providerName="Mia" />).queryAllByTestId('short-line-box')).toHaveLength(0);
+    const list = normalizeOwnSections({ keyInfo: 'No makeup\nArrive on time' });
+    const classic = { ...palette('#F5EEE9'), pageStyle: getPageStyle('classic') };
+    expect(render(<ProviderOwnSections sections={list} palette={classic} providerName="Mia" />).queryAllByTestId('short-line-box')).toHaveLength(0);
+  });
+});

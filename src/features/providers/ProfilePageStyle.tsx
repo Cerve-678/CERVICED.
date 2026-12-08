@@ -3110,8 +3110,8 @@ const headingStyles = StyleSheet.create({
   galleryBand: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
   galleryTitle: { fontFamily: "GildaDisplay-Regular", fontSize: 14, lineHeight: 20, letterSpacing: 4.5, flexShrink: 1 },
   galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
-  // Outline: the box sits on the frame's top line (the frame's padding is 16).
-  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -34, marginBottom: 6, maxWidth: "92%" },
+  // Outline: the box sits across the frame's top line (the outline card's paddingTop is 30, the box about 38 tall).
+  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -49, marginBottom: 6, maxWidth: "92%" },
   tabScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
   tabCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },

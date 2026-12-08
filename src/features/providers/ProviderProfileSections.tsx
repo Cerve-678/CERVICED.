@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   View,
   useWindowDimensions,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -44,6 +46,7 @@ import { groupOpeningHours } from "./page/groupOpeningHours";
 import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
+import { shortLineItems } from "./page/shortLineItems";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
@@ -156,10 +159,13 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   openingHours,
   loading = false,
   palette: rawPalette,
+  sectionStyle,
 }: {
   openingHours: WeeklyOpeningHoursDay[] | null;
   loading?: boolean;
   palette: SectionPalette;
+  /** Outline: the section's own place in the side-by-side pair with Contact. */
+  sectionStyle?: StyleProp<ViewStyle>;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -181,7 +187,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   if (palette.pageStyle?.metalRows) {
     const metalInk = velvetMetalInk(palette.accent);
     return (
-      <PageSection section="hours" palette={palette}>
+      <PageSection section="hours" palette={palette} style={sectionStyle}>
         {openingHours.map(day => (
           <View key={day.dayOfWeek} style={[styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }]}>
             <VelvetSheen accent={palette.accent} />
@@ -193,7 +199,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
     );
   }
   return (
-    <PageSection section="hours" palette={palette}>
+    <PageSection section="hours" palette={palette} style={sectionStyle}>
       {openingHours.map((day, index) => (
         <View
           key={day.dayOfWeek}
@@ -255,12 +261,15 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   onOpenLink,
   onOpenPublicLink,
   onGetInTouch,
+  sectionStyle,
 }: {
   contact: ContactDetails;
   palette: SectionPalette;
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
   onGetInTouch: () => void;
+  /** Outline: the section's own place in the side-by-side pair with Opening hours. */
+  sectionStyle?: StyleProp<ViewStyle>;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -274,7 +283,7 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
   const metalInk = velvetMetalInk(palette.accent);
   const rowStyle = metal ? [styles.metalRow, { borderColor: withAlpha(ink.text, 0.6) }] : [styles.contactRow, { borderBottomColor: ink.separator }];
   return (
-    <PageSection section="contact" palette={palette}>
+    <PageSection section="contact" palette={palette} style={sectionStyle}>
       {rows.map(row => {
         const content = metal ? (
           <>
@@ -503,6 +512,24 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   );
 });
 
+/** One of the provider's own sections' words: on Outline a short list
+ *  (page/shortLineItems) is a two-up grid of small outlined boxes in thin
+ *  capitals; anything else, and every other style, is the text as written. */
+function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
+  const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
+  if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  return (
+    <View style={styles.shortBoxGrid}>
+      {items.map((item, index) => (
+        // An item can repeat, so its place among the same words keeps the key unique.
+        <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.shortBox, { borderColor: ink.text }]}>
+          <Text style={[styles.shortBoxText, { color: ink.text }]} numberOfLines={2}>{item}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** The provider's own sections (Key Information, FAQs, Aftercare,
  *  Disclaimer, Custom sections), each its own section under Additional Information,
  *  in a fixed order. A Custom section is headed with the name the provider
@@ -528,7 +555,7 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
         // and then the whole profile reloads.
         (sections.custom ?? []).map((item, index) => (
           <PageSection key={`custom-${index}`} section="custom" title={item.title} palette={own}>
-            <Text style={[styles.infoText, { color: ink.text }]}>{item.body}</Text>
+            <OwnSectionText text={item.body} palette={own} ink={ink} />
           </PageSection>
         ))
       ) : (
@@ -544,7 +571,7 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
               </View>
             ))
           ) : (
-            <Text style={[styles.infoText, { color: ink.text }]}>{sections[kind]}</Text>
+            <OwnSectionText text={sections[kind] ?? ""} palette={own} ink={ink} />
           )}
           {ownSectionByline(kind, providerName) ? (
             <Text style={[styles.ownByline, { color: ink.sub }]}>{ownSectionByline(kind, providerName)}</Text>
@@ -1048,6 +1075,10 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
 });
 
 const styles = StyleSheet.create({
+  // Outline: a short list as small outlined boxes, two across.
+  shortBoxGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  shortBox: { width: "48.5%", borderWidth: 1, paddingVertical: 6, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  shortBoxText: { fontFamily: "Jost-Light", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", textAlign: "center" },
   plainSection: { marginTop: 20, marginBottom: 20 },
   plainTitle: { fontFamily: "BakbakOne-Regular", fontSize: 20, marginBottom: 15 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

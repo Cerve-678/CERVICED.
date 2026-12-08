@@ -714,6 +714,25 @@ function ProviderPageSheetInner({
           onOpenPublicLink={onPublicContactLink}
           onGetInTouch={onGetInTouch}
         />
+      ) : pageStyle.framedHoursContact ? (
+        // Outline: Contact and Opening hours side by side, each in its own
+        // frame under its own title. With no hours, Contact takes the width.
+        <View style={styles.framedPair}>
+          <ProviderContactSection
+            contact={contactDetails}
+            palette={sectionPalette}
+            onOpenLink={onContactLink}
+            onOpenPublicLink={onPublicContactLink}
+            onGetInTouch={onGetInTouch}
+            sectionStyle={styles.framedPairSide}
+          />
+          <ProviderOpeningHoursSection
+            openingHours={openingHours}
+            loading={openingHoursLoading}
+            palette={sectionPalette}
+            sectionStyle={styles.framedPairSide}
+          />
+        </View>
       ) : (
         <>
           <ProviderContactSection
@@ -842,6 +861,8 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   // Sheer Floating/Boxed: nothing under the content but the veil.
+  framedPair: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  framedPairSide: { flex: 1, paddingHorizontal: 10 },
   contentSheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   infoTab: {
     flex: 1,
