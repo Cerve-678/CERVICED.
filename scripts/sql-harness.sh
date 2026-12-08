@@ -60,6 +60,9 @@ echo "── 3b. Catalog fingerprint (compare with live: see supabase/tests/cata
 psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/tests/catalog/fingerprint.sql
 if [ -n "${CATALOG_ITEMS_OUT:-}" ]; then
   psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 -f supabase/tests/catalog/items.sql > "$CATALOG_ITEMS_OUT"
+  # The same list with whole definitions instead of their md5s.
+  sed -E 's/md5\((pg_get_(function|trigger)def\([a-z]\.oid\))\)/\1/' supabase/tests/catalog/items.sql \
+    | psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 > "${CATALOG_ITEMS_OUT%.txt}-full.txt"
 fi
 
 echo "── 4. SQL tests"
