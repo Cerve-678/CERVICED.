@@ -18,6 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { BellIcon } from "../../../components/IconLibrary";
 import { isDarkColor } from "../../../constants/providerThemes";
+import { letterName } from "../../../constants/nameCase";
 import {
   resolveProviderFontFamily,
   resolveProviderFontScale,
@@ -233,7 +234,7 @@ function ProviderPageHeroInner({
                     pageStyle.heroNameFont
                       // A parts style letters the name in its own face (Noir's
                       // Gloock), or in the font they picked once they pick one.
-                      ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, NAME_SIZE * scale, pickedNameFont(pageStyle, provider.brandFont)) }
+                      ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, NAME_SIZE * scale, pickedNameFont(pageStyle, provider.brandFont), pageStyle.nameCase ?? null) }
                       : {
                           color: heroText,
                           fontFamily: resolveProviderFontFamily(provider.brandFont),
@@ -250,7 +251,7 @@ function ProviderPageHeroInner({
                     heroIsDark && styles.heroTextShadow,
                   ]}
                 >
-                  {provider.displayName}
+                  {letterName(provider.displayName, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>
                 {provider.isVerified && (
                   <Ionicons

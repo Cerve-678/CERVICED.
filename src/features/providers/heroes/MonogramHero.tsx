@@ -15,6 +15,8 @@ import React, { useState } from "react";
 import { StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle, type ViewStyle } from "react-native";
 import { monogramLayout, type MonogramLayout } from "./monogramLayout";
 import { backdropName, MeltingPhoto } from "./BackdropHero";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -88,6 +90,7 @@ export function MonogramHero({
   /** Their Business Name Font for the name line, on Custom's Monogram top once they pick one. */
   pickedNameStyle?: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   const layout = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
@@ -95,7 +98,7 @@ export function MonogramHero({
       <MonogramMark layout={layout} colour={heroText} shadow={shadow} />
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text style={[styles.name, pickedNameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {name.toUpperCase()}
+          {letterName(name, "upper", nameCase)}
         </Text>
         {tick}
       </View>
@@ -178,6 +181,7 @@ export function MonogramBackdropHero({
   tick: React.ReactNode;
   letters?: string | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const layout = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
   const facts = [kicker, location.toUpperCase()].filter(Boolean).join("  ·  ");
   return (
@@ -192,7 +196,7 @@ export function MonogramBackdropHero({
         />
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
           <Text style={[styles.name, { color: heroText }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
-            {name.toUpperCase()}
+            {letterName(name, "upper", nameCase)}
           </Text>
           {tick}
         </View>
@@ -234,8 +238,8 @@ const LETTERHEAD_SIDE = 20;
  * mark beside it as tall as the name's lines: the mark's width grows with the
  * size, so both are solved together. `markRatio` is the mark's width over its height.
  */
-export function letterheadNameSize(name: string, width: number, markRatio: number): number {
-  const { first, joiner, second } = backdropName(name);
+export function letterheadNameSize(name: string, width: number, markRatio: number, nameCase: NameCase | null = null): number {
+  const { first, joiner, second } = backdropName(name, nameCase);
   const lines = second ? 2 : 1;
   const longest = Math.max(first.length, second.length + (joiner ? joiner.length * 0.3 + 0.5 : 0));
   if (longest === 0 || width <= 0) return LETTERHEAD_SIZE_MAX;
@@ -270,12 +274,13 @@ export function LetterheadHero({
   tick: React.ReactNode;
   letters?: string | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const full = monogramLayout(letters ? Array.from(letters) : defaultMonogramLetters(name));
   const ratio = full.height > 0 ? full.width / full.height : 0;
-  const { first, joiner, second } = backdropName(name);
-  const size = letterheadNameSize(name, width, ratio);
+  const { first, joiner, second } = backdropName(name, nameCase);
+  const size = letterheadNameSize(name, width, ratio, nameCase);
   const line = Math.round(size * 1.05);
   const mark = full.height > 0 ? scaleMonogramLayout(full, (line * (second ? 2 : 1)) / full.height) : full;
   const area = location.split(",")[0]?.trim() ?? "";

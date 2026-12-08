@@ -13,6 +13,8 @@ import React, { useId, useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Defs, Pattern, Rect } from "react-native-svg";
 import { isDarkColor } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 const DARK_INK = "#1F1D1A";
 
@@ -46,6 +48,7 @@ export function GazetteHero({
   logo: React.ReactNode;
   tick: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   // Today's date for the dateline; worked out once per mount.
   const dateline = useMemo(() => {
     const parts = [gazetteDate(new Date())];
@@ -81,7 +84,7 @@ export function GazetteHero({
         accessibilityRole="header"
         accessibilityLabel={name}
         numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
-        {name.toUpperCase()}
+        {letterName(name, "upper", nameCase)}
       </Text>
       {kicker || tick ? (
         <View style={styles.byRow}>

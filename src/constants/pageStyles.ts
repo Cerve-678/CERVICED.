@@ -16,6 +16,7 @@
 // Each style is a small set of switches the profile reads, not a layout of its
 // own: the profile keeps one structure, and these decide how each part looks.
 
+import type { NameCase } from './nameCase';
 import { customPageStyle, DEFAULT_CUSTOM_CHOICES, type CustomChoices, type CustomHeadingStyle, type CustomLayout } from './customPageStyle';
 
 export type PageStyleKey =
@@ -419,6 +420,9 @@ export interface PageStyle {
    *  Branding name font (Cover, Big Name, Centred, Side by Side), so the parts
    *  styles can reuse those tops in their own type. */
   heroNameFont?: HeroNameFont;
+  /** Branding → Name's lettering for the name (AA, Ab, aa), laid over the
+   *  style's own capitals or lowercase. Left out keeps the style's own. */
+  nameCase?: NameCase;
   /** The name is in the style's own lettering until the provider picks a
    *  Business Name Font other than Classic; then it's in that font, keeping
    *  the style's size, capitals and spacing (owner, 2026-11-19). */
@@ -1168,7 +1172,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // booking site" videos (Stacy's NAILS.), with the top's photos moving and
   // the portfolio left still (heroes/HeadlineHero).
   {
-    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in arches, bold capital titles',
+    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in squares, bold capital titles',
     heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
     hero: 'headlineTop', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -1210,9 +1214,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // taken, so Outline. The grey look of the original is Outline with the
   // Grey & Black colour set.
   {
-    key: 'outline', name: 'Outline', description: 'Your sections in fine frames, each title in a box on the line, handwriting with tall capitals, and an optional selfie sign-off',
+    key: 'outline', name: 'Outline', description: 'Your sections in fine frames, each title in a box on the line, handwriting with tall capitals',
     heading: 'tabPair', cards: 'outline', policies: 'circleRow', logo: 'circle',
-    hero: 'glowWelcome', aboutInHero: false,
+    hero: 'glowWelcome', barePage: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     framedHoursContact: true, shortLineBoxes: true, buttonShape: 'square',
   },
@@ -1308,14 +1312,19 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
+  const style = baseStyleFor(key, custom, monogram, styleExtra);
+  const lettered = nameCase ? { ...style, nameCase } : style;
+  // Branding → Layout's selfie sign-off, on any style (owner, 2026-12-08).
+  return selfies ? { ...lettered, selfieSignOff: true } : lettered;
+}
+
+function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined, styleExtra: boolean): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
   const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
   // Typeset can take Serenade's script titles in place of its heavy caps
   // (owner, 2026-12-02: "the Serenade text choice for the sections").
   if (style.key === 'typeset' && styleExtra) return { ...style, heading: 'scriptTab' };
-  // Outline's selfie sign-off at the foot (owner, 2026-12-08: "can be optional").
-  if (style.key === 'outline' && styleExtra) return { ...style, selfieSignOff: true };
   const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
 }

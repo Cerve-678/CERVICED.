@@ -1075,13 +1075,13 @@ export const MiniProfile = React.memo(function MiniProfile({
             </View>
           </View>
         ) : style.hero === 'headlineTop' ? (
-          // Headline: the last word huge in condensed caps, a script in the accent across it, arches along the foot.
+          // Headline: the last word huge in condensed caps, a script in the accent across it, squares along the foot.
           <View style={mini.headlineHero}>
             <Text style={[mini.headlineCaps, { color: ink }]} numberOfLines={1}>NAME.</Text>
             <Text style={[mini.headlineScript, { color: accent }]} numberOfLines={1}>Your</Text>
-            <View style={mini.headlineArches}>
-              {[22, 32, 18, 28].map((height, i) => (
-                <View key={i} style={[mini.headlineArch, { height, backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
+            <View style={mini.headlinePhotos}>
+              {[0, 1, 2, 3].map(i => (
+                <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
           </View>
@@ -1767,8 +1767,8 @@ const mini = StyleSheet.create({
   headlineHero: { flex: 1, alignItems: 'center', paddingTop: 10, overflow: 'hidden' },
   headlineCaps: { fontFamily: 'Anton-Regular', fontSize: 30, lineHeight: 44, marginTop: -8, marginBottom: -8 },
   headlineScript: { position: 'absolute', top: 6, left: 22, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 34, paddingHorizontal: 4, transform: [{ rotate: '-7deg' }] },
-  headlineArches: { position: 'absolute', bottom: 0, left: 4, right: 4, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  headlineArch: { flex: 1, borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  headlinePhotos: { position: 'absolute', bottom: 0, left: 4, right: 4, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  headlinePhoto: { flex: 1, aspectRatio: 1 },
   headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headlineDash: { width: 8, height: 2 },
   headlineTitle: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 20 },

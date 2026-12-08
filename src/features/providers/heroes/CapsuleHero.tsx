@@ -12,6 +12,8 @@ import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { HeroPhoto } from "../HeroPhoto";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Capsule's two tones, both from the provider's own chosen colours: a soft
  *  tint of their accent (blended toward the page so it stays as light, or as
@@ -60,6 +62,7 @@ export function CapsuleHero({
   details: React.ReactNode;
   onOpenPhoto?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const tones = capsuleTones(accent, sheetColour, cardColour);
@@ -82,7 +85,7 @@ export function CapsuleHero({
             {photo ? renderLogo(54) : null}
             <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameAndTick}>
               <Text style={[styles.name, { color: heroText }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
-                {name.toLowerCase()}
+                {letterName(name, "lower", nameCase)}
               </Text>
               {tick}
             </View>

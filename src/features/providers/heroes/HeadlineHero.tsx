@@ -7,7 +7,8 @@
 // in Anton capitals with a full stop, the rest of the name written across it
 // in a pen script in the accent, a small line of what they do "by
 // appointment" over it, their About under it, and their chosen photos
-// standing in arches along the foot of the top, drifting slowly sideways
+// standing in squares along the foot of the top (squares, not arches: owner,
+// 2026-12-08), drifting slowly sideways
 // (owner: "let me get the images moving for headline, not the portfolio
 // section"). Reduce Motion keeps them still.
 //
@@ -36,6 +37,8 @@ import { neonHue } from "./ChromeHero";
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The biggest the capitals are drawn. */
 const CAPS_MAX = 150;
@@ -54,16 +57,17 @@ const SCRIPT_LINE = 1.6;
 
 /** The name as Headline draws it: all but the last word in script, the last
  *  word in capitals with a full stop. A one-word name is all capitals. */
-export function headlineName(name: string): { script: string; caps: string } {
+export function headlineName(name: string, nameCase: NameCase | null = null): { script: string; caps: string } {
+  const upper = (text: string) => letterName(text, "upper", nameCase);
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 2) return { script: "", caps: `${(words[0] ?? "").toUpperCase()}.` };
+  if (words.length < 2) return { script: "", caps: `${upper(words[0] ?? "")}.` };
   const last = words[words.length - 1]!.replace(/[.!]+$/, "");
-  return { script: words.slice(0, -1).join(" "), caps: `${last.toUpperCase()}.` };
+  return { script: words.slice(0, -1).join(" "), caps: `${upper(last)}.` };
 }
 
 /** The sizes the two parts are drawn at in a box `width` wide. */
-export function headlineSizes(name: string, width: number): { capsSize: number; scriptSize: number } {
-  const { script, caps } = headlineName(name);
+export function headlineSizes(name: string, width: number, nameCase: NameCase | null = null): { capsSize: number; scriptSize: number } {
+  const { script, caps } = headlineName(name, nameCase);
   const capsSize = Math.floor(Math.min(CAPS_MAX, width / Math.max(0.01, antonWidth(caps))));
   // Big, as in the video: the pen line about as tall as the capitals' top
   // half and nearly the page's width (user, 12-04: "needs to be bigger").
@@ -83,19 +87,19 @@ export function headlineEyebrow(kicker: string, location: string): string {
   return [lead, area].filter(Boolean).join(" · ").toUpperCase();
 }
 
-/** Every arch is the same size (user, 12-04: "all the images ... the same size"). */
-export const ARCH_HEIGHT = 176;
-const ARCH_WIDTH = 112;
-const ARCH_GAP = 8;
+/** Every photo is the same square (user, 12-04: "all the images ... the same
+ *  size"; 12-08: "square instead of arches"). */
+const PHOTO_SIZE = 140;
+const PHOTO_GAP = 8;
 /** How slowly the row drifts: milliseconds per point. */
 const DRIFT_MS_PER_PT = 42;
 
 /**
- * The chosen photos as arches along the foot of the top, drifting slowly to
+ * The chosen photos as squares along the foot of the top, drifting slowly to
  * the left in a loop: the row is drawn twice and slides one row's width, so
  * it never jumps. Fewer than four photos repeat to fill the row.
  */
-function DriftingArches({
+function DriftingPhotos({
   uris,
   tint,
   name,
@@ -108,13 +112,13 @@ function DriftingArches({
 }) {
   const [still, setStill] = useState(false);
   const shift = useRef(new Animated.Value(0)).current;
-  // At least four arches a row, so the row is always wider than the page.
+  // At least four photos a row, so the row is always wider than the page.
   const row = useMemo(() => {
     const out: { uri: string; index: number }[] = [];
     while (out.length < Math.max(4, uris.length)) out.push({ uri: uris[out.length % uris.length]!, index: out.length % uris.length });
     return out;
   }, [uris]);
-  const segment = row.length * (ARCH_WIDTH + ARCH_GAP);
+  const segment = row.length * (PHOTO_SIZE + PHOTO_GAP);
   useEffect(() => {
     let live = true;
     AccessibilityInfo.isReduceMotionEnabled().then(reduce => { if (live) setStill(reduce); }).catch(() => {});
@@ -130,7 +134,7 @@ function DriftingArches({
     loop.start();
     return () => loop.stop();
   }, [segment, still, shift]);
-  const arch = (item: { uri: string; index: number }, slot: number, copy: number) => (
+  const photo = (item: { uri: string; index: number }, slot: number, copy: number) => (
     <TouchableOpacity
       key={`${copy}-${slot}`}
       activeOpacity={0.9}
@@ -141,16 +145,16 @@ function DriftingArches({
       importantForAccessibility={copy > 0 || slot >= uris.length ? "no-hide-descendants" : "auto"}
       accessibilityRole={onOpenPhoto ? "imagebutton" : "image"}
       accessibilityLabel={tr("discover.page.featuredWork", { name })}
-      style={[styles.arch, { backgroundColor: tint }]}
+      style={[styles.photo, { backgroundColor: tint }]}
     >
       <HeroPhoto uri={item.uri} />
     </TouchableOpacity>
   );
   return (
-    <View style={styles.archWindow}>
-      <Animated.View style={[styles.archRow, { transform: [{ translateX: shift }] }]}>
-        {row.map((item, slot) => arch(item, slot, 0))}
-        {row.map((item, slot) => arch(item, slot, 1))}
+    <View style={styles.photoWindow}>
+      <Animated.View style={[styles.photoRow, { transform: [{ translateX: shift }] }]}>
+        {row.map((item, slot) => photo(item, slot, 0))}
+        {row.map((item, slot) => photo(item, slot, 1))}
       </Animated.View>
     </View>
   );
@@ -182,7 +186,7 @@ export function HeadlineHero({
   groundColour: string;
   heroText: string;
   heroSub: string;
-  /** Their chosen photos (up to four), drawn as drifting arches. */
+  /** Their chosen photos (up to four), drawn as drifting squares. */
   photoUris: readonly string[];
   onOpenPhoto?: ((index: number) => void) | undefined;
   /** The Business Name Font they picked, which replaces the capitals' Anton. */
@@ -194,10 +198,11 @@ export function HeadlineHero({
   /** Jumps to Services; left out for a link-only provider, and then there's no Book. */
   onBookNow?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { script, caps } = headlineName(name);
-  const { capsSize, scriptSize } = headlineSizes(name, width);
+  const { script, caps } = headlineName(name, nameCase);
+  const { capsSize, scriptSize } = headlineSizes(name, width, nameCase);
   // The pen line in the accent where it reads on the top. Over a dark top
   // the capitals are white, so a pale accent would melt into them: the
   // accent's own hue made vivid instead, like the red pen in the video.
@@ -253,7 +258,7 @@ export function HeadlineHero({
       {tick ? <View style={styles.tick}>{tick}</View> : null}
       <View style={styles.about}>{about}</View>
       <View style={styles.details}>{details}</View>
-      {uris.length > 0 ? <DriftingArches uris={uris} tint={heroSub} name={name} onOpenPhoto={onOpenPhoto} /> : null}
+      {uris.length > 0 ? <DriftingPhotos uris={uris} tint={heroSub} name={name} onOpenPhoto={onOpenPhoto} /> : null}
     </View>
   );
 }
@@ -387,8 +392,8 @@ const styles = StyleSheet.create({
   },
   about: { paddingHorizontal: 34, marginTop: 14, alignItems: "center" },
   details: { alignItems: "center", marginTop: 12, paddingHorizontal: 18 },
-  // The arches stand on the foot of the top, cut off by its edge.
-  archWindow: { marginTop: 24, height: ARCH_HEIGHT, overflow: "hidden" },
-  archRow: { flexDirection: "row", alignItems: "flex-end", height: "100%", gap: ARCH_GAP, paddingLeft: ARCH_GAP },
-  arch: { width: ARCH_WIDTH, height: ARCH_HEIGHT, borderTopLeftRadius: ARCH_WIDTH / 2, borderTopRightRadius: ARCH_WIDTH / 2, overflow: "hidden" },
+  // The squares stand on the foot of the top.
+  photoWindow: { marginTop: 24, height: PHOTO_SIZE, overflow: "hidden" },
+  photoRow: { flexDirection: "row", alignItems: "flex-end", height: "100%", gap: PHOTO_GAP, paddingLeft: PHOTO_GAP },
+  photo: { width: PHOTO_SIZE, height: PHOTO_SIZE, overflow: "hidden" },
 });

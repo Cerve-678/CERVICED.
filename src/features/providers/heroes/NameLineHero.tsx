@@ -12,6 +12,8 @@
 
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 export function NameLineHero({
   name,
@@ -35,6 +37,7 @@ export function NameLineHero({
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const asTyped = !!pickedNameStyle && pickedNameScript;
   return (
     <View style={styles.wrap}>
@@ -57,7 +60,7 @@ export function NameLineHero({
               adjustsFontSizeToFit
               minimumFontScale={0.6}
             >
-              {asTyped || script ? name : name.toUpperCase()}
+              {asTyped || script ? name : letterName(name, "upper", nameCase)}
             </Text>
           )}
         </View>

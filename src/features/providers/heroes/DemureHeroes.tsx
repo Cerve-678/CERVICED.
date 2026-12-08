@@ -33,6 +33,8 @@ import { BowGlyph, PearlRing, ribbonColours, stripeColours } from "./demureOrnam
 import { HeroPhoto } from "../HeroPhoto";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -126,9 +128,10 @@ export function LoungeHero({
   /** The content sheet's colour: the name and the strip under the panel. */
   sheetColour: string;
 }) {
+  const nameCase = useHeroNameCase();
   const { width } = useWindowDimensions();
-  const upper = name.toUpperCase();
-  const first = (name.trim().split(/\s+/)[0] ?? "").toUpperCase();
+  const upper = letterName(name, "upper", nameCase);
+  const first = letterName(name.trim().split(/\s+/)[0] ?? "", "upper", nameCase);
   // League Gothic is narrow: a cap is about 0.38 of its size across. Fill the
   // panel's width, never past 112pt.
   const size = Math.round(Math.max(48, Math.min(112, (width - 44) / Math.max(upper.length * 0.38, 1))));
@@ -185,6 +188,7 @@ export function SoftFocusHero({
   details,
   tick,
 }: Pick<DemureHeroProps, "name" | "phrase" | "location" | "renderLogo" | "details" | "tick"> & { accent: string }) {
+  const nameCase = useHeroNameCase();
   // Always a pale tint of the accent, so the ink is always dark.
   const tint = blend(accent, "#FFFFFF", 0.72);
   const wave = blend(accent, "#FFFFFF", 0.5);
@@ -199,7 +203,7 @@ export function SoftFocusHero({
         <View style={soft.text}>
           <View style={soft.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
             <Text style={[soft.name, { color: ink }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.55}>
-              {name.toUpperCase()}
+              {letterName(name, "upper", nameCase)}
             </Text>
             {tick}
           </View>
@@ -261,6 +265,7 @@ export function HushHero({
   /** The Business Name Font they picked, in place of the light italic. */
   nameStyle?: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const top = [kicker, location.toUpperCase()].filter(Boolean).join(" · ");
@@ -270,7 +275,7 @@ export function HushHero({
       <View style={hush.logo}>{renderLogo(66)}</View>
       <View style={hush.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text style={[hush.name, nameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {name.toLowerCase()}
+          {letterName(name, "lower", nameCase)}
         </Text>
         {tick}
       </View>
@@ -314,6 +319,7 @@ export function StripesHero({
 }: Pick<DemureHeroProps, "name" | "phrase" | "renderLogo" | "details" | "tick"> & {
   accent: string;
 }) {
+  const nameCase = useHeroNameCase();
   const { strong, line } = stripeColours(accent);
   const ink = cardInk(strong);
   return (
@@ -324,7 +330,7 @@ export function StripesHero({
       </View>
       <View style={stripes.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         <Text style={[stripes.name, { color: ink.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {name.toUpperCase()}
+          {letterName(name, "upper", nameCase)}
         </Text>
         {tick}
       </View>

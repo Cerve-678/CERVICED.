@@ -56,6 +56,12 @@ describe('edge function error reporting: every function is wired', () => {
       .map(({ file }) => file);
     expect(importers).toEqual(['_shared/serveWithReporting.ts']);
   });
+
+  it('starts Sentry without client reports, whose timer Supabase rejects (TypeError: expected f64)', () => {
+    const source = fs.readFileSync(path.join(functionsRoot, '_shared', 'serveWithReporting.ts'), 'utf8');
+    expect(source).toMatch(/sendClientReports:\s*false/);
+    expect(source).toMatch(/defaultIntegrations:\s*false/);
+  });
 });
 
 describe('reportError', () => {

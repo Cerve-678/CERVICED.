@@ -25,6 +25,8 @@ import { HeroPhoto } from "../HeroPhoto";
 import { artistNameParts } from "./ArtistHero";
 import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /**
  * The accent as a neon colour: the same hue, pushed bright and saturated, so
@@ -113,9 +115,10 @@ export function ChromeHero({
   /** Their Business Name Font for the capitals, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   const uris = photoUris.slice(0, 2);
   const { lead, script } = artistNameParts(name);
-  const caps = lead.toUpperCase();
+  const caps = letterName(lead, "upper", nameCase);
   const capsSize = caps.length <= 5 ? 72 : caps.length <= 8 ? 54 : 40;
   const { tube, glow } = chromeGlow(accent, heroIsDark);
   const scriptGlow = heroIsDark ? { textShadowColor: glow, textShadowRadius: 10, textShadowOffset: { width: 0, height: 0 } } : null;
@@ -165,7 +168,7 @@ export function ChromeHero({
         {script ? (
           <View style={styles.scriptRow}>
             <Text style={[styles.script, { color: heroText }, scriptGlow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-              {script.toLowerCase()}
+              {letterName(script, "lower", nameCase)}
             </Text>
             {tick}
           </View>
