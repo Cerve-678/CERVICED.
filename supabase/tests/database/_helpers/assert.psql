@@ -1,0 +1,26 @@
+-- Assertions for supabase/tests/database/*.sql, loaded by scripts/sql-harness.sh
+-- into the same session before each test file. Session-only (pg_temp), so they
+-- never become part of any schema.
+--
+--   SELECT pg_temp.ok(<boolean>, 'what should be true');
+--   SELECT pg_temp.is(<actual>, <expected>, 'what should match');
+--
+-- A failed assertion raises, so ON_ERROR_STOP ends the run there.
+
+CREATE OR REPLACE FUNCTION pg_temp.ok(condition boolean, label text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF condition IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'not ok - %', label;
+  END IF;
+  RAISE NOTICE 'ok - %', label;
+END $$;
+
+CREATE OR REPLACE FUNCTION pg_temp.is(actual anyelement, expected anyelement, label text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF actual IS DISTINCT FROM expected THEN
+    RAISE EXCEPTION 'not ok - % (got %, expected %)', label, actual, expected;
+  END IF;
+  RAISE NOTICE 'ok - %', label;
+END $$;

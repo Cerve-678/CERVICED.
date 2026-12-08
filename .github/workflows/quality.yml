@@ -27,3 +27,23 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm test -- --runInBand
+
+  database:
+    name: Database (clean build and SQL tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.110.0
+      # An empty Supabase: the migration chain alone can't build the database
+      # (supabase/README.md), so nothing is applied on start. sql-harness.sh
+      # builds it from the baseline instead.
+      - name: Start an empty local Supabase
+        run: |
+          mv supabase/migrations "$RUNNER_TEMP/migrations"
+          supabase start -x realtime,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          mv "$RUNNER_TEMP/migrations" supabase/migrations
+      - name: Build from the baseline and run the SQL tests
+        run: bash scripts/sql-harness.sh

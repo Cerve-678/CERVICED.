@@ -13,11 +13,10 @@ WITH expected(kind, name) AS (
     ('table', 'provider_private_details'),
     ('view', 'client_bookings'),
     ('function', 'enforce_booking_bookability'),
-    ('function', 'hold_cart_booking_slots'),
-    ('function', 'claim_cart_booking_slots'),
-    ('function', 'release_cart_booking_slots'),
+    ('function', 'prepare_checkout'),
+    ('function', 'finalize_checkout'),
+    ('function', 'cancel_checkout'),
     ('function', 'expire_cart_holds'),
-    ('function', 'claim_waitlist_hold'),
     ('function', 'decline_waitlist_hold'),
     ('function', 'request_reschedule_own_booking'),
     ('function', 'confirm_reschedule_own_booking'),
@@ -28,6 +27,8 @@ WITH expected(kind, name) AS (
     ('trigger', 'before_booking_enforce_bookability'),
     ('trigger', 'on_booking_status_changed'),
     ('trigger', 'on_reschedule_request_changed'),
+    ('trigger', 'send_push_on_notification'),
+    ('trigger', 'after_checkout_finalised_notify_client'),
     ('cron', 'expire-cart-holds'),
     ('cron', 'expire-waitlist-holds')
 ), actual(kind, name) AS (
@@ -52,9 +53,14 @@ FROM expected e
 ORDER BY e.kind, e.name;
 `;
 
+// Default: the linked (live) project, read-only. `--db-url <url>` checks
+// another database instead: scripts/sql-harness.sh passes the clean local one.
+const dbUrlIndex = process.argv.indexOf('--db-url');
+const target = dbUrlIndex > -1 ? ['--db-url', process.argv[dbUrlIndex + 1]] : ['--linked'];
+
 const raw = execFileSync(
   'supabase',
-  ['db', 'query', '--linked', '--output-format', 'json', sql],
+  ['db', 'query', ...target, '--output-format', 'json', sql],
   { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
 );
 const rows = JSON.parse(raw.slice(raw.indexOf('{'))).rows ?? [];
@@ -62,8 +68,8 @@ const missing = rows.filter((row) => !row.present);
 
 console.table(rows);
 if (missing.length > 0) {
-  console.error(`Live critical-contract check failed: ${missing.length} object(s) missing.`);
+  console.error(`Critical-contract check failed: ${missing.length} object(s) missing.`);
   process.exitCode = 1;
 } else {
-  console.log(`Live critical-contract check passed: ${rows.length} required objects found.`);
+  console.log(`Critical-contract check passed: ${rows.length} required objects found.`);
 }
