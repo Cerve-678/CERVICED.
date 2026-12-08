@@ -9,6 +9,8 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 
 import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The lit and shaded edges for a press into paper of this colour. */
 export function pressEdges(paper: string): { high: string; shade: string; drop: string } {
@@ -162,6 +164,7 @@ export function PressedHero({
   details: React.ReactNode;
   tick: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const press = heroPress(backdrop);
   const { edges } = press;
   // A face that doesn't reach 3:1 (a lifted face on a white backdrop is white
@@ -186,7 +189,7 @@ export function PressedHero({
           adjustsFontSizeToFit
           minimumFontScale={0.45}
         >
-          {name.toUpperCase()}
+          {letterName(name, "upper", nameCase)}
         </EmbossedText>
         {phrase ? (
           <View style={pressStyles.scriptWrap}>

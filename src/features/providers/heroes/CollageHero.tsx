@@ -15,6 +15,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { HeroPhoto } from "../HeroPhoto";
 import { blend } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The mosaic's height. */
 export const COLLAGE_MOSAIC_HEIGHT = 330;
@@ -81,6 +83,7 @@ export function CollageHero({
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const uris = photoUris.slice(0, 4);
   // Without photos the tiles are shades of the accent, deep enough for white type.
   const tiles = collageTiles(uris.length || 4);
@@ -133,7 +136,7 @@ export function CollageHero({
             adjustsFontSizeToFit
             minimumFontScale={0.6}
           >
-            {pickedNameStyle && pickedNameScript ? name : name.toUpperCase()}
+            {pickedNameStyle && pickedNameScript ? name : letterName(name, "upper", nameCase)}
           </Text>
           {tagline ? <Text style={styles.tagline} numberOfLines={2}>{tagline}</Text> : null}
         </View>
