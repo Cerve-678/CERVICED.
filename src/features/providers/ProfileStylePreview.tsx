@@ -254,8 +254,8 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, scriptTitles } = parseThemeKey(themeKey);
-  const pageStyle = getPageStyle(styleKey, custom, monogram, scriptTitles);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra } = parseThemeKey(themeKey);
+  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.

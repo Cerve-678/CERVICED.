@@ -32,9 +32,11 @@ describe('policy circles always sit in pairs', () => {
 // Artist's own: one straight row of circles, swiped sideways, never pairs or a
 // stack (owner, 2026-12-07: "it should be in one horizontal line").
 describe('Artist policies sit in one horizontal row', () => {
-  it('is Artist’s policy layout, and only Artist’s', () => {
+  it('is Artist’s policy layout, and Outline’s, and no other style’s', () => {
     expect(getPageStyle('artist').policies).toBe('circleRow');
-    expect(PAGE_STYLES.filter(style => style.policies === 'circleRow').map(style => style.key)).toEqual(['artist']);
+    // Outline (owner, 2026-12-08) takes the same row: its booking-site
+    // original lines its four policy circles up across the page.
+    expect(PAGE_STYLES.filter(style => style.policies === 'circleRow').map(style => style.key)).toEqual(['artist', 'outline']);
   });
 
   it('draws the row as a sideways scroll of same-width circles', () => {

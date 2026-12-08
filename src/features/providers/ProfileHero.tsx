@@ -977,6 +977,36 @@ function ProfileHeroLayoutBody({
         </>
       );
 
+    case "glowWelcome": {
+      // Outline: the round logo glowing softly in the accent on the left; on
+      // the right a tiny welcome, the first word of the name handwritten over
+      // the rest in thin spaced capitals, then the area.
+      const [script, caps] = splitFirst(name);
+      return (
+        <>
+          <View style={layout.sideRow}>
+            <View testID="outline-logo-glow" style={[layout.outlineGlow, { shadowColor: accent, backgroundColor: withAlpha(accent, 0.18) }]}>
+              {renderLogo(92)}
+            </View>
+            <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
+              <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
+              <Text style={[layout.outlineScript, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
+              {caps ? (
+                <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text>
+              ) : null}
+              {location ? (
+                <View style={layout.locatedRow}>
+                  <Ionicons name="location-outline" size={12} color={heroSub} />
+                  <Text style={[layout.outlineLocated, { color: heroSub }, shadow]} numberOfLines={2}>{location}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+          <View style={layout.infoCenter}>{details}</View>
+        </>
+      );
+    }
+
     case "poster":
       // Scrapbook: a polaroid and a big name.
       return (
@@ -2477,6 +2507,14 @@ const layout = StyleSheet.create({
   meetName: { fontFamily: "PlayfairDisplay_700Bold", fontSize: 26, lineHeight: 34, marginBottom: 6 },
   sideRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, marginTop: TEXT_FIRST_DROP, marginBottom: 6 },
   sideText: { flex: 1, alignItems: "center" },
+  // Outline: a soft halo of the accent round the logo (the shadow is iOS's
+  // glow; the tinted disc carries it on Android and the web).
+  outlineGlow: { width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", shadowOpacity: 0.6, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
+  outlineText: { flex: 1 },
+  outlineWelcome: { fontFamily: "Jost-Light", fontSize: 9, letterSpacing: 2.5 },
+  outlineScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 56, lineHeight: 66, marginTop: 2 },
+  outlineCaps: { fontFamily: "Jost-Light", fontSize: 22, letterSpacing: 5, marginTop: -8 },
+  outlineLocated: { fontFamily: "Jost-Light", fontSize: 10, letterSpacing: 1.5, flexShrink: 1 },
   welcome: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 11, letterSpacing: 2 },
   locatedRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   locatedScript: { fontFamily: "Sacramento_400Regular", fontSize: 18, paddingHorizontal: 3 },

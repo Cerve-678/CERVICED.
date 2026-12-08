@@ -578,8 +578,13 @@ export function decodeCustomTheme(key: string | null | undefined): { backdrop: s
 /** Compose the stored profile_theme value from a base key, a sheet colour, a
  *  hero finish, a card shape and a page style (constants/pageStyles). Every part before a non-default one is
  *  written out, so the parts never shift position. */
-/** The seventh theme part on Typeset when its section titles are in script. */
-const SCRIPT_TITLES_PART = 'script';
+/** The seventh theme part, on the styles that have one on/off extra of their
+ *  own, when it's switched on: Typeset's section titles in script, Outline's
+ *  selfie sign-off. Any other style ignores it. */
+export const STYLE_EXTRA_PART: Partial<Record<PageStyleKey, string>> = {
+  typeset: 'script',
+  outline: 'selfies',
+};
 
 export function encodeThemeKey(
   base: string,
@@ -592,8 +597,8 @@ export function encodeThemeKey(
   custom: CustomChoices = DEFAULT_CUSTOM_CHOICES,
   /** Branding → Name's monogram letters, written only while the page style is Monogram. */
   monogram = '',
-  /** Branding → Layout's section titles in Serenade's script, written only while the page style is Typeset. */
-  scriptTitles = false,
+  /** The style's own on/off extra (STYLE_EXTRA_PART), written only on the styles that have one. */
+  styleExtra = false,
   /** Branding → Colours' moving background. Written as an eighth part, after
    *  the seventh (left empty when nothing else uses it), so a build from
    *  before it reads every other part exactly as before and stays still. */
@@ -604,7 +609,7 @@ export function encodeThemeKey(
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
-        : pageStyle === 'typeset' && scriptTitles ? SCRIPT_TITLES_PART : '';
+        : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
   }
   if (pageStyle === 'custom') {
@@ -612,7 +617,8 @@ export function encodeThemeKey(
   }
   const letters = takesMonogramLetters(pageStyle) ? cleanMonogramLetters(monogram) : '';
   if (letters) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${letters}`;
-  if (pageStyle === 'typeset' && scriptTitles) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${SCRIPT_TITLES_PART}`;
+  const extra = styleExtra ? STYLE_EXTRA_PART[pageStyle] : undefined;
+  if (extra) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${extra}`;
   if (policyLook !== DEFAULT_POLICY_PICTURE_LOOK) {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}`;
   }
@@ -634,8 +640,8 @@ export function parseThemeKey(key: string | null | undefined): {
   custom: CustomChoices;
   /** Monogram's letters, '' when none were typed (or the style isn't Monogram). */
   monogram: string;
-  /** Typeset's section titles in Serenade's script rather than heavy caps. */
-  scriptTitles: boolean;
+  /** The style's own on/off extra is on (STYLE_EXTRA_PART): Typeset's script titles, Outline's selfie sign-off. */
+  styleExtra: boolean;
   /** The moving background behind the top, 'none' when it's still. */
   motion: HeroMotion;
 } {
@@ -643,7 +649,7 @@ export function parseThemeKey(key: string | null | undefined): {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', scriptTitles: false, motion: DEFAULT_HERO_MOTION,
+      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION,
     };
   }
   const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion] = key.split('|');
@@ -658,9 +664,9 @@ export function parseThemeKey(key: string | null | undefined): {
     policyLook: isPolicyPictureLook(policyLook) ? policyLook : DEFAULT_POLICY_PICTURE_LOOK,
     custom: parseCustomChoices(custom),
     // The seventh part is Custom's picks on Custom, the letters on Monogram,
-    // and "script" on Typeset when its section titles are in script.
+    // and the style's own extra word (STYLE_EXTRA_PART) when it's switched on.
     monogram: takesMonogramLetters(validPageStyle) ? cleanMonogramLetters(custom) : '',
-    scriptTitles: validPageStyle === 'typeset' && custom === SCRIPT_TITLES_PART,
+    styleExtra: !!STYLE_EXTRA_PART[validPageStyle] && custom === STYLE_EXTRA_PART[validPageStyle],
     motion: isHeroMotion(motion) ? motion : DEFAULT_HERO_MOTION,
   };
 }
