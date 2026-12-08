@@ -1212,7 +1212,8 @@ const styles = StyleSheet.create({
   loadingLineShort: { width: "68%" },
   portfolioHeading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   portfolioStyledHeading: { flexShrink: 1, paddingTop: 16 },
-  portfolioTabHeading: { flexGrow: 1 },
+  // Outline: a small gap between the boxed title and the photos (owner, 2026-12-08).
+  portfolioTabHeading: { flexGrow: 1, marginBottom: 12 },
   portfolioSeeAll: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12 },
   portfolioLoadError: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, marginTop: 10, marginBottom: 8 },
   columns: { flexDirection: "row", gap: COLUMN_GAP },

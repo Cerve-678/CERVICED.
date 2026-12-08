@@ -140,4 +140,10 @@ describe('Outline\'s photos title', () => {
     const wrap = root.getByTestId('portfolio-styled-heading');
     expect(StyleSheet.flatten(wrap.props['style'])).toEqual(expect.objectContaining({ flexGrow: 1 }));
   });
+
+  it('leaves a small gap between its box and the photos', () => {
+    const items = [1, 2].map(n => ({ id: `p${n}`, image_url: `p${n}.jpg` })) as never;
+    const root = render(<ProviderPortfolioSection items={items} palette={palette('#F5EEE9')} onOpenImage={() => {}} />);
+    expect(StyleSheet.flatten(root.getByTestId('portfolio-styled-heading').props['style'])).toEqual(expect.objectContaining({ marginBottom: 12 }));
+  });
 });
