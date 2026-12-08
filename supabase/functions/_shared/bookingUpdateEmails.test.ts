@@ -63,7 +63,7 @@ describe('the Manage booking link', () => {
     for (const html of emails) {
       expect(html).toContain(`href="${url}"`);
       expect(html).toContain('Manage booking');
-      expect(html).toContain('use Manage booking to see or cancel it');
+      expect(html).toContain('use Manage booking to see, move or cancel it');
     }
   });
 

@@ -553,7 +553,7 @@ describe('the app box in a booking email', () => {
     const { html } = bookingConfirmationEmail({ ...BOOKING, clientEmail: 'sam@example.com', manageUrl: url });
     expect(html).toContain(`href="${url}"`);
     expect(html).toContain('Manage booking');
-    expect(html).toContain('Until then, use Manage booking to see or cancel it. To move it to another time, email');
+    expect(html).toContain('Until then, use Manage booking to see, move or cancel it.');
   });
 
 

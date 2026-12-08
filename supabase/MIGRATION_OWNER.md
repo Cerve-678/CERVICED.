@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-08 (moving a booking from the website's booking page)
+
+20261208220000_manage_booking_reschedule.sql — applied 2026-12-08 on the owner's "apply them and deploy", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208210000` re-checked at apply time. Live trigger `queue_booking_update_email_trigger` read first: its six types are kept, four reschedule types added. Forced-rollback dry run first (live unchanged). Verified live: three SECURITY DEFINER `*_as_client` wrappers, EXECUTE for service_role only (not anon/authenticated), trigger carries old and new types. `send-booking-confirmation` (v47), `manage-booking` (v6) and `send-booking-update-email` (v22) deployed straight after from feat/manage-booking-reschedule, which carries #1129 and #1130 as well. feat/loyalty-card's `20261208200000` is now below the applied frontier: renumber it above `20261208220000` before applying. `supabase/tests/database/manage_booking_reschedule.sql` pins it in CI.
+
 ### Applied 2026-12-08 (bookings a provider adds themselves are marked)
 
 20261208210000_bookings_added_by_provider.sql — applied 2026-12-08 on the owner's "apply them and deploy", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock `(none)`; live max `20261208180000` re-checked at apply time; numbered above feat/loyalty-card's unapplied `20261208200000`, which touches none of the same objects but now sits below the applied frontier and needs renumbering above `20261208220000` before it is applied. Forced-rollback dry run first (md5 guard passed, live unchanged). Verified live: `bookings.added_by_provider` exists, `provider_create_manual_booking` sets it and is still SECURITY DEFINER with authenticated EXECUTE and no anon, 0 rows marked. `send-booking-confirmation` (v46) and the new `provider-add-client-booking` deployed straight after. `supabase/tests/database/manual_booking.sql` pins it in CI.

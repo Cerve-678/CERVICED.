@@ -73,4 +73,57 @@ describe('largeSecureStore', () => {
 
     expect(await largeSecureStore.getItem(SESSION_KEY)).toBe('{"access_token":"t"}');
   });
+
+  // Handing Supabase the still-encrypted text crashed sign-in recovery with
+  // "Cannot create property 'user' on string". Unreadable means signed out.
+  it('never hands back the encrypted text when its key is gone', async () => {
+    await largeSecureStore.setItem(SESSION_KEY, '{"access_token":"t"}');
+    delete mockKeychain[`${SESSION_KEY}_key`];
+
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('never hands back garbage when the value was saved under a different key', async () => {
+    await largeSecureStore.setItem(SESSION_KEY, '{"access_token":"t"}');
+    mockKeychain[`${SESSION_KEY}_key`] = aesjs.utils.hex.fromBytes(new Uint8Array(32).fill(3));
+
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('still reads a plain-text session from before encryption', async () => {
+    await AsyncStorage.setItem(SESSION_KEY, '{"access_token":"t"}');
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBe('{"access_token":"t"}');
+  });
+
+  it('signing out while a token refresh saves leaves nothing behind', async () => {
+    await largeSecureStore.setItem(SESSION_KEY, '{"access_token":"old"}');
+    await Promise.all([
+      largeSecureStore.setItem(SESSION_KEY, '{"access_token":"new"}'),
+      largeSecureStore.removeItem(SESSION_KEY),
+    ]);
+
+    expect(await AsyncStorage.getItem(SESSION_KEY)).toBeNull();
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('two first saves at once share one key, so the last one reads back', async () => {
+    await Promise.all([
+      largeSecureStore.setItem(SESSION_KEY, '{"access_token":"a"}'),
+      largeSecureStore.setItem(SESSION_KEY, '{"access_token":"b"}'),
+    ]);
+
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBe('{"access_token":"b"}');
+  });
+
+  it('keeps the session when the keychain briefly can\'t be read', async () => {
+    await largeSecureStore.setItem(SESSION_KEY, '{"access_token":"t"}');
+    const SecureStore = jest.requireMock('expo-secure-store') as { getItemAsync: jest.Mock };
+    SecureStore.getItemAsync
+      .mockImplementationOnce(async (key: string) => mockKeychain[key] ?? null)
+      .mockRejectedValueOnce(new Error('User interaction is not allowed.'));
+
+    await expect(largeSecureStore.getItem(SESSION_KEY)).rejects.toThrow('not allowed');
+    expect(await largeSecureStore.getItem(SESSION_KEY)).toBe('{"access_token":"t"}');
+  });
 });
