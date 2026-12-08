@@ -112,7 +112,25 @@ export function ObjectHero({
   const area = location.split(",")[0]?.trim() ?? "";
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { lines, size, scriptSize } = objectNameLayout(name, width, nameCase);
+  const { lines, size: laidOutSize, scriptSize } = objectNameLayout(name, width, nameCase);
+  // The sizes above are worked out from Anton's letters. A picked Business
+  // Name Font can draw wider (Bungee, Shrikhand…), and a line too wide for the
+  // page ended in "…" (owner, 2026-12-08). So each line of capitals is also
+  // drawn unseen at that size and measured, and the name shrinks until the
+  // widest one fits. The web can't shrink text to fit itself, so it's measured.
+  const pickedFont = pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null;
+  const fitKey = `${width}|${laidOutSize}|${pickedFont?.fontFamily ?? ""}|${lines.map(line => line.text).join("/")}`;
+  const [measured, setMeasured] = useState<{ key: string; widths: Record<number, number> }>({ key: "", widths: {} });
+  const widths = measured.key === fitKey ? measured.widths : {};
+  const onMeasure = (index: number) => (e: LayoutChangeEvent) => {
+    const drawn = e.nativeEvent.layout.width;
+    setMeasured(prev => {
+      const base = prev.key === fitKey ? prev.widths : {};
+      return base[index] === drawn ? prev : { key: fitKey, widths: { ...base, [index]: drawn } };
+    });
+  };
+  const fit = Object.values(widths).reduce((low, drawn) => (drawn > width ? Math.min(low, width / drawn) : low), 1);
+  const size = Math.max(1, Math.floor(laidOutSize * fit));
   const lineHeight = Math.ceil(size * ANTON_LINE);
   // Pull the lines together: the empty room above the capitals and the
   // descent under them, so the block sits tight like a poster.
@@ -132,10 +150,11 @@ export function ObjectHero({
           ? lines.map((line, i) => (
               <Text
                 key={`${i}-${line.text}`}
+                testID={`object-name-line-${i}`}
                 style={
                   line.script
                     ? [styles.script, scriptStyle, { color: heroText }]
-                    : [styles.big, lineStyle, { color: heroText }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]
+                    : [styles.big, lineStyle, { color: heroText }, pickedFont]
                 }
                 numberOfLines={1}
               >
@@ -143,6 +162,25 @@ export function ObjectHero({
               </Text>
             ))
           : null}
+        {width > 0 ? (
+          // The unseen copy each line of capitals is measured from, at the
+          // laid-out size with room to run as wide as it draws.
+          <View style={styles.measureClip} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={styles.measureRoom}>
+              {lines.map((line, i) => (line.script ? null : (
+                <Text
+                  key={`${i}-${line.text}`}
+                  testID={`object-name-measure-${i}`}
+                  onLayout={onMeasure(i)}
+                  style={[styles.big, { fontSize: laidOutSize, lineHeight: Math.ceil(laidOutSize * ANTON_LINE) }, pickedFont]}
+                  numberOfLines={1}
+                >
+                  {line.text}
+                </Text>
+              )))}
+            </View>
+          </View>
+        ) : null}
       </View>
       <View style={styles.metaRow}>
         <View style={styles.metaLeft}>
@@ -156,6 +194,8 @@ export function ObjectHero({
 }
 
 const styles = StyleSheet.create({
+  measureClip: { position: "absolute", left: 0, top: 0, width: 0, height: 0, overflow: "hidden", opacity: 0 },
+  measureRoom: { width: 4000, alignItems: "flex-start" },
   wrap: { width: "100%", paddingTop: 6, marginBottom: 22, paddingHorizontal: 18 },
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   logo: { width: 34, height: 34 },
