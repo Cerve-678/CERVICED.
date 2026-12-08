@@ -58,6 +58,9 @@ node scripts/verify-live-critical-contract.mjs --db-url "$DB_URL"
 
 echo "── 3b. Catalog fingerprint (compare with live: see supabase/tests/catalog/fingerprint.sql)"
 psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/tests/catalog/fingerprint.sql
+if [ -n "${CATALOG_ITEMS_OUT:-}" ]; then
+  psql "$DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 -f supabase/tests/catalog/items.sql > "$CATALOG_ITEMS_OUT"
+fi
 
 echo "── 4. SQL tests"
 shopt -s nullglob

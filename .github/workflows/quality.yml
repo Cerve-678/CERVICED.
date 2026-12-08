@@ -55,3 +55,12 @@ jobs:
           for c in $(docker ps -a --format '{{.Names}}'); do echo "=== $c"; docker logs --tail 60 "$c" 2>&1; done
       - name: Build from the baseline and run the SQL tests
         run: bash scripts/sql-harness.sh
+        env:
+          CATALOG_ITEMS_OUT: ${{ runner.temp }}/catalog-items.txt
+      - name: Keep the clean build's catalog
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-build-catalog
+          path: ${{ runner.temp }}/catalog-items.txt
+          if-no-files-found: ignore
