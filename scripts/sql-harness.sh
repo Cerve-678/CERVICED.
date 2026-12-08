@@ -56,12 +56,16 @@ echo "   $applied applied"
 echo "── 3. Critical contract"
 node scripts/verify-live-critical-contract.mjs --db-url "$DB_URL"
 
+echo "── 3b. Catalog fingerprint (compare with live: see supabase/tests/catalog/fingerprint.sql)"
+psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/tests/catalog/fingerprint.sql
+
 echo "── 4. SQL tests"
 shopt -s nullglob
 tests=(supabase/tests/database/*.sql)
 if [ ${#tests[@]} -eq 0 ]; then echo "   none"; fi
 for file in "${tests[@]}"; do
   echo "   $(basename "$file")"
-  run_sql -f "$file"
+  # Query results go nowhere: each assertion reports itself as a NOTICE ("ok - …").
+  run_sql -f "$file" > /dev/null
 done
 echo "sql-harness: clean build and all SQL tests passed"
