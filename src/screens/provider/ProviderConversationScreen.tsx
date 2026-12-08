@@ -21,6 +21,7 @@ import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
 import { useStackHidesTabBar } from '../../navigation/tabBarVisibility';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { useAppDialog } from '../../components/AppDialog';
+import { FloatingActionSheet } from '../../components/FloatingSheet';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   markConversationReadByProvider,
@@ -61,7 +62,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const { palette: OP } = useTheme();
   const { user } = useAuth();
   const { showToast, showConfirm, showAlert, DialogHost } = useAppDialog();
-  const { blockedByMe, openChatMenu, confirmReportMessage, unblock } = useChatSafety({
+  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, unblock } = useChatSafety({
     conversationId,
     otherName: clientName,
     activeMode: 'provider',
@@ -378,6 +379,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         </>
         )}
       </KeyboardDismissView>
+      <FloatingActionSheet {...chatMenu} />
       <DialogHost />
     </View>
   );
