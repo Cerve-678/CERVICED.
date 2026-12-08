@@ -102,6 +102,10 @@ export interface PolicyDisplayRow {
   /** Smaller lines under the value: the provider's own note for that
    *  section, and the no-show grace period. Renderers show them in order. */
   notes?: string[];
+  /** The value is the provider's own words (their refund, travel or
+   *  emergency text, or a note standing in for a rule they didn't pick), not
+   *  one of the app's fixed rules, so a long one may fold behind "Read more". */
+  ownWords?: true;
 }
 
 /** A section row whose value is its first non-empty line. A section with only
@@ -115,7 +119,9 @@ function sectionRow(
   const present = lines.map(l => l?.trim()).filter((l): l is string => !!l);
   const [value, ...notes] = present;
   if (value === undefined) return null;
-  return notes.length > 0 ? { icon, label, value, notes } : { icon, label, value };
+  // The first line is the rule; without one, the provider's note stands in.
+  const ownWords = lines[0]?.trim() ? {} : { ownWords: true as const };
+  return notes.length > 0 ? { icon, label, value, notes, ...ownWords } : { icon, label, value, ...ownWords };
 }
 
 function rescheduleSummary(policy: PolicyDisplayData): string | null {
@@ -228,7 +234,7 @@ export function buildPolicyDisplayRows(
   }
 
   if (policy.refundPolicyNote) {
-    rows.push({ icon: 'cash-outline', label: 'Refunds', value: policy.refundPolicyNote });
+    rows.push({ icon: 'cash-outline', label: 'Refunds', value: policy.refundPolicyNote, ownWords: true });
   }
   pushWrittenPolicies(rows, policy);
 
@@ -237,10 +243,10 @@ export function buildPolicyDisplayRows(
 
 function pushWrittenPolicies(rows: PolicyDisplayRow[], policy: PolicyDisplayData): void {
   if (policy.travelPolicy?.trim()) {
-    rows.push({ icon: 'car-outline', label: 'Travel', value: policy.travelPolicy.trim() });
+    rows.push({ icon: 'car-outline', label: 'Travel', value: policy.travelPolicy.trim(), ownWords: true });
   }
   if (policy.emergencyBookingPolicy?.trim()) {
-    rows.push({ icon: 'flash-outline', label: 'Emergency appointments', value: policy.emergencyBookingPolicy.trim() });
+    rows.push({ icon: 'flash-outline', label: 'Emergency appointments', value: policy.emergencyBookingPolicy.trim(), ownWords: true });
   }
 }
 
@@ -253,7 +259,7 @@ function buildLinkOnlyPolicyRows(policy: PolicyDisplayData): PolicyDisplayRow[] 
   pushRow(rows, sectionRow('time-outline', 'Cancellation', [cancelRule, policy.cancelNote]));
   pushRow(rows, sectionRow('calendar-outline', 'Reschedule', [rescheduleSummary(policy), policy.rescheduleNote]));
   if (policy.refundPolicyNote) {
-    rows.push({ icon: 'cash-outline', label: 'Refunds', value: policy.refundPolicyNote });
+    rows.push({ icon: 'cash-outline', label: 'Refunds', value: policy.refundPolicyNote, ownWords: true });
   }
   pushWrittenPolicies(rows, policy);
   return rows;
@@ -308,11 +314,14 @@ export function cancellationNoticeHours(
   }
 }
 
-/** Past this many characters of the provider's own notes, a policies section
- *  folds them behind "Read more" (owner, 2026-12-08). */
+/** Past this many characters of the provider's own words (their notes, and
+ *  their refund, travel and emergency text), a policies section folds them
+ *  behind "Read more" (owner, 2026-12-08). */
 const POLICY_NOTES_FOLD_AT = 160;
 /** How much of a row's notes shows while folded. */
 const FOLDED_NOTE_LENGTH = 70;
+/** How much of a line in their own words shows while folded. */
+const FOLDED_VALUE_LENGTH = 110;
 
 function clipAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -322,19 +331,25 @@ function clipAtWord(text: string, max: number): string {
 }
 
 /**
- * A long policies section, folded: every rule line (the label and the value,
- * where the deposit, fees and notice live) stays whole, and only the
- * provider's own notes under them shorten to a line. `folded` is false when
- * the notes are short enough to show in full, so no "Read more" is needed.
+ * A long policies section, folded: every fixed rule (the deposit, the notice,
+ * the fees) stays whole, and only what the provider wrote in their own words
+ * shortens: the notes under a rule to a line, and a refund, travel or
+ * emergency text (or a note standing in for a rule) to a couple of lines.
+ * `folded` is false when it's all short enough to show in full, so no
+ * "Read more" is needed.
  */
 export function foldPolicyNotes(rows: PolicyDisplayRow[]): { rows: PolicyDisplayRow[]; folded: boolean } {
-  const total = rows.reduce((sum, row) => sum + (row.notes ?? []).join(' ').length, 0);
+  const total = rows.reduce(
+    (sum, row) => sum + (row.notes ?? []).join(' ').length + (row.ownWords ? row.value.length : 0),
+    0,
+  );
   if (total <= POLICY_NOTES_FOLD_AT) return { rows, folded: false };
   return {
     folded: true,
     rows: rows.map(row => {
-      if (!row.notes?.length) return row;
-      return { ...row, notes: [clipAtWord(row.notes.join(' '), FOLDED_NOTE_LENGTH)] };
+      const value = row.ownWords ? clipAtWord(row.value, FOLDED_VALUE_LENGTH) : row.value;
+      if (!row.notes?.length) return value === row.value ? row : { ...row, value };
+      return { ...row, value, notes: [clipAtWord(row.notes.join(' '), FOLDED_NOTE_LENGTH)] };
     }),
   };
 }

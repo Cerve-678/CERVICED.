@@ -39,7 +39,7 @@ test('same-day and unlimited reschedules say so rather than disappearing', () =>
 
 test('a note with no rule becomes the section value', () => {
   const rows = buildPolicyDisplayRows({ rescheduleNote: 'Ask me first' });
-  expect(find(rows, 'Reschedule')).toEqual({ icon: 'calendar-outline', label: 'Reschedule', value: 'Ask me first' });
+  expect(find(rows, 'Reschedule')).toEqual({ icon: 'calendar-outline', label: 'Reschedule', value: 'Ask me first', ownWords: true });
 });
 
 test('travel and emergency policies show when written, and only then', () => {
