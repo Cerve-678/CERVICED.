@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -52,19 +52,32 @@ export interface FloatingSheetAction {
   onPress: () => void;
 }
 
-/** A FloatingSheet of option rows: an icon tile, a title, a line under it, and "›". */
+/**
+ * A FloatingSheet of option rows: an icon tile, a title, a line under it, and
+ * "›". An optional title and line sit above the rows; while `loading`, a
+ * spinner stands in for them.
+ */
 export function FloatingActionSheet({
   visible,
   onClose,
   actions,
+  title,
+  subtitle,
+  loading = false,
 }: {
   visible: boolean;
   onClose: () => void;
   actions: readonly FloatingSheetAction[];
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  loading?: boolean;
 }) {
   const { palette: P } = useTheme();
   return (
     <FloatingSheet visible={visible} onClose={onClose}>
+      {title ? <Text style={[styles.title, { color: P.text }]}>{title}</Text> : null}
+      {subtitle ? <Text style={[styles.subtitle, { color: P.sub }]}>{subtitle}</Text> : null}
+      {loading ? <ActivityIndicator color={P.accent} style={{ marginVertical: 24 }} /> : (
       <View style={{ gap: 8 }}>
         {actions.map((action) => (
           <TouchableOpacity
@@ -85,6 +98,7 @@ export function FloatingActionSheet({
           </TouchableOpacity>
         ))}
       </View>
+      )}
     </FloatingSheet>
   );
 }
@@ -95,6 +109,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', paddingHorizontal: 10 },
   card: { ...readableSheet, borderRadius: 28, padding: 18 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
+  title: { fontSize: 18, fontWeight: '700', textAlign: 'center', marginBottom: 4 },
+  subtitle: { fontSize: 13, textAlign: 'center', marginBottom: 16 },
   row: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 12 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

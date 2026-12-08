@@ -1,5 +1,5 @@
 // Loyalty cards: the wording the app shows (which must match the database's
-// notifications in 20261208200000_loyalty_cards.sql), the artist's set-up
+// notifications in 20261208230000_loyalty_cards.sql), the artist's set-up
 // checks, the card's colours, and where a stamp notification opens.
 import * as fs from 'fs';
 import * as path from 'path';
@@ -37,7 +37,7 @@ describe('loyalty wording', () => {
   });
 
   it('keeps the database notifications in step with the app', () => {
-    const sql = read('supabase/migrations/20261208200000_loyalty_cards.sql');
+    const sql = read('supabase/migrations/20261208230000_loyalty_cards.sql');
     expect(sql).toContain("'Your card is full: ' || v_phrase || ' your next booking with ' || v_name || '.'");
     expect(sql).toContain("'That''s ' || v_count || ' of ' || v_m.visits_required || '. '");
     expect(sql).toContain("|| (v_m.visits_required - v_count) || ' more '");
@@ -119,7 +119,7 @@ describe('loyalty stamp notifications', () => {
   });
 
   it('is allowed by the database', () => {
-    const sql = read('supabase/migrations/20261208200000_loyalty_cards.sql');
+    const sql = read('supabase/migrations/20261208230000_loyalty_cards.sql');
     expect(sql).toContain("v_types := v_types || 'loyalty_stamp'::text;");
   });
 });

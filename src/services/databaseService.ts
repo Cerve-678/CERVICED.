@@ -172,6 +172,7 @@ export {
   prepareCheckout,
   cancelCheckout,
   providerCreateManualBooking,
+  providerAddNewClientBooking,
   markScheduledNotifSent,
   getProviderClientele,
   getClientBookingHistory,
@@ -635,6 +636,9 @@ export {
   getManagedBooking,
   cancelManagedBooking,
   sendManagedBookingCode,
+  askToMoveManagedBooking,
+  pickManagedBookingTime,
+  declineManagedBookingTimes,
   ManageBookingError,
   chargeBookingFee,
   cancelBookingFeeRequest,
@@ -669,6 +673,7 @@ export type {
   CheckoutHoldPlan,
   RequestCardHold,
   ManagedBooking,
+  ManagedReschedule,
   ManageBookingProblem,
 } from "./database/edgeFunctions";
 export {

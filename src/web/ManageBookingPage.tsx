@@ -1,11 +1,12 @@
 /**
  * A client's booking on the website (www.cerviced.co/booking/<id>?k=<key>),
  * opened from "Manage booking" in their emails, for clients without the app
- * (user decision 2026-12-01). It shows the booking and lets them cancel it, or
- * withdraw a request the provider hasn't answered, with the app's own wording
- * (describeCancelRefund, describeCancelConfirm) and the app's own rules: the
- * server (manage-booking) decides what's offered and cancels as the client.
- * Moving a booking is by email until rescheduling comes to the website.
+ * (user decision 2026-12-01). It shows the booking and lets them move it
+ * (ManageBookingReschedule), cancel it, or withdraw a request the provider
+ * hasn't answered, with the app's own wording (describeCancelRefund,
+ * describeCancelConfirm) and the app's own rules: the server (manage-booking)
+ * decides what's offered and acts as the client. Services booked together are
+ * still moved by email.
  *
  * A cancel that would cost the client money needs a 6-digit code sent to their
  * account email first (the link alone can be forwarded); the server says when
@@ -27,6 +28,7 @@ import { legalPageUrl } from '../utils/legalPage';
 import { logger } from '../utils/logger';
 import { useSiteColours } from './siteTheme';
 import { useBrowserChromeColour } from './browserChrome';
+import { ManageBookingReschedule } from './ManageBookingReschedule';
 import type { SiteColours } from './siteTheme';
 
 type Load =
@@ -253,6 +255,16 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
             />
           </View>
 
+          {!confirming ? (
+            <ManageBookingReschedule
+              bookingId={bookingId}
+              linkKey={linkKey}
+              data={data}
+              colours={colours}
+              onChanged={message => { setError(null); setDoneMessage(message); void read(); }}
+            />
+          ) : null}
+
           {data.booking.groupCount > 1 && data.cancel.action ? (
             <Text style={[styles.small, { color: colours.sub }]}>
               This is one of {data.booking.groupCount} services booked together. Cancelling here cancels this one only.
@@ -348,9 +360,9 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
 
           {error ? <Text style={[styles.error, { color: colours.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
 
-          {data.cancel.action ? (
+          {data.cancel.action && data.booking.groupCount > 1 ? (
             <Text style={[styles.small, { color: colours.sub }]}>
-              To move it to another time, email{' '}
+              To move services booked together, email{' '}
               <Text style={[styles.link, { color: colours.text }]} onPress={() => void Linking.openURL(supportMailtoUrl(`Booking ${data.booking.reference}`))} accessibilityRole="link">
                 {SUPPORT_EMAIL}
               </Text>

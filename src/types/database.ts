@@ -830,7 +830,7 @@ export interface DbBooking {
   /** £ a promo code took off; base_price is stored after it (20261113100000). */
   promo_discount?: number | null;
   /** £ an artist's loyalty reward took off; base_price is stored after it,
-   *  and the booking's loyalty_reward_id says which reward (20261208200000). */
+   *  and the booking's loyalty_reward_id says which reward (20261208230000). */
   loyalty_discount?: number | null;
   /** Start of the appointment the client moved away from while already
    *  inside its cancellation window (migration 20261101130000). */

@@ -1,6 +1,6 @@
 // supabase/functions/manage-booking/index.ts
 // The website's booking page (www.cerviced.co/booking/<id>): shows a client
-// their booking and lets them cancel it, without the app.
+// their booking and lets them move or cancel it, without the app.
 //
 // CALLER: anyone, so verify_jwt is off (supabase/config.toml). Access is the
 // caller's to prove, one of two ways:
@@ -27,10 +27,29 @@
 // apply the provider's policy. The same database call then queues the
 // apply-cancellation-refund the app makes after a cancel, so the refund goes
 // out once the cancel is saved; process_unsent_refunds retries it if not.
+//
+// Moving it works the same way, through the app's own reschedule functions run
+// as the client (request_reschedule_as_client, confirm_reschedule_as_client,
+// decline_reschedule_offer_as_client): ask for a new time ('reschedule_ask'),
+// pick one of the times the provider offered ('reschedule_pick'), or turn
+// them down ('reschedule_decline'). A pick must be one of the offered times,
+// checked here, and its end time is worked out here from the booking's own
+// length, never taken from the page. Moving costs nothing by itself, so it
+// needs no code; the provider is told, as in the app, and every reply comes
+// back to the client by email (send-booking-update-email).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { isManageLinkKey } from '../_shared/manageLink.ts';
-import { manageBookingCancel, manageLinkStillOpen, providerNoticeHours } from '../_shared/manageBookingState.ts';
+import {
+  isOfferedTime,
+  manageBookingCancel,
+  manageBookingReschedule,
+  manageLinkStillOpen,
+  movedEndTime,
+  providerNoticeHours,
+  toHhmm,
+} from '../_shared/manageBookingState.ts';
+import type { ManageBookingRescheduleRequest } from '../_shared/manageBookingState.ts';
 import { formatBookingRef } from '../_shared/bookingDates.ts';
 import { londonWallTimeToUtcMs } from '../_shared/londonTime.ts';
 import { londonToday } from '../_shared/reminderEmailTiming.ts';
@@ -57,9 +76,35 @@ function json(body: unknown, status = 200) {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A real calendar day as YYYY-MM-DD (not 2026-02-31, which the database would
+ *  refuse as an error rather than a reason). */
+function isRealDate(value: unknown): value is string {
+  return typeof value === 'string' && DATE.test(value)
+    && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+}
+
+const ACTIONS = ['view', 'send_code', 'cancel', 'reschedule_ask', 'reschedule_pick', 'reschedule_decline'] as const;
+type Action = typeof ACTIONS[number];
+
+/** A reschedule function's own refusal (P0001) is written for clients; an
+ *  overlap (23P01/23505) means the time was taken meanwhile. */
+function rescheduleRefusal(error: { code?: string; message?: string }): Response | null {
+  // The app's own guard wording, written for the client; a few start with a
+  // code for the app ("slot_taken: …"), which isn't for them to read.
+  if (error.code === 'P0001') {
+    const message = (error.message ?? '').replace(/^[a-z_]+:\s*/, '').trim();
+    return json({ code: 'cannot_reschedule', message: message || 'That can’t be changed right now.' }, 409);
+  }
+  if (error.code === '23P01' || error.code === '23505') {
+    return json({ code: 'cannot_reschedule', message: 'That time has just been taken. Please pick another.' }, 409);
+  }
+  return null;
+}
 
 const BOOKING_COLUMNS = [
-  'id', 'user_id', 'provider_id', 'status', 'booking_ref', 'booking_date', 'booking_time', 'end_time',
+  'id', 'user_id', 'provider_id', 'service_id', 'status', 'booking_ref', 'booking_date', 'booking_time', 'end_time',
   'provider_name_snapshot', 'service_name_snapshot', 'group_booking_count',
   'base_price', 'service_charge', 'amount_paid', 'refunded_amount', 'deposit_amount', 'payment_status',
   'cancel_notice_hours', 'late_reschedule_from', 'policy_snapshot', 'late_cancel_fee_pence', 'client_address',
@@ -69,6 +114,7 @@ type BookingRow = {
   id: string;
   user_id: string | null;
   provider_id: string;
+  service_id: string | null;
   status: string;
   booking_ref: string | null;
   booking_date: string;
@@ -122,14 +168,14 @@ serveWithReporting('manage-booking', async (req: Request) => {
   if (req.method !== 'POST') return json({ code: 'bad_request' }, 405);
 
   try {
-    let body: { bookingId?: unknown; key?: unknown; action?: unknown; code?: unknown };
+    let body: { bookingId?: unknown; key?: unknown; action?: unknown; code?: unknown; date?: unknown; time?: unknown };
     try {
       body = await req.json();
     } catch {
       return json({ code: 'bad_request' }, 400);
     }
     const bookingId = typeof body.bookingId === 'string' ? body.bookingId.toLowerCase() : '';
-    const action = body.action === 'cancel' || body.action === 'view' || body.action === 'send_code' ? body.action : null;
+    const action = (ACTIONS as readonly unknown[]).includes(body.action) ? body.action as Action : null;
     if (!UUID.test(bookingId) || !action) return json({ code: 'bad_request' }, 400);
 
     // Who may see it: the link's key, else the signed-in client.
@@ -228,6 +274,74 @@ serveWithReporting('manage-booking', async (req: Request) => {
       return json({ cancelled: true });
     }
 
+    // ── Moving it ──
+    const { data: requestRow, error: requestError } = await admin
+      .from('booking_reschedule_requests')
+      .select('status, requested_by, requested_dates, requested_times, provider_available_slots, response_note, cancel_if_declined, group_reschedule_batch_id')
+      .eq('booking_id', booking.id)
+      .in('status', ['pending', 'provider_responded'])
+      .maybeSingle();
+    if (requestError) throw requestError;
+    const reschedule = manageBookingReschedule(booking, requestRow as ManageBookingRescheduleRequest | null, {
+      appointmentMs: londonWallTimeToUtcMs(booking.booking_date, booking.booking_time),
+      nowMs: Date.now(),
+    });
+
+    if (action === 'reschedule_ask' || action === 'reschedule_pick') {
+      const date = isRealDate(body.date) ? body.date : null;
+      const time = toHhmm(body.time);
+      if (!date || !time) return json({ code: 'bad_request' }, 400);
+
+      if (action === 'reschedule_ask') {
+        if (reschedule.state !== 'can_ask') return json({ code: 'cannot_reschedule' }, 409);
+        const { error: askError } = await admin.rpc('request_reschedule_as_client', {
+          p_booking_id: booking.id,
+          p_user_id: booking.user_id,
+          // The token request_reschedule_own_booking splits on its space.
+          p_preferred_dates: [`${date} ${time}`],
+        });
+        if (askError) {
+          const refused = rescheduleRefusal(askError);
+          if (refused) return refused;
+          throw askError;
+        }
+        return json({ asked: true });
+      }
+
+      if (reschedule.state !== 'offered' || !isOfferedTime(reschedule.offered, date, time)) {
+        return json({ code: 'cannot_reschedule', message: 'That isn’t one of the times offered. Please pick one of them.' }, 409);
+      }
+      const endTime = movedEndTime(booking.booking_time, booking.end_time, time);
+      if (!endTime) return json({ code: 'cannot_reschedule', message: 'That time runs past midnight. Please pick an earlier one.' }, 409);
+      const { error: pickError } = await admin.rpc('confirm_reschedule_as_client', {
+        p_booking_id: booking.id,
+        p_user_id: booking.user_id,
+        p_new_date: date,
+        p_new_time: time,
+        p_new_end_time: endTime,
+      });
+      if (pickError) {
+        const refused = rescheduleRefusal(pickError);
+        if (refused) return refused;
+        throw pickError;
+      }
+      return json({ moved: true });
+    }
+
+    if (action === 'reschedule_decline') {
+      if (reschedule.state !== 'offered') return json({ code: 'cannot_reschedule' }, 409);
+      const { error: declineError } = await admin.rpc('decline_reschedule_offer_as_client', {
+        p_booking_id: booking.id,
+        p_user_id: booking.user_id,
+      });
+      if (declineError) {
+        const refused = rescheduleRefusal(declineError);
+        if (refused) return refused;
+        throw declineError;
+      }
+      return json({ declined: true, cancelled: reschedule.cancelIfDeclined });
+    }
+
     // Where to go: the venue only once its release rule allows (the same check
     // as the app's client_bookings view); a mobile provider comes to the client.
     const isMobile = provider?.business_type === 'mobile';
@@ -269,6 +383,14 @@ serveWithReporting('manage-booking', async (req: Request) => {
         paymentStatus: booking.payment_status,
       },
       cancel: { ...cancel, needsCode },
+      // The page probes the provider's open times itself (as the website's
+      // booking sheet does), so it needs whose diary and which service.
+      reschedule: {
+        ...reschedule,
+        providerId: booking.provider_id,
+        serviceId: booking.service_id,
+        sameMonth: (provider?.booking_policies as Record<string, unknown> | null)?.['rescheduleWithin'] === 'same_month',
+      },
       // Their page, where the provider's cancellation policy is, for a live
       // provider only (client-facing provider reads are has_gone_live only).
       providerHandle: provider?.has_gone_live === true && provider.slug ? provider.slug : null,

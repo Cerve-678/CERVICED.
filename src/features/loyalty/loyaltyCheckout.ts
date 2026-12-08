@@ -1,5 +1,5 @@
 // Where a client's loyalty reward goes in the cart, worked out exactly as
-// prepare_checkout does on the server (20261208200000_loyalty_cards.sql), so
+// prepare_checkout does on the server (20261208230000_loyalty_cards.sql), so
 // the cart shows the price the card is charged. The server decides: this is
 // only so the numbers agree before Confirm & Pay.
 import type { NextLoyaltyReward } from '../../types/loyalty';

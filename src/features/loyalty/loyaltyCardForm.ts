@@ -1,5 +1,5 @@
 // Checking the artist's loyalty card set-up before it's saved. The database
-// has the same limits as CHECK constraints (20261208200000_loyalty_cards.sql);
+// has the same limits as CHECK constraints (20261208230000_loyalty_cards.sql);
 // this says what's wrong in words first.
 import type { LoyaltyCardLook, LoyaltyRewardType } from '../../types/loyalty';
 import type { SaveLoyaltyCardInput } from '../../services/databaseService';

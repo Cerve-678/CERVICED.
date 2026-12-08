@@ -1,7 +1,8 @@
 // supabase/functions/send-booking-update-email/index.ts
 // Emails a client what the app tells them about a booking after it's made:
 // the address once it's shared, the reminder, a cancellation, a fee charged,
-// a refund, and an Info Pack. Called by the DATABASE
+// a refund, an Info Pack, and replies about moving it (new times offered, the
+// ask turned down, or the change lapsing). Called by the DATABASE
 // (queue_booking_update_email, on the notification row), not the app.
 //
 // Everything in these emails is read from the booking's own records (the
@@ -26,7 +27,9 @@ import {
   feeChargedEmail,
   infoPackEmail,
   refundEmail,
+  rescheduleUpdateEmail,
 } from '../_shared/emailTemplates.ts';
+import { replyWindowWords } from '../_shared/manageBookingState.ts';
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
 import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
 import { manageBookingUrl } from '../_shared/manageLink.ts';
@@ -46,7 +49,14 @@ const EMAILED_TYPES = [
   'fee_charged',
   'payment_refunded',
   'info_pack_received',
+  'reschedule_request',
+  'reschedule_provider_response',
+  'reschedule_declined',
+  'reschedule_expired',
 ] as const;
+const RESCHEDULE_TYPES: readonly string[] = [
+  'reschedule_request', 'reschedule_provider_response', 'reschedule_declined', 'reschedule_expired',
+];
 type EmailedType = typeof EMAILED_TYPES[number];
 
 /** The booking statuses each email still makes sense for. Fees and refunds
@@ -56,6 +66,11 @@ const STATUSES_FOR: Partial<Record<EmailedType, readonly string[]>> = {
   booking_reminder: ['confirmed', 'in_progress'],
   booking_cancelled: ['cancelled'],
   info_pack_received: ['pending', 'confirmed', 'in_progress'],
+  // A reply about moving it only means something while the booking stands.
+  reschedule_request: ['confirmed'],
+  reschedule_provider_response: ['confirmed'],
+  reschedule_declined: ['confirmed'],
+  reschedule_expired: ['confirmed'],
 };
 
 type Mail = { subject: string; html: string; idempotencyKey: string };
@@ -116,7 +131,9 @@ serveWithReporting('send-booking-update-email', async (req) => {
     // refund): only the first such row is emailed, so writing the row again
     // by hand never sends a second one. Info Packs are claimed one by one
     // below instead, since a booking can have several.
-    if (type !== 'info_pack_received') {
+    // A booking can be moved more than once, so a reschedule email is keyed
+    // to the request's own state below instead.
+    if (type !== 'info_pack_received' && !RESCHEDULE_TYPES.includes(type)) {
       const feeChargeId = notification.metadata?.fee_charge_id as string | undefined;
       const stripeRefundId = notification.metadata?.stripe_refund_id as string | undefined;
       if (type === 'fee_charged' && !feeChargeId) return json({ skipped: 'fee notification without a fee' });
@@ -149,6 +166,46 @@ serveWithReporting('send-booking-update-email', async (req) => {
       date: formatLongDate(booking.booking_date),
       time: formatTime12(booking.booking_time),
     };
+
+    if (RESCHEDULE_TYPES.includes(type)) {
+      // What to say comes from the request itself, never the notification's
+      // words: offered times only while the offer is still open, a "stays as
+      // it was" only once the request really ended that way.
+      const { data: request, error: requestError } = await supabase
+        .from('booking_reschedule_requests')
+        .select('status, requested_by, response_note, group_reschedule_batch_id, updated_at')
+        .eq('booking_id', booking.id)
+        .maybeSingle();
+      if (requestError) throw requestError;
+      if (!request) return json({ skipped: 'no reschedule request' });
+      const kind = type === 'reschedule_declined' ? 'declined'
+        : type === 'reschedule_expired' ? 'expired' : 'offered';
+      const wanted = kind === 'offered' ? 'provider_responded' : kind === 'declined' ? 'rejected' : 'expired';
+      if (request.status !== wanted) return json({ skipped: `request is ${request.status}` });
+      // Services booked together are moved in the app only; the booking page
+      // can't pick times for a group yet, so it isn't sent there to try.
+      if (kind === 'offered' && request.group_reschedule_batch_id) return json({ skipped: 'group reschedule' });
+
+      let replyWithin: string | null = null;
+      if (kind === 'offered') {
+        const { data: window, error: windowError } = await supabase.rpc('reschedule_reply_window');
+        if (windowError) reportError(`[booking-update-email] reply window read failed: ${windowError.message}`);
+        replyWithin = replyWindowWords(typeof window === 'string' ? window : null);
+      }
+      const mail = rescheduleUpdateEmail({
+        ...common,
+        kind,
+        note: request.response_note,
+        replyWithin,
+        byProvider: request.requested_by === 'provider',
+        manageUrl,
+      });
+      // Once per state the request reaches, however many rows say so.
+      return await send(booking.customer_email, {
+        ...mail,
+        idempotencyKey: `reschedule-${booking.id}-${request.status}-${request.updated_at}`,
+      }, type);
+    }
 
     if (type === 'booking_cancelled') {
       const mail = bookingCancelledEmail({ ...common, groupCount: Number(booking.group_booking_count) || 1 });

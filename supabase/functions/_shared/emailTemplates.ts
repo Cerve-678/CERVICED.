@@ -1113,6 +1113,16 @@ export interface BookingConfirmationParams {
   isOutOfHours?: boolean;
   /** Where this email is going, for the "Sign in with …" line. */
   clientEmail?: string;
+  /** The emails still to come about this booking, listed under "What happens
+   *  next" on a confirmed booking. Only what will really be sent:
+   *  `reminder` when the day-before reminder will go out (they have
+   *  reminders on, and it's at least two days away), `addressComing` when
+   *  the provider's address is held back until nearer the time. */
+  whatNext?: { reminder: boolean; addressComing: boolean };
+  /** The provider put this booking in themselves (bookings.added_by_provider).
+   *  Nothing was paid through CERVICED, so the price reads as due at the
+   *  appointment, and the email says the provider booked them in. */
+  addedByProvider?: boolean;
   /** The booking's private www.cerviced.co/booking link (_shared/manageLink.ts),
    *  or null when the link secret isn't set. */
   manageUrl?: string | null;
@@ -1159,7 +1169,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
 
   const state = isHeld
     ? 'Held, not taken'
-    : isUnpaid ? 'Awaiting payment' : isDeposit ? 'Deposit paid' : 'Paid in full';
+    : isUnpaid ? (params.addedByProvider ? 'Due at appointment' : 'Awaiting payment') : isDeposit ? 'Deposit paid' : 'Paid in full';
   const stateAmount = isHeld ? heldAmount : isUnpaid ? total : paidAmount;
 
   const cell = (text: string, opts: { right?: boolean; muted?: boolean; strong?: boolean; top?: boolean } = {}) =>
@@ -1189,7 +1199,11 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     ? payRow('Held on your card', heldAmount, remaining <= 0) +
       (remaining > 0 ? payRow('Due at Appointment', remaining, true) : '')
     : (depositPaid > 0 ? payRow('Deposit paid', depositPaid, false) : '') +
-      payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0) +
+      // Nothing goes through CERVICED for a booking the provider added, so a
+      // "Paid £0.00" line would only read as a payment still owed to us.
+      (params.addedByProvider && paidAmount === 0
+        ? ''
+        : payRow(depositPaid > 0 ? 'Paid (incl. fee)' : 'Paid', paidAmount, remaining <= 0)) +
       payRow('Due at Appointment', remaining, remaining > 0);
 
   const e = {
@@ -1234,7 +1248,9 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     preview: params.isRequest
       ? `${e.date} at ${e.time} · ${e.reference} · ${e.providerName} will accept or decline it.`
       : `${e.date} at ${e.time} · ${e.reference}`,
-    reason: 'You’re getting this because you booked on CERVICED.',
+    reason: params.addedByProvider
+      ? `You’re getting this because ${e.providerName} booked you in on CERVICED.`
+      : 'You’re getting this because you booked on CERVICED.',
     content:
       (params.photoUrl ? heroOval(P, params.photoUrl) : '') +
       eyebrow(P, params.isRequest ? 'Request sent' : 'Booking confirmed') +
@@ -1252,6 +1268,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
         [{ tone: 'white', label: `Your booking · ${e.reference}`, html: receipt }],
       ]) +
       (manage ? button(P, manage, 'Manage booking') : '') +
+      (!params.isRequest ? whatHappensNext(P, e.providerName, params.whatNext) : '') +
       box(
         P,
         'The CERVICED app is coming soon',
@@ -1336,13 +1353,30 @@ export function mapsUrl(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 }
 
+/** The emails still to come about a confirmed booking, so the client knows
+ *  what to look out for. Every line is one we really send: the address
+ *  (address_released), the day-before reminder (booking_reminder, 24h) and a
+ *  cancellation by the provider (booking_cancelled). `providerName` is
+ *  already escaped. */
+function whatHappensNext(
+  P: EmailPalette,
+  providerName: string,
+  next: BookingConfirmationParams['whatNext'],
+): string {
+  const lines = [
+    next?.reminder ? 'We’ll email you a reminder the day before.' : null,
+    next?.addressComing ? `${providerName}’s address comes by email before your appointment.` : null,
+    `If ${providerName} has to cancel, we’ll email you straight away.`,
+  ].filter((line): line is string => line !== null);
+  return box(P, 'What happens next', lines.join('<br />'));
+}
+
 /** Until the app is out: what a client does to change or cancel. With the
- *  private link, Manage booking cancels on the website; moving a booking is
- *  still by email until rescheduling comes to the website. */
+ *  private link, Manage booking moves or cancels it on the website. */
 function untilAppLine(P: EmailPalette, hasManageLink: boolean): string {
   const support = `<a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.accent};text-decoration:underline;">${SUPPORT_ADDRESS}</a>`;
   return hasManageLink
-    ? `Until then, use Manage booking to see or cancel it. To move it to another time, email ${support}.`
+    ? 'Until then, use Manage booking to see, move or cancel it.'
     : `Until then, to change or cancel, email ${support}.`;
 }
 
@@ -1444,6 +1478,95 @@ export function bookingCancelledEmail(params: {
         ]) +
         lede(P, 'Any refund you’re due goes back to the card you paid with, and we’ll email you when it’s on its way.') +
         lede(P, `You can book another time with ${e.providerName} on their CERVICED page.`),
+    }),
+  };
+}
+
+/**
+ * A reply about moving a booking, for a client who may not have the app: the
+ * provider offered new times (they need to move it, or answered the client's
+ * ask), turned the ask down, or the change lapsed unanswered. Sent from the
+ * client's reschedule notifications by send-booking-update-email; the times
+ * themselves are picked on Manage booking.
+ */
+export function rescheduleUpdateEmail(params: {
+  kind: 'offered' | 'declined' | 'expired';
+  providerName: string;
+  service: string;
+  /** The booking as it stands. */
+  date: string;
+  time: string;
+  /** The provider's own note, as they wrote it. */
+  note?: string | null;
+  /** How long they have to pick, in words ("45 minutes"), for an offer. */
+  replyWithin?: string | null;
+  /** The provider asked to move it (rather than answering the client). */
+  byProvider?: boolean;
+  manageUrl?: string | null;
+}) {
+  const P = PLATINUM;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+  };
+  const manage = params.manageUrl ? esc(params.manageUrl) : '';
+  const noteLine = params.note?.trim()
+    ? lede(P, `Note from ${e.providerName}: ${esc(params.note.trim())}`)
+    : '';
+  const stands = rows(P, [
+    ['Service', e.service],
+    ['With', e.providerName],
+    ['Booked for', `${e.date} &middot; ${e.time}`],
+  ]);
+
+  if (params.kind === 'offered') {
+    const deadline = params.replyWithin
+      ? ` You have ${esc(params.replyWithin)} to choose, or your booking stays as it is.`
+      : ' If none of them work, your booking stays as it is.';
+    return {
+      subject: params.byProvider
+        ? `${params.providerName} needs to move your ${params.service}`
+        : `New times from ${params.providerName}`,
+      html: letter(P, {
+        preview: `Pick a new time for your ${e.service}.`,
+        content:
+          eyebrow(P, 'Moving your booking') +
+          headline(P, 'Pick a new time') +
+          standfirst(
+            P,
+            params.byProvider
+              ? `${e.providerName} needs to move your ${e.service} and has offered new times.`
+              : `${e.providerName} has offered new times for your ${e.service}.`,
+          ) +
+          stands +
+          noteLine +
+          lede(P, `Pick one on Manage booking.${deadline}`) +
+          (manage ? button(P, manage, 'Pick a new time') : ''),
+      }),
+    };
+  }
+
+  const declined = params.kind === 'declined';
+  return {
+    subject: declined
+      ? `${params.providerName} can’t move your ${params.service}`
+      : `Your ${params.service} stays as it was`,
+    html: letter(P, {
+      preview: `Your ${e.service} stays on ${e.date} at ${e.time}.`,
+      content:
+        eyebrow(P, 'Moving your booking') +
+        headline(P, 'Your booking stays as it was') +
+        standfirst(
+          P,
+          declined
+            ? `${e.providerName} can’t move your ${e.service}, so it stays on ${e.date} at ${e.time}.`
+            : `The change to your ${e.service} wasn’t settled in time, so it stays on ${e.date} at ${e.time}.`,
+        ) +
+        stands +
+        noteLine +
+        (manage ? button(P, manage, 'Manage booking', true) : ''),
     }),
   };
 }

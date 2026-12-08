@@ -1,5 +1,5 @@
 // Loyalty cards: an artist's own stamp card, kept by her clients.
-// Tables and functions: supabase/migrations/20261208200000_loyalty_cards.sql.
+// Tables and functions: supabase/migrations/20261208230000_loyalty_cards.sql.
 
 /** How the card looks: numbered circles ticked off, or the artist's initial
  *  (or logo) pressed in like ink. The artist picks one. */

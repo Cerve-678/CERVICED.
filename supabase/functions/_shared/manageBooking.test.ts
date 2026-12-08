@@ -1,6 +1,16 @@
 import { webcrypto } from 'crypto';
 import { isManageLinkKey, manageBookingUrl, manageLinkKey } from './manageLink.ts';
-import { manageBookingCancel, manageLinkStillOpen, providerNoticeHours } from './manageBookingState.ts';
+import {
+  isOfferedTime,
+  manageBookingCancel,
+  manageBookingReschedule,
+  manageLinkStillOpen,
+  movedEndTime,
+  providerNoticeHours,
+  replyWindowWords,
+  toHhmm,
+} from './manageBookingState.ts';
+import type { ManageBookingRescheduleRequest } from './manageBookingState.ts';
 
 // jest's environment may not expose Web Crypto; the edge runtime always does.
 if (!(globalThis as { crypto?: { subtle?: unknown } }).crypto?.subtle) {
@@ -98,5 +108,93 @@ describe('what the booking page offers', () => {
     expect(providerNoticeHours(48, { cancelNotice: '24h' })).toBe(48);
     expect(providerNoticeHours(null, { cancelNotice: '72h' })).toBe(72);
     expect(providerNoticeHours(0, null)).toBe(0);
+  });
+});
+
+describe('moving a booking from the booking page', () => {
+  const ahead = { appointmentMs: Date.UTC(2026, 11, 20, 10), nowMs: Date.UTC(2026, 11, 8, 10) };
+  const confirmed = { status: 'confirmed', group_booking_count: 1 };
+  const request = (over: Partial<ManageBookingRescheduleRequest>): ManageBookingRescheduleRequest => ({
+    status: 'pending',
+    requested_by: 'user',
+    requested_dates: null,
+    requested_times: null,
+    provider_available_slots: null,
+    response_note: null,
+    cancel_if_declined: false,
+    group_reschedule_batch_id: null,
+    ...over,
+  });
+
+  it('can be asked for when nothing is in progress', () => {
+    expect(manageBookingReschedule(confirmed, null, ahead)).toEqual({ state: 'can_ask' });
+  });
+
+  it('is not offered for services booked together, an unconfirmed booking, or one that has started', () => {
+    expect(manageBookingReschedule({ ...confirmed, group_booking_count: 2 }, null, ahead).state).toBe('unavailable');
+    expect(manageBookingReschedule({ ...confirmed, status: 'pending' }, null, ahead).state).toBe('unavailable');
+    expect(manageBookingReschedule(confirmed, null, { appointmentMs: 1, nowMs: 2 }).state).toBe('unavailable');
+    expect(manageBookingReschedule(confirmed, request({ group_reschedule_batch_id: 'g' }), ahead).state).toBe('unavailable');
+  });
+
+  it('shows what was asked while the provider answers', () => {
+    const state = manageBookingReschedule(
+      confirmed,
+      request({ requested_dates: ['2026-12-22'], requested_times: ['14:30'] }),
+      ahead,
+    );
+    expect(state).toEqual({ state: 'asked', asked: [{ date: '2026-12-22', time: '14:30' }] });
+  });
+
+  it('offers the provider’s times, cleaned, with their note and what declining does', () => {
+    const state = manageBookingReschedule(confirmed, request({
+      status: 'provider_responded',
+      requested_by: 'provider',
+      provider_available_slots: [
+        { date: '2026-12-22', times: ['2:30 PM', '16:00:00', 'soon'] },
+        { date: 'not a date', times: ['10:00'] },
+        { date: '2026-12-23', times: [] },
+      ],
+      response_note: '  Sorry, a training day  ',
+      cancel_if_declined: true,
+    }), ahead);
+    expect(state).toEqual({
+      state: 'offered',
+      offered: [{ date: '2026-12-22', times: ['14:30', '16:00'] }],
+      note: 'Sorry, a training day',
+      byProvider: true,
+      cancelIfDeclined: true,
+    });
+  });
+
+  it('only accepts a pick that was offered', () => {
+    const offered = [{ date: '2026-12-22', times: ['14:30'] }];
+    expect(isOfferedTime(offered, '2026-12-22', '14:30')).toBe(true);
+    expect(isOfferedTime(offered, '2026-12-22', '2:30 PM')).toBe(true);
+    expect(isOfferedTime(offered, '2026-12-22', '15:00')).toBe(false);
+    expect(isOfferedTime(offered, '2026-12-23', '14:30')).toBe(false);
+  });
+
+  it('keeps the booking’s length when it moves, and never runs past midnight', () => {
+    expect(movedEndTime('10:00:00', '11:15:00', '14:30')).toBe('15:45');
+    expect(movedEndTime('10:00:00', null, '14:30')).toBe('15:30');
+    expect(movedEndTime('10:00:00', '11:15:00', '23:00')).toBeNull();
+    expect(movedEndTime('10:00:00', '11:15:00', 'later')).toBeNull();
+  });
+
+  it('reads times in any of the shapes they arrive in', () => {
+    expect(toHhmm('9:05')).toBe('09:05');
+    expect(toHhmm('12:00 AM')).toBe('00:00');
+    expect(toHhmm('12:30 pm')).toBe('12:30');
+    expect(toHhmm('25:00')).toBeNull();
+    expect(toHhmm(42)).toBeNull();
+  });
+
+  it('says the reply window in words, or not at all', () => {
+    expect(replyWindowWords('00:45:00')).toBe('45 minutes');
+    expect(replyWindowWords('02:00:00')).toBe('2 hours');
+    expect(replyWindowWords('01:00:00')).toBe('1 hour');
+    expect(replyWindowWords('1 day')).toBeNull();
+    expect(replyWindowWords(null)).toBeNull();
   });
 });
