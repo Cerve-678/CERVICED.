@@ -167,6 +167,7 @@ export function SectionOrderCard({
           <Text style={[styles.resetText, { color: colours.accent }]}>
             {tr('providerProfile.sectionOrder.reset', { style: styleName })}
           </Text>
+          <Ionicons name="chevron-forward" size={14} color={colours.accent} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -205,6 +206,6 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowName: { fontSize: 15 },
   rowTag: { fontSize: 12, marginTop: 2 },
-  reset: { alignSelf: 'flex-start', marginTop: 4, paddingVertical: 4 },
+  reset: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: 4, paddingVertical: 4 },
   resetText: { fontSize: 14, fontWeight: '600' },
 });
