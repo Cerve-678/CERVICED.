@@ -221,7 +221,10 @@ export function sectionAccent(palette: PageStylePalette, minContrast = 3): strin
  *  moved until it reads there at 3:1. On a page with a content area the
  *  accent is kept as it is, so the styles drawn on a sheet don't change. */
 export function barePageLineAccent(style: PageStyle | undefined, accent: string, ground: string): string {
-  return style?.barePage && isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
+  // Outline is all fine lines in the accent on the page, so they're lifted the
+  // same way (a black accent on a black page would leave no frames at all).
+  const lifts = style?.barePage || style?.key === "outline";
+  return lifts && isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
 }
 
 /** Storefront's quiet overline: the ink half way to the page, deepened until
@@ -460,6 +463,30 @@ export function PageSectionHeading({
           {title}
         </Text>
       );
+    case "tabPair": {
+      // Outline: a small outlined box set into the frame's top line (the page
+      // colour behind it breaks the line), a handwritten word in the accent
+      // beside tall narrow capitals in the ink. Policies reads capitals first,
+      // "BOOKING Policies", as on the booking site it's drawn from. Each word
+      // shrinks to one line, so a long title or a half-width frame never spills
+      // past the box or wraps it over the frame's content.
+      const [lead, rest] = pair;
+      const capsFirst = section === "policies" && !custom;
+      const script = capsFirst ? rest : lead;
+      const caps = capsFirst ? lead : rest;
+      // Contact and Opening hours always share the width side by side on
+      // Outline, so their titles are set a size down to fit half a phone.
+      const half = section === "hours" || section === "contact";
+      const capsStyle = [headingStyles.tabCaps, half && headingStyles.tabCapsHalf, { color: ink }];
+      const scriptStyle = [headingStyles.tabScript, half && headingStyles.tabScriptHalf, { color: accent }];
+      return (
+        <View {...a11y} accessible style={[headingStyles.tabBox, { borderColor: withAlpha(barePageLineAccent(style, palette.accent, palette.background), 0.6), backgroundColor: palette.background }]}>
+          {capsFirst ? <Text style={capsStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text> : null}
+          {script ? <Text style={scriptStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{script}</Text> : null}
+          {!capsFirst && caps ? <Text style={capsStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps.toUpperCase()}</Text> : null}
+        </View>
+      );
+    }
     case "plannerTab":
       // Planner: a handwritten title on the left, a small caps label on the
       // right, a fine rule under both, like a diary page's heading.
@@ -1533,7 +1560,8 @@ export function framesOwnSections(style: PageStyle | undefined): boolean {
 
 /** Velvet frames the price list; Serenade places it straight on the page. */
 export function boxesServices(style: PageStyle | undefined): boolean {
-  return style?.cards === "velvetTab" && style.key !== "serenade";
+  // Outline frames its price list like every other section (owner, 2026-12-08).
+  return (style?.cards === "velvetTab" && style.key !== "serenade") || style?.key === "outline";
 }
 
 /**
@@ -1585,7 +1613,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "tabPair" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -3093,6 +3121,12 @@ const headingStyles = StyleSheet.create({
   galleryBand: { flexGrow: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 14, paddingVertical: 11 },
   galleryTitle: { fontFamily: "GildaDisplay-Regular", fontSize: 14, lineHeight: 20, letterSpacing: 4.5, flexShrink: 1 },
   galleryNumber: { fontFamily: "HankenGrotesk-Medium", fontSize: 9.5, lineHeight: 14, letterSpacing: 2 },
+  // Outline: the box sits across the frame's top line (legendWrap pins it 16 above the line; the box is about 40 tall).
+  tabBox: { alignSelf: "center", flexDirection: "row", alignItems: "baseline", gap: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: -4, maxWidth: "92%" },
+  tabScript: { flexShrink: 1, fontFamily: "MrsSaintDelafield-Regular", fontSize: 30, lineHeight: 40, paddingRight: 4 },
+  tabCaps: { flexShrink: 1, fontFamily: "LeagueGothic-Regular", fontSize: 27, lineHeight: 36, letterSpacing: 1 },
+  tabScriptHalf: { fontSize: 23, lineHeight: 32 },
+  tabCapsHalf: { fontSize: 20, lineHeight: 28 },
   scriptLegend: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, marginTop: -11, paddingHorizontal: 16 },
   // 2026-11-14 styles: League Spartan (Editorial), Libre Baskerville italic +
   // Cinzel (Heritage), Ms Madi + Montserrat (Duet), Fraunces (Groovy),

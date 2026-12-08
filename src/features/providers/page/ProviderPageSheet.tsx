@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
+import { SelfieSignOff } from "./SelfieSignOff";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -196,6 +197,11 @@ function ProviderPageSheetInner({
     return all.length ? all.reduce((low, service) => (service.price < low.price ? service : low)) : null;
   }, [pour, provider.categories]);
 
+  // Outline's sign-off: the first two work photos, in the portfolio's order.
+  const selfiePhotos = useMemo(
+    () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
+    [workPortfolio],
+  );
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -714,6 +720,27 @@ function ProviderPageSheetInner({
           onOpenPublicLink={onPublicContactLink}
           onGetInTouch={onGetInTouch}
         />
+      ) : pageStyle.framedHoursContact ? (
+        // Outline: Contact and Opening hours side by side, each in its own
+        // frame under its own title. With no hours, Contact takes the width.
+        <View style={styles.framedPair}>
+          <ProviderContactSection
+            contact={contactDetails}
+            palette={sectionPalette}
+            onOpenLink={onContactLink}
+            onOpenPublicLink={onPublicContactLink}
+            onGetInTouch={onGetInTouch}
+            sectionStyle={styles.framedPairSide}
+            compact
+          />
+          <ProviderOpeningHoursSection
+            openingHours={openingHours}
+            loading={openingHoursLoading}
+            palette={sectionPalette}
+            sectionStyle={styles.framedPairSide}
+            compact
+          />
+        </View>
       ) : (
         <>
           <ProviderContactSection
@@ -745,6 +772,11 @@ function ProviderPageSheetInner({
       />
 
       <ProviderOwnSections sections={provider.ownSections} palette={sectionPalette} providerName={provider.displayName} />
+
+      {/* Outline's optional selfie sign-off: always the very foot of the page. */}
+      {pageStyle.selfieSignOff ? (
+        <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={sectionPalette} />
+      ) : null}
 
       {/* Latte: the page ends on its deepest band, the lowest price and Book. */}
       {pour && !isLinkOnly && cheapest ? (
@@ -842,6 +874,8 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   // Sheer Floating/Boxed: nothing under the content but the veil.
+  framedPair: { flexDirection: "row", alignItems: "stretch", gap: 8 },
+  framedPairSide: { flex: 1, paddingHorizontal: 10 },
   contentSheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   infoTab: {
     flex: 1,

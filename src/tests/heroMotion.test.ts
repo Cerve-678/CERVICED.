@@ -42,7 +42,7 @@ describe('moving background in profile_theme', () => {
     expect(mono.motion).toBe('lava');
 
     const typeset = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', true, 'sparkle'));
-    expect(typeset.scriptTitles).toBe(true);
+    expect(typeset.styleExtra).toBe(true);
     expect(typeset.motion).toBe('sparkle');
 
     const custom = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'custom', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'flow'));
