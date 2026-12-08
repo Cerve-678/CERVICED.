@@ -32,6 +32,7 @@ import {
   onAccentInk,
   policiesBringOwnSurface,
   pourBandStyle,
+  pourPalette,
   ovalSheetStyle,
   OvalInnerRing,
   TORN_SHEET_STYLE,
@@ -202,6 +203,9 @@ function ProviderPageSheetInner({
     () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
     [workPortfolio],
   );
+  // The sign-off on a banded style (Latte, Torn Paper) is the last band: the
+  // pour's deepest shade, so the page still ends on its foot.
+  const signOffPalette = useMemo(() => pourPalette(sectionPalette, "disclaimer"), [sectionPalette]);
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -773,9 +777,12 @@ function ProviderPageSheetInner({
 
       <ProviderOwnSections sections={provider.ownSections} palette={sectionPalette} providerName={provider.displayName} />
 
-      {/* Outline's optional selfie sign-off: always the very foot of the page. */}
+      {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
-        <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={sectionPalette} />
+        <View style={pourBandStyle(signOffPalette)}>
+          {bandEdge(signOffPalette)}
+          <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={signOffPalette} />
+        </View>
       ) : null}
 
       {/* Latte: the page ends on its deepest band, the lowest price and Book. */}

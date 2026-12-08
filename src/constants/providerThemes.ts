@@ -580,12 +580,14 @@ export function decodeCustomTheme(key: string | null | undefined): { backdrop: s
  *  hero finish, a card shape and a page style (constants/pageStyles). Every part before a non-default one is
  *  written out, so the parts never shift position. */
 /** The seventh theme part, on the styles that have one on/off extra of their
- *  own, when it's switched on: Typeset's section titles in script, Outline's
- *  selfie sign-off. Any other style ignores it. */
+ *  own, when it's switched on: Typeset's section titles in script. Any other
+ *  style ignores it. */
 export const STYLE_EXTRA_PART: Partial<Record<PageStyleKey, string>> = {
   typeset: 'script',
-  outline: 'selfies',
 };
+
+/** The ninth theme part when the selfie sign-off is on, on any style. */
+const SELFIES_PART = 'selfies';
 
 export function encodeThemeKey(
   base: string,
@@ -608,14 +610,19 @@ export function encodeThemeKey(
    *  ninth part, after every other, so an older build reads the rest exactly
    *  as before and keeps the style's own lettering. Null writes nothing. */
   nameCase: NameCase | null = null,
+  /** Branding → Layout's selfie sign-off at the foot of the page, on any
+   *  style. Written as a tenth part (the ninth left empty when there's no
+   *  lettering), so an older build reads every other part as before. */
+  selfies = false,
 ): string {
-  if (motion !== DEFAULT_HERO_MOTION || nameCase) {
+  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
         : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
+    if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
     return nameCase ? `${eight}|${nameCase}` : eight;
   }
   if (pageStyle === 'custom') {
@@ -646,21 +653,23 @@ export function parseThemeKey(key: string | null | undefined): {
   custom: CustomChoices;
   /** Monogram's letters, '' when none were typed (or the style isn't Monogram). */
   monogram: string;
-  /** The style's own on/off extra is on (STYLE_EXTRA_PART): Typeset's script titles, Outline's selfie sign-off. */
+  /** The style's own on/off extra is on (STYLE_EXTRA_PART): Typeset's script titles. */
   styleExtra: boolean;
   /** The moving background behind the top, 'none' when it's still. */
   motion: HeroMotion;
   /** Branding → Name's lettering for the name; null keeps the style's own. */
   nameCase: NameCase | null;
+  /** The selfie sign-off at the foot of the page is on. */
+  selfies: boolean;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null,
+      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase] = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
@@ -677,6 +686,9 @@ export function parseThemeKey(key: string | null | undefined): {
     styleExtra: !!STYLE_EXTRA_PART[validPageStyle] && custom === STYLE_EXTRA_PART[validPageStyle],
     motion: isHeroMotion(motion) ? motion : DEFAULT_HERO_MOTION,
     nameCase: isNameCase(nameCase) ? nameCase : null,
+    // Outline had the sign-off as its seventh part on 2026-12-08, before it
+    // went to every style; a page saved then still has it on.
+    selfies: tenth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
   };
 }
 
