@@ -408,7 +408,7 @@ BEGIN
   PERFORM set_config('role', 'service_role', true);
   INSERT INTO public.bookings (user_id, provider_id, service_id, status, booking_date, booking_time,
                                base_price, loyalty_reward_id, loyalty_discount)
-  SELECT v_client, v_provider, v_gel, 'confirmed', current_date + 40, '10:00', 34.30, r.id, 17.15
+  SELECT v_client, v_provider, v_gel, 'confirmed', current_date + 28, '10:00', 34.30, r.id, 17.15
     FROM public.loyalty_rewards r WHERE r.client_id = v_client;
   PERFORM tests.sign_out();
   PERFORM tests.is(tests.ready(v_client, v_provider), 1, 'a booking inserted with a reward on it doesn''t take the reward');
