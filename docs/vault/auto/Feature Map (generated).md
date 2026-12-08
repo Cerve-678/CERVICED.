@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **178 files**
+Curated: [[Address Release]] · **179 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,10 +37,10 @@ Curated: [[Address Release]] · **178 files**
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
 - `src/screens/client/ProfileInfoScreen.tsx` _(22)_
-- … +148 more
+- … +149 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **310 files**
+Curated: [[Availability & Slots]] · **311 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **310 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +280 more
+- … +281 more
 
 ## Payments
-Curated: [[Payments]] · **277 files**
+Curated: [[Payments]] · **278 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(177)_
@@ -105,10 +105,10 @@ Curated: [[Payments]] · **277 files**
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
 - `src/screens/client/BookingsScreen.tsx` _(47)_
 - `src/features/bookings/bookingSupportRequest.ts` _(42)_
-- … +247 more
+- … +248 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **526 files**
+Curated: [[Booking Flow]] · **529 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **526 files**
 - `src/web/WebPaymentStep.tsx` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
 - `supabase/fix_provider_no_show_status.sql` _(112)_
-- … +496 more
+- … +499 more
 
 ## Notifications
 Curated: [[Notifications]] · **263 files**

@@ -16,6 +16,7 @@
 // Each style is a small set of switches the profile reads, not a layout of its
 // own: the profile keeps one structure, and these decide how each part looks.
 
+import type { NameCase } from './nameCase';
 import { customPageStyle, DEFAULT_CUSTOM_CHOICES, type CustomChoices, type CustomHeadingStyle, type CustomLayout } from './customPageStyle';
 
 export type PageStyleKey =
@@ -77,6 +78,8 @@ export type PageStyleKey =
   // 2026-12-04: "D" of the Monogram Rows tops, as its own style with the
   // Gallery sections (owner: "d should be a different branding template").
   | 'letterhead'
+  // 2026-12-08: the owner's lash artist booking site, fine frames with tabbed titles.
+  | 'outline'
   // 2026-12-01, the owner's next pick from the same stationery mockups.
   | 'flourish'
   | 'planner'
@@ -147,6 +150,7 @@ export type PageHeading =
   | 'rawIndex'  // heavy grotesk caps on the left, the section's number in typewriter type on the right (Raw)
   | 'lookLabel' // a tiny spaced label in the accent ("THE LOOKS") over the title in spaced serif caps (Lookbook)
   | 'mastRule'  // a magazine's section title in a heavy serif over a thick rule and a thin one ("Contents") (Cover Story)
+  | 'tabPair'   // a small outlined box set into the frame's top line: a handwritten word and tall narrow capitals (Outline)
   | 'plannerTab' // a handwritten title on the left, a small caps label on the right, a fine rule under, like a diary page (Planner)
   | 'swashScript' // a big handwritten title with a pen swash under it, centred, no box (Flourish)
   | 'stickerCaps' // chunky Bricolage caps, the lead-in in the ink and the rest in the accent (Torn Paper)
@@ -325,6 +329,7 @@ export type PageHero =
   | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
   | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
+  | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -415,6 +420,9 @@ export interface PageStyle {
    *  Branding name font (Cover, Big Name, Centred, Side by Side), so the parts
    *  styles can reuse those tops in their own type. */
   heroNameFont?: HeroNameFont;
+  /** Branding → Name's lettering for the name (AA, Ab, aa), laid over the
+   *  style's own capitals or lowercase. Left out keeps the style's own. */
+  nameCase?: NameCase;
   /** The name is in the style's own lettering until the provider picks a
    *  Business Name Font other than Classic; then it's in that font, keeping
    *  the style's size, capitals and spacing (owner, 2026-11-19). */
@@ -431,6 +439,15 @@ export interface PageStyle {
   /** "A photo of you" as a tall rounded photo beside a centred About, rather
    *  than the small round one (Collage). */
   tallPortrait?: boolean;
+  /** Contact and Opening hours side by side, each in its own fine frame with its own title (Outline). */
+  framedHoursContact?: boolean;
+  /** One of the provider's own sections written as a short list shows as a
+   *  two-up grid of small outlined boxes (Outline; see page/shortLineItems). */
+  shortLineBoxes?: boolean;
+  /** "Tag me to be featured": two of their photos in tilted phones and a
+   *  thank-you at the very foot of the page. Outline's on/off extra, so it's
+   *  set by getPageStyle, never in PAGE_STYLES. */
+  selfieSignOff?: boolean;
   /** Their About centred in widely spaced type (Crossover). */
   spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
@@ -1193,6 +1210,16 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'galleryTiles', buttonShape: 'square',
     custom: { headingFont: 'GildaDisplay-Regular', headingScale: 1, textFont: 'HankenGrotesk-Medium', headingStyle: 'caps', centred: false },
   },
+  // 2026-12-08: the owner's lash artist booking site. The name "Framed" was
+  // taken, so Outline. The grey look of the original is Outline with the
+  // Grey & Black colour set.
+  {
+    key: 'outline', name: 'Outline', description: 'Your sections in fine frames, each title in a box on the line, handwriting with tall capitals, and an optional selfie sign-off',
+    heading: 'tabPair', cards: 'outline', policies: 'circleRow', logo: 'circle',
+    hero: 'glowWelcome', aboutInHero: false,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    framedHoursContact: true, shortLineBoxes: true, buttonShape: 'square',
+  },
 
 ];
 
@@ -1285,12 +1312,19 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, scriptTitles = false): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null): PageStyle {
+  const style = baseStyleFor(key, custom, monogram, styleExtra);
+  return nameCase ? { ...style, nameCase } : style;
+}
+
+function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined, styleExtra: boolean): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
   const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
   // Typeset can take Serenade's script titles in place of its heavy caps
   // (owner, 2026-12-02: "the Serenade text choice for the sections").
-  if (style.key === 'typeset' && scriptTitles) return { ...style, heading: 'scriptTab' };
+  if (style.key === 'typeset' && styleExtra) return { ...style, heading: 'scriptTab' };
+  // Outline's selfie sign-off at the foot (owner, 2026-12-08: "can be optional").
+  if (style.key === 'outline' && styleExtra) return { ...style, selfieSignOff: true };
   const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
 }

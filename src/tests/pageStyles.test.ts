@@ -78,7 +78,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', scriptTitles: false, motion: 'none',
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', nameCase: null,
     });
   });
 
@@ -108,7 +108,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline',
     ]);
   });
 
@@ -1743,11 +1743,11 @@ describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
   it('saves the choice in the theme key on Typeset only, and reads it back', () => {
     const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true);
     expect(key.split('|')[6]).toBe('script');
-    expect(parseThemeKey(key).scriptTitles).toBe(true);
-    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'typeset')).scriptTitles).toBe(false);
+    expect(parseThemeKey(key).styleExtra).toBe(true);
+    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'typeset')).styleExtra).toBe(false);
     // Any other style ignores it, and Monogram's letters are never read as it.
     expect(encodeThemeKey('app', undefined, undefined, undefined, 'collage', undefined, undefined, undefined, true)).not.toContain('script');
-    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|monogram|melt|script`).scriptTitles).toBe(false);
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|monogram|melt|script`).styleExtra).toBe(false);
   });
 
   it('swaps Typeset\'s heavy caps for Serenade\'s script pill and leaves the rest of the page as it was', () => {
@@ -1976,5 +1976,33 @@ describe('Letterhead (owner, 2026-12-04: "d should be a different branding templ
     expect(half.width).toBeCloseTo(full.width / 2);
     expect(half.glyphs[1]!.left).toBeCloseTo(full.glyphs[1]!.left / 2);
     expect(half.glyphs[0]!.fontSize).toBeCloseTo(full.glyphs[0]!.fontSize / 2);
+  });
+});
+
+describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
+  it('saves the selfie sign-off as Outline\'s own extra and reads it back', () => {
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'outline', undefined, undefined, undefined, true);
+    expect(key.split('|')[6]).toBe('selfies');
+    expect(parseThemeKey(key).styleExtra).toBe(true);
+    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'outline')).styleExtra).toBe(false);
+    // Typeset's word doesn't switch Outline's on, nor the other way round.
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|outline|melt|script`).styleExtra).toBe(false);
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|typeset|melt|selfies`).styleExtra).toBe(false);
+  });
+
+  it('shows the sign-off only when it is switched on', () => {
+    expect(getPageStyle('outline').selfieSignOff).toBeFalsy();
+    expect(getPageStyle('outline', undefined, undefined, true).selfieSignOff).toBe(true);
+    expect(getPageStyle('typeset', undefined, undefined, true).selfieSignOff).toBeFalsy();
+  });
+
+  it('is built from fine frames, tabbed titles, a row of policy circles and its own glowing top', () => {
+    const outline = getPageStyle('outline');
+    expect(outline).toMatchObject({
+      heading: 'tabPair', cards: 'outline', policies: 'circleRow', hero: 'glowWelcome',
+      framedHoursContact: true, shortLineBoxes: true, aboutInHero: false, separateAboutAndPolicies: true,
+    });
+    expect(PAGE_STYLES.filter(s => s.heading === 'tabPair').map(s => s.key)).toEqual(['outline']);
+    expect(PAGE_STYLES.filter(s => s.hero === 'glowWelcome').map(s => s.key)).toEqual(['outline']);
   });
 });

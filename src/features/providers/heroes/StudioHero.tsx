@@ -22,6 +22,8 @@ import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { EmbossedText } from "./EmbossedHero";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Words drawn in the script rather than the caps, wherever they fall. */
 const JOINING_WORDS = new Set(["&", "and", "the", "by", "of", "with", "at", "for", "in", "x"]);
@@ -54,8 +56,8 @@ export function studioHeadline(phrase: string): StudioHeadlinePart[] {
 }
 
 /** Their name as a lowercase wordmark with a full stop: "Amara Beauty" → "amara beauty.". */
-export function studioWordmark(name: string): string {
-  const trimmed = name.trim().toLowerCase();
+export function studioWordmark(name: string, nameCase: NameCase | null = null): string {
+  const trimmed = letterName(name.trim(), "lower", nameCase);
   if (!trimmed) return "";
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
@@ -82,6 +84,7 @@ export function StudioHero({
    *  elsewhere), and then there's no button. */
   onBookNow?: (() => void) | undefined;
 }) {
+  const nameCase = useHeroNameCase();
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   // The bar is always a deep shade of the accent, so the pale caps read on it.
@@ -151,7 +154,7 @@ export function StudioHero({
             adjustsFontSizeToFit
             minimumFontScale={0.5}
           >
-            {studioWordmark(name)}
+            {studioWordmark(name, nameCase)}
           </EmbossedText>
           {tick ? <View style={styles.tick}>{tick}</View> : null}
         </View>

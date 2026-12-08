@@ -15,6 +15,8 @@ import { HeroPhoto } from "../HeroPhoto";
 import { artistNameParts } from "./ArtistHero";
 import { withAlpha } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** Each photo's size in the strip by how many there are: three set the middle one taller. */
 function stripSizes(count: number): { flex: number; height: number }[] {
@@ -60,6 +62,7 @@ export function EstablishedHero({
   /** Their Business Name Font, once they pick one. */
   pickedNameStyle: TextStyle | null;
 }) {
+  const nameCase = useHeroNameCase();
   const uris = photoUris.slice(0, 3);
   const sizes = stripSizes(uris.length);
   const { lead, script } = artistNameParts(name);
@@ -101,14 +104,14 @@ export function EstablishedHero({
           adjustsFontSizeToFit
           minimumFontScale={0.45}
         >
-          {lead.toLowerCase()}
+          {letterName(lead, "lower", nameCase)}
         </Text>
         {pill(right)}
       </View>
       {script ? (
         <View style={styles.scriptRow}>
           <Text style={[styles.script, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-            {script.toLowerCase()}
+            {letterName(script, "lower", nameCase)}
           </Text>
           {tick}
         </View>

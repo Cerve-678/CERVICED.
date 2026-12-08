@@ -166,6 +166,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   monogram: { get text() { return tr('shared.newc.services'); } },
   monogramRows: { get text() { return tr('shared.newc.services'); } },
   letterhead: { lead: '03', text: 'SERVICES' },
+  outline: { lead: 'The', text: 'SERVICES' },
   flourish: { get text() { return tr('shared.newc.services'); } },
   planner: { get text() { return tr('shared.newc.services'); } },
   artist: { lead: 'The', text: 'SERVICES' },
@@ -1379,6 +1380,15 @@ export const MiniProfile = React.memo(function MiniProfile({
               </View>
             </View>
           </>
+        ) : style.hero === 'glowWelcome' ? (
+          // Outline: the logo glowing on the left, the name handwritten over capitals.
+          <View style={mini.sideRow}>
+            <View style={[mini.smallLogo, mini.outlineGlow, { shadowColor: accent, backgroundColor: withAlpha(accent, 0.18) }]}>{logo}</View>
+            <View style={mini.sideLines}>
+              <Text style={[mini.outlineScript, { color: ink }]} numberOfLines={1}>Name</Text>
+              <Text style={[mini.outlineCaps, { color: ink }]} numberOfLines={1}>HERE</Text>
+            </View>
+          </View>
         ) : style.hero === 'sideBySide' ? (
           // Framed: the logo left, the name and About right.
           <View style={mini.sideRow}>
@@ -1820,6 +1830,9 @@ const mini = StyleSheet.create({
   swashTitle: { fontFamily: 'GreatVibes_400Regular', fontSize: 17, lineHeight: 24, paddingHorizontal: 4 },
   swashBar: { width: 34, height: 1, borderRadius: 1, marginTop: -3 },
   monogramMark: { width: 58, height: 50 },
+  outlineGlow: { borderRadius: 999, shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  outlineScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 20, lineHeight: 24 },
+  outlineCaps: { fontFamily: 'Jost-Light', fontSize: 8, letterSpacing: 2, marginTop: -4 },
   letterHero: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 8 },
   letterMark: { transform: [{ scale: 0.62 }], marginHorizontal: -10 },
   letterName: { fontFamily: 'GildaDisplay-Regular', fontSize: 17, lineHeight: 18 },

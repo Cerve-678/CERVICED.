@@ -16,6 +16,8 @@ import React from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
+import { letterName, type NameCase } from "../../../constants/nameCase";
+import { useHeroNameCase } from "./heroNameCase";
 
 /** The panel's ink on their card colour. The stars, years and slots under the
  *  name are inked the same way by the profile (detailsSitOnCard, cardInk). */
@@ -53,6 +55,7 @@ export function BoutiqueHero({
   details: React.ReactNode;
   tick: React.ReactNode;
 }) {
+  const nameCase = useHeroNameCase();
   const { width } = useWindowDimensions();
   const topHeight = Math.round(width * TOP_RATIO);
   const ink = cardInk(cardColour);
@@ -62,7 +65,7 @@ export function BoutiqueHero({
     .map(part => part.trim())
     .filter(Boolean)
     .slice(0, MAX_CHIPS);
-  const brandLine = [name, location].filter(Boolean).join(" · ").toUpperCase();
+  const brandLine = [letterName(name, "upper", nameCase), location.toUpperCase()].filter(Boolean).join(" · ");
 
   return (
     <View style={styles.wrap}>

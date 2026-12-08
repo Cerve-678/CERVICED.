@@ -38,6 +38,8 @@ import { DesktopHero } from "./heroes/DesktopHero";
 import { PlannerHero } from "./heroes/PlannerHero";
 import { isSolidHex, onAccentInk, outlineInk, RAW_MONO, slantOverInk } from "./ProfilePageStyle";
 import type { HeroNameFont, PageSectionKey, PageStyle } from "../../constants/pageStyles";
+import { letterName, type NameCase, type OwnNameCase } from "../../constants/nameCase";
+import { HeroNameCaseContext } from "./heroes/heroNameCase";
 import { accentOnHero, blend, isDarkColor, withAlpha } from "../../constants/providerThemes";
 import { DEFAULT_PROVIDER_FONT, isScriptFont, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import type { LogoFraming } from "../../types/database";
@@ -291,14 +293,19 @@ function splitFirst(name: string): [string, string] {
  * template did on the 2026-11-13 canvas.
  */
 export function ProfileHeroLayout(props: ProfileHeroLayoutProps) {
-  const { photoFrames } = props;
-  const body = <ProfileHeroLayoutBody {...props} />;
+  const { photoFrames, pageStyle } = props;
+  // Their AA / Ab / aa pick, for the tops that letter the name in their own case.
+  const body = (
+    <HeroNameCaseContext.Provider value={pageStyle.nameCase ?? null}>
+      <ProfileHeroLayoutBody {...props} />
+    </HeroNameCaseContext.Provider>
+  );
   return photoFrames ? <HeroPhotoFramesContext.Provider value={photoFrames}>{body}</HeroPhotoFramesContext.Provider> : body;
 }
 
 function ProfileHeroLayoutBody({
   pageStyle,
-  name,
+  name: typedName,
   kicker,
   location,
   heroText,
@@ -325,6 +332,12 @@ function ProfileHeroLayoutBody({
 }: ProfileHeroLayoutProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+  // Branding → Name's AA / Ab / aa: the name is handed to every top already
+  // in the picked case, and a top that letters it in its own case asks
+  // cased() (or useHeroNameCase()), which keeps the style's own until a pick.
+  const nameCase = pageStyle.nameCase ?? null;
+  const name = letterName(typedName, "asWritten", nameCase);
+  const cased = (text: string, own: OwnNameCase): string => letterName(text, own, nameCase);
   // Quiet, Signature, Hush, Pinboard, Neon and Moodboard draw the name themselves: in the picked font,
   // when there is one, at the size that top draws it.
   const pickedName = (size: number): TextStyle | null => (pickedNameFont ? pickedNameFontStyle(pickedNameFont, size) : null);
@@ -436,7 +449,7 @@ function ProfileHeroLayoutBody({
                   {renderLogo(58)}
                 </View>
                 <View accessible accessibilityRole="header" accessibilityLabel={name}>
-                  <Text style={[{ color: heroText, fontFamily: "BebasNeue_400Regular", fontSize: 56, lineHeight: 60, letterSpacing: -0.5 }, pickedName(56), shadow]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.55}>{name.toUpperCase()}</Text>
+                  <Text style={[{ color: heroText, fontFamily: "BebasNeue_400Regular", fontSize: 56, lineHeight: 60, letterSpacing: -0.5 }, pickedName(56), shadow]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.55}>{cased(name, "upper")}</Text>
                   <View style={{ width: "100%", height: 4, backgroundColor: heroAccent, marginTop: 4, marginBottom: 10 }} />
                   {kicker ? <Text style={{ color: heroSub, fontFamily: "Manrope-Bold", fontSize: 10, letterSpacing: 1.4 }}>{kicker.toUpperCase()}</Text> : null}
                   {tick}
@@ -532,8 +545,8 @@ function ProfileHeroLayoutBody({
             {renderLogo(46)}
           </View>
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={layout.posterNameBlock}>
-            <Text style={[layout.posterName, pickedName(54), { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{first.toUpperCase()}</Text>
-            {last ? <Text style={[layout.posterName, pickedName(54), { color: pop }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{last.toUpperCase()}</Text> : null}
+            <Text style={[layout.posterName, pickedName(54), { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(first, "upper")}</Text>
+            {last ? <Text style={[layout.posterName, pickedName(54), { color: pop }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
             {tick}
           </View>
           <View style={layout.posterLower}>
@@ -567,7 +580,7 @@ function ProfileHeroLayoutBody({
       // Hibiscus (owner's drink-post board, 2026-11-19): the name repeated
       // large and faint behind everything, one chosen photo, and a deep
       // round panel over its corner with the name in condensed caps.
-      const echo = name.trim().toUpperCase();
+      const echo = cased(name.trim(), "upper");
       const photo = photoUris?.[0];
       const panel = heroIsDark ? blend(heroColour, "#000000", 0.35) : blend(accent, "#000000", 0.45);
       const panelPop = blend(accent, "#FFFFFF", 0.62);
@@ -576,7 +589,7 @@ function ProfileHeroLayoutBody({
         <View style={[layout.echoPanel, { backgroundColor: panel }, photo ? layout.echoPanelOver : null]}>
           <Text style={[layout.echoLead, { color: "#FFF4F6" }]}>WELCOME TO</Text>
           <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[layout.echoName, pickedName(32), { color: panelPop }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{name.toUpperCase()}</Text>
+            <Text style={[layout.echoName, pickedName(32), { color: panelPop }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
             {isVerified ? <Ionicons name="checkmark-circle" size={16} color="#FFFFFF" accessibilityLabel={tr('discover.page.verified')} /> : null}
           </View>
           {phrase ? (
@@ -632,7 +645,7 @@ function ProfileHeroLayoutBody({
               <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{area.toUpperCase()}</Text>
             </View>
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={[layout.rawName, { color: heroText }, pickedName(58), shadow]} numberOfLines={4}>{name.toUpperCase()}</Text>
+              <Text style={[layout.rawName, { color: heroText }, pickedName(58), shadow]} numberOfLines={4}>{cased(name, "upper")}</Text>
               {tick}
             </View>
           </View>
@@ -706,7 +719,7 @@ function ProfileHeroLayoutBody({
             })}
             <View style={layout.lookPlateWrap} pointerEvents="none">
               <View style={[layout.lookPlate, { backgroundColor: plate }]} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={[layout.lookName, { color: plateInk }, pickedName(26)]} numberOfLines={3}>{name.toUpperCase()}</Text>
+                <Text style={[layout.lookName, { color: plateInk }, pickedName(26)]} numberOfLines={3}>{cased(name, "upper")}</Text>
                 {location ? <Text style={[layout.lookArea, { color: withAlpha(plateInk, 0.6) }]} numberOfLines={1}>{location.toUpperCase()}</Text> : null}
               </View>
             </View>
@@ -806,7 +819,7 @@ function ProfileHeroLayoutBody({
           <View style={[layout.storeBand, { backgroundColor: band }]}>
             {phrase ? <Text style={[layout.storeOver, { color: isSolidHex(band) ? slantOverInk(bandInk, band) : withAlpha(bandInk, 0.6) }]} numberOfLines={1}>{phrase.toUpperCase()}</Text> : null}
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={[layout.storeName, pickedName(30), { color: bandInk }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{name.toUpperCase()}</Text>
+              <Text style={[layout.storeName, pickedName(30), { color: bandInk }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
               {isVerified ? <Ionicons name="checkmark-circle" size={17} color={bandDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} /> : null}
             </View>
           </View>
@@ -977,6 +990,36 @@ function ProfileHeroLayoutBody({
         </>
       );
 
+    case "glowWelcome": {
+      // Outline: the round logo glowing softly in the accent on the left; on
+      // the right a tiny welcome, the first word of the name handwritten over
+      // the rest in thin spaced capitals, then the area.
+      const [script, caps] = splitFirst(name);
+      return (
+        <>
+          <View style={layout.sideRow}>
+            <View testID="outline-logo-glow" style={[layout.outlineGlow, { shadowColor: accent, backgroundColor: withAlpha(accent, 0.18) }]}>
+              {renderLogo(92)}
+            </View>
+            <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
+              <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
+              <Text style={[layout.outlineScript, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
+              {caps ? (
+                <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
+              ) : null}
+              {location ? (
+                <View style={layout.locatedRow}>
+                  <Ionicons name="location-outline" size={12} color={heroSub} />
+                  <Text style={[layout.outlineLocated, { color: heroSub }, shadow]} numberOfLines={2}>{location}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+          <View style={layout.infoCenter}>{details}</View>
+        </>
+      );
+    }
+
     case "poster":
       // Scrapbook: a polaroid and a big name.
       return (
@@ -1004,7 +1047,7 @@ function ProfileHeroLayoutBody({
     case "editorial": {
       // Editorial: "Zara" light over "OKAFOR." bold, two tilted cards beside it.
       const [first, rest] = splitFirst(name);
-      const bold = (rest || first).toUpperCase();
+      const bold = cased(rest || first, "upper");
       return (
         <View style={layout.edWrap}>
           <View style={layout.edTop}>
@@ -1050,7 +1093,7 @@ function ProfileHeroLayoutBody({
     case "crest": {
       // Heritage: their name curved round the top of a dotted seal, the logo
       // in the middle, and what they do with their area under it.
-      const curveName = name.toUpperCase();
+      const curveName = cased(name, "upper");
       const curveSize = Math.max(9, Math.min(17, (290 / Math.max(curveName.length, 1) - 3) / 0.72));
       const phrase = kickerPhrase(kicker);
       return (
@@ -1103,7 +1146,7 @@ function ProfileHeroLayoutBody({
                 </Text>
                 {caps ? (
                   <Text style={[layout.duetCaps, { color: duetInk.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
-                    {caps.toUpperCase()}
+                    {cased(caps, "upper")}
                   </Text>
                 ) : null}
                 {/* The stars sit with their years in the line under the name,
@@ -1151,7 +1194,7 @@ function ProfileHeroLayoutBody({
                 adjustsFontSizeToFit
                 minimumFontScale={0.5}
               >
-                {name.toLowerCase()}
+                {cased(name, "lower")}
               </Text>
               {tick}
             </View>
@@ -1180,7 +1223,7 @@ function ProfileHeroLayoutBody({
       return (
         <View style={layout.galleryWrap}>
           <View style={[layout.galleryLabels, { borderTopColor: heroText }]}>
-            <Text style={[layout.galleryLabel, { color: heroSub }, shadow]} numberOfLines={2}>{name.toUpperCase()}</Text>
+            <Text style={[layout.galleryLabel, { color: heroSub }, shadow]} numberOfLines={2}>{cased(name, "upper")}</Text>
             <Text style={[layout.galleryLabel, { color: heroSub }, shadow]} numberOfLines={2}>{kicker}</Text>
             <Text style={[layout.galleryLabel, layout.galleryLabelEnd, { color: heroSub }, shadow]} numberOfLines={2}>
               {location.toUpperCase()}
@@ -1254,7 +1297,7 @@ function ProfileHeroLayoutBody({
           <View style={[layout.blockBox, { backgroundColor: accent }]}>
             <View style={layout.blockNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.blockName, { color: blockInk }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
-                {name.toUpperCase()}
+                {cased(name, "upper")}
               </Text>
               {tick}
             </View>
@@ -1320,7 +1363,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.quietRow}>
               <View style={layout.quietText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <View style={layout.tickRow}>
-                  <Text style={[layout.quietName, pickedName(36)]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{name.toUpperCase()}</Text>
+                  <Text style={[layout.quietName, pickedName(36)]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(name, "upper")}</Text>
                   {tick}
                 </View>
                 {phrase ? <Text style={layout.quietPhrase}>{phrase}</Text> : null}
@@ -2191,13 +2234,14 @@ export function pickedNameFontStyle(fontKey: string, size: number): TextStyle {
 /** The name's face, size and line on a top that letters it in the style's own
  *  font (heroNameFont) instead of the Branding name font. With a picked font
  *  (pickedNameFont), that face at the style's size, capitals and spacing. */
-export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: string | null = null): TextStyle {
+export function heroNameFontStyle(font: HeroNameFont, size: number, pickedFont: string | null = null, nameCase: NameCase | null = null): TextStyle {
   const fontSize = size * (font.scale ?? 1);
   return {
     ...(pickedFont
       ? pickedNameFontStyle(pickedFont, fontSize)
       : { fontFamily: font.fontFamily, fontSize, lineHeight: Math.round(fontSize * (font.lineRatio ?? 1.35)) }),
-    ...(font.transform ? { textTransform: font.transform } : null),
+    // Their AA / Ab / aa pick replaces the style's own capitals.
+    ...(font.transform && !nameCase ? { textTransform: font.transform } : null),
     ...(font.letterSpacing ? { letterSpacing: font.letterSpacing } : null),
   };
 }
@@ -2477,6 +2521,14 @@ const layout = StyleSheet.create({
   meetName: { fontFamily: "PlayfairDisplay_700Bold", fontSize: 26, lineHeight: 34, marginBottom: 6 },
   sideRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 20, marginTop: TEXT_FIRST_DROP, marginBottom: 6 },
   sideText: { flex: 1, alignItems: "center" },
+  // Outline: a soft halo of the accent round the logo (the shadow is iOS's
+  // glow; the tinted disc carries it on Android and the web).
+  outlineGlow: { width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", shadowOpacity: 0.6, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
+  outlineText: { flex: 1 },
+  outlineWelcome: { fontFamily: "Jost-Light", fontSize: 9, letterSpacing: 2.5 },
+  outlineScript: { fontFamily: "MrsSaintDelafield-Regular", fontSize: 56, lineHeight: 66, marginTop: 2 },
+  outlineCaps: { fontFamily: "Jost-Light", fontSize: 22, letterSpacing: 5, marginTop: -8 },
+  outlineLocated: { fontFamily: "Jost-Light", fontSize: 10, letterSpacing: 1.5, flexShrink: 1 },
   welcome: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 11, letterSpacing: 2 },
   locatedRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   locatedScript: { fontFamily: "Sacramento_400Regular", fontSize: 18, paddingHorizontal: 3 },

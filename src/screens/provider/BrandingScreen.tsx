@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Switch,
   TouchableOpacity,
   Image,
   Alert,
@@ -49,6 +50,7 @@ import {
   CARD_SHAPES,
   DEFAULT_CARD_SHAPE,
 } from '../../constants/providerThemes';
+import { NAME_CASES, type NameCase } from '../../constants/nameCase';
 import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
 import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
@@ -172,8 +174,17 @@ export default function BrandingScreen({ navigation }: any) {
   const [customChoices, setCustomChoices]     = useState<CustomChoices>(DEFAULT_CUSTOM_CHOICES);
   // Monogram's letters (Name tab); '' takes the initials of their name.
   const [monogramLetters, setMonogramLetters] = useState('');
-  // Typeset's section titles in Serenade's script (Layout tab).
-  const [scriptTitles, setScriptTitles]       = useState(false);
+  // The name's lettering (Name tab): AA, Ab or aa; null keeps the style's own.
+  const [nameCase, setNameCase]               = useState<NameCase | null>(null);
+  // The style whose own on/off extra is switched on (STYLE_EXTRA_PART:
+  // Typeset's script titles, Outline's selfie sign-off), so one style's choice
+  // never switches another's on as the provider tries styles.
+  // Each style's own on/off extra (Typeset's script titles, Outline's selfie
+  // sign-off), kept per style: trying another style and coming back keeps the
+  // choice, and one style's choice never switches another's on.
+  const [extras, setExtras]                 = useState<Partial<Record<PageStyleKey, boolean>>>({});
+  const styleExtra = !!extras[pageStyle];
+  const setStyleExtra = useCallback((on: boolean) => setExtras(prev => ({ ...prev, [pageStyle]: on })), [pageStyle]);
   // What the full preview needs that Branding doesn't edit: the name, the
   // logo's framing and the line under the name. From the saved profile cache.
   const [previewOpen, setPreviewOpen]         = useState(false);
@@ -248,13 +259,14 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, scriptTitles: cachedScriptTitles, motion: cachedMotion } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
-        setScriptTitles(cachedScriptTitles);
+        setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
+        setNameCase(cachedNameCase);
         setSheetColor(sheet);
         setHeroFinish(finish);
         setHeroMotion(cachedMotion);
@@ -284,13 +296,14 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, scriptTitles: savedScriptTitles, motion: savedMotion } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
-          setScriptTitles(savedScriptTitles);
+          setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
+          setNameCase(savedNameCase);
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -506,7 +519,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, heroMotion);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -559,7 +572,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, scriptTitles, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The profile_theme the on-screen choices would save, for the preview.
   const liveThemeKey = encodeThemeKey(
@@ -571,8 +584,9 @@ export default function BrandingScreen({ navigation }: any) {
     policyLook,
     customChoices,
     monogramLetters,
-    scriptTitles,
+    styleExtra,
     heroMotion,
+    nameCase,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -775,14 +789,14 @@ export default function BrandingScreen({ navigation }: any) {
     </Text>
     <View style={styles.titleChoiceRow}>
       {([false, true] as const).map(script => {
-        const on = scriptTitles === script;
+        const on = styleExtra === script;
         return (
           <TouchableOpacity
             key={script ? 'script' : 'caps'}
             style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
-              setScriptTitles(script);
+              setStyleExtra(script);
             }}
             activeOpacity={0.85}
             accessibilityRole="button"
@@ -798,6 +812,28 @@ export default function BrandingScreen({ navigation }: any) {
       })}
     </View>
             </View>
+  ) : null;
+  // Outline's selfie sign-off at the foot of the page, off to start with
+  // (owner, 2026-12-08: "can be optional").
+  const selfieSignOffSection = pageStyle === 'outline' ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <View style={styles.switchRow}>
+        <View style={styles.switchText}>
+          <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.selfieSignOff')}</Text>
+          <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.selfieSignOffHelp')}</Text>
+        </View>
+        <Switch
+          value={styleExtra}
+          onValueChange={on => {
+            Haptics.selectionAsync().catch(() => {});
+            setStyleExtra(on);
+          }}
+          trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+          thumbColor={styleExtra ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+          accessibilityLabel={tr('providerProfile.ui.selfieSignOff')}
+        />
+      </View>
+    </View>
   ) : null;
 
   if (loading) {
@@ -1191,6 +1227,7 @@ export default function BrandingScreen({ navigation }: any) {
           )}
 
           {part === 'layout' && sectionTitlesSection}
+          {part === 'layout' && selfieSignOffSection}
 
           {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
@@ -1213,6 +1250,40 @@ export default function BrandingScreen({ navigation }: any) {
                 accessibilityLabel="Your monogram letters"
                 style={[styles.monogramInput, { color: P.text, borderColor: P.border, backgroundColor: P.surface }]}
               />
+            </View>
+          )}
+
+          {part === 'name' && (
+            // The name's lettering at the top of the page (owner, 2026-12-08:
+            // "AA Ab aa"). Nothing picked keeps the style's own capitals or
+            // lowercase; tapping the picked one again goes back to that.
+            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+              <Text style={[styles.sectionTitle, { color: P.text }]}>Capitals</Text>
+              <Text style={[styles.sectionSub, { color: P.sub }]}>
+                {`How your business name is lettered at the top of your page. Pick nothing to keep ${getPageStyle(pageStyle).name}'s own.`}
+              </Text>
+              <View style={styles.titleChoiceRow}>
+                {NAME_CASES.map(choice => {
+                  const on = nameCase === choice;
+                  return (
+                    <TouchableOpacity
+                      key={choice}
+                      style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        setNameCase(on ? null : choice);
+                      }}
+                      activeOpacity={0.85}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={NAME_CASE_LABELS[choice]}
+                    >
+                      <Text style={[styles.nameCaseSample, { color: P.text }]} numberOfLines={1}>{NAME_CASE_SAMPLES[choice]}</Text>
+                      <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{NAME_CASE_LABELS[choice]}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
           )}
 
@@ -1340,6 +1411,10 @@ function PolicyLookSmallPreview({ look, pageColour, sheet }: { look: Exclude<Pol
 }
 
 /** The styles the picked font shows on, for the note when it doesn't. */
+/** Branding → Name's three lettering choices, drawn as their own letters. */
+const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', lower: 'aa' };
+const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', lower: 'Lowercase' };
+
 const BRAND_FONT_STYLE_NAMES = (() => {
   // Custom isn't in PAGE_STYLES (it has no fixed design) but draws the name in this font too.
   const names = [...PAGE_STYLES.filter(heroUsesBrandFont).map(style => style.name), 'Custom'];
@@ -1464,6 +1539,7 @@ const styles = StyleSheet.create({
   titleChoiceCaps: { fontFamily: 'Archivo-ExtraBold', fontSize: 13 },
   titleChoiceScript: { fontFamily: 'GreatVibes_400Regular', fontSize: 20, lineHeight: 26, paddingHorizontal: 4 },
   titleChoiceLabel: { fontSize: 11 },
+  nameCaseSample: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, letterSpacing: 1 },
   monogramInput: {
     borderWidth: 1,
     borderRadius: 12,
@@ -1476,6 +1552,9 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
+  // Outline's sign-off: the words on the left, the switch on the right.
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  switchText: { flex: 1 },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
     fontWeight: '700',
