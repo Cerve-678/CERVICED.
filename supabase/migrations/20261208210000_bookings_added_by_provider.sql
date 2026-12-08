@@ -50,7 +50,7 @@ END;
 $migration$;
 
 INSERT INTO supabase_migrations.schema_migrations (version, name)
-VALUES ('20261208180000', 'bookings_added_by_provider')
+VALUES ('20261208210000', 'bookings_added_by_provider')
 ON CONFLICT (version) DO NOTHING;
 
 COMMIT;
