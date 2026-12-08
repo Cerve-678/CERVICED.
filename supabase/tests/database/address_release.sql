@@ -38,6 +38,8 @@ DECLARE
     '{"policy_snapshot": {"cancelPenalty": "half"}}');
 BEGIN
   PERFORM tests.ok((SELECT visible FROM tests.seen_by(v_client, v_booking)), 'the client sees their paid booking');
+  PERFORM tests.is((SELECT status FROM public.bookings WHERE id = v_booking), 'pending',
+    'it is a request waiting for the provider');
   PERFORM tests.is(tests.address_seen(v_client, v_booking), NULL::text,
     'on_confirmation: no address while the request is pending');
   PERFORM tests.is((SELECT directions FROM tests.seen_by(v_client, v_booking)), NULL::text,

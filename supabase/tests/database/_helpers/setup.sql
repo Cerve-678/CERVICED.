@@ -90,6 +90,8 @@ END $$;
 
 -- A live provider, open every day 00:00–23:59, with one £34.30, 60-minute
 -- service and a private street address. `p_policies` is booking_policies.
+-- They answer requests (auto_accept_bookings off; the column defaults to on),
+-- so a paid booking is 'pending' until they accept.
 CREATE FUNCTION tests.make_provider(
   p_policies jsonb DEFAULT '{}'::jsonb,
   p_release_policy text DEFAULT 'on_confirmation',
@@ -103,11 +105,11 @@ BEGIN
   INSERT INTO public.providers (
     id, user_id, is_claimed, slug, display_name, service_category, service_categories,
     has_gone_live, is_active, business_type, address_release_policy, booking_policies,
-    location_text, min_booking_notice_hrs, stripe_account_id
+    location_text, min_booking_notice_hrs, stripe_account_id, auto_accept_bookings
   ) VALUES (
     v_id, v_owner, true, 'test-' || left(v_id::text, 8), 'Test Studio', 'NAILS', ARRAY['NAILS'],
     true, true, p_business_type, p_release_policy, p_policies,
-    'Shoreditch', 0, 'acct_test_' || left(v_id::text, 8)
+    'Shoreditch', 0, 'acct_test_' || left(v_id::text, 8), false
   );
   INSERT INTO public.provider_private_details (provider_id, full_address, how_to_get_there)
   VALUES (v_id, '12 Private Street, London', 'Ring the top bell');
