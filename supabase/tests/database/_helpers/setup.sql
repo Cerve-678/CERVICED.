@@ -75,8 +75,7 @@ END $$;
 
 -- ── People and places ───────────────────────────────────────────────────────
 
--- users.role must be 'user' or 'provider': its column default, 'client', fails
--- its own check (live too, 2026-12-08), so every sign-up has to name a role.
+-- users.role is 'user' (a client) or 'provider'; users_role.sql pins both.
 CREATE FUNCTION tests.make_user(p_name text, p_role text DEFAULT 'user') RETURNS uuid
 LANGUAGE plpgsql AS $$
 DECLARE
