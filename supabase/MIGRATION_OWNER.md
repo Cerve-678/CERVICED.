@@ -60,14 +60,16 @@ OWNER:  (none)
 
 20261208140000_providers_section_order.sql — applied 2026-12-08 via `supabase db query --linked -f`; column is text[] NULL, anon/authenticated grants match profile_theme, 0 rows set.
 
-### Pending 2026-12-08 (Beauty Profile music taste)
+### Applied 2026-12-08 (Beauty Profile music taste)
 
 | Version | Name | Status |
 |---|---|---|
-| 20261208150000 | `beauty_profile_music_taste` | **NOT APPLIED**: dry run passed (forced rollback), live apply awaiting the user's OK |
+| 20261208150000 | `beauty_profile_music_taste` | **APPLIED 2026-12-08** |
 
-Adds `users.music_taste text[] NOT NULL DEFAULT '{}'`. Apply before merging:
-the app selects the column, so merging first brings back the `42703` error.
+Adds `users.music_taste text[] NOT NULL DEFAULT '{}'`. A forced-rollback dry
+run passed first. Verified live afterwards: live max is `20261208150000`, the
+column exists with no nulls, the users table still has RLS enabled, and
+`authenticated` has SELECT and UPDATE on the column.
 
 ### Applied 2026-12-08 (Beauty Profile General answers)
 
