@@ -16,7 +16,7 @@ import {
   ALLERGENS, BLUSH_STYLES, BROW_CONDITIONS, BROW_STYLES, EYE_COLOURS, EYE_SHAPES, FACE_SHAPES, LASH_MAP_PRESETS, GENDER_LABELS, HAIR_GOALS, HAIR_POROSITY, HAIR_THICKNESS,
   LASH_CURLS, LASH_STATUS, LASH_STYLES, SKIN_UNDERTONES,
   MAKEUP_COVERAGE, MAKEUP_EYES, MAKEUP_FINISH, MAKEUP_LIPS, NAIL_COLOURS, NAIL_CONDITIONS, NAIL_LENGTHS,
-  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, AESTHETICS_BY_VIBE,
+  NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, AESTHETICS_BY_VIBE,
   type DescribedOption,
   SCALP_CONDITIONS, SENSITIVE_AREAS, SKIN_CONCERNS, SKIN_TYPES, STYLE_VIBES, TREATMENT_HISTORY, hairTreatmentHistory,
 } from './options';
@@ -110,6 +110,41 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
     </View>
   );
 
+  // Larger choices give short questions room to breathe and let full answers
+  // wrap instead of squeezing every option into a pill.
+  const renderTiles = (
+    options: readonly string[],
+    isOn: (opt: string) => boolean,
+    onPress: (opt: string) => void,
+    columns: 1 | 2 = 2,
+  ) => (
+    <View style={styles.tiles}>
+      {options.map(opt => {
+        const on = isOn(opt);
+        return (
+          <TouchableOpacity
+            key={opt}
+            style={[
+              styles.tile,
+              columns === 1 ? styles.tileFull : styles.tileHalf,
+              { backgroundColor: on ? P.accentDim : P.surface, borderColor: on ? P.accent : P.border },
+            ]}
+            onPress={() => onPress(opt)}
+            activeOpacity={editing ? 0.6 : 1}
+            accessibilityRole="button"
+            accessibilityLabel={opt}
+            accessibilityState={{ selected: on, disabled: !editing }}
+          >
+            <Text style={[styles.tileLabel, { color: P.text }]}>{opt}</Text>
+            <View style={[styles.tileCheck, { borderColor: on ? P.accent : P.border, backgroundColor: on ? P.accent : 'transparent' }]}>
+              {on ? <Text style={[styles.tileCheckMark, { color: P.onAccent }]}>✓</Text> : null}
+            </View>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+
   // A question that follows an earlier answer shows only the options that
   // suit it, under "Suited to your 4C hair" (owner, 2026-11-17: the options
   // should change, not just the label). Everything else folds under "More
@@ -167,6 +202,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
     isOn: (name: string) => boolean,
     onPress: (name: string) => void,
     columns: 2 | 1,
+    descriptionLines = 2,
   ) => (
     <View style={[styles.cards, columns === 1 && styles.cardsOne]}>
       {options.map(({ name, line }) => {
@@ -191,7 +227,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
                 {on ? <Text style={[styles.cardTickMark, { color: P.onAccent }]}>✓</Text> : null}
               </View>
             </View>
-            <Text style={[styles.cardLine, { color: P.sub }]} numberOfLines={2}>{line}</Text>
+            <Text style={[styles.cardLine, { color: P.sub }]} numberOfLines={descriptionLines}>{line}</Text>
           </TouchableOpacity>
         );
       })}
@@ -226,7 +262,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {renderChips(ALLERGENS, o => draft.allergies.includes(o), toggleAllergen)}
 
           {sectionHead('MEDICAL NOTES', undefined, { warning: true })}
-          {sub('Pregnancy, medications, health conditions that affect treatments')}
+          {sub('Other allergies, pregnancy, medications or health conditions that affect treatments')}
           <TextInput
             style={[styles.medicalInput, {
               color: P.text,
@@ -248,7 +284,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
         <>
           {sectionHead('SKIN TYPE', { selected: draft.skinType.length, total: SKIN_TYPES.length })}
           {sub('Pick all that describe your skin')}
-          {renderChips(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))}
+          {renderTiles(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))}
 
           {sectionHead('SKIN TONE', { selected: draft.skinTone ? 1 : 0, total: 1 }, { optional: true })}
           {sub('Your complexion')}
@@ -277,7 +313,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
 
           {sectionHead('POROSITY', { selected: draft.hairPorosity ? 1 : 0, total: 1 }, { optional: true })}
           {sub('How your hair takes in moisture. Not sure? Your stylist can check.')}
-          {renderChips(HAIR_POROSITY, o => draft.hairPorosity === o, o => setSingle('hairPorosity', o))}
+          {renderTiles(HAIR_POROSITY, o => draft.hairPorosity === o, o => setSingle('hairPorosity', o))}
 
           {sectionHead('HAIR THICKNESS', { selected: draft.hairThickness ? 1 : 0, total: 1 }, { optional: true })}
           {sub('How your hair feels, from fine to thick.')}
@@ -304,7 +340,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
         <>
           {sectionHead('YOUR NATURAL NAILS', { selected: draft.nailCondition.length, total: NAIL_CONDITIONS.length }, { optional: true })}
           {sub('What your own nails are like. Pick all that apply.')}
-          {renderChips(withSaved(NAIL_CONDITIONS, draft.nailCondition), o => draft.nailCondition.includes(o), o => toggleMulti('nailCondition', o))}
+          {renderTiles(withSaved(NAIL_CONDITIONS, draft.nailCondition), o => draft.nailCondition.includes(o), o => toggleMulti('nailCondition', o))}
 
           {sectionHead('WHAT YOU USUALLY GET', { selected: draft.nailService.length, total: NAIL_SERVICES.length }, { optional: true })}
           {sub('The nail services you book. Pick all you have.')}
@@ -338,7 +374,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
 
           {sectionHead('LASH STATUS', { selected: draft.lashStatus ? 1 : 0, total: 1 }, { optional: true })}
           {sub('Current situation')}
-          {renderChips(LASH_STATUS, o => draft.lashStatus === o, o => setSingle('lashStatus', o))}
+          {renderTiles(LASH_STATUS, o => draft.lashStatus === o, o => setSingle('lashStatus', o))}
 
           {sectionHead('LASH STYLE', { selected: draft.lashStyle.length, total: LASH_STYLES.length }, { optional: true })}
           {sub('Lash looks you like. Pick as many as you want.')}
@@ -381,7 +417,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
 
           {sectionHead('COVERAGE', { selected: draft.makeupCoverage.length, total: MAKEUP_COVERAGE.length }, { optional: true })}
           {sub('How much coverage you like. Pick all you wear.')}
-          {renderChips(withSaved(MAKEUP_COVERAGE, draft.makeupCoverage), o => draft.makeupCoverage.includes(o), o => toggleMulti('makeupCoverage', o))}
+          {renderTiles(withSaved(MAKEUP_COVERAGE, draft.makeupCoverage), o => draft.makeupCoverage.includes(o), o => toggleMulti('makeupCoverage', o))}
 
           {sectionHead('FINISH', { selected: draft.makeupFinish.length, total: MAKEUP_FINISH.length }, { optional: true })}
           {sub('Skin finishes you like. Pick all you wear.')}
@@ -412,7 +448,7 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
         <>
           {sectionHead('STYLE VIBE', { selected: draft.styleVibe.length, total: STYLE_VIBES.length })}
           {sub('How would you describe your overall look? Pick as many as fit.')}
-          {renderChips(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))}
+          {renderTiles(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))}
 
           {sectionHead('AESTHETICS YOU LOVE', { selected: draft.styleAesthetics.length, total: STYLE_AESTHETICS.length }, { optional: true })}
           {sub(suitedAesthetics.size > 0 ? 'The ones that go with your vibe are first. Pick any you love.' : 'Pick any you love.')}
@@ -425,6 +461,18 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {sectionHead('TIME SPENT GETTING READY', { selected: draft.styleRoutine ? 1 : 0, total: 1 }, { optional: true })}
           {sub('On a normal day, how long do your hair and makeup take? It helps providers suggest looks you can keep up.')}
           {renderCards(STYLE_ROUTINES, o => draft.styleRoutine === o, o => setSingle('styleRoutine', o), 1)}
+
+          {sectionHead('ARE YOU TYPE A, B OR C?', { selected: draft.personalityType ? 1 : 0, total: 1 }, { optional: true })}
+          {sub('Which sounds most like you? Pick one.')}
+          {renderCards(PERSONALITY_TYPES, o => draft.personalityType === o, o => setSingle('personalityType', o), 1, 4)}
+
+          {sectionHead('WHAT ERA ARE YOU IN?', { selected: draft.beautyEra ? 1 : 0, total: 1 }, { optional: true })}
+          {sub('Pick the one that feels most like you right now.')}
+          {renderTiles(BEAUTY_ERAS, o => draft.beautyEra === o, o => setSingle('beautyEra', o))}
+
+          {sectionHead('YOUR RELATIONSHIP WITH BEAUTY', { selected: draft.beautyMeaning.length, total: BEAUTY_MEANINGS.length }, { optional: true })}
+          {sub('What does beauty mean to you? Pick all that apply.')}
+          {renderTiles(withSaved(BEAUTY_MEANINGS, draft.beautyMeaning), o => draft.beautyMeaning.includes(o), o => toggleMulti('beautyMeaning', o), 1)}
         </>
       );
     }
@@ -499,6 +547,13 @@ const styles = StyleSheet.create({
   optionalBadge:   { fontFamily: 'Jura-VariableFont_wght', fontSize: 10, letterSpacing: 0.3, fontStyle: 'italic' },
 
   chips:    { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 24 },
+  tiles:    { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
+  tile:     { minHeight: 58, borderRadius: 14, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tileHalf: { width: '48%' },
+  tileFull: { width: '100%' },
+  tileLabel: { flex: 1, fontFamily: 'BakbakOne-Regular', fontSize: 12, lineHeight: 17, letterSpacing: 0.3 },
+  tileCheck: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  tileCheckMark: { fontSize: 11, fontWeight: '700' },
   cards:    { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 },
   cardsOne: { flexDirection: 'column' },
   card:     { borderRadius: 18, borderWidth: 1.5, padding: 14, gap: 6 },

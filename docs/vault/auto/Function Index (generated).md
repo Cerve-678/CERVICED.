@@ -5,7 +5,7 @@
 
 #generated
 
-**4947 functions** across **771 files**.
+**4948 functions** across **771 files**.
 
 ### `src/components/` (34)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -93,7 +93,7 @@
 
 ### `src/features/beauty-profile/` (13)
 - `BeautyProfileLanding.tsx` — **BeautyProfileLanding** · card · dateStub · go · groups · headline · ideas
-- `CategoryEditor.tsx` — **CategoryEditor** · chipStyle · chipTextStyle · renderCards · renderChips · renderTailored · sectionHead · setSingle · sub · toggleAllergen · toggleExclusive · toggleLashStyle · toggleMulti · withSaved
+- `CategoryEditor.tsx` — **CategoryEditor** · chipStyle · chipTextStyle · renderCards · renderChips · renderTailored · renderTiles · sectionHead · setSingle · sub · toggleAllergen · toggleExclusive · toggleLashStyle · toggleMulti · withSaved
 - `ClientBeautyProfileDetails.tsx` — catLabel · chipRow · chips · **ClientBeautyProfileDetails** · pick · row
 - `highlights.ts` — **highlightCategory** · **leadingCategory** · o · orderedAnswers · os
 - `LashMapBuilder.tsx` — curlAmount · easeOut · **LashMapBuilder** · **LashMapDrawing** · **lashStrandPaths** · lengthAt · nudge · presetOn · step · tap · useGrowingMap

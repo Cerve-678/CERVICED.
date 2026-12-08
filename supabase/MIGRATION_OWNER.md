@@ -60,6 +60,22 @@ OWNER:  (none)
 
 20261208140000_providers_section_order.sql — applied 2026-12-08 via `supabase db query --linked -f`; column is text[] NULL, anon/authenticated grants match profile_theme, 0 rows set.
 
+### Applied 2026-12-08 (Beauty Profile General answers)
+
+| Version | Name | Status |
+|---|---|---|
+| 20261208131421 | `beauty_profile_personality_type` | **APPLIED 2026-12-08** |
+| 20261208131623 | `beauty_profile_era` | **APPLIED 2026-12-08** |
+| 20261208131725 | `beauty_profile_relationship` | **APPLIED 2026-12-08** |
+
+Applied in order through `supabase db query --linked --file`, each in its own
+transaction with its migration ledger row. Live max was `20261208120000`
+beforehand; the lock was free on main. Verified afterwards: live max is
+`20261208131725`, all three versions and columns exist, the users table still
+has RLS enabled, and `authenticated` has SELECT and UPDATE privilege on each
+new column. This closes the `42703` error when the Beauty Profile requests
+`users.personality_type`.
+
 ### Applied 2026-12-08 (a client's "Did you book?" note can be saved against a listing)
 
 | Version | Name | Status |

@@ -25,7 +25,7 @@ import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { useRevealNext, type CardLayout } from '../../components/signup/useRevealNext';
 import AreaPicker from '../../components/AreaPicker';
 import { HAIR_TYPES } from '../../constants/hairTypes';
-import { SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';
+import { ALLERGENS, SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';
 import { PRICE_BANDS, tierForBands } from '../../constants/priceBands';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -35,7 +35,6 @@ import {
 type Props = StackScreenProps<RootStackParamList, 'SignUpStep4'>;
 
 const SKIN_CONCERNS     = ['Acne', 'Redness', 'Dry patches', 'Oiliness', 'Hyperpigmentation', 'Sensitivity', 'Fine lines', 'Uneven tone', 'None'];
-const ALLERGENS         = ['Latex', 'Fragrances', 'Dyes / PPD', 'Nuts', 'Nickel', 'Sulfates', 'Parabens', 'Lanolin', 'Shellfish', 'Gluten', 'None known'];
 const TREATMENT_HISTORY = ['Facials', 'Lash extensions', 'Brow tinting', 'Hair colour', 'Nails', 'Waxing', 'Dermaplaning', 'Microneedling', 'Chemical peels', 'None'];
 
 // Provider "About your business" — logistics needed for booking + the
@@ -315,7 +314,7 @@ export default function SignUpStep4Screen({ navigation }: Props) {
               {chips(plain(TREATMENT_HISTORY), v => selectedTreatments.includes(v), toggleTreatment)}
             </QuestionCard>
 
-            <QuestionCard title="MEDICAL NOTES" hint="Optional" prompt="Any conditions your provider should know about?">
+            <QuestionCard title="MEDICAL NOTES" hint="Optional" prompt="Any other allergies or conditions your provider should know about?">
               <TextInput
                 style={[inputStyle, styles.textArea]}
                 value={medicalNotes}

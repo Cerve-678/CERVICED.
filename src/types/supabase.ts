@@ -5236,6 +5236,9 @@ export type Database = {
           style_aesthetics: string[] | null
           style_occasions: string[] | null
           style_routine: string | null
+          personality_type: string | null
+          beauty_era: string | null
+          beauty_meaning: string[]
           style_vibe: string[] | null
           team_size: string | null
           tiktok: string | null
@@ -5326,6 +5329,9 @@ export type Database = {
           style_aesthetics?: string[] | null
           style_occasions?: string[] | null
           style_routine?: string | null
+          personality_type?: string | null
+          beauty_era?: string | null
+          beauty_meaning?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null
@@ -5415,6 +5421,9 @@ export type Database = {
           style_aesthetics?: string[] | null
           style_occasions?: string[] | null
           style_routine?: string | null
+          personality_type?: string | null
+          beauty_era?: string | null
+          beauty_meaning?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null

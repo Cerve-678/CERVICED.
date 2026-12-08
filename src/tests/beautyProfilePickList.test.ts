@@ -45,14 +45,14 @@ describe('one shape everywhere', () => {
 
   it('sign-up and the Beauty Profile editor offer the same chip lists', () => {
     const signup = read('screens/auth/SignUpStep4Screen.tsx');
-    expect(signup).toContain("import { SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';");
-    expect(signup).not.toMatch(/const (SKIN_TYPES|STYLE_VIBES)\s*=/);
+    expect(signup).toContain("import { ALLERGENS, SKIN_TYPES, STYLE_VIBES } from '../../features/beauty-profile/options';");
+    expect(signup).not.toMatch(/const (ALLERGENS|SKIN_TYPES|STYLE_VIBES)\s*=/);
   });
 
   it('the editor toggles both and still shows a saved answer that is off the list', () => {
     const editor = read('features/beauty-profile/CategoryEditor.tsx');
-    expect(editor).toContain("renderChips(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))");
-    expect(editor).toContain("renderChips(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))");
+    expect(editor).toContain("renderTiles(withSaved(SKIN_TYPES, draft.skinType), o => draft.skinType.includes(o), o => toggleMulti('skinType', o))");
+    expect(editor).toContain("renderTiles(withSaved(STYLE_VIBES, draft.styleVibe), o => draft.styleVibe.includes(o), o => toggleMulti('styleVibe', o))");
   });
 
   it('the migration rebuilds whichever provider read is live with text[] columns', () => {
