@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/listing-did-you-book (20261208120000_external_bookings_accept_listings), 2026-12-08
 ```
 
 ### Applied 2026-12-07 (service search leaves names with numbers as typed)
