@@ -12,7 +12,8 @@ import type { ViewInstance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
-import { parseThemeKey } from '../../constants/providerThemes';
+import { DEFAULT_CUSTOM_CHOICES, type CustomChoices } from '../../constants/customPageStyle';
+import { encodeThemeKey, parseThemeKey } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
 import { VelvetCurtain } from '../../features/providers/heroes/VelvetHero';
@@ -34,11 +35,25 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const pageStyleKey = styleKey && isPageStyleKey(styleKey) ? styleKey : 'classic';
   // ?order=photos,reviews draws the sections in that order, as a provider's
   // own order from Branding → Layout would.
-  const orderParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('order') : null;
-  const provider = useMemo(
-    () => ({ ...samplePageProvider(pageStyleKey), sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null) }),
-    [pageStyleKey, orderParam],
-  );
+  // ?font=bungee and ?name=… try a Business Name Font and a business name.
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const orderParam = params?.get('order') ?? null;
+  const fontParam = params?.get('font') ?? null;
+  const nameParam = params?.get('name') ?? null;
+  const topParam = params?.get('top') ?? null;
+  const provider = useMemo(() => {
+    const sample = samplePageProvider(pageStyleKey);
+    return {
+      ...sample,
+      sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null),
+      ...(fontParam ? { brandFont: fontParam } : {}),
+      // ?top=object on style=custom: Custom with that top.
+      ...(topParam && pageStyleKey === 'custom'
+        ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }) }
+        : {}),
+      ...(nameParam ? { displayName: nameParam } : {}),
+    };
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam]);
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const { height } = useWindowDimensions();
 
