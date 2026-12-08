@@ -41,7 +41,8 @@ import { env } from '../../utils/env';
 import { toArgbHex } from '../../utils/color';
 import { PAYPAL_MAX_CHECKOUT_TOTAL } from './platformFee';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
-import { useTranslation, tr } from '../../i18n';
+import { useTranslation, tr, type TranslationKey } from '../../i18n';
+import type { PriceChangeReason } from '../loyalty/loyaltyCheckout';
 
 /**
  * The card payment sheet for a checkout the server has already prepared
@@ -64,6 +65,12 @@ const GOOGLE_PAY_TEST_ENV = process.env['EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY']?.s
 const PAYPAL_NAVY = '#003087';
 
 /** One line of the sheet's order summary: what the card is charged for it. */
+const PRICE_CHANGED_KEYS = {
+  price: 'cart.payment.priceChanged',
+  loyaltyAdded: 'cart.payment.priceChangedLoyaltyAdded',
+  loyaltyMissing: 'cart.payment.priceChangedLoyaltyMissing',
+} as const satisfies Record<PriceChangeReason, TranslationKey>;
+
 export interface PaymentSheetLine {
   id: string;
   label: string;
@@ -81,6 +88,9 @@ export interface StripePaymentSheetProps {
    *  went in the cart). The lines then carry the old prices, so they're
    *  listed without them and the sheet says the price changed. */
   previousTotal?: number | null;
+  /** Why it differs: a changed price, or an artist's loyalty reward the
+   *  server took off (or couldn't) that the cart showed differently. */
+  priceChangeReason?: PriceChangeReason;
   /** The server-prepared checkout. Its amount and held bookings already
    *  exist before the sheet opens. */
   checkoutBatchId?: string | null;
@@ -117,6 +127,7 @@ export const StripePaymentSheet: React.FC<StripePaymentSheetProps> = memo(
     lines,
     totalAmount,
     previousTotal,
+    priceChangeReason = 'price',
     checkoutBatchId,
     onPaymentSuccess,
     onPaymentComplete,
@@ -531,7 +542,7 @@ export const StripePaymentSheet: React.FC<StripePaymentSheetProps> = memo(
                   <Text style={[styles.orderSummaryTitle, { color: theme.text }]}>{t('cart.payment.orderSummary')}</Text>
                   {previousTotal != null && (
                     <Text style={[styles.priceChangedText, { color: P.text }]}>
-                      {t('cart.payment.priceChanged', { now: `£${totalAmount.toFixed(2)}`, was: `£${previousTotal.toFixed(2)}` })}
+                      {t(PRICE_CHANGED_KEYS[priceChangeReason], { now: `£${totalAmount.toFixed(2)}`, was: `£${previousTotal.toFixed(2)}` })}
                     </Text>
                   )}
                   {lines.map(line => (

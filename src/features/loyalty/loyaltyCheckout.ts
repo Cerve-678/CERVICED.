@@ -34,6 +34,19 @@ export function loyaltyRewardSaving(reward: NextLoyaltyReward, price: number, ad
   return Math.max(0, Math.min(saving, price));
 }
 
+/** Why the server's total differs from the cart's, when it does: the reward
+ *  the server took off isn't the one the cart showed (rewards still loading,
+ *  or already on another booking), or something else changed. */
+export type PriceChangeReason = 'price' | 'loyaltyAdded' | 'loyaltyMissing';
+
+export function loyaltyPriceChangeReason(shownLoyalty: number, serverLoyalty: number): PriceChangeReason {
+  const shown = Math.round(shownLoyalty * 100);
+  const server = Math.round(serverLoyalty * 100);
+  if (server > shown) return 'loyaltyAdded';
+  if (server < shown) return 'loyaltyMissing';
+  return 'price';
+}
+
 /** £ off each cart line, keyed by item id. One reward per artist, on the
  *  eligible line it takes the most off (the first such line on a tie). */
 export function loyaltyDiscountsForCart(

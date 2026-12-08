@@ -13,7 +13,7 @@ import {
 } from '../features/loyalty/loyaltyPresentation';
 import { validateLoyaltyCardForm, type LoyaltyCardForm } from '../features/loyalty/loyaltyCardForm';
 import { contrastRatio, PROVIDER_THEMES } from '../constants/providerThemes';
-import { loyaltyDiscountsForCart, loyaltyRewardSaving, type LoyaltyCheckoutLine } from '../features/loyalty/loyaltyCheckout';
+import { loyaltyDiscountsForCart, loyaltyPriceChangeReason, loyaltyRewardSaving, type LoyaltyCheckoutLine } from '../features/loyalty/loyaltyCheckout';
 import { calculateBookingPaymentBreakdown } from '../features/bookings/paymentPresentation';
 import { loyaltyRewardLine } from '../web/webCheckout';
 
@@ -142,6 +142,18 @@ describe('the reward at checkout (same rules as prepare_checkout)', () => {
     expect(loyaltyDiscountsForCart([line('gel', { promoDiscount: 3.43 })], { amara: half })).toEqual({});
     expect(loyaltyDiscountsForCart(lines, { amara: { ...half, serviceIds: ['polish'] } })).toEqual({ cheap: 5 });
     expect(loyaltyDiscountsForCart(lines, {})).toEqual({});
+  });
+
+  it('tells a reward the server applied differently apart from a changed price', () => {
+    expect(loyaltyPriceChangeReason(0, 17.15)).toBe('loyaltyAdded');
+    expect(loyaltyPriceChangeReason(17.15, 0)).toBe('loyaltyMissing');
+    expect(loyaltyPriceChangeReason(17.15, 17.15)).toBe('price');
+  });
+
+  it('flags a reward that leaves nothing to pay before checkout, not after', () => {
+    const cart = read('src/screens/client/CartScreen.tsx');
+    expect(cart).toContain('issues.set(itemId, CART_ISSUE.loyaltyCoversAll)');
+    expect(cart).toContain("showAlert(tr('cart.checkout.nothingToPayTitle'), CART_ISSUE.loyaltyCoversAll)");
   });
 
   it('matches the numbers the SQL tests pin', () => {

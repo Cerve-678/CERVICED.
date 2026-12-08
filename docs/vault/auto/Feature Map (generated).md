@@ -75,9 +75,9 @@ Curated: [[Availability & Slots]] · **313 files**
 
 ## Payments
 Curated: [[Payments]] · **278 files**
-- `src/screens/client/CartScreen.tsx` _(322)_
+- `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
-- `src/features/cart/StripePaymentSheet.tsx` _(177)_
+- `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(172)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
 - `src/features/bookings/BookingSheet.tsx` _(118)_
@@ -99,7 +99,7 @@ Curated: [[Payments]] · **278 files**
 - `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/i18n/catalogs/en/cart.ts` _(56)_
+- `src/i18n/catalogs/en/cart.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(47)_
@@ -112,7 +112,7 @@ Curated: [[Booking Flow]] · **535 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
-- `src/screens/client/CartScreen.tsx` _(571)_
+- `src/screens/client/CartScreen.tsx` _(574)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(536)_
 - `src/screens/client/BookingsScreen.tsx` _(429)_
@@ -132,8 +132,8 @@ Curated: [[Booking Flow]] · **535 files**
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(141)_
 - `supabase/waitlist_holds.sql` _(134)_
+- `src/features/cart/StripePaymentSheet.tsx` _(125)_
 - `supabase/phase1_schema.sql` _(125)_
-- `src/features/cart/StripePaymentSheet.tsx` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
@@ -347,17 +347,17 @@ Curated: [[Services]] · **102 files**
 
 ## Cart & checkout
 Curated: [[Payments]] · **148 files**
-- `src/screens/client/CartScreen.tsx` _(577)_
-- `src/i18n/catalogs/en/cart.ts` _(284)_
-- `src/i18n/catalogs/pl/cart.ts` _(250)_
-- `src/i18n/catalogs/de/cart.ts` _(242)_
-- `src/i18n/catalogs/es/cart.ts` _(242)_
-- `src/i18n/catalogs/fr/cart.ts` _(242)_
-- `src/features/cart/StripePaymentSheet.tsx` _(119)_
+- `src/screens/client/CartScreen.tsx` _(583)_
+- `src/i18n/catalogs/en/cart.ts` _(290)_
+- `src/i18n/catalogs/pl/cart.ts` _(256)_
+- `src/i18n/catalogs/de/cart.ts` _(248)_
+- `src/i18n/catalogs/es/cart.ts` _(248)_
+- `src/i18n/catalogs/fr/cart.ts` _(248)_
+- `src/features/cart/StripePaymentSheet.tsx` _(123)_
 - `src/web/WebPaymentStep.tsx` _(92)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(63)_
-- `src/services/database/services.ts` _(61)_
-- `src/features/cart/presentation.ts` _(45)_
+- `src/services/database/services.ts` _(62)_
+- `src/features/cart/presentation.ts` _(48)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/types/supabase.ts` _(43)_
 - `src/features/bookings/BookingSheet.tsx` _(39)_

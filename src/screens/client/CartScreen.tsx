@@ -41,7 +41,7 @@ import {
   prepareCheckout, cancelCheckout, getMyLastClientAddress, getMyEarlierCheckoutPayments,
   listSavedCards, getMyLoyaltyCards, type CheckoutHoldPlan } from '../../services/databaseService';
 import type { NextLoyaltyReward } from '../../types/loyalty';
-import { loyaltyDiscountsForCart } from '../../features/loyalty/loyaltyCheckout';
+import { loyaltyDiscountsForCart, loyaltyPriceChangeReason, type PriceChangeReason } from '../../features/loyalty/loyaltyCheckout';
 import { cancelPaymentIntent } from '../../services/stripeService';
 import { releaseEarlierPayments } from '../../features/cart/releaseEarlierPayments';
 import { checkoutSuccessMessage } from '../../features/cart/requestHolds';
@@ -260,6 +260,9 @@ interface PaymentModalProps {
   totalAmount: number;
   /** What the summary showed, when the server's total differs from it. */
   previousTotal?: number | null;
+  /** Why it differs (a price, or a loyalty reward the server applied
+   *  differently from the cart). */
+  priceChangeReason?: PriceChangeReason;
   /** The server-prepared checkout. Its amount and held bookings are already
    * created before the payment sheet opens. */
   checkoutBatchId?: string | null;
@@ -983,6 +986,7 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
   subtotal,
   promoSavings,
   loyaltySavings,
+  loyaltyNotes,
   platformFee,
   finalTotal,
   isLoading,
@@ -998,6 +1002,10 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
   /** What artists' loyalty rewards take off: prepare_checkout applies them
    *  by itself, so the cart shows it before paying. */
   loyaltySavings: number;
+  /** Which service each artist's reward goes on, and its whole value. On a
+   *  deposit the total only drops by part of it (or not at all, on a fixed
+   *  deposit), so this says what it's actually worth. */
+  loyaltyNotes: readonly { id: string; artist: string; service: string; amount: number }[];
   platformFee: number;
   finalTotal: number;
   isLoading: boolean;
@@ -1055,6 +1063,11 @@ const CartCheckoutFooter = memo(function CartCheckoutFooter({
           <Text style={[styles.totalLabel, { color: P.text }]}>{t('cart.total')}</Text>
           <Text style={[styles.totalValue, { color: P.text }]}>£{finalTotal.toFixed(2)}</Text>
         </View>
+        {loyaltyNotes.map(note => (
+          <Text key={note.id} style={[styles.loyaltyNote, { color: P.sub }]}>
+            {t('cart.loyaltyNote', { artist: note.artist, amount: `£${note.amount.toFixed(2)}`, service: note.service })}
+          </Text>
+        ))}
       </View>
 
       <TouchableOpacity
@@ -1177,6 +1190,10 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
   // (a price changed after the service went in the cart). The payment sheet
   // then says so; null when they agree.
   const [priceChangedTotal, setPriceChangedTotal] = useState<number | null>(null);
+  const [priceChangeReason, setPriceChangeReason] = useState<PriceChangeReason>('price');
+  // The loyalty rewards the frozen snapshot took off, to tell a reward the
+  // server applied differently apart from a changed price.
+  const snapshotLoyaltyTotalRef = useRef(0);
   // The checkout that just went through, for the success screen: how much
   // was only held for requests, and any hold the client's bank wants checked.
   const [paidCheckout, setPaidCheckout] = useState<{ checkoutBatchId: string; plan: CheckoutHoldPlan | null } | null>(null);
@@ -2117,8 +2134,15 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
         issues.set(item.id, CART_ISSUE.waitlistHoldEnded);
       }
     });
+    // A loyalty reward that leaves nothing to charge: prepare_checkout
+    // refuses a £0 checkout, so the service carrying it is flagged here.
+    if (effectiveTotal <= 0) {
+      for (const [itemId, off] of Object.entries(itemLoyaltyDiscounts)) {
+        if (off > 0 && !issues.has(itemId)) issues.set(itemId, CART_ISSUE.loyaltyCoversAll);
+      }
+    }
     return issues;
-  }, [items, getServiceBooking, holdClock, myProviderId, myProviderIdStatus]);
+  }, [items, getServiceBooking, holdClock, myProviderId, myProviderIdStatus, effectiveTotal, itemLoyaltyDiscounts]);
 
   // A stored date/time the app can't parse back shouldn't be possible — the
   // sheet only ever writes formats it understands. The client is shown the
@@ -2201,6 +2225,17 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
   const promoSavingsShown = useMemo(
     () => Math.max(0, effectiveTotalNoPromo - effectiveTotalPromoOnly),
     [effectiveTotalNoPromo, effectiveTotalPromoOnly]
+  );
+  const loyaltyNotes = useMemo(
+    () => items
+      .filter(item => (itemLoyaltyDiscounts[item.id] ?? 0) > 0)
+      .map(item => ({
+        id: item.id,
+        artist: item.providerDisplayName ?? item.providerName,
+        service: item.serviceName,
+        amount: itemLoyaltyDiscounts[item.id] ?? 0,
+      })),
+    [items, itemLoyaltyDiscounts],
   );
   const loyaltySavingsShown = useMemo(
     () => Math.max(0, effectiveTotalPromoOnly - effectiveTotal),
@@ -2595,6 +2630,10 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
     // with wording that could drift out of step.
     if (localItemIssues.size > 0) {
       const hasOwnBusiness = [...localItemIssues.values()].includes(CART_ISSUE.ownProvider);
+      if (!hasOwnBusiness && [...localItemIssues.values()].includes(CART_ISSUE.loyaltyCoversAll)) {
+        showAlert(tr('cart.checkout.nothingToPayTitle'), CART_ISSUE.loyaltyCoversAll);
+        return;
+      }
       showAlert(
         tr(hasOwnBusiness ? 'cart.checkout.ownBusinessTitle' : 'cart.checkout.scheduleRequiredTitle'),
         tr(hasOwnBusiness ? 'cart.checkout.ownBusiness' : 'cart.checkout.scheduleRequired'),
@@ -2735,6 +2774,7 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
       logger.log('Snapshot captured:', snapshot.items.length, 'items');
     }
     setCheckoutSnapshot(snapshot);
+    snapshotLoyaltyTotalRef.current = Object.values(itemLoyaltyDiscounts).reduce((sum, off) => sum + off, 0);
 
     // Derived from the snapshot object just built (via the same
     // pricedCheckoutItems/checkoutTotalsFrom pair frozenCheckoutTotals uses),
@@ -3449,6 +3489,7 @@ const handlePaymentSuccess = useCallback(async () => {
                         setServerCheckoutBatchId(prepared.checkoutBatchId);
                         setPaymentTotal(prepared.amountDue);
                         setPriceChangedTotal(priceChangedFrom(frozenCheckoutTotals.total, prepared.amountDue));
+                        setPriceChangeReason(loyaltyPriceChangeReason(snapshotLoyaltyTotalRef.current, prepared.loyaltyDiscount));
                         setShowBookingSummaryModal(false);
                         paymentSheetOpenIdRef.current += 1;
                         setShowPaymentModal(true);
@@ -3672,6 +3713,7 @@ const handlePaymentSuccess = useCallback(async () => {
                 effectiveCartItems={paymentSheetCartItems}
                 totalAmount={paymentTotal}
                 previousTotal={priceChangedTotal}
+                priceChangeReason={priceChangeReason}
                 checkoutBatchId={serverCheckoutBatchId}
                 onPaymentSuccess={handlePaymentSuccess}
                 onCheckoutPaid={(checkoutBatchId, plan) => setPaidCheckout({ checkoutBatchId, plan })}
@@ -4073,6 +4115,7 @@ const handlePaymentSuccess = useCallback(async () => {
                 subtotal={effectiveTotalNoPromo}
                 promoSavings={promoSavingsShown}
                 loyaltySavings={loyaltySavingsShown}
+                loyaltyNotes={loyaltyNotes}
                 platformFee={platformFee}
                 finalTotal={effectiveFinalTotal}
                 isLoading={isLoading || isCheckoutMetadataLoading}
@@ -4771,6 +4814,11 @@ const styles = StyleSheet.create({
     fontSize: fonts.title.small,
     fontFamily: 'BakbakOne-Regular',
     color: '#000',
+  },
+  loyaltyNote: {
+    fontSize: fonts.body.small,
+    lineHeight: 18,
+    marginTop: spacing.sm,
   },
 
   // Checkout Button
