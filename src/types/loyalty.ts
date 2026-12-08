@@ -1,0 +1,48 @@
+// Loyalty cards: an artist's own stamp card, kept by her clients.
+// Tables and functions: supabase/migrations/20261208170000_loyalty_cards.sql.
+
+/** How the card looks: numbered circles ticked off, or the artist's initial
+ *  (or logo) pressed in like ink. The artist picks one. */
+export type LoyaltyCardLook = 'stamps' | 'mark';
+
+/** Percentage off, or pounds off. */
+export type LoyaltyRewardType = 'percent' | 'amount';
+
+/** The artist's card, as she set it up. */
+export interface LoyaltyCardSettings {
+  providerId: string;
+  look: LoyaltyCardLook;
+  visitsRequired: number;
+  rewardType: LoyaltyRewardType;
+  rewardValue: number;
+  /** Most a percentage reward can take off, in pounds. Null = no cap. */
+  rewardCap: number | null;
+  /** Services whose visits count. Empty = all of them. */
+  serviceIds: string[];
+  isActive: boolean;
+}
+
+/** One client's card with one artist: the round in progress, on the terms
+ *  that round started on. */
+export interface LoyaltyCardProgress {
+  membershipId: string;
+  providerId: string;
+  providerName: string;
+  providerSlug: string | null;
+  providerLogoUrl: string | null;
+  profileTheme: string | null;
+  accentColor: string | null;
+  look: LoyaltyCardLook;
+  cardActive: boolean;
+  visitsRequired: number;
+  rewardType: LoyaltyRewardType;
+  rewardValue: number;
+  rewardCap: number | null;
+  serviceIds: string[];
+  /** Stamps in the round in progress. */
+  stamps: number;
+  lastStampedOn: string | null;
+  lastStampSource: 'booking' | 'manual' | null;
+  /** Full rounds not yet used, oldest first. */
+  readyRewardIds: string[];
+}

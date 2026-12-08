@@ -295,7 +295,7 @@ export async function handleNotificationTap(data: NotificationTapData): Promise<
   // notification carries a booking_id (the award's source booking) but is
   // deliberately NOT in BOOKING_TYPES: the useful destination is the rewards
   // balance, not the booking the points happened to come from.
-  if (type === 'points_earned') {
+  if (type === 'points_earned' || type === 'loyalty_stamp') {
     if (!isProvider) {
       navigateNested('Profile', 'Points');
     } else {
@@ -351,7 +351,7 @@ export async function handleNotificationTap(data: NotificationTapData): Promise<
   // Opens the Rewards screen, which lives in the client Profile tab's stack.
   // Client-only: 'Points' isn't a route in the provider navigator, so a provider
   // tap deep-linking into it would bubble up and mount the client navigator.
-  if (type === 'points_earned') {
+  if (type === 'points_earned' || type === 'loyalty_stamp') {
     if (!isProvider) {
       navigateNested('Profile', 'Points');
     } else {

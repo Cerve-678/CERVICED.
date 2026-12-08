@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ProviderPageLoyaltyCard, type ProviderPageLoyalty } from "../../loyalty/ProviderPageLoyaltyCard";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -240,6 +241,9 @@ export interface ProviderPageServicesProps {
   /** Opens the client's ticket for that waitlist place (Leave is on it). */
   onOpenWaitlistPlace: (place: MyWaitlistPlace) => void;
   onJoinWaitlist: (service: ServiceData) => void;
+  /** The artist's loyalty card, drawn above the price list on her page (not
+   *  in the All Services sheet or on the website). Null for none. */
+  loyalty?: ProviderPageLoyalty | null;
 }
 
 /**
@@ -282,6 +286,7 @@ function ProviderPageServicesInner({
   onOpenHeldPlace,
   onOpenWaitlistPlace,
   onJoinWaitlist,
+  loyalty = null,
 }: ProviderPageServicesProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -974,6 +979,18 @@ function ProviderPageServicesInner({
 
   return (
     <>
+      {loyalty && (
+        <ProviderPageLoyaltyCard
+          loyalty={loyalty}
+          providerName={provider.displayName}
+          providerLogoUrl={provider.providerLogo?.uri ?? null}
+          profileTheme={provider.profileTheme}
+          accentColor={provider.accentColor}
+          text={SV.text}
+          sub={SV.sub}
+          accent={adaptiveAccentColor}
+        />
+      )}
       {/* ── Service-type switch ───────────────────────────────────────────
           Only when the provider genuinely offers more than one macro type —
           a single-type provider's menu opens straight onto the category

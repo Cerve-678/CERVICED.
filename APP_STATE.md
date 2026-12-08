@@ -203,7 +203,8 @@ the keys switch to live.**
 
 | Feature | Status | Where |
 |---|---|---|
-| Points screen UI | ⚠️ UI only, confirmed unchanged | `src/screens/client/PointsScreen.tsx` — `const balance = 0;` is hardcoded, "How to earn"/"Redeem" lists are static copy, no `points` table, nothing awards or reads points on booking/review/referral. Still exactly as `APP_PROGRESS.md` described. |
+| CERVICED points | ✅ earning only | `client_points_ledger` + triggers (completed booking, first booking, review, profile, birthday booking); `PointsScreen.tsx` reads `get_client_points_balance/history`. Spending points isn't built. |
+| Artists' loyalty cards | 🚧 branch `feat/loyalty-card`, not applied | The artist's own stamp card (Promotions → Loyalty card, `ProviderLoyaltyCardScreen`), two looks (Stamps / her mark) in her Branding colours. Completed bookings stamp themselves; she adds stamps by hand from her client sheet in Clientele (one a day). A full card becomes a reward on the terms the client started on. Clients see cards in Rewards and on her page. Migration `20261208170000_loyalty_cards`. The reward coming off the next booking at checkout and Apple Wallet are still to come. |
 
 ### Infrastructure
 
@@ -282,7 +283,7 @@ it; no job acts on it).
 
 - Multi-staff/multiple team members per provider (one provider = one schedule)
 - Intake form embedded as a checkout step (exists, but only auto-sent post-booking today)
-- Points/loyalty backing (table + award logic)
+- Spending CERVICED points
 - Advisory lock for concurrent-booking races beyond same-start-time (unique index covers same-start-time only)
 - Privacy Policy screen (see `LEGAL-COMPLIANCE-NOTES.md`)
 

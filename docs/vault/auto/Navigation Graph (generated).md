@@ -5,7 +5,7 @@
 
 #generated
 
-**166 edges** across **49 screens**. Node-graph version: [[Screen Flow (generated)]].
+**167 edges** across **49 screens**. Node-graph version: [[Screen Flow (generated)]].
 
 ## Diagram
 > Dense is normal — pan/zoom, or read the list below.
@@ -144,6 +144,7 @@ graph LR
   ProviderProfileScreen --> ClaimProvider
   ProviderProfileScreen --> ProviderChatScreen
   ProviderPromotionsScreen --> ProviderClienteleScreen
+  ProviderPromotionsScreen --> ProviderLoyaltyCardScreen
   ResetPasswordOTPScreen --> Login
   ResetPasswordOTPScreen --> NewPassword
   SchedulingScreen --> ProviderScheduleScreen
@@ -223,7 +224,7 @@ graph LR
 - `provider/ProviderHomeScreen` → `provider/InfoRegScreen`, `provider/ProviderBookingDetailScreen`, `provider/ProviderConversationScreen`, `shared/AdminCreateAccountScreen`, `shared/NotificationsScreen`
 - `provider/ProviderInboxScreen` → `provider/ProviderConversationScreen`
 - `provider/ProviderMyProfileScreen` → `client/ProviderProfileScreen`, `provider/BrandingScreen`, `provider/BusinessInfoScreen`, `provider/InfoRegScreen`, `provider/PaymentsScreen`, `provider/PoliciesScreen`, `provider/ProviderAnalyticsScreen`, `provider/ProviderBookingDetailScreen`, `provider/ProviderBookingHistoryScreen`, `provider/ProviderClienteleScreen`, `provider/ProviderInfoPackScreen`, `provider/ProviderScheduleScreen`, `provider/SchedulingScreen`, `provider/SetupChecklistScreen`, `ProviderHome`
-- `provider/ProviderPromotionsScreen` → `provider/ProviderClienteleScreen`
+- `provider/ProviderPromotionsScreen` → `provider/ProviderClienteleScreen`, `provider/ProviderLoyaltyCardScreen`
 - `provider/SchedulingScreen` → `provider/ProviderScheduleScreen`
 - `provider/ServicesPricingScreen` → `provider/BusinessInfoScreen`
 - `provider/SetupChecklistScreen` → `provider/InfoRegScreen`, `shared/AdminCreateAccountScreen`

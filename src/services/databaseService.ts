@@ -148,6 +148,20 @@ export type {
   UpsertPromotionInput,
 } from "./database/promotions";
 export {
+  getMyLoyaltyCard,
+  saveMyLoyaltyCard,
+  getClientLoyaltyCard,
+  addLoyaltyStampByHand,
+  markLoyaltyRewardGiven,
+  getProviderLoyaltyCard,
+  getMyLoyaltyCards,
+  getMyLoyaltyCardWith,
+  keepLoyaltyCard,
+} from "./database/loyalty";
+export type {
+  SaveLoyaltyCardInput,
+} from "./database/loyalty";
+export {
   getMyServiceCatalogue,
   saveServiceDescriptionDraft,
   getServiceDescriptionHistory,

@@ -135,6 +135,7 @@ export type NotificationType =
   | "schedule_fully_booked" // every slot the provider has opened is booked; opens their certificate (provider-facing)
   | "pending_booking_reminder" // booking still pending at T-24h, nudging the provider to confirm/decline (provider-facing)
   | "points_earned" // client earned loyalty points (client-facing)
+  | "loyalty_stamp" // a stamp on an artist's loyalty card, or the card filling (client-facing)
   /** Beauty Maintenance: something the client tracks is due. Generic copy;
    *  metadata.maintenance_item_id says which item. Opt-in only. */
   | "maintenance_due"

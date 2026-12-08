@@ -1615,6 +1615,21 @@ export default function ProviderPromotionsScreen({ navigation }: any) {
           {clientsLoading ? t('providerBusiness.promotions.subtitle.loading', { live: livePromos.length }) : tp('providerBusiness.promotions.subtitle.clients', clients.length, { live: livePromos.length })}
         </Text>
 
+        {/* Loyalty card: the artist's own stamp card (ProviderLoyaltyCardScreen). */}
+        <TouchableOpacity
+          style={[scSt.loyaltyRow, { backgroundColor: P.card, borderColor: P.border }]}
+          onPress={() => { Haptics.selectionAsync().catch(() => {}); navigation.navigate('LoyaltyCard'); }}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+        >
+          <Ionicons name="heart-circle-outline" size={22} color={P.accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={[scSt.loyaltyTitle, { color: P.text }]}>Loyalty card</Text>
+            <Text style={[scSt.loyaltySub, { color: P.sub }]}>Your own stamp card for the clients who keep coming back</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={P.sub} />
+        </TouchableOpacity>
+
         <PromoTabBar active={tab} onChange={setTab} counts={counts} P={P} />
 
         {loading ? (
@@ -1707,6 +1722,9 @@ const scSt = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingTop: 16, paddingBottom: 4 },
   headerTitle: { flex: 1, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
   headerSub: { fontSize: 12, marginBottom: 20, fontWeight: '500' },
+  loyaltyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16, padding: 14, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
+  loyaltyTitle: { fontSize: 15, fontWeight: '700' },
+  loyaltySub: { fontSize: 12, marginTop: 2 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 80 },

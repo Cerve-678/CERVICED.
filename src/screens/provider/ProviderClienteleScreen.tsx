@@ -36,7 +36,9 @@ import {
   getClientReliabilityStatsBatch,
   ClientReliabilityStats,
   getOrCreateConversation,
+  getMyLoyaltyCard,
 } from '../../services/databaseService';
+import { ClientLoyaltySection, type LoyaltyArtist } from '../../features/loyalty/ClientLoyaltySection';
 import type { ClienteleMember, DbBooking } from '../../types/database';
 import { useAppDialog } from '../../components/AppDialog';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -141,11 +143,13 @@ const tbSt = StyleSheet.create({
 
 type Loadable<T> = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; value: T };
 
-function ClientSheet({ member, onClose, P, isDark }: {
+function ClientSheet({ member, onClose, P, isDark, loyaltyArtist }: {
   member: ClienteleMember | null;
   onClose: () => void;
   P: typeof LIGHT;
   isDark: boolean;
+  /** The artist's loyalty card, or null when she hasn't set one up. */
+  loyaltyArtist: LoyaltyArtist | null;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -341,6 +345,19 @@ function ClientSheet({ member, onClose, P, isDark }: {
               </>
             )}
           </View>
+
+          {/* ── Loyalty card ── */}
+          {loyaltyArtist && clientId && member && (
+            <>
+              {sectionLabel('Loyalty card')}
+              <ClientLoyaltySection
+                clientId={clientId}
+                clientFirstName={member.customer_name.split(' ')[0] || 'They'}
+                artist={loyaltyArtist}
+                colours={{ text: P.text, sub: P.sub, card: P.card, accent: P.accent, onAccent: P.onAccent }}
+              />
+            </>
+          )}
 
           {/* ── Booking history ── */}
           {sectionLabel('Booking history')}
@@ -939,6 +956,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
   const [announcementOpen, setAnnouncementOpen] = useState(false);
   const [followers, setFollowers] = useState<AnnouncementFollower[]>([]);
   const [sheetFor, setSheetFor] = useState<ClienteleMember | null>(null);
+  const [loyaltyArtist, setLoyaltyArtist] = useState<LoyaltyArtist | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const { showToast, DialogHost } = useAppDialog();
 
@@ -952,6 +970,17 @@ export default function ProviderClienteleScreen({ navigation }: any) {
       setClients(data);
       setProviderName(profile?.display_name ?? '');
       setProviderId(profile?.id ?? '');
+      // Her loyalty card, for the client sheet. Best-effort: without it the
+      // sheet just has no Loyalty card section.
+      getMyLoyaltyCard()
+        .then(card => setLoyaltyArtist(card && profile ? {
+          card,
+          providerName: profile.display_name ?? '',
+          logoUrl: profile.logo_url ?? null,
+          profileTheme: profile.profile_theme ?? null,
+          accentColor: profile.accent_color ?? null,
+        } : null))
+        .catch(() => setLoyaltyArtist(null));
       Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }).start();
 
       // Batched, not per-card — one query for the whole list's reliability
@@ -1125,6 +1154,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
       />
 
       <ClientSheet
+        loyaltyArtist={loyaltyArtist}
         member={sheetFor}
         onClose={handleCloseClient}
         P={P}

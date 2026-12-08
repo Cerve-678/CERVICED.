@@ -10,6 +10,7 @@ import ProviderClienteleScreen from "../../../screens/provider/ProviderClientele
 import ProviderInboxScreen from "../../../screens/provider/ProviderInboxScreen";
 import ProviderConversationScreen from "../../../screens/provider/ProviderConversationScreen";
 import ProviderPromotionsScreen from "../../../screens/provider/ProviderPromotionsScreen";
+import ProviderLoyaltyCardScreen from "../../../screens/provider/ProviderLoyaltyCardScreen";
 import ProviderInfoPackScreen from "../../../screens/provider/ProviderInfoPackScreen";
 import ProviderIntakeFormScreen from "../../../screens/provider/ProviderIntakeFormScreen";
 import ProviderAnalyticsScreen from "../../../screens/provider/ProviderAnalyticsScreen";
@@ -109,6 +110,11 @@ export default function ProviderBeccaNavigator() {
         name="Promotions"
         component={ProviderPromotionsScreen}
         options={{ headerShown: false, presentation: "card" }}
+      />
+      <ProviderBeccaStack.Screen
+        name="LoyaltyCard"
+        component={ProviderLoyaltyCardScreen}
+        options={{ headerShown: true, title: 'Loyalty card', headerBackTitle: 'Back', headerTransparent: true }}
       />
 
       <ProviderBeccaStack.Screen

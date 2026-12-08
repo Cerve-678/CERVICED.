@@ -5,7 +5,7 @@
 
 #generated
 
-**73 service modules.** Curated overview: [[Services]].
+**74 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -135,6 +135,9 @@ _no named exports_
 
 ### `src/services/database/json.ts`
 `fromJson` · `toJson`
+
+### `src/services/database/loyalty.ts`
+`addLoyaltyStampByHand` · `getClientLoyaltyCard` · `getMyLoyaltyCard` · `getMyLoyaltyCards` · `getMyLoyaltyCardWith` · `getProviderLoyaltyCard` · `keepLoyaltyCard` · `markLoyaltyRewardGiven` · `saveMyLoyaltyCard`
 
 ### `src/services/database/maintenance.ts`
 `addMaintenanceItems` · `deleteMaintenanceItem` · `getMaintenanceBookingContext` · `getMaintenanceItems` · `getMaintenanceRebookTarget` · `getMaintenanceSettings` · `getUpcomingMaintenanceCoverage` · `saveMaintenanceSettings` · `updateMaintenanceItem` · `upsertUserAfterVerification`

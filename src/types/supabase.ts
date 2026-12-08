@@ -2011,6 +2011,54 @@ export type Database = {
           },
         ]
       }
+      loyalty_cards: {
+        Row: {
+          created_at: string
+          is_active: boolean
+          look: string
+          provider_id: string
+          reward_cap: number | null
+          reward_type: string
+          reward_value: number
+          service_ids: string[]
+          updated_at: string
+          visits_required: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          is_active?: boolean
+          look?: string
+          provider_id: string
+          reward_cap?: number | null
+          reward_type: string
+          reward_value: number
+          service_ids?: string[]
+          updated_at?: string
+          visits_required: number
+        }
+        Update: {
+          created_at?: string
+          is_active?: boolean
+          look?: string
+          provider_id?: string
+          reward_cap?: number | null
+          reward_type?: string
+          reward_value?: number
+          service_ids?: string[]
+          updated_at?: string
+          visits_required?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_cards_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_items: {
         Row: {
           ask_pushed_on: string | null
@@ -5642,6 +5690,10 @@ export type Database = {
         Args: { p_side: string | null; p_user_id: string | null }
         Returns: Json
       }
+      add_loyalty_stamp_by_hand: {
+        Args: { p_client_id: string }
+        Returns: undefined
+      }
       admin_add_directory_listing_portfolio: {
         Args: {
           p_aspect_ratio: number | null
@@ -6181,6 +6233,29 @@ export type Database = {
           updated_at: string
         }[]
       }
+      get_loyalty_cards: {
+        Args: { p_client_id?: string; p_provider_id?: string }
+        Returns: {
+          accent_color: string | null
+          card_active: boolean
+          last_stamp_source: string | null
+          last_stamped_on: string | null
+          look: string
+          membership_id: string
+          profile_theme: string | null
+          provider_id: string
+          provider_logo_url: string | null
+          provider_name: string
+          provider_slug: string | null
+          ready_reward_ids: string[]
+          reward_cap: number | null
+          reward_type: string
+          reward_value: number
+          service_ids: string[]
+          stamps: number
+          visits_required: number
+        }[]
+      }
       get_my_link_only_dashboard_extras: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -6453,6 +6528,10 @@ export type Database = {
         Args: { p_charge_id: string | null; p_response: string | null }
         Returns: undefined
       }
+      keep_loyalty_card: {
+        Args: { p_provider_id: string }
+        Returns: undefined
+      }
       late_reschedule_rule_starts_at: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -6490,6 +6569,10 @@ export type Database = {
       }
       mark_fully_booked_seen: {
         Args: { p_fill_id: string | null }
+        Returns: undefined
+      }
+      mark_loyalty_reward_given: {
+        Args: { p_reward_id: string }
         Returns: undefined
       }
       mark_notification_read: {
