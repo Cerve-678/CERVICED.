@@ -15,7 +15,7 @@ import { SafeAreaView } from '../../components/SafeArea';
 import { useFocusEffect } from '@react-navigation/native';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import { Ionicons } from '@expo/vector-icons';
-import { SlideUpOnMount } from '../../components/SlideUpOnMount';
+import { FloatingActionSheet } from '../../components/FloatingSheet';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import * as Haptics from 'expo-haptics';
@@ -1852,35 +1852,32 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
           </KeyboardDismissView>
         </Modal>
 
-        {/* ─── More (⋯) menu ─── */}
-        <Modal visible={showMoreMenu} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setShowMoreMenu(false)}>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', paddingHorizontal: 10 }} onPress={() => setShowMoreMenu(false)}>
-            <SlideUpOnMount>
-            <Pressable style={[st.moreMenuSheet, { backgroundColor: C.surfaceRaised, marginBottom: Math.max(insets.bottom, 10) }]} onPress={e => e.stopPropagation()}>
-              <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)', alignSelf: 'center', marginBottom: 16 }} />
-              <View style={{ gap: 8 }}>
-                {/* Offered unless a refund already happened: an off-app booking
-                    opens to an explanation that it's between them and the
-                    provider, rather than hiding the option with no reason. */}
-                {refundScope !== 'settled' && !hasOpenRefundRequest && (
-                  <TouchableOpacity style={[st.contactOption, { backgroundColor: C.card, borderColor: C.border }]} activeOpacity={0.7}
-                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); openSupportForm('refund'); }}>
-                    <View style={[st.contactIcon, { backgroundColor: C.accent + '22' }]}><Ionicons name="arrow-undo-outline" size={20} color={C.accentText} /></View>
-                    <View style={{ flex: 1 }}><Text style={{ fontWeight: '600', color: C.text }}>{tr('clientBooking.detail.requestRefund')}</Text><Text style={{ color: C.sub, fontSize: 12 }}>{refundScope === 'closed' ? tr('clientBooking.detail.closedAfter', { date: formatShortDayDate(refundRequestLastDay(booking.bookingDate)) }) : tr('clientBooking.detail.requestRefundSub', { provider: booking.providerName })}</Text></View>
-                    <Text style={{ color: C.sub, fontSize: 20 }}>›</Text>
-                  </TouchableOpacity>
-                )}
-                <TouchableOpacity style={[st.contactOption, { backgroundColor: C.card, borderColor: C.border }]} activeOpacity={0.7}
-                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); openSupportForm('complaint'); }}>
-                  <View style={[st.contactIcon, { backgroundColor: C.accent + '22' }]}><Ionicons name="flag-outline" size={20} color={C.accentText} /></View>
-                  <View style={{ flex: 1 }}><Text style={{ fontWeight: '600', color: C.text }}>{tr('clientBooking.detail.complaint')}</Text><Text style={{ color: C.sub, fontSize: 12 }}>{tr('clientBooking.detail.complaintSub')}</Text></View>
-                  <Text style={{ color: C.sub, fontSize: 20 }}>›</Text>
-                </TouchableOpacity>
-              </View>
-            </Pressable>
-            </SlideUpOnMount>
-          </Pressable>
-        </Modal>
+        {/* ─── More (⋯) menu ───
+            The refund request is offered unless a refund already happened:
+            an off-app booking opens to an explanation that it's between them
+            and the provider, rather than hiding the option with no reason. */}
+        <FloatingActionSheet
+          visible={showMoreMenu}
+          onClose={() => setShowMoreMenu(false)}
+          actions={[
+            ...(refundScope !== 'settled' && !hasOpenRefundRequest ? [{
+              key: 'refund',
+              icon: 'arrow-undo-outline' as const,
+              title: tr('clientBooking.detail.requestRefund'),
+              subtitle: refundScope === 'closed'
+                ? tr('clientBooking.detail.closedAfter', { date: formatShortDayDate(refundRequestLastDay(booking.bookingDate)) })
+                : tr('clientBooking.detail.requestRefundSub', { provider: booking.providerName }),
+              onPress: () => openSupportForm('refund'),
+            }] : []),
+            {
+              key: 'complaint',
+              icon: 'flag-outline' as const,
+              title: tr('clientBooking.detail.complaint'),
+              subtitle: tr('clientBooking.detail.complaintSub'),
+              onPress: () => openSupportForm('complaint'),
+            },
+          ]}
+        />
 
         {/* ─── Refund request / complaint sheet ───────────────────────────
             A bottom sheet, same shape as the provider's Issue Refund sheet.
@@ -2342,10 +2339,6 @@ const st = StyleSheet.create({
   reviewInput: { borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, padding: 12, minHeight: 80, fontSize: 14, marginBottom: 16 },
   tipChip: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center', borderWidth: StyleSheet.hairlineWidth },
   contactSheet: { maxHeight: '75%', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, paddingBottom: 40 },
-  // The ⋯ menu floats: inset from the edges, rounded on all four corners.
-  // The 10pt side gap is the backdrop's padding, so on an iPad the menu can
-  // centre at the column's width instead of pinning to the left margin.
-  moreMenuSheet: { ...readableSheet, borderRadius: 28, padding: 18 },
   contactOption: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 12 },
   contactIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   supportOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },

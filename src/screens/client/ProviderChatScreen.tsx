@@ -43,6 +43,7 @@ import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
 import { toUserMessageAllowingDbGuard } from "../../utils/userFacingError";
 import { useAppDialog } from "../../components/AppDialog";
+import { FloatingActionSheet } from "../../components/FloatingSheet";
 import { useChatSafety } from "../../features/safety/useChatSafety";
 import { readableSheet } from '../../constants/readableWidth';
 import { useTranslation, tr } from "../../i18n";
@@ -77,7 +78,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const { showConfirm, showAlert, DialogHost } = useAppDialog();
-  const { blockedByMe, openChatMenu, confirmReportMessage, unblock } = useChatSafety({
+  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, unblock } = useChatSafety({
     conversationId,
     otherName: providerName,
     activeMode: "client",
@@ -792,6 +793,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
           </Modal>
         </KeyboardDismissView>
       </View>
+      <FloatingActionSheet {...chatMenu} />
       <DialogHost />
     </ThemedBackground>
   );
