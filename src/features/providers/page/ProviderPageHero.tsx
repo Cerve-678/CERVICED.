@@ -170,7 +170,7 @@ function ProviderPageHeroInner({
   } = palette;
 
   return (
-    <View style={{ paddingTop: heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom) }}>
+    <View style={{ paddingTop: heroTopPadding(headerBottom) }}>
       {/* The page style decides where the logo, the name and the
           words round them sit (ProfileHero.ProfileHeroLayout, shared
           with Branding's preview). Classic is the profile as it was. */}
