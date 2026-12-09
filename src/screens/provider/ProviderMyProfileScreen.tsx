@@ -2283,6 +2283,42 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                   <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>WHAT CLIENTS BOOK</Text>
                   <ServiceBookingCharts summary={serviceBookings} palette={dashPalette} />
 
+                  {/* ── Loyalty card: the artist's own stamp card, set up and
+                      previewed on its own screen. Sits above her work so
+                      it's found where she looks after her page. ──────────── */}
+                  <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.loyalty.section')}</Text>
+                  <TouchableOpacity
+                    style={styles.dashCardShadow}
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
+                      navigation.navigate('LoyaltyCard');
+                    }}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('providerProfile.myProfile.loyalty.title')}
+                  >
+                    <BlurView
+                      intensity={cardBlurIntensity}
+                      tint={cardBlurTint}
+                      style={[styles.dashCard, { backgroundColor: cardBg, borderColor: PP.border }]}
+                    >
+                      <LinearGradient
+                        colors={cardHighlightColors}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0, y: 1 }}
+                        style={styles.cardHighlight}
+                      />
+                      <View style={styles.dashHeader}>
+                        <Ionicons name="star-outline" size={18} color={accentColor} />
+                        <View style={styles.dashHeaderText}>
+                          <Text style={[styles.dashTitle, { color: PP.text }]}>{tr('providerProfile.myProfile.loyalty.title')}</Text>
+                          <Text style={[styles.dashBigSub, { color: PP.sub }]}>{tr('providerProfile.myProfile.loyalty.sub')}</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={16} color={PP.sub} />
+                      </View>
+                    </BlurView>
+                  </TouchableOpacity>
+
                   {/* ── Portfolio ──────────────────────────────────────────── */}
                   <Text style={[styles.sectionLabel, { color: pageInk.sub }]}>{tr('providerProfile.myProfile.work.section')}</Text>
 
