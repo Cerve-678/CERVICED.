@@ -19,7 +19,7 @@ describe('heroTopPadding', () => {
     for (const key of [
       'snapshot', 'posy', 'riviera', 'storefront', 'stripes', 'portfolio', 'hibiscus', 'moodboard', 'hush',
       'capsule', 'poster', 'lookbook', 'collage', 'spotlight', 'backdrop', 'monogramRows',
-      'raw', 'planner', 'mercury', 'object', 'crossover', 'typeset', 'serenade', 'headline', 'letterhead', 'statement', 'bentoBox', 'arc', 'blur',
+      'raw', 'planner', 'mercury', 'object', 'crossover', 'typeset', 'serenade', 'headline', 'letterhead', 'statement', 'bentoBox', 'arc', 'blur', 'signpost',
     ]) {
       expect(heroTopPadding(heroOf(key), false, ISLAND_HEADER)).toBe(ISLAND_HEADER + HERO_GAP_UNDER_BUTTONS);
     }

@@ -18,6 +18,7 @@ import { StatementAbout } from "../heroes/StatementHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
 import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/BlurHero";
+import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
@@ -520,6 +521,30 @@ function ProviderPageSheetInner({
                         onCollapse={onAboutCollapse}
                       />
                     </BentoAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
+                ) : pageStyle.signpostPage ? (
+                  // Signpost: their About on a band a step from the page under
+                  // "Meet your artist", centred, with a pill of ways in.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.signpostAbout}>
+                    <SignpostAbout
+                      accent={adaptiveAccentColor}
+                      page={OP.bg}
+                      onMessage={onGetInTouch}
+                      instagram={contactDetails.instagram || undefined}
+                      onInstagram={contactDetails.instagram ? () => onPublicContactLink(`https://instagram.com/${contactDetails.instagram}`) : undefined}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.signpostAboutText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
+                        linkStyle={[styles.moreButton, styles.signpostMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </SignpostAbout>
                     {pageStyle.signOff && provider.aboutText?.trim() ? (
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
@@ -1151,6 +1176,9 @@ const styles = StyleSheet.create({
   statementAbout: { marginBottom: 30 },
   bentoAbout: { marginTop: 8, marginBottom: 34 },
   blurAbout: { marginTop: 22, marginBottom: 26 },
+  signpostAbout: { marginBottom: 30 },
+  signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
+  signpostMore: { alignSelf: "center" },
   blurAboutLead: { fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 16, textTransform: "uppercase" },
   blurAboutText: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 11, lineHeight: 15.5, textTransform: "uppercase", marginTop: 10 },
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
