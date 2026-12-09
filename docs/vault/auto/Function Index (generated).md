@@ -5,7 +5,7 @@
 
 #generated
 
-**5156 functions** across **796 files**.
+**5159 functions** across **796 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -373,7 +373,7 @@
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcTitle** · fit · onLayout · photo
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
-- `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoHero** · **bentoNameLines** · **bentoTagLines** · **BentoTitle** · fit · onLayout
+- `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
