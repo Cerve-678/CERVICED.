@@ -1209,6 +1209,10 @@ export default function BrandingScreen({ navigation }: any) {
                 onDraggingChange={setSectionDragging}
               />
 
+              {/* Beside the order it splits: not at the foot of Layout, where
+                  it sat under every photo card and went unseen (owner, 2026-12-09). */}
+              {pageTabsSection}
+
               {portraitSection}
               {heroPhotosSection}
               {policyPicturesSection}
@@ -1406,7 +1410,6 @@ export default function BrandingScreen({ navigation }: any) {
             />
           )}
 
-          {part === 'layout' && pageTabsSection}
           {part === 'layout' && sectionTitlesSection}
           {part === 'layout' && selfieSignOffSection}
           {part === 'layout' && pageMotionSections}
