@@ -135,6 +135,7 @@ import { heroPhotoFramesOf } from "../../features/providers/HeroPhoto";
 import { heroPhotosForPage } from "../../features/providers/heroPhotos";
 import { pageJumpTargets, wantsSectionLinks } from "../../features/providers/page/jumpTargets";
 import { resolveBlockOrder } from "../../features/providers/page/sectionOrder";
+import { usePageTabs, usesPageTabs } from "../../features/providers/page/pageTabs";
 import { shouldShowBookingCta } from "../../features/providers/bookingCtaVisibility";
 import { openExternalBookingPage, waitUntilBackFromBrowser } from "../../features/providers/externalBookingLink";
 import {
@@ -1714,7 +1715,17 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // The Cover page style's bar of section links scrolls to these.
   const policiesSectionRef = useRef<ViewInstance>(null);
   const reviewsSectionRef = useRef<ViewInstance>(null);
-  const scrollToSection = useCallback((target: ViewInstance | null) => {
+  const policyPagesRef = useRef<ViewInstance>(null);
+  // Branding → Layout's Work and Services tabs: a jump to a section in the
+  // tab that isn't showing (or a closed card) shows it first.
+  const pageTabs = usePageTabs(usesPageTabs(pageStyle, isLinkOnly), {
+    services: servicesSectionRef,
+    reviews: reviewsSectionRef,
+    policies: policiesSectionRef,
+    policyPages: policyPagesRef,
+  });
+  const { reveal: revealSection, setTab: setPageTab } = pageTabs;
+  const scrollToSectionNow = useCallback((target: ViewInstance | null) => {
     const scrollNode = scrollRef.current;
     if (!scrollNode || !target) return;
     // Static UIManager.measureLayout with node handles, as the Services jump
@@ -1729,6 +1740,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       (_x: number, y: number) => scrollNode.scrollTo({ y: Math.max(y - 90, 0), animated: true }),
     );
   }, []);
+  const scrollToSection = useCallback((target: ViewInstance | null) => {
+    if (revealSection(target)) {
+      // Wait for the tab to be drawn before measuring where it is.
+      setTimeout(() => scrollToSectionNow(target), 80);
+      return;
+    }
+    scrollToSectionNow(target);
+  }, [revealSection, scrollToSectionNow]);
   // Studio's Book now, in its hero.
   const jumpToServices = useCallback(() => {
     Haptics.selectionAsync().catch(() => {});
@@ -2145,7 +2164,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const policyEdges = usePolicyEdgeColours(policyPages, savedPolicyEdges);
   // The page the story view is open on (the rings at the top), or null.
   const [policyStoryIndex, setPolicyStoryIndex] = useState<number | null>(null);
-  const policyPagesRef = useRef<ViewInstance>(null);
 
   // Cover's section links, only for sections this profile actually shows.
   const jumpTargets = useMemo(
@@ -3012,6 +3030,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       if (matchedCategories.size === 1) {
         setSelectedCategory([...matchedCategories][0]!);
       }
+      // On a page with Work and Services tabs, the price list is under Services.
+      setPageTab('services');
       setTimeout(() => {
         const scrollNode = scrollRef.current;
         const section = servicesSectionRef.current;
@@ -3037,7 +3057,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         );
       }, 350);
     },
-    [closeOffersPanel, provider, handleQuickBook, tryOpenExternalBooking],
+    [closeOffersPanel, provider, handleQuickBook, tryOpenExternalBooking, setPageTab],
   );
 
   const handleBook = useCallback((service: ServiceData) => {
@@ -4804,6 +4824,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
               onTopMeasured={provider.backgroundImage ? undefined : handleSheetTop}
+              pageTabs={pageTabs}
             />
           </ScrollView>
         </SafeAreaView>

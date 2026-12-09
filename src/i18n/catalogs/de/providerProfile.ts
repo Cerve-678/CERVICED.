@@ -751,6 +751,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.revealRiseHelp': "Jeder Teil steigt ein wenig auf und blendet sich ein.",
   'providerProfile.ui.revealUnfold': "Aufklappen",
   'providerProfile.ui.revealUnfoldHelp': "Jeder Teil klappt von seiner oberen Kante herunter an seinen Platz.",
+  'providerProfile.ui.pageTabs': 'Tabs für Arbeiten und Services',
+  'providerProfile.ui.pageTabsHelp': 'Deine Fotos, Bewertungen und Kontaktdaten unter Arbeiten, deine Preisliste unter Services. Der obere Teil deiner Seite bleibt, wie er ist.',
   'providerProfile.sectionOrder.title': 'Reihenfolge deiner Seite',
   'providerProfile.sectionOrder.help': 'Halten und ziehen. Der obere Teil deiner Seite bleibt, wie er ist.',
   'providerProfile.sectionOrder.reset': 'Zurück zu {style}s Reihenfolge',

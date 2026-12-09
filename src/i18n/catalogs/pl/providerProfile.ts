@@ -763,6 +763,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.revealRiseHelp': "Każda część lekko się unosi i pojawia.",
   'providerProfile.ui.revealUnfold': "Rozkładanie",
   'providerProfile.ui.revealUnfoldHelp': "Każda część opada na swoje miejsce od górnej krawędzi.",
+  'providerProfile.ui.pageTabs': 'Zakładki Prace i Usługi',
+  'providerProfile.ui.pageTabsHelp': 'Twoje zdjęcia, opinie i kontakt w zakładce Prace, cennik w zakładce Usługi. Góra strony zostaje bez zmian.',
   'providerProfile.sectionOrder.title': 'Kolejność twojej strony',
   'providerProfile.sectionOrder.help': 'Przytrzymaj i przeciągnij. Górna część strony zostaje bez zmian.',
   'providerProfile.sectionOrder.reset': 'Wróć do kolejności stylu {style}',

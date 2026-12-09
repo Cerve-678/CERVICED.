@@ -587,8 +587,12 @@ export const STYLE_EXTRA_PART: Partial<Record<PageStyleKey, string>> = {
   typeset: 'script',
 };
 
-/** The ninth theme part when the selfie sign-off is on, on any style. */
+/** The tenth theme part when the selfie sign-off is on, on any style. */
 const SELFIES_PART = 'selfies';
+
+/** The eleventh theme part when the page is split into Work and Services
+ *  tabs under its top, on any style (owner, 2026-12-09). */
+const PAGE_TABS_PART = 'tabs';
 
 export function encodeThemeKey(
   base: string,
@@ -615,15 +619,19 @@ export function encodeThemeKey(
    *  style. Written as a tenth part (the ninth left empty when there's no
    *  lettering), so an older build reads every other part as before. */
   selfies = false,
-  /** Branding → Layout's page intro (constants/pageMotion). Written as an
-   *  eleventh part, the ninth and tenth left empty when unused, so an older
+  /** Branding → Layout's Work and Services tabs, on any style. Written as an
+   *  eleventh part (the ninth and tenth left empty when unused), so an older
+   *  build reads every other part as before and shows the page in one. */
+  pageTabs = false,
+  /** Branding → Layout's page intro (constants/pageMotion). Written as a
+   *  twelfth part, the parts before it left empty when unused, so an older
    *  build reads every other part as before and opens the page still. */
   intro: PageIntro = DEFAULT_PAGE_INTRO,
-  /** Branding → Layout's rest-of-the-page reveal, a twelfth part after the intro. */
+  /** Branding → Layout's rest-of-the-page reveal, a thirteenth part after the intro. */
   reveal: PageReveal = DEFAULT_PAGE_REVEAL,
 ): string {
   const moving = intro !== DEFAULT_PAGE_INTRO || reveal !== DEFAULT_PAGE_REVEAL;
-  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies || moving) {
+  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies || pageTabs || moving) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
@@ -631,9 +639,10 @@ export function encodeThemeKey(
         : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
     if (moving) {
-      const eleven = `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${intro}`;
-      return reveal !== DEFAULT_PAGE_REVEAL ? `${eleven}|${reveal}` : eleven;
+      const twelve = `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${pageTabs ? PAGE_TABS_PART : ''}|${intro}`;
+      return reveal !== DEFAULT_PAGE_REVEAL ? `${twelve}|${reveal}` : twelve;
     }
+    if (pageTabs) return `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${PAGE_TABS_PART}`;
     if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
     return nameCase ? `${eight}|${nameCase}` : eight;
   }
@@ -673,6 +682,8 @@ export function parseThemeKey(key: string | null | undefined): {
   nameCase: NameCase | null;
   /** The selfie sign-off at the foot of the page is on. */
   selfies: boolean;
+  /** The page is split into Work and Services tabs under its top. */
+  pageTabs: boolean;
   /** The intro that plays when a client opens the page. */
   intro: PageIntro;
   /** How the rest of the page arrives as the client scrolls. */
@@ -682,15 +693,15 @@ export function parseThemeKey(key: string | null | undefined): {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
+      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false, pageTabs: false,
       intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL,
     };
   }
   const parts = key.split('|');
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = parts;
-  // The intro and reveal are written as parts 11 and 12, but read from any
-  // part after the tenth, so a later part slotted in ahead of them (the Work
-  // and Services tabs were being built at the same time) can't lose them.
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth, eleventh] = parts;
+  // The intro and reveal are written as parts 12 and 13, after the tabs, but
+  // read from any part after the tenth, so a part slotted in ahead of them
+  // later can't lose them.
   const later = parts.slice(10);
   const intro = later.find(isPageIntro);
   const reveal = later.find(isPageReveal);
@@ -713,6 +724,7 @@ export function parseThemeKey(key: string | null | undefined): {
     // Outline had the sign-off as its seventh part on 2026-12-08, before it
     // went to every style; a page saved then still has it on.
     selfies: tenth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
+    pageTabs: eleventh === PAGE_TABS_PART,
     intro: isPageIntro(intro) ? intro : DEFAULT_PAGE_INTRO,
     reveal: isPageReveal(reveal) ? reveal : DEFAULT_PAGE_REVEAL,
   };
