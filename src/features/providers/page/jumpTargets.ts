@@ -15,9 +15,9 @@ export interface PageJumpTarget {
 
 /** Whether a style links to its sections: Cover's jump bar, Lounge's ruled
  *  links, Planner's diary tabs (owner, 2026-12-01: the tabs need words) and
- *  Bento's pill over its photo. */
+ *  Bento's and Arc's pills. */
 export function wantsSectionLinks(style: PageStyle): boolean {
-  return style.jumpBar || style.hero === 'plannerCover' || style.hero === 'bentoTop';
+  return style.jumpBar || style.hero === 'plannerCover' || style.hero === 'bentoTop' || style.hero === 'arcTop';
 }
 
 /**

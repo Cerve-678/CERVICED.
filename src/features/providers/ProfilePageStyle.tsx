@@ -41,6 +41,7 @@ import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
 import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
+import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -717,6 +718,11 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "arcCaps":
+      // Arc: condensed capitals, centred. Policies' title sits beside its
+      // questions instead (arcQuestions), so here it's only what readers hear.
+      if (section === "policies" && !custom) return <View {...a11y} accessible style={headingStyles.arcHidden} />;
+      return <ArcTitle title={title} ink={ink} />;
     case "bentoCaps":
       // Bento: big condensed capitals in their colour, on the left.
       return <BentoTitle title={title} colour={isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(palette.accent, palette.background).title : accent} />;
@@ -1911,6 +1917,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "arcPlans") {
+    // Arc: three across like price plans, each a card with a fine edge.
+    return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "bentoMenu") {
     // Bento: the picked service in full under the box, in a rounded outline.
     const line = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? bentoColours(colours.accent, colours.sheet).line : sheetInk(colours.sheet).text;
@@ -2302,7 +2312,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2388,6 +2398,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "arcQuestions") {
+    // Arc: the title big on the left, each policy a line that opens.
+    return <ArcQuestions title={PAGE_SECTION_TITLES.policies} rows={rows} ink={ink.text} sub={ink.sub} />;
   }
 
   if (layout === "bentoTiles") {
@@ -3250,6 +3265,7 @@ function AccordionPolicies({
 }
 
 const headingStyles = StyleSheet.create({
+  arcHidden: { height: 0, overflow: "hidden" },
   // Velvet: the pill and its two weights of caps.
   velvetPill: { alignSelf: "center", borderWidth: 1.2, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
   velvetText: { fontSize: 13, lineHeight: 18, letterSpacing: 1.2 },

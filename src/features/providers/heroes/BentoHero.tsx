@@ -225,7 +225,7 @@ export function BentoAbout({
         {children}
         {onBook ? (
           <TouchableOpacity onPress={onBook} activeOpacity={0.85} accessibilityRole="button" style={[styles.aboutBook, { backgroundColor: accent }]}>
-            <Text style={[styles.aboutBookText, { color: ink }]}>{tr("discover.page.bentoBookTreatment")}</Text>
+            <Text style={[styles.aboutBookText, { color: ink }]}>{tr("discover.page.bookATreatment")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>

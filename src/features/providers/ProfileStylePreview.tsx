@@ -340,7 +340,9 @@ export function ProfileStylePreview({
   const arches = pageStyle.serviceLayout === "archTiles";
   // Custom's The Works: two across, with no photos.
   const works = pageStyle.serviceLayout === "works";
-  const tiles = pageStyle.serviceLayout === "tiles" || arches || works;
+  // Arc: side by side like price plans.
+  const arcPlans = pageStyle.serviceLayout === "arcPlans";
+  const tiles = pageStyle.serviceLayout === "tiles" || arches || works || arcPlans;
   // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
   const looks = pageStyle.serviceLayout === "lookTiles";
   const photoCards = pageStyle.serviceLayout === "photoCards" || looks;
@@ -642,7 +644,7 @@ export function ProfileStylePreview({
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -681,7 +683,7 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows ? services[index].name.toUpperCase() : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows || arcPlans ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                   {slots
@@ -1150,6 +1152,7 @@ const styles = StyleSheet.create({
   backdropPrice: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },
   backdropBook: { alignSelf: "flex-start", marginTop: 8 },
   glamName: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 13, lineHeight: 18 },
+  arcName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   bookSoftBox: { borderRadius: 7 },
   statementName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 18 },
   headlineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 24, marginVertical: -3, letterSpacing: 0.2 },

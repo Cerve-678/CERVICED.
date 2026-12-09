@@ -616,7 +616,7 @@ export const discover = {
   'discover.page.glamBasedIn': 'Based in {place}',
   'discover.page.glamTagMe': 'Tag me.',
   'discover.page.bentoFullMenu': 'See the full menu',
-  'discover.page.bentoBookTreatment': 'Book a treatment',
+  'discover.page.bookATreatment': 'Book a treatment',
   'discover.page.selfieThanks': 'Thank you for booking with me',
   'discover.page.selfieTag': 'Tag me to be featured',
   'discover.page.selfieLove': 'I love your selfies',

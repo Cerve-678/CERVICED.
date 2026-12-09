@@ -18,6 +18,7 @@ import { ModalSafeAreaProvider } from "../../components/ModalSafeAreaProvider";
 import TabIcon from "../../components/TabIcon";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
 import type { WeeklyOpeningHoursDay } from "../../services/AvailabilityService";
+import { ArcHoursTrack, ArcPhotoArc, ARC_PHOTO_LIMIT } from "./heroes/ArcHero";
 import type { DbPortfolioItem } from "../../types/database";
 import type { ProviderReviewItem } from "./reviewPresentation";
 import { HalftoneScreen } from "./heroes/GazetteHero";
@@ -192,6 +193,14 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   if (!openingHours || openingHours.length === 0) return null;
   const ink = sectionInk(palette);
   const today = new Date().getDay();
+  // Arc: each day a stop along a dotted track, open days in the accent.
+  if (palette.pageStyle?.arcPage) {
+    return (
+      <PageSection section="hours" palette={palette} style={sectionStyle}>
+        <ArcHoursTrack days={openingHours} ink={ink.text} sub={ink.sub} accent={sectionAccent(palette, 3)} closedLabel={tr('discover.profile.closed')} />
+      </PageSection>
+    );
+  }
   // Velvet: each day a pill of brushed metal, no box.
   if (palette.pageStyle?.metalRows) {
     const metalInk = velvetMetalInk(palette.accent);
@@ -932,6 +941,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const stairs = palette.pageStyle?.photoLayout === "stairs";
   // Desktop: three across as square files, a file name under each.
   const files = palette.pageStyle?.photoLayout === "files";
+  // Arc: the photos fanned along a curve, the title and See all under them.
+  const arcPhotos = palette.pageStyle?.photoLayout === "arc";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -948,7 +959,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
-  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : INLINE_PORTFOLIO_LIMIT;
+  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : INLINE_PORTFOLIO_LIMIT;
   const seeAll = !swipe && !spotlightRail && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
@@ -963,7 +974,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   return (
     <View style={[styles.portfolioSection, pourBandStyle(palette)]}>
       {divider ? <SectionDivider divider={divider} accent={palette.accent} /> : null}
-      {framed ? null : (
+      {framed || arcPhotos ? null : (
       <View style={styles.portfolioHeading}>
         {/* Classic's Portfolio title has always sat on the page in Bakbak, not
             inside a card, so it keeps its own Text; a page style draws its
@@ -984,7 +995,26 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = portfolioWall ? (
+      const body = arcPhotos ? (
+        <View>
+          <ArcPhotoArc
+            uris={items.slice(0, ARC_PHOTO_LIMIT).map(item => item.image_url)}
+            captions={items.slice(0, ARC_PHOTO_LIMIT).map(item => item.caption ?? "")}
+            onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+          />
+          <PageSectionHeading section="portfolio" palette={palette} />
+          {items.length > ARC_PHOTO_LIMIT ? (
+            <TouchableOpacity
+              onPress={() => setShowAll(true)}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              style={[styles.arcSeeAll, { backgroundColor: palette.accent }]}
+            >
+              <Text style={[styles.arcSeeAllText, { color: onAccentInk(palette.accent).text }]}>{`${tr('common.seeAll')} ${items.length}`.toUpperCase()}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : portfolioWall ? (
         <View style={styles.portfolioWall}>
           {items.slice(0, PORTFOLIO_WALL_LIMIT).map((item, index) => (
             <TouchableOpacity
@@ -1356,6 +1386,8 @@ const styles = StyleSheet.create({
   statementGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
   statementCell: { width: "50%", flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 },
   statementCellText: { flex: 1, minWidth: 0 },
+  arcSeeAll: { alignSelf: "center", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: -2 },
+  arcSeeAllText: { fontFamily: "Montserrat-Medium", fontSize: 11, letterSpacing: 0.4 },
   hazeDot: { width: 24, height: 24, borderRadius: 12 },
   hazeText: { fontSize: 10.5, lineHeight: 15, letterSpacing: 0.9 },
   compactHoursRow: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, gap: 2 },
