@@ -32,8 +32,8 @@ export function arcOnAccent(accent: string): string {
   return isDarkColor(accent) ? "#FFFFFF" : "#121212";
 }
 
-/** How Arc's name is spaced: a little tight, as on the reference. */
-const ARC_NAME_SPACING = -0.4;
+/** How Arc's name is spaced: a little open, so the condensed capitals breathe (owner, 2026-12-09). */
+export const ARC_NAME_SPACING = 1.5;
 
 /**
  * The name as Arc sets it: two lines when it has two words or more, as even
