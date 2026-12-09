@@ -586,8 +586,12 @@ export const STYLE_EXTRA_PART: Partial<Record<PageStyleKey, string>> = {
   typeset: 'script',
 };
 
-/** The ninth theme part when the selfie sign-off is on, on any style. */
+/** The tenth theme part when the selfie sign-off is on, on any style. */
 const SELFIES_PART = 'selfies';
+
+/** The eleventh theme part when the page is split into Work and Services
+ *  tabs under its top, on any style (owner, 2026-12-09). */
+const PAGE_TABS_PART = 'tabs';
 
 export function encodeThemeKey(
   base: string,
@@ -614,14 +618,19 @@ export function encodeThemeKey(
    *  style. Written as a tenth part (the ninth left empty when there's no
    *  lettering), so an older build reads every other part as before. */
   selfies = false,
+  /** Branding → Layout's Work and Services tabs, on any style. Written as an
+   *  eleventh part (the ninth and tenth left empty when unused), so an older
+   *  build reads every other part as before and shows the page in one. */
+  pageTabs = false,
 ): string {
-  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies) {
+  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies || pageTabs) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
         : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
+    if (pageTabs) return `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${PAGE_TABS_PART}`;
     if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
     return nameCase ? `${eight}|${nameCase}` : eight;
   }
@@ -661,15 +670,17 @@ export function parseThemeKey(key: string | null | undefined): {
   nameCase: NameCase | null;
   /** The selfie sign-off at the foot of the page is on. */
   selfies: boolean;
+  /** The page is split into Work and Services tabs under its top. */
+  pageTabs: boolean;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
+      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false, pageTabs: false,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth, eleventh] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
@@ -689,6 +700,7 @@ export function parseThemeKey(key: string | null | undefined): {
     // Outline had the sign-off as its seventh part on 2026-12-08, before it
     // went to every style; a page saved then still has it on.
     selfies: tenth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
+    pageTabs: eleventh === PAGE_TABS_PART,
   };
 }
 

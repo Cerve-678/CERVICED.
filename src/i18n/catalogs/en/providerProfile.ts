@@ -733,6 +733,8 @@ export const providerProfile = {
   'providerProfile.ui.layout': 'Layout',
   'providerProfile.ui.selfieSignOff': 'Selfie sign-off',
   'providerProfile.ui.selfieSignOffHelp': 'Asks clients to tag you, at the very bottom of your page.',
+  'providerProfile.ui.pageTabs': 'Work and Services tabs',
+  'providerProfile.ui.pageTabsHelp': 'Your photos, reviews and contact under Work, your price list under Services. The top of your page stays as it is.',
   'providerProfile.sectionOrder.title': 'Order of your page',
   'providerProfile.sectionOrder.help': 'Hold and drag. The top of your page stays as it is.',
   'providerProfile.sectionOrder.reset': 'Back to how {style} sets it',
