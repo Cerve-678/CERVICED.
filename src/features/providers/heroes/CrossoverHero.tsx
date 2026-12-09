@@ -209,7 +209,7 @@ export function CrossoverHero({
   // The name in the accent where it reads clearly on the top; where it
   // doesn't (a top in a shade of the accent), the top's own ink.
   const nameColour = contrastRatio(accent, groundColour) >= 3 ? accent : heroText;
-  const area = location.split(",")[0]?.trim() ?? "";
+  const place = location.trim();
   const nameSize = name.length <= 10 ? 48 : name.length <= 18 ? 38 : 30;
   const circle = (index: number) => {
     const uri = uris[index];
@@ -243,10 +243,10 @@ export function CrossoverHero({
             {letterName(name, "upper", nameCase)}
           </Text>
           {phrase ? <Text style={[styles.what, { color: nameColour }]} numberOfLines={2}>{phrase.toUpperCase()}</Text> : null}
-          {area || tick ? (
+          {place || tick ? (
             <View style={styles.pin}>
-              {area ? <Ionicons name="location-sharp" size={11} color={heroText} /> : null}
-              {area ? <Text style={[styles.pinText, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text> : null}
+              {place ? <Ionicons name="location-sharp" size={11} color={heroText} /> : null}
+              {place ? <Text style={[styles.pinText, { color: heroText }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}
               {tick}
             </View>
           ) : null}
