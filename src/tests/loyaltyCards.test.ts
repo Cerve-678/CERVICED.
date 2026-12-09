@@ -9,7 +9,6 @@ import {
   loyaltyOfferLine,
   loyaltyProgressLine,
   loyaltyRewardPhrase,
-  loyaltyStampHint,
 } from '../features/loyalty/loyaltyPresentation';
 import { validateLoyaltyCardForm, type LoyaltyCardForm } from '../features/loyalty/loyaltyCardForm';
 import { contrastRatio, PROVIDER_THEMES } from '../constants/providerThemes';
@@ -47,13 +46,20 @@ describe('loyalty wording', () => {
 
   it('spells the offer out', () => {
     expect(loyaltyOfferLine(10, 'amount', 15)).toBe('After 10 visits, £15 off your next booking.');
-    expect(loyaltyStampHint('Amara', false)).toBe('You get a stamp each time Amara marks a visit done.');
   });
 
   it('takes the first letter of the artist\'s name for her mark', () => {
     expect(loyaltyMarkInitial('lashes by amara')).toBe('L');
     expect(loyaltyMarkInitial('  9 Nails ')).toBe('9');
     expect(loyaltyMarkInitial('✨')).toBe('•');
+  });
+});
+
+describe('where clients see a loyalty card', () => {
+  it('is in Rewards and the cart, never on the artist\'s page', () => {
+    expect(read('src/features/providers/page/ProviderPageServices.tsx')).not.toMatch(/loyalty/i);
+    expect(read('src/screens/client/ProviderProfileScreen.tsx')).not.toMatch(/loyalty/i);
+    expect(fs.existsSync(path.join(__dirname, '..', 'features', 'loyalty', 'ProviderPageLoyaltyCard.tsx'))).toBe(false);
   });
 });
 

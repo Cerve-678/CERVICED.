@@ -52,12 +52,6 @@ export function loyaltyOfferLine(
   return `After ${visitsRequired} visits, ${loyaltyRewardPhrase(rewardType, rewardValue, rewardCap)} your next booking.`;
 }
 
-/** The small line under the card on her page. */
-export function loyaltyStampHint(providerName: string, kept: boolean): string {
-  const how = `You get a stamp each time ${providerName} marks a visit done.`;
-  return kept ? `It's in your Rewards. ${how}` : how;
-}
-
 /** The artist's initial for the "mark" look. */
 export function loyaltyMarkInitial(providerName: string): string {
   const letter = providerName.trim().match(/[A-Za-z0-9]/);
