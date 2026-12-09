@@ -40,6 +40,7 @@ import { VelvetCurtain } from "./heroes/VelvetHero";
 import { SpotlightSatin } from "./heroes/SpotlightHero";
 import { BarePageWash } from "./page/BarePageWash";
 import { HazeBackdrop } from "./heroes/HazeHero";
+import { BentoBox } from "./heroes/BentoHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
 import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
@@ -614,6 +615,18 @@ export function ProfileStylePreview({
             </ScrollView>
           ))}
         </View>
+      )) : pageStyle.serviceLayout === "bentoMenu" ? zone("services", "Services", (
+        // Bento: the box of tiles; Branding shows the look, not their menu.
+        <BentoBox
+          services={services.length > 0
+            ? services.map((service, index) => ({ id: index, name: service.name, price: previewPrice(service.price).replace(/^£/, "") }))
+            : [0, 1, 2, 3].map(index => ({ id: index, name: "", price: "" }))}
+          pickedId={null}
+          onPick={noop}
+          menuLabel={tr("discover.page.bentoFullMenu")}
+          accent={accent}
+          page={OP.bg}
+        />
       )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
         <BlurView
           key={index}

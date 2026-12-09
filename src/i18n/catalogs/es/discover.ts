@@ -599,6 +599,8 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.glamChooseService': 'Elige tu servicio abajo',
   'discover.page.glamBasedIn': 'Estoy en {place}',
   'discover.page.glamTagMe': 'Etiquétame.',
+  'discover.page.bentoFullMenu': 'Ver el menú completo',
+  'discover.page.bentoBookTreatment': 'Reservar un tratamiento',
   'discover.page.selfieThanks': 'Gracias por reservar conmigo',
   'discover.page.selfieTag': 'Etiquétame y te destaco',
   'discover.page.selfieLove': 'Me encantan tus selfies',

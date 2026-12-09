@@ -40,6 +40,7 @@ import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
+import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -716,6 +717,9 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "bentoCaps":
+      // Bento: big condensed capitals in their colour, on the left.
+      return <BentoTitle title={title} colour={isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(palette.accent, palette.background).title : accent} />;
     case "hazePair":
       // Haze: a small light word over big thin capitals, hung from a hairline.
       return <HazeTitle section={section} custom={custom} title={title} ink={ink} sub={sheetInk(palette.background).sub} rule={hazeRule(ink)} />;
@@ -1907,6 +1911,11 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "bentoMenu") {
+    // Bento: the picked service in full under the box, in a rounded outline.
+    const line = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? bentoColours(colours.accent, colours.sheet).line : sheetInk(colours.sheet).text;
+    return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: line, borderRadius: 20, marginTop: 8, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "hazeMenu") {
     // Haze: two across, straight on the blurred page, with no box.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2293,7 +2302,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2377,6 +2386,39 @@ function PolicyRowsLayout({
             </View>
           </View>
         ))}
+      </View>
+    );
+  }
+
+  if (layout === "bentoTiles") {
+    // Bento: outlined tiles two across, each "1/" over the policy's name and
+    // its words, with a soft glow and a heart in their colour mixed in.
+    const colours = isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(palette.accent, palette.background) : null;
+    const line = colours?.line ?? page.text;
+    const soft = colours?.soft ?? ink.sub;
+    return (
+      <View style={policyStyles.bentoGrid}>
+        {bentoPolicyCells(rows).map((cell, index) =>
+          cell.kind === "glow" ? (
+            <View key="glow" style={policyStyles.bentoCell}><BentoGlow accent={palette.accent} /></View>
+          ) : cell.kind === "heart" ? (
+            <View key="heart" style={policyStyles.bentoCell}><BentoHeart colour={colours?.title ?? palette.accent} /></View>
+          ) : (
+            <View key={cell.row.label} style={[policyStyles.bentoCell, policyStyles.bentoTile, { borderColor: line }]}>
+              <Text style={[policyStyles.bentoNumber, { color: ink.text }]}>{`${cell.number}/`}</Text>
+              <Text style={[policyStyles.bentoLabel, { color: ink.text }]}>{cell.row.label.toLowerCase()}</Text>
+              <Text style={[policyStyles.bentoValue, { color: soft }]}>{cell.row.value}</Text>
+              {cell.row.notes?.map(note => (
+                <Text key={note} style={[policyStyles.bentoValue, { color: soft }]}>{note}</Text>
+              ))}
+              {cell.row.tag ? (
+                <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                  <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{cell.row.tag}</Text>
+                </View>
+              ) : null}
+            </View>
+          ),
+        )}
       </View>
     );
   }
@@ -3623,6 +3665,12 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   centredCell: { alignItems: "center" },
   centredText: { textAlign: "center" },
+  bentoGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  bentoCell: { width: "48.8%", minHeight: 112 },
+  bentoTile: { borderWidth: 1.5, borderRadius: 20, padding: 12, justifyContent: "flex-end" },
+  bentoNumber: { fontFamily: "Montserrat-ExtraBold", fontSize: 12, lineHeight: 15 },
+  bentoLabel: { fontFamily: "Montserrat-ExtraBold", fontSize: 11.5, lineHeight: 15 },
+  bentoValue: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, marginTop: 3 },
   hazeGrid: { flexDirection: "row", flexWrap: "wrap" },
   hazeCell: { width: "50%", alignItems: "center", paddingHorizontal: 10, paddingTop: 8, paddingBottom: 14 },
   hazeCellLeft: { borderRightWidth: StyleSheet.hairlineWidth * 2 },
