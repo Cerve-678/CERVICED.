@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  Claude session — applying 20261209100000_check_in_loyalty_line (2026-12-09)
 ```
 
 ### Applied 2026-12-08 (artist loyalty cards)
