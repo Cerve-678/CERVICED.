@@ -49,6 +49,7 @@ import { CallingCardHero } from "./heroes/CallingCardHero";
 import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
+import { StatementHero } from "./heroes/StatementHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1931,6 +1932,19 @@ function ProfileHeroLayoutBody({
           about={about}
           details={details}
           onBookNow={onBookNow}
+        />
+      );
+
+    case "statementTop":
+      // Statement: the name very heavy on the left, its last word underlined
+      // with a full stop, what they do spaced under it (heroes/StatementHero).
+      return (
+        <StatementHero
+          name={name}
+          kicker={kicker}
+          heroText={heroText}
+          details={details}
+          pickedNameStyle={pickedName(52)}
         />
       );
 

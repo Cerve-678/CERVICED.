@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
+import { StatementAbout } from "../heroes/StatementHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { ExpandableAboutText } from "../ExpandableAboutText";
@@ -52,6 +53,7 @@ import {
   ProviderAdditionalInfoSection,
   ProviderContactSection,
   ProviderHoursContactPair,
+  ProviderIconHoursContact,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -477,6 +479,24 @@ function ProviderPageSheetInner({
                       </AboutWithPortrait>
                     </AccentBandSection>
                   </View>
+                ) : pageStyle.hero === "statementTop" ? (
+                  // Statement: their About beside a tall photo of them, under
+                  // "YOUR LASH ARTIST" and their name in script, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <StatementAbout uri={provider.portraitUrl} name={provider.displayName} kicker={palette.heroKicker} ink={sectionInk(aboutPalette).text}>
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.statementAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </StatementAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : !pageStyle.aboutInHero ? (
                   <View ref={aboutCardRef} collapsable={false}>
                     <PageSection section="about" palette={aboutPalette}>
@@ -652,7 +672,17 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.pairedHoursContact ? (
+      pageStyle.iconHoursContact ? (
+              // Statement: one section, each line beside an icon in a solid circle.
+              <ProviderIconHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.pairedHoursContact ? (
               // Collage: Contact and Opening hours side by side in ink tiles.
               <ProviderHoursContactPair
                 contact={contactDetails}
@@ -870,6 +900,10 @@ const styles = StyleSheet.create({
   },
   centredServicesHeading: { alignItems: "center" },
   centredAbout: { textAlign: "center" },
+  // Statement: the About on the page, its words centred and airy as on wispylash's.
+  statementAbout: { marginBottom: 30 },
+  statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
+  statementMore: { alignSelf: "center" },
   // Crossover: bbukks's About, widely spaced in the accent.
   spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {

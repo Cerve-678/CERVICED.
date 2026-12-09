@@ -41,6 +41,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "nameLine",         // Typeset and Serenade: the logo at the left edge
   "headlineTop",      // Headline: the logo at the left edge
   "letterhead",       // Letterhead: the initial at the left edge
+  "statementTop",     // Statement: the name at the left edge, very big
 ]);
 
 /**

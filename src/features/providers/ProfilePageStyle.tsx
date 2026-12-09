@@ -37,6 +37,7 @@ import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./he
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
+import { StatementTitle } from "./heroes/StatementHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -713,6 +714,9 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "statementPair":
+      // Statement: a heavy capital word with a big script word over its foot.
+      return <StatementTitle section={section} custom={custom} title={title} ink={ink} />;
     case "crossCaps":
       // Crossover: heavy caps with a handwritten word in the accent written through them.
       return <CrossoverTitle section={section} custom={custom} ink={ink} accent={accent} sheet={palette.background} label={title} />;
@@ -1887,6 +1891,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "statementRows") {
+    // Statement: each service a row on the page under a thick rule in the ink.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 2, borderTopColor: sheetInk(colours.sheet).text, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "inkRows") {
     // Collage: each service a rounded box in their accent.
     return { ...flat, backgroundColor: inkRowBox(colours.accent, colours.sheet), borderRadius: 12, elevation: 0 };
@@ -2261,7 +2269,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2343,6 +2351,30 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "boldIcons") {
+    // Statement: two-up and centred, a bold icon over the label in heavy
+    // caps and the policy small under it, like wispylash's booking policies.
+    return (
+      <View style={[policyStyles.grid, policyStyles.boldGrid]}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.cell, policyStyles.boldCell]}>
+            <Ionicons name={row.icon} size={34} color={ink.text} />
+            <Text style={[policyStyles.boldLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.boldValue, { color: ink.sub }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.boldValue, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </View>
@@ -3513,6 +3545,10 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   centredCell: { alignItems: "center" },
   centredText: { textAlign: "center" },
+  boldGrid: { rowGap: 20 },
+  boldCell: { alignItems: "center", paddingHorizontal: 6 },
+  boldLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 17, letterSpacing: 0.2, textAlign: "center", marginTop: 6, marginBottom: 4 },
+  boldValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10.5, lineHeight: 15, textAlign: "center" },
   iconPairCell: { alignItems: "center", gap: 8, paddingVertical: 6 },
   iconPairLabel: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, letterSpacing: 2.2, textAlign: "center" },
   iconPairBody: { flexDirection: "row", alignItems: "center", gap: 8 },
