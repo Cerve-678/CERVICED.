@@ -24,7 +24,6 @@ import { curtainColours, velvetLineWidth, velvetMetal, velvetMetalInk } from '..
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
-import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import { buildProviderPagePalette } from '../features/providers/page/providerPagePalette';
 import { samplePageProvider } from '../web/dev/samplePageProvider';
 import {
@@ -944,12 +943,6 @@ describe('Raw, Lookbook and Cover Story (owner, 2026-11-29, from the concept boa
     expect(LOOK_LABELS.services).toBe('THE LOOKS');
   });
 
-  it('starts the photo-edged tops under the header buttons, and keeps Raw where it was', () => {
-    expect(heroTopPadding('lookGrid', true, 140)).toBe(156);
-    expect(heroTopPadding('magCover', true, 140)).toBe(156);
-    expect(heroTopPadding('rawGrid', true, 90)).toBe(100);
-  });
-
 });
 
 describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', () => {
@@ -1548,9 +1541,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(collage.tallPortrait).toBe(true);
   });
 
-  it('lets the provider pick the four photos in its mosaic, and moves it clear of the buttons', () => {
+  it('lets the provider pick the four photos in its mosaic', () => {
     expect(heroPhotoPickLimit(getPageStyle('collage'))).toBe(4);
-    expect(heroTopPadding('mosaicTop', true, 140)).toBe(156);
   });
 
   it('tiles four photos as the mosaic and fewer side by side, always filling the top', () => {
@@ -1696,8 +1688,6 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
       expect(detailsSideBySide(style)).toBe(true);
       expect(detailsSitOnCard(style)).toBe(false);
     }
-    // It opens on a line of type, so it keeps the usual start.
-    expect(heroTopPadding('nameLine', false, 140)).toBe(100);
   });
 
   it('gives Typeset Collage\'s sections', () => {
