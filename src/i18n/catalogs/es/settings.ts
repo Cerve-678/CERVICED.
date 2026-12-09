@@ -139,8 +139,6 @@ export const settings: AreaCatalog<typeof en> = {
   'providerAccount.myBusiness.inbox.sub': 'Consultas y mensajes de clientes',
   'providerAccount.myBusiness.history.title': 'Historial de reservas',
   'providerAccount.myBusiness.history.sub': 'Ver reservas pasadas',
-  'providerAccount.myBusiness.loyalty.title': 'Tarjeta de fidelidad',
-  'providerAccount.myBusiness.loyalty.sub': 'Tu tarjeta de sellos',
 
   'providerAccount.pref.darkMode': 'Modo oscuro',
 
