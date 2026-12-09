@@ -8,6 +8,7 @@ import NotificationsScreen from '../../../screens/shared/NotificationsScreen';
 import ProviderInboxScreen from '../../../screens/provider/ProviderInboxScreen';
 import ProviderConversationScreen from '../../../screens/provider/ProviderConversationScreen';
 import ProviderPromotionsScreen from '../../../screens/provider/ProviderPromotionsScreen';
+import ProviderLoyaltyCardScreen from '../../../screens/provider/ProviderLoyaltyCardScreen';
 import ProviderClienteleScreen from '../../../screens/provider/ProviderClienteleScreen';
 import ProviderInfoPackScreen from '../../../screens/provider/ProviderInfoPackScreen';
 import ProviderScheduleScreen from '../../../screens/provider/ProviderScheduleScreen';
@@ -92,6 +93,11 @@ export default function ProviderHomeNavigator({ linkOnly = false }: { linkOnly?:
         name="Promotions"
         component={ProviderPromotionsScreen}
         options={{ headerShown: false, presentation: 'card' }}
+      />
+      <ProviderHomeStack.Screen
+        name="LoyaltyCard"
+        component={ProviderLoyaltyCardScreen}
+        options={{ headerShown: true, title: 'Loyalty card', headerBackTitle: 'Back', headerTransparent: true }}
       />
       <ProviderHomeStack.Screen
         name="Clientele"

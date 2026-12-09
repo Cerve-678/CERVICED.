@@ -26,10 +26,12 @@ export function paymentMethodLabel(booking: Pick<ConfirmedBooking, 'paymentMetho
 
 export function calculateBookingPaymentBreakdown(booking: ConfirmedBooking) {
   const servicePrice = booking.price || 0;
-  // A promo code's discount is already taken off price; the receipt lists the
-  // service at its full price with the discount as its own line.
+  // A promo code's or a loyalty reward's discount is already taken off price;
+  // the receipt lists the service at its full price with each discount as its
+  // own line. The two never share a booking.
   const promoDiscount = Math.max(0, booking.promoDiscount ?? 0);
-  const listPrice = servicePrice + promoDiscount;
+  const loyaltyDiscount = Math.max(0, booking.loyaltyDiscount ?? 0);
+  const listPrice = servicePrice + promoDiscount + loyaltyDiscount;
   const addOnsTotal = booking.addOns?.reduce((sum, addOn) => sum + (addOn.price || 0), 0) || 0;
   const subtotal = servicePrice + addOnsTotal;
   const serviceCharge = booking.serviceCharge ?? 0;
@@ -74,6 +76,7 @@ export function calculateBookingPaymentBreakdown(booking: ConfirmedBooking) {
   return {
     servicePrice,
     promoDiscount,
+    loyaltyDiscount,
     listPrice,
     addOnsTotal,
     subtotal,

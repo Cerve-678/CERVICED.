@@ -17,9 +17,13 @@ import Icon from '../../components/IconLibrary';
 import {
   getClientPointsBalance,
   getClientPointsHistory,
+  getMyLoyaltyCards,
   ClientPointsLedgerEntry,
   ClientPointsReason,
 } from '../../services/databaseService';
+import type { LoyaltyCardProgress } from '../../types/loyalty';
+import { LoyaltyCardView } from '../../features/loyalty/LoyaltyCardView';
+import { loyaltyProgressLine } from '../../features/loyalty/loyaltyPresentation';
 import { timeAgo } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { tr } from '../../i18n';
@@ -53,10 +57,21 @@ export default function PointsScreen({ navigation }: any) {
   const [loadError, setLoadError] = useState(false);
   const [balance, setBalance] = useState(0);
   const [history, setHistory] = useState<ClientPointsLedgerEntry[]>([]);
+  // Artists' loyalty cards. Loaded alongside points but on their own, so one
+  // failing never hides the other.
+  const [cards, setCards] = useState<LoyaltyCardProgress[]>([]);
+  const [cardsError, setCardsError] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
+      getMyLoyaltyCards()
+        .then(c => { if (!cancelled) { setCards(c); setCardsError(false); } })
+        .catch(error => {
+          if (cancelled) return;
+          logger.error('Failed to load loyalty cards:', error);
+          setCardsError(true);
+        });
       const load = async () => {
         try {
           setLoading(true);
@@ -122,6 +137,39 @@ export default function PointsScreen({ navigation }: any) {
           </Text>
         </View>
 
+        {/* Artists' loyalty cards (features/loyalty) */}
+        {(cards.length > 0 || cardsError) && (
+          <>
+            <Text style={[styles.section, { color: P.accentText }]}>YOUR CARDS</Text>
+            {cardsError && cards.length === 0 ? (
+              <Text style={[styles.rowDesc, { color: P.sub, marginBottom: 16 }]}>
+                Your loyalty cards couldn’t load. Come back to this page to try again.
+              </Text>
+            ) : (
+              cards.map(card => (
+                <View key={card.membershipId} style={styles.cardWrap}>
+                  <LoyaltyCardView
+                    look={card.look}
+                    providerName={card.providerName}
+                    providerLogoUrl={card.providerLogoUrl}
+                    profileTheme={card.profileTheme}
+                    accentColor={card.accentColor}
+                    visitsRequired={card.visitsRequired}
+                    stamps={card.stamps}
+                    rewardType={card.rewardType}
+                    rewardValue={card.rewardValue}
+                    rewardCap={card.rewardCap}
+                    rewardReady={card.readyRewardIds.length > 0}
+                  />
+                  <Text style={[styles.cardLine, { color: P.sub }]}>
+                    {loyaltyProgressLine(card.stamps, card.visitsRequired, card.rewardType, card.rewardValue, card.rewardCap, card.readyRewardIds.length, card.providerName)}
+                  </Text>
+                </View>
+              ))
+            )}
+          </>
+        )}
+
         {/* How to earn */}
         <Text style={[styles.section, { color: P.accentText }]}>HOW TO EARN</Text>
         {EARN_WAYS.map(way => (
@@ -186,6 +234,8 @@ const styles = StyleSheet.create({
   balancePts: { fontSize: 14, letterSpacing: 1 },
   balanceHint: { fontSize: 12, marginTop: 6 },
   section: { fontSize: 12, letterSpacing: 2, marginBottom: 12 },
+  cardWrap: { marginBottom: 20 },
+  cardLine: { fontSize: 12, lineHeight: 17, marginTop: 8, paddingHorizontal: 4 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

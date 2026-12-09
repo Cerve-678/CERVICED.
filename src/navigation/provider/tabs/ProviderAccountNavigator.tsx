@@ -22,6 +22,7 @@ import AdminCreatedAccountsScreen from '../../../screens/shared/AdminCreatedAcco
 import AdminListingNudgesScreen from '../../../screens/shared/AdminListingNudgesScreen';
 import ProviderAnalyticsScreen from '../../../screens/provider/ProviderAnalyticsScreen';
 import ProviderPromotionsScreen from '../../../screens/provider/ProviderPromotionsScreen';
+import ProviderLoyaltyCardScreen from '../../../screens/provider/ProviderLoyaltyCardScreen';
 import ProviderClienteleScreen from '../../../screens/provider/ProviderClienteleScreen';
 import ProviderScheduleScreen from '../../../screens/provider/ProviderScheduleScreen';
 import AddBookingScreen from '../../../screens/provider/AddBookingScreen';
@@ -158,6 +159,11 @@ export default function ProviderAccountNavigator() {
         name="Promotions"
         component={ProviderPromotionsScreen}
         options={{ headerShown: false }}
+      />
+      <ProviderAccountStack.Screen
+        name="LoyaltyCard"
+        component={ProviderLoyaltyCardScreen}
+        options={{ headerShown: true, title: 'Loyalty card', headerBackTitle: 'Back', headerTransparent: true }}
       />
 
       <ProviderAccountStack.Screen

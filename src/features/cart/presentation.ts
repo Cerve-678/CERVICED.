@@ -98,6 +98,9 @@ const CART_ISSUE_KEYS = {
   // A waitlist slot's hold ran out. Its time can't be changed, and the
   // client has come off that waitlist, so removing it is the only fix.
   waitlistHoldEnded: 'cart.issue.waitlistHoldEnded',
+  // An artist's loyalty reward takes the whole checkout to £0, which a card
+  // can't be charged. prepare_checkout refuses it, so it's flagged first.
+  loyaltyCoversAll: 'cart.issue.loyaltyCoversAll',
   bookingFailed: 'cart.issue.bookingFailed',
 } as const satisfies Record<string, TranslationKey>;
 

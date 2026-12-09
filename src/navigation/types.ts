@@ -136,6 +136,7 @@ export type ProviderBeccaStackParamList = {
     clientName: string;
   };
   Promotions: undefined;
+  LoyaltyCard: undefined;
   InfoPacks: undefined;
   ProviderIntakeForm:
     | { bookingId: string; clientUserId: string; serviceName: string; formId?: string }
@@ -305,6 +306,7 @@ export type ProviderHomeStackParamList = {
     clientName: string;
   };
   Promotions: undefined;
+  LoyaltyCard: undefined;
   InfoPacks: undefined;
   Clientele: undefined;
 };
@@ -329,6 +331,7 @@ export type ProviderServicesStackParamList = {
   // profile beneath it — same reasoning as ProviderSchedule below.
   BookingDetail: { bookingId: string; booking?: any; groupSiblings?: any[] };
   Promotions: undefined;
+  LoyaltyCard: undefined;
   InfoPacks: undefined;
   Clientele: undefined;
   // My Profile → Recent activity → See all opens History → All.
@@ -388,6 +391,7 @@ export type ProviderAccountStackParamList = {
   BookingHistory: { initialTab?: 'history' | 'todo' } | undefined;
   Analytics: undefined;
   Promotions: undefined;
+  LoyaltyCard: undefined;
   InfoPacks: undefined;
   Clientele: undefined;
   ProviderSchedule: undefined;
