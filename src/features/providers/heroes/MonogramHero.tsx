@@ -283,7 +283,7 @@ export function LetterheadHero({
   const size = letterheadNameSize(name, width, ratio, nameCase);
   const line = Math.round(size * 1.05);
   const mark = full.height > 0 ? scaleMonogramLayout(full, (line * (second ? 2 : 1)) / full.height) : full;
-  const area = location.split(",")[0]?.trim() ?? "";
+  const place = location.trim();
   return (
     <View style={styles.letterWrap} onLayout={onLayout}>
       {/* The row is always there, so the name is always read out; it's drawn once its width is known. */}
@@ -307,7 +307,7 @@ export function LetterheadHero({
       <View style={[styles.letterRule, { backgroundColor: heroSub }]} />
       <View style={styles.letterFacts}>
         <Text style={[styles.letterFact, { color: heroSub }]} numberOfLines={1}>{kicker.toUpperCase()}</Text>
-        <Text style={[styles.letterFact, styles.letterFactRight, { color: heroSub }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+        <Text style={[styles.letterFact, styles.letterFactRight, { color: heroSub }]} numberOfLines={1}>{place.toUpperCase()}</Text>
       </View>
       <View style={styles.details}>{details}</View>
     </View>

@@ -33,8 +33,8 @@ export function MercuryHero({
   tick: React.ReactNode;
 }) {
   const nameCase = useHeroNameCase();
-  const area = location.split(",")[0]?.trim() ?? "";
-  const line = [kicker, area].filter(Boolean).join(" · ").toUpperCase();
+  const place = location.trim();
+  const line = [kicker, place].filter(Boolean).join(" · ").toUpperCase();
   return (
     <View style={styles.wrap}>
       {/* Drops of mercury round the name; decoration only. */}

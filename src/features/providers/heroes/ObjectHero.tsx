@@ -109,7 +109,7 @@ export function ObjectHero({
   pickedNameStyle: TextStyle | null;
 }) {
   const nameCase = useHeroNameCase();
-  const area = location.split(",")[0]?.trim() ?? "";
+  const place = location.trim();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const { lines, size: laidOutSize, scriptSize } = objectNameLayout(name, width, nameCase);
@@ -143,7 +143,7 @@ export function ObjectHero({
     <View style={styles.wrap}>
       <View style={styles.topRow}>
         <View style={styles.logo}>{renderLogo(34)}</View>
-        {area ? <Text style={[styles.small, { color: heroText }]} numberOfLines={1}>{area.toUpperCase()}</Text> : null}
+        {place ? <Text style={[styles.small, { color: heroText }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}
       </View>
       <View style={styles.name} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0
