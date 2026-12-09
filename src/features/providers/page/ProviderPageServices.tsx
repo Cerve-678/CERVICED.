@@ -360,6 +360,9 @@ function ProviderPageServicesInner({
   const serviceInkRows = pageStyle.serviceLayout === "inkRows";
   // Headline: no photos, the name and the price in Anton capitals, the length in spaced caps.
   const serviceHeadline = pageStyle.serviceLayout === "headlineRows";
+  // Statement: no photos, the name in heavy caps over its length and price,
+  // a thick ink rule over each row and under the last.
+  const serviceStatement = pageStyle.serviceLayout === "statementRows";
   // Spotlight: no photos, the name in a serif, the price in italic in the accent.
   const serviceSatin = pageStyle.serviceLayout === "satinMenu";
   // Moodboard: no photos; the name in a serif and the price in light type, a
@@ -371,7 +374,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceSatin || serviceGallery;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceSatin || serviceGallery;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -389,6 +392,8 @@ function ProviderPageServicesInner({
   // Capsule: a full pill in the page's ink, the word in lowercase; each
   // service a capsule, taking turns in the accent's tint and their card colour.
   const darkPillButtons = pageStyle.buttonShape === "darkPill";
+  // Statement: a full pill in the page's ink, "Book" as written, in the page's colour.
+  const inkPillButtons = pageStyle.buttonShape === "inkPill";
   const capsuleServices = pageStyle.cards === "capsule";
   // What each service's card is filled with, when it's a solid colour: the
   // style's card (Collage's accent box, Planner's white slot, Riviera's
@@ -493,6 +498,7 @@ function ProviderPageServicesInner({
               serviceInsertCards && insertCardTilt(serviceIndex),
               squareCards && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
+              serviceStatement && serviceIndex === services.length - 1 && { borderBottomWidth: 2, borderBottomColor: TV.text },
             ]}
           >
             {serviceSurfaceStyle ? null : (
@@ -628,8 +634,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -698,11 +704,14 @@ function ProviderPageServicesInner({
                   )}
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
                     {serviceSlots ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength]}>
-                      {serviceHeadline || serviceGallery ? service.duration.toUpperCase() : service.duration}
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, serviceStatement && styles.statementLength]}>
+                      {serviceHeadline || serviceGallery
+                        ? service.duration.toUpperCase()
+                        // Statement: the length and price on one small line.
+                        : serviceStatement ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -795,6 +804,7 @@ function ProviderPageServicesInner({
                             { borderColor: fullyBooked ? TV.border : glowLine, shadowColor: adaptiveAccentColor, shadowOpacity: glowDark && !fullyBooked ? 1 : 0 },
                           ],
                           darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
+                          inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
                           dollButtons && !fullyBooked && styles.dollButton,
@@ -827,6 +837,7 @@ function ProviderPageServicesInner({
                             shopBoxButtons && [styles.shopBoxButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: isDarkColor(TV.text) ? "#FAF8F3" : "#26241F" }],
+                            inkPillButtons && !fullyBooked && [styles.inkPillButtonText, { color: OP.bg }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -1402,6 +1413,8 @@ const styles = StyleSheet.create({
   closedButtonText: { fontSize: 10, lineHeight: 13, letterSpacing: 0.6, textAlign: "center" },
   darkPillButton: { borderRadius: 999, paddingHorizontal: 20, shadowOpacity: 0, elevation: 0 },
   darkPillButtonText: { fontFamily: "Figtree-SemiBold", fontSize: 13 },
+  inkPillButton: { borderRadius: 999, paddingHorizontal: 16, shadowOpacity: 0, elevation: 0 },
+  inkPillButtonText: { fontFamily: "Figtree-SemiBold", fontSize: 12.5, letterSpacing: 0.2 },
   captionPillButton: { backgroundColor: "transparent", borderWidth: 1, borderRadius: 999, shadowOpacity: 0, elevation: 0 },
   captionPillButtonText: { fontFamily: "Jost-Light", fontSize: 11, letterSpacing: 3, textTransform: "uppercase" },
   taggedRow: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -1479,6 +1492,8 @@ const styles = StyleSheet.create({
   serviceNameSatin: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   satinPrice: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 20, lineHeight: 30, marginTop: -4, marginBottom: -4, letterSpacing: 0.2 },
+  serviceNameStatement: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19, letterSpacing: 0 },
+  statementLength: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5 },
   headlineLength: { fontSize: 10.5, letterSpacing: 1.6 },
   headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 18, lineHeight: 27, marginVertical: -4 },
   serviceNameInk: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },

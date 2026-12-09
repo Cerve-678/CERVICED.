@@ -260,7 +260,8 @@ type ContactDetails = {
   tiktok: string;
 };
 
-type ContactRow = { label: string; value: string; url: string | null; publicLink: boolean };
+type ContactKind = "location" | "phone" | "whatsapp" | "email" | "instagram" | "website" | "tiktok";
+type ContactRow = { kind: ContactKind; label: string; value: string; url: string | null; publicLink: boolean };
 
 /** The contact rows the provider filled in, in the order the page lists them. */
 function contactRowsOf(contact: ContactDetails): ContactRow[] {
@@ -268,16 +269,16 @@ function contactRowsOf(contact: ContactDetails): ContactRow[] {
   const websiteUrl = normalizeExternalBookingUrl(contact.website);
   return ([
     contact.location
-      ? { label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
+      ? { kind: "location", label: tr('discover.profile.contactRow.location'), value: contact.locationMapUrl ? `${contact.location} ›` : contact.location, url: contact.locationMapUrl, publicLink: true }
       : null,
-    contact.phone ? { label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
-    contact.whatsapp ? { label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
-    contact.email ? { label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
-    contact.instagram ? { label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
-    websiteUrl ? { label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
+    contact.phone ? { kind: "phone", label: tr('discover.profile.contactRow.phone'), value: tr('discover.profile.contactAction.message'), url: `sms:${contact.phone.replace(/\s/g, "")}`, publicLink: false } : null,
+    contact.whatsapp ? { kind: "whatsapp", label: "WhatsApp", value: "Open ›", url: `https://wa.me/${contact.whatsapp.replace(/[^0-9+]/g, "")}`, publicLink: false } : null,
+    contact.email ? { kind: "email", label: tr('discover.profile.contactRow.email'), value: tr('discover.profile.contactAction.send'), url: `mailto:${contact.email}`, publicLink: false } : null,
+    contact.instagram ? { kind: "instagram", label: "Instagram", value: `@${contact.instagram} ›`, url: `https://instagram.com/${contact.instagram}`, publicLink: true } : null,
+    websiteUrl ? { kind: "website", label: tr('discover.profile.contactRow.website'), value: tr('discover.profile.contactAction.visit'), url: websiteUrl, publicLink: true } : null,
     // Last, as in Get In Touch (providerContactOptions), so the card and the
     // sheet list the same ways in the same order.
-    contact.tiktok ? { label: "TikTok", value: `@${contact.tiktok} ›`, url: `https://tiktok.com/@${contact.tiktok}`, publicLink: true } : null,
+    contact.tiktok ? { kind: "tiktok", label: "TikTok", value: `@${contact.tiktok} ›`, url: `https://tiktok.com/@${contact.tiktok}`, publicLink: true } : null,
   ] as (ContactRow | null)[]).filter((row): row is ContactRow => row != null);
 }
 
@@ -355,6 +356,104 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
       >
         <Text style={[styles.contactButtonText, { color: onAccentInk(palette.accent).text }]}>{tr('discover.profile.getInTouch')}</Text>
       </TouchableOpacity>
+    </PageSection>
+  );
+});
+
+/** Statement's icon for each way to get in touch, drawn in the page's
+ *  colour on a solid circle of the ink. */
+const STATEMENT_CONTACT_ICONS: Record<ContactKind, React.ComponentProps<typeof Ionicons>["name"]> = {
+  location: "location",
+  phone: "call",
+  whatsapp: "logo-whatsapp",
+  email: "mail",
+  instagram: "logo-instagram",
+  website: "globe-outline",
+  tiktok: "logo-tiktok",
+};
+
+/** What Statement writes beside each icon: the area, the handle, or the
+ *  plain name of the way in (an address or number stays behind its link). */
+function statementContactText(row: ContactRow): string {
+  if (row.kind === "location" || row.kind === "instagram" || row.kind === "tiktok") return row.value.replace(/\s*›$/, "");
+  return row.label;
+}
+
+/**
+ * Statement (from the wispylashlondon page, owner 2026-12-09): Contact and
+ * Opening hours as one section under "CONTACT / Information". The hours come
+ * first, one run of days a line, then the ways to get in touch two across,
+ * each beside its icon in a solid circle of the ink, ending on a message here
+ * in the app.
+ */
+export const ProviderIconHoursContact = React.memo(function ProviderIconHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const rows = contactRowsOf(contact);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const dot = (icon: React.ComponentProps<typeof Ionicons>["name"]) => (
+    <View style={[styles.statementDot, { backgroundColor: ink.text }]}>
+      <Ionicons name={icon} size={17} color={palette.background} />
+    </View>
+  );
+  const text = [styles.statementText, { color: ink.text }];
+  return (
+    <PageSection section="contact" palette={palette}>
+      {runs.length > 0 ? (
+        <View style={styles.statementHours} accessible accessibilityLabel={`${tr('discover.profile.openingHours')}: ${runs.map(run => `${run.label} ${run.isOpen ? run.hours : tr('discover.profile.closed')}`).join(", ")}`}>
+          {dot("time")}
+          <View style={styles.statementLines}>
+            {runs.map(run => (
+              <Text key={run.label} style={text}>
+                {`${run.label} · ${run.isOpen ? run.hours : tr('discover.profile.closed')}`.toUpperCase()}
+              </Text>
+            ))}
+          </View>
+        </View>
+      ) : null}
+      <View style={styles.statementGrid}>
+        {rows.map(row => {
+          const content = (
+            <>
+              {dot(STATEMENT_CONTACT_ICONS[row.kind])}
+              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{statementContactText(row)}</Text>
+            </>
+          );
+          return row.url ? (
+            <TouchableOpacity
+              key={row.kind}
+              style={styles.statementCell}
+              onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
+              activeOpacity={0.75}
+              accessibilityRole="link"
+              accessibilityLabel={`${row.label}: ${statementContactText(row)}`}
+            >
+              {content}
+            </TouchableOpacity>
+          ) : (
+            <View key={row.kind} style={styles.statementCell}>{content}</View>
+          );
+        })}
+        <TouchableOpacity style={styles.statementCell} onPress={onGetInTouch} activeOpacity={0.75} accessibilityRole="button">
+          {dot("chatbubble")}
+          <Text style={[text, styles.statementCellText]}>{tr('discover.page.messageLabel')}</Text>
+        </TouchableOpacity>
+      </View>
     </PageSection>
   );
 });
@@ -1144,6 +1243,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   lastRow: { borderBottomWidth: 0 },
+  // Statement: each line beside an icon in a solid circle of the ink.
+  statementDot: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  statementHours: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 16 },
+  statementLines: { flex: 1, minWidth: 0, gap: 2 },
+  statementText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 13, lineHeight: 18 },
+  statementGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
+  statementCell: { width: "50%", flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 },
+  statementCellText: { flex: 1, minWidth: 0 },
   compactHoursRow: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, gap: 2 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
   // Velvet: a pill of brushed metal, the words in spaced caps.

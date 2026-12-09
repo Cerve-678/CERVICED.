@@ -184,6 +184,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
   headline: { lead: 'the menu', text: 'SERVICES.' },
+  statement: { lead: 'Service', text: 'BOOK A' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -455,6 +456,17 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
           </View>
         );
+      case 'statementRows':
+        // Statement: a heavy name over a small line, a thick ink rule over it, an ink pill.
+        return (
+          <View style={[mini.menuLine, { borderTopWidth: 2, borderTopColor: ink, paddingTop: 4 }]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={[mini.bar, { width: '55%', height: 5, backgroundColor: ink }]} />
+              <View style={[mini.bar, { width: '35%', backgroundColor: withAlpha(ink, 0.4) }]} />
+            </View>
+            <View style={[mini.statementBook, { backgroundColor: ink }]} />
+          </View>
+        );
       case 'headlineRows':
         // Headline: a condensed caps name, the price beside it, a fine rule under.
         return (
@@ -714,6 +726,14 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View>
             <Text style={[mini.spotScript, { color: accent }]}>{heading.lead}</Text>
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'statementPair':
+        // Statement: a heavy capital word with a big script word over its foot.
+        return (
+          <View style={mini.statementTitle}>
+            <Text style={[mini.statementTitleCaps, { color: ink }]}>{heading.text}</Text>
+            <Text style={[mini.statementTitleScript, { color: ink }]}>{heading.lead}</Text>
           </View>
         );
       case 'headlineCaps':
@@ -1084,6 +1104,18 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
+          </View>
+        ) : style.hero === 'statementTop' ? (
+          // Statement: the name very heavy on the left, its last word underlined with a full stop.
+          <View style={mini.statementHero}>
+            <Text style={[mini.statementName, { color: ink }]} numberOfLines={1}>YOUR</Text>
+            <View style={mini.statementUnderRow}>
+              <View style={{ borderBottomWidth: 2.5, borderBottomColor: ink }}>
+                <Text style={[mini.statementName, { color: ink }]} numberOfLines={1}>NAME</Text>
+              </View>
+              <Text style={[mini.statementName, { color: ink }]}>.</Text>
+            </View>
+            <Text style={[mini.statementTag, { color: ink }]} numberOfLines={1}>LASHES & BROWS</Text>
           </View>
         ) : style.hero === 'crossoverTop' ? (
           // Crossover: the name in a big serif in the accent beside two overlapping circles.
@@ -1764,6 +1796,14 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  statementHero: { flex: 1, justifyContent: 'center', paddingHorizontal: 12 },
+  statementName: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, lineHeight: 24, letterSpacing: -0.5 },
+  statementUnderRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  statementTag: { fontFamily: 'Archivo-ExtraBold', fontSize: 6.5, letterSpacing: 1.2, marginTop: 5 },
+  statementTitle: { alignItems: 'center' },
+  statementTitleCaps: { fontFamily: 'Archivo-ExtraBold', fontSize: 12, lineHeight: 14 },
+  statementTitleScript: { fontFamily: 'Parisienne-Regular', fontSize: 20, lineHeight: 30, marginTop: -12, marginBottom: -8, paddingHorizontal: 6 },
+  statementBook: { width: 22, height: 10, borderRadius: 5, marginLeft: 6 },
   headlineHero: { flex: 1, alignItems: 'center', paddingTop: 10, overflow: 'hidden' },
   headlineCaps: { fontFamily: 'Anton-Regular', fontSize: 30, lineHeight: 44, marginTop: -8, marginBottom: -8 },
   headlineScript: { position: 'absolute', top: 6, left: 22, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 34, paddingHorizontal: 4, transform: [{ rotate: '-7deg' }] },
