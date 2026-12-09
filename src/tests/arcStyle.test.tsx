@@ -10,6 +10,7 @@ import {
   arcDay,
   arcLede,
   arcNameLines,
+  ARC_NAME_SPACING,
   arcPhotoPlaces,
 } from '../features/providers/heroes/ArcHero';
 import { antonStackLine, antonWidth } from '../features/providers/heroes/antonFit';
@@ -65,8 +66,13 @@ describe('Arc (owner, 2026-12-09, after the Pixel Rebels site)', () => {
   it('fits a name with wide letters inside the page instead of running off it (owner, 2026-12-09)', () => {
     for (const name of ['MWAH MAKEUP', 'WOW BROWS & LASHES MANCHESTER', 'MMMMMMMMMMMM']) {
       const { lines, size } = arcNameLines(name, 358);
-      for (const line of lines) expect(antonWidth(line, size, -0.4)).toBeLessThanOrEqual(358);
+      // iOS also spaces after the last letter, so count one more gap than antonWidth does.
+      for (const line of lines) expect(antonWidth(line, size, ARC_NAME_SPACING) + ARC_NAME_SPACING).toBeLessThanOrEqual(358);
     }
+  });
+
+  it('spaces the letters of the name a little apart (owner, 2026-12-09)', () => {
+    expect(ARC_NAME_SPACING).toBeGreaterThan(0);
   });
 
   it("gives each line of the name Anton's full height, so the tops of its capitals are never cut", () => {
