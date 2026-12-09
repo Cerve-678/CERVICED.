@@ -28,6 +28,7 @@ import {
 } from './pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, encodeCustomChoices, parseCustomChoices, type CustomChoices } from './customPageStyle';
 import { isNameCase, type NameCase } from './nameCase';
+import { DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL, isPageIntro, isPageReveal, type PageIntro, type PageReveal } from './pageMotion';
 // Default beige content backdrop — matches the app background.
 import type { TranslationKey } from '../i18n/types';
 import { tr } from '../i18n/translate';
@@ -614,14 +615,25 @@ export function encodeThemeKey(
    *  style. Written as a tenth part (the ninth left empty when there's no
    *  lettering), so an older build reads every other part as before. */
   selfies = false,
+  /** Branding → Layout's page intro (constants/pageMotion). Written as an
+   *  eleventh part, the ninth and tenth left empty when unused, so an older
+   *  build reads every other part as before and opens the page still. */
+  intro: PageIntro = DEFAULT_PAGE_INTRO,
+  /** Branding → Layout's rest-of-the-page reveal, a twelfth part after the intro. */
+  reveal: PageReveal = DEFAULT_PAGE_REVEAL,
 ): string {
-  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies) {
+  const moving = intro !== DEFAULT_PAGE_INTRO || reveal !== DEFAULT_PAGE_REVEAL;
+  if (motion !== DEFAULT_HERO_MOTION || nameCase || selfies || moving) {
     const seventh = pageStyle === 'custom'
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
         : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
+    if (moving) {
+      const eleven = `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${intro}`;
+      return reveal !== DEFAULT_PAGE_REVEAL ? `${eleven}|${reveal}` : eleven;
+    }
     if (selfies) return `${eight}|${nameCase ?? ''}|${SELFIES_PART}`;
     return nameCase ? `${eight}|${nameCase}` : eight;
   }
@@ -661,15 +673,20 @@ export function parseThemeKey(key: string | null | undefined): {
   nameCase: NameCase | null;
   /** The selfie sign-off at the foot of the page is on. */
   selfies: boolean;
+  /** The intro that plays when a client opens the page. */
+  intro: PageIntro;
+  /** How the rest of the page arrives as the client scrolls. */
+  reveal: PageReveal;
 } {
   if (!key) {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
       monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
+      intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth, intro, reveal] = key.split('|');
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {
@@ -689,6 +706,8 @@ export function parseThemeKey(key: string | null | undefined): {
     // Outline had the sign-off as its seventh part on 2026-12-08, before it
     // went to every style; a page saved then still has it on.
     selfies: tenth === SELFIES_PART || (validPageStyle === 'outline' && custom === SELFIES_PART),
+    intro: isPageIntro(intro) ? intro : DEFAULT_PAGE_INTRO,
+    reveal: isPageReveal(reveal) ? reveal : DEFAULT_PAGE_REVEAL,
   };
 }
 
