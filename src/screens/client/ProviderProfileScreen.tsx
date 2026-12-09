@@ -3894,8 +3894,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           // "Book" tap has nothing in this map, so `initial` is undefined.
           initial={bookingSheetInitial}
           onSubmit={(result) => selectedService && handleBookingSheetSubmit(selectedService, result)}
-          adaptiveAccentColor={adaptiveAccentColor}
-          backgroundColor={OP.card}
+          adaptiveAccentColor={palette.bookingSheetAccent}
+          backgroundColor={palette.bookingSheetColour}
           providerIdentifier={
             providerDbId ?? provider?.displayName ?? provider?.providerName ?? ""
           }
@@ -3913,8 +3913,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           services={multiBookingServices}
           initialAddOnsByService={addOnsBySelectedService}
           onSubmit={handleMultiBookingSheetSubmit}
-          adaptiveAccentColor={adaptiveAccentColor}
-          backgroundColor={OP.card}
+          adaptiveAccentColor={palette.bookingSheetAccent}
+          backgroundColor={palette.bookingSheetColour}
           providerIdentifier={
             providerDbId ?? provider?.displayName ?? provider?.providerName ?? ""
           }

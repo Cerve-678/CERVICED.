@@ -24,6 +24,7 @@ import type { ProviderProfileData } from "../profileTypes";
 import { resolveBlockOrder, sectionSlots } from "./sectionOrder";
 import { getPageStyle, policyPicturePlacement } from "../../../constants/pageStyles";
 import {
+  accentOnLightSurfaces,
   accentOnSheet,
   isDarkColor,
   parseThemeKey,
@@ -92,6 +93,15 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   const adaptiveAccentColor = pageStyle.barePage && isSolidHex(readableAccent) && isSolidHex(OP.bg)
     ? accentOnSheet(readableAccent, OP.bg, 3)
     : readableAccent;
+  // The booking sheets, in the app and on the website. On a veil page the
+  // card is the dark glass's fixed colour, so every artist got the same
+  // brown sheet; there it takes their own content-area colour instead
+  // (owner, 2026-12-09), with their accent made to show on it. Every other
+  // style keeps the card colour and the page's accent.
+  const bookingSheetColour = veilTheme ? baseTheme.bg : OP.card;
+  const bookingSheetAccent = veilTheme && isSolidHex(rawAccentColor)
+    ? accentOnLightSurfaces(rawAccentColor, bookingSheetColour, bookingSheetColour)
+    : adaptiveAccentColor;
   // Recommend's badge on the logo wears this page's colours.
   const recommendBadgeTheme: RecommendBadgeTheme = {
     card: OP.card,
@@ -212,6 +222,8 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     policyLook,
     policyPlacement,
     adaptiveAccentColor,
+    bookingSheetColour,
+    bookingSheetAccent,
     recommendBadgeTheme,
     cardBg,
     cardBlurTint,

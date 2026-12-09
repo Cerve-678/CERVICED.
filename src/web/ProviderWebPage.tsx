@@ -574,8 +574,8 @@ function ProviderWebPageContent({
             service={sheetService}
             initial={sheetInitial}
             onSubmit={submitBookingSheet}
-            adaptiveAccentColor={adaptiveAccentColor}
-            backgroundColor={OP.card}
+            adaptiveAccentColor={palette.bookingSheetAccent}
+            backgroundColor={palette.bookingSheetColour}
             providerIdentifier={providerDbId}
             providerDisplayName={provider.displayName || provider.providerName}
             providerKey={provider.providerName}
@@ -590,8 +590,8 @@ function ProviderWebPageContent({
             animationType={sheetAnimation}
             onShow={checkoutShown}
             providerName={provider.displayName || provider.providerName}
-            accentColor={adaptiveAccentColor}
-            backgroundColor={OP.card}
+            accentColor={palette.bookingSheetAccent}
+            backgroundColor={palette.bookingSheetColour}
             onChange={changeBooking}
             onClose={closeCheckout}
             locked={checkoutLocked}
