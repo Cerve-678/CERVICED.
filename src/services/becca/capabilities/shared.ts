@@ -170,6 +170,9 @@ export interface ProximityResult<T> {
    * nothing would let a plain list pass as a proximity-sorted one.
    */
   note: string;
+  /** Each provider's distance in km, in the same order, when `ranked`; null
+   *  for one with no map point. */
+  km?: (number | null)[];
 }
 
 /**
@@ -227,6 +230,7 @@ export async function sortByProximity<
 
   return {
     providers: withDistance.map((entry) => entry.p),
+    km: withDistance.map((entry) => entry.km),
     ranked: true,
     note:
       location.source === "saved-place" && location.placeLabel

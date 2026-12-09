@@ -25,6 +25,23 @@ export function placeInAsk(message: string): AskPlace | null {
   return { label: sentenceCase(phrase), terms };
 }
 
+/**
+ * placeInAsk, or failing that a place the app's lists don't have but where
+ * someone actually is: "lashes in Dublin" (19 listings there) is a place
+ * because a location says Dublin. "in a rush" names no one's location, so
+ * it still isn't one.
+ */
+export function placeInAskOrLocations(message: string, locations: (string | null)[]): AskPlace | null {
+  const known = placeInAsk(message);
+  if (known) return known;
+  const phrase = parseSearchQuery(message.replace(/[?!.,]+\s*$/g, "")).locationPhrase?.trim();
+  if (!phrase || phrase.length < 3) return null;
+  const word = new RegExp(`\\b${escapeRegExp(phrase.toLowerCase())}\\b`);
+  return locations.some((where) => !!where && word.test(where.toLowerCase()))
+    ? { label: sentenceCase(phrase), terms: [phrase] }
+    : null;
+}
+
 /** "south london" → "South London"; anything with a capital is left as typed. */
 function sentenceCase(phrase: string): string {
   if (phrase !== phrase.toLowerCase()) return phrase;

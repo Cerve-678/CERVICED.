@@ -529,6 +529,17 @@ filler") is read off the live menus: `resolveServiceFromMenus` in
 matches (rank ≥ 0.9). `discover.find` then checks each provider's menu for
 the words as usual.
 
+`discover.find` also knows the directory listings Search shows as "Not on
+CERVICED yet" (`getDirectoryListings`, matched in `listingMatches.ts` by
+treatment and place, the way Search matches them). They're listed only with
+somewhere to look: in the place named, or within 10 miles for "near me";
+otherwise the reply gives their count and asks for an area. They come after
+the people bookable here, open their listing page on tap, and never join
+`providers`, so a follow-up can't land on one. A budget, audience or walk-in
+ask leaves them out (they have no such data). The wording mirrors the listing
+page's notice (`listingNotice`, Terms §6): not on CERVICED, booked on their
+own page, which CERVICED doesn't run.
+
 ### Not built yet — client
 
 | Missing | Why it matters | Backing function (exists) |
