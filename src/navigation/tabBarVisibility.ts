@@ -37,17 +37,10 @@ export const QUICK_ACCESS_ROUTES: readonly string[] = [
  * (owner, 2026-11-23); its message box sits at the foot of the screen.
  * The Setup checklist opened from My Profile's setup card, and the screens
  * its rows open (owner, 2026-12-02: no bottom nav there).
+ * The Loyalty card, opened from My Profile and from Promotions; its Save sits
+ * at the foot of the screen (owner, 2026-12-09: hide the bottom nav there).
  */
-export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = ['Branding', 'Payments', 'ProviderChat', 'SetupChecklist'];
-
-/**
- * Screens that always show the bottom nav while they are the one on screen,
- * whichever tab opened them and whatever sits under them, so the Settings and
- * Quick Access rules below don't hide it. The Loyalty card, which My Profile
- * and Promotions (a Quick Access screen) both open (owner, 2026-12-09: the
- * loyalty card should have the bottom nav).
- */
-export const ROUTES_WITH_TAB_BAR: readonly string[] = ['LoyaltyCard'];
+export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = ['Branding', 'Payments', 'ProviderChat', 'SetupChecklist', 'LoyaltyCard'];
 
 /**
  * Whether the bottom nav is hidden on `tab` when its stack holds `stack`
@@ -58,7 +51,6 @@ export function stackHidesTabBar(tab: string, stack: readonly string[]): boolean
   // Search is pushed from both client Home and Explore. Hide the bar only while
   // Search itself is focused; result screens keep their own visibility rules.
   if (stack[stack.length - 1] === 'Search') return true;
-  if (ROUTES_WITH_TAB_BAR.includes(stack[stack.length - 1] ?? '')) return false;
   if (stack.some(name => ROUTES_WITHOUT_TAB_BAR.includes(name))) return true;
   if (tab === SETTINGS_TAB) {
     const top = stack[stack.length - 1];
