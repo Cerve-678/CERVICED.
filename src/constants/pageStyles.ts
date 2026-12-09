@@ -479,6 +479,12 @@ export interface PageStyle {
    *  thank-you at the very foot of the page. Outline's on/off extra, so it's
    *  set by getPageStyle, never in PAGE_STYLES. */
   selfieSignOff?: boolean;
+  /** Under the style's own top, the page splits in two: the About and a row
+   *  of cards for the provider's notes, then Work (their photos, reviews,
+   *  hours and contact) and Services as tabs (page/pageTabs.ts). Branding →
+   *  Layout's switch, on any style, so it's set by getPageStyle, never in
+   *  PAGE_STYLES. */
+  pageTabs?: boolean;
   /** Contact and Opening hours as one section, each line beside its icon in
    *  a solid circle of the ink, the hours first and the rest two across (Statement). */
   iconHoursContact?: boolean;
@@ -1455,11 +1461,13 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false, pageTabs = false): PageStyle {
   const style = baseStyleFor(key, custom, monogram, styleExtra);
   const lettered = nameCase ? { ...style, nameCase } : style;
   // Branding → Layout's selfie sign-off, on any style (owner, 2026-12-08).
-  return selfies ? { ...lettered, selfieSignOff: true } : lettered;
+  const signed = selfies ? { ...lettered, selfieSignOff: true } : lettered;
+  // Branding → Layout's Work and Services tabs, on any style (owner, 2026-12-09).
+  return pageTabs ? { ...signed, pageTabs: true } : signed;
 }
 
 function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined, styleExtra: boolean): PageStyle {
