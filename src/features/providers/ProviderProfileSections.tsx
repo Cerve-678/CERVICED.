@@ -394,6 +394,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
   onOpenLink,
   onOpenPublicLink,
   onGetInTouch,
+  variant = "statement",
 }: {
   contact: ContactDetails;
   openingHours: WeeklyOpeningHoursDay[] | null;
@@ -401,18 +402,22 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
   onGetInTouch: () => void;
+  /** Haze (raehair): small white circles and small spaced capitals, and the
+   *  hours left to their own section. */
+  variant?: "statement" | "haze";
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const ink = sectionInk(palette);
+  const haze = variant === "haze";
   const rows = contactRowsOf(contact);
-  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const runs = !haze && openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
   const dot = (icon: React.ComponentProps<typeof Ionicons>["name"]) => (
-    <View style={[styles.statementDot, { backgroundColor: ink.text }]}>
-      <Ionicons name={icon} size={17} color={palette.background} />
+    <View style={[styles.statementDot, haze && styles.hazeDot, { backgroundColor: haze ? "#FFFFFF" : ink.text }]}>
+      <Ionicons name={icon} size={haze ? 13 : 17} color={haze ? "#8F8A8B" : palette.background} />
     </View>
   );
-  const text = [styles.statementText, { color: ink.text }];
+  const text = [styles.statementText, haze && styles.hazeText, { color: ink.text }];
   return (
     <PageSection section="contact" palette={palette}>
       {runs.length > 0 ? (
@@ -432,7 +437,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
           const content = (
             <>
               {dot(STATEMENT_CONTACT_ICONS[row.kind])}
-              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{contactLineText(row)}</Text>
+              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{haze ? contactLineText(row).toUpperCase() : contactLineText(row)}</Text>
             </>
           );
           return row.url ? (
@@ -452,7 +457,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
         })}
         <TouchableOpacity style={styles.statementCell} onPress={onGetInTouch} activeOpacity={0.75} accessibilityRole="button">
           {dot("chatbubble")}
-          <Text style={[text, styles.statementCellText]}>{tr('discover.page.messageLabel')}</Text>
+          <Text style={[text, styles.statementCellText]}>{haze ? tr('discover.page.messageLabel').toUpperCase() : tr('discover.page.messageLabel')}</Text>
         </TouchableOpacity>
       </View>
     </PageSection>
@@ -1351,6 +1356,8 @@ const styles = StyleSheet.create({
   statementGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
   statementCell: { width: "50%", flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 },
   statementCellText: { flex: 1, minWidth: 0 },
+  hazeDot: { width: 24, height: 24, borderRadius: 12 },
+  hazeText: { fontSize: 10.5, lineHeight: 15, letterSpacing: 0.9 },
   compactHoursRow: { borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 8, gap: 2 },
   hoursLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 12 },
   // Velvet: a pill of brushed metal, the words in spaced caps.

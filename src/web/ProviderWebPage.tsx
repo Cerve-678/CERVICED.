@@ -28,6 +28,7 @@ import { VeilBackdrop } from '../features/providers/heroes/SheerHero';
 import { VelvetCurtain } from '../features/providers/heroes/VelvetHero';
 import { SpotlightSatin } from '../features/providers/heroes/SpotlightHero';
 import { BarePageWash } from '../features/providers/page/BarePageWash';
+import { HazeBackdrop } from '../features/providers/heroes/HazeHero';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
@@ -484,7 +485,9 @@ function ProviderWebPageContent({
             />
           )}
           {palette.veilTheme ? <VeilBackdrop style={StyleSheet.absoluteFill} /> : null}
-          {pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} /> : null}
+          {pageStyle.hazePage ? (
+            <HazeBackdrop uri={heroPhotoUris[0] ?? provider.backgroundImage} colour={palette.OP.bg} accent={adaptiveAccentColor} />
+          ) : pageStyle.barePage ? <BarePageWash colour={palette.OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== 'serenade'} /> : null}
           {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           {pageStyle.satinPage ? <SpotlightSatin colour={palette.OP.bg} /> : null}
           <ScrollView

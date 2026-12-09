@@ -42,6 +42,7 @@ import { VeilBackdrop } from "../../features/providers/heroes/SheerHero";
 import { VelvetCurtain } from "../../features/providers/heroes/VelvetHero";
 import { SpotlightSatin } from "../../features/providers/heroes/SpotlightHero";
 import { BarePageWash } from "../../features/providers/page/BarePageWash";
+import { HazeBackdrop } from "../../features/providers/heroes/HazeHero";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
@@ -3835,7 +3836,10 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         {veilTheme ? <VeilBackdrop style={styles.heroImage} /> : null}
         {/* Velvet: a curtain of soft light down the whole page. */}
         {/* Typeset and Serenade: no content area; the background colour fills the page. */}
-        {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== "serenade"} style={styles.heroImage} /> : null}
+        {/* Haze: their photo blurred into soft colour behind the whole page. */}
+        {pageStyle.hazePage ? (
+          <HazeBackdrop uri={heroPhotoUris[0] ?? provider.backgroundImage} colour={OP.bg} accent={adaptiveAccentColor} style={styles.heroImage} />
+        ) : pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!provider.backgroundImage && pageStyle.key !== "serenade"} style={styles.heroImage} /> : null}
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? baseTheme.hero : baseTheme.hero} style={styles.heroImage} /> : null}
         {/* Spotlight: satin in the page colour down the whole page. */}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} style={styles.heroImage} /> : null}

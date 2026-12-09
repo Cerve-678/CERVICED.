@@ -51,6 +51,7 @@ import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
 import { GlamHero } from "./heroes/GlamHero";
+import { HazeHero } from "./heroes/HazeHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1935,6 +1936,10 @@ function ProfileHeroLayoutBody({
           onBookNow={onBookNow}
         />
       );
+
+    case "hazeTop":
+      // Haze: the first word big in thin capitals, the rest small under it (heroes/HazeHero).
+      return <HazeHero name={name} heroText={heroText} heroSub={heroSub} details={details} />;
 
     case "glamTop":
       // Glam: the name in silver capitals with a glint (heroes/GlamHero).

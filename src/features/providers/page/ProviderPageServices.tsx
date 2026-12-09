@@ -335,6 +335,8 @@ function ProviderPageServicesInner({
   const serviceWorks = pageStyle.serviceLayout === "works";
   // Letterhead: two across, no photos, the price big on top in a serif.
   const serviceGallery = pageStyle.serviceLayout === "galleryTiles";
+  // Haze: two across, no photos, the name in small spaced capitals with its price on the right.
+  const serviceHaze = pageStyle.serviceLayout === "hazeMenu";
   // Custom's Cards: each service on a tilted card with a fine inner frame.
   const serviceInsertCards = pageStyle.serviceLayout === "insertCards";
   // Custom's Pills: no photos, each name in a filled pill of the accent.
@@ -354,7 +356,7 @@ function ProviderPageServicesInner({
   // frame or box (Stepped, Desktop, Velvet, Custom's Tabbed sections): there
   // they stop at the box instead of crossing its line.
   const backdropBleeds = serviceBackdrop && !framesOwnSections(pageStyle) && !boxesServices(pageStyle);
-  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery;
+  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery || serviceHaze;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
@@ -377,7 +379,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -399,6 +401,8 @@ function ProviderPageServicesInner({
   const inkPillButtons = pageStyle.buttonShape === "inkPill";
   // Glam: a filled box in the accent with softly rounded corners.
   const softBoxButtons = pageStyle.buttonShape === "softBox";
+  // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
+  const hazePillButtons = pageStyle.buttonShape === "hazePill";
   const capsuleServices = pageStyle.cards === "capsule";
   // What each service's card is filled with, when it's a solid colour: the
   // style's card (Collage's accent box, Planner's white slot, Riviera's
@@ -632,6 +636,11 @@ function ProviderPageServicesInner({
                       <Text style={[styles.taggedName, { color: TV.text }]}>{service.name}</Text>
                       <Text style={[styles.taggedPrice, { color: TV.text }]}>£{service.price}</Text>
                     </View>
+                  ) : serviceHaze ? (
+                    <View style={styles.hazeNameRow}>
+                      <Text style={[styles.hazeName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
+                      <Text style={[styles.hazeName, styles.hazePrice, { color: TV.sub }]}>£{service.price}</Text>
+                    </View>
                   ) : serviceMenu ? (
                     <View style={styles.menuNameRow}>
                       <Text style={[styles.serviceName, styles.menuName, { color: TV.text }, bodyFont]}>{service.name}</Text>
@@ -716,7 +725,7 @@ function ProviderPageServicesInner({
                         : serviceStatement || serviceGlam ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -809,6 +818,7 @@ function ProviderPageServicesInner({
                             { borderColor: fullyBooked ? TV.border : glowLine, shadowColor: adaptiveAccentColor, shadowOpacity: glowDark && !fullyBooked ? 1 : 0 },
                           ],
                           darkPillButtons && [styles.darkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
+                          hazePillButtons && [styles.hazePillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           softBoxButtons && [styles.softBoxButton, !fullyBooked && { backgroundColor: glamColour(adaptiveAccentColor, OP.bg) }],
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
@@ -844,6 +854,7 @@ function ProviderPageServicesInner({
                             glowPillButtons && [styles.glowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             darkPillButtons && !fullyBooked && [styles.darkPillButtonText, { color: isDarkColor(TV.text) ? "#FAF8F3" : "#26241F" }],
                             inkPillButtons && !fullyBooked && [styles.inkPillButtonText, { color: OP.bg }],
+                            hazePillButtons && !fullyBooked && [styles.hazePillButtonText, { color: OP.bg }],
                             softBoxButtons && !fullyBooked && [styles.softBoxButtonText, { color: glamPanelInk(glamColour(adaptiveAccentColor, OP.bg)).text }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
@@ -1420,6 +1431,11 @@ const styles = StyleSheet.create({
   closedButtonText: { fontSize: 10, lineHeight: 13, letterSpacing: 0.6, textAlign: "center" },
   darkPillButton: { borderRadius: 999, paddingHorizontal: 20, shadowOpacity: 0, elevation: 0 },
   darkPillButtonText: { fontFamily: "Figtree-SemiBold", fontSize: 13 },
+  hazePillButton: { flexGrow: 1, borderRadius: 999, minHeight: 26, paddingVertical: 5, paddingHorizontal: 12, shadowOpacity: 0, elevation: 0 },
+  hazePillButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 2.4, textTransform: "uppercase" },
+  hazeNameRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  hazeName: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 17, letterSpacing: 0.3, flexShrink: 1 },
+  hazePrice: { flexShrink: 0 },
   softBoxButton: { borderRadius: 8, paddingHorizontal: 14, shadowOpacity: 0, elevation: 0 },
   softBoxButtonText: { fontFamily: "Figtree-SemiBold", fontSize: 12.5 },
   inkPillButton: { borderRadius: 999, paddingHorizontal: 16, shadowOpacity: 0, elevation: 0 },

@@ -27,6 +27,7 @@ import { RAW_MONO, slantOverInk } from './ProfilePageStyle';
 import { pressedFace } from './heroes/EmbossedHero';
 import { latteInk, latteShade } from './heroes/LatteHero';
 import { VeilBackdrop } from './heroes/SheerHero';
+import { HazeBackdrop } from './heroes/HazeHero';
 import { PagePattern } from './pageParts';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -186,6 +187,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   headline: { lead: 'the menu', text: 'SERVICES.' },
   statement: { lead: 'Service', text: 'BOOK A' },
   glam: { text: 'CHOOSE YOUR SERVICE' },
+  haze: { lead: 'Book your', text: 'SERVICE' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -455,6 +457,21 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'hazeMenu':
+        // Haze: two across, a name and its price on one line, a thin pill under.
+        return (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {[0, 1].map(i => (
+              <View key={i} style={{ flex: 1, gap: 3 }}>
+                <View style={mini.menuLine}>
+                  <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.5) }]} />
+                  <View style={[mini.bar, mini.menuPrice, { backgroundColor: withAlpha(ink, 0.5) }]} />
+                </View>
+                <View style={{ height: 5, borderRadius: 3, backgroundColor: ink }} />
+              </View>
+            ))}
           </View>
         );
       case 'glamRows':
@@ -735,6 +752,15 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View>
             <Text style={[mini.spotScript, { color: accent }]}>{heading.lead}</Text>
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'hazePair':
+        // Haze: a hairline with a drop, a small light word over thin capitals.
+        return (
+          <View style={{ alignItems: 'center' }}>
+            <View style={[mini.hazeTee, { borderTopColor: withAlpha(ink, 0.35) }]}><View style={[mini.hazeDrop, { backgroundColor: withAlpha(ink, 0.35) }]} /></View>
+            <Text style={[mini.hazeSmall, { color: withAlpha(ink, 0.7) }]}>{heading.lead}</Text>
+            <Text style={[mini.hazeBig, { color: ink }]}>{heading.text}</Text>
           </View>
         );
       case 'glamCaps':
@@ -1057,7 +1083,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       ) : null}
       {veilPage ? <VeilBackdrop /> : null}
       {/* Typeset and Serenade: no content area, the background colour fills the page. */}
-      {style.barePage ? <View style={[StyleSheet.absoluteFill, { backgroundColor: pageColour }]} /> : null}
+      {style.hazePage ? (
+        <HazeBackdrop uri={null} colour={pageColour} accent={accent} />
+      ) : style.barePage ? <View style={[StyleSheet.absoluteFill, { backgroundColor: pageColour }]} /> : null}
       <LinearGradient colors={veilPage || backgroundImage || style.barePage ? ['transparent', 'transparent'] : heroColours} style={[mini.hero, style.barePage && mini.nameLineHero]}>
         {style.hero === 'rawGrid' ? (
           // Raw: the name massive in heavy caps, a ruled row, a photo.
@@ -1120,6 +1148,12 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
+          </View>
+        ) : style.hero === 'hazeTop' ? (
+          // Haze: the first word big in thin capitals, the rest small under it.
+          <View style={mini.glamHero}>
+            <Text style={[mini.hazeName, { color: ink }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.hazeSmall, { color: withAlpha(ink, 0.7) }]} numberOfLines={1}>here</Text>
           </View>
         ) : style.hero === 'glamTop' ? (
           // Glam: the name in silver capitals with a glint, a glowing panel of the accent under it.
@@ -1819,6 +1853,11 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  hazeName: { fontFamily: 'Jost-Light', fontSize: 24, letterSpacing: 2.5 },
+  hazeSmall: { fontFamily: 'Jost-Light', fontSize: 12, lineHeight: 14, marginTop: -2 },
+  hazeBig: { fontFamily: 'Jost-Light', fontSize: 17, lineHeight: 20, marginTop: -2 },
+  hazeTee: { width: 50, height: 6, borderTopWidth: 1, alignItems: 'center', marginBottom: 2 },
+  hazeDrop: { width: 1, height: 6 },
   glamHero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
   glamName: { fontFamily: 'Cinzel-Bold', fontSize: 18, letterSpacing: 1.5 },
   glamGlint: { position: 'absolute', top: 10, right: 14, fontSize: 11 },
