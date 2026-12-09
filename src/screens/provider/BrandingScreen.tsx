@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  Dimensions,
 } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
@@ -89,6 +90,12 @@ import { FullCervicedLockedSheet } from '../../features/providers/FullCervicedLo
 import { ImageCropModal } from '../../components/ImageCropModal';
 import { coloursFromPhoto } from '../../features/provider-registration/photoColours';
 import { logger } from '../../utils/logger';
+import {
+  DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL, PAGE_INTROS, PAGE_REVEALS, flipThroughPhotos,
+  type PageIntro, type PageReveal,
+} from '../../constants/pageMotion';
+import { PageIntroOverlay } from '../../features/providers/page/motion/PageIntroOverlay';
+import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -189,6 +196,12 @@ export default function BrandingScreen({ navigation }: any) {
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
   const [selfies, setSelfies]               = useState(false);
+  // Branding → Layout: the intro the page opens with and how the rest of it
+  // arrives (owner's picks, 2026-12-09). Both start off. introPlaying is the
+  // "Watch it" replay over the full-screen preview.
+  const [pageIntro, setPageIntro]           = useState<PageIntro>(DEFAULT_PAGE_INTRO);
+  const [pageReveal, setPageReveal]         = useState<PageReveal>(DEFAULT_PAGE_REVEAL);
+  const [introPlaying, setIntroPlaying]     = useState(false);
   // Branding → Layout: the provider's own order of their page sections. Null
   // follows the page style; it's kept when they change style.
   const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
@@ -270,7 +283,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -279,6 +292,8 @@ export default function BrandingScreen({ navigation }: any) {
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
+        setPageIntro(cachedIntro);
+        setPageReveal(cachedReveal);
         setSectionOrder(cached.sectionOrder ?? null);
         setIsLinkOnly(cached.bookingMode === 'external' && !!cached.externalBookingUrl?.trim());
         setSheetColor(sheet);
@@ -310,7 +325,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -319,6 +334,8 @@ export default function BrandingScreen({ navigation }: any) {
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
+          setPageIntro(savedIntro);
+          setPageReveal(savedReveal);
           setSectionOrder(normalizeSectionOrder(data.section_order));
           setSheetColor(sheet);
           setHeroFinish(finish);
@@ -535,7 +552,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -590,7 +607,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -611,6 +628,8 @@ export default function BrandingScreen({ navigation }: any) {
     heroMotion,
     nameCase,
     selfies,
+    pageIntro,
+    pageReveal,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -860,6 +879,87 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
   );
 
+  // Page Intro and Rest of the Page (constants/pageMotion). Flip-through
+  // deals their work in, so it waits until there are photos to deal.
+  const introPhotoUris = portfolioItems.map(item => item.image_url);
+  const canFlipThrough = !!flipThroughPhotos(introPhotoUris);
+  const motionChoice = (
+    key: string,
+    name: TranslationKey,
+    help: TranslationKey,
+    selected: boolean,
+    onPick: () => void,
+    unavailable?: TranslationKey,
+  ) => (
+    <TouchableOpacity
+      key={key}
+      style={[styles.motionChoice, { borderColor: selected ? P.text : P.border, backgroundColor: P.surface }, unavailable && styles.motionChoiceOff]}
+      onPress={() => {
+        Haptics.selectionAsync().catch(() => {});
+        if (!unavailable) onPick();
+      }}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityState={{ selected, disabled: !!unavailable }}
+      accessibilityLabel={`${tr(name)}: ${tr(unavailable ?? help)}`}
+    >
+      <Text style={[styles.motionChoiceName, { color: P.text }]}>{tr(name)}</Text>
+      <Text style={[styles.motionChoiceHelp, { color: P.sub }]}>{tr(unavailable ?? help)}</Text>
+    </TouchableOpacity>
+  );
+  const INTRO_COPY: Record<PageIntro, [TranslationKey, TranslationKey]> = {
+    none: ['providerProfile.ui.pageIntroNone', 'providerProfile.ui.pageIntroNoneHelp'],
+    nameWindow: ['providerProfile.ui.pageIntroNameWindow', 'providerProfile.ui.pageIntroNameWindowHelp'],
+    marquee: ['providerProfile.ui.pageIntroMarquee', 'providerProfile.ui.pageIntroMarqueeHelp'],
+    flipThrough: ['providerProfile.ui.pageIntroFlipThrough', 'providerProfile.ui.pageIntroFlipThroughHelp'],
+  };
+  const REVEAL_COPY: Record<PageReveal, [TranslationKey, TranslationKey]> = {
+    still: ['providerProfile.ui.revealStill', 'providerProfile.ui.revealStillHelp'],
+    rise: ['providerProfile.ui.revealRise', 'providerProfile.ui.revealRiseHelp'],
+    unfold: ['providerProfile.ui.revealUnfold', 'providerProfile.ui.revealUnfoldHelp'],
+  };
+  const pageMotionSections = (
+    <>
+      <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+        <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.pageIntro')}</Text>
+        <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.pageIntroHelp')}</Text>
+        <View style={styles.motionChoices}>
+          {PAGE_INTROS.map(key => motionChoice(
+            key,
+            INTRO_COPY[key][0],
+            INTRO_COPY[key][1],
+            pageIntro === key,
+            () => setPageIntro(key),
+            key === 'flipThrough' && !canFlipThrough ? 'providerProfile.ui.pageIntroNeedsPhotos' : undefined,
+          ))}
+        </View>
+        {pageIntro !== 'none' ? (
+          <TouchableOpacity
+            style={[styles.watchIntro, { backgroundColor: P.accent }]}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              setIntroPlaying(true);
+              setPreviewOpen(true);
+            }}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={tr('providerProfile.ui.watchIntro')}
+          >
+            <Ionicons name="play" size={14} color={isDarkColor(P.accent) ? '#FFFFFF' : '#1A1815'} />
+            <Text style={[styles.watchIntroText, { color: isDarkColor(P.accent) ? '#FFFFFF' : '#1A1815' }]}>{tr('providerProfile.ui.watchIntro')}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+        <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.restOfPage')}</Text>
+        <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.restOfPageHelp')}</Text>
+        <View style={styles.motionChoices}>
+          {PAGE_REVEALS.map(key => motionChoice(key, REVEAL_COPY[key][0], REVEAL_COPY[key][1], pageReveal === key, () => setPageReveal(key)))}
+        </View>
+      </View>
+    </>
+  );
+
   if (loading) {
     return (
       <View style={[styles.centred, { backgroundColor: P.bg }]}>
@@ -882,12 +982,12 @@ export default function BrandingScreen({ navigation }: any) {
         visible={previewOpen}
         animationType="slide"
         presentationStyle="fullScreen"
-        onRequestClose={() => { setPreviewOpen(false); setTapPart(null); }}
+        onRequestClose={() => { setPreviewOpen(false); setTapPart(null); setIntroPlaying(false); }}
       >
         {/* A Modal is its own native surface, so it needs its own safe-area provider. */}
         <SafeAreaProvider>
           <BrandingPreviewFrame
-            onClose={() => { setPreviewOpen(false); setTapPart(null); }}
+            onClose={() => { setPreviewOpen(false); setTapPart(null); setIntroPlaying(false); }}
             pageStyle={pageStyle}
             onPickStyle={setPageStyle}
             isLocked={key => limited && key !== DEFAULT_PAGE_STYLE}
@@ -939,6 +1039,20 @@ export default function BrandingScreen({ navigation }: any) {
               {tapPart ? <View style={{ height: 150 }} /> : null}
             </ProfileStylePreview>
           </BrandingPreviewFrame>
+          {/* Page Intro's "Watch it": the intro plays over the full preview. */}
+          {introPlaying && pageIntro !== 'none' ? (
+            <PageIntroOverlay
+              intro={pageIntro}
+              status="playing"
+              photos={flipThroughPhotos(introPhotoUris) ?? []}
+              name={profileName || tr('providerProfile.branding.previewName')}
+              fontFamily={resolveProviderFontFamily(brandFont)}
+              colours={{ hero: gradient[0] ?? sheetColor, sheet: sheetColor }}
+              focusY={Dimensions.get('window').height * 0.32}
+              onClearing={() => {}}
+              onDone={() => setIntroPlaying(false)}
+            />
+          ) : null}
         </SafeAreaProvider>
       </Modal>
       <SafeAreaView style={{ flex: 1 }}>
@@ -1266,6 +1380,7 @@ export default function BrandingScreen({ navigation }: any) {
 
           {part === 'layout' && sectionTitlesSection}
           {part === 'layout' && selfieSignOffSection}
+          {part === 'layout' && pageMotionSections}
 
           {part === 'name' && takesMonogramLetters(pageStyle) && (
             // Monogram's top draws these letters: the first as a tall capital,
@@ -1592,6 +1707,13 @@ const styles = StyleSheet.create({
   },
   // Outline's sign-off: the words on the left, the switch on the right.
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  motionChoices: { gap: 8 },
+  motionChoice: { borderWidth: 1.5, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 14, gap: 3 },
+  motionChoiceOff: { opacity: 0.55 },
+  motionChoiceName: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
+  motionChoiceHelp: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 12, lineHeight: 16 },
+  watchIntro: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: 12, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 999 },
+  watchIntroText: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
   switchText: { flex: 1 },
   sectionSub: {
     fontFamily: 'Jura-VariableFont_wght',
