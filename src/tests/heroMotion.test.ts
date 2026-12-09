@@ -180,4 +180,9 @@ describe('the butterfly flies in front of the page top (user, 2026-12-09)', () =
       expect(source).toContain('frontMotionDrawnSeparately');
     }
   });
+
+  it('keeps its flight under the buttons over the client profile', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'screens', 'client', 'ProviderProfileScreen.tsx'), 'utf8');
+    expect(source).toMatch(/<ProfileHeroFrontMotion[\s\S]*?below=\{headerBottom\}/);
+  });
 });
