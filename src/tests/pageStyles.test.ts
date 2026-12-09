@@ -81,7 +81,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', nameCase: null, selfies: false, pageTabs: false,
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', nameCase: null, selfies: false,
     });
   });
 

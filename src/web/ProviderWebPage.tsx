@@ -31,7 +31,6 @@ import { BarePageWash } from '../features/providers/page/BarePageWash';
 import { HazeBackdrop } from '../features/providers/heroes/HazeHero';
 import { pageJumpTargets, wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
-import { usePageTabs, usesPageTabs } from '../features/providers/page/pageTabs';
 import { ProviderPageHero } from '../features/providers/page/ProviderPageHero';
 import { ProviderPageServices } from '../features/providers/page/ProviderPageServices';
 import { ProviderPageSheet } from '../features/providers/page/ProviderPageSheet';
@@ -222,23 +221,11 @@ function ProviderWebPageContent({
   // move it: window.scrollBy did nothing here.
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
-  // Branding → Layout's Work and Services tabs: a jump to a section in the
-  // tab that isn't showing (or a closed card) shows it first.
-  const pageTabs = usePageTabs(usesPageTabs(pageStyle, provider.isLinkOnly), {
-    services: servicesSectionRef,
-    reviews: reviewsSectionRef,
-    policies: policiesSectionRef,
-    policyPages: policyPagesRef,
-  });
-  const { reveal: revealSection } = pageTabs;
   const scrollToSection = useCallback((target: ViewInstance | null) => {
-    const go = () => target?.measureInWindow((_x, y) => {
+    target?.measureInWindow((_x, y) => {
       scrollRef.current?.scrollTo({ y: Math.max(0, scrollY.current + y - (SHOW_TOP_BAR ? TOP_BAR_HEIGHT : 0) - 16), animated: true });
     });
-    // Wait for the tab to be drawn before measuring where it is.
-    if (revealSection(target)) setTimeout(go, 80);
-    else go();
-  }, [revealSection]);
+  }, []);
 
   // ── Viewers, the same ones the app opens ─────────────────────────────────
   const [photoViewer, setPhotoViewer] = useState<string[] | null>(null);
@@ -583,7 +570,6 @@ function ProviderWebPageContent({
               onPublicContactLink={openUrl}
               onGetInTouch={openContact}
               onOpenImage={openImages}
-              pageTabs={pageTabs}
             />
           </ScrollView>
         </View>
