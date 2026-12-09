@@ -540,6 +540,18 @@ ask leaves them out (they have no such data). The wording mirrors the listing
 page's notice (`listingNotice`, Terms §6): not on CERVICED, booked on their
 own page, which CERVICED doesn't run.
 
+`discover.top` ("best lash techs in Ealing", "anyone new in Ealing") and
+`discover.available` ("who's free in Ealing on Saturday") read the place the
+same way, through `narrowToPlace` in `askPlace.ts`, which all three share.
+`askedPlacePhrase` trims a "when" after the place ("on Saturday", "this
+week", "for my wedding"), which Search's parser would otherwise read as part
+of it. Top-rated reads 50 rather than 12 before narrowing; with nobody rated
+there it shows who is there, then the listings, then the closest. Free times
+check only the people there (or the closest). Listings are never ranked or
+checked: when they're the answer, the reply says Becca can't see their
+reviews or when they're free. `discover.find`'s next-question chips carry the
+place, so "who's free soon?" after "lash techs in Hackney" stays in Hackney.
+
 ### Not built yet — client
 
 | Missing | Why it matters | Backing function (exists) |

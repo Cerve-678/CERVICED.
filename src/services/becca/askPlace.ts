@@ -15,10 +15,33 @@ export interface AskPlace {
   terms: string[];
 }
 
+/**
+ * When the ask is for, said after the place: "free in Ealing on Saturday",
+ * "lashes in Ealing this week", "in Ealing for my wedding". Search's parser
+ * reads everything after "in" as the place, which made "Ealing on Saturday"
+ * a place nobody is in. A town with "on" in it ("Southend-on-Sea") is
+ * hyphenated, so it never matches.
+ */
+const WHEN_AFTER_PLACE = new RegExp(
+  String.raw`\s+(?:this|next|tomorrow|today|tonight|soon|asap|at the weekend|before|after|between` +
+    String.raw`|(?:on\s+)?(?:mon|tue|tues|wed|wednes|thu|thur|thurs|fri|sat|satur|sun)(?:day)?s?` +
+    String.raw`|on the \d|at \d|from \d|by \d|around \d|for (?:a|an|my|the|me|tomorrow|today|next|this))\b.*$`,
+  "i",
+);
+
+/** The place phrase an ask names, with any "when" after it trimmed off;
+ *  null when there's none, or it's too short to be one ("me"). */
+export function askedPlacePhrase(message: string): string | null {
+  const phrase = parseSearchQuery(message.replace(/[?!.,]+\s*$/g, "")).locationPhrase
+    ?.replace(WHEN_AFTER_PLACE, "")
+    .trim();
+  return phrase && phrase.length >= 3 ? phrase : null;
+}
+
 /** The known UK place an ask names after "in"/"near", or at its end; null
  *  when it names none ("near me" is not a place, "in a rush" isn't one). */
 export function placeInAsk(message: string): AskPlace | null {
-  const phrase = parseSearchQuery(message.replace(/[?!.,]+\s*$/g, "")).locationPhrase;
+  const phrase = askedPlacePhrase(message);
   if (!phrase) return null;
   const terms = knownPlaceTerms(phrase);
   if (terms.length === 0) return null;
@@ -34,8 +57,8 @@ export function placeInAsk(message: string): AskPlace | null {
 export function placeInAskOrLocations(message: string, locations: (string | null)[]): AskPlace | null {
   const known = placeInAsk(message);
   if (known) return known;
-  const phrase = parseSearchQuery(message.replace(/[?!.,]+\s*$/g, "")).locationPhrase?.trim();
-  if (!phrase || phrase.length < 3) return null;
+  const phrase = askedPlacePhrase(message);
+  if (!phrase) return null;
   const word = new RegExp(`\\b${escapeRegExp(phrase.toLowerCase())}\\b`);
   return locations.some((where) => !!where && word.test(where.toLowerCase()))
     ? { label: sentenceCase(phrase), terms: [phrase] }
@@ -105,4 +128,53 @@ export async function nearestToPlace<T extends { latitude: number | null; longit
         : null,
     }))
     .sort((a, b) => (a.km == null ? (b.km == null ? 0 : 1) : b.km == null ? -1 : a.km - b.km));
+}
+
+export interface PlaceNarrowing<T> {
+  /** Those based in the place, then those travelling there. When nobody
+   *  is, the same rows nearest the place first, or as they came when the
+   *  place can't be put on the map. */
+  rows: T[];
+  /** Nobody is based in or travels to the place. */
+  nobodyThere: boolean;
+  /** Nobody is there, and the place was put on the map to sort by. */
+  sortedByDistance: boolean;
+  /** Slugs of those who travel there rather than being based there. */
+  travels: Set<string>;
+  /** Distance from the place by slug, when nobody is there. */
+  kmFrom: Map<string, number>;
+}
+
+/**
+ * Narrows providers to a place, the way discover.find, discover.top and
+ * discover.available all read one: based there first, then travelling
+ * there. Nobody there is an answer too, with the closest when the place
+ * can be put on the map.
+ */
+export async function narrowToPlace<
+  T extends PlacedProvider & { slug: string; latitude: number | null; longitude: number | null },
+>(rows: T[], place: AskPlace): Promise<PlaceNarrowing<T>> {
+  const there = rows
+    .map((row) => ({ row, relation: relationToPlace(row, place) }))
+    .filter((entry) => entry.relation != null)
+    .sort((a, b) => (a.relation === b.relation ? 0 : a.relation === "based" ? -1 : 1));
+  if (there.length > 0) {
+    return {
+      rows: there.map((entry) => entry.row),
+      nobodyThere: false,
+      sortedByDistance: false,
+      travels: new Set(there.filter((entry) => entry.relation === "travels").map((entry) => entry.row.slug)),
+      kmFrom: new Map(),
+    };
+  }
+  const kmFrom = new Map<string, number>();
+  const nearest = rows.length > 0 ? await nearestToPlace(rows, place) : null;
+  for (const entry of nearest ?? []) if (entry.km != null) kmFrom.set(entry.provider.slug, entry.km);
+  return {
+    rows: nearest ? nearest.map((entry) => entry.provider) : rows,
+    nobodyThere: true,
+    sortedByDistance: nearest != null,
+    travels: new Set(),
+    kmFrom,
+  };
 }
