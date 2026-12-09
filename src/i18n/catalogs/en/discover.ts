@@ -619,7 +619,6 @@ export const discover = {
   'discover.page.selfieThanks': 'Thank you for booking with me',
   'discover.page.selfieTag': 'Tag me to be featured',
   'discover.page.selfieLove': 'I love your selfies',
-  'discover.page.tabWork': 'Work',
   'discover.page.ratedA11y': 'Rated {rating}',
   'discover.page.myWorkLower': 'my work',
   'discover.page.fromPrice': 'from {price}',
