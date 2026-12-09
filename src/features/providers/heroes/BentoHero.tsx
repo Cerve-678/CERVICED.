@@ -9,13 +9,15 @@
 // their colour. Services (serviceLayout 'bentoMenu', drawn by
 // ProviderPageServices) are each a rounded outlined tile, "1/" over the name
 // in condensed capitals. Policies (policies 'bentoTiles') are outlined tiles
-// two across. On 2026-12-09 the owner asked for the pill above the photo
-// rather than over it, and the earlier bento box of services, glow and heart
-// came out.
+// two across with a soft glow and a heart mixed in. On 2026-12-09 the owner
+// asked for the pill above the photo rather than over it and the bento box
+// of services came out; the glow and the heart stayed ("keep the heart and
+// the other thing").
 
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
@@ -123,8 +125,9 @@ export function BentoHero({
   const nameCase = useHeroNameCase();
   const [width, setWidth] = React.useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  // Their colour over the photo's dark foot: lifted until it reads there.
-  const onPhoto = accentOnSheet(accent, "#2A2224", 3);
+  // Their colour over the photo's dark foot: lifted until it reads there, at
+  // 4.5 rather than 3 so the name stands out a little more (owner, 2026-12-09).
+  const onPhoto = accentOnSheet(accent, "#2A2224", 4.5);
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const lines = bentoTagLines(kicker, location);
   // The name fills the width on up to two lines, leaving room for the verified tick.
@@ -175,7 +178,7 @@ export function BentoHero({
         )}
         {/* A dark foot, so the name in their colour reads on any photo. */}
         <LinearGradient
-          colors={["rgba(20,16,17,0)", "rgba(20,16,17,0.18)", "rgba(20,16,17,0.62)"]}
+          colors={["rgba(20,16,17,0)", "rgba(20,16,17,0.24)", "rgba(20,16,17,0.72)"]}
           locations={[0, 0.45, 1]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
@@ -252,6 +255,45 @@ export function BentoTitle({ title, colour }: { title: string; colour: string })
   );
 }
 
+/** The soft glow tile Bento mixes in with its policies. */
+export function BentoGlow({ accent }: { accent: string }) {
+  return (
+    <View style={styles.glow} pointerEvents="none">
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <RadialGradient id="bentoGlow" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={blend(accent, "#FFFFFF", 0.65)} stopOpacity={1} />
+            <Stop offset="0.38" stopColor={accent} stopOpacity={0.85} />
+            <Stop offset="1" stopColor={accent} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height="100" fill="url(#bentoGlow)" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The heart tile Bento mixes in with its policies, in their colour. */
+export function BentoHeart({ colour }: { colour: string }) {
+  return (
+    <View style={styles.heart} pointerEvents="none">
+      <Svg width={58} height={58} viewBox="0 0 24 24">
+        <Path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z" fill={colour} />
+      </Svg>
+    </View>
+  );
+}
+
+/** Where the glow and the heart sit among the policy tiles: after the first, then after that. */
+export function bentoPolicyCells<T>(rows: readonly T[]): ({ kind: "policy"; row: T; number: number } | { kind: "glow" } | { kind: "heart" })[] {
+  const cells: ({ kind: "policy"; row: T; number: number } | { kind: "glow" } | { kind: "heart" })[] = [];
+  rows.forEach((row, index) => {
+    cells.push({ kind: "policy", row, number: index + 1 });
+    if (index === 0) cells.push({ kind: "glow" }, { kind: "heart" });
+  });
+  return cells;
+}
+
 const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { height: PHOTO_HEIGHT, overflow: "hidden", backgroundColor: "#2A2224" },
@@ -285,4 +327,6 @@ const styles = StyleSheet.create({
   aboutBookText: { fontFamily: "Montserrat-ExtraBold", fontSize: 12 },
   titleWrap: { paddingTop: 6, paddingBottom: 12 },
   title: { fontFamily: "Anton-Regular", fontSize: 50, lineHeight: 62, letterSpacing: -0.3, includeFontPadding: false },
+  glow: { flex: 1, minHeight: 108, borderRadius: 20, overflow: "hidden" },
+  heart: { flex: 1, minHeight: 108, alignItems: "center", justifyContent: "center" },
 });

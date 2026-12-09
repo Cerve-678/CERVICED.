@@ -7,6 +7,7 @@ import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import {
   bentoColours,
   bentoNameLines,
+  bentoPolicyCells,
   bentoTagLines,
 } from '../features/providers/heroes/BentoHero';
 import { antonWidth } from '../features/providers/heroes/antonFit';
@@ -69,6 +70,11 @@ describe('Bento (owner, 2026-12-09, after the Madison Glow studio site)', () => 
     expect(contrastRatio(light.buttonInk, light.button)).toBeGreaterThanOrEqual(4.5);
     const dark = bentoColours('#F7C9D4', '#1A1617');
     expect(contrastRatio(dark.line, '#1A1617')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps a glow and a heart among the policies, after the first (owner, 2026-12-09: "keep the heart and the other thing")', () => {
+    expect(bentoPolicyCells(['a', 'b', 'c']).map(cell => cell.kind)).toEqual(['policy', 'glow', 'heart', 'policy', 'policy']);
+    expect(bentoPolicyCells([]).length).toBe(0);
   });
 
   it('titles a section in big capitals, read out as the plain title', () => {

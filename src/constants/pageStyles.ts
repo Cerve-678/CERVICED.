@@ -267,7 +267,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
-  | 'bentoTiles' // outlined tiles two across, numbered "1/" (Bento)
+  | 'bentoTiles' // outlined tiles two across, numbered "1/", mixed in with a soft glow and a heart (Bento)
   | 'hazeColumns' // two-up and centred, a thin capital label over each, a fine line between the columns (Haze)
   | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
@@ -1321,7 +1321,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // Bento was removed on 2026-12-01 and a page still saved with that key
   // falls back rather than turning into this one.
   {
-    key: 'bentoBox', name: 'Bento', description: 'A pill of links above your photo, your name in tall condensed capitals of your colour, and your services and policies in rounded outlined tiles',
+    key: 'bentoBox', name: 'Bento', description: 'A pill of links above your photo, your name in tall condensed capitals of your colour, and your services and policies in rounded outlined tiles, with a soft glow and a heart among the policies',
     heading: 'bentoCaps', cards: 'open', policies: 'bentoTiles', logo: 'circle',
     hero: 'bentoTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
