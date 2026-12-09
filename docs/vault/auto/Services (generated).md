@@ -137,7 +137,7 @@ _no named exports_
 `fromJson` · `toJson`
 
 ### `src/services/database/loyalty.ts`
-`addLoyaltyStampByHand` · `getClientLoyaltyCard` · `getMyLoyaltyCard` · `getMyLoyaltyCards` · `getMyLoyaltyCardWith` · `getProviderLoyaltyCard` · `keepLoyaltyCard` · `markLoyaltyRewardGiven` · `saveMyLoyaltyCard`
+`addLoyaltyStampByHand` · `getClientLoyaltyCard` · `getMyLoyaltyCard` · `getMyLoyaltyCards` · `markLoyaltyRewardGiven` · `saveMyLoyaltyCard`
 
 ### `src/services/database/maintenance.ts`
 `addMaintenanceItems` · `deleteMaintenanceItem` · `getMaintenanceBookingContext` · `getMaintenanceItems` · `getMaintenanceRebookTarget` · `getMaintenanceSettings` · `getUpcomingMaintenanceCoverage` · `saveMaintenanceSettings` · `updateMaintenanceItem` · `upsertUserAfterVerification`
