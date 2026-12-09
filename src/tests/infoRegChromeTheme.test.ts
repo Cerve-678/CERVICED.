@@ -41,6 +41,30 @@ describe('Info & Reg chrome on the provider\'s content area', () => {
     }
   });
 
+  // Owner, 2026-12-09: "the triple black isn't nicely displayed… can't see
+  // text, Save and bluish button". Black backdrop, cards, accent and page.
+  describe('triple black', () => {
+    const TRIPLE = `custom:#000000:#000000:#000000|${sheet('black')}`;
+
+    it('lifts the cards off the page so fields and boxes show', () => {
+      const chrome = resolveChromeTheme(true, TRIPLE, '#000000');
+      expect(contrastRatio(chrome.card, chrome.bg)).toBeGreaterThanOrEqual(1.2);
+      expect(contrastRatio(chrome.text, chrome.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(chrome.sub, chrome.card)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('lifts the black accent so Save and the picked pills show, with text that reads on them', () => {
+      const chrome = resolveChromeTheme(true, TRIPLE, '#000000');
+      expect(contrastRatio(chrome.accent, chrome.bg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(chrome.accent, chrome.card)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(chrome.onAccent, chrome.accent)).toBeGreaterThanOrEqual(4.5);
+    });
+  });
+
+  it('starts from the provider\'s own saved accent, not the theme\'s', () => {
+    expect(resolveChromeTheme(true, 'app', '#C2185B').accent).toBe('#C2185B');
+  });
+
   it('reads on every content area there is', () => {
     for (const { color } of SHEET_OPTIONS) {
       const chrome = resolveChromeTheme(true, `app|${color}`);
