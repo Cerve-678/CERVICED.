@@ -1396,8 +1396,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // Only the MyPublicProfile route (navigation/types.ts) carries asPreview;
   // this component is typed by the ProviderProfile route it mostly serves.
   const asOwnPreview = (route.params as { asPreview?: boolean } | undefined)?.asPreview === true;
-  // Where the back, bookmark and share buttons end, so a page top that runs
-  // out to the sides starts under them (heroTopPadding). The owner's preview
+  // Where the back, bookmark and share buttons end, so the page's top starts
+  // under them (heroTopPadding). The owner's preview
   // has no header, so nothing moves there.
   const { top: safeTop } = useSafeAreaInsets();
   const headerBottom = asOwnPreview ? undefined : safeTop + NAV_BAR_HEIGHT;

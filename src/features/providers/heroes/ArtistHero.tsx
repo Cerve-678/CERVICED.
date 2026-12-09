@@ -40,7 +40,7 @@ export function ArtistHero({
   name: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
-  /** Their location; the first part (their area) follows what they do. */
+  /** Their location ("Kensington, London"), after what they do. */
   location: string;
   heroText: string;
   heroIsDark: boolean;
@@ -54,8 +54,8 @@ export function ArtistHero({
 }) {
   const nameCase = useHeroNameCase();
   const { lead, script } = artistNameParts(name);
-  const area = location.split(",")[0]?.trim() ?? "";
-  const line = [kicker, area.toUpperCase()].filter(Boolean).join(" · ");
+  const place = location.trim();
+  const line = [kicker, place.toUpperCase()].filter(Boolean).join(" · ");
   const leadSize = lead.length <= 5 ? 74 : lead.length <= 8 ? 58 : 44;
   // The glow: a lit tube on a dark top, a soft accent haze on a pale one.
   const core = heroIsDark ? blend(accent, "#FFFFFF", 0.7) : accent;

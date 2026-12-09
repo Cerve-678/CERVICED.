@@ -25,11 +25,11 @@ function stripSizes(count: number): { flex: number; height: number }[] {
   return count === 1 ? [{ flex: 1, height: 190 }] : [];
 }
 
-/** The two pills either side of the name: the first thing they do, and their area. */
+/** The two pills either side of the name: the first thing they do, and where they are. */
 export function establishedPills(kicker: string, location: string): [string, string] {
   const first = kicker.split("·")[0]?.trim() ?? "";
-  const area = location.split(",")[0]?.trim() ?? "";
-  return [first.toUpperCase(), area.toUpperCase()];
+  const place = location.trim();
+  return [first.toUpperCase(), place.toUpperCase()];
 }
 
 export function EstablishedHero({

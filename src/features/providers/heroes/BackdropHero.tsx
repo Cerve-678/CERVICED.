@@ -85,8 +85,8 @@ export function backdropNameSize(name: string, width: number, nameCase: NameCase
 
 /** "LASHES · BROWS · HACKNEY": what they do and where, as one spaced line. */
 export function backdropTagLine(kicker: string, location: string): string {
-  const area = location.split(",")[0]?.trim() ?? "";
-  return [kicker.trim().toUpperCase(), area.toUpperCase()].filter(Boolean).join(" · ");
+  const place = location.trim();
+  return [kicker.trim().toUpperCase(), place.toUpperCase()].filter(Boolean).join(" · ");
 }
 
 const STAGE_HEIGHT = 400;

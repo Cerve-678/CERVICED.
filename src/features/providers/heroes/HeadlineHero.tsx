@@ -78,13 +78,13 @@ export function headlineSizes(name: string, width: number, nameCase: NameCase | 
 }
 
 /** "LASHES · BROWS" and the area as the line over the name:
- *  "LASHES & BROWS BY APPOINTMENT · HACKNEY". */
+ *  "LASHES & BROWS BY APPOINTMENT · HACKNEY, LONDON". */
 export function headlineEyebrow(kicker: string, location: string): string {
   const what = kicker.split("·").map(part => part.trim()).filter(Boolean);
   const phrase = what.length > 1 ? `${what.slice(0, -1).join(", ")} & ${what[what.length - 1]}` : (what[0] ?? "");
-  const area = location.split(",")[0]?.trim() ?? "";
+  const place = location.trim();
   const lead = phrase ? tr("discover.page.byAppointmentWhat", { what: phrase }) : tr("discover.page.byAppointment");
-  return [lead, area].filter(Boolean).join(" · ").toUpperCase();
+  return [lead, place].filter(Boolean).join(" · ").toUpperCase();
 }
 
 /** Every photo is the same square (user, 12-04: "all the images ... the same

@@ -636,13 +636,13 @@ function ProfileHeroLayoutBody({
       // heavy caps, a ruled row (logo, rating, Book), then a chosen photo
       // edge to edge, captioned like a figure.
       const photo = photoUris?.[0];
-      const area = location.split(",")[0]?.trim() ?? "";
+      const place = location.trim();
       return (
         <View style={layout.rawWrap}>
           <View style={layout.rawPad}>
             <View style={layout.rawMeta}>
               <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{kicker.replace(/ · /g, " / ")}</Text>
-              <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+              <Text style={[layout.rawMono, { color: heroSub }]} numberOfLines={1}>{place.toUpperCase()}</Text>
             </View>
             <View style={layout.tickRow} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.rawName, { color: heroText }, pickedName(58), shadow]} numberOfLines={4}>{cased(name, "upper")}</Text>
@@ -737,7 +737,7 @@ function ProfileHeroLayoutBody({
       // masthead, an issue line (what they do; where and this month), a cover
       // line from what they do, their rating if they have one, and a barcode.
       const photo = photoUris?.[0];
-      const area = location.split(",")[0]?.trim() ?? "";
+      const place = location.trim();
       const month = new Date().toLocaleString("en-GB", { month: "short" }).toUpperCase();
       const mastSize = name.length <= 6 ? 74 : name.length <= 10 ? 58 : name.length <= 16 ? 44 : 36;
       const phrase = kickerPhrase(kicker).toLowerCase();
@@ -760,7 +760,7 @@ function ProfileHeroLayoutBody({
               </View>
               <View style={layout.coverIssue}>
                 <Text style={layout.coverIssueText} numberOfLines={1}>{kicker}</Text>
-                <Text style={layout.coverIssueText} numberOfLines={1}>{[area.toUpperCase(), month].filter(Boolean).join(" · ")}</Text>
+                <Text style={layout.coverIssueText} numberOfLines={1}>{[place.toUpperCase(), month].filter(Boolean).join(" · ")}</Text>
               </View>
               {phrase ? (
                 <View style={layout.coverLine}>

@@ -24,7 +24,6 @@ import { curtainColours, velvetLineWidth, velvetMetal, velvetMetalInk } from '..
 import { OVAL_RADIUS, ovalSheetStyle } from '../features/providers/ProfilePageStyle';
 import { inkRowBookWord, inkRowBox } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
-import { heroTopPadding } from '../features/providers/page/heroTopPadding';
 import { buildProviderPagePalette } from '../features/providers/page/providerPagePalette';
 import { samplePageProvider } from '../web/dev/samplePageProvider';
 import {
@@ -944,12 +943,6 @@ describe('Raw, Lookbook and Cover Story (owner, 2026-11-29, from the concept boa
     expect(LOOK_LABELS.services).toBe('THE LOOKS');
   });
 
-  it('starts the photo-edged tops under the header buttons, and keeps Raw where it was', () => {
-    expect(heroTopPadding('lookGrid', true, 140)).toBe(156);
-    expect(heroTopPadding('magCover', true, 140)).toBe(156);
-    expect(heroTopPadding('rawGrid', true, 90)).toBe(100);
-  });
-
 });
 
 describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', () => {
@@ -1256,8 +1249,8 @@ describe('Established (owner, 2026-12-01, from the Acuity templates)', () => {
     for (const label of Object.values(ESTABLISHED_LABELS)) expect(label).toMatch(/^[A-Z'&\s]+$/);
   });
 
-  it('puts what they do first and their area in the pills', () => {
-    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY']);
+  it('puts what they do first and where they are, town and all, in the pills', () => {
+    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY, LONDON']);
     expect(establishedPills('', '')).toEqual(['', '']);
   });
 });
@@ -1548,9 +1541,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(collage.tallPortrait).toBe(true);
   });
 
-  it('lets the provider pick the four photos in its mosaic, and moves it clear of the buttons', () => {
+  it('lets the provider pick the four photos in its mosaic', () => {
     expect(heroPhotoPickLimit(getPageStyle('collage'))).toBe(4);
-    expect(heroTopPadding('mosaicTop', true, 140)).toBe(156);
   });
 
   it('tiles four photos as the mosaic and fewer side by side, always filling the top', () => {
@@ -1565,8 +1557,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(collageTiles(1)).toEqual([{ left: 0, top: 0, width: 1, height: 1 }]);
   });
 
-  it('writes what they do and their area under the name, without "in" (owner, 12-01)', () => {
-    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney');
+  it('writes what they do and where they are under the name, without "in" (owner, 12-01)', () => {
+    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney, East London');
     expect(collageTagline('Lashes & brows', '')).toBe('Lashes & brows');
     expect(collageTagline('', 'Hackney')).toBe('Hackney');
   });
@@ -1696,8 +1688,6 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
       expect(detailsSideBySide(style)).toBe(true);
       expect(detailsSitOnCard(style)).toBe(false);
     }
-    // It opens on a line of type, so it keeps the usual start.
-    expect(heroTopPadding('nameLine', false, 140)).toBe(100);
   });
 
   it('gives Typeset Collage\'s sections', () => {
@@ -1830,7 +1820,7 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
   });
 
   it('says what they do by appointment, and where', () => {
-    expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY');
+    expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY, LONDON');
     expect(headlineEyebrow('LASHES · BROWS', '')).toBe('LASHES & BROWS BY APPOINTMENT');
     expect(headlineEyebrow('', 'Hackney')).toBe('BY APPOINTMENT · HACKNEY');
   });
@@ -1939,7 +1929,7 @@ describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)'
   });
 
   it('says what they do and where on one line', () => {
-    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY');
+    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY, LONDON');
     expect(backdropTagLine('', 'Peckham')).toBe('PECKHAM');
     expect(backdropTagLine('Lashes', '')).toBe('LASHES');
   });

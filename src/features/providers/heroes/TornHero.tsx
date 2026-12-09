@@ -113,7 +113,7 @@ export function TornHero({
   // The sticker's hard shadow in the top's own ink: dark on a pale top, white on a dark one.
   const sticker = heroText;
   const bigStyle: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.05), ...(pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null) };
-  const area = location.split(",")[0]?.trim() ?? "";
+  const place = location.trim();
   return (
     <View style={styles.wrap}>
       <Text style={[styles.welcome, { color: heroText }]}>{tr("discover.page.welcomeToMyBookingPage").toUpperCase()}</Text>
@@ -142,9 +142,9 @@ export function TornHero({
         {tick}
         <View style={styles.logo}>{renderLogo(LOGO_SIZE)}</View>
       </View>
-      {area ? (
+      {place ? (
         <View style={[styles.pill, { borderColor: accent }]}>
-          <Text style={[styles.pillText, { color: accent }]} numberOfLines={1}>{area.toUpperCase()}</Text>
+          <Text style={[styles.pillText, { color: accent }]} numberOfLines={1}>{place.toUpperCase()}</Text>
         </View>
       ) : null}
       <View style={styles.details}>{details}</View>
