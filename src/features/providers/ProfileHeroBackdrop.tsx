@@ -168,16 +168,29 @@ function SoftGlow({ id, cx, cy, rx, ry, color, opacity }: {
   );
 }
 
+/** The moving backgrounds that fly over the top of the page rather than
+ *  behind it. The butterfly rests beside the logo, where a big logo, a name
+ *  or Boutique's product card covered it (user, 2026-12-09), so the client
+ *  profile draws it in front with ProfileHeroFrontMotion. The rest fill the
+ *  whole top, so the page sitting over parts of them is fine. */
+export function motionDrawsInFront(motion: HeroMotion | undefined): boolean {
+  return motion === 'butterfly';
+}
+
 /** The backdrop with the moving background the provider picked, if any, on
  *  top of the finish. */
 export default function ProfileHeroBackdrop({
   motion,
   ground,
   cartoonsLeft,
+  frontMotionDrawnSeparately = false,
   ...props
 }: React.ComponentProps<typeof FinishBackdrop> & {
   /** Branding's moving background; still when left out. */
   motion?: HeroMotion;
+  /** The screen draws a motion that goes in front (motionDrawsInFront) over
+   *  the page itself with ProfileHeroFrontMotion, so it's left out here. */
+  frontMotionDrawnSeparately?: boolean;
   /** How far down the content sheet starts, as the screen measured it. The
    *  finish and the moving background are laid out over the part above it,
    *  and the cartoons on the edge stand on it. Left out, a guess from the
@@ -189,13 +202,37 @@ export default function ProfileHeroBackdrop({
    *  of it, in proportion, rather than the whole card at page size. */
   cartoonsLeft?: number | undefined;
 }) {
-  if (!motion || motion === 'none') return <FinishBackdrop {...props} ground={ground} />;
+  if (!motion || motion === 'none' || (frontMotionDrawnSeparately && motionDrawsInFront(motion))) {
+    return <FinishBackdrop {...props} ground={ground} />;
+  }
   const from = props.colors[0] ?? '#000000';
   const second = finishSecondColour(from, props.colors[1] ?? from);
   return (
     <View style={[props.style, styles.clip]}>
       <FinishBackdrop {...props} ground={ground} style={StyleSheet.absoluteFill} />
       <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} cartoonsLeft={cartoonsLeft} />
+    </View>
+  );
+}
+
+/** A moving background that goes in front (motionDrawsInFront), drawn over
+ *  the top of the page down to where the sheet starts. Put it in the scroll
+ *  view straight after the page's top, so it scrolls away with it and the
+ *  sheet still covers it. It never takes a tap. Draws nothing for the other
+ *  motions, or before the sheet has been measured. */
+export function ProfileHeroFrontMotion({ colors, motion, ground }: {
+  /** The same colours the backdrop is drawn in. */
+  colors: readonly string[];
+  motion: HeroMotion | undefined;
+  /** Where the content sheet starts (useSheetTop). */
+  ground: number | undefined;
+}) {
+  if (!motionDrawsInFront(motion) || !motion || ground === undefined || ground <= 0) return null;
+  const from = colors[0] ?? '#000000';
+  const second = finishSecondColour(from, colors[1] ?? from);
+  return (
+    <View style={[styles.front, { height: ground }]} pointerEvents="none">
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} />
     </View>
   );
 }
@@ -473,6 +510,7 @@ function FinishBackdrop({
 
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
+  front: { position: 'absolute', top: 0, left: 0, right: 0 },
   row: { flexDirection: 'row' },
   half: { flex: 1 },
 });

@@ -18,7 +18,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import ProfileHeroBackdrop from "./ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
@@ -763,7 +763,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
@@ -861,6 +861,9 @@ export function ProfileStylePreview({
             about={pageStyle.aboutInHero ? lines(withAlpha(heroText, 0.45), [100, 94, 70]) : null}
           />, true)}
         </View>
+
+        {/* The butterfly flies over the top, as on the profile. */}
+        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} motion={motion} ground={sheetTop} />}
 
         <View
           onLayout={e => onSheetTop(e.nativeEvent.layout.y)}
