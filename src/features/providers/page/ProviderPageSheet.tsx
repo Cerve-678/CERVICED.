@@ -15,6 +15,7 @@ import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pag
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
+import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { ExpandableAboutText } from "../ExpandableAboutText";
@@ -54,6 +55,7 @@ import {
   ProviderContactSection,
   ProviderHoursContactPair,
   ProviderIconHoursContact,
+  ProviderGlamHoursContact,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -569,6 +571,10 @@ function ProviderPageSheetInner({
         collapsable={false}
       >
           {bandEdge(servicesPalette)}
+        {pageStyle.hero === "glamTop" ? (
+          // Glam: a big bold script line and their Instagram before the services.
+          <GlamSlay kicker={palette.heroKicker} instagram={provider.instagram} ink={sheetInk(servicesPalette.background).text} accent={adaptiveAccentColor} page={servicesPalette.background} />
+        ) : null}
         {framesOwnSections(pageStyle) ? (
           // Stepped: the price list beside its rail, the title turned up it.
           // Desktop: in a window called services.txt.
@@ -672,7 +678,17 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.iconHoursContact ? (
+      pageStyle.glamHoursContact ? (
+              // Glam: hours and contact on glowing panels, a silver bar for the area.
+              <ProviderGlamHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.iconHoursContact ? (
               // Statement: one section, each line beside an icon in a solid circle.
               <ProviderIconHoursContact
                 contact={contactDetails}

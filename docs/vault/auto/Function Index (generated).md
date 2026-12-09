@@ -5,7 +5,7 @@
 
 #generated
 
-**5053 functions** across **785 files**.
+**5066 functions** across **786 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -343,7 +343,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactRowsOf · dot · featureTile · images · openFromModal · OwnSectionText · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · statementContactText · tileHeight · title · venueImages
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · images · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -367,7 +367,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (36)
+### `src/features/providers/heroes/` (37)
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
@@ -385,6 +385,7 @@
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
+- `GlamHero.tsx` — **glamColour** · **GlamHero** · **glamLine** · **GlamPanel** · **glamPanelInk** · **GlamSilverBar** · **GlamSlay** · **glamSlayLine** · **GlamTitle** · one · saturation
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlinePenColour** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · photo · row · upper
 - `heroNameCase.ts` — **useHeroNameCase**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**

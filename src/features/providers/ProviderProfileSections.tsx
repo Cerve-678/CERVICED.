@@ -45,6 +45,7 @@ import { SectionDivider } from "./pageParts";
 import { normalizeExternalBookingUrl } from "./externalBookingLink";
 import { groupOpeningHours } from "./page/groupOpeningHours";
 import { CrossoverTitle } from "./heroes/CrossoverHero";
+import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/GlamHero";
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
@@ -372,9 +373,9 @@ const STATEMENT_CONTACT_ICONS: Record<ContactKind, React.ComponentProps<typeof I
   tiktok: "logo-tiktok",
 };
 
-/** What Statement writes beside each icon: the area, the handle, or the
- *  plain name of the way in (an address or number stays behind its link). */
-function statementContactText(row: ContactRow): string {
+/** What Statement and Glam write for each way in: the area, the handle, or
+ *  the plain name of the way in (an address or number stays behind its link). */
+function contactLineText(row: ContactRow): string {
   if (row.kind === "location" || row.kind === "instagram" || row.kind === "tiktok") return row.value.replace(/\s*›$/, "");
   return row.label;
 }
@@ -431,7 +432,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
           const content = (
             <>
               {dot(STATEMENT_CONTACT_ICONS[row.kind])}
-              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{statementContactText(row)}</Text>
+              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{contactLineText(row)}</Text>
             </>
           );
           return row.url ? (
@@ -441,7 +442,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
               onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
               activeOpacity={0.75}
               accessibilityRole="link"
-              accessibilityLabel={`${row.label}: ${statementContactText(row)}`}
+              accessibilityLabel={`${row.label}: ${contactLineText(row)}`}
             >
               {content}
             </TouchableOpacity>
@@ -455,6 +456,93 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
         </TouchableOpacity>
       </View>
     </PageSection>
+  );
+});
+
+/**
+ * Glam (from the Style & Grace page, owner 2026-12-09): Opening hours on a
+ * glowing panel of the accent, the days and their hours split by a line;
+ * Contact on another, each way in as a dark pill under its icon, ending on a
+ * message in the app; then a silver bar the width of the page for the area.
+ */
+export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colour = glamColour(palette.accent, palette.background);
+  const panel = glamPanelInk(colour);
+  // The area has its own bar, so the pills are the ways to get in touch.
+  const rows = contactRowsOf(contact).filter(row => row.kind !== "location");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const pill = (key: string, icon: React.ComponentProps<typeof Ionicons>["name"], text: string, onPress: () => void, label: string) => (
+    <TouchableOpacity key={key} style={styles.glamCell} onPress={onPress} activeOpacity={0.75} accessibilityRole="link" accessibilityLabel={label}>
+      <Ionicons name={icon} size={18} color={panel.text} />
+      <View style={[styles.glamPill, { backgroundColor: panel.pill }]}>
+        <Text style={[styles.glamPillText, { color: panel.pillText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+          {text.toUpperCase()}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+  return (
+    <View style={styles.glamWrap}>
+      {runs.length > 0 ? (
+        <>
+          <PageSectionHeading section="hours" palette={palette} />
+          <GlamPanel accent={colour}>
+            <View style={styles.glamHours}>
+              <View style={styles.glamHoursSide}>
+                {runs.map(run => (
+                  <Text key={run.label} style={[styles.glamHoursText, { color: panel.text }]}>{run.label.toUpperCase()}</Text>
+                ))}
+              </View>
+              <View style={[styles.glamHoursRule, { backgroundColor: panel.text }]} />
+              <View style={styles.glamHoursSide}>
+                {runs.map(run => (
+                  <Text key={run.label} style={[styles.glamHoursText, { color: panel.text }]}>
+                    {(run.isOpen ? run.hours : tr('discover.profile.closed'))?.toUpperCase()}
+                  </Text>
+                ))}
+              </View>
+            </View>
+          </GlamPanel>
+          <View style={styles.glamGap} />
+        </>
+      ) : null}
+      <PageSectionHeading section="contact" palette={palette} />
+      <GlamPanel accent={colour}>
+        <View style={styles.glamPills}>
+          {rows.map(row =>
+            pill(
+              row.kind,
+              STATEMENT_CONTACT_ICONS[row.kind],
+              contactLineText(row),
+              () => (row.url ? (row.publicLink ? onOpenPublicLink(row.url) : onOpenLink(row.url)) : undefined),
+              `${row.label}: ${contactLineText(row)}`,
+            ),
+          )}
+          {pill("message", "chatbubble", tr('discover.page.messageLabel'), onGetInTouch, tr('discover.page.messageLabel'))}
+        </View>
+      </GlamPanel>
+      {contact.location ? (
+        <View style={styles.glamBar}>
+          <GlamSilverBar text={tr('discover.page.glamBasedIn', { place: contact.location })} />
+        </View>
+      ) : null}
+    </View>
   );
 });
 
@@ -1243,6 +1331,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   lastRow: { borderBottomWidth: 0 },
+  // Glam: panels of the accent, dark pills, a silver bar.
+  glamWrap: { marginBottom: 26 },
+  glamGap: { height: 18 },
+  glamHours: { flexDirection: "row", alignItems: "stretch", gap: 12 },
+  glamHoursSide: { flex: 1, alignItems: "center" },
+  glamHoursRule: { width: 1.5, borderRadius: 1 },
+  glamHoursText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 16.5, textAlign: "center" },
+  glamPills: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", rowGap: 10, columnGap: 8, paddingVertical: 2 },
+  glamCell: { width: "48%", alignItems: "center", gap: 4 },
+  glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
+  glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
+  glamBar: { marginTop: 26 },
   // Statement: each line beside an icon in a solid circle of the ink.
   statementDot: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   statementHours: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 16 },

@@ -50,6 +50,7 @@ import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
+import { GlamHero } from "./heroes/GlamHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1934,6 +1935,10 @@ function ProfileHeroLayoutBody({
           onBookNow={onBookNow}
         />
       );
+
+    case "glamTop":
+      // Glam: the name in silver capitals with a glint (heroes/GlamHero).
+      return <GlamHero name={name} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
 
     case "statementTop":
       // Statement: the name very heavy on the left, its last word underlined
