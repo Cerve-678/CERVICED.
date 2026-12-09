@@ -155,3 +155,29 @@ describe('the cartoons', () => {
     expect(Math.abs(pathLength(wobbled(heart, 31)) - pathLength(heart))).toBeLessThan(pathLength(heart) * 0.15);
   });
 });
+
+describe('the butterfly flies in front of the page top (user, 2026-12-09)', () => {
+  // Required here, not imported at the top, so the rest of this file doesn't
+  // load the finishes' SVG module.
+  const { motionDrawsInFront } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+
+  it('draws only the butterfly in front, so nothing else moves over the page', () => {
+    expect(HERO_MOTIONS.filter(m => motionDrawsInFront(m.key)).map(m => m.key)).toEqual(['butterfly']);
+    expect(motionDrawsInFront(undefined)).toBe(false);
+  });
+
+  it('draws it over the top wherever the whole page shows, and not twice', () => {
+    for (const file of [
+      'src/screens/client/ProviderProfileScreen.tsx',
+      'src/web/ProviderWebPage.tsx',
+      'src/screens/provider/ProviderMyProfileScreen.tsx',
+      'src/features/providers/ProfileStylePreview.tsx',
+    ]) {
+      const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+      expect(source).toContain('<ProfileHeroFrontMotion');
+      expect(source).toContain('frontMotionDrawnSeparately');
+    }
+  });
+});

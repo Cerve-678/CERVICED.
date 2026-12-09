@@ -48,7 +48,7 @@ import { SafeAreaView, WindowControlsInsetProvider } from "../../components/Safe
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import ProfileHeroBackdrop from "../../features/providers/ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from "../../features/providers/ProfileHeroBackdrop";
 import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { LogoZoomViewer, type LogoOrigin } from "../../features/providers/LogoZoomViewer";
@@ -3824,6 +3824,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
             finish={parseThemeKey(provider.profileTheme).finish}
             motion={parseThemeKey(provider.profileTheme).motion}
+            frontMotionDrawnSeparately
             ground={sheetTop}
             contentArea={baseTheme.bg}
             style={styles.heroImage}
@@ -4720,6 +4721,15 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onOpenLinkOnlyBooking={openLinkOnlyBooking}
               onRecordStat={recordStat}
             />
+            {/* The butterfly flies over the top rather than behind it, so the
+                logo or the name can't hide it. */}
+            {provider.backgroundImage ? null : (
+              <ProfileHeroFrontMotion
+                colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                motion={parseThemeKey(provider.profileTheme).motion}
+                ground={sheetTop}
+              />
+            )}
             <ProviderPageSheet
               provider={provider}
               palette={palette}
