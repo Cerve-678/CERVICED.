@@ -61,6 +61,18 @@ describe("provider Home tab", () => {
   });
 });
 
+describe("screens that always show the bar", () => {
+  it("keeps it on the Loyalty card from My Profile, Promotions under Quick Access, Settings and Becca", () => {
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "LoyaltyCard"])).toBe(false);
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "Promotions", "LoyaltyCard"])).toBe(false);
+    expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "Promotions", "LoyaltyCard"])).toBe(false);
+    expect(stackHidesTabBar(SETTINGS_TAB, ["ProviderAccountMain", "LoyaltyCard"])).toBe(false);
+    expect(stackHidesTabBar("Becca", ["BeccaMain", "LoyaltyCard"])).toBe(false);
+    // Promotions itself, a Quick Access screen, still hides it.
+    expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "Promotions"])).toBe(true);
+  });
+});
+
 describe("screens that never show the bar", () => {
   it("hides it on Search from both client entry tabs, then restores it on a result profile", () => {
     for (const tab of ["Home", "Explore"]) {
