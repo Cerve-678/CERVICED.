@@ -5,7 +5,7 @@
 
 #generated
 
-**5017 functions** across **782 files**.
+**5027 functions** across **783 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -600,12 +600,13 @@
 - `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
-### `src/services/becca/` (14)
+### `src/services/becca/` (15)
 - `aiRuntime.ts` — **configureBeccaAI** · **getBeccaAIInterpreter**
 - `askNormaliser.ts` — **normalizeAsk** · repairReschedule
+- `askPlace.ts` — escapeRegExp · named · **nearestToPlace** · **placeInAsk** · **relationToPlace** · sentenceCase
 - `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
 - `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
-- `entityResolver.ts` — **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · **resolveTimeOfDay** · single
+- `entityResolver.ts` — **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · resolveServiceFromMenus · **resolveTimeOfDay** · single
 - `matcher.ts` — containsGappedPhrase · containsPhraseWithTypos · escape · isKnownWord · phraseWords · plainAsk · scoreEntities · scorePhrases · **understand** · wordsOf
 - `missLog.ts` — **abandonMiss** · offeredOptions · **trackTurn**
 - `navigationContract.ts` — **isBeccaNavigationSuggestion**
@@ -727,7 +728,7 @@
 - `roundRobinMix.ts` — alternateCategories · arrange · freshFirst · **roundRobinMix**
 - `savedCarouselImageId.ts` — **savedCarouselImageId**
 - `scheduleIssues.ts` — add · durationToMinutes · emergencyIssue · **findScheduleIssues** · issue · **primaryIssue** · resolveSpan · toMinutes
-- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · detectCategory · endsWithPlace · fixCompassTypo · namesKeyword · nearestPlace · **parseSearchQuery** · takePrice · **textNamesCategory** · typoOfKeyword
+- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · endsWithPlace · fixCompassTypo · **knownPlaceTerms** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · takePrice · **textNamesCategory** · typoOfKeyword
 - `serviceFilterMatch.ts` — **candidateServices** · **hasServiceCriteria** · **priceRangeAcrossServices** · **serviceMatchesCriteria** · **serviceRange**
 - `serviceImageDraft.ts` — **normalizeServiceImages**
 - `shuffle.ts` — **shuffle** · **shuffleWithDifferentFirst**

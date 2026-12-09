@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **295 files**
 - … +265 more
 
 ## Becca / AI
-Curated: [[Services]] · **102 files**
+Curated: [[Services]] · **103 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **102 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- … +72 more
+- … +73 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **148 files**
