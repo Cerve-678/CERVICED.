@@ -717,7 +717,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       case 'headlineCaps':
-        // Headline: a short accent dash, heavy condensed caps with a full stop, a pen word across them.
+        // Headline: a short accent dash, tall thin condensed caps with a full stop, a pen word across them.
         return (
           <View style={mini.headlineTitleRow}>
             <View style={[mini.headlineDash, { backgroundColor: accent }]} />
@@ -1771,7 +1771,7 @@ const mini = StyleSheet.create({
   headlinePhoto: { flex: 1, aspectRatio: 1 },
   headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headlineDash: { width: 8, height: 2 },
-  headlineTitle: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 20 },
+  headlineTitle: { fontFamily: 'LeagueGothic-Regular', fontSize: 18, lineHeight: 21, letterSpacing: 0.3 },
   headlinePen: { position: 'absolute', left: 6, top: -4, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 15, lineHeight: 24, transform: [{ rotate: '-7deg' }] },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
