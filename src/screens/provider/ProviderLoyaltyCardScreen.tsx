@@ -17,7 +17,6 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../contexts/ThemeContext';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
-import { FLOATING_TAB_BAR_CLEARANCE } from '../../components/IslandPillTabBar';
 import { useAppDialog } from '../../components/AppDialog';
 import {
   getMyLoyaltyCard,
@@ -301,8 +300,7 @@ export default function ProviderLoyaltyCardScreen() {
 }
 
 const st = StyleSheet.create({
-  // The bottom nav floats over this screen: Save has to scroll clear of it.
-  scroll: { paddingHorizontal: 20, paddingBottom: 24 + FLOATING_TAB_BAR_CLEARANCE, paddingTop: 8 },
+  scroll: { paddingHorizontal: 20, paddingBottom: 48, paddingTop: 8 },
   intro: { fontSize: 14, lineHeight: 20, marginBottom: 16 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 24, marginBottom: 10 },
   looks: { flexDirection: 'row', gap: 10 },
