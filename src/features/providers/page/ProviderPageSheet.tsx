@@ -23,6 +23,7 @@ import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
+import { RevealOnScroll } from "./motion/RevealOnScroll";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -233,6 +234,12 @@ function ProviderPageSheetInner({
   // pour's deepest shade, so the page still ends on its foot whatever order
   // the sections above it are in.
   const signOffPalette = useMemo(() => pourPalette(sectionPalette, "disclaimer"), [sectionPalette]);
+  // Sections whose content loads on its own wait for it before they reveal.
+  const blockReady = (key: PageBlockKey) =>
+    key === "photos" ? !portfolioLoading
+      : key === "reviews" ? !reviewsLoading
+        : key === "hoursContact" ? !openingHoursLoading
+          : true;
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -979,10 +986,13 @@ function ProviderPageSheetInner({
         </View>
       ) : null}
 
+      {/* Branding → Layout → Rest of the Page: on the client's profile each
+          section plays its Rise or Unfold as it scrolls into view, once its
+          own content has loaded. Everywhere else it's a plain wrapper. */}
       {order.map(key => (blocks[key] ? (
-        <View key={key} testID={`page-block-${key}`}>
+        <RevealOnScroll key={key} testID={`page-block-${key}`} ready={blockReady(key)}>
           {blocks[key]}
-        </View>
+        </RevealOnScroll>
       ) : null))}
 
       {/* Arc: their name huge and faint under everything, cut by the page's edges. */}

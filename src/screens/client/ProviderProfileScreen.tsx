@@ -158,6 +158,10 @@ import { durationToMinutes } from "../../features/cart/presentation";
 import { ProviderProfileQrSheet } from "../../features/providers/ProviderProfileQrSheet";
 import { readableDialog, readableSheet } from '../../constants/readableWidth';
 import { tr, useTranslation } from '../../i18n';
+import Reanimated, { useSharedValue } from "react-native-reanimated";
+import { PageIntroOverlay } from "../../features/providers/page/motion/PageIntroOverlay";
+import { usePageIntro } from "../../features/providers/page/motion/usePageIntro";
+import { PageRevealContext, type PageRevealContextValue } from "../../features/providers/page/motion/RevealOnScroll";
 
 type ProviderProfileScreenProps = StackScreenProps<
   HomeStackParamList,
@@ -1694,6 +1698,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // isScrolledRef, so tracking it never re-renders this screen.
   const aboutCardRef = useRef<ViewInstance>(null);
   const scrollYRef = useRef(0);
+  // The same offset for the sections' Rise/Unfold (RevealOnScroll), read on
+  // the UI thread, so scrolling still never re-renders this screen.
+  const revealScrollY = useSharedValue(0);
   const handleAboutCollapse = useCallback(() => {
     revealIfScrolledPast({
       scroll: scrollRef.current,
@@ -2669,6 +2676,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const handleScroll = useCallback(
     (event: any) => {
       scrollYRef.current = event.nativeEvent.contentOffset.y;
+      revealScrollY.value = event.nativeEvent.contentOffset.y;
       const scrolled = event.nativeEvent.contentOffset.y > 100;
       if (scrolled === isScrolledRef.current) return; // only act on threshold cross
       isScrolledRef.current = scrolled;
@@ -2697,7 +2705,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           ) : null,
       });
     },
-    [navigation, provider, OP.bg, pageInk.text, heroText],
+    [navigation, provider, OP.bg, pageInk.text, heroText, revealScrollY],
   );
 
   // Show success message with animation
@@ -3590,6 +3598,26 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const inlineShowAllRef = useRef<{ count: number; onPress: () => void } | null>(null);
   const inlineServicesPropsRef = useRef<ProviderPageServicesProps | null>(null);
   const renderInlineServicesRef = useRef<{ source: ProviderPageServicesProps; value: () => React.ReactElement } | null>(null);
+
+  // Branding → Layout: the intro that plays the first time a client opens
+  // this page in a visit, and how the sections below arrive as they scroll.
+  const { intro: pageIntroKey, reveal: pageRevealKey } = parseThemeKey(provider?.profileTheme);
+  const introPhotos = useMemo(
+    () => (portfolioLoading ? null : workPortfolio.map(item => item.image_url)),
+    [portfolioLoading, workPortfolio],
+  );
+  const pageIntro = usePageIntro({
+    providerId: provider?.id ?? null,
+    intro: pageIntroKey,
+    reveal: pageRevealKey,
+    photos: introPhotos,
+  });
+  const revealContext = useMemo<PageRevealContextValue | null>(
+    () => (pageIntro.revealsMove && pageRevealKey !== "still"
+      ? { scrollY: revealScrollY, enabled: pageIntro.revealEnabled, viewportHeight: screenHeight, kind: pageRevealKey }
+      : null),
+    [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight],
+  );
 
   if (loading || !provider) {
     // Unclaimed row — render the minimal read-only card instead of the
@@ -4690,6 +4718,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         )}
 
         {/* No bottom edge inset — the pink sheet must run under the home indicator */}
+        {/* While an intro plays the page waits under it, then settles in. */}
+        <Reanimated.View style={[styles.safeArea, pageIntro.contentStyle]}>
+        <PageRevealContext.Provider value={revealContext}>
         <SafeAreaView style={styles.safeArea} edges={[]}>
           <ScrollView
             ref={scrollRef}
@@ -4776,6 +4807,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             />
           </ScrollView>
         </SafeAreaView>
+        </PageRevealContext.Provider>
+        </Reanimated.View>
 
         {/* Last, so the bar, bubble and menu sit over the page. */}
         <ProviderRecommendLayer
@@ -4783,6 +4816,23 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           bottomOffset={FLOATING_TAB_BAR_CLEARANCE}
           theme={recommendBadgeTheme}
         />
+
+        {pageIntro.overlay ? (
+          <PageIntroOverlay
+            intro={pageIntro.overlay.intro}
+            status={pageIntro.overlay.status}
+            photos={pageIntro.overlay.photos}
+            name={provider.displayName}
+            fontFamily={resolveProviderFontFamily(provider.brandFont)}
+            colours={{
+              hero: (provider.hasCustomGradient ? provider.gradient[0] : undefined) ?? baseTheme.hero,
+              sheet: OP.bg,
+            }}
+            focusY={screenHeight * 0.32}
+            onClearing={pageIntro.onClearing}
+            onDone={pageIntro.onDone}
+          />
+        ) : null}
       </ThemedBackground>
     </WindowControlsInsetProvider>
     </SafeAreaProvider>

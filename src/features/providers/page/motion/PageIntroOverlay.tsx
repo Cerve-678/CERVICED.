@@ -1,0 +1,317 @@
+// Branding → Layout → Page Intro: what plays over a provider's page the first
+// time a client opens it in a visit (owner's picks 2026-12-09: Name window,
+// Marquee, Flip-through; mockup .claude/mockups/profile-intros.html).
+//
+// Each one covers the whole screen and then clears away, so it works the same
+// over every page style. A tap anywhere skips it. usePageIntro decides whether
+// it plays; this file only draws it.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image } from 'expo-image';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import Svg, { Defs, Mask, Rect, Text as SvgText } from 'react-native-svg';
+import { blend, isDarkColor } from '../../../../constants/providerThemes';
+import { introWord, type PageIntro } from '../../../../constants/pageMotion';
+import { tr } from '../../../../i18n/translate';
+
+export type PlayingIntro = Exclude<PageIntro, 'none'>;
+
+/** holding: covering the page while Flip-through's photos load. */
+export type IntroStatus = 'holding' | 'playing' | 'cancelled';
+
+export interface PageIntroColours {
+  /** The top of their page: the first colour of their gradient. */
+  hero: string;
+  /** Their content area's colour, which Name window's screen is made of. */
+  sheet: string;
+}
+
+interface PageIntroOverlayProps {
+  intro: PlayingIntro;
+  status: IntroStatus;
+  name: string;
+  fontFamily: string;
+  colours: PageIntroColours;
+  /** Flip-through's photos, already loaded. */
+  photos: readonly string[];
+  /** Where the middle of their top sits on screen, for the word and the photos. */
+  focusY: number;
+  /** The intro has started to clear: the page underneath can settle in. */
+  onClearing: () => void;
+  /** The intro has gone. */
+  onDone: () => void;
+}
+
+/** Deal times for Flip-through, faster and faster, like flicking through prints. */
+const DEAL_AT = [0, 300, 520, 700, 840, 950, 1040];
+const DEAL_FOR = 380;
+const GROW_AFTER = 460;
+const GROW_FOR = 850;
+
+/** When each intro starts to clear and when it has gone, in ms. */
+export function introTiming(intro: PlayingIntro, photoCount: number): { clearAt: number; doneAt: number } {
+  switch (intro) {
+    case 'nameWindow':
+      return { clearAt: 1500, doneAt: 2000 };
+    case 'marquee':
+      return { clearAt: 1350, doneAt: 2200 };
+    case 'flipThrough': {
+      const grow = DEAL_AT[Math.max(0, Math.min(photoCount, DEAL_AT.length) - 1)]! + GROW_AFTER;
+      return { clearAt: grow + GROW_FOR, doneAt: grow + GROW_FOR + 400 };
+    }
+  }
+}
+
+const SKIP_FADE = 200;
+const CANCEL_FADE = 250;
+
+export function PageIntroOverlay({
+  intro, status, name, fontFamily, colours, photos, focusY, onClearing, onDone,
+}: PageIntroOverlayProps) {
+  const { width, height } = useWindowDimensions();
+  const cover = useSharedValue(1);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const cleared = useRef(false);
+  const finished = useRef(false);
+  const [skipped, setSkipped] = useState(false);
+
+  const clear = useCallback(() => {
+    if (cleared.current) return;
+    cleared.current = true;
+    onClearing();
+  }, [onClearing]);
+  const done = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    onDone();
+  }, [onDone]);
+
+  // Fade the whole cover out now: a tap, or Flip-through giving up on its photos.
+  const fadeOut = useCallback((ms: number) => {
+    timers.current.forEach(clearTimeout);
+    cover.value = withTiming(0, { duration: ms });
+    clear();
+    timers.current = [setTimeout(done, ms)];
+  }, [clear, cover, done]);
+
+  useEffect(() => {
+    if (status === 'cancelled') fadeOut(CANCEL_FADE);
+  }, [fadeOut, status]);
+
+  useEffect(() => {
+    if (status !== 'playing') return;
+    const { clearAt, doneAt } = introTiming(intro, photos.length);
+    timers.current.push(
+      setTimeout(() => {
+        clear();
+        // Marquee clears by lifting itself away; the others fade.
+        if (intro !== 'marquee') cover.value = withTiming(0, { duration: doneAt - clearAt, easing: Easing.in(Easing.quad) });
+      }, clearAt),
+      setTimeout(done, doneAt),
+    );
+  }, [clear, cover, done, intro, photos.length, status]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
+  // Name window and Marquee let the page show through; Flip-through deals onto their colour.
+  const solid = intro === 'flipThrough';
+  const playing = status === 'playing' || (status === 'cancelled' && !solid);
+
+  return (
+    <Animated.View
+      style={[StyleSheet.absoluteFill, styles.cover, solid && { backgroundColor: colours.hero }, coverStyle]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={() => {
+          if (skipped) return;
+          setSkipped(true);
+          fadeOut(SKIP_FADE);
+        }}
+        accessibilityLabel={tr('providerProfile.ui.skipIntroA11y')}
+      >
+        {playing && intro === 'nameWindow' ? (
+          <NameWindow word={introWord(name)} fontFamily={fontFamily} sheet={colours.sheet} focusY={focusY} width={width} height={height} />
+        ) : null}
+        {playing && intro === 'marquee' ? (
+          <Marquee name={name} fontFamily={fontFamily} hero={colours.hero} width={width} height={height} />
+        ) : null}
+        {status === 'playing' && intro === 'flipThrough' ? (
+          <FlipThrough photos={photos} focusY={focusY} width={width} height={height} />
+        ) : null}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// ── Name window ──────────────────────────────────────────────────────────────
+// The screen is their content area's colour with one word of their name cut
+// out of it, so their top shows through the letters. It eases forward, then
+// rushes at the client while the screen dissolves onto the page.
+
+function NameWindow({ word, fontFamily, sheet, focusY, width, height }: {
+  word: string; fontFamily: string; sheet: string; focusY: number; width: number; height: number;
+}) {
+  const scale = useSharedValue(0.84);
+  useEffect(() => {
+    scale.value = withSequence(
+      withTiming(1, { duration: 1000, easing: Easing.out(Easing.quad) }),
+      withTiming(17, { duration: 1000, easing: Easing.in(Easing.exp) }),
+    );
+  }, [scale]);
+  const zoom = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // Three screens wide and tall, centred on the word, so the cover still
+  // fills the screen while it's drawn smaller than it.
+  const w = width * 3;
+  const h = height * 3;
+  const fontSize = Math.min((width * 0.86) / (Math.max(word.length, 1) * 0.58), width * 0.42);
+  return (
+    <Animated.View style={[{ position: 'absolute', left: -width, top: focusY - h / 2, width: w, height: h }, zoom]} pointerEvents="none">
+      <Svg width={w} height={h}>
+        <Defs>
+          <Mask id="pageIntroWindow" maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
+            <Rect x={0} y={0} width={w} height={h} fill="#FFFFFF" />
+            <SvgText x={w / 2} y={h / 2 + fontSize * 0.35} textAnchor="middle" fontSize={fontSize} fontFamily={fontFamily} fill="#000000">
+              {word}
+            </SvgText>
+          </Mask>
+        </Defs>
+        <Rect x={0} y={0} width={w} height={h} fill={sheet} mask="url(#pageIntroWindow)" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+// ── Marquee ──────────────────────────────────────────────────────────────────
+// Their name runs across their colour in four slanted ribbons going opposite
+// ways, then the cover lifts away from the bottom up, leaving the page.
+
+const MARQUEE_ROWS = [0, 1, 2, 3];
+
+function Marquee({ name, fontFamily, hero, width, height }: {
+  name: string; fontFamily: string; hero: string; width: number; height: number;
+}) {
+  const drift = useSharedValue(0);
+  const lift = useSharedValue(height);
+  useEffect(() => {
+    drift.value = withTiming(1, { duration: 2200, easing: Easing.linear });
+    lift.value = withDelay(1350, withTiming(0, { duration: 850, easing: Easing.inOut(Easing.exp) }));
+  }, [drift, lift]);
+  const coverStyle = useAnimatedStyle(() => ({ height: lift.value }));
+  const ink = isDarkColor(hero) ? blend(hero, '#FFFFFF', 0.55) : blend(hero, '#000000', 0.4);
+  const text = Array.from({ length: 6 }, () => `${name} · `).join('');
+  const fontSize = Math.round(width * 0.13);
+  return (
+    <Animated.View style={[styles.marquee, { backgroundColor: hero }, coverStyle]} pointerEvents="none">
+      {MARQUEE_ROWS.map(row => (
+        <MarqueeRow key={row} row={row} text={text} fontFamily={fontFamily} fontSize={fontSize} ink={ink} drift={drift} width={width} height={height} />
+      ))}
+    </Animated.View>
+  );
+}
+
+function MarqueeRow({ row, text, fontFamily, fontSize, ink, drift, width, height }: {
+  row: number; text: string; fontFamily: string; fontSize: number; ink: string;
+  drift: SharedValue<number>; width: number; height: number;
+}) {
+  const travel = width * 1.1;
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: row % 2 ? -travel * (1 - drift.value) : -travel * drift.value },
+      { rotate: '-12deg' },
+    ],
+  }));
+  return (
+    <Animated.View style={[styles.marqueeRow, { top: height * 0.06 + row * height * 0.24, left: -1.5 * width, width: 4 * width }, style]}>
+      <Text numberOfLines={1} ellipsizeMode="clip" style={{ fontFamily, fontSize, lineHeight: fontSize * 1.15, color: ink, opacity: row % 2 ? 0.5 : 1 }}>
+        {text}
+      </Text>
+    </Animated.View>
+  );
+}
+
+// ── Flip-through ─────────────────────────────────────────────────────────────
+// Their photos are dealt onto their colour faster and faster, each a little
+// tilted. The last one grows to fill the screen, then the cover fades onto
+// the page.
+
+const TILT_FROM = [-24, 18, -14, 20, -16, 12, -6];
+const TILT_TO = [-8, 6, -3, 7, -5, 3, 0];
+
+function FlipThrough({ photos, focusY, width, height }: {
+  photos: readonly string[]; focusY: number; width: number; height: number;
+}) {
+  const cardW = width * 0.56;
+  const cardH = cardW * 1.33;
+  const card = { left: (width - cardW) / 2, top: Math.max(60, focusY - cardH / 2), width: cardW, height: cardH };
+  const last = photos.length - 1;
+  const growAt = DEAL_AT[last]! + GROW_AFTER;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {photos.map((uri, i) => (
+        <DealtPhoto
+          key={`${i}-${uri}`}
+          uri={uri}
+          dealAt={DEAL_AT[i]!}
+          tiltFrom={i === last ? -6 : TILT_FROM[i]!}
+          tiltTo={i === last ? 0 : TILT_TO[i]!}
+          isLast={i === last}
+          growAt={growAt}
+          card={card}
+          screen={{ width, height }}
+        />
+      ))}
+    </View>
+  );
+}
+
+function DealtPhoto({ uri, dealAt, tiltFrom, tiltTo, isLast, growAt, card, screen }: {
+  uri: string; dealAt: number; tiltFrom: number; tiltTo: number; isLast: boolean; growAt: number;
+  card: { left: number; top: number; width: number; height: number };
+  screen: { width: number; height: number };
+}) {
+  const dealt = useSharedValue(0);
+  const grow = useSharedValue(0);
+  const fade = useSharedValue(1);
+  useEffect(() => {
+    dealt.value = withDelay(dealAt, withTiming(1, { duration: DEAL_FOR, easing: Easing.out(Easing.cubic) }));
+    if (isLast) grow.value = withDelay(growAt, withTiming(1, { duration: GROW_FOR, easing: Easing.inOut(Easing.exp) }));
+    else fade.value = withDelay(growAt + 150, withTiming(0, { duration: 300 }));
+  }, [dealAt, dealt, fade, grow, growAt, isLast]);
+  const style = useAnimatedStyle(() => ({
+    left: interpolate(grow.value, [0, 1], [card.left, 0]),
+    top: interpolate(grow.value, [0, 1], [card.top, 0]),
+    width: interpolate(grow.value, [0, 1], [card.width, screen.width]),
+    height: interpolate(grow.value, [0, 1], [card.height, screen.height]),
+    borderRadius: interpolate(grow.value, [0, 1], [14, 0]),
+    opacity: fade.value,
+    transform: [
+      { translateY: (1 - dealt.value) * screen.height },
+      { rotate: `${interpolate(dealt.value, [0, 1], [tiltFrom, tiltTo]) * (1 - grow.value)}deg` },
+    ],
+  }));
+  return (
+    <Animated.View style={[styles.photo, style]}>
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  cover: { zIndex: 50, elevation: 50 },
+  marquee: { position: 'absolute', left: 0, right: 0, top: 0, overflow: 'hidden' },
+  marqueeRow: { position: 'absolute' },
+  photo: { position: 'absolute', overflow: 'hidden' },
+});
