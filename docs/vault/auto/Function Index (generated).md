@@ -5,7 +5,7 @@
 
 #generated
 
-**5104 functions** across **789 files**.
+**5126 functions** across **790 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -343,7 +343,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · images · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderBlurContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -367,11 +367,12 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (40)
+### `src/features/providers/heroes/` (41)
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcSeal** · **arcSealSize** · **ArcTitle** · fit · onLayout · photo
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BentoHero.tsx` — **BentoAbout** · **BentoBox** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **BentoPinch** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout · tile · **treatmentWords**
+- `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · onLayout
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**

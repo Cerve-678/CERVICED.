@@ -190,6 +190,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   haze: { lead: 'Book your', text: 'SERVICE' },
   bentoBox: { text: 'SERVICES' },
   arc: { text: 'SERVICES' },
+  blur: { text: 'SERVICES' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -459,6 +460,18 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'blurRows':
+        // Blur: rows under fine rules, the name heavy, "book" circled in the accent.
+        return (
+          <View>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.blurRow, { borderBottomColor: withAlpha(ink, 0.25) }]}>
+                <View style={[mini.bar, { width: '45%', backgroundColor: ink }]} />
+                <View style={[mini.blurRing, { borderColor: accent }]} />
+              </View>
+            ))}
           </View>
         );
       case 'arcPlans':
@@ -778,6 +791,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
+      case 'blurCaps':
+        // Blur: small, widely spaced heavy capitals in the accent.
+        return <Text style={[mini.blurTitle, { color: accentOnSheet(accent, sheet, 3) }]} numberOfLines={1}>{heading.text}</Text>;
       case 'arcCaps':
         // Arc: condensed capitals, centred.
         return <Text style={[mini.arcTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1176,6 +1192,17 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={mini.headlinePhotos}>
               {[0, 1, 2, 3].map(i => (
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
+              ))}
+            </View>
+          </View>
+        ) : style.hero === 'blurTop' ? (
+          // Blur: the name huge and soft in the accent, sharp and small on top, a word circled.
+          <View style={mini.blurHero}>
+            <Text style={[mini.blurGhost, { color: withAlpha(accent, 0.55), textShadowColor: accent }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.blurCrisp, { color: ink }]} numberOfLines={1}>name</Text>
+            <View style={mini.blurNav}>
+              {[0, 1, 2].map(i => (
+                <View key={i} style={[mini.bar, { width: 12, backgroundColor: ink }, i === 1 && { borderWidth: 1, borderColor: accent, backgroundColor: 'transparent', width: 16, height: 7, borderRadius: 4 }]} />
               ))}
             </View>
           </View>
@@ -1901,6 +1928,13 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  blurHero: { alignSelf: 'stretch', height: 56, paddingHorizontal: 4 },
+  blurGhost: { position: 'absolute', left: 0, right: 0, top: 2, textAlign: 'center', fontFamily: 'Anton-Regular', fontSize: 34, lineHeight: 42, textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 } },
+  blurCrisp: { fontFamily: 'Anton-Regular', fontSize: 17, lineHeight: 22 },
+  blurNav: { position: 'absolute', left: 4, right: 4, bottom: 2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  blurTitle: { fontFamily: 'Montserrat-ExtraBold', fontSize: 8, lineHeight: 12, letterSpacing: 1.6 },
+  blurRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1 },
+  blurRing: { width: 16, height: 8, borderRadius: 5, borderWidth: 1 },
   arcHero: { alignSelf: 'stretch', paddingHorizontal: 4 },
   arcName: { fontFamily: 'Anton-Regular', fontSize: 26, lineHeight: 32 },
   arcStrip: { flexDirection: 'row', gap: 2, marginTop: 2 },
