@@ -38,6 +38,7 @@ import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
+import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -714,6 +715,17 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "glamCaps":
+      // Glam: plain geometric capitals; Services is a band of the accent across the page.
+      return (
+        <GlamTitle
+          title={title}
+          words={!custom && section === "policies" ? tr("discover.page.glamReadPolicies") : undefined}
+          ink={ink}
+          accent={isSolidHex(palette.accent) && isSolidHex(palette.background) ? glamColour(palette.accent, palette.background) : accent}
+          band={section === "services" && !custom}
+        />
+      );
     case "statementPair":
       // Statement: a heavy capital word with a big script word over its foot.
       return <StatementTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -1891,6 +1903,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "glamRows") {
+    // Glam: each service in a square box outlined in the page's ink.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
+  }
   if (style.serviceLayout === "statementRows") {
     // Statement: each service a row on the page under a thick rule in the ink.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 2, borderTopColor: sheetInk(colours.sheet).text, marginBottom: 0, elevation: 0 };
@@ -2269,7 +2285,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2351,6 +2367,36 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "glamCapsules") {
+    // Glam: tall capsules outlined in the accent and glowing, the policy's
+    // icon in a ringed badge on the top edge, its words in small capitals.
+    const line = isSolidHex(palette.accent) && isSolidHex(palette.background) ? glamLine(palette.accent, palette.background) : palette.accent;
+    // A capsule a quarter of the page holds about a sentence; longer
+    // policies go two across so their small capitals stay a readable size.
+    const long = rows.some(row => `${row.value} ${(row.notes ?? []).join(" ")}`.length > 110);
+    return (
+      <View style={policyStyles.capsuleGrid}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.capsule, long && policyStyles.capsuleWide, { borderColor: line, shadowColor: line }]}>
+            <View style={[policyStyles.capsuleBadge, { borderColor: line, backgroundColor: palette.background }]}>
+              <Ionicons name={row.icon} size={15} color={line} />
+            </View>
+            <Text style={[policyStyles.capsuleLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.capsuleValue, { color: ink.sub }]}>{row.value.toUpperCase()}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.capsuleValue, { color: ink.sub }]}>{note.toUpperCase()}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </View>
@@ -3545,6 +3591,13 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   centredCell: { alignItems: "center" },
   centredText: { textAlign: "center" },
+  // Glam: four across like the Style & Grace page.
+  capsuleGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8, rowGap: 26, paddingTop: 16 },
+  capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: 22, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  capsuleWide: { width: "47%", minHeight: 0 },
+  capsuleBadge: { position: "absolute", top: -16, width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  capsuleLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 9, lineHeight: 13, letterSpacing: 0.3, textAlign: "center", marginBottom: 3 },
+  capsuleValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 8.6, lineHeight: 12.5, textAlign: "center" },
   boldGrid: { rowGap: 20 },
   boldCell: { alignItems: "center", paddingHorizontal: 6 },
   boldLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 17, letterSpacing: 0.2, textAlign: "center", marginTop: 6, marginBottom: 4 },

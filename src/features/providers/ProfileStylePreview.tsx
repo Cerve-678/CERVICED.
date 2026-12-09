@@ -354,6 +354,7 @@ export function ProfileStylePreview({
   // Headline: no photos, the name in Anton capitals.
   const headlineRows = pageStyle.serviceLayout === "headlineRows";
   const statementRows = pageStyle.serviceLayout === "statementRows";
+  const glamRows = pageStyle.serviceLayout === "glamRows";
   // Spotlight: no photos, the name in a serif.
   const satinMenu = pageStyle.serviceLayout === "satinMenu";
   // Backdrop: the chosen group's services in up to four rows of tall cards,
@@ -626,7 +627,7 @@ export function ProfileStylePreview({
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || satinMenu ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || satinMenu ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -665,7 +666,7 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows ? services[index].name.toUpperCase() : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, glamRows && styles.glamName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                   {slots
@@ -681,7 +682,7 @@ export function ProfileStylePreview({
                 <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(serviceInk.text, 0.12) }]} />
               </View>
             )}
-            <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
+            <View style={[styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, pageStyle.buttonShape === "softBox" && styles.bookSoftBox, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, chromeBook && styles.bookChrome, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }]]}>
               {chromeBook ? <ChromeSheen radius={100} /> : null}
               {dollBook ? <ChromeSheen radius={100} colours={dollSheen(accent)} /> : null}
               {osBook ? <ChromeSheen radius={100} colours={OS_CHROME} /> : null}
@@ -1131,6 +1132,8 @@ const styles = StyleSheet.create({
   backdropMeta: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 6, marginTop: 2 },
   backdropPrice: { fontFamily: "InstrumentSerif-Italic", fontWeight: "400", fontSize: 16 },
   backdropBook: { alignSelf: "flex-start", marginTop: 8 },
+  glamName: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 13, lineHeight: 18 },
+  bookSoftBox: { borderRadius: 7 },
   statementName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 18 },
   headlineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 24, marginVertical: -3, letterSpacing: 0.2 },
   inkName: { fontFamily: "Archivo-ExtraBold", fontSize: 12, letterSpacing: 0.2 },

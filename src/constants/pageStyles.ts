@@ -109,6 +109,8 @@ export type PageStyleKey =
   | 'backdrop'
   // 2026-12-09, from the wispylashlondon booking page the owner sent.
   | 'statement'
+  // 2026-12-09, from the Style & Grace Acuity site (chanelcreatives) the owner sent.
+  | 'glam'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -174,6 +176,7 @@ export type PageHeading =
   | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
   | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
+  | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
@@ -249,6 +252,7 @@ export type PagePolicies =
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'boldIcons' // two-up, centred: a bold line icon, the label in heavy caps, the policy small under it (Statement)
+  | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
   | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
 
@@ -335,6 +339,7 @@ export type PageHero =
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
+  | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
 /** The frame round the logo in the hero. */
@@ -456,6 +461,10 @@ export interface PageStyle {
   /** Contact and Opening hours as one section, each line beside its icon in
    *  a solid circle of the ink, the hours first and the rest two across (Statement). */
   iconHoursContact?: boolean;
+  /** Opening hours and Contact each on a glowing panel of the accent (the
+   *  hours split by a line, the ways in as dark pills), then a silver bar for
+   *  the area; a script line and their Instagram before the services (Glam). */
+  glamHoursContact?: boolean;
   /** Their About centred in widely spaced type (Crossover). */
   spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
@@ -503,6 +512,7 @@ export type ServiceLayout =
   | 'backdropRows' // one labelled row per group of the chosen type, each a sideways row of tall cards: the photo, the name, length, price and Book (Backdrop)
   | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
+  | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -542,6 +552,7 @@ export type ButtonShape =
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
+  | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
 
 export interface HeroNameFont {
@@ -1238,6 +1249,15 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'statementTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'statementRows', buttonShape: 'inkPill', iconHoursContact: true,
+  },
+  // 2026-12-09: the owner's pick from the same round, after the Style &
+  // Grace Acuity site by chanelcreatives (heroes/GlamHero).
+  {
+    key: 'glam', name: 'Glam', description: 'Your name in silver capitals with a glint, your hours and contact on glowing panels of your colour, a silver bar for your area, and your policies in tall capsules',
+    heading: 'glamCaps', cards: 'open', policies: 'glamCapsules', logo: 'circle',
+    hero: 'glamTop', aboutInHero: false, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'glamRows', buttonShape: 'softBox', glamHoursContact: true,
   },
 
 ];

@@ -185,6 +185,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   serenade: { text: 'The Services' },
   headline: { lead: 'the menu', text: 'SERVICES.' },
   statement: { lead: 'Service', text: 'BOOK A' },
+  glam: { text: 'CHOOSE YOUR SERVICE' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -454,6 +455,14 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'glamRows':
+        // Glam: a box outlined in the ink, the name, a softly rounded Book in the accent.
+        return (
+          <View style={[mini.menuLine, { borderWidth: 1, borderColor: ink, paddingVertical: 4, paddingHorizontal: 5 }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
+            <View style={[mini.statementBook, { backgroundColor: accent, borderRadius: 3 }]} />
           </View>
         );
       case 'statementRows':
@@ -726,6 +735,13 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View>
             <Text style={[mini.spotScript, { color: accent }]}>{heading.lead}</Text>
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
+      case 'glamCaps':
+        // Glam: the services' band of the accent across the card.
+        return (
+          <View style={[mini.glamBand, { backgroundColor: accent }]}>
+            <Text style={[mini.glamBandText, { color: isDarkColor(accent) ? '#FFFFFF' : '#141214' }]} numberOfLines={1}>{heading.text}</Text>
           </View>
         );
       case 'statementPair':
@@ -1104,6 +1120,13 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
+          </View>
+        ) : style.hero === 'glamTop' ? (
+          // Glam: the name in silver capitals with a glint, a glowing panel of the accent under it.
+          <View style={mini.glamHero}>
+            <Text style={[mini.glamName, { color: isDarkColor(sheet) ? '#D9DBDF' : '#55585E' }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.glamGlint, { color: isDarkColor(sheet) ? '#FFFFFF' : '#B9BCC2' }]}>✦</Text>
+            <View style={[mini.glamPanel, { backgroundColor: accent, shadowColor: accent }]} />
           </View>
         ) : style.hero === 'statementTop' ? (
           // Statement: the name very heavy on the left, its last word underlined with a full stop.
@@ -1796,6 +1819,12 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  glamHero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  glamName: { fontFamily: 'Cinzel-Bold', fontSize: 18, letterSpacing: 1.5 },
+  glamGlint: { position: 'absolute', top: 10, right: 14, fontSize: 11 },
+  glamPanel: { width: '70%', height: 14, borderRadius: 5, shadowOpacity: 0.5, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
+  glamBand: { alignSelf: 'stretch', paddingVertical: 3, alignItems: 'center' },
+  glamBandText: { fontFamily: 'Montserrat-Medium', fontSize: 7, letterSpacing: 0.6 },
   statementHero: { flex: 1, justifyContent: 'center', paddingHorizontal: 12 },
   statementName: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, lineHeight: 24, letterSpacing: -0.5 },
   statementUnderRow: { flexDirection: 'row', alignItems: 'flex-start' },
