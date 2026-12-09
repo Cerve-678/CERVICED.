@@ -79,6 +79,8 @@ import { beautyDataFromRow } from "../../../features/beauty-profile/profileRow";
 import { allSuitedIdeas, type SuitedIdea } from "../../../features/beauty-profile/suitedIdeas";
 import { WAITLIST_HOLD_MINUTES } from "../../../constants/waitlist";
 import { clientDestination } from "../clientNavigation";
+import { nearestToPlace, placeInAsk, relationToPlace } from "../askPlace";
+import { formatMiles } from "../../../utils/distance";
 import {
   chip,
   navChip,
@@ -1326,6 +1328,37 @@ const findProviders: Capability = {
       if (nearest.ranked) work.push("Sorted them by distance from you");
     }
 
+    // "lash techs in Ealing" names a place, which DOES narrow: to providers
+    // based there or travelling there, read the way Search's City filter
+    // reads them. Nobody there is an answer too, said plainly, with the
+    // closest instead of silently listing everyone.
+    const place = wantsNearby ? null : placeInAsk(ctx.verbatimMessage ?? rawMessage);
+    const travelsToPlace = new Set<string>();
+    const kmFromPlace = new Map<string, number>();
+    let nobodyInPlace = false;
+    if (place && dbProviders.length > 0) {
+      const there = dbProviders
+        .map((p) => ({ p, relation: relationToPlace(p, place) }))
+        .filter((entry) => entry.relation != null)
+        // Based there before travelling there.
+        .sort((a, b) => (a.relation === b.relation ? 0 : a.relation === "based" ? -1 : 1));
+      if (there.length > 0) {
+        dbProviders = there.map((entry) => entry.p);
+        for (const entry of there) if (entry.relation === "travels") travelsToPlace.add(entry.p.slug);
+        work.push(`Kept those in or travelling to ${place.label}: ${there.length}`);
+      } else {
+        nobodyInPlace = true;
+        const nearest = await nearestToPlace(dbProviders, place);
+        if (nearest) {
+          dbProviders = nearest.map((entry) => entry.provider);
+          for (const entry of nearest) if (entry.km != null) kmFromPlace.set(entry.provider.slug, entry.km);
+          work.push(`Nobody in ${place.label} yet, so sorted them by distance from it`);
+        } else {
+          work.push(`Nobody in ${place.label} yet`);
+        }
+      }
+    }
+
     let providers = dbProviders.map(providerFromDb);
 
     if (priceFilter && facets && dbProviders.length > 0) {
@@ -1371,9 +1404,15 @@ const findProviders: Capability = {
     const count = providers.length;
     const plural = count !== 1 ? "s" : "";
     const categoryLabel = categoryWords(service.category);
-    const filters = `${priceSuffix}${practiceSuffix}`;
-    const text =
-      namesSpecific === true
+    const filters = `${priceSuffix}${practiceSuffix}${place && !nobodyInPlace ? ` in ${place.label}` : ""}`;
+    const closestFirst = kmFromPlace.size > 0;
+    const text = place && nobodyInPlace
+      ? `Nobody doing ${label} is in ${place.label} yet. ` +
+        (closestFirst
+          ? "These are the closest, nearest first."
+          : `Here ${count === 1 ? "is the one" : `are all ${count}`} I found.`) +
+        (namesSpecific === false ? ` None of them names ${label} on their menu yet, so worth checking.` : "")
+      : namesSpecific === true
         ? oneOf(
           `I found **${count} provider${plural} who list${count === 1 ? "s" : ""} ${label}**${filters}.`,
           `**${count}** provider${plural}${filters} list${count === 1 ? "s" : ""} ${label} on their menu.`,
@@ -1403,12 +1442,18 @@ const findProviders: Capability = {
       work,
       card: {
         title: label.toUpperCase(),
-        meta: `${count} ${count === 1 ? "match" : "matches"}`,
+        meta: place && nobodyInPlace
+          ? (closestFirst ? `Closest to ${place.label}` : `None in ${place.label} yet`)
+          : `${count} ${count === 1 ? "match" : "matches"}${place ? ` in ${place.label}` : ""}`,
         rows: shown.map((p) => {
           const tag = priceTag(p.id);
+          const where = p.location ?? categoryLabel;
+          const km = kmFromPlace.get(p.id);
           return {
             title: p.name,
-            detail: p.location ?? categoryLabel,
+            detail: km != null
+              ? `${where} · ${formatMiles(km)}`
+              : place && travelsToPlace.has(p.id) ? `${where} · travels to ${place.label}` : where,
             ...(tag ? { tag } : {}),
             provider: p,
           };

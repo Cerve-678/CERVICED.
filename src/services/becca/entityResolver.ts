@@ -9,7 +9,8 @@
 import type { ConfirmedBooking } from "../../types/booking";
 import { BookingStatus } from "../../types/booking";
 import { dateToYMD, formatShortDate, DAY_NAMES_FULL } from "../../utils/dateUtils";
-import { searchProviders, getBookmarkedProviders } from "../databaseService";
+import { searchProviders, getBookmarkedProviders, searchProvidersAndServices } from "../databaseService";
+import { parseSearchQuery } from "../../utils/searchQuery";
 import type {
   AmbiguousEntity,
   DateRef,
@@ -21,6 +22,7 @@ import type {
   TimeOfDayRef,
 } from "./types";
 import { SERVICE_CATALOGUE } from "./serviceCatalogue";
+import { placeInAsk } from "./askPlace";
 
 // ==================== SERVICE ====================
 
@@ -480,12 +482,20 @@ export async function resolveProvider(
   // Pull the object of an explicit provider-search phrase as a second,
   // multi-word candidate so natural lowercase requests reach the same live,
   // has_gone_live-gated database lookup.
+  //
+  // A place is never a provider's name: "lash techs in Ealing" searched
+  // "Ealing", which matched the one provider based there (an aesthetician),
+  // and "nail techs in London" matched so many it asked which one was meant.
+  const placeWords = new Set(placeInAsk(message)?.label.toLowerCase().split(/\s+/) ?? []);
   const candidates = (message.match(/\b[A-Z][a-zA-Z'’&]{2,}\b/g) ?? []).filter(
-    (w) => !SENTENCE_OPENERS.has(w.toLowerCase().replace(/['’]s$/, "")),
+    (w) => !SENTENCE_OPENERS.has(w.toLowerCase().replace(/['’]s$/, "")) && !placeWords.has(w.toLowerCase()),
   );
-  const namedSearch = message.match(
+  const searchObject = message.match(
     /\b(?:looking for|search(?:ing)? for|find(?: me)?|show me)\s+([^?!.,]{2,80})/i,
-  )?.[1]
+  )?.[1];
+  // "find me a nail tech in Ealing": the place clause goes, leaving the
+  // service, which the check below then recognises as not a name.
+  const namedSearch = (placeWords.size > 0 ? searchObject?.replace(/\s+(?:in|near|around|close to)\s+.*$/i, "") : searchObject)
     ?.trim()
     .replace(/^(?:a|an|the)\s+/i, "")
     .replace(/^(?:provider\s+)?(?:called|named)\s+/i, "")
@@ -598,6 +608,59 @@ const SENTENCE_OPENERS = new Set([
   "rebook", "rebooking", "reschedule", "change", "move", "browse", "which",
 ]);
 
+// "who does lip filler", "is there anyone that does facials", "where can i
+// get a hydra peel": the treatment is whatever follows. Only these frames,
+// which unmistakably ask for a person who does a THING, reach the live menus.
+const TREATMENT_ASK_RE =
+  /\b(?:who (?:does|do|can do|offers?)|(?:any|some)(?:one|body) (?:who|that) (?:does|do|can do|offers?)|where can i (?:get|find|book))\s+(.{3,60})$/i;
+
+/** A search rank this good means the words are on a menu, not just near
+ *  one ("brazilian blowout" ranks "Classic Bob Cut" at 0.45). */
+const MENU_MATCH_RANK = 0.9;
+
+/**
+ * A treatment the catalogue doesn't know, read off the live menus: "lip
+ * filler" is on Aestheticsby N's menu, so the ask is an aesthetics search for
+ * lip filler, not "what are you after?". Uses Search's own gated,
+ * typo-tolerant service search, so only live providers' active services
+ * count. discover.find then checks each provider's menu for the words.
+ */
+async function resolveServiceFromMenus(
+  message: string,
+): Promise<ResolvedEntity<"service", ServiceRef> | undefined> {
+  const asked = message.trim().replace(/[?!.]+$/, "").match(TREATMENT_ASK_RE)?.[1];
+  if (!asked) return undefined;
+  const treatment = parseSearchQuery(asked.replace(NEAR_ME_WORDS_RE, " ")).serviceText
+    .replace(/^(?:a|an|the|some|my)\s+/i, "")
+    .trim()
+    .toLowerCase();
+  if (treatment.length < 3 || treatment.split(/\s+/).length > 4 || /^(?:it|that|this|them|one)$/.test(treatment)) {
+    return undefined;
+  }
+  try {
+    const { services } = await searchProvidersAndServices(treatment);
+    const strong = services.filter((s) => s.rank >= MENU_MATCH_RANK);
+    if (strong.length === 0) return undefined;
+    const counts = new Map<string, number>();
+    for (const s of strong) if (s.category) counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+    const category = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!category) return undefined;
+    return {
+      kind: "service",
+      value: { category, specific: treatment },
+      confidence: 0.7,
+      sourceText: treatment,
+      label: treatment,
+    };
+  } catch {
+    // An unreadable menu search is the same as no match: the engine then
+    // asks what they're after, exactly as it did before this lookup.
+    return undefined;
+  }
+}
+
+const NEAR_ME_WORDS_RE = /\b(?:near me|nearby|close to me|around me|in my area)\b/gi;
+
 // ==================== ORCHESTRATION ====================
 
 /** Resolves every entity in one message. Ordering matters: service/date/provider feed booking resolution. */
@@ -616,7 +679,7 @@ export async function resolveEntities(
   now: Date,
   options: ResolveOptions = {},
 ): Promise<EntityBag> {
-  const service = resolveService(message);
+  const service = resolveService(message) ?? await resolveServiceFromMenus(message);
   const date = resolveDate(message, now);
   const money = resolveMoney(message);
   const timeOfDay = resolveTimeOfDay(message);

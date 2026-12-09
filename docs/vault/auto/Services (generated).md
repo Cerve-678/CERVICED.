@@ -5,7 +5,7 @@
 
 #generated
 
-**74 service modules.** Curated overview: [[Services]].
+**75 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -33,6 +33,9 @@ _no named exports_
 
 ### `src/services/becca/askNormaliser.ts`
 `normalizeAsk`
+
+### `src/services/becca/askPlace.ts`
+`nearestToPlace` · `placeInAsk` · `relationToPlace`
 
 ### `src/services/becca/capabilities/client.ts`
 `CLIENT_CAPABILITIES`

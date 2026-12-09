@@ -184,22 +184,49 @@ export function textNamesCategory(text: string | null | undefined, category: str
  * Callers rank a provider by the first term it matches.
  */
 export function buildLocationTerms(phrase: string): string[] {
+  const { exact, core } = placeTermParts(phrase);
+  return dedupeTerms([
+    ...exact,
+    core,
+    ...(AREA_CITIES.get(core.toLowerCase()) ?? []),
+    ...(COUNTY_TOWNS_BY_KEY.get(core.toLowerCase()) ?? []),
+  ]);
+}
+
+/**
+ * The place itself, without the city it belongs to: buildLocationTerms
+ * minus the widening step, so "ealing" is Ealing and never all of London
+ * (where Search's ranking would still put Ealing first, a "who's in Ealing?"
+ * answer has no ranking to fall back on). A region is its own areas, never
+ * the city without its compass word ("south london" isn't all of London).
+ * Only places the app knows, so "in time for christmas" or "in a rush" is
+ * never read as a place: [] then.
+ */
+export function knownPlaceTerms(phrase: string): string[] {
+  const { exact, core, isRegion } = placeTermParts(phrase);
+  const narrow = isRegion ? exact : dedupeTerms([...exact, core]);
+  const known = narrow.some(term => KNOWN_PLACES.has(term.toLowerCase()))
+    || COUNTY_TOWNS_BY_KEY.has(core.toLowerCase());
+  return known ? narrow : [];
+}
+
+function placeTermParts(phrase: string): { exact: string[]; core: string; isRegion: boolean } {
   const location = phrase.trim().replace(/\s+/g, ' ');
-  if (!location) return [];
+  if (!location) return { exact: [], core: '', isRegion: false };
   const fixedWords = location.split(' ').map(fixCompassTypo);
   const typed = fixedWords.join(' ');
   const fixed = nearestPlace(typed) ?? typed;
   const typedCore = fixed.split(' ').filter(word => !LOCATION_QUALIFIERS.has(word.toLowerCase())).join(' ');
   const core = nearestPlace(typedCore) ?? typedCore;
-  const terms = [
-    location,
-    typed,
-    fixed,
-    ...(REGION_AREAS.get(fixed.toLowerCase()) ?? []),
+  const areas = REGION_AREAS.get(fixed.toLowerCase());
+  return {
+    exact: dedupeTerms([location, typed, fixed, ...(areas ?? [])]),
     core,
-    ...(AREA_CITIES.get(core.toLowerCase()) ?? []),
-    ...(COUNTY_TOWNS_BY_KEY.get(core.toLowerCase()) ?? []),
-  ];
+    isRegion: !!areas,
+  };
+}
+
+function dedupeTerms(terms: string[]): string[] {
   const seen = new Set<string>();
   return terms.filter(term => {
     const key = term.toLowerCase();

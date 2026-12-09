@@ -515,6 +515,20 @@ day in a search ("who can do lashes this saturday") is handed from
 `discover.find` to the availability check, the same way
 `discover.followup_day` does it.
 
+A place in a search ("lash techs in Ealing", "braids in south london") is
+read by `askPlace.ts` with Search's own parser (`knownPlaceTerms`: the place
+and a region's areas, never the city an area sits in) and matched with
+Search's City filter, so a provider based there or travelling there counts.
+The resolver never reads a place as a provider's name. With nobody there,
+`discover.find` says so and lists the closest by distance from the place
+(`geocodeUkPlace`), or everyone when the place can't be located.
+
+"who does <treatment>" with a treatment the catalogue doesn't know ("lip
+filler") is read off the live menus: `resolveServiceFromMenus` in
+`entityResolver.ts` runs Search's gated service search and trusts only strong
+matches (rank ≥ 0.9). `discover.find` then checks each provider's menu for
+the words as usual.
+
 ### Not built yet — client
 
 | Missing | Why it matters | Backing function (exists) |
