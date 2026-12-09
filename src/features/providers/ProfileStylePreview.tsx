@@ -12,7 +12,7 @@
 import { CHROME_INK, ChromeSheen } from "./heroes/ChromeText";
 import { dollSheen } from "./heroes/DollHero";
 import React, { useEffect, useMemo, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
 import { backdropRowSplit } from "./heroes/BackdropHero";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -27,7 +27,7 @@ import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";
-import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
+import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight, scriptNameBleed } from "../../constants/providerFonts";
 import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
@@ -40,7 +40,6 @@ import { VelvetCurtain } from "./heroes/VelvetHero";
 import { SpotlightSatin } from "./heroes/SpotlightHero";
 import { BarePageWash } from "./page/BarePageWash";
 import { HazeBackdrop } from "./heroes/HazeHero";
-import { BentoBox } from "./heroes/BentoHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
 import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
@@ -344,6 +343,8 @@ export function ProfileStylePreview({
   const works = pageStyle.serviceLayout === "works";
   // Arc: side by side like price plans.
   const arcPlans = pageStyle.serviceLayout === "arcPlans";
+  // Bento: each service a rounded outlined tile, "1/" over the name in condensed capitals.
+  const bentoMenu = pageStyle.serviceLayout === "bentoMenu";
   const tiles = pageStyle.serviceLayout === "tiles" || arches || works || arcPlans;
   // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
   const looks = pageStyle.serviceLayout === "lookTiles";
@@ -625,18 +626,6 @@ export function ProfileStylePreview({
             </ScrollView>
           ))}
         </View>
-      )) : pageStyle.serviceLayout === "bentoMenu" ? zone("services", "Services", (
-        // Bento: the box of tiles; Branding shows the look, not their menu.
-        <BentoBox
-          services={services.length > 0
-            ? services.map((service, index) => ({ id: index, name: service.name, price: previewPrice(service.price).replace(/^£/, "") }))
-            : [0, 1, 2, 3].map(index => ({ id: index, name: "", price: "" }))}
-          pickedId={null}
-          onPick={noop}
-          menuLabel={tr("discover.page.bentoFullMenu")}
-          accent={accent}
-          page={OP.bg}
-        />
       )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
         <BlurView
           key={index}
@@ -652,7 +641,8 @@ export function ProfileStylePreview({
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || blurRows || signposts ? null : (
+            {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -691,7 +681,7 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows || arcPlans || blurRows || signposts ? services[index].name.toUpperCase() : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                   {slots
@@ -835,25 +825,30 @@ export function ProfileStylePreview({
                 pageStyle={pageStyle}
               />
             )}
-            renderName={({ scale, letterSpacing }) => (
-              <Text
-                style={[
-                  styles.name,
-                  pageStyle.heroNameFont
-                    ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, HERO_NAME_SIZE * scale, pickedNameFont(pageStyle, brandFont), pageStyle.nameCase ?? null) }
-                    : {
-                        color: heroText,
-                        fontFamily: resolveProviderFontFamily(brandFont),
-                        fontSize: HERO_NAME_SIZE * fontScale * scale,
-                        lineHeight: resolveProviderNameLineHeight(brandFont, HERO_NAME_SIZE * fontScale * scale),
-                        ...(letterSpacing ? { letterSpacing } : null),
-                      },
-                  heroIsDark && styles.textShadow,
-                ]}
-              >
-                {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
-              </Text>
-            )}
+            renderName={({ scale, letterSpacing }) => {
+              const pickedFont = pickedNameFont(pageStyle, brandFont);
+              const nameStyle: TextStyle = pageStyle.heroNameFont
+                ? heroNameFontStyle(pageStyle.heroNameFont, HERO_NAME_SIZE * scale, pickedFont, pageStyle.nameCase ?? null)
+                : {
+                    fontFamily: resolveProviderFontFamily(brandFont),
+                    fontSize: HERO_NAME_SIZE * fontScale * scale,
+                    lineHeight: resolveProviderNameLineHeight(brandFont, HERO_NAME_SIZE * fontScale * scale),
+                    ...(letterSpacing ? { letterSpacing } : null),
+                  };
+              return (
+                <Text
+                  style={[
+                    styles.name,
+                    { color: heroText, ...nameStyle },
+                    // A script's loops reach past its letters: room so they aren't cut.
+                    scriptNameBleed(pageStyle.heroNameFont ? pickedFont : brandFont, typeof nameStyle.fontSize === "number" ? nameStyle.fontSize : undefined),
+                    heroIsDark && styles.textShadow,
+                  ]}
+                >
+                  {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
+                </Text>
+              );
+            }}
             meta={
               pageStyle.heroPills ? (
                 <HeroPills labels={pillLabels} />
@@ -1162,6 +1157,8 @@ const styles = StyleSheet.create({
   backdropBook: { alignSelf: "flex-start", marginTop: 8 },
   glamName: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 13, lineHeight: 18 },
   arcName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 14, lineHeight: 19 },
+  bentoNumber: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14, marginRight: 6 },
+  bentoName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 17, lineHeight: 23 },
   blurName: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 17 },
   bookBlur: { backgroundColor: "transparent", height: "auto", paddingHorizontal: 0, paddingVertical: 0, marginHorizontal: 12, marginVertical: 6, overflow: "visible" },
   bookBlurText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 13 },

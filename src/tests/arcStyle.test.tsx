@@ -11,8 +11,8 @@ import {
   arcLede,
   arcNameLines,
   arcPhotoPlaces,
-  arcSealSize,
 } from '../features/providers/heroes/ArcHero';
+import { antonStackLine, antonWidth } from '../features/providers/heroes/antonFit';
 
 const palette = (background: string): PageStylePalette => ({
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
@@ -62,9 +62,18 @@ describe('Arc (owner, 2026-12-09, after the Pixel Rebels site)', () => {
     expect(arcPhotoPlaces(0, 354)).toEqual([]);
   });
 
-  it('sizes the seal so its words go once round without meeting', () => {
-    const ring = 'BOOK A TREATMENT · BOOK A TREATMENT · ';
-    expect(ring.length * (arcSealSize(ring) * 0.66 + 0.8)).toBeLessThanOrEqual(2 * Math.PI * 37);
+  it('fits a name with wide letters inside the page instead of running off it (owner, 2026-12-09)', () => {
+    for (const name of ['MWAH MAKEUP', 'WOW BROWS & LASHES MANCHESTER', 'MMMMMMMMMMMM']) {
+      const { lines, size } = arcNameLines(name, 358);
+      for (const line of lines) expect(antonWidth(line, size, -0.4)).toBeLessThanOrEqual(358);
+    }
+  });
+
+  it("gives each line of the name Anton's full height, so the tops of its capitals are never cut", () => {
+    const line = antonStackLine(80, 0.94);
+    expect(line.lineHeight).toBeGreaterThanOrEqual(Math.round(80 * 1.5));
+    // What each line takes up is the pitch it's set at.
+    expect(line.lineHeight + line.marginTop + line.marginBottom).toBe(Math.round(80 * 0.94));
   });
 
   it('shows the hours as a track of days, the closed ones saying so', () => {

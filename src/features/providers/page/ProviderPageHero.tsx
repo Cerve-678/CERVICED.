@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import type { ViewInstance } from "react-native";
+import type { TextStyle, ViewInstance } from "react-native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import type { LogoOrigin } from "../LogoZoomViewer";
@@ -23,6 +23,7 @@ import {
   resolveProviderFontFamily,
   resolveProviderFontScale,
   resolveProviderNameLineHeight,
+  scriptNameBleed,
 } from "../../../constants/providerFonts";
 import type { ProviderStatKind } from "../../../types/database";
 import { slotsPillText } from "../../../utils/slotsRowText";
@@ -224,30 +225,34 @@ function ProviderPageHeroInner({
             badge={recommendHeart ? <RecommendBadge {...recommendHeart} theme={recommendBadgeTheme} /> : null}
           />
         )}
-        renderName={({ scale, letterSpacing }) => (
+        renderName={({ scale, letterSpacing }) => {
+          const pickedFont = pickedNameFont(pageStyle, provider.brandFont);
+          const nameStyle: TextStyle = pageStyle.heroNameFont
+            // A parts style letters the name in its own face (Noir's
+            // Gloock), or in the font they picked once they pick one.
+            ? heroNameFontStyle(pageStyle.heroNameFont, NAME_SIZE * scale, pickedFont, pageStyle.nameCase ?? null)
+            : {
+                fontFamily: resolveProviderFontFamily(provider.brandFont),
+                // Thin scripts are drawn larger so they read at the same size.
+                // Each hero layout sets its own size (Cover's is 1.6×).
+                fontSize: NAME_SIZE * resolveProviderFontScale(provider.brandFont) * scale,
+                // Scripts loop high (f, k), so their line is taller.
+                lineHeight: resolveProviderNameLineHeight(
+                  provider.brandFont,
+                  NAME_SIZE * resolveProviderFontScale(provider.brandFont) * scale,
+                ),
+                ...(letterSpacing ? { letterSpacing } : null),
+              };
+          return (
           <>
               {/* Name + verified */}
               <View style={styles.providerNameRow}>
                 <Text
                   style={[
                     styles.providerDisplayName,
-                    pageStyle.heroNameFont
-                      // A parts style letters the name in its own face (Noir's
-                      // Gloock), or in the font they picked once they pick one.
-                      ? { color: heroText, ...heroNameFontStyle(pageStyle.heroNameFont, NAME_SIZE * scale, pickedNameFont(pageStyle, provider.brandFont), pageStyle.nameCase ?? null) }
-                      : {
-                          color: heroText,
-                          fontFamily: resolveProviderFontFamily(provider.brandFont),
-                          // Thin scripts are drawn larger so they read at the same size.
-                          // Each hero layout sets its own size (Cover's is 1.6×).
-                          fontSize: NAME_SIZE * resolveProviderFontScale(provider.brandFont) * scale,
-                          // Scripts loop high (f, k), so their line is taller.
-                          lineHeight: resolveProviderNameLineHeight(
-                            provider.brandFont,
-                            NAME_SIZE * resolveProviderFontScale(provider.brandFont) * scale,
-                          ),
-                          ...(letterSpacing ? { letterSpacing } : null),
-                        },
+                    { color: heroText, ...nameStyle },
+                    // A script's loops reach past its letters: room so they aren't cut.
+                    scriptNameBleed(pageStyle.heroNameFont ? pickedFont : provider.brandFont, typeof nameStyle.fontSize === "number" ? nameStyle.fontSize : undefined),
                     heroIsDark && styles.heroTextShadow,
                   ]}
                 >
@@ -271,7 +276,8 @@ function ProviderPageHeroInner({
                   be optically centred against the caps (which sit high in
                   their line box) instead of riding the text baseline. */}
           </>
-        )}
+          );
+        }}
         meta={
           <>
               {pageStyle.heroPills ? (

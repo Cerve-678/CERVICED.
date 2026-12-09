@@ -501,13 +501,14 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       case 'bentoMenu':
-        // Bento: a tall outlined tile beside four tiles of the accent.
+        // Bento: each service a rounded outlined tile, its name in the accent.
         return (
-          <View style={mini.bentoBox}>
-            <View style={[mini.bentoTall, { borderColor: isDarkColor(sheet) ? accent : ink }]} />
-            <View style={mini.bentoQuad}>
-              {[0, 1, 2, 3].map(i => <View key={i} style={[mini.bentoTile, { backgroundColor: accent }]} />)}
-            </View>
+          <View style={mini.bentoList}>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.bentoTile, { borderColor: isDarkColor(sheet) ? accent : ink }]}>
+                <View style={[mini.bar, { width: '55%', backgroundColor: accent }]} />
+              </View>
+            ))}
           </View>
         );
       case 'hazeMenu':
@@ -1237,22 +1238,22 @@ export const MiniProfile = React.memo(function MiniProfile({
             </View>
           </View>
         ) : style.hero === 'arcTop' ? (
-          // Arc: the name huge in condensed capitals, a row of circles and squares round a seal.
+          // Arc: the name huge in condensed capitals, a row of circles and squares.
           <View style={mini.arcHero}>
             <Text style={[mini.arcName, { color: ink }]} numberOfLines={1}>NAME</Text>
             <View style={mini.arcStrip}>
-              {[true, false, null, false, true].map((round, i) => round === null ? (
-                <View key={i} style={[mini.arcCell, mini.arcSeal, { borderColor: withAlpha(ink, 0.6) }]} />
-              ) : (
+              {[true, false, false, true].map((round, i) => (
                 <View key={i} style={[mini.arcCell, round && mini.arcRound, { backgroundColor: blend(accent, '#FFFFFF', 0.3 + i * 0.08) }]} />
               ))}
             </View>
           </View>
         ) : style.hero === 'bentoTop' ? (
-          // Bento: a photo with a pill floating over it, the name in tall condensed capitals of the accent along its foot.
-          <View style={[mini.bentoHero, { backgroundColor: blend(accent, '#2A2224', 0.7) }]}>
-            <View style={mini.bentoPill}><View style={[mini.bentoPillBook, { backgroundColor: accent }]} /></View>
-            <Text style={[mini.bentoName, { color: accentOnSheet(accent, '#2A2224', 3) }]} numberOfLines={1}>NAME</Text>
+          // Bento: a pill of links over a photo, the name in tall condensed capitals of the accent along its foot.
+          <View style={mini.bentoTop}>
+            <View style={[mini.bentoPill, { backgroundColor: withAlpha(ink, 0.1) }]}><View style={[mini.bentoPillBook, { backgroundColor: accent }]} /></View>
+            <View style={[mini.bentoHero, { backgroundColor: blend(accent, '#2A2224', 0.7) }]}>
+              <Text style={[mini.bentoName, { color: accentOnSheet(accent, '#2A2224', 3) }]} numberOfLines={1}>NAME</Text>
+            </View>
           </View>
         ) : style.hero === 'hazeTop' ? (
           // Haze: the first word big in thin capitals, the rest small under it.
@@ -1979,19 +1980,17 @@ const mini = StyleSheet.create({
   arcStrip: { flexDirection: 'row', gap: 2, marginTop: 2 },
   arcCell: { flex: 1, aspectRatio: 1 },
   arcRound: { borderRadius: 99 },
-  arcSeal: { borderRadius: 99, borderWidth: 1, borderStyle: 'dashed' },
   arcTitle: { fontFamily: 'Anton-Regular', fontSize: 14, lineHeight: 19, textAlign: 'center' },
   arcPlan: { flex: 1, height: 30, borderWidth: 1, borderRadius: 3, padding: 3, justifyContent: 'space-between' },
   arcPlanPill: { alignSelf: 'flex-end', width: 12, height: 5, borderRadius: 3 },
-  bentoHero: { alignSelf: 'stretch', height: 64, marginHorizontal: -8, marginTop: -6, paddingHorizontal: 8, justifyContent: 'flex-end' },
-  bentoPill: { position: 'absolute', top: 6, left: 6, right: 6, height: 9, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'flex-end', padding: 1.5 },
+  bentoTop: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
+  bentoPill: { height: 9, marginHorizontal: 6, marginBottom: 3, borderRadius: 5, alignItems: 'flex-end', padding: 1.5 },
+  bentoHero: { height: 54, paddingHorizontal: 8, justifyContent: 'flex-end', overflow: 'hidden' },
   bentoPillBook: { width: 14, height: 6, borderRadius: 3 },
   bentoName: { fontFamily: 'Anton-Regular', fontSize: 26, lineHeight: 32, marginBottom: -6 },
   bentoTitle: { fontFamily: 'Anton-Regular', fontSize: 15, lineHeight: 20 },
-  bentoBox: { flexDirection: 'row', gap: 2, height: 34 },
-  bentoTall: { flex: 1, borderWidth: 1, borderRadius: 6 },
-  bentoQuad: { flex: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  bentoTile: { width: '48.5%', height: 16, borderRadius: 6 },
+  bentoList: { gap: 3 },
+  bentoTile: { height: 16, borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, justifyContent: 'center' },
   hazeName: { fontFamily: 'Jost-Light', fontSize: 24, letterSpacing: 2.5 },
   hazeSmall: { fontFamily: 'Jost-Light', fontSize: 12, lineHeight: 14, marginTop: -2 },
   hazeBig: { fontFamily: 'Jost-Light', fontSize: 17, lineHeight: 20, marginTop: -2 },

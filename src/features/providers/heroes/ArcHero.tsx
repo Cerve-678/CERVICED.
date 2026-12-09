@@ -5,7 +5,8 @@
 // lines down it (pagePattern 'columns'). The top (hero 'arcTop'): their name
 // small beside a pill of section links, then huge in condensed capitals, a
 // short line of what they do and where, and a row of their photos (circles
-// and squares) round a slowly turning seal that jumps to the services.
+// and squares). The turning seal that sat in the middle of the row came out
+// on 2026-12-09 (owner: "i dont like the circle spinny stuff").
 // Titles (heading 'arcCaps') are condensed capitals, centred. Their work
 // fans out in an arc of tilted photos (photoLayout 'arc'), services sit side
 // by side like price plans (serviceLayout 'arcPlans'), the opening hours are
@@ -13,12 +14,9 @@
 // (policies 'arcQuestions'), and their name sits huge and faint at the very
 // bottom of the page.
 
-import React, { useEffect, useId, useState } from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { Image } from "expo-image";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
-import Svg, { Defs, Path, Text as SvgText, TextPath } from "react-native-svg";
-import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
 import { PagePattern } from "../pageParts";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
@@ -26,6 +24,7 @@ import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityService";
 
 /** The ink that reads on their colour. */
@@ -33,23 +32,25 @@ export function arcOnAccent(accent: string): string {
   return isDarkColor(accent) ? "#FFFFFF" : "#121212";
 }
 
+/** How Arc's name is spaced: a little tight, as on the reference. */
+const ARC_NAME_SPACING = -0.4;
+
 /**
  * The name as Arc sets it: two lines when it has two words or more, as even
- * as they can be ("HALO" / "LASH"), at the size that fits the longer line.
+ * in width as they can be ("HALO" / "LASH"), at the size the wider line fits.
  */
 export function arcNameLines(caps: string, width: number): { lines: string[]; size: number } {
   const words = caps.trim().split(/\s+/).filter(Boolean);
-  // Anton's capitals run about 0.46 of the size wide.
-  const fit = (line: string) => Math.max(40, Math.min(84, Math.floor(width / (Math.max(1, line.length) * 0.46))));
-  if (words.length < 2) return { lines: [words[0] ?? ""], size: fit(words[0] ?? "") };
+  const fit = (lines: readonly string[]) => antonFitSize(lines, width, 28, 84, ARC_NAME_SPACING);
+  if (words.length < 2) return { lines: [words[0] ?? ""], size: fit([words[0] ?? ""]) };
   let best: string[] = [words.join(" ")];
-  let longest = Infinity;
+  let widest = Infinity;
   for (let i = 1; i < words.length; i++) {
     const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
-    const length = Math.max(lines[0]!.length, lines[1]!.length);
-    if (length < longest) { best = lines; longest = length; }
+    const wide = Math.max(antonWidth(lines[0]!, 1), antonWidth(lines[1]!, 1));
+    if (wide < widest) { best = lines; widest = wide; }
   }
-  return { lines: best, size: fit(best[0]!.length >= best[1]!.length ? best[0]! : best[1]!) };
+  return { lines: best, size: fit(best) };
 }
 
 /** The short line under the name: what they do, then where ("Lashes & brows. Based in Hackney."). */
@@ -71,7 +72,6 @@ export function ArcHero({
   photoUris,
   onOpenPhoto,
   tabs,
-  onBookNow,
   tick,
   details,
 }: {
@@ -82,12 +82,10 @@ export function ArcHero({
   accent: string;
   heroText: string;
   heroSub: string;
-  /** Up to four of their photos, for the row round the seal. */
+  /** Up to four of their photos, for the row under the name. */
   photoUris: readonly string[];
   onOpenPhoto?: ((index: number) => void) | undefined;
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
-  /** Jumps to Services; left out on a link-only page, and then the seal is still. */
-  onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
@@ -95,7 +93,8 @@ export function ArcHero({
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const caps = letterName(name, "upper", nameCase);
-  const { lines, size } = arcNameLines(caps, Math.max(0, width - 32));
+  // Room for the verified tick beside the last line.
+  const { lines, size } = arcNameLines(caps, Math.max(0, width - 32 - (tick ? 26 : 0)));
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const lede = arcLede(phrase, location);
   const placeholder = withAlpha(heroText, 0.1);
@@ -141,7 +140,7 @@ export function ArcHero({
         {width > 0
           ? lines.map((line, index) => (
               <View key={line} style={styles.nameLine}>
-                <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: Math.round(size * 1.08), marginBottom: -Math.round(size * 0.14) }]} numberOfLines={1}>
+                <Text style={[styles.caps, { color: heroText }, antonStackLine(size, 0.94)]}>
                   {line}
                 </Text>
                 {tick && index === lines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}
@@ -153,58 +152,12 @@ export function ArcHero({
       <View style={styles.strip}>
         {photo(0, true)}
         {photo(1, false)}
-        <ArcSeal accent={accent} ink={heroText} onPress={onBookNow} />
         {photo(2, false)}
         {photo(3, true)}
       </View>
       <View style={styles.details}>{details}</View>
     </View>
   );
-}
-
-/** The seal: "Book a treatment" round a ring that turns slowly, an arrow in their colour in the middle. */
-export function ArcSeal({ accent, ink, onPress }: { accent: string; ink: string; onPress?: (() => void) | undefined }) {
-  const still = useReducedMotion();
-  const turn = useSharedValue(0);
-  const id = `arc-seal-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  useEffect(() => {
-    if (still) return;
-    turn.value = withRepeat(withTiming(360, { duration: 14000, easing: Easing.linear }), -1, false);
-  }, [still, turn]);
-  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
-  const words = tr("discover.page.bookATreatment");
-  const ring = `${words.toUpperCase()} · ${words.toUpperCase()} · `;
-  return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      disabled={!onPress}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={words}
-      style={styles.cell}
-    >
-      <Animated.View style={[StyleSheet.absoluteFill, spin]} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 100 100">
-          <Defs>
-            <Path id={id} d="M50 50 m-37 0 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0" />
-          </Defs>
-          <SvgText fill={ink} fontSize={arcSealSize(ring)} fontFamily="Montserrat-Medium" letterSpacing={0.8}>
-            <TextPath href={`#${id}`}>{ring}</TextPath>
-          </SvgText>
-        </Svg>
-      </Animated.View>
-      <View style={styles.sealMiddle} pointerEvents="none">
-        <Ionicons name="arrow-up" size={22} color={accent} style={styles.sealArrow} />
-      </View>
-    </TouchableOpacity>
-  );
-}
-
-/** The seal's lettering size, so its words go once round the ring (37 units across, in a 100 box) without meeting. */
-export function arcSealSize(ring: string): number {
-  const round = 2 * Math.PI * 37;
-  // Montserrat's capitals and spaces average about 0.66 of the size, plus the spacing.
-  return Math.max(6, Math.min(10.5, Math.floor(((round / Math.max(1, ring.length)) - 0.8) / 0.66 * 10) / 10));
 }
 
 /** A section's title as Arc sets it: condensed capitals, centred. */
@@ -387,8 +340,8 @@ export function ArcGhostName({ name, ink }: { name: string; ink: string }) {
   const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
   const caps = letterName(name, "upper", nameCase);
-  // As wide as the page, on one line: Anton's capitals run about 0.46 of the size wide.
-  const size = Math.max(36, Math.min(96, Math.floor(width / (Math.max(1, caps.length) * 0.46))));
+  // As wide as the page, on one line.
+  const size = antonFitSize([caps], width, 36, 96, -0.6);
   return (
     <View
       style={styles.ghost}
@@ -420,14 +373,12 @@ const styles = StyleSheet.create({
   navText: { fontFamily: "Montserrat-Medium", fontSize: 10.5 },
   name: { paddingHorizontal: 16, paddingTop: 18 },
   nameLine: { flexDirection: "row", alignItems: "flex-end" },
-  caps: { fontFamily: "Anton-Regular", letterSpacing: -0.4, includeFontPadding: false },
-  tick: { marginLeft: 6, marginBottom: 18 },
+  caps: { flexShrink: 1, fontFamily: "Anton-Regular", letterSpacing: ARC_NAME_SPACING, includeFontPadding: false },
+  tick: { marginLeft: 6, marginBottom: 12 },
   lede: { marginTop: 14, marginLeft: "38%", paddingRight: 16, fontFamily: "Jost-Light", fontSize: 12, lineHeight: 17 },
-  strip: { flexDirection: "row", gap: 4, paddingHorizontal: 16, paddingVertical: 18, alignItems: "center" },
+  strip: { flexDirection: "row", gap: 6, paddingHorizontal: 16, paddingVertical: 18, alignItems: "center" },
   cell: { flex: 1, aspectRatio: 1, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   round: { borderRadius: 999 },
-  sealMiddle: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  sealArrow: { transform: [{ rotate: "45deg" }] },
   details: { paddingHorizontal: 16, alignItems: "flex-start" },
   titleWrap: { alignItems: "center", paddingBottom: 14 },
   title: { fontFamily: "Anton-Regular", fontSize: 36, lineHeight: 44, textAlign: "center", letterSpacing: 0.2, includeFontPadding: false },
