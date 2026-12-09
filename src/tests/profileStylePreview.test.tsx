@@ -15,7 +15,11 @@ jest.mock('expo-blur', () => {
 });
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null, Polygon: () => null, Defs: () => null, Text: () => null, TextPath: () => null }));
-jest.mock('../features/providers/ProfileHeroBackdrop', () => () => null);
+jest.mock('../features/providers/ProfileHeroBackdrop', () => ({
+  __esModule: true,
+  default: () => null,
+  ProfileHeroFrontMotion: () => null,
+}));
 jest.mock('../components/FramedLogo', () => ({ LogoCircle: () => null }));
 
 function renderPreview(

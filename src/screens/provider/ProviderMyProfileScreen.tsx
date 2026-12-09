@@ -53,7 +53,7 @@ import { TouchableOpacity as GestureTouchableOpacity } from 'react-native-gestur
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from '../../components/SafeArea';
 import { LinearGradient } from 'expo-linear-gradient';
-import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from '../../features/providers/ProfileHeroBackdrop';
 import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { LogoCircle } from '../../components/FramedLogo';
 import { BlurView } from 'expo-blur';
@@ -1899,6 +1899,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
           colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
           finish={parseThemeKey(providerData.profileTheme).finish}
           motion={parseThemeKey(providerData.profileTheme).motion}
+          frontMotionDrawnSeparately
           ground={sheetTop}
           contentArea={PP.bg}
           style={styles.heroImage}
@@ -2058,6 +2059,14 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
             </View>
           </View>
 
+          {/* The butterfly flies over the top, as clients see it. */}
+          {providerData.backgroundImage ? null : (
+            <ProfileHeroFrontMotion
+              colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
+              motion={parseThemeKey(providerData.profileTheme).motion}
+              ground={sheetY}
+            />
+          )}
           <View style={[styles.contentSheet, { backgroundColor: PP.bg }]} onLayout={e => onSheetY(e.nativeEvent.layout.y)}>
             <View style={[styles.contentSheetClip, { minHeight: screenHeight, backgroundColor: PP.bg }]}>
               {/* Dashboard vs Services. Two different jobs — how the
