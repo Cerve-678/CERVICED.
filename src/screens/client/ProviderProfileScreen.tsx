@@ -4722,12 +4722,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onRecordStat={recordStat}
             />
             {/* The butterfly flies over the top rather than behind it, so the
-                logo or the name can't hide it. */}
+                logo or the name can't hide it, and under the back, bookmark
+                and share buttons rather than behind them. */}
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
+                below={headerBottom}
               />
             )}
             <ProviderPageSheet
