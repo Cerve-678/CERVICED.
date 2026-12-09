@@ -220,19 +220,26 @@ export default function ProfileHeroBackdrop({
  *  view straight after the page's top, so it scrolls away with it and the
  *  sheet still covers it. It never takes a tap. Draws nothing for the other
  *  motions, or before the sheet has been measured. */
-export function ProfileHeroFrontMotion({ colors, motion, ground }: {
+export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0 }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
   motion: HeroMotion | undefined;
   /** Where the content sheet starts (useSheetTop). */
   ground: number | undefined;
+  /** Where the buttons over the page end, so the flight is laid out under
+   *  them and fades out there rather than flying behind them. On a short
+   *  top (Typeset) it rested right behind the bookmark button (user,
+   *  2026-12-09). Left out where nothing sits over the page. */
+  below?: number | undefined;
 }) {
-  if (!motionDrawsInFront(motion) || !motion || ground === undefined || ground <= 0) return null;
+  if (!motionDrawsInFront(motion) || !motion || ground === undefined) return null;
+  const band = ground - below;
+  if (band <= 0) return null;
   const from = colors[0] ?? '#000000';
   const second = finishSecondColour(from, colors[1] ?? from);
   return (
-    <View style={[styles.front, { height: ground }]} pointerEvents="none">
-      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} />
+    <View style={[styles.front, { top: below, height: band }]} pointerEvents="none">
+      <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={band} />
     </View>
   );
 }

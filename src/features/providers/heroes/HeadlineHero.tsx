@@ -373,7 +373,9 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingTop: 22 },
   titleDash: { width: 18, height: 3 },
   titleWords: { flexShrink: 1 },
-  titleCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 61, marginTop: -12, marginBottom: -10, letterSpacing: -0.2, includeFontPadding: false },
+  // Tall, thin condensed capitals (user, 2026-12-09: "longer and thinner"
+  // than the heavy Anton they started in).
+  titleCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 58, lineHeight: 66, marginTop: -6, marginBottom: -8, letterSpacing: 0.6, includeFontPadding: false },
   titleScript: {
     position: "absolute",
     left: 18,

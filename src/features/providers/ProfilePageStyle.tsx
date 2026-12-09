@@ -711,7 +711,7 @@ export function PageSectionHeading({
       // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
       return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;
     case "headlineCaps":
-      // Headline: an accent dash, the title in Anton capitals with a full stop, a pen word across it.
+      // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
     case "crossCaps":
       // Crossover: heavy caps with a handwritten word in the accent written through them.

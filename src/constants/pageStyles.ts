@@ -170,7 +170,7 @@ export type PageHeading =
   | 'spotlightScript' // a script word in the accent over serif capitals ("the" over MENU); the Work's a serif line ending in italic in the accent (Spotlight)
   | 'galleryBand' // the title in spaced serif capitals on a tinted band the width of the section, its number on the right (Letterhead)
   | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
-  | 'headlineCaps' // a short accent dash, then the title in Anton capitals with a full stop ("SERVICES.") (Headline)
+  | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
 
