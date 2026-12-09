@@ -1,4 +1,4 @@
-import { isScriptFont } from '../constants/providerFonts';
+import { isScriptFont, scriptNameBleed } from '../constants/providerFonts';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 import { cleanMonogramLetters, LOOK_LABELS } from '../constants/pageStyles';
 import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../features/providers/ProfilePageStyle';
@@ -640,6 +640,22 @@ describe('Collage with a picked name font (owner, 2026-12-02)', () => {
     expect(isScriptFont('great-vibes')).toBe(true);
     expect(isScriptFont('playfair-display')).toBe(false);
     expect(isScriptFont(null)).toBe(false);
+  });
+});
+
+describe('a name in a handwritten script (owner, 2026-12-09: "the pinyon script is cut off")', () => {
+  it('gives its loops room as padding and takes it back as margin, so nothing moves', () => {
+    const bleed = scriptNameBleed('pinyon-script', 40);
+    // Pinyon's last "d" reaches 0.32 of the size past its own width.
+    expect(bleed?.paddingHorizontal).toBeGreaterThanOrEqual(Math.ceil(40 * 0.32));
+    expect(bleed?.marginHorizontal).toBe(-(bleed?.paddingHorizontal ?? 0));
+    expect(bleed?.marginVertical).toBe(-(bleed?.paddingVertical ?? 0));
+  });
+
+  it('leaves every other font alone', () => {
+    expect(scriptNameBleed('playfair-display', 40)).toBeNull();
+    expect(scriptNameBleed(null, 40)).toBeNull();
+    expect(scriptNameBleed('pinyon-script', undefined)).toBeNull();
   });
 });
 
