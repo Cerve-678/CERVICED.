@@ -17,6 +17,9 @@ import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
+import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/BlurHero";
+import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
+import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -59,6 +62,7 @@ import {
   ProviderHoursContactPair,
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
+  ProviderBlurContact,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -516,6 +520,57 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.signpostPage ? (
+                  // Signpost: their About on a band a step from the page under
+                  // "Meet your artist", centred, with a pill of ways in.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.signpostAbout}>
+                    <SignpostAbout
+                      accent={adaptiveAccentColor}
+                      page={OP.bg}
+                      onMessage={onGetInTouch}
+                      instagram={contactDetails.instagram || undefined}
+                      onInstagram={contactDetails.instagram ? () => onPublicContactLink(`https://instagram.com/${contactDetails.instagram}`) : undefined}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.signpostAboutText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
+                        linkStyle={[styles.moreButton, styles.signpostMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </SignpostAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
+                ) : pageStyle.blurPage ? (
+                  // Blur: a photo of them with a cross drawn on it, their About
+                  // beside it, the first sentence in heavy capitals, the rest light.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.blurAbout}>
+                    <BlurAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      accent={blurRed(adaptiveAccentColor, aboutPalette.background)}
+                      lead={blurAboutParts(provider.aboutText).lead ? (
+                        <DynamicText style={[styles.blurAboutLead, { color: sectionInk(aboutPalette).text }]} text={blurAboutParts(provider.aboutText).lead} />
+                      ) : null}
+                    >
+                      {blurAboutParts(provider.aboutText).rest ? (
+                        <ExpandableAboutText
+                          text={blurAboutParts(provider.aboutText).rest}
+                          translate
+                          textStyle={[styles.aboutText, styles.blurAboutText, { color: sectionInk(aboutPalette).sub }]}
+                          linkStyle={styles.moreButton}
+                          linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                          onCollapse={onAboutCollapse}
+                        />
+                      ) : null}
+                    </BlurAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : pageStyle.hero === "statementTop" ? (
                   // Statement: their About beside a tall photo of them, under
                   // "YOUR LASH ARTIST" and their name in script, with no title above.
@@ -713,7 +768,25 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.hazePage ? (
+      pageStyle.blurPage ? (
+              // Blur: the ways in as stacked heavy capitals, the first in the
+              // ink and the rest soft, ending on a message; then the hours.
+              <>
+                <ProviderBlurContact
+                  contact={contactDetails}
+                  palette={orderedPalette}
+                  onOpenLink={onContactLink}
+                  onOpenPublicLink={onPublicContactLink}
+                  onGetInTouch={onGetInTouch}
+                  scribble={<BlurScribble ink={sheetInk(OP.bg).text} width={66} height={45} />}
+                />
+                <ProviderOpeningHoursSection
+                  openingHours={openingHours}
+                  loading={openingHoursLoading}
+                  palette={orderedPalette}
+                />
+              </>
+            ) : pageStyle.hazePage ? (
               // Haze: the ways in two across beside small white circles, then the hours.
               <>
                 <ProviderIconHoursContact
@@ -978,6 +1051,12 @@ const styles = StyleSheet.create({
   // Statement: the About on the page, its words centred and airy as on wispylash's.
   statementAbout: { marginBottom: 30 },
   bentoAbout: { marginTop: 8, marginBottom: 34 },
+  blurAbout: { marginTop: 22, marginBottom: 26 },
+  signpostAbout: { marginBottom: 30 },
+  signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
+  signpostMore: { alignSelf: "center" },
+  blurAboutLead: { fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 16, textTransform: "uppercase" },
+  blurAboutText: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 11, lineHeight: 15.5, textTransform: "uppercase", marginTop: 10 },
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },

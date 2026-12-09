@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import { glamColour, glamPanelInk } from "../heroes/GlamHero";
 import { BentoBox, bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
+import { BlurCircle, blurRed } from "../heroes/BlurHero";
+import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -362,6 +364,11 @@ function ProviderPageServicesInner({
   const backdropBleeds = serviceBackdrop && !framesOwnSections(pageStyle) && !boxesServices(pageStyle);
   // Arc: three across like price plans.
   const serviceArc = pageStyle.serviceLayout === "arcPlans";
+  // Blur: rows over a fine rule, the name heavy with its price on the right.
+  const serviceBlur = pageStyle.serviceLayout === "blurRows";
+  // Signpost: each service under a cream pill on a long line, swapping sides.
+  const serviceSignpost = pageStyle.serviceLayout === "signposts";
+  const signpost = signpostColours(adaptiveAccentColor, OP.bg);
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery || serviceHaze || serviceArc;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
@@ -388,7 +395,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceSignpost;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -412,6 +419,10 @@ function ProviderPageServicesInner({
   const softBoxButtons = pageStyle.buttonShape === "softBox";
   const bentoBlockButtons = pageStyle.buttonShape === "bentoBlock";
   const arcPillButtons = pageStyle.buttonShape === "arcPill";
+  // Blur: the word "book" circled by hand in their colour.
+  const blurCircleButtons = pageStyle.buttonShape === "blurCircle";
+  // Signpost: a cream pill, the word in heavy type.
+  const signpostPillButtons = pageStyle.buttonShape === "signpostPill";
   const bento = bentoColours(adaptiveAccentColor, OP.bg);
   // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
   const hazePillButtons = pageStyle.buttonShape === "hazePill";
@@ -535,7 +546,7 @@ function ProviderPageServicesInner({
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceSignpost && styles.signpostItem]}>
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
@@ -659,6 +670,13 @@ function ProviderPageServicesInner({
                       <Text style={[styles.hazeName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
                       <Text style={[styles.hazeName, styles.hazePrice, { color: TV.sub }]}>£{service.price}</Text>
                     </View>
+                  ) : serviceSignpost ? (
+                    <SignpostLine label={service.name} index={serviceIndex} colours={signpost} />
+                  ) : serviceBlur ? (
+                    <View style={styles.blurNameRow}>
+                      <Text style={[styles.blurName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
+                      <Text style={[styles.blurPrice, { color: TV.text }]}>£{service.price}</Text>
+                    </View>
                   ) : serviceMenu ? (
                     <View style={styles.menuNameRow}>
                       <Text style={[styles.serviceName, styles.menuName, { color: TV.text }, bodyFont]}>{service.name}</Text>
@@ -735,7 +753,7 @@ function ProviderPageServicesInner({
                     </View>
                   )}
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
-                    {serviceSlots ? null : (
+                    {serviceSlots || (serviceSignpost && canBook) ? null : (
                     <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength]}>
                       {serviceHeadline || serviceGallery
                         ? service.duration.toUpperCase()
@@ -743,7 +761,7 @@ function ProviderPageServicesInner({
                         : serviceStatement || serviceGlam ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || (serviceArc && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -754,7 +772,9 @@ function ProviderPageServicesInner({
                 {/* Booking controls are absent, rather than merely disabled,
                     on the provider's own profile and while ownership loads. */}
                 {canBook && (
-                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceArc && styles.arcActionRow]}>
+                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight]]}>
+                  {/* Signpost: the length and price beside Book, on the sign's other side. */}
+                  {serviceSignpost ? <Text style={[styles.signpostMeta, { color: TV.sub }]} numberOfLines={1}>{`${service.duration} · £${service.price}`}</Text> : null}
                   {/* Arc: the price beside its small Book pill, as on a price plan. */}
                   {serviceArc ? <Text style={[styles.arcPrice, { color: TV.text }]}>£{service.price}</Text> : null}
                   {(() => {
@@ -842,6 +862,8 @@ function ProviderPageServicesInner({
                           softBoxButtons && [styles.softBoxButton, !fullyBooked && { backgroundColor: glamColour(adaptiveAccentColor, OP.bg) }],
                           bentoBlockButtons && [styles.bentoBlockButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : bento.button }],
                           arcPillButtons && styles.arcPillButton,
+                          blurCircleButtons && styles.blurCircleButton,
+                          signpostPillButtons && [styles.signpostPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : signpost.pill }],
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
@@ -880,6 +902,8 @@ function ProviderPageServicesInner({
                             softBoxButtons && !fullyBooked && [styles.softBoxButtonText, { color: glamPanelInk(glamColour(adaptiveAccentColor, OP.bg)).text }],
                             bentoBlockButtons && !fullyBooked && [styles.bentoBlockButtonText, { color: bento.buttonInk }],
                             arcPillButtons && !fullyBooked && [styles.arcPillButtonText, { color: arcOnAccent(adaptiveAccentColor) }],
+                            blurCircleButtons && [styles.blurCircleButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            signpostPillButtons && !fullyBooked && [styles.signpostPillButtonText, { color: signpost.pillInk }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -906,8 +930,11 @@ function ProviderPageServicesInner({
                               ? "Book now"
                               : darkPillButtons
                               ? "book"
+                              : blurCircleButtons
+                              ? tr('discover.page.book').toLowerCase()
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
+                        {blurCircleButtons && takingBookings && !fullyBooked ? <BlurCircle colour={blurRed(adaptiveAccentColor, OP.bg)} /> : null}
                         {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
@@ -1495,6 +1522,18 @@ const styles = StyleSheet.create({
   // columnGap too: the list's `gap: 15` would otherwise set a 15pt gap between
   // the two, wider than the room left beside them, and wrap them one a row.
   serviceTilesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: SERVICE_TILE_GAP, columnGap: 0 },
+  signpostItem: { flexDirection: "column", alignItems: "stretch", paddingHorizontal: 0, paddingVertical: 8 },
+  signpostActionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch", gap: 10, marginTop: 8, marginLeft: 0 },
+  signpostActionRowRight: { flexDirection: "row-reverse" },
+  signpostMeta: { flexShrink: 1, fontFamily: "Montserrat-Medium", fontSize: 12.5, lineHeight: 18 },
+  signpostPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 7, paddingHorizontal: 18, shadowOpacity: 0, elevation: 0 },
+  signpostPillButtonText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12, letterSpacing: 0.4 },
+  blurItem: { paddingHorizontal: 0, paddingVertical: 12 },
+  blurNameRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 10 },
+  blurName: { flex: 1, fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 18 },
+  blurPrice: { fontFamily: "Montserrat-Medium", fontSize: 13, lineHeight: 18 },
+  blurCircleButton: { backgroundColor: "transparent", minHeight: 0, minWidth: 0, paddingVertical: 0, paddingHorizontal: 0, marginVertical: 8, marginHorizontal: 12, shadowOpacity: 0, elevation: 0, overflow: "visible" },
+  blurCircleButtonText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   arcPlansGrid: { justifyContent: "flex-start", columnGap: ARC_PLAN_GAP },
   arcActionRow: { flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", gap: 4, marginTop: "auto", paddingTop: 10 },
   arcPrice: { fontFamily: "Anton-Regular", fontSize: 16, lineHeight: 22 },

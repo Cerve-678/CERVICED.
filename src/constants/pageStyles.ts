@@ -115,6 +115,8 @@ export type PageStyleKey =
   | 'haze'
   | 'bentoBox'
   | 'arc'
+  | 'blur'
+  | 'signpost'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -181,6 +183,8 @@ export type PageHeading =
   | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
+  | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
+  | 'blurCaps' // small, very widely spaced heavy capitals in their colour (Blur)
   | 'arcCaps' // condensed capitals, centred; Policies' title moves beside its questions (Arc)
   | 'bentoCaps' // big condensed capitals in their colour, on the left (Bento)
   | 'hazePair' // a hairline with a drop from its middle, a small light word over big thin capitals ("Get in" / "TOUCH"), a hairline under (Haze)
@@ -260,6 +264,8 @@ export type PagePolicies =
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'boldIcons' // two-up, centred: a bold line icon, the label in heavy caps, the policy small under it (Statement)
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
+  | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
+  | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
   | 'bentoTiles' // outlined tiles two across, numbered "1/", mixed in with a soft glow and a heart (Bento)
   | 'hazeColumns' // two-up and centred, a thin capital label over each, a fine line between the columns (Haze)
@@ -350,6 +356,8 @@ export type PageHero =
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
+  | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
+  | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
   | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and photos round a turning seal (Arc)
   | 'bentoTop' // their photo across the page, a pill of section links floating over it, the name in tall condensed capitals of their colour along its foot (Bento)
   | 'hazeTop' // the first word of the name in big thin capitals, the rest small and light under it, over the blurred photo (Haze)
@@ -485,6 +493,12 @@ export interface PageStyle {
   /** Their name huge and faint at the very bottom of the page, and the
    *  opening hours as a track of stops along a dotted line (Arc). */
   arcPage?: boolean;
+  /** About beside a photo of them with a cross drawn on it, and the ways in
+   *  as stacked heavy capitals (Blur). */
+  blurPage?: boolean;
+  /** Their About on a band a step from the page under "Meet your artist",
+   *  with a pill of ways in (Signpost). */
+  signpostPage?: boolean;
   /** Their About centred in widely spaced type (Crossover). */
   spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
@@ -533,6 +547,8 @@ export type ServiceLayout =
   | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
+  | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
+  | 'blurRows' // no photos: the name in heavy capitals, its price on the right, its length under, a fine rule between rows (Blur)
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
   | 'bentoMenu' // a tall outlined tile for the full menu beside four tiles of their colour meeting at a pinched corner; the picked one opens in full under (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
@@ -552,6 +568,7 @@ export type PhotoLayout =
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
   | 'spotlightRail' // a swipe row of big frames, each with its tag on the photo, its caption in italic and its price, counted "02 / 12" with a progress line (Spotlight)
   | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
+  | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc';      // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
 
 export type SectionDivider =
@@ -577,6 +594,8 @@ export type ButtonShape =
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
+  | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
+  | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
   | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
   | 'bentoBlock' // a flat block, ink with their colour on a light page and their colour on a dark one (Bento)
   | 'hazePill' // a thin full pill in the page's ink, the word in small, widely spaced capitals (Haze)
@@ -598,7 +617,8 @@ export type PagePattern =
   | 'lined'  // ruled lines across the page, like a ledger (Ledger)
   | 'dotGrid' // a faint dot grid, like planner paper (Planner)
   | 'osGrid'  // a fine square grid of lines, like a computer desktop (Desktop)
-  | 'columns'; // fine column lines down the page in the ink (Arc)
+  | 'columns' // fine column lines down the page in the ink (Arc)
+  | 'marble'; // a pale wash of soft veins and smudges in the ink, like marble (Blur)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -1316,6 +1336,24 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'arcPlans', buttonShape: 'arcPill', arcPage: true,
   },
+  // 2026-12-09: the owner's pick from the same round, after the Gills café
+  // page (heroes/BlurHero).
+  {
+    key: 'blur', name: 'Blur', description: 'Your name huge and blurred in your colour, a sharp version of it on top with a few small words round it, one menu word circled by hand, a cross and a heart drawn on, on pale marble',
+    heading: 'blurCaps', cards: 'open', policies: 'blurLines', logo: 'circle',
+    hero: 'blurTop', aboutInHero: false, barePage: true, pagePattern: 'marble', photoLayout: 'blurTiles',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'blurRows', buttonShape: 'blurCircle', blurPage: true,
+  },
+  // 2026-12-09: asked for after the six, from the same round, after
+  // thelashssurgeon.as.me (heroes/SignpostHero).
+  {
+    key: 'signpost', name: 'Signpost', description: 'Your photo at the top with your name across it in thin, wide capitals and your area in a pill over its edge, and each policy and service under a cream pill on a long line, swapping sides like signs along a path',
+    heading: 'signpostPair', cards: 'open', policies: 'signposts', logo: 'circle',
+    hero: 'signpostTop', aboutInHero: false, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'signposts', buttonShape: 'signpostPill', signpostPage: true,
+  },
 
 ];
 
@@ -1357,6 +1395,8 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'hazeTop': return 1; // Haze's photo, blurred behind the whole page
     case 'bentoTop': return 1; // Bento's photo across the top
     case 'arcTop': return 4; // Arc's row of photos round the seal
+    case 'blurTop': return 1; // Blur's photo beside what they do
+    case 'signpostTop': return 1; // Signpost's photo across the top
     default: return 0;
   }
 }
@@ -1391,6 +1431,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
     case 'bentoTop': return 390 / 300; // Bento's photo across the top
     case 'arcTop': return 1; // Arc's circles and squares
+    case 'blurTop': return 146 / 84; // Blur's photo beside what they do
+    case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;

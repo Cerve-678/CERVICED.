@@ -42,6 +42,8 @@ import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
 import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
+import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
+import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -718,6 +720,12 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "signpostPair":
+      // Signpost: a heavy spaced word over big thin capitals, centred.
+      return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
+    case "blurCaps":
+      // Blur: small, widely spaced heavy capitals in their colour.
+      return <BlurTitle title={title} colour={isSolidHex(palette.accent) && isSolidHex(palette.background) ? blurRed(palette.accent, palette.background) : accent} />;
     case "arcCaps":
       // Arc: condensed capitals, centred. Policies' title sits beside its
       // questions instead (arcQuestions), so here it's only what readers hear.
@@ -1917,6 +1925,14 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "signposts") {
+    // Signpost: each service straight on the page under its sign.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
+  if (style.serviceLayout === "blurRows") {
+    // Blur: each service a row on the page over a fine rule in the ink.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: blurRule(colours.sheet), marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "arcPlans") {
     // Arc: three across like price plans, each a card with a fine edge.
     return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };
@@ -2312,7 +2328,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2398,6 +2414,16 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "signposts") {
+    // Signpost: each policy under a cream pill on a long line, swapping sides.
+    return <SignpostPolicies rows={rows} accent={isSolidHex(palette.accent) ? palette.accent : "#978672"} page={isSolidHex(palette.background) ? palette.background : "#978672"} sub={ink.sub} />;
+  }
+
+  if (layout === "blurLines") {
+    // Blur: the name in heavy capitals, its words light under it, a fine rule between.
+    return <BlurPolicies rows={rows} ink={ink.text} sub={ink.sub} />;
   }
 
   if (layout === "arcQuestions") {
