@@ -189,6 +189,7 @@ export default function BrandingScreen({ navigation }: any) {
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
   const [selfies, setSelfies]               = useState(false);
+  const [pageTabs, setPageTabs]             = useState(false);
   // Branding → Layout: the provider's own order of their page sections. Null
   // follows the page style; it's kept when they change style.
   const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
@@ -270,7 +271,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, pageTabs: cachedPageTabs } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
@@ -279,6 +280,7 @@ export default function BrandingScreen({ navigation }: any) {
         setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
+        setPageTabs(cachedPageTabs);
         setSectionOrder(cached.sectionOrder ?? null);
         setIsLinkOnly(cached.bookingMode === 'external' && !!cached.externalBookingUrl?.trim());
         setSheetColor(sheet);
@@ -310,7 +312,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, pageTabs: savedPageTabs } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
@@ -319,6 +321,7 @@ export default function BrandingScreen({ navigation }: any) {
           setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
+          setPageTabs(savedPageTabs);
           setSectionOrder(normalizeSectionOrder(data.section_order));
           setSheetColor(sheet);
           setHeroFinish(finish);
@@ -535,7 +538,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageTabs);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -590,7 +593,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageTabs, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -611,6 +614,7 @@ export default function BrandingScreen({ navigation }: any) {
     heroMotion,
     nameCase,
     selfies,
+    pageTabs,
   );
 
   // Both stacks that open Branding for a link-only pro (Home, Settings) have
@@ -860,6 +864,30 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
   );
 
+  // Work and Services as tabs under the top of the page, on every style, off
+  // to start with (owner, 2026-12-09). A link-only page has no price list to
+  // put under Services, so it isn't offered there.
+  const pageTabsSection = limited ? null : (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <View style={styles.switchRow}>
+        <View style={styles.switchText}>
+          <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.pageTabs')}</Text>
+          <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.pageTabsHelp')}</Text>
+        </View>
+        <Switch
+          value={pageTabs}
+          onValueChange={on => {
+            Haptics.selectionAsync().catch(() => {});
+            setPageTabs(on);
+          }}
+          trackColor={{ false: isDarkMode ? '#3A3A3C' : '#D1D1D6', true: P.accent }}
+          thumbColor={pageTabs ? '#fff' : isDarkMode ? '#E5E5EA' : '#f4f3f4'}
+          accessibilityLabel={tr('providerProfile.ui.pageTabs')}
+        />
+      </View>
+    </View>
+  );
+
   if (loading) {
     return (
       <View style={[styles.centred, { backgroundColor: P.bg }]}>
@@ -1066,6 +1094,10 @@ export default function BrandingScreen({ navigation }: any) {
                 onReset={() => setSectionOrder(null)}
                 onDraggingChange={setSectionDragging}
               />
+
+              {/* Beside the order it splits: not at the foot of Layout, where
+                  it sat under every photo card and went unseen (owner, 2026-12-09). */}
+              {pageTabsSection}
 
               {portraitSection}
               {heroPhotosSection}

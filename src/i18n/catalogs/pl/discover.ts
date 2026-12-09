@@ -606,6 +606,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.selfieThanks': 'Dziękuję za rezerwację',
   'discover.page.selfieTag': 'Oznacz mnie, a cię wyróżnię',
   'discover.page.selfieLove': 'Uwielbiam wasze selfie',
+  'discover.page.tabWork': 'Prace',
   'discover.page.ratedA11y': 'Ocena {rating}',
   'discover.page.myWorkLower': 'moje prace',
   'discover.page.fromPrice': 'od {price}',

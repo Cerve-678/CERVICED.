@@ -84,6 +84,8 @@ import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
 import { AboutWithPortrait } from "./page/AboutPortrait";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./page/sectionOrder";
+import { POLICIES_NOTE, POLICY_PICTURES_NOTE, splitTabbedOrder, usePageTabsState, usesPageTabs } from "./page/pageTabs";
+import { WorkServicesTabs, type PageNote } from "./page/WorkServicesTabs";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
@@ -265,8 +267,8 @@ export function ProfileStylePreview({
       </TouchableOpacity>
     );
   };
-  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies } = parseThemeKey(themeKey);
-  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies);
+  const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies, pageTabs } = parseThemeKey(themeKey);
+  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies, pageTabs);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
@@ -322,6 +324,8 @@ export function ProfileStylePreview({
   // alternating styles colour each section by its place, as the page does.
   const previewOrder = useMemo(() => resolveBlockOrder(sectionOrder, pageStyle), [sectionOrder, pageStyle]);
   const previewSlots = useMemo(() => sectionSlots(previewOrder, pageStyle, false), [previewOrder, pageStyle]);
+  // Branding → Layout's Work and Services tabs, tappable here as on the page.
+  const previewTabs = usePageTabsState();
   const orderedPalette = useMemo(
     () => (previewSlots ? { ...palette, sectionSlots: previewSlots } : palette),
     [palette, previewSlots],
@@ -935,7 +939,32 @@ export function ProfileStylePreview({
             <PolicyStoryRings urls={pages} accent={accent} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} onOpen={noop} />
           ) : null}
 
-          {previewOrder.map(key => (previewBlocks[key] ? (
+          {usesPageTabs(pageStyle, false) ? (() => {
+            const split = splitTabbedOrder(previewOrder, !!sectionOrder);
+            const draw = (keys: readonly PageBlockKey[]) => keys.map(key => (previewBlocks[key] ? (
+              <View key={key} testID={`preview-block-${key}`}>
+                {previewBlocks[key]}
+              </View>
+            ) : null));
+            const notes: PageNote[] = [];
+            if (previewBlocks.policies) notes.push({ key: POLICIES_NOTE, title: PAGE_SECTION_TITLES.policies, node: previewBlocks.policies });
+            if (previewBlocks.policyPictures) notes.push({ key: POLICY_PICTURES_NOTE, title: PAGE_SECTION_TITLES.policyPages, node: previewBlocks.policyPictures });
+            return (
+              <>
+                {draw(split.top)}
+                <WorkServicesTabs
+                  control={previewTabs}
+                  notes={notes}
+                  work={draw(split.work)}
+                  services={draw(split.services)}
+                  counts={{ work: 0, services: content?.services?.length ?? 0 }}
+                  ink={page}
+                  accent={sheetAccent}
+                  textStyle={bodyFont}
+                />
+              </>
+            );
+          })() : previewOrder.map(key => (previewBlocks[key] ? (
             <View key={key} testID={`preview-block-${key}`}>
               {previewBlocks[key]}
             </View>

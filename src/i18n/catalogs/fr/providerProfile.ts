@@ -734,6 +734,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.layout': 'Mise en page',
   'providerProfile.ui.selfieSignOff': 'Mot de fin selfies',
   'providerProfile.ui.selfieSignOffHelp': 'Invite tes clientes à t\'identifier, tout en bas de ta page.',
+  'providerProfile.ui.pageTabs': 'Onglets Réalisations et Prestations',
+  'providerProfile.ui.pageTabsHelp': 'Tes photos, avis et coordonnées dans Réalisations, ta liste de prix dans Prestations. Le haut de ta page reste comme il est.',
   'providerProfile.sectionOrder.title': 'Ordre de ta page',
   'providerProfile.sectionOrder.help': 'Maintiens et fais glisser. Le haut de ta page ne bouge pas.',
   'providerProfile.sectionOrder.reset': 'Revenir à l\'ordre de {style}',
