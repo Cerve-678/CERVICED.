@@ -730,6 +730,8 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.layout': 'Layout',
   'providerProfile.ui.selfieSignOff': 'Selfie-Abschluss',
   'providerProfile.ui.selfieSignOffHelp': 'Bittet Kundinnen, dich zu markieren, ganz unten auf deiner Seite.',
+  'providerProfile.ui.pageTabs': 'Tabs für Arbeiten und Services',
+  'providerProfile.ui.pageTabsHelp': 'Deine Fotos, Bewertungen und Kontaktdaten unter Arbeiten, deine Preisliste unter Services. Der obere Teil deiner Seite bleibt, wie er ist.',
   'providerProfile.sectionOrder.title': 'Reihenfolge deiner Seite',
   'providerProfile.sectionOrder.help': 'Halten und ziehen. Der obere Teil deiner Seite bleibt, wie er ist.',
   'providerProfile.sectionOrder.reset': 'Zurück zu {style}s Reihenfolge',

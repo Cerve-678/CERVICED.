@@ -23,6 +23,9 @@ import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
+import { WorkServicesTabs, type PageNote } from "./WorkServicesTabs";
+import { POLICIES_NOTE, POLICY_PICTURES_NOTE, splitTabbedOrder, usePageTabsState, usesPageTabs, type PageTabsControl } from "./pageTabs";
+import { filledOwnSections } from "../ownSections";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
   PolicyPagesCompact,
@@ -127,6 +130,10 @@ export interface ProviderPageSheetProps {
   /** Where the sheet's top edge sits in the page, for the cartoon moving
    *  backgrounds that stand on it. */
   onTopMeasured?: ((y: number) => void) | undefined;
+  /** Branding → Layout's Work and Services tabs: which is showing and which
+   *  card is open, held by the page so its section links can switch them
+   *  (usePageTabs). Left out, the sheet keeps its own. */
+  pageTabs?: PageTabsControl | undefined;
 }
 
 /**
@@ -173,6 +180,7 @@ function ProviderPageSheetInner({
   onGetInTouch,
   onOpenImage,
   onTopMeasured,
+  pageTabs,
 }: ProviderPageSheetProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -193,6 +201,10 @@ function ProviderPageSheetInner({
     policyLook,
     policyPlacement,
   } = palette;
+  // Branding → Layout's Work and Services tabs (page/pageTabs.ts).
+  const ownTabs = usePageTabsState();
+  const tabsControl = pageTabs ?? ownTabs;
+  const tabbed = usesPageTabs(pageStyle, isLinkOnly);
   // Classic's About | Policy switch.
   const [infoTab, setInfoTab] = useState<"about" | "policy">("about");
   // Classic's Policy tab: the provider's long notes, opened with "Read more".
@@ -979,7 +991,21 @@ function ProviderPageSheetInner({
         </View>
       ) : null}
 
-      {order.map(key => (blocks[key] ? (
+      {tabbed ? (
+        <TabbedSections
+          order={order}
+          blocks={blocks}
+          provider={provider}
+          workCount={workPortfolio.length}
+          additionalInfo={additionalInfo}
+          venueCount={venuePortfolio.length}
+          palette={orderedPalette}
+          control={tabsControl}
+          ink={pageInk}
+          accent={adaptiveAccentColor}
+          textStyle={bodyFont}
+        />
+      ) : order.map(key => (blocks[key] ? (
         <View key={key} testID={`page-block-${key}`}>
           {blocks[key]}
         </View>
@@ -1007,6 +1033,114 @@ function ProviderPageSheetInner({
       ) : null}
     </View>
   );
+}
+
+/**
+ * A page with Branding → Layout's Work and Services tabs: About (and anything
+ * no part names) as it is, the provider's notes as cards that open in place,
+ * then Work and Services, each block in the provider's order.
+ */
+function TabbedSections({
+  order,
+  blocks,
+  provider,
+  workCount,
+  additionalInfo,
+  venueCount,
+  palette,
+  control,
+  ink,
+  accent,
+  textStyle,
+}: {
+  order: readonly PageBlockKey[];
+  blocks: Record<PageBlockKey, React.ReactNode>;
+  provider: ProviderProfileData;
+  workCount: number;
+  additionalInfo: ProviderPageSheetProps["additionalInfo"];
+  venueCount: number;
+  palette: Props<typeof ProviderOwnSections>["palette"];
+  control: PageTabsControl;
+  ink: { text: string; sub: string; separator: string };
+  accent: string;
+  textStyle: ProviderPagePalette["bodyFont"];
+}) {
+  const split = splitTabbedOrder(order, !!provider.sectionOrder);
+  const notes: PageNote[] = [];
+  for (const key of split.notes) {
+    if (key === "policies" && blocks.policies) {
+      const first = buildPolicyDisplayRows(provider.bookingPolicies, provider.cancellationNoticeHours)[0];
+      notes.push({
+        key: POLICIES_NOTE,
+        title: PAGE_SECTION_TITLES.policies,
+        preview: first ? `${first.label}: ${first.value}` : undefined,
+        node: blocks.policies,
+      });
+    } else if (key === "policyPictures" && blocks.policyPictures) {
+      notes.push({ key: POLICY_PICTURES_NOTE, title: PAGE_SECTION_TITLES.policyPages, node: blocks.policyPictures });
+    } else if (key === "additionalInfo") {
+      const qualifications = provider.qualifications.trim();
+      const hasInfo = additionalInfo.groups.length > 0 || !!qualifications || !!additionalInfo.goodToKnow
+        || !!additionalInfo.directions || venueCount > 0;
+      if (hasInfo) {
+        notes.push({
+          key: "additionalInfo",
+          title: PAGE_SECTION_TITLES.info,
+          preview: firstLine(additionalInfo.goodToKnow || qualifications),
+          node: blocks.additionalInfo,
+        });
+      }
+    } else if (key === "ownSections") {
+      // One card for each of their own sections, each opening on its own.
+      const own = provider.ownSections;
+      for (const kind of filledOwnSections(own)) {
+        if (kind === "custom") {
+          (own.custom ?? []).forEach((item, index) => {
+            notes.push({
+              key: `custom-${index}`,
+              title: item.title.trim() || PAGE_SECTION_TITLES.custom,
+              preview: firstLine(item.body),
+              node: <ProviderOwnSections sections={{ custom: [item] }} palette={palette} providerName={provider.displayName} />,
+            });
+          });
+        } else {
+          notes.push({
+            key: kind,
+            title: PAGE_SECTION_TITLES[kind],
+            preview: kind === "faq" ? firstLine(own.faq?.[0]?.question) : firstLine(own[kind]),
+            node: <ProviderOwnSections sections={{ [kind]: own[kind] }} palette={palette} providerName={provider.displayName} />,
+          });
+        }
+      }
+    }
+  }
+  const serviceCount = Object.values(provider.categories).reduce((sum, list) => sum + list.length, 0);
+  const draw = (keys: readonly PageBlockKey[]) => keys.map(key => (blocks[key] ? (
+    <View key={key} testID={`page-block-${key}`}>
+      {blocks[key]}
+    </View>
+  ) : null));
+  return (
+    <>
+      {draw(split.top)}
+      <WorkServicesTabs
+        control={control}
+        notes={notes}
+        work={draw(split.work)}
+        services={draw(split.services)}
+        counts={{ work: workCount, services: serviceCount }}
+        ink={ink}
+        accent={accent}
+        textStyle={textStyle}
+      />
+    </>
+  );
+}
+
+/** The first line of the provider's own words, for a card. */
+function firstLine(text: string | null | undefined): string | undefined {
+  const line = (text ?? "").split("\n").map(part => part.trim()).find(Boolean);
+  return line || undefined;
 }
 
 const styles = StyleSheet.create({
