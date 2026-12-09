@@ -754,8 +754,6 @@ export const providerProfile = {
   'providerProfile.ui.revealRiseHelp': "Each part rises a little and fades in.",
   'providerProfile.ui.revealUnfold': "Unfold",
   'providerProfile.ui.revealUnfoldHelp': "Each part swings down into place from its top edge.",
-  'providerProfile.ui.pageTabs': 'Work and Services tabs',
-  'providerProfile.ui.pageTabsHelp': 'Your photos, reviews and contact under Work, your price list under Services. The top of your page stays as it is.',
   'providerProfile.sectionOrder.title': 'Order of your page',
   'providerProfile.sectionOrder.help': 'Hold and drag. The top of your page stays as it is.',
   'providerProfile.sectionOrder.reset': 'Back to how {style} sets it',

@@ -1988,7 +1988,7 @@ function ProfileHeroLayoutBody({
 
     case "arcTop":
       // Arc: the name small beside a pill of links, then huge in condensed
-      // capitals, a short line, and photos round a turning seal (heroes/ArcHero).
+      // capitals, a short line, and a row of photos (heroes/ArcHero).
       return (
         <ArcHero
           name={name}
@@ -2000,18 +2000,18 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
-          onBookNow={onBookNow}
           tick={tick}
           details={details}
         />
       );
 
     case "bentoTop":
-      // Bento: their photo across the top with a pill of links floating over
-      // it, the name in tall condensed capitals of their colour along its foot (heroes/BentoHero).
+      // Bento: a pill of links, then their photo across the page with the
+      // name in tall condensed capitals of their colour along its foot (heroes/BentoHero).
       return (
         <BentoHero
           name={name}
+          heroText={heroText}
           kicker={kicker}
           location={location}
           accent={accent}

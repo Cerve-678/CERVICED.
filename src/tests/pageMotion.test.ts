@@ -43,28 +43,20 @@ describe('flipThroughPhotos', () => {
 });
 
 describe('intro and reveal in profile_theme', () => {
-  const withMotion = (intro: Parameters<typeof encodeThemeKey>[13], reveal: Parameters<typeof encodeThemeKey>[14], tabs = false) =>
-    encodeThemeKey('app', undefined, undefined, undefined, 'arch', undefined, DEFAULT_CUSTOM_CHOICES, '', false, undefined, null, false, tabs, intro, reveal);
+  const withMotion = (intro: Parameters<typeof encodeThemeKey>[12], reveal: Parameters<typeof encodeThemeKey>[13]) =>
+    encodeThemeKey('app', undefined, undefined, undefined, 'arch', undefined, DEFAULT_CUSTOM_CHOICES, '', false, undefined, null, false, intro, reveal);
 
   it('writes nothing extra while both are off', () => {
     expect(withMotion(DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL)).toBe(encodeThemeKey('app', undefined, undefined, undefined, 'arch'));
   });
 
-  it('is the twelfth and thirteenth parts, after the tabs, so an older build reads the rest as before', () => {
+  it('is the eleventh and twelfth parts, so an older build reads the rest as before', () => {
     const key = withMotion('marquee', 'unfold');
     const parts = key.split('|');
-    expect(parts).toHaveLength(13);
-    expect(parts[10]).toBe('');
-    expect(parts[11]).toBe('marquee');
-    expect(parts[12]).toBe('unfold');
-    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ pageStyle: 'arch', selfies: false, nameCase: null, pageTabs: false, intro: 'marquee', reveal: 'unfold' }));
-  });
-
-  it('keeps the Work and Services tabs in their own part beside them', () => {
-    const key = withMotion('nameWindow', 'rise', true);
-    expect(key.split('|')[10]).toBe('tabs');
-    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ pageTabs: true, intro: 'nameWindow', reveal: 'rise' }));
-    expect(parseThemeKey(withMotion(DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL, true))).toEqual(expect.objectContaining({ pageTabs: true, intro: 'none', reveal: 'still' }));
+    expect(parts).toHaveLength(12);
+    expect(parts[10]).toBe('marquee');
+    expect(parts[11]).toBe('unfold');
+    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ pageStyle: 'arch', selfies: false, nameCase: null, intro: 'marquee', reveal: 'unfold' }));
   });
 
   it('round-trips each part on its own', () => {
@@ -73,12 +65,12 @@ describe('intro and reveal in profile_theme', () => {
   });
 
   it('keeps the sign-off and lettering beside them', () => {
-    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, DEFAULT_CUSTOM_CHOICES, '', true, 'lava', 'lower', true, false, 'nameWindow', 'rise');
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, DEFAULT_CUSTOM_CHOICES, '', true, 'lava', 'lower', true, 'nameWindow', 'rise');
     expect(parseThemeKey(key)).toEqual(expect.objectContaining({ styleExtra: true, motion: 'lava', nameCase: 'lower', selfies: true, intro: 'nameWindow', reveal: 'rise' }));
   });
 
-  it('still finds them if a later part is slotted in ahead of them', () => {
-    expect(parseThemeKey('app|#FFFFFF|blend|rounded|classic|melt||none|||tabs|later|marquee|unfold')).toEqual(expect.objectContaining({ pageTabs: true, intro: 'marquee', reveal: 'unfold' }));
+  it('still finds them if another part is slotted in after the tenth', () => {
+    expect(parseThemeKey('app|#FFFFFF|blend|rounded|classic|melt||none|||tabs|marquee|unfold')).toEqual(expect.objectContaining({ intro: 'marquee', reveal: 'unfold' }));
   });
 
   it('reads an unknown value as off', () => {

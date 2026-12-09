@@ -755,8 +755,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.revealRiseHelp': "Chaque partie monte un peu et apparaît en fondu.",
   'providerProfile.ui.revealUnfold': "Déplier",
   'providerProfile.ui.revealUnfoldHelp': "Chaque partie bascule à sa place depuis son bord supérieur.",
-  'providerProfile.ui.pageTabs': 'Onglets Réalisations et Prestations',
-  'providerProfile.ui.pageTabsHelp': 'Tes photos, avis et coordonnées dans Réalisations, ta liste de prix dans Prestations. Le haut de ta page reste comme il est.',
   'providerProfile.sectionOrder.title': 'Ordre de ta page',
   'providerProfile.sectionOrder.help': 'Maintiens et fais glisser. Le haut de ta page ne bouge pas.',
   'providerProfile.sectionOrder.reset': 'Revenir à l\'ordre de {style}',
