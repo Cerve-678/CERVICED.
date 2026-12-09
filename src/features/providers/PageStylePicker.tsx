@@ -188,6 +188,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   statement: { lead: 'Service', text: 'BOOK A' },
   glam: { text: 'CHOOSE YOUR SERVICE' },
   haze: { lead: 'Book your', text: 'SERVICE' },
+  bentoBox: { text: 'SERVICES' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -457,6 +458,16 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'bentoMenu':
+        // Bento: a tall outlined tile beside four tiles of the accent.
+        return (
+          <View style={mini.bentoBox}>
+            <View style={[mini.bentoTall, { borderColor: isDarkColor(sheet) ? accent : ink }]} />
+            <View style={mini.bentoQuad}>
+              {[0, 1, 2, 3].map(i => <View key={i} style={[mini.bentoTile, { backgroundColor: accent }]} />)}
+            </View>
           </View>
         );
       case 'hazeMenu':
@@ -754,6 +765,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
+      case 'bentoCaps':
+        // Bento: big condensed capitals in the accent.
+        return <Text style={[mini.bentoTitle, { color: accentOnSheet(accent, sheet, 3) }]} numberOfLines={1}>{heading.text}</Text>;
       case 'hazePair':
         // Haze: a hairline with a drop, a small light word over thin capitals.
         return (
@@ -1148,6 +1162,12 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
+          </View>
+        ) : style.hero === 'bentoTop' ? (
+          // Bento: a photo with a pill floating over it, the name in tall condensed capitals of the accent along its foot.
+          <View style={[mini.bentoHero, { backgroundColor: blend(accent, '#2A2224', 0.7) }]}>
+            <View style={mini.bentoPill}><View style={[mini.bentoPillBook, { backgroundColor: accent }]} /></View>
+            <Text style={[mini.bentoName, { color: accentOnSheet(accent, '#2A2224', 3) }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'hazeTop' ? (
           // Haze: the first word big in thin capitals, the rest small under it.
@@ -1853,6 +1873,15 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  bentoHero: { alignSelf: 'stretch', height: 64, marginHorizontal: -8, marginTop: -6, paddingHorizontal: 8, justifyContent: 'flex-end' },
+  bentoPill: { position: 'absolute', top: 6, left: 6, right: 6, height: 9, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'flex-end', padding: 1.5 },
+  bentoPillBook: { width: 14, height: 6, borderRadius: 3 },
+  bentoName: { fontFamily: 'Anton-Regular', fontSize: 26, lineHeight: 32, marginBottom: -6 },
+  bentoTitle: { fontFamily: 'Anton-Regular', fontSize: 15, lineHeight: 20 },
+  bentoBox: { flexDirection: 'row', gap: 2, height: 34 },
+  bentoTall: { flex: 1, borderWidth: 1, borderRadius: 6 },
+  bentoQuad: { flex: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
+  bentoTile: { width: '48.5%', height: 16, borderRadius: 6 },
   hazeName: { fontFamily: 'Jost-Light', fontSize: 24, letterSpacing: 2.5 },
   hazeSmall: { fontFamily: 'Jost-Light', fontSize: 12, lineHeight: 14, marginTop: -2 },
   hazeBig: { fontFamily: 'Jost-Light', fontSize: 17, lineHeight: 20, marginTop: -2 },

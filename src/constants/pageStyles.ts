@@ -113,6 +113,7 @@ export type PageStyleKey =
   | 'glam'
   // 2026-12-09, from the raehairlldn booking page the owner sent.
   | 'haze'
+  | 'bentoBox'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -179,6 +180,7 @@ export type PageHeading =
   | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
+  | 'bentoCaps' // big condensed capitals in their colour, on the left (Bento)
   | 'hazePair' // a hairline with a drop from its middle, a small light word over big thin capitals ("Get in" / "TOUCH"), a hairline under (Haze)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
   | 'custom';   // the title in the font the provider picked, as typed or in spaced caps (Custom)
@@ -256,6 +258,7 @@ export type PagePolicies =
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'boldIcons' // two-up, centred: a bold line icon, the label in heavy caps, the policy small under it (Statement)
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
+  | 'bentoTiles' // outlined tiles two across, numbered "1/", mixed in with a soft glow and a heart (Bento)
   | 'hazeColumns' // two-up and centred, a thin capital label over each, a fine line between the columns (Haze)
   | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
@@ -344,6 +347,7 @@ export type PageHero =
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
+  | 'bentoTop' // their photo across the page, a pill of section links floating over it, the name in tall condensed capitals of their colour along its foot (Bento)
   | 'hazeTop' // the first word of the name in big thin capitals, the rest small and light under it, over the blurred photo (Haze)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
@@ -522,6 +526,7 @@ export type ServiceLayout =
   | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
+  | 'bentoMenu' // a tall outlined tile for the full menu beside four tiles of their colour meeting at a pinched corner; the picked one opens in full under (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
@@ -563,6 +568,7 @@ export type ButtonShape =
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
+  | 'bentoBlock' // a flat block, ink with their colour on a light page and their colour on a dark one (Bento)
   | 'hazePill' // a thin full pill in the page's ink, the word in small, widely spaced capitals (Haze)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
 
@@ -1279,6 +1285,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'hazeMenu', buttonShape: 'hazePill',
   },
+  // 2026-12-09: the owner's pick from the same round, after the Madison Glow
+  // studio site (heroes/BentoHero). Keyed bentoBox, not bento: an older
+  // Bento was removed on 2026-12-01 and a page still saved with that key
+  // falls back rather than turning into this one.
+  {
+    key: 'bentoBox', name: 'Bento', description: 'Your photo with a pill of links floating over it and your name in tall condensed capitals of your colour, your services as a bento box of tiles in your colour, and your policies in tiles beside a soft glow and a heart',
+    heading: 'bentoCaps', cards: 'open', policies: 'bentoTiles', logo: 'circle',
+    hero: 'bentoTop', aboutInHero: false, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'bentoMenu', buttonShape: 'bentoBlock',
+  },
 
 ];
 
@@ -1318,6 +1335,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'monogramBackdrop': return 1; // Monogram Rows' photo under the monogram
     case 'chromeFrames': return 2; // Chrome's two frames
     case 'hazeTop': return 1; // Haze's photo, blurred behind the whole page
+    case 'bentoTop': return 1; // Bento's photo across the top
     default: return 0;
   }
 }
@@ -1350,6 +1368,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'crossoverTop': return 1; // Crossover's circles
     case 'headlineTop': return 112 / 176; // one of Headline's arches, all one size
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
+    case 'bentoTop': return 390 / 300; // Bento's photo across the top
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;

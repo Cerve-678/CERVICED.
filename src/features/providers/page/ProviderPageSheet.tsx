@@ -15,6 +15,7 @@ import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pag
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
+import { BentoAbout } from "../heroes/BentoHero";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -481,6 +482,32 @@ function ProviderPageSheetInner({
                       </AboutWithPortrait>
                     </AccentBandSection>
                   </View>
+                ) : pageStyle.hero === "bentoTop" ? (
+                  // Bento: their About in small heavy capitals over a block of
+                  // their colour that jumps to the services, their photo beside it.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.bentoAbout}>
+                    <BentoAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      accent={adaptiveAccentColor}
+                      onBook={provider.isLinkOnly ? undefined : () => {
+                        const services = jumpTargets.find(({ key }) => key === "services");
+                        if (services) onScrollToSection(services.ref.current);
+                      }}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.bentoAboutText, { color: sectionInk(aboutPalette).text }]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </BentoAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : pageStyle.hero === "statementTop" ? (
                   // Statement: their About beside a tall photo of them, under
                   // "YOUR LASH ARTIST" and their name in script, with no title above.
@@ -936,6 +963,8 @@ const styles = StyleSheet.create({
   centredAbout: { textAlign: "center" },
   // Statement: the About on the page, its words centred and airy as on wispylash's.
   statementAbout: { marginBottom: 30 },
+  bentoAbout: { marginTop: 8, marginBottom: 34 },
+  bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
   // Crossover: bbukks's About, widely spaced in the accent.
