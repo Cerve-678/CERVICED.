@@ -19,6 +19,7 @@ import TabIcon from "../../components/TabIcon";
 import { SafeAreaView, WindowControlsInsetProvider } from "../../components/SafeArea";
 import type { WeeklyOpeningHoursDay } from "../../services/AvailabilityService";
 import { ArcHoursTrack, ArcPhotoArc, ARC_PHOTO_LIMIT } from "./heroes/ArcHero";
+import { BlurTiles, BLUR_TILE_LIMIT } from "./heroes/BlurHero";
 import type { DbPortfolioItem } from "../../types/database";
 import type { ProviderReviewItem } from "./reviewPresentation";
 import { HalftoneScreen } from "./heroes/GazetteHero";
@@ -468,6 +469,61 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
           {dot("chatbubble")}
           <Text style={[text, styles.statementCellText]}>{haze ? tr('discover.page.messageLabel').toUpperCase() : tr('discover.page.messageLabel')}</Text>
         </TouchableOpacity>
+      </View>
+    </PageSection>
+  );
+});
+
+/**
+ * Blur (from the Gills café page, owner 2026-12-09): the ways in as a stack
+ * of heavy capitals, the first in the ink and the rest soft, ending on a
+ * message here in the app, with a scribble drawn beside them.
+ */
+export const ProviderBlurContact = React.memo(function ProviderBlurContact({
+  contact,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+  scribble,
+}: {
+  contact: ContactDetails;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+  scribble: React.ReactNode;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const rows = contactRowsOf(contact);
+  const line = (index: number) => [styles.blurContactLine, { color: index === 0 ? ink.text : ink.sub }];
+  return (
+    <PageSection section="contact" palette={palette}>
+      <View style={styles.blurContact}>
+        <View style={styles.blurContactLines}>
+          {rows.map((row, index) => (
+            row.url ? (
+              <TouchableOpacity
+                key={row.kind}
+                onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
+                activeOpacity={0.75}
+                hitSlop={{ top: 4, bottom: 4 }}
+                accessibilityRole="link"
+                accessibilityLabel={`${row.label}: ${contactLineText(row)}`}
+              >
+                <Text style={line(index)} numberOfLines={1}>{contactLineText(row).toUpperCase()}</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text key={row.kind} style={line(index)} numberOfLines={2}>{contactLineText(row).toUpperCase()}</Text>
+            )
+          ))}
+          <TouchableOpacity onPress={onGetInTouch} activeOpacity={0.75} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button">
+            <Text style={line(rows.length)}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.blurContactScribble} accessible={false} importantForAccessibility="no-hide-descendants">{scribble}</View>
       </View>
     </PageSection>
   );
@@ -943,6 +999,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const files = palette.pageStyle?.photoLayout === "files";
   // Arc: the photos fanned along a curve, the title and See all under them.
   const arcPhotos = palette.pageStyle?.photoLayout === "arc";
+  // Blur: three across, a word on each, a heart drawn over.
+  const blurTiles = palette.pageStyle?.photoLayout === "blurTiles";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -959,7 +1017,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
-  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : INLINE_PORTFOLIO_LIMIT;
+  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
   const seeAll = !swipe && !spotlightRail && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
@@ -995,7 +1053,13 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = arcPhotos ? (
+      const body = blurTiles ? (
+        <BlurTiles
+          items={items.slice(0, BLUR_TILE_LIMIT).map(item => ({ id: item.id, uri: item.image_url, caption: item.caption ?? "" }))}
+          accent={palette.accent}
+          onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+        />
+      ) : arcPhotos ? (
         <View>
           <ArcPhotoArc
             uris={items.slice(0, ARC_PHOTO_LIMIT).map(item => item.image_url)}
@@ -1386,6 +1450,10 @@ const styles = StyleSheet.create({
   statementGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
   statementCell: { width: "50%", flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 8 },
   statementCellText: { flex: 1, minWidth: 0 },
+  blurContact: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 },
+  blurContactLines: { flexShrink: 1, gap: 6 },
+  blurContactLine: { fontFamily: "Montserrat-ExtraBold", fontSize: 16, lineHeight: 22 },
+  blurContactScribble: { marginRight: 8, marginBottom: 2 },
   arcSeeAll: { alignSelf: "center", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: -2 },
   arcSeeAllText: { fontFamily: "Montserrat-Medium", fontSize: 11, letterSpacing: 0.4 },
   hazeDot: { width: 24, height: 24, borderRadius: 12 },

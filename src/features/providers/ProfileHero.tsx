@@ -54,6 +54,7 @@ import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
 import { BentoHero } from "./heroes/BentoHero";
 import { ArcHero } from "./heroes/ArcHero";
+import { BlurHero } from "./heroes/BlurHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1946,6 +1947,26 @@ function ProfileHeroLayoutBody({
     case "glamTop":
       // Glam: the name in silver capitals with a glint (heroes/GlamHero).
       return <GlamHero name={name} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+
+    case "blurTop":
+      // Blur: the first word of the name huge and blurred in their colour,
+      // sharp and lowercase on top, small words round it, a row of links with
+      // "book" circled, their photo beside what they do (heroes/BlurHero).
+      return (
+        <BlurHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          heroText={heroText}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          tabs={sectionTabs}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
 
     case "arcTop":
       // Arc: the name small beside a pill of links, then huge in condensed

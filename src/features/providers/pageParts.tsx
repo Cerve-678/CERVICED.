@@ -9,7 +9,7 @@
 
 import React, { useId } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, Path, Pattern, RadialGradient, Rect, Stop } from "react-native-svg";
 
 import type { PagePattern as PagePatternKey, SectionDivider as SectionDividerKey } from "../../constants/pageStyles";
 import { withAlpha } from "../../constants/providerThemes";
@@ -74,6 +74,7 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   dotGrid: { pale: 0.3, dark: 0.24 },
   osGrid: { pale: 0.12, dark: 0.08 },
   columns: { pale: 0.07, dark: 0.07 },
+  marble: { pale: 0.07, dark: 0.06 },
 };
 
 /**
@@ -94,8 +95,10 @@ export function PagePattern({
   const id = `page-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const alpha = PATTERN_ALPHA[pattern];
   const strength = onDark ? alpha.dark : alpha.pale;
-  // Arc's column lines are in the page's ink, not the accent.
-  const ink = withAlpha(pattern === "columns" ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
+  // Arc's column lines and Blur's marble are in the page's ink, not the accent.
+  const pageInk = pattern === "columns" || pattern === "marble";
+  const ink = withAlpha(pageInk ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
+  const solid = onDark ? "#FFFFFF" : "#000000";
   return (
     <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height="100%">
@@ -127,6 +130,25 @@ export function PagePattern({
             <Pattern id={id} patternUnits="userSpaceOnUse" width={60} height={10} x={20}>
               <Rect x={0} y={0} width={1} height={10} fill={ink} />
             </Pattern>
+          ) : pattern === "marble" ? (
+            // Soft smudges and a few fine veins wandering down a 360 by 520
+            // tile, so the page reads as pale marble rather than a print (Blur).
+            <>
+              <RadialGradient id={`${id}-smudge`} cx="50%" cy="50%" rx="50%" ry="50%">
+                <Stop offset="0" stopColor={solid} stopOpacity={strength * 0.7} />
+                <Stop offset="1" stopColor={solid} stopOpacity={0} />
+              </RadialGradient>
+              <Pattern id={id} patternUnits="userSpaceOnUse" width={360} height={520}>
+                <Ellipse cx={72} cy={312} rx={150} ry={40} fill={`url(#${id}-smudge)`} />
+                <Ellipse cx={288} cy={96} rx={130} ry={30} fill={`url(#${id}-smudge)`} />
+                <Ellipse cx={210} cy={450} rx={110} ry={34} fill={`url(#${id}-smudge)`} />
+                <Path d="M-10 120 C 60 150 90 230 160 250 S 260 330 300 420 S 340 500 372 530" fill="none" stroke={ink} strokeWidth={3} strokeOpacity={0.45} />
+                <Path d="M-10 120 C 60 150 90 230 160 250 S 260 330 300 420 S 340 500 372 530" fill="none" stroke={ink} strokeWidth={0.8} />
+                <Path d="M160 250 C 190 230 230 236 250 200 S 300 150 372 160" fill="none" stroke={ink} strokeWidth={0.6} />
+                <Path d="M40 -10 C 70 60 50 90 96 130 S 120 200 80 260" fill="none" stroke={ink} strokeWidth={0.5} strokeOpacity={0.8} />
+                <Path d="M240 330 C 220 380 250 420 210 470 S 190 510 200 530" fill="none" stroke={ink} strokeWidth={0.5} strokeOpacity={0.8} />
+              </Pattern>
+            </>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized
             // in points, not by the sheet, which runs the whole page long.
