@@ -39,6 +39,7 @@ import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
+import { HazeTitle, hazeRule } from "./heroes/HazeHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -715,6 +716,9 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "hazePair":
+      // Haze: a small light word over big thin capitals, hung from a hairline.
+      return <HazeTitle section={section} custom={custom} title={title} ink={ink} sub={sheetInk(palette.background).sub} rule={hazeRule(ink)} />;
     case "glamCaps":
       // Glam: plain geometric capitals; Services is a band of the accent across the page.
       return (
@@ -1903,6 +1907,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "hazeMenu") {
+    // Haze: two across, straight on the blurred page, with no box.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "glamRows") {
     // Glam: each service in a square box outlined in the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
@@ -2285,7 +2293,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2367,6 +2375,30 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "hazeColumns") {
+    // Haze: two-up and centred, a thin capital label over each policy, a
+    // fine line down between the columns, as on raehair's booking policies.
+    const rule = hazeRule(ink.text);
+    return (
+      <View style={policyStyles.hazeGrid}>
+        {rows.map((row, index) => (
+          <View key={row.label} style={[policyStyles.hazeCell, index % 2 === 0 && [policyStyles.hazeCellLeft, { borderRightColor: rule }]]}>
+            <Text style={[policyStyles.hazeLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.hazeValue, { color: ink.sub }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.hazeValue, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </View>
@@ -3591,6 +3623,11 @@ const policyStyles = StyleSheet.create({
   loungeCell: { gap: 2, paddingVertical: 4 },
   centredCell: { alignItems: "center" },
   centredText: { textAlign: "center" },
+  hazeGrid: { flexDirection: "row", flexWrap: "wrap" },
+  hazeCell: { width: "50%", alignItems: "center", paddingHorizontal: 10, paddingTop: 8, paddingBottom: 14 },
+  hazeCellLeft: { borderRightWidth: StyleSheet.hairlineWidth * 2 },
+  hazeLabel: { fontFamily: "Jost-Light", fontSize: 15, lineHeight: 20, letterSpacing: 1.2, textAlign: "center", marginBottom: 3 },
+  hazeValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
   // Glam: four across like the Style & Grace page.
   capsuleGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8, rowGap: 26, paddingTop: 16 },
   capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: 22, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },

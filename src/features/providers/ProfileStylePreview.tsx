@@ -39,6 +39,7 @@ import { VeilBackdrop, veilAccent, veilPageTheme } from "./heroes/SheerHero";
 import { VelvetCurtain } from "./heroes/VelvetHero";
 import { SpotlightSatin } from "./heroes/SpotlightHero";
 import { BarePageWash } from "./page/BarePageWash";
+import { HazeBackdrop } from "./heroes/HazeHero";
 import { PagePattern, SectionDivider } from "./pageParts";
 import { PinnedBarServiceText, pinnedBarServices, type PinnedBarLine } from "./page/PinnedBarServices";
 import { DETAILS_OWN_LINE, HERO_NAME_SIZE, HeroLogo, HeroPills, ProfileHeroLayout, detailsInOneRow, detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, pickedNameFont } from "./ProfileHero";
@@ -355,6 +356,7 @@ export function ProfileStylePreview({
   const headlineRows = pageStyle.serviceLayout === "headlineRows";
   const statementRows = pageStyle.serviceLayout === "statementRows";
   const glamRows = pageStyle.serviceLayout === "glamRows";
+  const hazeMenu = pageStyle.serviceLayout === "hazeMenu";
   // Spotlight: no photos, the name in a serif.
   const satinMenu = pageStyle.serviceLayout === "satinMenu";
   // Backdrop: the chosen group's services in up to four rows of tall cards,
@@ -627,7 +629,7 @@ export function ProfileStylePreview({
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || satinMenu ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -666,7 +668,7 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, glamRows && styles.glamName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows ? services[index].name.toUpperCase() : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                   {slots
@@ -769,7 +771,9 @@ export function ProfileStylePreview({
           <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
-        {pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
+        {pageStyle.hazePage ? (
+          <HazeBackdrop uri={photoUris?.[0] ?? backgroundImage} colour={OP.bg} accent={accent} />
+        ) : pageStyle.barePage ? <BarePageWash colour={OP.bg} overPhoto={!!backgroundImage && pageStyle.key !== "serenade"} /> : null}
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} /> : null}
       </View>

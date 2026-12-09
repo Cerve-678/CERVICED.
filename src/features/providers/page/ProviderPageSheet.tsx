@@ -678,7 +678,25 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.glamHoursContact ? (
+      pageStyle.hazePage ? (
+              // Haze: the ways in two across beside small white circles, then the hours.
+              <>
+                <ProviderIconHoursContact
+                  contact={contactDetails}
+                  openingHours={null}
+                  palette={orderedPalette}
+                  onOpenLink={onContactLink}
+                  onOpenPublicLink={onPublicContactLink}
+                  onGetInTouch={onGetInTouch}
+                  variant="haze"
+                />
+                <ProviderOpeningHoursSection
+                  openingHours={openingHours}
+                  loading={openingHoursLoading}
+                  palette={orderedPalette}
+                />
+              </>
+            ) : pageStyle.glamHoursContact ? (
               // Glam: hours and contact on glowing panels, a silver bar for the area.
               <ProviderGlamHoursContact
                 contact={contactDetails}
