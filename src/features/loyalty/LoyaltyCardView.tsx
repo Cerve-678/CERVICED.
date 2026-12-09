@@ -1,6 +1,6 @@
 // The card itself, in the artist's colours, in either look she picked:
 // Stamps (numbered circles ticked off) or Her mark (her initial, or her logo,
-// pressed in like ink). Used on her page, in the client's Rewards, in her
+// pressed in like ink). Used in the client's Rewards, in her
 // setup preview and on her client sheet.
 import React, { memo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';

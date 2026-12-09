@@ -5,7 +5,7 @@
 
 #generated
 
-**5022 functions** across **783 files**.
+**5015 functions** across **782 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -216,13 +216,12 @@
 - `formTemplates.ts` — **declaredCategories** · **detectTemplate** · **getRelevantTemplates** · mentions · scoreAgainst · **templateLabel** · **templateSubtitle**
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
 
-### `src/features/loyalty/` (6)
+### `src/features/loyalty/` (5)
 - `ClientLoyaltySection.tsx` — addStamp · **ClientLoyaltySection** · formatDay · markGiven · refresh
 - `loyaltyCardForm.ts` — money · **validateLoyaltyCardForm**
 - `LoyaltyCardView.tsx` — LoyaltyCardViewImpl
 - `loyaltyCheckout.ts` — **loyaltyDiscountsForCart** · **loyaltyPriceChangeReason** · **loyaltyRewardSaving** · roundPounds
-- `loyaltyPresentation.ts` — **loyaltyCardColours** · **loyaltyMarkInitial** · **loyaltyOfferLine** · **loyaltyProgressLine** · **loyaltyRewardPhrase** · **loyaltyStampHint** · money · readableText · worst
-- `ProviderPageLoyaltyCard.tsx` — onKeep · ProviderPageLoyaltyCardImpl · **useProviderPageLoyalty**
+- `loyaltyPresentation.ts` — **loyaltyCardColours** · **loyaltyMarkInitial** · **loyaltyOfferLine** · **loyaltyProgressLine** · **loyaltyRewardPhrase** · money · readableText · worst
 
 ### `src/features/maintenance/` (13)
 - `AddReminderSheet.tsx` — **AddReminderSheet** · addWeeksFromToday · chipFor · datePill · onPickDate · pick · submit
@@ -637,7 +636,7 @@
 - `forms.ts` — **createIntakeForm** · **deleteLibraryForm** · **getBookingIdsWithLibraryForm** · **getIntakeFormByBooking** · **getIntakeFormById** · **getIntakeFormsByBooking** · **getMyProviderIntakeForms** · **getMyProviderTermsText** · **getPendingIntakeFormsForMe** · **getProviderFormLibrary** · **getProviderTerms** · getSentFormsOnBookings · **hasMyProviderTermsForm** · mapLibraryForm · notifyClientIntakeFormSent · **saveFormToLibrary** · **saveMyProviderTermsText** · **sendLibraryFormToBookings** · **sendLibraryFormToClient** · **submitIntakeFormAnswers** · **updateLibraryForm**
 - `infoPacks.ts` — **attachInfoPackToBooking** · **createInfoPack** · **deleteInfoPack** · **getInfoPackDeliveries** · **getInfoPacksByBooking** · **getMyActivity** · **getMyBookingActionItems** · **getProviderInfoPacksByUserId** · mapBookingInfoPack · **markInfoPackViewed** · **updateInfoPack**
 - `json.ts` — **fromJson** · **toJson**
-- `loyalty.ts` — **addLoyaltyStampByHand** · **getClientLoyaltyCard** · **getMyLoyaltyCard** · **getMyLoyaltyCards** · **getMyLoyaltyCardWith** · **getProviderLoyaltyCard** · **keepLoyaltyCard** · **markLoyaltyRewardGiven** · myProviderId · **saveMyLoyaltyCard** · toProgress · toSettings
+- `loyalty.ts` — **addLoyaltyStampByHand** · **getClientLoyaltyCard** · **getMyLoyaltyCard** · **getMyLoyaltyCards** · **markLoyaltyRewardGiven** · myProviderId · **saveMyLoyaltyCard** · toProgress · toSettings
 - `maintenance.ts` — addDaysYMD · **addMaintenanceItems** · **deleteMaintenanceItem** · **getMaintenanceBookingContext** · **getMaintenanceItems** · **getMaintenanceRebookTarget** · **getMaintenanceSettings** · **getUpcomingMaintenanceCoverage** · mapMaintenanceItem · requireSessionUserId · **saveMaintenanceSettings** · **updateMaintenanceItem** · **upsertUserAfterVerification**
 - `messaging.ts` — **getConversationBlockState** · **getConversationMessages** · **getOrCreateConversation** · **markConversationReadByProvider** · **markConversationReadByUser** · **sendConversationQuickReply** · **sendProviderMessage** · **setConversationBlock** · **subscribeToConversationMessages** · **updateConversationLastMessage**
 - `notifications.ts` — **countProviderBookingsOnDate** · **deleteNotification** · **getLiveServiceDescriptions** · **getMyNotifications** · **getMyProviderAchievements** · **getMyServiceBookingRows** · **getMyUnseenFullyBooked** · **getNotificationPreferences** · **getProviderBookingCapSettings** · **getProviderNotificationPreferences** · **getSpecialityUses** · **getUnreadNotificationCount** · **insertProviderNotification** · **markAllNotificationsRead** · **markFullyBookedSeen** · **markNotificationRead** · mergeNotificationPreferences · only · pickPreferences · readStoredNotificationPreferences · **saveNotificationPreferences** · **saveProviderNotificationPreferences** · **setMaintenanceRemindersOptIn** · **subscribeToNotificationChanges** · **updateProviderMaxBookingsPerDay**
