@@ -451,7 +451,6 @@ export default function ProviderAccountScreen({ navigation }: any) {
                 <CarouselCard key="inbox" icon="email" title={t('providerAccount.myBusiness.inbox.title')} subtitle={t('providerAccount.myBusiness.inbox.sub')} onPress={() => navigation.navigate('ProviderInbox')} P={P} />
                 <CarouselCard key="booking-history" icon="stack" title={t('providerAccount.myBusiness.history.title')} subtitle={t('providerAccount.myBusiness.history.sub')} onPress={() => navigation.navigate('BookingHistory')} P={P} todo={bookingsToDo} />
               </View>
-              <SettingsOption icon="star" title={t('providerAccount.myBusiness.loyalty.title')} subtitle={t('providerAccount.myBusiness.loyalty.sub')} onPress={() => navigation.navigate('LoyaltyCard')} P={P} />
             </View>
             </>)}
 

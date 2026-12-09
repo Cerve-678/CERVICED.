@@ -64,10 +64,15 @@ describe('where clients see a loyalty card', () => {
 });
 
 describe('artist entry to the loyalty card', () => {
-  it('is reachable from Account while Offers are switched off', () => {
+  it('sits on My Profile, above her work, while Offers are switched off', () => {
     expect(read('src/constants/featureFlags.ts')).toContain('export const OFFERS_ENABLED = false');
-    const account = read('src/screens/provider/ProviderAccountScreen.tsx');
-    expect(account).toContain("onPress={() => navigation.navigate('LoyaltyCard')}");
+    const profile = read('src/screens/provider/ProviderMyProfileScreen.tsx');
+    const card = profile.indexOf("navigation.navigate('LoyaltyCard')");
+    expect(card).toBeGreaterThan(-1);
+    expect(card).toBeLessThan(profile.indexOf("tr('providerProfile.myProfile.work.section')"));
+    expect(read('src/navigation/provider/tabs/ProviderServicesNavigator.tsx')).toContain('name="LoyaltyCard"');
+    // Moved, not copied: Account no longer has its own row.
+    expect(read('src/screens/provider/ProviderAccountScreen.tsx')).not.toContain("navigate('LoyaltyCard')");
   });
 });
 

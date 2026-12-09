@@ -22,6 +22,7 @@ tags: [screen, provider]
 - [[BusinessInfoScreen\|BusinessInfo]]
 - [[ProviderInfoPackScreen\|InfoPacks]]
 - [[ProviderClienteleScreen\|Clientele]]
+- [[ProviderLoyaltyCardScreen\|LoyaltyCard]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]
