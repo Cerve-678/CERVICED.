@@ -481,7 +481,7 @@ export async function resolveProvider(
   // multi-word candidate so natural lowercase requests reach the same live,
   // has_gone_live-gated database lookup.
   const candidates = (message.match(/\b[A-Z][a-zA-Z'’&]{2,}\b/g) ?? []).filter(
-    (w) => !SENTENCE_OPENERS.has(w.toLowerCase()),
+    (w) => !SENTENCE_OPENERS.has(w.toLowerCase().replace(/['’]s$/, "")),
   );
   const namedSearch = message.match(
     /\b(?:looking for|search(?:ing)? for|find(?: me)?|show me)\s+([^?!.,]{2,80})/i,
@@ -584,10 +584,18 @@ async function lookupProviderByName(
   }
 }
 
+// Capitalised words that open an ask, never a provider's name. Read as a name
+// they go to the typo-tolerant search: "Rebook" corrects to "book" and
+// matches every provider whose service descriptions say "book", so Becca's
+// own "Rebook my last appointment" chip asked "which provider did you mean?".
+// Every opening word of Becca's own ask chips belongs here
+// (beccaChipOpenersNotProviders.test.ts checks them). "What's" and the like
+// are read as "what".
 const SENTENCE_OPENERS = new Set([
   "find", "show", "book", "cancel", "when", "what", "where", "who", "how",
   "can", "could", "would", "i", "my", "is", "are", "do", "does", "the",
   "hi", "hey", "hello", "becca", "please", "help", "any", "give", "tell",
+  "rebook", "rebooking", "reschedule", "change", "move", "browse", "which",
 ]);
 
 // ==================== ORCHESTRATION ====================

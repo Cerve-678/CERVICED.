@@ -1,9 +1,47 @@
-/** Where every page's top starts where nothing sits over it, and the least
- *  it ever starts at: clear of the status bar on most phones. */
+import type { PageHero } from "../../../constants/pageStyles";
+
+/** Where every page's top starts: clear of the status bar and the buttons on
+ *  most phones, with a centred logo or name in the gap between them. */
 export const HERO_TOP_PADDING = 100;
 
-/** How far under the back, bookmark and share buttons a page's top starts. */
+/** How far under the back, bookmark and share buttons a top that reaches them starts. */
 export const HERO_GAP_UNDER_BUTTONS = 16;
+
+/** The tops with something right under the back button or the bookmark and
+ *  share buttons at the usual 100pt: a photo, block or strip of colour that
+ *  runs out to the sides, or words, a logo or a mark at the left or right
+ *  edge. Measured on every style in the dev web preview at 430 wide
+ *  (2026-12-09): anything that starts within 10pt of the buttons' bar and
+ *  reaches under a button is here. Every other top opens on a logo or name
+ *  centred between the buttons, or already sits lower, and moving those
+ *  only left a gap (user, 2026-12-09: the Sheers, and Cover Story, which
+ *  already sits low, came out too far down when every page moved). */
+const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
+  "blockName",        // Snapshot
+  "split",            // Posy
+  "colourBlock",      // Riviera
+  "storefrontBanner", // Storefront
+  "stripes",          // Stripes
+  "portfolioFront",   // Portfolio
+  "echoName",         // Hibiscus, and Custom's Hibiscus top
+  "collage",          // Moodboard
+  "hushFan",          // Hush
+  "tallCapsule",      // Capsule
+  "posterCover",      // Poster
+  "lookGrid",         // Lookbook
+  "mosaicTop",        // Collage
+  "spotlightTop",     // Spotlight: its nav row runs out to the sides (user, 12-04)
+  "backdropTop",      // Backdrop: its photo runs nearly to the sides
+  "monogramBackdrop", // Monogram Rows: the same photo
+  "rawGrid",          // Raw: what they do, at the left edge
+  "plannerCover",     // Planner: what they do, at the left edge
+  "mercuryTop",       // Mercury: its mark at the right edge
+  "objectTop",        // Object: its mark at the left edge
+  "crossoverTop",     // Crossover: its thank-you line at the left edge
+  "nameLine",         // Typeset and Serenade: the logo at the left edge
+  "headlineTop",      // Headline: the logo at the left edge
+  "letterhead",       // Letterhead: the initial at the left edge
+]);
 
 /**
  * How far down the screen the top of a provider's page starts.
@@ -11,14 +49,17 @@ export const HERO_GAP_UNDER_BUTTONS = 16;
  * `headerBottom` is where the app's back, bookmark and share buttons end,
  * measured from the top of the screen; leave it out where nothing sits over
  * the page (the website, Branding's preview, the owner's own preview).
- *
- * Every page starts under the buttons, whatever its top (user, 2026-12-09:
- * the pages blocked the buttons). Until then only the tops that ran out to
- * the sides moved, and a centred logo or name sat between the buttons, which
- * still covered them on the taller iPhones. A small-notch phone keeps the
- * usual start.
+ * Only a top that reaches the buttons moves, and only by what the phone
+ * needs, so a small-notch phone keeps the usual start.
  */
-export function heroTopPadding(headerBottom: number | undefined): number {
+export function heroTopPadding(
+  hero: PageHero,
+  hasHeroPhotos: boolean,
+  headerBottom: number | undefined,
+): number {
   if (headerBottom === undefined) return HERO_TOP_PADDING;
+  // Pinboard opens on its pins (full width, 12pt down) only when it has photos.
+  const reaches = TOPS_THAT_REACH_THE_BUTTONS.has(hero) || (hero === "pinboardHeader" && hasHeroPhotos);
+  if (!reaches) return HERO_TOP_PADDING;
   return Math.max(HERO_TOP_PADDING, headerBottom + HERO_GAP_UNDER_BUTTONS);
 }
