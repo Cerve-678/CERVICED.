@@ -686,7 +686,14 @@ export function parseThemeKey(key: string | null | undefined): {
       intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL,
     };
   }
-  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth, intro, reveal] = key.split('|');
+  const parts = key.split('|');
+  const [base, sheet, finish, shape, pageStyle, policyLook, custom, motion, nameCase, tenth] = parts;
+  // The intro and reveal are written as parts 11 and 12, but read from any
+  // part after the tenth, so a later part slotted in ahead of them (the Work
+  // and Services tabs were being built at the same time) can't lose them.
+  const later = parts.slice(10);
+  const intro = later.find(isPageIntro);
+  const reveal = later.find(isPageReveal);
   const validSheet = /^#[0-9a-fA-F]{6}$/.test(sheet ?? '') ? sheet! : SHEET_BG;
   const validPageStyle = isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE;
   return {

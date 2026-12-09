@@ -69,6 +69,10 @@ describe('intro and reveal in profile_theme', () => {
     expect(parseThemeKey(key)).toEqual(expect.objectContaining({ styleExtra: true, motion: 'lava', nameCase: 'lower', selfies: true, intro: 'nameWindow', reveal: 'rise' }));
   });
 
+  it('still finds them if another part is slotted in after the tenth', () => {
+    expect(parseThemeKey('app|#FFFFFF|blend|rounded|classic|melt||none|||tabs|marquee|unfold')).toEqual(expect.objectContaining({ intro: 'marquee', reveal: 'unfold' }));
+  });
+
   it('reads an unknown value as off', () => {
     expect(parseThemeKey('app|#FFFFFF|blend|rounded|classic|melt||none|||sparkle|wobble')).toEqual(expect.objectContaining({ intro: 'none', reveal: 'still' }));
     expect(isPageIntro('sparkle')).toBe(false);
