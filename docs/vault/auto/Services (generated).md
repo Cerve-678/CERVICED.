@@ -35,7 +35,7 @@ _no named exports_
 `normalizeAsk`
 
 ### `src/services/becca/askPlace.ts`
-`nearestToPlace` · `placeInAsk` · `placeInAskOrLocations` · `relationToPlace`
+`askedPlacePhrase` · `narrowToPlace` · `nearestToPlace` · `placeInAsk` · `placeInAskOrLocations` · `relationToPlace`
 
 ### `src/services/becca/capabilities/client.ts`
 `CLIENT_CAPABILITIES`

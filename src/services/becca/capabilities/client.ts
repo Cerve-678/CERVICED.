@@ -73,7 +73,7 @@ import type { Provider } from "../../ProviderDataService";
 import { mapDbBookingToConfirmed } from "../../bookingService";
 import { logger } from "../../../utils/logger";
 import { AvailabilityService } from "../../AvailabilityService";
-import { hasUsefulHistory, type Capability, type CapabilityResult, type PendingActionDone, type ThinkingTurn } from "../types";
+import { hasUsefulHistory, type Capability, type CapabilityResult, type PendingActionDone, type ServiceRef, type ThinkingTurn } from "../types";
 import { buildRebookCartItem, rebookAddOns } from "../../../features/bookings/rebook";
 import { CATEGORY_LABELS, lookMenuWords, menuNeedles } from "../serviceCatalogue";
 import { matchesAnySpeciality } from "../../../utils/fuzzyMatch";
@@ -82,7 +82,7 @@ import { beautyDataFromRow } from "../../../features/beauty-profile/profileRow";
 import { allSuitedIdeas, type SuitedIdea } from "../../../features/beauty-profile/suitedIdeas";
 import { WAITLIST_HOLD_MINUTES } from "../../../constants/waitlist";
 import { clientDestination } from "../clientNavigation";
-import { nearestToPlace, placeInAskOrLocations, relationToPlace } from "../askPlace";
+import { askedPlacePhrase, narrowToPlace, placeInAskOrLocations, type AskPlace, type PlaceNarrowing } from "../askPlace";
 import { listingsFor } from "../listingMatches";
 import { formatMiles } from "../../../utils/distance";
 import {
@@ -1125,7 +1125,7 @@ const bookingHistory: Capability = {
 /** A person who offers a service, as people name them in a search. */
 /** A category's directory listings, or none when they can't be read: they
  *  add to an answer, so their failure must never replace it. */
-async function readListings(category: string): Promise<DirectoryListingRow[]> {
+async function readListings(category?: string): Promise<DirectoryListingRow[]> {
   try {
     return await getDirectoryListings("", category);
   } catch (error) {
@@ -1136,6 +1136,90 @@ async function readListings(category: string): Promise<DirectoryListingRow[]> {
 
 /** How far "near you" reaches for a business not on CERVICED yet (10 miles). */
 const LISTING_NEAR_ME_KM = 16;
+
+/**
+ * A business not on CERVICED yet as a card row. Its own listing page opens
+ * on tap (ProviderProfile finds no provider for the uuid and shows the
+ * listing). Never in a reply's `providers`: a follow-up like "when are
+ * they free?" can only be about someone bookable here.
+ */
+function listingCardRow(l: DirectoryListingRow, km?: number) {
+  return {
+    title: l.display_name,
+    detail: `${l.location_text ?? categoryWords(l.service_category)}${km != null ? ` · ${formatMiles(km)}` : ""} · not on CERVICED yet`,
+    // Its uuid, not a slug: ProviderProfile opens the listing page for it.
+    provider: {
+      id: l.id,
+      name: l.display_name,
+      service: l.service_category as Provider["service"],
+      logo: l.logo_url ? { uri: l.logo_url } : null,
+      ...(l.location_text != null ? { location: l.location_text } : {}),
+    },
+  };
+}
+
+/** Mirrors the listing page's notice (listingNotice): not on CERVICED, not
+ *  booked in the app, booked on a page CERVICED doesn't run. */
+function bookedElsewhere(n: number): string {
+  return `You book ${n === 1 ? "it" : "them"} on their own page, which CERVICED doesn't run.`;
+}
+
+/** "Nobody on CERVICED does lashes in Ealing yet." With no service named,
+ *  "Nobody on CERVICED is in Ealing yet." */
+function nobodyOnCerviced(label: string | null, where: string): string {
+  return label ? `Nobody on CERVICED does ${label} ${where} yet.` : `Nobody on CERVICED is ${where} yet.`;
+}
+
+/**
+ * The answer when nobody on CERVICED is in the place but businesses not on
+ * CERVICED yet are. `cantSee` says what Becca can't tell about them ("see
+ * reviews for", "see when they're free"), so a ranked or free-times ask
+ * isn't answered as if they'd been ranked or checked.
+ */
+function listingsOnlyReply(args: {
+  label: string | null;
+  where: string;
+  listings: DirectoryListingRow[];
+  kmTo?: Map<string, number>;
+  cantSee?: (them: string) => string;
+  work: string[];
+  suggestions: ReturnType<typeof askChip>[];
+}): CapabilityResult {
+  const n = args.listings.length;
+  const them = n === 1 ? "it" : "them";
+  const shown = args.listings.slice(0, 8);
+  return {
+    text:
+      `${nobodyOnCerviced(args.label, args.where)} ` +
+      `${n === 1 ? "This one isn't" : `These **${n}** aren't`} on CERVICED yet either` +
+      `${args.cantSee ? `, so I can't ${args.cantSee(them)}` : ""}. ${bookedElsewhere(n)}`,
+    work: [...args.work, `Found ${n} not on CERVICED yet`],
+    card: {
+      title: (args.label ?? "beauty").toUpperCase(),
+      meta: `${n} not on CERVICED yet`,
+      rows: shown.map((l) => listingCardRow(l, args.kmTo?.get(l.id))),
+      ...(n > shown.length ? { footer: `Showing ${shown.length} of ${n}` } : {}),
+    },
+    suggestions: args.suggestions,
+  };
+}
+
+/** Where a provider is, with how they stand to the place asked about:
+ *  "Brixton, London · travels to Ealing", or its distance when nobody's there. */
+function placedDetail(where: string, slug: string, place: AskPlace | null, narrowing: PlaceNarrowing<unknown> | null): string {
+  if (!place || !narrowing) return where;
+  const km = narrowing.kmFrom.get(slug);
+  if (km != null) return `${where} · ${formatMiles(km)}`;
+  return narrowing.travels.has(slug) ? `${where} · travels to ${place.label}` : where;
+}
+
+/** The reply's step for how a place narrowed the list. */
+function placeWork(place: AskPlace, narrowing: PlaceNarrowing<unknown>): string {
+  if (!narrowing.nobodyThere) return `Kept those in or travelling to ${place.label}: ${narrowing.rows.length}`;
+  return narrowing.sortedByDistance
+    ? `Nobody in ${place.label} yet, so sorted them by distance from it`
+    : `Nobody in ${place.label} yet`;
+}
 
 const PROVIDER_NOUN = String.raw`(?:techs?|artists?|providers?|salons?|stylists?|hairdressers?|barbers?|beauticians?|people|ones|faces)`;
 
@@ -1394,31 +1478,13 @@ const findProviders: Capability = {
     // based there or travelling there, read the way Search's City filter
     // reads them. Nobody there is an answer too, said plainly, with the
     // closest instead of silently listing everyone.
-    const travelsToPlace = new Set<string>();
-    const kmFromPlace = new Map<string, number>();
-    let nobodyInPlace = false;
-    if (place && dbProviders.length > 0) {
-      const there = dbProviders
-        .map((p) => ({ p, relation: relationToPlace(p, place) }))
-        .filter((entry) => entry.relation != null)
-        // Based there before travelling there.
-        .sort((a, b) => (a.relation === b.relation ? 0 : a.relation === "based" ? -1 : 1));
-      if (there.length > 0) {
-        dbProviders = there.map((entry) => entry.p);
-        for (const entry of there) if (entry.relation === "travels") travelsToPlace.add(entry.p.slug);
-        work.push(`Kept those in or travelling to ${place.label}: ${there.length}`);
-      } else {
-        nobodyInPlace = true;
-        const nearest = await nearestToPlace(dbProviders, place);
-        if (nearest) {
-          dbProviders = nearest.map((entry) => entry.provider);
-          for (const entry of nearest) if (entry.km != null) kmFromPlace.set(entry.provider.slug, entry.km);
-          work.push(`Nobody in ${place.label} yet, so sorted them by distance from it`);
-        } else {
-          work.push(`Nobody in ${place.label} yet`);
-        }
-      }
+    const narrowing = place && dbProviders.length > 0 ? await narrowToPlace(dbProviders, place) : null;
+    if (place && narrowing) {
+      dbProviders = narrowing.rows;
+      work.push(placeWork(place, narrowing));
     }
+    const nobodyInPlace = narrowing?.nobodyThere ?? false;
+    const kmFromPlace = narrowing?.kmFrom ?? new Map<string, number>();
 
     let providers = dbProviders.map(providerFromDb);
 
@@ -1450,53 +1516,30 @@ const findProviders: Capability = {
       : "";
     const audienceSuffix = service.audience ? ` for ${service.audience}` : "";
 
-    // Businesses not on CERVICED yet, as card rows: their own listing page
-    // opens on tap (ProviderProfile finds no provider for the uuid and shows
-    // the listing). Never in `providers`: a follow-up like "when are they
-    // free?" can only be about someone bookable here.
     const listingWhere = place ? `in ${place.label}` : "near you";
-    const listingRow = (l: DirectoryListingRow) => {
-      const km = kmToListing.get(l.id);
-      return {
-        title: l.display_name,
-        detail: `${l.location_text ?? categoryWords(l.service_category)}${km != null ? ` · ${formatMiles(km)}` : ""} · not on CERVICED yet`,
-        // Its uuid, not a slug: ProviderProfile opens the listing page for it.
-        provider: {
-          id: l.id,
-          name: l.display_name,
-          service: l.service_category as Provider["service"],
-          logo: l.logo_url ? { uri: l.logo_url } : null,
-          ...(l.location_text != null ? { location: l.location_text } : {}),
-        },
-      };
-    };
     const n = listings.length;
-    // Mirrors the listing page's notice (listingNotice): not on CERVICED, not
-    // booked in the app, booked on a page CERVICED doesn't run.
-    const bookedElsewhere = `You book ${n === 1 ? "it" : "them"} on their own page, which CERVICED doesn't run.`;
+    // The next questions keep the place: free times and the best rated in
+    // Ealing, not across everyone (discover.available and discover.top read
+    // it back out of the ask).
+    const inPlaceAsk = place ? ` in ${place.label}` : "";
 
     // Nobody here is in the place and it can't be put on a map ("Dublin"):
     // every live provider is then just somewhere else, so the businesses
     // actually there are the whole answer.
     const liveIsNoise = !!place && nobodyInPlace && kmFromPlace.size === 0;
     if ((providers.length === 0 || liveIsNoise) && n > 0) {
-      const shownListings = listings.slice(0, 8);
-      return {
-        text:
-          `Nobody on CERVICED does ${label} ${listingWhere} yet. ` +
-          `${n === 1 ? "This one isn't" : `These **${n}** aren't`} on CERVICED yet either. ${bookedElsewhere}`,
-        work,
-        card: {
-          title: label.toUpperCase(),
-          meta: `${n} not on CERVICED yet`,
-          rows: shownListings.map(listingRow),
-          ...(n > shownListings.length ? { footer: `Showing ${shownListings.length} of ${n}` } : {}),
-        },
+      return listingsOnlyReply({
+        label,
+        where: listingWhere,
+        listings,
+        kmTo: kmToListing,
+        // Counted once, by the reply.
+        work: work.filter((line) => !line.endsWith("not on CERVICED yet")),
         suggestions: [
           ...(wantsNearby ? [] : [askChip("near", "Who's nearest?", `Find ${label} near me`)]),
           askChip("browse", "Browse everything", "Show me all services"),
         ],
-      };
+      });
     }
 
     if (providers.length === 0 && listingMatches.length > 0 && !place && !wantsNearby) {
@@ -1552,7 +1595,7 @@ const findProviders: Capability = {
     // Listings after the people bookable here: shown when there's somewhere
     // to look, otherwise a count and an offer to narrow it down.
     const listingText = n > 0
-      ? ` **${n}** more ${listingWhere} ${n === 1 ? "isn't" : "aren't"} on CERVICED yet. ${bookedElsewhere}`
+      ? ` **${n}** more ${listingWhere} ${n === 1 ? "isn't" : "aren't"} on CERVICED yet. ${bookedElsewhere(n)}`
       : listingMatches.length > 0 && !place && !wantsNearby
         ? ` **${listingMatches.length}** more ${listingMatches.length === 1 ? "isn't" : "aren't"} on CERVICED yet. Tell me an area and I'll show you the ones there.`
         : "";
@@ -1584,26 +1627,22 @@ const findProviders: Capability = {
         rows: [
           ...shown.map((p) => {
             const tag = priceTag(p.id);
-            const where = p.location ?? categoryLabel;
-            const km = kmFromPlace.get(p.id);
             return {
               title: p.name,
-              detail: km != null
-                ? `${where} · ${formatMiles(km)}`
-                : place && travelsToPlace.has(p.id) ? `${where} · travels to ${place.label}` : where,
+              detail: placedDetail(p.location ?? categoryLabel, p.id, place, narrowing),
               ...(tag ? { tag } : {}),
               provider: p,
             };
           }),
-          ...shownListings.map(listingRow),
+          ...shownListings.map((l) => listingCardRow(l, kmToListing.get(l.id))),
         ],
         ...(total > rowsShown ? { footer: `Showing ${rowsShown} of ${total}` } : {}),
       },
       providers: providers.slice(0, 12),
       suggestions: [
-        askChip("free", "Who's free soon?", `Which ${label} providers are free this week?`),
-        askChip("top", "See top-rated", `Who are the best rated ${label} providers?`),
-        ...(namesSpecific ? [askChip("all", `All ${categoryLabel} providers`, `Find ${categoryLabel}`)] : []),
+        askChip("free", "Who's free soon?", `Which ${label} providers are free this week${inPlaceAsk}?`),
+        askChip("top", "See top-rated", `Who are the best rated ${label} providers${inPlaceAsk}?`),
+        ...(namesSpecific ? [askChip("all", `All ${categoryLabel} providers`, `Find ${categoryLabel}${inPlaceAsk}`)] : []),
         ...(wantsNearby ? [] : [askChip("near", "Who's nearest?", `Find ${label} near me`)]),
       ],
     };
@@ -1826,24 +1865,84 @@ const findAvailable: Capability = {
   // users into a generic fallback that offered their bookings instead.
   needs: [{ kind: "service", required: false }],
   thinking: availabilityThinking,
-  async run({ entities }): Promise<CapabilityResult> {
+  async run({ entities, rawMessage, verbatimMessage }): Promise<CapabilityResult> {
     const service = entities.service?.value;
     const label = service
       ? service.specific ?? CATEGORY_LABELS[service.category] ?? service.category.toLowerCase()
       : "providers";
     const date = entities.date?.value;
 
+    // "who's free in Ealing" names a place, read as discover.find reads one.
+    // Listings are read only then: they have no diaries, so they only ever
+    // answer "nobody on CERVICED is there".
+    const ask = verbatimMessage ?? rawMessage;
+    const namesPlace = !NEAR_ME_RE.test(rawMessage) && askedPlacePhrase(ask) != null;
+
     // No category means an all-service availability search. getProviders()
     // remains live-provider gated, so this never exposes unpublished profiles.
-    const dbProviders = await getProviders(service?.category);
+    const [dbProviders, listingRows] = await Promise.all([
+      getProviders(service?.category),
+      namesPlace ? readListings(service?.category) : Promise.resolve([] as DirectoryListingRow[]),
+    ]);
+    const place = namesPlace
+      ? placeInAskOrLocations(ask, [...dbProviders.map((p) => p.location_text), ...listingRows.map((l) => l.location_text)])
+      : null;
+    const what = service ? label : null;
+    const work = [`Searched ${dbProviders.length} provider${dbProviders.length !== 1 ? "s" : ""}${service ? ` for ${label}` : ""}`];
+
+    let pool = dbProviders;
+    let narrowing: PlaceNarrowing<PublicProviderSummary> | null = null;
+    let closestNote = "";
+    let nobodyLine = "";
+    if (place) {
+      narrowing = await narrowToPlace(dbProviders, place);
+      pool = narrowing.rows;
+      if (dbProviders.length > 0) work.push(placeWork(place, narrowing));
+      if (narrowing.nobodyThere) {
+        const anyFree = service ? `Which ${label} providers are free this week?` : "Who's free this week?";
+        const listings = listingsFor(listingRows, {
+          ...(service?.specific ? { needles: menuNeedles(service.category, service.specific) } : {}),
+          place,
+        });
+        if (listings.length > 0) {
+          return listingsOnlyReply({
+            label: what,
+            where: `in ${place.label}`,
+            listings,
+            cantSee: () => "see when they're free",
+            work,
+            suggestions: [
+              askChip("anywhere", "Who's free anywhere?", anyFree),
+              askChip("browse", "Browse everything", "Show me all services"),
+            ],
+          });
+        }
+        // Everyone is just somewhere else, so their free times answer nothing.
+        if (!narrowing.sortedByDistance) {
+          return {
+            text: nobodyOnCerviced(what, `in ${place.label}`),
+            work,
+            suggestions: [
+              askChip("anywhere", "Who's free anywhere?", anyFree),
+              askChip("near", "Who's nearest?", service ? `Find ${label} near me` : "Which providers are near me?"),
+            ],
+          };
+        }
+        nobodyLine = nobodyOnCerviced(what, `in ${place.label}`);
+        closestNote = `${nobodyLine} Here's who's free closest to ${place.label}.\n\n`;
+      }
+    }
+
     if (dbProviders.length === 0) {
       // label is already "providers" when no service was named.
       return { text: `I couldn't find any ${service ? `${label} providers` : label} at all.` };
     }
+    // " in Ealing" when the list is the people there, not the closest.
+    const inPlace = place && !narrowing?.nobodyThere ? ` in ${place.label}` : "";
 
     // Availability is per-provider and genuinely expensive, so cap the fan-out
     // and run the checks concurrently rather than sequentially.
-    const candidates = dbProviders.slice(0, 8);
+    const candidates = pool.slice(0, 8);
     // Resolve an actual bookable slot rather than treating a calendar day as
     // availability. This honours the provider's booking window, notice,
     // buffers and already-taken appointments.
@@ -1863,9 +1962,9 @@ const findAvailable: Capability = {
 
     if (free.length === 0) {
       return {
-        text: date
-          ? `None of the ${label} I checked have a bookable slot ${date.label}.`
-          : `I couldn't find a bookable slot with the providers I checked this week.`,
+        text: (nobodyLine ? `${nobodyLine} ` : "") + (date
+          ? `None of the ${label}${inPlace} I checked have a bookable slot ${date.label}.`
+          : `I couldn't find a bookable slot with the providers${inPlace} I checked this week.`),
         suggestions: [
           askChip("all", service ? `Show all ${label}` : "Browse services", service ? `Find ${label}` : "Show me all services"),
           askChip("top", "See top-rated", service ? `Who are the best rated ${label} providers?` : "Who are the best rated providers?"),
@@ -1874,14 +1973,14 @@ const findAvailable: Capability = {
     }
 
     const resultLabel = service
-      ? `${free.length} ${label} provider${free.length !== 1 ? "s" : ""}`
-      : `${free.length} provider${free.length !== 1 ? "s" : ""}`;
+      ? `${free.length} ${label} provider${free.length !== 1 ? "s" : ""}${inPlace}`
+      : `${free.length} provider${free.length !== 1 ? "s" : ""}${inPlace}`;
 
     // Availability is checked against a capped sample (see `candidates`), not
     // the whole category. The empty-result branch above already says "of the
     // ones I checked"; saying a flat count here implied a complete scan and
     // undersold how many providers might actually be free.
-    const moreUnchecked = dbProviders.length - candidates.length;
+    const moreUnchecked = pool.length - candidates.length;
     const scopeNote =
       moreUnchecked > 0
         ? `\n\nThat's from the first ${candidates.length} I checked — there ${moreUnchecked !== 1 ? "are" : "is"} ${moreUnchecked} more to look through.`
@@ -1903,9 +2002,9 @@ const findAvailable: Capability = {
     const sorted = [...free].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
     return {
-      text: `${text}${scopeNote}`,
+      text: `${closestNote}${text}${scopeNote}`,
       work: [
-        `Searched ${dbProviders.length} provider${dbProviders.length !== 1 ? "s" : ""}${service ? ` for ${label}` : ""}`,
+        ...work,
         `Checked the next free slot for ${candidates.length}`,
         date
           ? `Kept those free ${date.label}: ${free.length}`
@@ -1916,7 +2015,7 @@ const findAvailable: Capability = {
         meta: `${free.length} free`,
         rows: sorted.slice(0, 5).map((f) => ({
           title: f.provider.display_name,
-          detail: `Soonest at ${formatTime12(f.time)}`,
+          detail: placedDetail(`Soonest at ${formatTime12(f.time)}`, f.provider.slug, place, narrowing),
           tag: relativeDayLabel(f.date) ?? dayLabel(f.date),
           provider: providerFromDb(f.provider),
         })),
@@ -3284,17 +3383,33 @@ const topRated: Capability = {
   // the service isn't read HERE it is silently dropped and the client gets
   // the best rated across everything instead.
   needs: [{ kind: "service", required: false }],
-  async run({ rawMessage, clientArea, entities }): Promise<CapabilityResult> {
+  async run({ rawMessage, verbatimMessage, clientArea, entities }): Promise<CapabilityResult> {
     const wantsNew = NEW_ASK_RE.test(rawMessage);
-    const category = entities.service?.value.category;
+    const service = entities.service?.value;
+    const category = service?.category;
     const inService = category ? ` for ${categoryWords(category)}` : "";
-    let rows = wantsNew ? await getNewProviders(12, category) : await getTopRatedProviders(12, category);
+    const wantsNearby = NEAR_ME_RE.test(rawMessage);
+
+    // "best lash techs in Ealing" ranks the people in Ealing. A place narrows
+    // the list, so it reads past the usual 12 first, and reads the listings
+    // in case nobody on CERVICED is there at all.
+    const ask = verbatimMessage ?? rawMessage;
+    const namesPlace = !wantsNearby && askedPlacePhrase(ask) != null;
+    const limit = namesPlace ? 50 : 12;
+    const [ranked, listingRows] = await Promise.all([
+      wantsNew ? getNewProviders(limit, category) : getTopRatedProviders(limit, category),
+      namesPlace ? readListings(category) : Promise.resolve([] as DirectoryListingRow[]),
+    ]);
+    const place = namesPlace
+      ? placeInAskOrLocations(ask, [...ranked.map((p) => p.location_text), ...listingRows.map((l) => l.location_text)])
+      : null;
+    if (place) return rankedInPlace({ ranked, listingRows, place, wantsNew, service, inService });
+    let rows = ranked;
 
     // "see who is near me top rated" is one question with two clauses, and
     // rating is the one that decides WHICH list. Distance then reorders it —
     // so the answer is the top-rated people, nearest first, rather than
     // silently dropping half of what was asked for.
-    const wantsNearby = NEAR_ME_RE.test(rawMessage);
     let proximityNote = "";
     if (wantsNearby && rows.length > 0) {
       const nearest = await sortByProximity(rows, clientArea);
@@ -3404,6 +3519,114 @@ const topRated: Capability = {
     };
   },
 };
+
+/**
+ * discover.top for a place: the best rated (or newest) there; failing that,
+ * who is there at all; failing that, the businesses there not on CERVICED
+ * yet, or the closest. Listings are never ranked: they have no reviews here.
+ */
+async function rankedInPlace(args: {
+  ranked: PublicProviderSummary[];
+  listingRows: DirectoryListingRow[];
+  place: AskPlace;
+  wantsNew: boolean;
+  service: ServiceRef | undefined;
+  inService: string;
+}): Promise<CapabilityResult> {
+  const { ranked, listingRows, place, wantsNew, service, inService } = args;
+  const label = service ? service.specific ?? categoryWords(service.category) : null;
+  const where = `in ${place.label}`;
+  const title = wantsNew ? "JUST JOINED" : "TOP RATED";
+  const suggestions = [
+    askChip("free", `Who's free ${where}?`, service ? `Which ${label} providers are free this week ${where}?` : `Who's free this week ${where}?`),
+    askChip("all", service ? `All ${label} ${where}` : `Everyone ${where}`, `Find ${label ?? "beauty"} ${where}`),
+  ];
+  const card = (rows: PublicProviderSummary[], narrowing: PlaceNarrowing<PublicProviderSummary>, meta: string) => ({
+    title,
+    meta,
+    rows: rows.slice(0, 8).map((p) => ({
+      ...providerRow(p),
+      detail: placedDetail(providerRow(p).detail, p.slug, place, narrowing),
+    })),
+  });
+  const count = (n: number) => `${n} provider${n !== 1 ? "s" : ""}`;
+
+  const top = await narrowToPlace(ranked, place);
+  if (!top.nobodyThere) {
+    const n = top.rows.length;
+    return {
+      text: wantsNew
+        ? `**${n}** provider${n !== 1 ? "s" : ""}${inService} ${where} recently joined:`
+        : oneOf(
+          `Here are the top-rated providers${inService} ${where} right now:`,
+          `These are the best reviewed${inService} ${where} on CERVICED at the moment:`,
+          `The highest rated${inService} ${where} right now:`,
+        ),
+      card: card(top.rows, top, `${count(n)} ${where}`),
+      work: [
+        wantsNew ? `Found who joined most recently${inService}` : `Ranked providers${inService} by their reviews`,
+        placeWork(place, top),
+      ],
+      providers: top.rows.map(providerFromDb),
+      suggestions,
+    };
+  }
+
+  // Nobody ranked there. Who IS there, reviews or not: a young marketplace's
+  // top-rated bar (3+ reviews, 4.0+) leaves most people off it.
+  const everyone = await getProviders(service?.category);
+  const there = await narrowToPlace(everyone, place);
+  if (!there.nobodyThere) {
+    const n = there.rows.length;
+    return {
+      text:
+        (wantsNew
+          ? `No one${inService} ${where} has joined recently.`
+          : `No one${inService} ${where} has built up enough reviews yet for a top-rated list.`) +
+        " Here's who's on CERVICED there:",
+      card: { ...card(there.rows, there, `${count(n)} ${where}`), title: (label ?? "beauty").toUpperCase() },
+      work: [placeWork(place, there)],
+      providers: there.rows.slice(0, 12).map(providerFromDb),
+      suggestions,
+    };
+  }
+
+  const listings = listingsFor(listingRows, {
+    ...(service?.specific ? { needles: menuNeedles(service.category, service.specific) } : {}),
+    place,
+  });
+  const anywhere = askChip(
+    "anywhere",
+    wantsNew ? "Who's new anywhere?" : "Top rated anywhere",
+    wantsNew
+      ? `Anyone new${service ? ` doing ${label}` : ""}?`
+      : `Who are the best rated${service ? ` ${label}` : ""} providers?`,
+  );
+  if (listings.length > 0) {
+    return listingsOnlyReply({
+      label,
+      where,
+      listings,
+      ...(wantsNew ? {} : { cantSee: (them: string) => `see reviews for ${them}` }),
+      work: [placeWork(place, there)],
+      suggestions: [anywhere, askChip("browse", "Browse everything", "Show me all services")],
+    });
+  }
+  if (there.sortedByDistance) {
+    return {
+      text: `${nobodyOnCerviced(label, where)} These are the closest, nearest first.`,
+      card: { ...card(there.rows, there, `Closest to ${place.label}`), title: (label ?? "beauty").toUpperCase() },
+      work: [placeWork(place, there)],
+      providers: there.rows.slice(0, 12).map(providerFromDb),
+      suggestions: [anywhere],
+    };
+  }
+  return {
+    text: nobodyOnCerviced(label, where),
+    work: [placeWork(place, there)],
+    suggestions: [anywhere, askChip("browse", "Browse everything", "Show me all services")],
+  };
+}
 
 /**
  * "who's near me" with nothing else attached.

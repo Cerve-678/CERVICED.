@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **181 files**
 - … +151 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **315 files**
+Curated: [[Availability & Slots]] · **316 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -48,7 +48,7 @@ Curated: [[Availability & Slots]] · **315 files**
 - `src/screens/client/SearchScreen.tsx` _(115)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
 - `src/screens/provider/InfoRegScreen.tsx` _(98)_
-- `src/services/becca/capabilities/client.ts` _(96)_
+- `src/services/becca/capabilities/client.ts` _(97)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
 - `src/services/database/providers.ts` _(67)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **315 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +285 more
+- … +286 more
 
 ## Payments
 Curated: [[Payments]] · **279 files**
@@ -318,7 +318,7 @@ Curated: [[Services]] · **104 files**
 - `src/i18n/catalogs/en/shared.ts` _(60)_
 - `src/i18n/catalogs/fr/shared.ts` _(59)_
 - `src/i18n/catalogs/pl/shared.ts` _(58)_
-- `src/services/becca/capabilities/client.ts` _(57)_
+- `src/services/becca/capabilities/client.ts` _(58)_
 - `src/i18n/catalogs/de/shared.ts` _(54)_
 - `src/i18n/catalogs/es/shared.ts` _(54)_
 - `src/components/ChatComponents.tsx` _(46)_
