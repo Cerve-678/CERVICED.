@@ -43,6 +43,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "letterhead",       // Letterhead: the initial at the left edge
   "statementTop",     // Statement: the name at the left edge, very big
   "bentoTop",         // Bento: its photo and pill of links run out to the sides
+  "arcTop",           // Arc: the name at the left edge, its pill of links at the right
 ]);
 
 /**

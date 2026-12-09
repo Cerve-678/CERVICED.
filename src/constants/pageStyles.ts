@@ -114,6 +114,7 @@ export type PageStyleKey =
   // 2026-12-09, from the raehairlldn booking page the owner sent.
   | 'haze'
   | 'bentoBox'
+  | 'arc'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -180,6 +181,7 @@ export type PageHeading =
   | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
+  | 'arcCaps' // condensed capitals, centred; Policies' title moves beside its questions (Arc)
   | 'bentoCaps' // big condensed capitals in their colour, on the left (Bento)
   | 'hazePair' // a hairline with a drop from its middle, a small light word over big thin capitals ("Get in" / "TOUCH"), a hairline under (Haze)
   | 'captionCaps' // tiny, very widely spaced caps in a quiet ink, a hairline running out after them, like a print's caption (Moodboard)
@@ -258,6 +260,7 @@ export type PagePolicies =
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'boldIcons' // two-up, centred: a bold line icon, the label in heavy caps, the policy small under it (Statement)
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
+  | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
   | 'bentoTiles' // outlined tiles two across, numbered "1/", mixed in with a soft glow and a heart (Bento)
   | 'hazeColumns' // two-up and centred, a thin capital label over each, a fine line between the columns (Haze)
   | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
@@ -347,6 +350,7 @@ export type PageHero =
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
+  | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and photos round a turning seal (Arc)
   | 'bentoTop' // their photo across the page, a pill of section links floating over it, the name in tall condensed capitals of their colour along its foot (Bento)
   | 'hazeTop' // the first word of the name in big thin capitals, the rest small and light under it, over the blurred photo (Haze)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
@@ -478,6 +482,9 @@ export interface PageStyle {
    *  veil of the page colour, so it reads as soft colour (Haze). The page is
    *  bare: the veil's colour is the page colour the inks are worked from. */
   hazePage?: boolean;
+  /** Their name huge and faint at the very bottom of the page, and the
+   *  opening hours as a track of stops along a dotted line (Arc). */
+  arcPage?: boolean;
   /** Their About centred in widely spaced type (Crossover). */
   spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
@@ -526,6 +533,7 @@ export type ServiceLayout =
   | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
+  | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
   | 'bentoMenu' // a tall outlined tile for the full menu beside four tiles of their colour meeting at a pinched corner; the picked one opens in full under (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
@@ -543,7 +551,8 @@ export type PhotoLayout =
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
   | 'spotlightRail' // a swipe row of big frames, each with its tag on the photo, its caption in italic and its price, counted "02 / 12" with a progress line (Spotlight)
-  | 'taped';    // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
+  | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
+  | 'arc';      // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
 
 export type SectionDivider =
   | 'wave'  // a fine wavy line in the accent (Posy)
@@ -568,6 +577,7 @@ export type ButtonShape =
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
+  | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
   | 'bentoBlock' // a flat block, ink with their colour on a light page and their colour on a dark one (Bento)
   | 'hazePill' // a thin full pill in the page's ink, the word in small, widely spaced capitals (Haze)
   | 'captionPill'; // a fine outline pill in the ink, the word in thin, very widely spaced capitals (Moodboard)
@@ -587,7 +597,8 @@ export type PagePattern =
   | 'glow'    // a soft wash of the accent from the top left corner (Retreat)
   | 'lined'  // ruled lines across the page, like a ledger (Ledger)
   | 'dotGrid' // a faint dot grid, like planner paper (Planner)
-  | 'osGrid'; // a fine square grid of lines, like a computer desktop (Desktop)
+  | 'osGrid'  // a fine square grid of lines, like a computer desktop (Desktop)
+  | 'columns'; // fine column lines down the page in the ink (Arc)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -1296,6 +1307,15 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'bentoMenu', buttonShape: 'bentoBlock',
   },
+  // 2026-12-09: the owner's pick from the same round, after the Pixel Rebels
+  // site by @lizsks_s (heroes/ArcHero).
+  {
+    key: 'arc', name: 'Arc', description: 'Fine column lines down the page, your name huge in condensed capitals over your photos round a turning seal, your work in an arc, services side by side like price plans, your hours as a track and your policies as questions that open',
+    heading: 'arcCaps', cards: 'open', policies: 'arcQuestions', logo: 'circle',
+    hero: 'arcTop', aboutInHero: false, barePage: true, pagePattern: 'columns', photoLayout: 'arc',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'arcPlans', buttonShape: 'arcPill', arcPage: true,
+  },
 
 ];
 
@@ -1336,6 +1356,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'chromeFrames': return 2; // Chrome's two frames
     case 'hazeTop': return 1; // Haze's photo, blurred behind the whole page
     case 'bentoTop': return 1; // Bento's photo across the top
+    case 'arcTop': return 4; // Arc's row of photos round the seal
     default: return 0;
   }
 }
@@ -1369,6 +1390,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'headlineTop': return 112 / 176; // one of Headline's arches, all one size
     case 'spotlightTop': return 265 / 380; // Spotlight's photo, right of the name
     case 'bentoTop': return 390 / 300; // Bento's photo across the top
+    case 'arcTop': return 1; // Arc's circles and squares
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;

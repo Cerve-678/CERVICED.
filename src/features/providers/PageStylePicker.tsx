@@ -189,6 +189,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   glam: { text: 'CHOOSE YOUR SERVICE' },
   haze: { lead: 'Book your', text: 'SERVICE' },
   bentoBox: { text: 'SERVICES' },
+  arc: { text: 'SERVICES' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -458,6 +459,18 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'arcPlans':
+        // Arc: three cards side by side like price plans, a small pill on each.
+        return (
+          <View style={{ flexDirection: 'row', gap: 3 }}>
+            {[0, 1, 2].map(i => (
+              <View key={i} style={[mini.arcPlan, { borderColor: withAlpha(ink, 0.2), backgroundColor: isDarkColor(sheet) ? blend(sheet, '#FFFFFF', 0.04) : '#FFFFFF' }]}>
+                <View style={[mini.bar, { width: '70%', backgroundColor: ink }]} />
+                <View style={[mini.arcPlanPill, { backgroundColor: accent }]} />
+              </View>
+            ))}
           </View>
         );
       case 'bentoMenu':
@@ -765,6 +778,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
+      case 'arcCaps':
+        // Arc: condensed capitals, centred.
+        return <Text style={[mini.arcTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'bentoCaps':
         // Bento: big condensed capitals in the accent.
         return <Text style={[mini.bentoTitle, { color: accentOnSheet(accent, sheet, 3) }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1160,6 +1176,18 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={mini.headlinePhotos}>
               {[0, 1, 2, 3].map(i => (
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
+              ))}
+            </View>
+          </View>
+        ) : style.hero === 'arcTop' ? (
+          // Arc: the name huge in condensed capitals, a row of circles and squares round a seal.
+          <View style={mini.arcHero}>
+            <Text style={[mini.arcName, { color: ink }]} numberOfLines={1}>NAME</Text>
+            <View style={mini.arcStrip}>
+              {[true, false, null, false, true].map((round, i) => round === null ? (
+                <View key={i} style={[mini.arcCell, mini.arcSeal, { borderColor: withAlpha(ink, 0.6) }]} />
+              ) : (
+                <View key={i} style={[mini.arcCell, round && mini.arcRound, { backgroundColor: blend(accent, '#FFFFFF', 0.3 + i * 0.08) }]} />
               ))}
             </View>
           </View>
@@ -1873,6 +1901,15 @@ const mini = StyleSheet.create({
   spotName: { position: 'absolute', left: 8, bottom: 8 },
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
+  arcHero: { alignSelf: 'stretch', paddingHorizontal: 4 },
+  arcName: { fontFamily: 'Anton-Regular', fontSize: 26, lineHeight: 32 },
+  arcStrip: { flexDirection: 'row', gap: 2, marginTop: 2 },
+  arcCell: { flex: 1, aspectRatio: 1 },
+  arcRound: { borderRadius: 99 },
+  arcSeal: { borderRadius: 99, borderWidth: 1, borderStyle: 'dashed' },
+  arcTitle: { fontFamily: 'Anton-Regular', fontSize: 14, lineHeight: 19, textAlign: 'center' },
+  arcPlan: { flex: 1, height: 30, borderWidth: 1, borderRadius: 3, padding: 3, justifyContent: 'space-between' },
+  arcPlanPill: { alignSelf: 'flex-end', width: 12, height: 5, borderRadius: 3 },
   bentoHero: { alignSelf: 'stretch', height: 64, marginHorizontal: -8, marginTop: -6, paddingHorizontal: 8, justifyContent: 'flex-end' },
   bentoPill: { position: 'absolute', top: 6, left: 6, right: 6, height: 9, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'flex-end', padding: 1.5 },
   bentoPillBook: { width: 14, height: 6, borderRadius: 3 },

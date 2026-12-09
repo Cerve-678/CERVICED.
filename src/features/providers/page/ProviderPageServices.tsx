@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { glamColour, glamPanelInk } from "../heroes/GlamHero";
 import { BentoBox, bentoColours } from "../heroes/BentoHero";
+import { arcOnAccent } from "../heroes/ArcHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -41,6 +42,8 @@ const MAX_PILL_DOTS = 3;
 
 /** Posy's service tiles: the gap between the two and the padding inside each. */
 const SERVICE_TILE_GAP = 10;
+/** The gap between Arc's three plan cards. */
+const ARC_PLAN_GAP = 6;
 const SERVICE_TILE_PADDING = 8;
 /** The padding inside a usual service card (styles.serviceItem). */
 const SERVICE_CARD_PADDING = 15;
@@ -357,7 +360,9 @@ function ProviderPageServicesInner({
   // frame or box (Stepped, Desktop, Velvet, Custom's Tabbed sections): there
   // they stop at the box instead of crossing its line.
   const backdropBleeds = serviceBackdrop && !framesOwnSections(pageStyle) && !boxesServices(pageStyle);
-  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery || serviceHaze;
+  // Arc: three across like price plans.
+  const serviceArc = pageStyle.serviceLayout === "arcPlans";
+  const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery || serviceHaze || serviceArc;
   // Collage: no photos, each service a rounded box in their accent (owner,
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
@@ -383,7 +388,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
@@ -406,6 +411,7 @@ function ProviderPageServicesInner({
   // Glam: a filled box in the accent with softly rounded corners.
   const softBoxButtons = pageStyle.buttonShape === "softBox";
   const bentoBlockButtons = pageStyle.buttonShape === "bentoBlock";
+  const arcPillButtons = pageStyle.buttonShape === "arcPill";
   const bento = bentoColours(adaptiveAccentColor, OP.bg);
   // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
   const hazePillButtons = pageStyle.buttonShape === "hazePill";
@@ -458,7 +464,9 @@ function ProviderPageServicesInner({
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
   // Backdrop's cards are wider than half, so the next one peeks in from the edge.
-  const serviceTileWidth = cardsWidth > 0 ? Math.floor(serviceBackdrop ? cardsWidth * BACKDROP_CARD_SHARE : (cardsWidth - SERVICE_TILE_GAP) / 2) : 0;
+  const serviceTileWidth = cardsWidth > 0
+    ? Math.floor(serviceBackdrop ? cardsWidth * BACKDROP_CARD_SHARE : serviceArc ? (cardsWidth - ARC_PLAN_GAP * 2) / 3 : (cardsWidth - SERVICE_TILE_GAP) / 2)
+    : 0;
   const serviceTileImageWidth = serviceTileWidth > 0 ? serviceTileWidth - SERVICE_TILE_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 132;
   const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 280;
   // Storefront's arch sits inside its frame, which takes the tile photo's width.
@@ -658,8 +666,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceGlam && styles.serviceNameGlam, serviceBento && styles.serviceNameBento, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceGlam && styles.serviceNameGlam, serviceBento && styles.serviceNameBento, serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceArc ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -735,7 +743,7 @@ function ProviderPageServicesInner({
                         : serviceStatement || serviceGlam ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || (serviceArc && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -746,7 +754,9 @@ function ProviderPageServicesInner({
                 {/* Booking controls are absent, rather than merely disabled,
                     on the provider's own profile and while ownership loads. */}
                 {canBook && (
-                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile]}>
+                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceArc && styles.arcActionRow]}>
+                  {/* Arc: the price beside its small Book pill, as on a price plan. */}
+                  {serviceArc ? <Text style={[styles.arcPrice, { color: TV.text }]}>£{service.price}</Text> : null}
                   {(() => {
                     const fullyBooked = DEBUG_FORCE_FULLY_BOOKED || !takingBookings || serviceFullyBooked[service.dbId] === true;
 
@@ -831,6 +841,7 @@ function ProviderPageServicesInner({
                           hazePillButtons && [styles.hazePillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           softBoxButtons && [styles.softBoxButton, !fullyBooked && { backgroundColor: glamColour(adaptiveAccentColor, OP.bg) }],
                           bentoBlockButtons && [styles.bentoBlockButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : bento.button }],
+                          arcPillButtons && styles.arcPillButton,
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
@@ -868,6 +879,7 @@ function ProviderPageServicesInner({
                             hazePillButtons && !fullyBooked && [styles.hazePillButtonText, { color: OP.bg }],
                             softBoxButtons && !fullyBooked && [styles.softBoxButtonText, { color: glamPanelInk(glamColour(adaptiveAccentColor, OP.bg)).text }],
                             bentoBlockButtons && !fullyBooked && [styles.bentoBlockButtonText, { color: bento.buttonInk }],
+                            arcPillButtons && !fullyBooked && [styles.arcPillButtonText, { color: arcOnAccent(adaptiveAccentColor) }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -1131,7 +1143,7 @@ function ProviderPageServicesInner({
 
       {/* Services List */}
       <View
-        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, flush]}
+        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, flush]}
         onLayout={serviceStacked ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
         {serviceBackdrop
@@ -1483,6 +1495,12 @@ const styles = StyleSheet.create({
   // columnGap too: the list's `gap: 15` would otherwise set a 15pt gap between
   // the two, wider than the room left beside them, and wrap them one a row.
   serviceTilesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: SERVICE_TILE_GAP, columnGap: 0 },
+  arcPlansGrid: { justifyContent: "flex-start", columnGap: ARC_PLAN_GAP },
+  arcActionRow: { flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", gap: 4, marginTop: "auto", paddingTop: 10 },
+  arcPrice: { fontFamily: "Anton-Regular", fontSize: 16, lineHeight: 22 },
+  arcPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 4, paddingHorizontal: 9, shadowOpacity: 0, elevation: 0 },
+  arcPillButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10 },
+  serviceNameArc: { fontFamily: "Anton-Regular", fontSize: 15, lineHeight: 20 },
   // Service-type switch — plain underline indicator, mirroring the
   // History / To Do row on ProviderBookingHistoryScreen: enough to show
   // selection without a second filled control competing with the category

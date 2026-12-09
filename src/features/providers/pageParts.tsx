@@ -73,6 +73,7 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   lined: { pale: 0.12, dark: 0.14 },
   dotGrid: { pale: 0.3, dark: 0.24 },
   osGrid: { pale: 0.12, dark: 0.08 },
+  columns: { pale: 0.07, dark: 0.07 },
 };
 
 /**
@@ -93,7 +94,8 @@ export function PagePattern({
   const id = `page-pattern-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const alpha = PATTERN_ALPHA[pattern];
   const strength = onDark ? alpha.dark : alpha.pale;
-  const ink = withAlpha(accent, strength);
+  // Arc's column lines are in the page's ink, not the accent.
+  const ink = withAlpha(pattern === "columns" ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
   return (
     <View style={[StyleSheet.absoluteFill, style]} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height="100%">
@@ -119,6 +121,11 @@ export function PagePattern({
             <Pattern id={id} patternUnits="userSpaceOnUse" width={26} height={26}>
               <Rect x={0} y={25} width={26} height={1} fill={ink} />
               <Rect x={25} y={0} width={1} height={26} fill={ink} />
+            </Pattern>
+          ) : pattern === "columns" ? (
+            // A fine line down the page every 60pt, the first 20pt in (Arc).
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={60} height={10} x={20}>
+              <Rect x={0} y={0} width={1} height={10} fill={ink} />
             </Pattern>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized

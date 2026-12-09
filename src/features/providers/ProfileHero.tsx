@@ -53,6 +53,7 @@ import { StatementHero } from "./heroes/StatementHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
 import { BentoHero } from "./heroes/BentoHero";
+import { ArcHero } from "./heroes/ArcHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1945,6 +1946,26 @@ function ProfileHeroLayoutBody({
     case "glamTop":
       // Glam: the name in silver capitals with a glint (heroes/GlamHero).
       return <GlamHero name={name} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+
+    case "arcTop":
+      // Arc: the name small beside a pill of links, then huge in condensed
+      // capitals, a short line, and photos round a turning seal (heroes/ArcHero).
+      return (
+        <ArcHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          tabs={sectionTabs}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
 
     case "bentoTop":
       // Bento: their photo across the top with a pill of links floating over

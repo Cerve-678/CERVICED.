@@ -16,6 +16,7 @@ import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDi
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
 import { BentoAbout } from "../heroes/BentoHero";
+import { ArcGhostName } from "../heroes/ArcHero";
 import { GlamSlay } from "../heroes/GlamHero";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -910,6 +911,9 @@ function ProviderPageSheetInner({
           {blocks[key]}
         </View>
       ) : null))}
+
+      {/* Arc: their name huge and faint under everything, cut by the page's edges. */}
+      {pageStyle.arcPage ? <ArcGhostName name={provider.displayName} ink={sheetInk(OP.bg).text} /> : null}
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
