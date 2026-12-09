@@ -197,11 +197,11 @@ export function DesktopHero({
   onBookNow?: (() => void) | undefined;
 }) {
   const nameCase = useHeroNameCase();
-  const area = location.split(",")[0]?.trim() ?? "";
-  const line = [kicker, area].filter(Boolean).join(" · ").toUpperCase();
+  const place = location.trim();
+  const line = [kicker, place].filter(Boolean).join(" · ").toUpperCase();
   const windowCard = heroIsDark ? "#14111C" : "#FFFFFF";
   const windowInk = heroIsDark ? "#F2ECFA" : "#1F1A2B";
-  const tickerWords = [name, kicker, area].filter(Boolean).join(" ★ ").toUpperCase();
+  const tickerWords = [name, kicker, place].filter(Boolean).join(" ★ ").toUpperCase();
   return (
     <View style={styles.wrap}>
       <OsWindow title={desktopProgramName(name)} card={windowCard} padded={false}>

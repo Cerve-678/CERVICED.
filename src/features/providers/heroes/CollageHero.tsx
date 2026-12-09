@@ -46,10 +46,10 @@ export function collageTiles(count: number): MosaicTile[] {
   return Array.from({ length: n }, (_, index) => ({ left: index / n, top: 0, width: 1 / n, height: 1 }));
 }
 
-/** "Lashes & brows · Hackney": what they do, then their area, for the line under the name. */
+/** "Lashes & brows · Hackney, London": what they do, then where, for the line under the name. */
 export function collageTagline(phrase: string, location: string): string {
-  const area = location.split(",")[0]?.trim() ?? "";
-  return [phrase, area].filter(Boolean).join("  ·  ");
+  const place = location.trim();
+  return [phrase, place].filter(Boolean).join("  ·  ");
 }
 
 export function CollageHero({

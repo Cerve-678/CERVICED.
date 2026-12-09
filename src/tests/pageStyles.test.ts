@@ -1249,8 +1249,8 @@ describe('Established (owner, 2026-12-01, from the Acuity templates)', () => {
     for (const label of Object.values(ESTABLISHED_LABELS)) expect(label).toMatch(/^[A-Z'&\s]+$/);
   });
 
-  it('puts what they do first and their area in the pills', () => {
-    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY']);
+  it('puts what they do first and where they are, town and all, in the pills', () => {
+    expect(establishedPills('LASHES · BROWS', 'Hackney, London')).toEqual(['LASHES', 'HACKNEY, LONDON']);
     expect(establishedPills('', '')).toEqual(['', '']);
   });
 });
@@ -1557,8 +1557,8 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(collageTiles(1)).toEqual([{ left: 0, top: 0, width: 1, height: 1 }]);
   });
 
-  it('writes what they do and their area under the name, without "in" (owner, 12-01)', () => {
-    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney');
+  it('writes what they do and where they are under the name, without "in" (owner, 12-01)', () => {
+    expect(collageTagline('Lashes & brows', 'Hackney, East London')).toBe('Lashes & brows  ·  Hackney, East London');
     expect(collageTagline('Lashes & brows', '')).toBe('Lashes & brows');
     expect(collageTagline('', 'Hackney')).toBe('Hackney');
   });
@@ -1820,7 +1820,7 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
   });
 
   it('says what they do by appointment, and where', () => {
-    expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY');
+    expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY, LONDON');
     expect(headlineEyebrow('LASHES · BROWS', '')).toBe('LASHES & BROWS BY APPOINTMENT');
     expect(headlineEyebrow('', 'Hackney')).toBe('BY APPOINTMENT · HACKNEY');
   });
@@ -1929,7 +1929,7 @@ describe('Backdrop (owner, 2026-12-04, from "Nails by Nara" in the same videos)'
   });
 
   it('says what they do and where on one line', () => {
-    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY');
+    expect(backdropTagLine('Nail artistry', 'Hackney, London')).toBe('NAIL ARTISTRY · HACKNEY, LONDON');
     expect(backdropTagLine('', 'Peckham')).toBe('PECKHAM');
     expect(backdropTagLine('Lashes', '')).toBe('LASHES');
   });
