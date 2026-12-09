@@ -267,7 +267,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
-  | 'bentoTiles' // outlined tiles two across, numbered "1/", mixed in with a soft glow and a heart (Bento)
+  | 'bentoTiles' // outlined tiles two across, numbered "1/" (Bento)
   | 'hazeColumns' // two-up and centred, a thin capital label over each, a fine line between the columns (Haze)
   | 'iconPairs' // two-up, a spaced label over each, the policy's icon beside its words, centred (Crossover)
   | 'gridCells';   // two-up cells split by fine lines, a small caps label over each policy (Grid)
@@ -358,8 +358,8 @@ export type PageHero =
   | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
-  | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and photos round a turning seal (Arc)
-  | 'bentoTop' // their photo across the page, a pill of section links floating over it, the name in tall condensed capitals of their colour along its foot (Bento)
+  | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and a row of photos (Arc)
+  | 'bentoTop' // a pill of section links, then their photo across the page with the name in tall condensed capitals of their colour along its foot (Bento)
   | 'hazeTop' // the first word of the name in big thin capitals, the rest small and light under it, over the blurred photo (Haze)
   | 'titlePage'; // a book's title page set straight on the backdrop: ringed logo, the name in IM Fell, an ornament, what they do in italic
 
@@ -556,7 +556,7 @@ export type ServiceLayout =
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
   | 'blurRows' // no photos: the name in heavy capitals, its price on the right, its length under, a fine rule between rows (Blur)
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
-  | 'bentoMenu' // a tall outlined tile for the full menu beside four tiles of their colour meeting at a pinched corner; the picked one opens in full under (Bento)
+  | 'bentoMenu' // each service in full in a rounded outlined tile, "1/" over the name in condensed capitals of their colour (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
@@ -1327,7 +1327,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // Bento was removed on 2026-12-01 and a page still saved with that key
   // falls back rather than turning into this one.
   {
-    key: 'bentoBox', name: 'Bento', description: 'Your photo with a pill of links floating over it and your name in tall condensed capitals of your colour, your services as a bento box of tiles in your colour, and your policies in tiles beside a soft glow and a heart',
+    key: 'bentoBox', name: 'Bento', description: 'A pill of links above your photo, your name in tall condensed capitals of your colour, and your services and policies in rounded outlined tiles',
     heading: 'bentoCaps', cards: 'open', policies: 'bentoTiles', logo: 'circle',
     hero: 'bentoTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -1336,7 +1336,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-12-09: the owner's pick from the same round, after the Pixel Rebels
   // site by @lizsks_s (heroes/ArcHero).
   {
-    key: 'arc', name: 'Arc', description: 'Fine column lines down the page, your name huge in condensed capitals over your photos round a turning seal, your work in an arc, services side by side like price plans, your hours as a track and your policies as questions that open',
+    key: 'arc', name: 'Arc', description: 'Fine column lines down the page, your name huge in condensed capitals over a row of your photos, your work in an arc, services side by side like price plans, your hours as a track and your policies as questions that open',
     heading: 'arcCaps', cards: 'open', policies: 'arcQuestions', logo: 'circle',
     hero: 'arcTop', aboutInHero: false, barePage: true, pagePattern: 'columns', photoLayout: 'arc',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
@@ -1400,7 +1400,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'chromeFrames': return 2; // Chrome's two frames
     case 'hazeTop': return 1; // Haze's photo, blurred behind the whole page
     case 'bentoTop': return 1; // Bento's photo across the top
-    case 'arcTop': return 4; // Arc's row of photos round the seal
+    case 'arcTop': return 4; // Arc's row of photos under the name
     case 'blurTop': return 1; // Blur's photo beside what they do
     case 'signpostTop': return 1; // Signpost's photo across the top
     default: return 0;

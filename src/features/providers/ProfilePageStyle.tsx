@@ -40,7 +40,7 @@ import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
-import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
+import { BentoTitle, bentoColours } from "./heroes/BentoHero";
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
@@ -1938,9 +1938,9 @@ export function serviceCardSurface(
     return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };
   }
   if (style.serviceLayout === "bentoMenu") {
-    // Bento: the picked service in full under the box, in a rounded outline.
+    // Bento: each service in full in its own rounded outlined tile, like the policies.
     const line = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? bentoColours(colours.accent, colours.sheet).line : sheetInk(colours.sheet).text;
-    return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: line, borderRadius: 20, marginTop: 8, marginBottom: 0, elevation: 0 };
+    return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: line, borderRadius: 20, marginBottom: 8, elevation: 0 };
   }
   if (style.serviceLayout === "hazeMenu") {
     // Haze: two across, straight on the blurred page, with no box.
@@ -2432,34 +2432,27 @@ function PolicyRowsLayout({
   }
 
   if (layout === "bentoTiles") {
-    // Bento: outlined tiles two across, each "1/" over the policy's name and
-    // its words, with a soft glow and a heart in their colour mixed in.
+    // Bento: outlined tiles two across, each "1/" over the policy's name and its words.
     const colours = isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(palette.accent, palette.background) : null;
     const line = colours?.line ?? page.text;
     const soft = colours?.soft ?? ink.sub;
     return (
       <View style={policyStyles.bentoGrid}>
-        {bentoPolicyCells(rows).map((cell, index) =>
-          cell.kind === "glow" ? (
-            <View key="glow" style={policyStyles.bentoCell}><BentoGlow accent={palette.accent} /></View>
-          ) : cell.kind === "heart" ? (
-            <View key="heart" style={policyStyles.bentoCell}><BentoHeart colour={colours?.title ?? palette.accent} /></View>
-          ) : (
-            <View key={cell.row.label} style={[policyStyles.bentoCell, policyStyles.bentoTile, { borderColor: line }]}>
-              <Text style={[policyStyles.bentoNumber, { color: ink.text }]}>{`${cell.number}/`}</Text>
-              <Text style={[policyStyles.bentoLabel, { color: ink.text }]}>{cell.row.label.toLowerCase()}</Text>
-              <Text style={[policyStyles.bentoValue, { color: soft }]}>{cell.row.value}</Text>
-              {cell.row.notes?.map(note => (
-                <Text key={note} style={[policyStyles.bentoValue, { color: soft }]}>{note}</Text>
-              ))}
-              {cell.row.tag ? (
-                <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                  <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{cell.row.tag}</Text>
-                </View>
-              ) : null}
-            </View>
-          ),
-        )}
+        {rows.map((row, index) => (
+          <View key={row.label} style={[policyStyles.bentoCell, policyStyles.bentoTile, { borderColor: line }]}>
+            <Text style={[policyStyles.bentoNumber, { color: ink.text }]}>{`${index + 1}/`}</Text>
+            <Text style={[policyStyles.bentoLabel, { color: ink.text }]}>{row.label.toLowerCase()}</Text>
+            <Text style={[policyStyles.bentoValue, { color: soft }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.bentoValue, { color: soft }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
       </View>
     );
   }

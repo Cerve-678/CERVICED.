@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { glamColour, glamPanelInk } from "../heroes/GlamHero";
-import { BentoBox, bentoColours } from "../heroes/BentoHero";
+import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
 import { BlurCircle, blurRed } from "../heroes/BlurHero";
 import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
@@ -381,9 +381,8 @@ function ProviderPageServicesInner({
   const serviceStatement = pageStyle.serviceLayout === "statementRows";
   // Glam: no photos, each service in a box outlined in the ink.
   const serviceGlam = pageStyle.serviceLayout === "glamRows";
-  // Bento: a box of tiles, and the picked one in full under it.
+  // Bento: each service in full in its own rounded outlined tile.
   const serviceBento = pageStyle.serviceLayout === "bentoMenu";
-  const [bentoPickedId, setBentoPickedId] = useState<number | null>(null);
   // Spotlight: no photos, the name in a serif, the price in italic in the accent.
   const serviceSatin = pageStyle.serviceLayout === "satinMenu";
   // Moodboard: no photos; the name in a serif and the price in light type, a
@@ -652,7 +651,7 @@ function ProviderPageServicesInner({
 
                 <View style={[styles.serviceInfo, serviceTwoUp && styles.serviceInfoTile]}>
                   {serviceBento ? (
-                    <Text style={[styles.bentoNumber, { color: TV.text }]}>{`${serviceIndex + 1}/`}</Text>
+                    <Text style={[styles.bentoNumber, { color: bento.title }]}>{`${serviceIndex + 1}/`}</Text>
                   ) : null}
                   {servicePills ? (
                     <View style={[styles.servicePill, { backgroundColor: adaptiveAccentColor }]}>
@@ -684,8 +683,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceGlam && styles.serviceNameGlam, serviceBento && styles.serviceNameBento, serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceArc ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceArc || serviceBento ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -1188,27 +1187,8 @@ function ProviderPageServicesInner({
                 />
               </View>
             ))
-          : serviceBento
-            ? (() => {
-                const pickedIndex = Math.max(0, services.findIndex(service => service.id === bentoPickedId));
-                const picked = services[pickedIndex];
-                return picked ? (
-                  <>
-                    <BentoBox
-                      services={services.map(service => ({ id: service.id, name: service.name, price: String(service.price) }))}
-                      pickedId={picked.id}
-                      onPick={setBentoPickedId}
-                      menuLabel={showAll ? tr('discover.page.bentoFullMenu') : (selectedCategory || PAGE_SECTION_TITLES.services)}
-                      onMenu={showAll?.onPress}
-                      accent={adaptiveAccentColor}
-                      page={OP.bg}
-                    />
-                    {renderServiceCard(picked, pickedIndex)}
-                  </>
-                ) : null;
-              })()
           : services.map(renderServiceCard)}
-        {showAll && !serviceBackdrop && !serviceBento && (
+        {showAll && !serviceBackdrop && (
           <TouchableOpacity
             style={styles.showAllServicesBtn}
             activeOpacity={0.7}
@@ -1608,7 +1588,8 @@ const styles = StyleSheet.create({
   serviceNameSatin: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   satinPrice: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 20, lineHeight: 30, marginTop: -4, marginBottom: -4, letterSpacing: 0.2 },
-  serviceNameBento: { fontFamily: "Montserrat-ExtraBold", fontSize: 14, lineHeight: 19 },
+  // Anton reaches about 1.18 of its size above the line: a tighter line clips its tops on a phone.
+  serviceNameBento: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: -0.2 },
   serviceNameGlam: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   serviceNameStatement: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19, letterSpacing: 0 },
   statementLength: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5 },

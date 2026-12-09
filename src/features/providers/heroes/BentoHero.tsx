@@ -2,27 +2,27 @@
 //
 // The Bento page style, after the Madison Glow studio site the owner sent on
 // 2026-12-09 (round two, 7.jpg). A plain page with no content area
-// (barePage). The top (hero 'bentoTop'): their photo across the page with a
-// pill of section links floating over it, what they do and where in small
-// heavy capitals, and the name in tall condensed capitals of their colour
-// along its foot. Section titles (heading 'bentoCaps') are big condensed
-// capitals in their colour. Services (serviceLayout 'bentoMenu', drawn by
-// ProviderPageServices) are a bento box: one tall outlined tile for the full
-// menu beside four tiles of their colour that meet at a pinched corner;
-// picking a tile opens that service in full under the box. Policies
-// (policies 'bentoTiles') are outlined tiles mixed in with a soft glow and a
-// heart.
+// (barePage). The top (hero 'bentoTop'): a pill of section links, then
+// their photo across the page with what they do and where in small heavy
+// capitals and the name in tall condensed capitals of their colour along its
+// foot. Section titles (heading 'bentoCaps') are big condensed capitals in
+// their colour. Services (serviceLayout 'bentoMenu', drawn by
+// ProviderPageServices) are each a rounded outlined tile, "1/" over the name
+// in condensed capitals. Policies (policies 'bentoTiles') are outlined tiles
+// two across. On 2026-12-09 the owner asked for the pill above the photo
+// rather than over it, and the earlier bento box of services, glow and heart
+// came out.
 
 import React from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 
 /** The ink the mockup sets on light pages and on its tiles. */
 const BENTO_INK = "#1A1617";
@@ -63,33 +63,36 @@ export function bentoTagLines(kicker: string, location: string): string[] {
   return [...parts, ...(place ? [place] : [])].map(part => `${part.toUpperCase().replace(/\.$/, "")}.`);
 }
 
+/** How Bento's name is spaced: a little tight, as on the reference. */
+const BENTO_NAME_SPACING = -0.6;
+
 /**
- * The name on one line, or two as even as they can be ("HALO LASH" /
- * "& BROW"), with the size that fits the longer line in `width`.
+ * The name on one line, or two as even in width as they can be ("HALO LASH"
+ * / "& BROW"), with the size the wider line fits in `width`.
  */
 export function bentoNameLines(caps: string, width: number): { lines: string[]; size: number } {
   const words = caps.trim().split(/\s+/).filter(Boolean);
-  // Anton's capitals run about 0.46 of the size wide.
-  const fit = (line: string) => Math.floor(width / (Math.max(1, line.length) * 0.46));
+  const fit = (lines: readonly string[]) => antonFitSize(lines, width, 28, 72, BENTO_NAME_SPACING);
   const one = words.join(" ");
-  if (words.length < 2 || fit(one) >= 52) return { lines: [one], size: Math.max(34, Math.min(72, fit(one))) };
-  let best = { lines: [one], longest: one.length };
+  if (words.length < 2 || fit([one]) >= 52) return { lines: [one], size: fit([one]) };
+  let best = { lines: [one], widest: antonWidth(one, 1) };
   for (let i = 1; i < words.length; i++) {
     const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
-    const longest = Math.max(lines[0]!.length, lines[1]!.length);
-    if (longest < best.longest) best = { lines, longest };
+    const widest = Math.max(antonWidth(lines[0]!, 1), antonWidth(lines[1]!, 1));
+    if (widest < best.widest) best = { lines, widest };
   }
-  return { lines: best.lines, size: Math.max(34, Math.min(72, fit(best.lines.reduce((a, b) => (a.length >= b.length ? a : b))))) };
+  return { lines: best.lines, size: fit(best.lines) };
 }
 
 /** The sections the floating pill links to in Branding's preview, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
 
-/** How tall the photo is. */
+/** How tall the photo is, under the pill. */
 const PHOTO_HEIGHT = 300;
 
 export function BentoHero({
   name,
+  heroText,
   kicker,
   location,
   accent,
@@ -101,6 +104,8 @@ export function BentoHero({
   details,
 }: {
   name: string;
+  /** The page's ink, for the pill of links above the photo. */
+  heroText: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
   location: string;
@@ -120,15 +125,36 @@ export function BentoHero({
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   // Their colour over the photo's dark foot: lifted until it reads there.
   const onPhoto = accentOnSheet(accent, "#2A2224", 3);
-  // The pill's links are small: they read at 4.5 on the pill over the photo.
-  const onPill = accentOnSheet(accent, "#3A3032", 4.5);
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const lines = bentoTagLines(kicker, location);
-  // Anton's capitals are about 0.45 of the size wide; the name fills the width on up to two lines.
+  // The name fills the width on up to two lines, leaving room for the verified tick.
   const caps = letterName(name, "upper", nameCase);
-  const { lines: nameLines, size } = bentoNameLines(caps, Math.max(0, width - 36));
+  const { lines: nameLines, size } = bentoNameLines(caps, Math.max(0, width - 36 - (tick ? 26 : 0)));
+  const bookInk = isDarkColor(accent) ? "#FFFFFF" : BENTO_INK;
   return (
     <View style={styles.wrap} onLayout={onLayout}>
+      <View style={[styles.bar, { backgroundColor: withAlpha(heroText, 0.08) }]}>
+        <View style={styles.barLinks}>
+          {shown.map(({ key, onPress }) => (
+            <TouchableOpacity
+              key={key}
+              disabled={!onPress}
+              onPress={onPress}
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              accessibilityRole="link"
+              accessibilityLabel={tr("discover.page.goToA11y", { name: PAGE_SECTION_TITLES[key] })}
+            >
+              <Text style={[styles.barLink, { color: heroText }]}>{PAGE_SECTION_TITLES[key].toLowerCase()}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {onBookNow ? (
+          <TouchableOpacity onPress={onBookNow} activeOpacity={0.85} accessibilityRole="button" style={[styles.barBook, { backgroundColor: accent }]}>
+            <Text style={[styles.barBookText, { color: bookInk }]}>{tr("discover.page.book")}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      <View style={styles.photoArea}>
       <TouchableOpacity
         activeOpacity={0.95}
         disabled={!onOpenPhoto}
@@ -157,42 +183,21 @@ export function BentoHero({
           pointerEvents="none"
         />
       </TouchableOpacity>
-      <View style={styles.bar}>
-        <View style={styles.barLinks}>
-          {shown.map(({ key, onPress }) => (
-            <TouchableOpacity
-              key={key}
-              disabled={!onPress}
-              onPress={onPress}
-              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              accessibilityRole="link"
-              accessibilityLabel={tr("discover.page.goToA11y", { name: PAGE_SECTION_TITLES[key] })}
-            >
-              <Text style={[styles.barLink, { color: onPill }]}>{PAGE_SECTION_TITLES[key].toLowerCase()}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        {onBookNow ? (
-          <TouchableOpacity onPress={onBookNow} activeOpacity={0.85} accessibilityRole="button" style={[styles.barBook, { backgroundColor: onPhoto }]}>
-            <Text style={[styles.barBookText, { color: isDarkColor(onPhoto) ? "#FFFFFF" : BENTO_INK }]}>{tr("discover.page.book")}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
       <View style={styles.foot} pointerEvents="box-none">
         {lines.length > 0 ? (
           <Text style={[styles.tagLines, { color: onPhoto }]} numberOfLines={4}>{lines.join("\n")}</Text>
         ) : null}
-        <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {width > 0 ? (
-            <Text
-              style={[styles.name, { color: onPhoto, fontSize: size, lineHeight: Math.round(size * 1.06), marginBottom: -Math.round(size * 0.1) }]}
-              numberOfLines={2}
-            >
-              {nameLines.join("\n")}
-            </Text>
-          ) : null}
-          {tick ? <View style={styles.tick}>{tick}</View> : null}
+        <View accessible accessibilityRole="header" accessibilityLabel={name}>
+          {width > 0
+            ? nameLines.map((line, index) => (
+                <View key={line} style={styles.nameRow}>
+                  <Text style={[styles.name, { color: onPhoto }, antonStackLine(size, 0.96)]}>{line}</Text>
+                  {tick && index === nameLines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}
+                </View>
+              ))
+            : null}
         </View>
+      </View>
       </View>
       <View style={styles.details}>{details}</View>
     </View>
@@ -247,184 +252,15 @@ export function BentoTitle({ title, colour }: { title: string; colour: string })
   );
 }
 
-/** A four-pointed star, drawn in the page colour where the four tiles meet. */
-export function BentoPinch({ colour, size = 22 }: { colour: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" pointerEvents="none">
-      <Path d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill={colour} />
-    </Svg>
-  );
-}
-
-/** A service's name as the tiles set it: lowercase, as on the studio site. */
-export function treatmentWords(treatment: string): string {
-  return treatment.toLowerCase();
-}
-
-/** The tile heights, as in the mockup. */
-export const BENTO_TILE_HEIGHT = 104;
-export const BENTO_GAP = 4;
-
-export interface BentoTileService {
-  id: number;
-  name: string;
-  price: string;
-}
-
-/**
- * The bento box: the tall outlined tile on the left for the full menu, their
- * first four services in a two-by-two of their colour beside it (any more in
- * rows of three under), each a "1/" number, the name underlined and the price.
- */
-export function BentoBox({
-  services,
-  pickedId,
-  onPick,
-  menuLabel,
-  onMenu,
-  accent,
-  page,
-}: {
-  services: readonly BentoTileService[];
-  pickedId: number | null;
-  onPick: (id: number) => void;
-  /** The tall tile's words: "See the full menu", or how many there are. */
-  menuLabel: string;
-  onMenu?: (() => void) | undefined;
-  accent: string;
-  page: string;
-}) {
-  const [width, setWidth] = React.useState(0);
-  const colours = bentoColours(accent, page);
-  const column = width > 0 ? (width - BENTO_GAP * 2) / 3 : 0;
-  const box = services.slice(0, 4);
-  // Two rows of tiles beside the tall one, or one when there are only two.
-  const rows = box.length > 2 ? 2 : 1;
-  const rest = services.slice(4);
-  const tile = (service: BentoTileService, index: number, tileWidth: number) => {
-    const picked = service.id === pickedId;
-    return (
-      <TouchableOpacity
-        key={service.id}
-        activeOpacity={0.85}
-        disabled={!service.name}
-        onPress={() => onPick(service.id)}
-        accessibilityRole="button"
-        accessibilityState={{ selected: picked }}
-        accessibilityLabel={service.name ? `${service.name}, £${service.price}` : undefined}
-        style={[
-          styles.tile,
-          { width: tileWidth, backgroundColor: colours.tile },
-          picked && { borderColor: colours.line, borderWidth: 1.5 },
-        ]}
-      >
-        <Text style={[styles.tileNumber, { color: colours.tileInk }]}>{`${index + 1}/`}</Text>
-        {service.name ? (
-          <>
-            <Text style={[styles.tileName, { color: colours.tileInk, textDecorationColor: colours.tileInk }]} numberOfLines={3}>
-              {/* The service's name, lowercase as on the studio site (not their name). */}
-              {treatmentWords(service.name)}
-            </Text>
-            {service.price ? <Text style={[styles.tilePrice, { color: colours.tileInk }]}>{`£${service.price}`}</Text> : null}
-          </>
-        ) : (
-          // Branding's preview: the look, with bars where their services go.
-          <>
-            <View style={[styles.tileBar, { backgroundColor: withAlpha(colours.tileInk, 0.55), width: "80%" }]} />
-            <View style={[styles.tileBar, { backgroundColor: withAlpha(colours.tileInk, 0.3), width: "45%" }]} />
-          </>
-        )}
-      </TouchableOpacity>
-    );
-  };
-  return (
-    <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
-      {width > 0 ? (
-        <>
-          <View style={styles.boxRow}>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              disabled={!onMenu}
-              onPress={onMenu}
-              accessibilityRole={onMenu ? "button" : undefined}
-              style={[styles.menuTile, { width: column, borderColor: colours.line, height: BENTO_TILE_HEIGHT * rows + BENTO_GAP * (rows - 1) }]}
-            >
-              <Text style={[styles.menuText, { color: colours.line === BENTO_INK ? BENTO_INK : colours.title }]} numberOfLines={4}>
-                {menuLabel.toUpperCase()}
-              </Text>
-              {onMenu ? <Text style={[styles.menuArrow, { color: colours.line === BENTO_INK ? BENTO_INK : colours.title }]}>›</Text> : null}
-            </TouchableOpacity>
-            <View style={[styles.quad, { width: column * 2 + BENTO_GAP }]}>
-              {box.map((service, index) => tile(service, index, column))}
-              {box.length === 4 ? (
-                <View style={[styles.pinch, { left: column - 11 + BENTO_GAP / 2, top: BENTO_TILE_HEIGHT - 11 + BENTO_GAP / 2 }]} pointerEvents="none">
-                  <BentoPinch colour={page} />
-                </View>
-              ) : null}
-            </View>
-          </View>
-          {rest.length > 0 ? (
-            <View style={[styles.quad, styles.restRow]}>
-              {rest.map((service, index) => tile(service, index + 4, column))}
-            </View>
-          ) : null}
-        </>
-      ) : null}
-    </View>
-  );
-}
-
-/** The soft glow tile Bento mixes in with its policies. */
-export function BentoGlow({ accent }: { accent: string }) {
-  return (
-    <View style={styles.glow} pointerEvents="none">
-      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <Defs>
-          <RadialGradient id="bentoGlow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={blend(accent, "#FFFFFF", 0.65)} stopOpacity={1} />
-            <Stop offset="0.38" stopColor={accent} stopOpacity={0.85} />
-            <Stop offset="1" stopColor={accent} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill="url(#bentoGlow)" />
-      </Svg>
-    </View>
-  );
-}
-
-/** The heart tile Bento mixes in with its policies, in their colour. */
-export function BentoHeart({ colour }: { colour: string }) {
-  return (
-    <View style={styles.heart} pointerEvents="none">
-      <Svg width={58} height={58} viewBox="0 0 24 24">
-        <Path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z" fill={colour} />
-      </Svg>
-    </View>
-  );
-}
-
-/** Where the glow and the heart sit among the policy tiles: after the first, then after that. */
-export function bentoPolicyCells<T>(rows: readonly T[]): ({ kind: "policy"; row: T; number: number } | { kind: "glow" } | { kind: "heart" })[] {
-  const cells: ({ kind: "policy"; row: T; number: number } | { kind: "glow" } | { kind: "heart" })[] = [];
-  rows.forEach((row, index) => {
-    cells.push({ kind: "policy", row, number: index + 1 });
-    if (index === 0) cells.push({ kind: "glow" }, { kind: "heart" });
-  });
-  return cells;
-}
-
 const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { height: PHOTO_HEIGHT, overflow: "hidden", backgroundColor: "#2A2224" },
   bar: {
-    position: "absolute",
-    top: 14,
-    left: 14,
-    right: 14,
+    marginHorizontal: 14,
+    marginBottom: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "rgba(255,255,255,0.16)",
     borderRadius: 999,
     paddingVertical: 5,
     paddingRight: 6,
@@ -435,11 +271,12 @@ const styles = StyleSheet.create({
   barLink: { fontFamily: "Montserrat-Medium", fontSize: 11 },
   barBook: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 6 },
   barBookText: { fontFamily: "Montserrat-ExtraBold", fontSize: 11 },
-  foot: { position: "absolute", left: 18, right: 18, top: 0, height: PHOTO_HEIGHT, paddingTop: 70, justifyContent: "flex-end", overflow: "hidden" },
-  tagLines: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14 },
+  photoArea: { position: "relative" },
+  foot: { position: "absolute", left: 18, right: 18, top: 0, height: PHOTO_HEIGHT, paddingTop: 16, paddingBottom: 16, justifyContent: "flex-end" },
+  tagLines: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14, marginBottom: 8 },
   nameRow: { flexDirection: "row", alignItems: "flex-end" },
-  name: { flexShrink: 1, fontFamily: "Anton-Regular", letterSpacing: -0.6, includeFontPadding: false },
-  tick: { marginLeft: 6, marginBottom: 14 },
+  name: { flexShrink: 1, fontFamily: "Anton-Regular", letterSpacing: BENTO_NAME_SPACING, includeFontPadding: false },
+  tick: { marginLeft: 6, marginBottom: 10 },
   details: { paddingHorizontal: 18, paddingTop: 18, alignItems: "flex-start" },
   aboutRow: { flexDirection: "row", alignItems: "flex-end", gap: 14 },
   aboutText: { flex: 1.3 },
@@ -448,18 +285,4 @@ const styles = StyleSheet.create({
   aboutBookText: { fontFamily: "Montserrat-ExtraBold", fontSize: 12 },
   titleWrap: { paddingTop: 6, paddingBottom: 12 },
   title: { fontFamily: "Anton-Regular", fontSize: 50, lineHeight: 62, letterSpacing: -0.3, includeFontPadding: false },
-  boxRow: { flexDirection: "row", gap: BENTO_GAP },
-  menuTile: { borderWidth: 1.5, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
-  menuText: { flexShrink: 1, fontFamily: "Montserrat-ExtraBold", fontSize: 12, lineHeight: 15 },
-  menuArrow: { fontFamily: "Montserrat-Medium", fontSize: 26, lineHeight: 28, marginLeft: 4 },
-  quad: { flexDirection: "row", flexWrap: "wrap", gap: BENTO_GAP, position: "relative" },
-  restRow: { marginTop: BENTO_GAP },
-  tile: { height: BENTO_TILE_HEIGHT, borderRadius: 22, padding: 10, justifyContent: "flex-end", borderWidth: 1.5, borderColor: "transparent" },
-  tileNumber: { fontFamily: "Montserrat-ExtraBold", fontSize: 12, lineHeight: 15 },
-  tileName: { fontFamily: "Montserrat-ExtraBold", fontSize: 11, lineHeight: 14, textDecorationLine: "underline" },
-  tilePrice: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 15, marginTop: 3 },
-  tileBar: { height: 5, borderRadius: 3, marginTop: 4 },
-  pinch: { position: "absolute", width: 22, height: 22 },
-  glow: { flex: 1, minHeight: 108, borderRadius: 20, overflow: "hidden" },
-  heart: { flex: 1, minHeight: 108, alignItems: "center", justifyContent: "center" },
 });
