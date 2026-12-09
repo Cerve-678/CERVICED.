@@ -2,10 +2,11 @@ import { lightTheme } from '../../constants/theme';
 import {
   accentOnLightSurfaces,
   blend,
+  contrastRatio,
   isDarkColor,
   resolveProviderTheme,
 } from '../../constants/providerThemes';
-import { readableInk } from '../providers/ProfilePageStyle';
+import { isSolidHex, readableInk } from '../providers/ProfilePageStyle';
 
 /** The colours Info & Reg draws its own chrome in (header, section titles,
  *  field labels, cards, inputs, modals, category-tab pills). `isDark` is
@@ -43,8 +44,14 @@ export const APP_DEFAULT_CHROME_THEME: InfoRegChromeTheme = {
  *  profile to have a theme yet), then switches to their own chosen branding
  *  once they're editing an existing published profile. `onAccent` isn't
  *  part of ProviderThemeTokens, so it's derived here the same way the rest
- *  of the app picks text-on-accent. */
-export function resolveChromeTheme(isEditMode: boolean, profileTheme: string | null | undefined): InfoRegChromeTheme {
+ *  of the app picks text-on-accent. `savedAccent` is the provider's own
+ *  accent (providers.accent_color), which wins over the theme's, as on
+ *  their page. */
+export function resolveChromeTheme(
+  isEditMode: boolean,
+  profileTheme: string | null | undefined,
+  savedAccent?: string | null,
+): InfoRegChromeTheme {
   if (!isEditMode) return APP_DEFAULT_CHROME_THEME;
   const pt = resolveProviderTheme(profileTheme);
   // The theme's text follows the CARD's brightness, but this screen hands
@@ -53,14 +60,18 @@ export function resolveChromeTheme(isEditMode: boolean, profileTheme: string | n
   // pale cards: owner, 2026-12-09, "black on black"), the chrome follows the
   // content area as the provider's page does (sheetInk), and the cards are
   // toned from the content area so that same ink reads on them too.
+  // A dark card the same as a dark page (triple black: owner, 2026-12-09)
+  // is lifted the same way, so the fields and boxes still show as boxes.
   const darkPage = isDarkColor(pt.bg);
-  const card = darkPage === isDarkColor(pt.card)
+  const card = darkPage === isDarkColor(pt.card) && !(darkPage && contrastRatio(pt.card, pt.bg) < 1.2)
     ? pt.card
     : blend(pt.bg, '#FFFFFF', darkPage ? 0.12 : 0.6);
   const ink = darkPage === pt.isDark
     ? { text: pt.text, sub: pt.sub, border: pt.border, separator: pt.sep }
     : readableInk(pt.bg);
-  const accent = accentOnLightSurfaces(pt.accent, pt.bg, card);
+  // Every button, picked pill and tab in the editor is filled with this, and
+  // onAccent is its text: both come from the one readable accent.
+  const accent = accentOnLightSurfaces(isSolidHex(savedAccent) ? savedAccent : pt.accent, pt.bg, card);
   return {
     bg: pt.bg,
     surface: pt.surface,

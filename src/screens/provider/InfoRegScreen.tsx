@@ -3175,8 +3175,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   // called from sub-components declared earlier in this file that read it
   // via InfoRegChromeContext instead — this is the value that gets provided.
   const chromeTheme = useMemo(
-    () => resolveChromeTheme(isEditMode, providerData.profileTheme),
-    [isEditMode, providerData.profileTheme],
+    () => resolveChromeTheme(isEditMode, providerData.profileTheme, providerData.accentColor),
+    [isEditMode, providerData.profileTheme, providerData.accentColor],
   );
   // The clock and battery sit straight on chromeTheme.bg (nothing frosted
   // behind them), so they flip with it. Pinning 'dark-content' left them
@@ -4128,16 +4128,10 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   }, [goToSection, handleInputFocus]);
 
   // Get adaptive accent color - now uses user-selected accent color
-  const adaptiveAccentColor = useMemo(() => {
-    return providerData.accentColor;
-  }, [providerData.accentColor]);
-  // The editor is part of the provider's brand experience too. Use exactly
-  // the same resolved theme tokens as the public-profile preview rather than
-  // defaulting new surfaces to white.
-  const editTheme = useMemo(
-    () => resolveProviderTheme(providerData.profileTheme),
-    [providerData.profileTheme],
-  );
+  // Once they're editing, the accent is their own made readable on the
+  // editor's page and cards (chromeTheme): a black accent on a black page
+  // (triple black) left Save and the picked pills invisible.
+  const adaptiveAccentColor = isEditMode ? chromeTheme.accent : providerData.accentColor;
   // Recomputed only when categories actually change, not on every keystroke
   // elsewhere in this screen's single providerData state blob.
   // Which macro type a category sits under. A category with nothing recorded
@@ -4784,10 +4778,10 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
             pageWidth={screenWidth}
             scrollEnabled={!draggingCategory && !serviceDrag.draggingKey}
             colors={{
-              background: editTheme.bg,
-              border: editTheme.border,
+              background: chromeTheme.bg,
+              border: chromeTheme.border,
               accent: adaptiveAccentColor,
-              mutedText: editTheme.sub,
+              mutedText: chromeTheme.sub,
               onAccent: chrome.onAccent,
             }}
             onActiveIndexChange={handleActivePageChange}
@@ -6395,10 +6389,10 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
             time={providerData.scheduleReleaseTime}
             onSelectTime={(time) => { releaseTimeEditedRef.current = true; setProviderData(prev => ({ ...prev, scheduleReleaseTime: time })); }}
             accentColor={adaptiveAccentColor}
-            cardColor={editTheme.card}
-            textColor={editTheme.text}
-            subColor={editTheme.sub}
-            borderColor={editTheme.border}
+            cardColor={chromeTheme.card}
+            textColor={chromeTheme.text}
+            subColor={chromeTheme.sub}
+            borderColor={chromeTheme.border}
             allowClear
             onClear={() => { releaseDayEditedRef.current = true; setProviderData(prev => ({ ...prev, scheduleReleaseDay: null })); }}
             onSelect={(day) => { releaseDayEditedRef.current = true; setProviderData(prev => ({ ...prev, scheduleReleaseDay: day })); }}
