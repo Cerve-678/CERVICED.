@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-09 (the check-in's loyalty card line)
+
+20261209100000_check_in_loyalty_line.sql — applied 2026-12-09 on the owner's "appy and merge", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock taken first; live max `20261208230000` and the md5 guard on `process_post_appt_check_ins()` (`65477876…`) re-checked immediately before; the file matched main (#1140) byte for byte and had passed the CI Database job. No live dry run. Verified live: version recorded (live max), `loyalty_check_in_line(uuid, uuid, text)` exists with no EXECUTE for anon or authenticated, `process_post_appt_check_ins` still SECURITY DEFINER, calls the helper, and is not executable by anon or authenticated. 2 loyalty cards live at apply time. `supabase/tests/database/check_in_loyalty_line.sql` pins it in CI.
+
 ### Applied 2026-12-08 (artist loyalty cards)
 
 20261208230000_loyalty_cards.sql — applied 2026-12-08 on the owner's "apply", via `supabase db query --linked -f`, in one transaction with its ledger row. Renumbered twice first (from `20261208170000`, then `20261208200000`) to sit above the live frontier; live max `20261208220000` and the three md5 guards (`snapshot_booking_fees()`, `prepare_checkout(jsonb)`, `client_bookings`) re-checked immediately before, and the renumbered order passed the CI Database job. No live dry run: the live rolled-back dry run was refused earlier in this work. Verified live: version recorded (live max), four `loyalty_*` tables with RLS on, the booking and checkout_batches columns, `client_bookings` still `security_invoker` with `loyalty_discount`, `notifications_type_check` 62 → 63 types (`loyalty_stamp`), no SECURITY DEFINER loyalty function executable by anon, 0 bookings touched. `send-booking-confirmation` v48 deployed straight after from feat/loyalty-card (live v47 plus only the loyalty line; verified by download, 0 differences). `supabase/tests/database/loyalty_cards.sql` pins it in CI.
