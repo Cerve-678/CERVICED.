@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **181 files**
 - … +151 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **314 files**
+Curated: [[Availability & Slots]] · **315 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **314 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +284 more
+- … +285 more
 
 ## Payments
 Curated: [[Payments]] · **279 files**
@@ -312,13 +312,13 @@ Curated: [[Contexts]] · **295 files**
 - … +265 more
 
 ## Becca / AI
-Curated: [[Services]] · **103 files**
+Curated: [[Services]] · **104 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
 - `src/i18n/catalogs/fr/shared.ts` _(59)_
 - `src/i18n/catalogs/pl/shared.ts` _(58)_
-- `src/services/becca/capabilities/client.ts` _(56)_
+- `src/services/becca/capabilities/client.ts` _(57)_
 - `src/i18n/catalogs/de/shared.ts` _(54)_
 - `src/i18n/catalogs/es/shared.ts` _(54)_
 - `src/components/ChatComponents.tsx` _(46)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **103 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- … +73 more
+- … +74 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **148 files**

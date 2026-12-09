@@ -5,7 +5,7 @@
 
 #generated
 
-**75 service modules.** Curated overview: [[Services]].
+**76 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -35,7 +35,7 @@ _no named exports_
 `normalizeAsk`
 
 ### `src/services/becca/askPlace.ts`
-`nearestToPlace` · `placeInAsk` · `relationToPlace`
+`nearestToPlace` · `placeInAsk` · `placeInAskOrLocations` · `relationToPlace`
 
 ### `src/services/becca/capabilities/client.ts`
 `CLIENT_CAPABILITIES`
@@ -54,6 +54,9 @@ _no named exports_
 
 ### `src/services/becca/entityResolver.ts`
 `containsPhrase` · `resolveBooking` · `resolveDate` · `resolveEntities` · `resolveMoney` · `resolveProvider` · `resolveService` · `resolveTimeOfDay`
+
+### `src/services/becca/listingMatches.ts`
+`listingsFor`
 
 ### `src/services/becca/matcher.ts`
 `understand`

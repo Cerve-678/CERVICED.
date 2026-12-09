@@ -105,7 +105,7 @@ describe("the place narrows the list", () => {
     mockedProviders.mockResolvedValue([ENFIELD_LASHES, KENSINGTON_LASHES] as unknown as Rows);
     mockedGeocode.mockResolvedValue({ latitude: 51.513, longitude: -0.3089 }); // Ealing
     const m = await say("lash techs in Ealing");
-    expect(m.content).toMatch(/^Nobody doing lashes is in Ealing yet\. These are the closest, nearest first\./);
+    expect(m.content).toMatch(/^Nobody on CERVICED does lashes in Ealing yet\. These are the closest, nearest first\./);
     expect(rows(m)).toEqual([
       expect.stringMatching(/^Lash by Lou \| Kensington and Chelsea, London · \d+(\.\d)? mi$/),
       expect.stringMatching(/^Daminkfinesse \| Enfield, London · \d+(\.\d)? mi$/),
@@ -115,14 +115,14 @@ describe("the place narrows the list", () => {
   it("still answers when the place can't be put on the map", async () => {
     mockedProviders.mockResolvedValue([ENFIELD_LASHES, KENSINGTON_LASHES] as unknown as Rows);
     const m = await say("lash techs in Ealing");
-    expect(m.content).toMatch(/^Nobody doing lashes is in Ealing yet\. Here are all 2 I found\./);
+    expect(m.content).toMatch(/^Nobody on CERVICED does lashes in Ealing yet\. Here are all 2 I found\./);
   });
 
   it("leaves a sentence with no real place alone", async () => {
     mockedProviders.mockResolvedValue([HACKNEY_NAILS, ENFIELD_NAILS] as unknown as Rows);
     const m = await say("who does nails in time for christmas");
     expect(rows(m)).toHaveLength(2);
-    expect(m.content).not.toMatch(/Nobody doing/);
+    expect(m.content).not.toMatch(/Nobody on CERVICED/);
   });
 });
 
