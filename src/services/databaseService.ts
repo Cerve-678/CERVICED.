@@ -153,10 +153,7 @@ export {
   getClientLoyaltyCard,
   addLoyaltyStampByHand,
   markLoyaltyRewardGiven,
-  getProviderLoyaltyCard,
   getMyLoyaltyCards,
-  getMyLoyaltyCardWith,
-  keepLoyaltyCard,
 } from "./database/loyalty";
 export type {
   SaveLoyaltyCardInput,

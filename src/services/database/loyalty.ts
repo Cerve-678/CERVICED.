@@ -158,40 +158,9 @@ export async function markLoyaltyRewardGiven(rewardId: string): Promise<void> {
 
 // ── The client's side ────────────────────────────────────────────────────────
 
-/** A live artist's card, for her page. Null when she has none or it's off. */
-export async function getProviderLoyaltyCard(providerId: string): Promise<LoyaltyCardSettings | null> {
-  // Client-facing, so the live gate is in the query as well as in RLS
-  // (loyalty_cards_read_live): RLS alone would also hand the artist her own
-  // card on a page that isn't live yet.
-  const { data, error } = await supabase
-    .from("loyalty_cards")
-    .select(`${CARD_COLUMNS}, providers!inner(has_gone_live, is_active)`)
-    .eq("provider_id", providerId)
-    .eq("is_active", true)
-    .eq("providers.has_gone_live", true)
-    .eq("providers.is_active", true)
-    .maybeSingle();
-  if (error) throw error;
-  return data ? toSettings(data) : null;
-}
-
 /** Every card the signed-in client has, most recently stamped first. */
 export async function getMyLoyaltyCards(): Promise<LoyaltyCardProgress[]> {
   const { data, error } = await supabase.rpc("get_loyalty_cards", {});
   if (error) throw error;
   return (data ?? []).map(toProgress);
-}
-
-/** The signed-in client's card with one artist, or null. */
-export async function getMyLoyaltyCardWith(providerId: string): Promise<LoyaltyCardProgress | null> {
-  const { data, error } = await supabase.rpc("get_loyalty_cards", { p_provider_id: providerId });
-  if (error) throw error;
-  const row = (data ?? [])[0];
-  return row ? toProgress(row) : null;
-}
-
-/** Keep an artist's card in Rewards before the first visit. Safe to repeat. */
-export async function keepLoyaltyCard(providerId: string): Promise<void> {
-  const { error } = await supabase.rpc("keep_loyalty_card", { p_provider_id: providerId });
-  if (error) throw error;
 }
