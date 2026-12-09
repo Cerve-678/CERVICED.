@@ -56,9 +56,14 @@ import { Ionicons } from '@expo/vector-icons';
 
 // Theme import — this screen never follows the APP's dark/light mode (see
 // useScreenStyles/useChrome and InfoRegChromeContext further down), so
-// useTheme() is never called here. lightTheme is the app-default chrome
-// used during first-time signup, before a provider has a theme to reflect.
-import { lightTheme } from '../../constants/theme';
+// useTheme() is never called here. The chrome comes from
+// features/provider-registration/infoRegChromeTheme: the app default during
+// first-time signup, then the provider's own branding once they're editing.
+import {
+  APP_DEFAULT_CHROME_THEME,
+  resolveChromeTheme,
+  type InfoRegChromeTheme,
+} from '../../features/provider-registration/infoRegChromeTheme';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 
@@ -6417,7 +6422,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
 // use — and falls back to the app's flat default palette while they're
 // filling this out for the first time (no theme choice to reflect yet).
 // InfoRegScreen computes that resolved palette once as `chromeTheme` (see
-// resolveChromeTheme below) and provides it via InfoRegChromeContext; the 13
+// resolveChromeTheme in features/provider-registration/infoRegChromeTheme)
+// and provides it via InfoRegChromeContext; the 13
 // sub-components declared earlier in this file (AddCategoryModal,
 // TransferDataModal, ServiceModal, etc.) read it through useScreenStyles()/
 // useChrome() below rather than taking it as a prop each. Every layout value
@@ -6428,64 +6434,11 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
 // chrome theme (app-default, or the provider's chosen one) happens to be a
 // dark one — a provider can genuinely pick a dark preset (e.g. Charcoal),
 // and the branches throughout this sheet exist for exactly that case.
-interface InfoRegChromeTheme {
-  bg: string;
-  surface: string;
-  surfaceRaised: string;
-  card: string;
-  accent: string;
-  onAccent: string;
-  text: string;
-  sub: string;
-  border: string;
-  sep: string;
-  isDark: boolean;
-}
-
-const APP_DEFAULT_CHROME_THEME: InfoRegChromeTheme = {
-  bg: lightTheme.bg,
-  surface: lightTheme.surface,
-  surfaceRaised: lightTheme.surfaceRaised,
-  card: lightTheme.card,
-  accent: lightTheme.accent,
-  onAccent: lightTheme.onAccent,
-  text: lightTheme.text,
-  sub: lightTheme.sub,
-  border: lightTheme.border,
-  sep: lightTheme.sep,
-  isDark: false,
-};
-
 /** Read by the sub-components declared earlier in this file via
  *  useScreenStyles()/useChrome() — InfoRegScreen provides the real value
  *  (see chromeTheme) around its returned JSX; the app-default here is only
  *  ever seen if a component somehow rendered outside that provider. */
 const InfoRegChromeContext = createContext<InfoRegChromeTheme>(APP_DEFAULT_CHROME_THEME);
-
-/** The editor's chrome stays the flat app-default while a provider is
- *  filling this out for the first time (isEditMode false — there's no saved
- *  profile to have a theme yet), then switches to their own chosen branding
- *  once they're editing an existing published profile. `onAccent` isn't
- *  part of ProviderThemeTokens, so it's derived here the same way the rest
- *  of the app picks text-on-accent: whichever of white/navy actually wins
- *  more WCAG contrast against that provider's accent. */
-function resolveChromeTheme(isEditMode: boolean, profileTheme: string | null | undefined): InfoRegChromeTheme {
-  if (!isEditMode) return APP_DEFAULT_CHROME_THEME;
-  const pt = resolveProviderTheme(profileTheme);
-  return {
-    bg: pt.bg,
-    surface: pt.surface,
-    surfaceRaised: pt.card,
-    card: pt.card,
-    accent: pt.accent,
-    onAccent: isDarkColor(pt.accent) ? '#FFFFFF' : '#1B2740',
-    text: pt.text,
-    sub: pt.sub,
-    border: pt.border,
-    sep: pt.sep,
-    isDark: pt.isDark,
-  };
-}
 
 // Foreground ramp — used to read as a continuous rgba(0,0,0,α) text-emphasis
 // scale (dozens of distinct alpha steps for primary/secondary/hint text).
