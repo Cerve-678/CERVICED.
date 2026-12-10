@@ -2,31 +2,39 @@ import {
   DEFAULT_PAGE_INTRO,
   DEFAULT_PAGE_REVEAL,
   flipThroughPhotos,
-  introWord,
+  introLines,
   isPageIntro,
   isPageReveal,
 } from '../constants/pageMotion';
 import { encodeThemeKey, parseThemeKey } from '../constants/providerThemes';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
 
-describe('introWord', () => {
-  it('keeps a short name whole', () => {
-    expect(introWord('Glow')).toBe('Glow');
-    expect(introWord('  Lash Co ')).toBe('Lash Co');
+describe('introLines', () => {
+  it('keeps a short name whole on one line', () => {
+    expect(introLines('Glow')).toEqual(['Glow']);
+    expect(introLines('  Lash Co ')).toEqual(['Lash Co']);
+    expect(introLines('Studio Nour')).toEqual(['Studio Nour']);
   });
 
-  it('takes the longest word that says who they are, not what they do', () => {
-    expect(introWord('Studio Nour')).toBe('Nour');
-    expect(introWord('Lashes by Kemi')).toBe('Kemi');
-    expect(introWord('The Beauty Room Marylebone')).toBe('Marylebone');
+  it('never drops a word: a longer name goes onto even lines', () => {
+    expect(introLines('Lashes by Kemi')).toEqual(['Lashes', 'by Kemi']);
+    expect(introLines('Lashes & Brows Studio')).toEqual(['Lashes &', 'Brows Studio']);
+    expect(introLines('The Beauty Room Marylebone')).toEqual(['The Beauty', 'Room', 'Marylebone']);
   });
 
-  it('falls back to the longest word when every word is a trade word', () => {
-    expect(introWord('Lashes & Brows Studio')).toBe('Lashes');
+  it('keeps every word, in order, however long the name', () => {
+    const name = 'The House of Lashes and Brows by Amara Okafor';
+    const lines = introLines(name);
+    expect(lines.length).toBe(3);
+    expect(lines.join(' ')).toBe(name);
+  });
+
+  it('keeps a single long word whole', () => {
+    expect(introLines('Marylebonebeauty')).toEqual(['Marylebonebeauty']);
   });
 
   it('gives nothing for an empty name', () => {
-    expect(introWord('   ')).toBe('');
+    expect(introLines('   ')).toEqual([]);
   });
 });
 

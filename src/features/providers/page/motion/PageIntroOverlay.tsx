@@ -20,7 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, Mask, Rect, Text as SvgText } from 'react-native-svg';
 import { blend, isDarkColor } from '../../../../constants/providerThemes';
-import { introWord, type PageIntro } from '../../../../constants/pageMotion';
+import { introLines, type PageIntro } from '../../../../constants/pageMotion';
 import { tr } from '../../../../i18n/translate';
 
 export type PlayingIntro = Exclude<PageIntro, 'none'>;
@@ -143,7 +143,7 @@ export function PageIntroOverlay({
         accessibilityLabel={tr('providerProfile.ui.skipIntroA11y')}
       >
         {playing && intro === 'nameWindow' ? (
-          <NameWindow word={introWord(name)} fontFamily={fontFamily} sheet={colours.sheet} focusY={focusY} width={width} height={height} />
+          <NameWindow lines={introLines(name)} fontFamily={fontFamily} sheet={colours.sheet} focusY={focusY} width={width} height={height} />
         ) : null}
         {playing && intro === 'marquee' ? (
           <Marquee name={name} fontFamily={fontFamily} hero={colours.hero} width={width} height={height} />
@@ -157,12 +157,17 @@ export function PageIntroOverlay({
 }
 
 // ── Name window ──────────────────────────────────────────────────────────────
-// The screen is their content area's colour with one word of their name cut
-// out of it, so their top shows through the letters. It eases forward, then
+// The screen is their content area's colour with their whole name cut out of
+// it, on up to three lines, so their top shows through the letters. It eases forward, then
 // rushes at the client while the screen dissolves onto the page.
 
-function NameWindow({ word, fontFamily, sheet, focusY, width, height }: {
-  word: string; fontFamily: string; sheet: string; focusY: number; width: number; height: number;
+/** Roughly how wide a letter is, as a share of the font size. On the wide
+ *  side, so a broad face still keeps the name inside the screen. */
+const LETTER_WIDTH = 0.62;
+const LINE_HEIGHT = 1.08;
+
+function NameWindow({ lines, fontFamily, sheet, focusY, width, height }: {
+  lines: readonly string[]; fontFamily: string; sheet: string; focusY: number; width: number; height: number;
 }) {
   const scale = useSharedValue(0.84);
   useEffect(() => {
@@ -176,16 +181,32 @@ function NameWindow({ word, fontFamily, sheet, focusY, width, height }: {
   // fills the screen while it's drawn smaller than it.
   const w = width * 3;
   const h = height * 3;
-  const fontSize = Math.min((width * 0.86) / (Math.max(word.length, 1) * 0.58), width * 0.42);
+  const longest = Math.max(1, ...lines.map(line => line.length));
+  const fontSize = Math.min(
+    (width * 0.86) / (longest * LETTER_WIDTH),
+    (height * 0.5) / (Math.max(lines.length, 1) * LINE_HEIGHT),
+    width * 0.42,
+  );
+  const lineGap = fontSize * LINE_HEIGHT;
   return (
     <Animated.View style={[{ position: 'absolute', left: -width, top: focusY - h / 2, width: w, height: h }, zoom]} pointerEvents="none">
       <Svg width={w} height={h}>
         <Defs>
           <Mask id="pageIntroWindow" maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
             <Rect x={0} y={0} width={w} height={h} fill="#FFFFFF" />
-            <SvgText x={w / 2} y={h / 2 + fontSize * 0.35} textAnchor="middle" fontSize={fontSize} fontFamily={fontFamily} fill="#000000">
-              {word}
-            </SvgText>
+            {lines.map((line, i) => (
+              <SvgText
+                key={i}
+                x={w / 2}
+                y={h / 2 + (i - (lines.length - 1) / 2) * lineGap + fontSize * 0.35}
+                textAnchor="middle"
+                fontSize={fontSize}
+                fontFamily={fontFamily}
+                fill="#000000"
+              >
+                {line}
+              </SvgText>
+            ))}
           </Mask>
         </Defs>
         <Rect x={0} y={0} width={w} height={h} fill={sheet} mask="url(#pageIntroWindow)" />

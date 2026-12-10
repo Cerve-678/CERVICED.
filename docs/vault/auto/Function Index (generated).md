@@ -56,7 +56,7 @@
 - `hairTypes.ts` — **hairTypeFamily** · **hairTypeLabel** · **hasHairFamily**
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
 - `nameCase.ts` — **isNameCase** · **letterName** · titleCase
-- `pageMotion.ts` — **flipThroughPhotos** · **introWord** · **isPageIntro** · **isPageReveal** · longestOf
+- `pageMotion.ts` — **flipThroughPhotos** · **introLines** · **isPageIntro** · **isPageReveal** · longestLine
 - `pageStyles.ts` — baseStyleFor · **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**

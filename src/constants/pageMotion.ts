@@ -37,24 +37,46 @@ export function flipThroughPhotos(uris: readonly (string | null | undefined)[]):
   return photos.length >= FLIP_THROUGH_MIN_PHOTOS ? photos : null;
 }
 
-/** Names short enough to be the window whole ("Glow", "Lash Co"). */
-const WHOLE_NAME_MAX_LETTERS = 8;
+/** A name this long or shorter sits on one line ("Glow", "Lash Co", "Studio Nour"). */
+const ONE_LINE_MAX_LETTERS = 11;
+/** Up to this long, two lines; longer, three. */
+const TWO_LINES_MAX_LETTERS = 24;
 
-/** Words that say what the business is rather than who it is. */
-const TRADE_WORDS = new Set([
-  'studio', 'studios', 'beauty', 'lash', 'lashes', 'brow', 'brows', 'nail', 'nails', 'hair',
-  'salon', 'clinic', 'aesthetics', 'bar', 'house', 'room', 'lounge', 'co', 'by', 'the', 'and', '&',
-]);
-const longestOf = (words: string[]) => words.reduce((longest, word) => (word.length > longest.length ? word : longest), '');
+/** The longest line, in letters, when `words` are split before each index in `breaks`. */
+function longestLine(words: readonly string[], breaks: readonly number[]): number {
+  const cuts = [0, ...breaks, words.length];
+  let longest = 0;
+  for (let i = 0; i < cuts.length - 1; i++) {
+    longest = Math.max(longest, words.slice(cuts[i], cuts[i + 1]).join(' ').length);
+  }
+  return longest;
+}
 
-/** The word Name window cuts out of the screen: the whole name when it's
- *  short, otherwise its longest word that isn't a trade word (the first of
- *  equals), so "Studio Nour" is "Nour" and "Lashes by Kemi" is "Kemi". A name
- *  made only of trade words gives its longest word. */
-export function introWord(name: string): string {
-  const clean = name.trim().replace(/\s+/g, ' ');
-  if (!clean) return '';
-  if (clean.length <= WHOLE_NAME_MAX_LETTERS) return clean;
-  const words = clean.split(' ');
-  return longestOf(words.filter(word => !TRADE_WORDS.has(word.toLowerCase().replace(/[^a-z&]/g, '')))) || longestOf(words);
+/** The lines Name window cuts out of the screen: the whole name, every word of
+ *  it, in reading order. A short name is one line; a longer one is broken
+ *  between words onto two or three lines of as even a length as the words
+ *  allow, so the letters stay big enough for the page to show through them. */
+export function introLines(name: string): string[] {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const whole = words.join(' ');
+  if (words.length === 1 || whole.length <= ONE_LINE_MAX_LETTERS) return [whole];
+  const lineCount = Math.min(words.length, whole.length <= TWO_LINES_MAX_LETTERS ? 2 : 3);
+  // Try every place to break (names are a handful of words) and keep the
+  // split whose longest line is shortest; the first such split wins a tie.
+  let best: number[] = [];
+  let bestLongest = Infinity;
+  for (let a = 1; a < words.length; a++) {
+    if (lineCount === 2) {
+      const longest = longestLine(words, [a]);
+      if (longest < bestLongest) { best = [a]; bestLongest = longest; }
+      continue;
+    }
+    for (let b = a + 1; b < words.length; b++) {
+      const longest = longestLine(words, [a, b]);
+      if (longest < bestLongest) { best = [a, b]; bestLongest = longest; }
+    }
+  }
+  const cuts = [0, ...best, words.length];
+  return cuts.slice(0, -1).map((from, i) => words.slice(from, cuts[i + 1]).join(' '));
 }
