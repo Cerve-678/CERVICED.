@@ -93,8 +93,8 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate'
   | 'blur' | 'arc' | 'letterhead' | 'headline';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
-export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans';
+export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans' | 'glam';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -191,6 +191,8 @@ export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] 
   { key: 'open', name: 'Tap to Open', description: 'Just the titles until tapped' },
   // Owner, 2026-12-10: Arc's policies.
   { key: 'questions', name: 'Questions', description: 'Capitals with a + that opens each one, the first open' },
+  // Owner, 2026-12-10: Glam's square service box, for the policies.
+  { key: 'squareBoxes', name: 'Square Boxes', description: 'One under another, each in a square box outlined in your ink' },
 ];
 
 export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[] = [
@@ -218,6 +220,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'table', name: 'Table', description: 'No photos: the name, time and price in columns' },
   // Owner, 2026-12-10: Arc's services.
   { key: 'plans', name: 'Price Plans', description: 'Side by side like price plans, a pill to book' },
+  // Owner, 2026-12-10: Glam's services.
+  { key: 'glam', name: 'Square Boxes', description: 'No photos: each in a square box outlined in your ink, a soft Book in your colour' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -454,7 +458,7 @@ const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
 };
 
 const POLICY_LAYOUTS: Record<CustomPolicies, PagePolicies> = {
-  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions',
+  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions', squareBoxes: 'glamBoxes',
 };
 
 /** The page switches each service layout sets: the layout, and the Book
@@ -476,6 +480,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   zigzag: { serviceLayout: 'zigzag', buttonShape: 'outline' },
   table: { serviceLayout: 'priceTable', buttonShape: 'textLink' },
   plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
+  glam: { serviceLayout: 'glamRows', buttonShape: 'softBox' }, // Glam
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {

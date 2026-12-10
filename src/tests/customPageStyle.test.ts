@@ -395,4 +395,16 @@ describe('more of the page styles\' parts in Custom (owner, 2026-12-10)', () => 
     expect(style.buttonShape).toBe(arc.buttonShape);
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
+
+  it('Square Boxes are Glam\'s services with its Book, and its service box for the policies, and save', () => {
+    const glam = getPageStyle('glam');
+    const choices = withPart(withPart(DEFAULT_CUSTOM_CHOICES, 'policies', 'squareBoxes'), 'services', 'glam');
+    const style = customPageStyle(choices);
+    expect(style.serviceLayout).toBe(glam.serviceLayout);
+    expect(style.buttonShape).toBe(glam.buttonShape);
+    // Glam itself keeps its glowing capsules; the square boxes are Custom's.
+    expect(glam.policies).toBe('glamCapsules');
+    expect(style.policies).toBe('glamBoxes');
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
 });

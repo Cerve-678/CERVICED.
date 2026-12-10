@@ -38,7 +38,7 @@ import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
-import { GlamTitle, glamColour } from "./heroes/GlamHero";
+import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
 import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
@@ -2332,7 +2332,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2496,9 +2496,8 @@ function PolicyRowsLayout({
   }
 
   if (layout === "glamBoxes") {
-    // Glam: each policy in a square box outlined in the page's ink, the
-    // same box as its services (owner, 2026-12-10: the policies "with the
-    // same outline look" as the service section).
+    // Custom's Glam Boxes: each policy in a square box outlined in the
+    // page's ink, the same box as Glam's services (owner, 2026-12-10).
     return (
       <View>
         {rows.map(row => (
@@ -2507,6 +2506,36 @@ function PolicyRowsLayout({
             <Text style={[policyStyles.glamBoxValue, { color: ink.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
               <Text key={note} style={[policyStyles.glamBoxValue, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? (
+              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "glamCapsules") {
+    // Glam: tall capsules outlined in the accent and glowing, the policy's
+    // icon in a ringed badge on the top edge, its words in small capitals.
+    const line = isSolidHex(palette.accent) && isSolidHex(palette.background) ? glamLine(palette.accent, palette.background) : palette.accent;
+    // A capsule a quarter of the page holds about a sentence; longer
+    // policies go two across so their small capitals stay a readable size.
+    const long = rows.some(row => `${row.value} ${(row.notes ?? []).join(" ")}`.length > 110);
+    return (
+      <View style={policyStyles.capsuleGrid}>
+        {rows.map(row => (
+          <View key={row.label} style={[policyStyles.capsule, long && policyStyles.capsuleWide, { borderColor: line, shadowColor: line }]}>
+            <View style={[policyStyles.capsuleBadge, { borderColor: line, backgroundColor: palette.background }]}>
+              <Ionicons name={row.icon} size={15} color={line} />
+            </View>
+            <Text style={[policyStyles.capsuleLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.capsuleValue, { color: ink.sub }]}>{row.value.toUpperCase()}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.capsuleValue, { color: ink.sub }]}>{note.toUpperCase()}</Text>
             ))}
             {row.tag ? (
               <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
@@ -3719,7 +3748,14 @@ const policyStyles = StyleSheet.create({
   hazeCellLeft: { borderRightWidth: StyleSheet.hairlineWidth * 2 },
   hazeLabel: { fontFamily: "Jost-Light", fontSize: 15, lineHeight: 20, letterSpacing: 1.2, textAlign: "center", marginBottom: 3 },
   hazeValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
-  // Glam: the box and lettering of its services (glamRows, serviceNameGlam, statementLength).
+  // Glam: four across like the Style & Grace page.
+  capsuleGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8, rowGap: 26, paddingTop: 16 },
+  capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: 22, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  capsuleWide: { width: "47%", minHeight: 0 },
+  capsuleBadge: { position: "absolute", top: -16, width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  capsuleLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 9, lineHeight: 13, letterSpacing: 0.3, textAlign: "center", marginBottom: 3 },
+  capsuleValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 8.6, lineHeight: 12.5, textAlign: "center" },
+  // Custom's Glam Boxes: the box and lettering of Glam's services (glamRows, serviceNameGlam, statementLength).
   glamBox: { borderWidth: 1.5, borderRadius: 0, padding: 15, marginBottom: 14 },
   glamBoxLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19, marginBottom: 4 },
   glamBoxValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16 },

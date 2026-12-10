@@ -1,14 +1,14 @@
 // src/features/providers/heroes/GlamHero.tsx
 //
 // The Glam page style (pageStyles hero 'glamTop', heading 'glamCaps',
-// policies 'glamBoxes', serviceLayout 'glamRows'), from the Style & Grace
+// policies 'glamCapsules', serviceLayout 'glamRows'), from the Style & Grace
 // Acuity site (chanelcreatives) the owner sent on 2026-12-09 (mockup
 // .claude/handoffs/acuity-round2/AcuityRound2.html, "Glam"). Black, their
 // colour and silver on one plain page: the name in Lobster in their colour,
 // the hours and the ways in on glowing panels of their colour, a silver bar
-// for the area, the policies in square boxes outlined in the ink (as the
-// services are), a big bold script line and their Instagram on a silver
-// pill, then a band of their colour over the services.
+// for the area, the policies in tall capsules with a badge on top, a big
+// bold script line and their Instagram on a silver pill, then a band of
+// their colour over the services.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
