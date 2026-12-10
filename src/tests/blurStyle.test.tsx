@@ -1,5 +1,6 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
@@ -68,6 +69,27 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     expect(top.getByText('book')).toBeTruthy();
     expect(top.getByText('services')).toBeTruthy();
     expect(top.getByLabelText('Halo Lash')).toBeTruthy();
+  });
+
+  it('gives every Anton line on the top room for a capital, so an all-caps name is not cut off at the top on iPhone', () => {
+    // Owner, 2026-12-10: "the all caps blur template cuts off at the top".
+    // React Native on iOS puts a line shorter than Anton's natural height
+    // (1.5 of the size) with its baseline at the line's foot, less the
+    // descent, and draws nothing above the line's top. Anton's capitals stand
+    // 1760/2048 of the size and its descent is 674/2048, so a line under
+    // 1.19 of the size cuts the tops of capitals off.
+    const top = render(
+      <BlurHero name="HALO LASH" kicker="Lashes · Brows" location="Hackney" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} onBookNow={() => {}} />,
+    );
+    const wrap = top.UNSAFE_root.findAll(node => typeof node.props['onLayout'] === 'function')[0]!;
+    fireEvent(wrap, 'layout', { nativeEvent: { layout: { width: 390, height: 400, x: 0, y: 0 } } });
+    const anton = top.UNSAFE_root.findAllByType(Text)
+      .map(node => StyleSheet.flatten(node.props['style'] as StyleProp<TextStyle>) ?? {})
+      .filter(style => style.fontFamily === 'Anton-Regular' && typeof style.fontSize === 'number');
+    expect(anton.length).toBeGreaterThanOrEqual(3);
+    for (const style of anton) {
+      expect((style.lineHeight ?? 0) / style.fontSize!).toBeGreaterThanOrEqual((1760 + 674) / 2048);
+    }
   });
 
   it('has no "book" on a link-only page, where there is nothing to book', () => {

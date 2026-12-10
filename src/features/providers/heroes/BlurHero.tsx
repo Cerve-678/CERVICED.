@@ -35,6 +35,14 @@ const ANTON_CAPS = 0.5;
 const ANTON_LOWER = 0.43;
 
 /**
+ * Anton's line, as a share of the size, with room for a capital. On iPhone a
+ * line shorter than the font's own height draws nothing above the line's top,
+ * and Anton's capitals stand 0.86 of the size over a 0.33 descent, so a
+ * tighter line cut the top off a name lettered in capitals (owner, 2026-12-10).
+ */
+const ANTON_LINE = 1.22;
+
+/**
  * The words of the top: the first word of the name (blurred huge, and sharp
  * at the left), the rest of the name (big at the right), the small words of
  * what they do and where, and the word beside the photo.
@@ -214,7 +222,7 @@ export function BlurHero({
               <BlurGhost word={ghost} width={width} colour={accent} />
             </View>
             <View style={styles.crispRow}>
-              <Text style={[styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.round(crispSize * 1.12), letterSpacing: -0.03 * crispSize }]} numberOfLines={1}>
+              <Text style={[styles.crisp, { color: heroText, fontSize: crispSize, lineHeight: Math.ceil(crispSize * ANTON_LINE), letterSpacing: -0.03 * crispSize }]} numberOfLines={1}>
                 {first}
               </Text>
               {tick ? <View style={styles.tick}>{tick}</View> : null}
@@ -237,7 +245,7 @@ export function BlurHero({
             })}
             {big ? (
               <Text
-                style={[styles.big, { color: heroText, fontSize: bigSize, lineHeight: Math.round(bigSize * 1.15), letterSpacing: -0.03 * bigSize, top: Math.round(120 * Math.max(0.9, scale)) }]}
+                style={[styles.big, { color: heroText, fontSize: bigSize, lineHeight: Math.ceil(bigSize * ANTON_LINE), letterSpacing: -0.03 * bigSize, top: Math.round(120 * Math.max(0.9, scale)) }]}
                 numberOfLines={1}
               >
                 {big}
@@ -436,7 +444,7 @@ const styles = StyleSheet.create({
   circle: { position: "absolute", left: -12, right: -12, top: -8, bottom: -8 },
   feature: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   featurePhoto: { flex: 1, height: 84, overflow: "hidden" },
-  featureWord: { flex: 1.1, fontFamily: "Anton-Regular", fontSize: 44, lineHeight: 52, letterSpacing: -0.4 },
+  featureWord: { flex: 1.1, fontFamily: "Anton-Regular", fontSize: 44, lineHeight: Math.ceil(44 * ANTON_LINE), letterSpacing: -0.4 },
   featureWordRoom: { flex: 1.1 },
   details: { paddingHorizontal: 16, paddingTop: 12, alignItems: "flex-start" },
   aboutRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
