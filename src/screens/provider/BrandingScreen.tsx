@@ -880,7 +880,7 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
   );
 
-  // Page Intro and Rest of the Page (constants/pageMotion). Flip-through
+  // Page Intro and Section Reveal (constants/pageMotion). Flip-through
   // deals their work in, so it waits until there are photos to deal.
   const introPhotoUris = portfolioItems.map(item => item.image_url);
   const canFlipThrough = !!flipThroughPhotos(introPhotoUris);
@@ -955,8 +955,8 @@ export default function BrandingScreen({ navigation }: any) {
         ) : null}
       </View>
       <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-        <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.restOfPage')}</Text>
-        <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.restOfPageHelp')}</Text>
+        <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.ui.sectionReveal')}</Text>
+        <Text style={[styles.sectionSub, { color: P.sub }]}>{tr('providerProfile.ui.sectionRevealHelp')}</Text>
         <View style={styles.motionChoices}>
           {PAGE_REVEALS.map(key => motionChoice(key, REVEAL_COPY[key][0], REVEAL_COPY[key][1], pageReveal === key, () => setPageReveal(key)))}
         </View>
