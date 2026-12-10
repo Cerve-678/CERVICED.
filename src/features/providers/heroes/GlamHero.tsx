@@ -12,27 +12,18 @@
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { ChromeText } from "./ChromeText";
 import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { tr } from "../../../i18n";
-
-/** The silver of the name, from its cap height to its foot: bright on a dark
- *  page, a deeper pewter on a pale one so it still reads. */
-const SILVER_ON_DARK = [[0, "#F7F8FA"], [0.3, "#B9BCC2"], [0.55, "#EDEEF1"], [0.8, "#9FA2A8"], [1, "#F4F5F7"]] as const;
-const SILVER_ON_PALE = [[0, "#9A9DA3"], [0.3, "#4A4D53"], [0.55, "#A4A7AD"], [0.8, "#3E4147"], [1, "#8E9197"]] as const;
 
 /** The brushed silver of the bars and the Instagram pill, left to right. */
 export const GLAM_SILVER = ["#9FA2A8", "#F4F5F7", "#B9BCC2", "#F7F8FA", "#A3A6AC"] as const;
 /** The ink that reads on the silver. */
 export const GLAM_SILVER_INK = "#2A2A2E";
 
-/** The four-point star of the glint, centred on 12,12. */
-const GLINT = "M12 0L13.6 10.4 24 12 13.6 13.6 12 24 10.4 13.6 0 12 10.4 10.4Z";
 
 /** The pink of the Style & Grace page. */
 export const GLAM_PINK = "#F1A7D3";
@@ -86,43 +77,32 @@ export const GLAM_NAME_FONT = "Lobster_400Regular";
 
 export function GlamHero({
   name,
+  accent,
   groundColour,
   details,
 }: {
   name: string;
+  accent: string;
   /** What the top is drawn on: the page's own colour. */
   groundColour: string;
   details: React.ReactNode;
 }) {
   const nameCase = useHeroNameCase();
-  const dark = isDarkColor(groundColour);
   return (
     <View style={styles.wrap}>
-      <View style={styles.nameBox}>
-        {/* In Lobster, the face of "Tag me." under it, so the page has one
-            script (owner, 2026-12-10: "glam business name should be the same
-            as tag me font"). As they wrote it: Lobster in capitals reads badly. */}
-        <ChromeText
-          text={letterName(name, "asWritten", nameCase)}
-          fontFamily={GLAM_NAME_FONT}
-          fontSize={48}
-          advance={0.5}
-          stops={dark ? SILVER_ON_DARK : SILVER_ON_PALE}
-          depth={0}
-          maxLines={2}
-          lineRatio={1.4}
-          descent={0.42}
-          bleed={10}
-          accessibilityLabel={name}
-        />
-        {/* The glint over the end of the name, lit on a dark page. */}
-        <View pointerEvents="none" style={styles.glint}>
-          <Svg width={34} height={34} viewBox="-5 -5 34 34">
-            {dark ? <Circle cx={12} cy={12} r={9} fill="#FFFFFF" opacity={0.18} /> : null}
-            <Path d={GLINT} fill={dark ? "#FFFFFF" : "#B9BCC2"} />
-          </Svg>
-        </View>
-      </View>
+      {/* Lettered exactly as "Tag me." is: Lobster in its colour, plain, no
+          silver (owner, 2026-12-10: "glam business name should be the same as
+          tag me font", then "same colour and all no metalics"). As they wrote
+          it: Lobster in capitals reads badly. */}
+      <Text
+        accessibilityRole="header"
+        style={[styles.name, { color: glamLine(accent, groundColour) }]}
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.55}
+      >
+        {letterName(name, "asWritten", nameCase)}
+      </Text>
       <View style={styles.details}>{details}</View>
     </View>
   );
@@ -194,8 +174,7 @@ export function GlamSlay({ kicker, instagram, ink, accent, page }: { kicker: str
 
 const styles = StyleSheet.create({
   wrap: { width: "100%", paddingHorizontal: 16, paddingTop: 34, paddingBottom: 8, alignItems: "center" },
-  nameBox: { alignSelf: "stretch" },
-  glint: { position: "absolute", top: -20, right: 18 },
+  name: { alignSelf: "stretch", fontFamily: GLAM_NAME_FONT, fontSize: 48, lineHeight: 64, paddingHorizontal: 10, textAlign: "center" },
   details: { marginTop: 14, alignItems: "center" },
   title: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 20, lineHeight: 26, letterSpacing: 0.6, textAlign: "center", marginBottom: 8 },
   band: { marginHorizontal: -20, paddingVertical: 12, paddingHorizontal: 20, marginBottom: 14, alignItems: "center" },
