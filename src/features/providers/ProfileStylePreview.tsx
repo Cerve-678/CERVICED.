@@ -369,6 +369,10 @@ export function ProfileStylePreview({
   const blurBook = pageStyle.buttonShape === "blurCircle";
   // Signpost: no photos, each name in capitals; Book a cream pill.
   const signposts = pageStyle.serviceLayout === "signposts";
+  // Custom's Zigzag: a bigger photo, swapping sides row by row.
+  const zigzag = pageStyle.serviceLayout === "zigzag";
+  // Custom's Table: no photos, the name, time and price in columns under headings.
+  const priceTable = pageStyle.serviceLayout === "priceTable";
   const signpostBook = pageStyle.buttonShape === "signpostPill";
   // Spotlight: no photos, the name in a serif.
   const satinMenu = pageStyle.serviceLayout === "satinMenu";
@@ -627,7 +631,14 @@ export function ProfileStylePreview({
             </ScrollView>
           ))}
         </View>
-      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
+      )) : zone("services", "Services", <View style={tiles ? styles.tilesGrid : undefined}>{priceTable ? (
+        <View style={[styles.tableHeader, { borderBottomColor: serviceInk.text }]}>
+          <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }]}>{tr('discover.page.tableService')}</Text>
+          <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tableTime')}</Text>
+          <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
+          <View style={styles.tableBook} />
+        </View>
+      ) : null}{(services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
         <BlurView
           key={index}
           intensity={surface ? 0 : blurIntensity}
@@ -637,16 +648,16 @@ export function ProfileStylePreview({
           {surface ? null : <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />}
           {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
           {pageStyle.serviceLayout === "insertCards" ? <InsertCardFrame ink={serviceInk.text} /> : null}
-          <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow]}>
+          <View style={[styles.serviceRow, tiles && styles.tileColumn, photoCards && styles.photoCardRow, zigzag && index % 2 === 1 && styles.rowReversed]}>
             {contents ? <Text style={[styles.contentsNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
             {slots && services[index] ? <Text style={[styles.slotTime, { color: serviceInk.sub }]}>{formatDurationMinutes(services[index].minutes).toUpperCase()}</Text> : null}
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts ? null : (
-            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || priceTable ? null : (
+            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
-                <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
+                <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
               ) : (
                 <Text style={[styles.serviceThumbText, { color: accent }]}>
                   {pageStyle.numberedServices ? `${index + 1 < 10 ? "0" : ""}${index + 1}` : (services[index]?.name.trim().charAt(0).toUpperCase() || "S")}
@@ -656,7 +667,14 @@ export function ProfileStylePreview({
             )}
             {services[index] ? (
               <View style={styles.serviceText}>
-                {pills ? (
+                {zigzag ? <Text style={[styles.zigzagNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
+                {priceTable ? (
+                  <View style={styles.menuRow}>
+                    <Text style={[styles.serviceName, styles.tableHeadingName, { color: serviceInk.text }, bodyFont]} numberOfLines={1}>{services[index].name}</Text>
+                    <Text style={[styles.tableTime, { color: serviceInk.sub }, bodyFont]} numberOfLines={1}>{formatDurationMinutes(services[index].minutes)}</Text>
+                    <Text style={[styles.tablePrice, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
+                  </View>
+                ) : pills ? (
                   <View style={styles.menuRow}>
                     <View style={[styles.pillName, { backgroundColor: accent }]}>
                       <Text style={[styles.pillNameText, { color: onAccentInk(accent).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
@@ -684,6 +702,7 @@ export function ProfileStylePreview({
                 ) : (
                   <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
+                {priceTable ? null : (
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
                   {slots
                     ? previewPrice(services[index].price)
@@ -691,6 +710,7 @@ export function ProfileStylePreview({
                     ? formatDurationMinutes(services[index].minutes)
                     : [formatDurationMinutes(services[index].minutes), previewPrice(services[index].price)].filter(Boolean).join(" · ")}
                 </Text>
+                )}
               </View>
             ) : (
               <View style={styles.serviceText}>
@@ -1119,6 +1139,16 @@ const styles = StyleSheet.create({
   pillBar: { height: 7, width: 48, borderRadius: 4 },
   serviceCard: { borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", marginBottom: 12, padding: 14 },
   serviceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  // Custom's Zigzag and Table, as on the profile (ProviderPageServices).
+  rowReversed: { flexDirection: "row-reverse" },
+  zigzagThumb: { width: 96, height: 104, overflow: "hidden" },
+  zigzagNumber: { fontFamily: "InstrumentSerif-Italic", fontSize: 15, marginBottom: -6 },
+  tableTime: { width: 54, fontSize: 12 },
+  tablePrice: { width: 44, fontSize: 14, textAlign: "right" },
+  tableBook: { width: 52 },
+  tableHeader: { flexDirection: "row", alignItems: "flex-end", gap: 6, borderBottomWidth: 1.5, paddingBottom: 6 },
+  tableHeading: { fontSize: 10, letterSpacing: 1.5, textTransform: "uppercase", fontWeight: "600" },
+  tableHeadingName: { flex: 1 },
   serviceThumb: { width: 64, height: 64, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   serviceThumbText: { fontFamily: "BakbakOne-Regular", fontSize: 20 },
   serviceText: { flex: 1, gap: 8 },
