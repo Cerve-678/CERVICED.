@@ -94,7 +94,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'blur' | 'arc' | 'letterhead' | 'headline';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'plans';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -213,6 +213,9 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'inkBoxes', name: 'Colour Boxes', description: 'No photos: each in a round box of your colour, a square Book' },
   // Owner, 2026-12-04: "add backdrop service area to custom".
   { key: 'rows', name: 'Rows', description: 'Tall photo cards in rows that each scroll sideways, under your group tabs' },
+  // Owner, 2026-12-10: picked from the new service layout mockups (7 and 9).
+  { key: 'zigzag', name: 'Zigzag', description: 'A bigger photo each, swapping sides row by row' },
+  { key: 'table', name: 'Table', description: 'No photos: the name, time and price in columns' },
   // Owner, 2026-12-10: Arc's services.
   { key: 'plans', name: 'Price Plans', description: 'Side by side like price plans, a pill to book' },
 ];
@@ -470,6 +473,8 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   metal: { buttonShape: 'metalPill' },            // Velvet
   inkBoxes: { serviceLayout: 'inkRows', buttonShape: 'square' }, // Collage
   rows: { serviceLayout: 'backdropRows', buttonShape: 'outline' }, // Backdrop
+  zigzag: { serviceLayout: 'zigzag', buttonShape: 'outline' },
+  table: { serviceLayout: 'priceTable', buttonShape: 'textLink' },
   plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
 };
 
