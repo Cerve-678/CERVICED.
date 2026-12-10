@@ -3614,9 +3614,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   });
   const revealContext = useMemo<PageRevealContextValue | null>(
     () => (pageIntro.revealsMove && pageRevealKey !== "still"
-      ? { scrollY: revealScrollY, enabled: pageIntro.revealEnabled, viewportHeight: screenHeight, kind: pageRevealKey }
+      ? { scrollY: revealScrollY, enabled: pageIntro.revealEnabled, viewportHeight: screenHeight, kind: pageRevealKey, darkPage: isDarkColor(OP.bg) }
       : null),
-    [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight],
+    [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight, OP.bg],
   );
 
   if (loading || !provider) {
@@ -4827,6 +4827,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             colours={{
               hero: (provider.hasCustomGradient ? provider.gradient[0] : undefined) ?? baseTheme.hero,
               sheet: OP.bg,
+              accent: adaptiveAccentColor,
             }}
             focusY={screenHeight * 0.32}
             onClearing={pageIntro.onClearing}

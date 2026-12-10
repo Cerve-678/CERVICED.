@@ -72,6 +72,19 @@ describe('intro and reveal in profile_theme', () => {
     expect(parseThemeKey(withMotion(DEFAULT_PAGE_INTRO, 'rise'))).toEqual(expect.objectContaining({ intro: 'none', reveal: 'rise' }));
   });
 
+  it('saves and reads back Soft focus and Sharpen', () => {
+    expect(isPageIntro('softFocus')).toBe(true);
+    expect(isPageReveal('sharpen')).toBe(true);
+    expect(parseThemeKey(withMotion('softFocus', 'sharpen'))).toEqual(expect.objectContaining({ intro: 'softFocus', reveal: 'sharpen' }));
+  });
+
+  it('saves and reads back Open from the line', () => {
+    expect(isPageIntro('openFromLine')).toBe(true);
+    const key = withMotion('openFromLine', 'unfold');
+    expect(key.split('|')[10]).toBe('openFromLine');
+    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ intro: 'openFromLine', reveal: 'unfold' }));
+  });
+
   it('keeps the sign-off and lettering beside them', () => {
     const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, DEFAULT_CUSTOM_CHOICES, '', true, 'lava', 'lower', true, 'nameWindow', 'rise');
     expect(parseThemeKey(key)).toEqual(expect.objectContaining({ styleExtra: true, motion: 'lava', nameCase: 'lower', selfies: true, intro: 'nameWindow', reveal: 'rise' }));

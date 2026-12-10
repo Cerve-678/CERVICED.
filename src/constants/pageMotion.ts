@@ -2,20 +2,23 @@
 // arrives. Owner's picks, 2026-12-09, from .claude/mockups/profile-intros.html
 // and profile-scroll-reveals.html. App only for now: the web page stays still.
 //
+// Added 2026-12-10 at the owner's ask: the intros Open from the line (same
+// mockup) and Soft focus (provider-page-openings.html), and the Sharpen reveal.
+//
 // Both are stored in profile_theme (parts 11 and 12, see providerThemes.ts),
 // so there's no migration and an older build simply ignores them.
 
 /** The intro that plays once when a client opens the page. */
-export type PageIntro = 'none' | 'nameWindow' | 'marquee' | 'flipThrough';
+export type PageIntro = 'none' | 'softFocus' | 'nameWindow' | 'marquee' | 'flipThrough' | 'openFromLine';
 
 /** How each section of the page arrives as the client scrolls to it. */
-export type PageReveal = 'still' | 'rise' | 'unfold';
+export type PageReveal = 'still' | 'rise' | 'sharpen' | 'unfold';
 
 export const DEFAULT_PAGE_INTRO: PageIntro = 'none';
 export const DEFAULT_PAGE_REVEAL: PageReveal = 'still';
 
-export const PAGE_INTROS: readonly PageIntro[] = ['none', 'nameWindow', 'marquee', 'flipThrough'];
-export const PAGE_REVEALS: readonly PageReveal[] = ['still', 'rise', 'unfold'];
+export const PAGE_INTROS: readonly PageIntro[] = ['none', 'softFocus', 'nameWindow', 'marquee', 'flipThrough', 'openFromLine'];
+export const PAGE_REVEALS: readonly PageReveal[] = ['still', 'rise', 'sharpen', 'unfold'];
 
 export function isPageIntro(value: unknown): value is PageIntro {
   return typeof value === 'string' && (PAGE_INTROS as readonly string[]).includes(value);
@@ -37,10 +40,10 @@ export function flipThroughPhotos(uris: readonly (string | null | undefined)[]):
   return photos.length >= FLIP_THROUGH_MIN_PHOTOS ? photos : null;
 }
 
-/** A name this long or shorter sits on one line ("Glow", "Lash Co", "Studio Nour"). */
-const ONE_LINE_MAX_LETTERS = 11;
-/** Up to this long, two lines; longer, three. */
-const TWO_LINES_MAX_LETTERS = 24;
+/** Name window's line length: a name this long or shorter sits on one line
+ *  ("Glow", "Lash Co", "Studio Nour"); up to twice that and a little, two
+ *  lines; longer, three. */
+const NAME_WINDOW_LINE_LETTERS = 11;
 
 /** The longest line, in letters, when `words` are split before each index in `breaks`. */
 function longestLine(words: readonly string[], breaks: readonly number[]): number {
@@ -52,16 +55,17 @@ function longestLine(words: readonly string[], breaks: readonly number[]): numbe
   return longest;
 }
 
-/** The lines Name window cuts out of the screen: the whole name, every word of
- *  it, in reading order. A short name is one line; a longer one is broken
- *  between words onto two or three lines of as even a length as the words
- *  allow, so the letters stay big enough for the page to show through them. */
-export function introLines(name: string): string[] {
+/** The lines an intro writes the name on: the whole name, every word of it,
+ *  in reading order. A short name is one line; a longer one is broken between
+ *  words onto two or three lines of as even a length as the words allow, so
+ *  the letters stay big. `lineLetters` is how many letters fit one line: Name
+ *  window's big letters by default, more for Open from the line's small capitals. */
+export function introLines(name: string, lineLetters = NAME_WINDOW_LINE_LETTERS): string[] {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const whole = words.join(' ');
-  if (words.length === 1 || whole.length <= ONE_LINE_MAX_LETTERS) return [whole];
-  const lineCount = Math.min(words.length, whole.length <= TWO_LINES_MAX_LETTERS ? 2 : 3);
+  if (words.length === 1 || whole.length <= lineLetters) return [whole];
+  const lineCount = Math.min(words.length, whole.length <= lineLetters * 2 + 2 ? 2 : 3);
   // Try every place to break (names are a handful of words) and keep the
   // split whose longest line is shortest; the first such split wins a tie.
   let best: number[] = [];

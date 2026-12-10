@@ -20,7 +20,7 @@ import {
 } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
 import { flipThroughPhotos, type PageIntro, type PageReveal } from '../../../../constants/pageMotion';
-import type { IntroStatus, PlayingIntro } from './PageIntroOverlay';
+import { SOFT_FOCUS_FOR, type IntroStatus, type PlayingIntro } from './PageIntroOverlay';
 
 /** Providers whose intro has played in this run of the app. */
 const playedThisVisit = new Set<string>();
@@ -33,6 +33,8 @@ export function resetPlayedIntros(): void {
 /** The longest the cover waits for Flip-through's photos. */
 export const HOLD_FOR = 1200;
 const SETTLE_BY = 18;
+/** Soft focus settles from this much larger instead of rising. */
+const SOFT_FOCUS_SCALE = 1.05;
 
 interface UsePageIntroArgs {
   /** Null while the page itself is still loading. */
@@ -122,17 +124,20 @@ export function usePageIntro({ providerId, intro, reveal, photos }: UsePageIntro
     };
   }, [holdingFor, photos]);
 
+  const softFocus = current?.intro === 'softFocus';
   const onClearing = useCallback(() => {
-    settle.value = withTiming(1, { duration: 600, easing: Easing.out(Easing.cubic) });
+    settle.value = withTiming(1, { duration: softFocus ? SOFT_FOCUS_FOR : 600, easing: Easing.out(Easing.cubic) });
     revealEnabled.value = 1;
-  }, [revealEnabled, settle]);
+  }, [revealEnabled, settle, softFocus]);
   const onDone = useCallback(() => {
     setRun(prev => (prev ? { ...prev, status: 'done' } : prev));
   }, []);
 
   const settleStyle = useAnimatedStyle(() => ({
     opacity: settle.value,
-    transform: [{ translateY: (1 - settle.value) * SETTLE_BY }],
+    transform: softFocus
+      ? [{ scale: SOFT_FOCUS_SCALE - (SOFT_FOCUS_SCALE - 1) * settle.value }]
+      : [{ translateY: (1 - settle.value) * SETTLE_BY }],
   }));
 
   return {
