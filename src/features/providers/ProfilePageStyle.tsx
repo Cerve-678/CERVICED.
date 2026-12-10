@@ -26,7 +26,7 @@ import {
   type PageSectionKey,
   type PageStyle,
 } from "../../constants/pageStyles";
-import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, saturation, withAlpha } from "../../constants/providerThemes";
 import { foldPolicyNotes, type PolicyDisplayRow } from "../../utils/policyDisplay";
 import { BulldogClip } from "./heroes/CallingCardHero";
 import { EmbossedText, pressEdges, pressedFace } from "./heroes/EmbossedHero";
@@ -1900,11 +1900,22 @@ export const RAW_MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 /** Below this contrast with the page, an accent box doesn't read as a box. */
 const INK_ROW_BOX_MIN_CONTRAST = 1.5;
 
-/** Collage's service box: their accent, or black when the accent all but
- *  vanishes into a pale page (owner, 2026-12-02: on an all-white Collage
- *  "should make the service area black"). */
+/** Below this, an accent is a black, grey or white rather than a colour. */
+const INK_ROW_GREY_SATURATION = 0.08;
+
+function isGreyAccent(accent: string): boolean {
+  return saturation(accent) < INK_ROW_GREY_SATURATION;
+}
+
+/** Collage's and Typeset's service box: their accent, or black when the
+ *  accent all but vanishes into a pale page (owner, 2026-12-02: on an
+ *  all-white Collage "should make the service area black"). A grey accent
+ *  takes the page's opposite instead: white boxes on a black page, black on a
+ *  white one (owner, 2026-12-10: on an all-black Typeset the boxes were grey,
+ *  the Black set's black lifted so it shows on the page). */
 export function inkRowBox(accent: string, sheet: string): string {
   if (!isSolidHex(accent) || !isSolidHex(sheet)) return accent;
+  if (isGreyAccent(accent)) return isDarkColor(sheet) ? "#FFFFFF" : "#000000";
   return !isDarkColor(sheet) && contrastRatio(accent, sheet) < INK_ROW_BOX_MIN_CONTRAST ? "#000000" : accent;
 }
 
@@ -1913,6 +1924,9 @@ export function inkRowBox(accent: string, sheet: string): string {
  *  doesn't (a white accent on the white Book of a black box). */
 export function inkRowBookWord(accent: string, bookFill: string, box: string): string {
   if (!isSolidHex(accent) || !isSolidHex(bookFill)) return accent;
+  // A grey accent's box is the page's opposite, so its Book is the box's
+  // opposite too: the word in the box's colour, never a grey.
+  if (isGreyAccent(accent)) return box;
   return contrastRatio(accent, bookFill) >= 3 ? accent : box;
 }
 
