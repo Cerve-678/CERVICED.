@@ -27,7 +27,7 @@ import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";
-import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight, scriptNameBleed } from "../../constants/providerFonts";
+import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
@@ -88,6 +88,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
+import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
 
@@ -837,13 +838,11 @@ export function ProfileStylePreview({
                   };
               return (
                 <Text
-                  style={[
+                  style={withScriptRoom([
                     styles.name,
                     { color: heroText, ...nameStyle },
-                    // A script's loops reach past its letters: room so they aren't cut.
-                    scriptNameBleed(pageStyle.heroNameFont ? pickedFont : brandFont, typeof nameStyle.fontSize === "number" ? nameStyle.fontSize : undefined),
                     heroIsDark && styles.textShadow,
-                  ]}
+                  ])}
                 >
                   {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>

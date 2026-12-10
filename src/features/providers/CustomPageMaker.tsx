@@ -33,6 +33,7 @@ import { PROVIDER_FONTS, resolveProviderFontFamily, resolveProviderFontScale } f
 import { CARD_SHAPES, isDarkColor, type CardShape } from '../../constants/providerThemes';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { withScriptRoom } from "./heroes/scriptRoom";
 
 export interface CustomPageMakerPalette {
   surface: string;
@@ -215,12 +216,12 @@ export function CustomPageMaker({
                       accessibilityLabel={tr('discover.page.fontsA11y', { name: fontSet.name })}
                     >
                       <Text
-                        style={[styles.setName, {
+                        style={withScriptRoom([styles.setName, {
                           color: P.text,
                           fontFamily: resolveProviderFontFamily(fontSet.nameFont),
                           fontSize: Math.round(17 * resolveProviderFontScale(fontSet.nameFont)),
                           lineHeight: Math.round(17 * resolveProviderFontScale(fontSet.nameFont) * 1.55),
-                        }]}
+                        }])}
                         numberOfLines={1}
                       >
                         {fontSet.name}

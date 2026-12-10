@@ -96,25 +96,6 @@ export function resolveProviderFontScale(key: string | null | undefined): number
   return PROVIDER_FONTS.find(font => font.key === key)?.sizeScale ?? 1;
 }
 
-/**
- * Room round a name in a handwritten script, for the loops that reach past
- * its letters: Pinyon Script's last "d" or "l" runs a third of the size past
- * its own width, and its capitals' loops above the line. A phone clips text
- * at its box, so the box gets that room as padding and gives it back as
- * negative margin: the name sits where it did, with nothing cut (owner,
- * 2026-12-09: "the pinyon script is cut off, n for example"). Null for any
- * other font.
- */
-export function scriptNameBleed(
-  key: string | null | undefined,
-  fontSize: number | undefined,
-): { paddingHorizontal: number; marginHorizontal: number; paddingVertical: number; marginVertical: number } | null {
-  if (!fontSize || !isScriptFont(key)) return null;
-  const across = Math.ceil(fontSize * 0.35);
-  const down = Math.ceil(fontSize * 0.2);
-  return { paddingHorizontal: across, marginHorizontal: -across, paddingVertical: down, marginVertical: -down };
-}
-
 /** Whether a font is a handwritten script (the Signature fonts), which reads
  *  badly in spaced capitals. */
 export function isScriptFont(key: string | null | undefined): boolean {

@@ -16,6 +16,7 @@ import { Image, StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle }
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Archivo ExtraBold's capitals, as a share of the size: measured in the
  *  browser at 0.66 to 0.74 ("HALO LASH" 0.71), with room to spare. */
@@ -94,14 +95,14 @@ export function StatementHero({
         {width > 0 ? (
           <View style={[styles.nameWords, { columnGap: Math.round(size * 0.26) }]}>
             {lead ? lead.split(" ").map((word, i) => (
-              <Text key={`${i}-${word}`} style={[styles.caps, line, font]}>{word}</Text>
+              <Text key={`${i}-${word}`} style={withScriptRoom([styles.caps, line, font])}>{word}</Text>
             )) : null}
             {/* The underlined end and its full stop wrap together. */}
             <View style={styles.underRow}>
               <View style={{ borderBottomColor: heroText, borderBottomWidth: Math.max(4, Math.round(size * 0.09)) }}>
-                <Text style={[styles.caps, line, font]} numberOfLines={1}>{under}</Text>
+                <Text style={withScriptRoom([styles.caps, line, font])} numberOfLines={1}>{under}</Text>
               </View>
-              <Text style={[styles.caps, line, font]}>.</Text>
+              <Text style={withScriptRoom([styles.caps, line, font])}>.</Text>
             </View>
           </View>
         ) : null}

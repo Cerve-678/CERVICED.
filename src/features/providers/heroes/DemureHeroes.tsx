@@ -35,6 +35,7 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -274,7 +275,7 @@ export function HushHero({
       {top ? <Text style={[hush.top, { color: heroSub }, shadow]} numberOfLines={2}>{top}</Text> : null}
       <View style={hush.logo}>{renderLogo(66)}</View>
       <View style={hush.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[hush.name, nameStyle, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([hush.name, nameStyle, { color: heroText }, shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "lower", nameCase)}
         </Text>
         {tick}

@@ -17,6 +17,7 @@ import { withAlpha } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Each photo's size in the strip by how many there are: three set the middle one taller. */
 function stripSizes(count: number): { flex: number; height: number }[] {
@@ -99,7 +100,7 @@ export function EstablishedHero({
       <View style={styles.titleRow} accessible accessibilityRole="header" accessibilityLabel={name}>
         {pill(left)}
         <Text
-          style={[styles.lead, { fontSize: leadSize, lineHeight: Math.round(leadSize * 1.12), color: heroText }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }, shadow]}
+          style={withScriptRoom([styles.lead, { fontSize: leadSize, lineHeight: Math.round(leadSize * 1.12), color: heroText }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }, shadow])}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.45}

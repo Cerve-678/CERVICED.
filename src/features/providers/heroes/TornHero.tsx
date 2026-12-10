@@ -21,6 +21,7 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Which band each section sits on: 0 the page colour, 1 near black, 2 a tint of the accent. */
 export const TORN_BANDS: Record<PageSectionKey, 0 | 1 | 2> = {
@@ -124,7 +125,7 @@ export function TornHero({
           {lines.map((text, i) => (
             <View key={i}>
               <Text
-                style={[styles.big, styles.stickerBack, bigStyle, { color: sticker }]}
+                style={withScriptRoom([styles.big, styles.stickerBack, bigStyle, { color: sticker }])}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.45}
@@ -133,7 +134,7 @@ export function TornHero({
               >
                 {text}
               </Text>
-              <Text style={[styles.big, bigStyle, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.45} accessible={false}>
+              <Text style={withScriptRoom([styles.big, bigStyle, { color: accent }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.45} accessible={false}>
                 {text}
               </Text>
             </View>
