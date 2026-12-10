@@ -18,6 +18,7 @@ import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The name split for the top: the first word in capitals, the rest in script ("" for a one-word name). */
 export function artistNameParts(name: string): { lead: string; script: string } {
@@ -64,7 +65,7 @@ export function ArtistHero({
       <View style={styles.nameBlock} accessible accessibilityRole="header" accessibilityLabel={name}>
         <View style={styles.leadRow}>
           <Text
-            style={[styles.lead, { fontSize: leadSize, lineHeight: Math.round(leadSize * 1.15), color: heroText }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }, shadow]}
+            style={withScriptRoom([styles.lead, { fontSize: leadSize, lineHeight: Math.round(leadSize * 1.15), color: heroText }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }, shadow])}
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.5}

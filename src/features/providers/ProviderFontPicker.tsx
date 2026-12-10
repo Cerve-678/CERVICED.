@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FONT_COLLECTIONS, PROVIDER_FONTS } from '../../constants/providerFonts';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { withScriptRoom } from "./heroes/scriptRoom";
 
 interface ProviderFontPickerProps {
   value: string;
@@ -84,10 +85,10 @@ const ProviderFontPicker: React.FC<ProviderFontPickerProps> = ({
                   >
                     {locked && <Ionicons name="lock-closed" size={11} color={subColor} style={styles.lockIcon} />}
                     <Text
-                      style={[
+                      style={withScriptRoom([
                         styles.preview,
                         { fontFamily: font.fontFamily, fontSize: PREVIEW_SIZE * (font.sizeScale ?? 1), color: textColor },
-                      ]}
+                      ])}
                       numberOfLines={1}
                     >
                       {tr('providerProfile.fontPicker.preview')}

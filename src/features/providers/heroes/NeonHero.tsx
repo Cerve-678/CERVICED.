@@ -14,6 +14,7 @@ import React from "react";
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
+import { withScriptRoom } from "./scriptRoom";
 
 /** How far the wall reaches up behind the profile's top padding. */
 const WALL_REACH = 140;
@@ -143,7 +144,7 @@ export function NeonHero({
       </View>
       {renderLogo(52)}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow}>
-        <GlowText style={[styles.name, pickedNameStyle, styles.nameRoom]} tube={tube} glow={glow} numberOfLines={2}>
+        <GlowText style={withScriptRoom([styles.name, pickedNameStyle, styles.nameRoom])} tube={tube} glow={glow} numberOfLines={2}>
           {name}
         </GlowText>
         {tick}

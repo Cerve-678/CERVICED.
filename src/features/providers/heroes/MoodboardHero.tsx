@@ -18,6 +18,7 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The four prints, as placed on the canvas's 320pt-wide board: left or
  *  right edge, top, size and tilt. The fourth is the round one. */
@@ -176,7 +177,7 @@ export function MoodboardHero({
                 // Each line pulled up into the empty room above the next one's letters.
                 <View key={`${index}-${text}`} style={[styles.nameRow, index > 0 && { marginTop: -Math.round(nameSize * 0.3) }]}>
                   <Text
-                    style={[styles.name, pickedNameStyle, { color: heroText, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.32) }]}
+                    style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.32) }])}
                     numberOfLines={1}
                     adjustsFontSizeToFit
                     minimumFontScale={0.6}

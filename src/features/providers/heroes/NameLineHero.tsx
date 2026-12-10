@@ -14,6 +14,7 @@ import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 export function NameLineHero({
   name,
@@ -50,12 +51,12 @@ export function NameLineHero({
             </Text>
           ) : (
             <Text
-              style={[
+              style={withScriptRoom([
                 styles.caps,
                 { color: heroText },
                 pickedNameStyle && (asTyped || script ? pickedNameStyle : { fontFamily: pickedNameStyle.fontFamily }),
                 (asTyped || script) && styles.asTyped,
-              ]}
+              ])}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.6}

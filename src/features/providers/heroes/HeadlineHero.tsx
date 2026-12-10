@@ -39,6 +39,7 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The biggest the capitals are drawn. */
 const CAPS_MAX = 150;
@@ -232,11 +233,11 @@ export function HeadlineHero({
         {width > 0 ? (
           <>
             <Text
-              style={[
+              style={withScriptRoom([
                 styles.caps,
                 { color: heroText, fontSize: capsSize, lineHeight: capsLine, marginTop: -Math.round(capsSize * 0.36), marginBottom: -Math.round(capsSize * 0.3) },
                 pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null,
-              ]}
+              ])}
               numberOfLines={1}
             >
               {caps}
