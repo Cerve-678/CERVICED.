@@ -986,7 +986,7 @@ function ProviderPageSheetInner({
         </View>
       ) : null}
 
-      {/* Branding → Layout → Rest of the Page: on the client's profile each
+      {/* Branding → Layout → Section Reveal: on the client's profile each
           section plays its Rise or Unfold as it scrolls into view, once its
           own content has loaded. Everywhere else it's a plain wrapper. */}
       {order.map(key => (blocks[key] ? (
