@@ -1262,9 +1262,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.hazeSmall, { color: withAlpha(ink, 0.7) }]} numberOfLines={1}>here</Text>
           </View>
         ) : style.hero === 'glamTop' ? (
-          // Glam: the name in silver capitals with a glint, a glowing panel of the accent under it.
+          // Glam: the name in silver Lobster script with a glint, a glowing panel of the accent under it.
           <View style={mini.glamHero}>
-            <Text style={[mini.glamName, { color: isDarkColor(sheet) ? '#D9DBDF' : '#55585E' }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.glamName, { color: isDarkColor(sheet) ? '#D9DBDF' : '#55585E' }]} numberOfLines={1}>Name</Text>
             <Text style={[mini.glamGlint, { color: isDarkColor(sheet) ? '#FFFFFF' : '#B9BCC2' }]}>✦</Text>
             <View style={[mini.glamPanel, { backgroundColor: accent, shadowColor: accent }]} />
           </View>
@@ -1997,7 +1997,7 @@ const mini = StyleSheet.create({
   hazeTee: { width: 50, height: 6, borderTopWidth: 1, alignItems: 'center', marginBottom: 2 },
   hazeDrop: { width: 1, height: 6 },
   glamHero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  glamName: { fontFamily: 'Cinzel-Bold', fontSize: 18, letterSpacing: 1.5 },
+  glamName: { fontFamily: 'Lobster_400Regular', fontSize: 20, lineHeight: 28 },
   glamGlint: { position: 'absolute', top: 10, right: 14, fontSize: 11 },
   glamPanel: { width: '70%', height: 14, borderRadius: 5, shadowOpacity: 0.5, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
   glamBand: { alignSelf: 'stretch', paddingVertical: 3, alignItems: 'center' },

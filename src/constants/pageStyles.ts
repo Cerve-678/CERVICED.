@@ -355,7 +355,7 @@ export type PageHero =
   | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
-  | 'glamTop' // the name in silver capitals with a glint, centred (Glam)
+  | 'glamTop' // the name in silver Lobster script, as "Tag me." is, with a glint, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
   | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and a row of photos (Arc)
@@ -1301,7 +1301,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-12-09: the owner's pick from the same round, after the Style &
   // Grace Acuity site by chanelcreatives (heroes/GlamHero).
   {
-    key: 'glam', name: 'Glam', description: 'Your name in silver capitals with a glint, your hours and contact on glowing panels of your colour, a silver bar for your area, and your policies in tall capsules',
+    key: 'glam', name: 'Glam', description: 'Your name in silver script with a glint, your hours and contact on glowing panels of your colour, a silver bar for your area, and your policies in tall capsules',
     heading: 'glamCaps', cards: 'open', policies: 'glamCapsules', logo: 'circle',
     hero: 'glamTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

@@ -81,6 +81,9 @@ export function glamSlayLine(kicker: string): string {
   return [...what.map(word => `${one(word)}.`), tr("discover.page.glamTagMe")].join(" ");
 }
 
+/** Glam's name and its "Tag me." line share Lobster. */
+export const GLAM_NAME_FONT = "Lobster_400Regular";
+
 export function GlamHero({
   name,
   groundColour,
@@ -96,16 +99,20 @@ export function GlamHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.nameBox}>
+        {/* In Lobster, the face of "Tag me." under it, so the page has one
+            script (owner, 2026-12-10: "glam business name should be the same
+            as tag me font"). As they wrote it: Lobster in capitals reads badly. */}
         <ChromeText
-          text={letterName(name, "upper", nameCase)}
-          fontFamily="Cinzel-Bold"
-          fontSize={40}
-          advance={0.8}
-          letterSpacing={2}
+          text={letterName(name, "asWritten", nameCase)}
+          fontFamily={GLAM_NAME_FONT}
+          fontSize={48}
+          advance={0.5}
           stops={dark ? SILVER_ON_DARK : SILVER_ON_PALE}
           depth={0}
           maxLines={2}
-          lineRatio={1.25}
+          lineRatio={1.4}
+          descent={0.42}
+          bleed={10}
           accessibilityLabel={name}
         />
         {/* The glint over the end of the name, lit on a dark page. */}
@@ -198,7 +205,7 @@ const styles = StyleSheet.create({
   silverBar: { marginHorizontal: -20, paddingVertical: 7, paddingHorizontal: 20, alignItems: "center" },
   silverText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 15, letterSpacing: 1.2, textAlign: "center", color: GLAM_SILVER_INK },
   slay: { alignItems: "center", marginTop: 4, marginBottom: 22 },
-  slayText: { fontFamily: "Lobster_400Regular", fontSize: 46, lineHeight: 62, paddingHorizontal: 10, textAlign: "center", transform: [{ rotate: "-4deg" }] },
+  slayText: { fontFamily: GLAM_NAME_FONT, fontSize: 46, lineHeight: 62, paddingHorizontal: 10, textAlign: "center", transform: [{ rotate: "-4deg" }] },
   ig: { alignItems: "center", gap: 6, marginTop: 8 },
   igPill: { borderRadius: 999, paddingVertical: 3, paddingHorizontal: 40 },
   igText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, letterSpacing: 0.8, color: GLAM_SILVER_INK },
