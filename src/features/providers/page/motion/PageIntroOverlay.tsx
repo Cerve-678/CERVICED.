@@ -1,16 +1,19 @@
 // Branding → Layout → Page Intro: what plays over a provider's page the first
 // time a client opens it in a visit (owner's picks 2026-12-09: Name window,
-// Marquee, Flip-through; mockup .claude/mockups/profile-intros.html).
+// Marquee, Flip-through; 2026-12-10: Open from the line and Soft focus;
+// mockups .claude/mockups/profile-intros.html and provider-page-openings.html).
 //
 // Each one covers the whole screen and then clears away, so it works the same
 // over every page style. A tap anywhere skips it. usePageIntro decides whether
 // it plays; this file only draws it.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import Animated, {
   Easing,
   interpolate,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -19,7 +22,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Defs, Mask, Rect, Text as SvgText } from 'react-native-svg';
-import { blend, isDarkColor } from '../../../../constants/providerThemes';
+import { accentOnSheet, blend, isDarkColor } from '../../../../constants/providerThemes';
 import { introLines, type PageIntro } from '../../../../constants/pageMotion';
 import { tr } from '../../../../i18n/translate';
 
@@ -31,8 +34,10 @@ export type IntroStatus = 'holding' | 'playing' | 'cancelled';
 export interface PageIntroColours {
   /** The top of their page: the first colour of their gradient. */
   hero: string;
-  /** Their content area's colour, which Name window's screen is made of. */
+  /** Their content area's colour, which Name window's and Open from the line's screens are made of. */
   sheet: string;
+  /** Their accent: Open from the line's line and name. */
+  accent: string;
 }
 
 interface PageIntroOverlayProps {
@@ -60,10 +65,14 @@ const GROW_FOR = 850;
 /** When each intro starts to clear and when it has gone, in ms. */
 export function introTiming(intro: PlayingIntro, photoCount: number): { clearAt: number; doneAt: number } {
   switch (intro) {
+    case 'softFocus':
+      return { clearAt: 0, doneAt: SOFT_FOCUS_FOR };
     case 'nameWindow':
       return { clearAt: 1500, doneAt: 2000 };
     case 'marquee':
       return { clearAt: 1350, doneAt: 2200 };
+    case 'openFromLine':
+      return { clearAt: LINE_PART_AT + 100, doneAt: LINE_PART_AT + LINE_PART_FOR };
     case 'flipThrough': {
       const grow = DEAL_AT[Math.max(0, Math.min(photoCount, DEAL_AT.length) - 1)]! + GROW_AFTER;
       return { clearAt: grow + GROW_FOR, doneAt: grow + GROW_FOR + 400 };
@@ -113,8 +122,8 @@ export function PageIntroOverlay({
     timers.current.push(
       setTimeout(() => {
         clear();
-        // Marquee clears by lifting itself away; the others fade.
-        if (intro !== 'marquee') cover.value = withTiming(0, { duration: doneAt - clearAt, easing: Easing.in(Easing.quad) });
+        // Marquee and Open from the line clear by moving themselves away; the others fade.
+        if (intro !== 'marquee' && intro !== 'openFromLine') cover.value = withTiming(0, { duration: doneAt - clearAt, easing: Easing.in(Easing.quad) });
       }, clearAt),
       setTimeout(done, doneAt),
     );
@@ -147,6 +156,12 @@ export function PageIntroOverlay({
         ) : null}
         {playing && intro === 'marquee' ? (
           <Marquee name={name} fontFamily={fontFamily} hero={colours.hero} width={width} height={height} />
+        ) : null}
+        {playing && intro === 'softFocus' ? (
+          <SoftFocus sheet={colours.sheet} />
+        ) : null}
+        {playing && intro === 'openFromLine' ? (
+          <OpenFromLine name={name} sheet={colours.sheet} accent={colours.accent} width={width} height={height} />
         ) : null}
         {status === 'playing' && intro === 'flipThrough' ? (
           <FlipThrough photos={photos} focusY={focusY} width={width} height={height} />
@@ -263,6 +278,111 @@ function MarqueeRow({ row, text, fontFamily, fontSize, ink, drift, width, height
   );
 }
 
+// ── Soft focus ───────────────────────────────────────────────────────────────
+// The whole page drifts in out of a blur, like a camera finding focus. The
+// page fades in and settles from a little larger underneath (usePageIntro);
+// this is the blur over it, clearing, on their content colour at first so
+// nothing shows before the page has begun to arrive. Android has no live blur
+// without wrapping the whole page in a blur target, so there it is the fade
+// and the settle alone.
+
+export const SOFT_FOCUS_FOR = 1200;
+const SOFT_FOCUS_BLUR = 60;
+const LIVE_BLUR = Platform.OS === 'ios' || Platform.OS === 'web';
+
+const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
+
+function SoftFocus({ sheet }: { sheet: string }) {
+  const focus = useSharedValue(0);
+  useEffect(() => {
+    focus.value = withTiming(1, { duration: SOFT_FOCUS_FOR, easing: Easing.out(Easing.cubic) });
+  }, [focus]);
+  const blurProps = useAnimatedProps(() => ({ intensity: SOFT_FOCUS_BLUR * (1 - focus.value) }));
+  const washStyle = useAnimatedStyle(() => ({ opacity: interpolate(focus.value, [0, 0.55], [1, 0], 'clamp') }));
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {LIVE_BLUR ? (
+        <AnimatedBlurView animatedProps={blurProps} tint={isDarkColor(sheet) ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+      ) : null}
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }, washStyle]} />
+    </View>
+  );
+}
+
+// ── Open from the line ───────────────────────────────────────────────────────
+// A fine line in their accent draws across the middle of their content
+// colour, and their name spreads out above it in spaced capitals, letters
+// gathering in. Then the screen parts along the line, the top half up and the
+// bottom half down, and the page is behind it.
+
+const LINE_DRAW_AT = 100;
+const LINE_DRAW_FOR = 800;
+const LINE_NAME_AT = 450;
+const LINE_NAME_FOR = 900;
+const LINE_PART_AT = 1350;
+const LINE_PART_FOR = 950;
+/** Letters on one line of the name before it breaks onto another. */
+const LINE_NAME_LETTERS = 18;
+/** The name's letter spacing, as a share of its size: wide, then gathered. */
+const LINE_SPACING_FROM = 0.9;
+const LINE_SPACING_TO = 0.35;
+
+function OpenFromLine({ name, sheet, accent, width, height }: {
+  name: string; sheet: string; accent: string; width: number; height: number;
+}) {
+  const draw = useSharedValue(0);
+  const gather = useSharedValue(0);
+  const part = useSharedValue(0);
+  useEffect(() => {
+    draw.value = withDelay(LINE_DRAW_AT, withTiming(1, { duration: LINE_DRAW_FOR, easing: Easing.inOut(Easing.exp) }));
+    gather.value = withDelay(LINE_NAME_AT, withTiming(1, { duration: LINE_NAME_FOR, easing: Easing.out(Easing.exp) }));
+    part.value = withDelay(LINE_PART_AT, withTiming(1, { duration: LINE_PART_FOR, easing: Easing.inOut(Easing.exp) }));
+  }, [draw, gather, part]);
+
+  const ink = accentOnSheet(accent, sheet, 3);
+  const half = height / 2;
+  // Every word, on up to three even lines, never cut short.
+  const lines = introLines(name.toUpperCase(), LINE_NAME_LETTERS);
+  const longest = Math.max(1, ...lines.map(line => line.length));
+  // A spaced capital takes about a font size once the letters have gathered.
+  const fontSize = Math.min(width * 0.046, (width * 0.84) / (longest * (0.7 + LINE_SPACING_TO)));
+
+  const topStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -part.value * half }] }));
+  const bottomStyle = useAnimatedStyle(() => ({ transform: [{ translateY: part.value * half }] }));
+  const lineStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(part.value, [0, 0.3], [1, 0], 'clamp'),
+    transform: [{ scaleX: draw.value }],
+  }));
+  const nameStyle = useAnimatedStyle(() => ({
+    opacity: gather.value,
+    letterSpacing: fontSize * interpolate(gather.value, [0, 1], [LINE_SPACING_FROM, LINE_SPACING_TO]),
+  }));
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {/* A pixel taller than half, so no seam of the page shows where the halves meet before they part. */}
+      <Animated.View style={[styles.lineHalf, { top: 0, height: half + 1, backgroundColor: sheet }, topStyle]}>
+        {/* Each line is three screens wide, so while the letters start spread
+            out they run off both edges evenly instead of wrapping. */}
+        <View style={[styles.lineNameBlock, { bottom: height * 0.035, left: -width, right: -width }]}>
+          {lines.map((line, i) => (
+            <Animated.Text
+              key={i}
+              numberOfLines={1}
+              ellipsizeMode="clip"
+              style={[styles.lineName, { color: ink, fontSize, lineHeight: fontSize * 1.6 }, nameStyle]}
+            >
+              {line}
+            </Animated.Text>
+          ))}
+        </View>
+      </Animated.View>
+      <Animated.View style={[styles.lineHalf, { top: half, height: height - half, backgroundColor: sheet }, bottomStyle]} />
+      <Animated.View style={[styles.line, { top: half - 0.75, left: width * 0.1, right: width * 0.1, backgroundColor: ink }, lineStyle]} />
+    </View>
+  );
+}
+
 // ── Flip-through ─────────────────────────────────────────────────────────────
 // Their photos are dealt onto their colour faster and faster, each a little
 // tilted. The last one grows to fill the screen, then the cover fades onto
@@ -335,4 +455,8 @@ const styles = StyleSheet.create({
   marquee: { position: 'absolute', left: 0, right: 0, top: 0, overflow: 'hidden' },
   marqueeRow: { position: 'absolute' },
   photo: { position: 'absolute', overflow: 'hidden' },
+  lineHalf: { position: 'absolute', left: 0, right: 0 },
+  lineNameBlock: { position: 'absolute' },
+  lineName: { textAlign: 'center', fontFamily: 'Manrope-Bold' },
+  line: { position: 'absolute', height: 1.5 },
 });

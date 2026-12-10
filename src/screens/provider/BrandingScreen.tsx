@@ -910,13 +910,16 @@ export default function BrandingScreen({ navigation }: any) {
   );
   const INTRO_COPY: Record<PageIntro, [TranslationKey, TranslationKey]> = {
     none: ['providerProfile.ui.pageIntroNone', 'providerProfile.ui.pageIntroNoneHelp'],
+    softFocus: ['providerProfile.ui.pageIntroSoftFocus', 'providerProfile.ui.pageIntroSoftFocusHelp'],
     nameWindow: ['providerProfile.ui.pageIntroNameWindow', 'providerProfile.ui.pageIntroNameWindowHelp'],
     marquee: ['providerProfile.ui.pageIntroMarquee', 'providerProfile.ui.pageIntroMarqueeHelp'],
     flipThrough: ['providerProfile.ui.pageIntroFlipThrough', 'providerProfile.ui.pageIntroFlipThroughHelp'],
+    openFromLine: ['providerProfile.ui.pageIntroOpenFromLine', 'providerProfile.ui.pageIntroOpenFromLineHelp'],
   };
   const REVEAL_COPY: Record<PageReveal, [TranslationKey, TranslationKey]> = {
     still: ['providerProfile.ui.revealStill', 'providerProfile.ui.revealStillHelp'],
     rise: ['providerProfile.ui.revealRise', 'providerProfile.ui.revealRiseHelp'],
+    sharpen: ['providerProfile.ui.revealSharpen', 'providerProfile.ui.revealSharpenHelp'],
     unfold: ['providerProfile.ui.revealUnfold', 'providerProfile.ui.revealUnfoldHelp'],
   };
   const pageMotionSections = (
@@ -1048,7 +1051,7 @@ export default function BrandingScreen({ navigation }: any) {
               photos={flipThroughPhotos(introPhotoUris) ?? []}
               name={profileName || tr('providerProfile.branding.previewName')}
               fontFamily={resolveProviderFontFamily(brandFont)}
-              colours={{ hero: gradient[0] ?? sheetColor, sheet: sheetColor }}
+              colours={{ hero: gradient[0] ?? sheetColor, sheet: sheetColor, accent: accentColor }}
               focusY={Dimensions.get('window').height * 0.32}
               onClearing={() => {}}
               onDone={() => setIntroPlaying(false)}
