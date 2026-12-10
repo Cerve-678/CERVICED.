@@ -1970,7 +1970,7 @@ function ProfileHeroLayoutBody({
     case "blurTop":
       // Blur: the first word of the name huge and blurred in their colour,
       // sharp and lowercase on top, small words round it, a row of links with
-      // "book" circled, their photo beside what they do (heroes/BlurHero).
+      // "book" circled, their photos beside what they do, taking turns (heroes/BlurHero).
       return (
         <BlurHero
           name={name}
@@ -1978,8 +1978,8 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           heroText={heroText}
-          photoUri={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
           onBookNow={onBookNow}
           tick={tick}

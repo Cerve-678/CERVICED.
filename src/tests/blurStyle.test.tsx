@@ -1,10 +1,12 @@
 import React from 'react';
+import { act } from '@testing-library/react-native';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import {
+  BLUR_PHOTO_HOLD_MS,
   BLUR_TILE_LIMIT,
   BlurHero,
   BlurPolicies,
@@ -14,6 +16,7 @@ import {
   blurNavOrder,
   blurTileWord,
   blurWords,
+  nextBlurPhoto,
 } from '../features/providers/heroes/BlurHero';
 
 const palette = (background: string): PageStylePalette => ({
@@ -35,10 +38,34 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     }
     expect(blur.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.blurPage).map(s => s.key)).toEqual(['blur']);
-    expect(heroPhotoPickLimit(blur)).toBe(1);
+    // Up to four photos beside what they do, taking turns (owner, 2026-12-10).
+    expect(heroPhotoPickLimit(blur)).toBe(4);
     expect(wantsSectionLinks(blur)).toBe(true);
     expect(policiesBringOwnSurface(blur)).toBe(true);
     expect(serviceCardSurface(blur, { card: '#FFFFFF', accent: '#C8141E', sheet: '#F5F4F2' })).toMatchObject({ backgroundColor: 'transparent', borderBottomWidth: 1, borderRadius: 0 });
+  });
+
+  it('cycles the photo beside what they do through their picks, and opens the one showing (owner, 2026-12-10)', () => {
+    expect(nextBlurPhoto(0, 3)).toBe(1);
+    expect(nextBlurPhoto(2, 3)).toBe(0);
+    expect(nextBlurPhoto(0, 0)).toBe(0);
+    jest.useFakeTimers();
+    try {
+      const opened: number[] = [];
+      const top = render(
+        <BlurHero name="Halo Lash" kicker="Lashes" location="" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null}
+          photoUris={['a.jpg', 'b.jpg', 'c.jpg']} onOpenPhoto={index => opened.push(index)} />,
+      );
+      const photo = () => top.getByLabelText('Halo Lash featured work');
+      fireEvent.press(photo());
+      act(() => { jest.advanceTimersByTime(BLUR_PHOTO_HOLD_MS); });
+      fireEvent.press(photo());
+      act(() => { jest.advanceTimersByTime(BLUR_PHOTO_HOLD_MS * 2); });
+      fireEvent.press(photo());
+      expect(opened).toEqual([0, 1, 0]);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('places the rest of the name big and what they do and where small, all from their own details', () => {
@@ -64,7 +91,7 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     expect(before.map(t => t.key)).toEqual(['services', 'policies']);
     expect(after.map(t => t.key)).toEqual(['about']);
     const top = render(
-      <BlurHero name="Halo Lash" kicker="Lashes · Brows" location="Hackney" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} onBookNow={() => {}} />,
+      <BlurHero name="Halo Lash" kicker="Lashes · Brows" location="Hackney" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} photoUris={[]} onBookNow={() => {}} />,
     );
     expect(top.getByText('book')).toBeTruthy();
     expect(top.getByText('services')).toBeTruthy();
@@ -79,7 +106,7 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     // 1760/2048 of the size and its descent is 674/2048, so a line under
     // 1.19 of the size cuts the tops of capitals off.
     const top = render(
-      <BlurHero name="HALO LASH" kicker="Lashes · Brows" location="Hackney" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} onBookNow={() => {}} />,
+      <BlurHero name="HALO LASH" kicker="Lashes · Brows" location="Hackney" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} photoUris={[]} onBookNow={() => {}} />,
     );
     const wrap = top.UNSAFE_root.findAll(node => typeof node.props['onLayout'] === 'function')[0]!;
     fireEvent(wrap, 'layout', { nativeEvent: { layout: { width: 390, height: 400, x: 0, y: 0 } } });
@@ -94,7 +121,7 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
 
   it('has no "book" on a link-only page, where there is nothing to book', () => {
     const top = render(
-      <BlurHero name="Halo" kicker="" location="" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} tabs={[{ key: 'about', onPress: () => {} }]} />,
+      <BlurHero name="Halo" kicker="" location="" accent="#C8141E" heroText="#0D0D0D" tick={null} details={null} tabs={[{ key: 'about', onPress: () => {} }]} photoUris={[]} />,
     );
     expect(top.queryByText('book')).toBeNull();
   });
