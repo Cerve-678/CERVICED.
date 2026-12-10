@@ -313,13 +313,27 @@ export const MAX_UPLOAD_IMAGE_EDGE_PX = 2048;
  *  bitmap too big for the phone to hold (2,048 x 8,192 is about 64 MB). */
 export const MAX_DOCUMENT_IMAGE_HEIGHT_PX = 8192;
 
-/** How an upload is shrunk. A 'photo' fits its longest side in
- *  MAX_UPLOAD_IMAGE_EDGE_PX. A 'document' (the detailed policy image) is read
- *  top to bottom at full screen width, and can be pinch-zoomed, so its width
- *  is what has to stay sharp: capping a long sheet by its height left a
- *  1,179 x 6,000 screenshot about 400 px wide, which reads blurry at full
- *  width. */
-export type UploadImageShape = 'photo' | 'document';
+/** The most bytes one upload may be: every image bucket's file_size_limit
+ *  (migration 20260904084643_bound_image_bucket_uploads). Storage refuses
+ *  anything bigger with "The object exceeded the maximum allowed size". */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+/** JPEG qualities tried, in order, on an upload that is still over
+ *  MAX_UPLOAD_BYTES after shrinking. */
+const OVER_LIMIT_JPEG_QUALITIES = [0.8, 0.6] as const;
+
+/** What an upload is for, which sets its size and its format.
+ *  A 'photo' fits its longest side in MAX_UPLOAD_IMAGE_EDGE_PX and is always
+ *  uploaded as a JPEG: a photo kept as a PNG is several times the size (6-12
+ *  MB at 2,048 px, over the buckets' limit) and every client who sees it
+ *  downloads all of it (owner, 2026-12-10).
+ *  A 'logo' fits the same edge but keeps a PNG, for its transparency.
+ *  A 'document' (the detailed policy image) keeps a PNG, so its text stays
+ *  sharp. It is read top to bottom at full screen width, and can be
+ *  pinch-zoomed, so its width is what has to stay sharp: capping a long sheet
+ *  by its height left a 1,179 x 6,000 screenshot about 400 px wide, which
+ *  reads blurry at full width. */
+export type UploadImageShape = 'photo' | 'logo' | 'document';
 
 async function readLocalFileBytes(localUri: string): Promise<Uint8Array> {
   // Use expo-file-system to read the local file reliably on both iOS and Android.
@@ -338,16 +352,18 @@ async function readLocalFileBytes(localUri: string): Promise<Uint8Array> {
 }
 
 /**
- * A smaller copy of an oversized photo, or null to upload the original.
- * Only shrinks; an image already within MAX_UPLOAD_IMAGE_EDGE_PX is left
- * byte-for-byte alone, so it isn't recompressed for no gain. PNGs stay PNG
- * (logos rely on their transparency); everything else becomes JPEG. Any
- * failure falls back to the original, the same as before this existed:
- * a slow upload is better than a lost photo.
+ * A copy of the image at its upload size and format, or null to upload the
+ * original. Only shrinks, never enlarges. A JPEG photo, or a logo or
+ * document, already within its size is left byte-for-byte alone, so it isn't
+ * recompressed for no gain; a photo in any other format (a PNG screenshot or
+ * crop) becomes a JPEG even when it's small enough. A logo or document PNG
+ * stays PNG; everything else becomes JPEG. Any failure falls back to the
+ * original, the same as before this existed: a slow upload is better than a
+ * lost photo.
  *
  * Not a privacy control: re-encoding drops photo metadata (including GPS)
- * from the images it shrinks, but an image that is already small enough, or
- * that falls back to the original, keeps whatever metadata it had.
+ * from the images it re-saves, but an image left alone, or that falls back
+ * to the original, keeps whatever metadata it had.
  */
 async function shrinkImageForUpload(
   localUri: string,
@@ -359,28 +375,51 @@ async function shrinkImageForUpload(
     // the resize source so the file is only decoded once.
     const original = await ImageManipulator.manipulate(localUri).renderAsync();
     const { width, height } = original;
-    let target: { width: number } | { height: number };
+    let target: { width: number } | { height: number } | null = null;
     if (shape === 'document') {
       const scale = Math.min(MAX_UPLOAD_IMAGE_EDGE_PX / width, MAX_DOCUMENT_IMAGE_HEIGHT_PX / height);
-      if (scale >= 1) return null;
-      target = { width: Math.round(width * scale) };
-    } else {
-      if (Math.max(width, height) <= MAX_UPLOAD_IMAGE_EDGE_PX) return null;
+      if (scale < 1) target = { width: Math.round(width * scale) };
+    } else if (Math.max(width, height) > MAX_UPLOAD_IMAGE_EDGE_PX) {
       target = width >= height
         ? { width: MAX_UPLOAD_IMAGE_EDGE_PX }
         : { height: MAX_UPLOAD_IMAGE_EDGE_PX };
     }
-    const resized = await ImageManipulator.manipulate(original)
-      .resize(target)
-      .renderAsync();
-    const saved = await resized.saveAsync(
-      sniffedMime === 'image/png'
-        ? { format: SaveFormat.PNG }
-        : { format: SaveFormat.JPEG, compress: 0.8 },
+    const keepsPng = shape !== 'photo' && sniffedMime === 'image/png';
+    const needsJpeg = shape === 'photo' && sniffedMime !== 'image/jpeg';
+    if (!target && !needsJpeg) return null;
+    const sized = target
+      ? await ImageManipulator.manipulate(original).resize(target).renderAsync()
+      : original;
+    const saved = await sized.saveAsync(
+      keepsPng ? { format: SaveFormat.PNG } : { format: SaveFormat.JPEG, compress: 0.8 },
     );
     return saved.uri;
   } catch (error) {
-    logger.warn('[uploadToStorage] could not shrink image, uploading original:', error);
+    logger.warn('[uploadToStorage] could not resize or re-save image, uploading original:', error);
+    return null;
+  }
+}
+
+/**
+ * The image saved as a JPEG, smaller each time, until it fits under
+ * MAX_UPLOAD_BYTES; null if it can't be re-encoded. A backstop: photos are
+ * JPEG already, so in practice only a logo or document PNG that is still
+ * over the limit after shrinking comes here. The bucket would refuse it
+ * outright, so losing its transparency is the lesser cost. One under the
+ * limit never comes here.
+ */
+async function fitUnderUploadLimit(localUri: string): Promise<Uint8Array | null> {
+  try {
+    const image = await ImageManipulator.manipulate(localUri).renderAsync();
+    let bytes: Uint8Array | null = null;
+    for (const compress of OVER_LIMIT_JPEG_QUALITIES) {
+      const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress });
+      bytes = await readLocalFileBytes(saved.uri);
+      if (bytes.length <= MAX_UPLOAD_BYTES) break;
+    }
+    return bytes;
+  } catch (error) {
+    logger.warn('[uploadToStorage] could not re-encode an over-limit image:', error);
     return null;
   }
 }
@@ -397,6 +436,13 @@ export async function uploadToStorage(
   // them later downloads a few hundred KB rather than several MB.
   const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape);
   if (shrunkUri) bytes = await readLocalFileBytes(shrunkUri);
+
+  // Still over the buckets' limit (a huge logo or document PNG): send a JPEG
+  // of it rather than a file Storage will refuse.
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    const fitted = await fitUnderUploadLimit(shrunkUri ?? localUri);
+    if (fitted) bytes = fitted;
+  }
 
   // Content type comes from the bytes, never from the name. Only if the bytes
   // are unrecognisable do we fall back to reading the local URI's extension.
@@ -612,7 +658,8 @@ export async function saveProviderToSupabase(
     logoUrl = await uploadToStorage(
       'provider-logos',
       `${userId}/logo-${Date.now()}.jpg`,
-      data.logo
+      data.logo,
+      'logo',
     );
   }
 

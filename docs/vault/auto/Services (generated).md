@@ -218,7 +218,7 @@ _no named exports_
 _no named exports_
 
 ### `src/services/providerRegistrationService.ts`
-`geocodeAndValidateUkAddress` · `getCachedProviderData` · `loadProviderFromSupabase` · `loadProviderPolicies` · `MAX_DOCUMENT_IMAGE_HEIGHT_PX` · `MAX_UPLOAD_IMAGE_EDGE_PX` · `minutesToServiceDuration` · `patchCachedProviderBranding` · `providerRowToRegistrationData` · `saveProviderPolicies` · `saveProviderToSupabase` · `serviceDurationToMinutes` · `uploadToStorage`
+`geocodeAndValidateUkAddress` · `getCachedProviderData` · `loadProviderFromSupabase` · `loadProviderPolicies` · `MAX_DOCUMENT_IMAGE_HEIGHT_PX` · `MAX_UPLOAD_BYTES` · `MAX_UPLOAD_IMAGE_EDGE_PX` · `minutesToServiceDuration` · `patchCachedProviderBranding` · `providerRowToRegistrationData` · `saveProviderPolicies` · `saveProviderToSupabase` · `serviceDurationToMinutes` · `uploadToStorage`
 
 ### `src/services/pushNotificationService.ts`
 `isExpoGo` · `registerForPushNotifications` · `startExpoGoNotificationBridge` · `unregisterPushToken`
