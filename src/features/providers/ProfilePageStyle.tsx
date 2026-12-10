@@ -2432,7 +2432,10 @@ function PolicyRowsLayout({
 
   if (layout === "arcQuestions") {
     // Arc: the title big on the left, each policy a line that opens.
-    return <ArcQuestions title={PAGE_SECTION_TITLES.policies} rows={rows} ink={ink.text} sub={ink.sub} />;
+    // Arc's own titles hide Policies' so it can sit here beside the questions;
+    // under any other titles (a Custom page) the section already has one.
+    const title = palette.pageStyle?.heading === "arcCaps" ? PAGE_SECTION_TITLES.policies : null;
+    return <ArcQuestions title={title} rows={rows} ink={ink.text} sub={ink.sub} />;
   }
 
   if (layout === "bentoTiles") {

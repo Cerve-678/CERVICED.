@@ -5,7 +5,7 @@
 
 #generated
 
-**5164 functions** across **797 files**.
+**5165 functions** across **797 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
