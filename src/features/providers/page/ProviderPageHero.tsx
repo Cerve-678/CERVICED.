@@ -23,7 +23,6 @@ import {
   resolveProviderFontFamily,
   resolveProviderFontScale,
   resolveProviderNameLineHeight,
-  scriptNameBleed,
 } from "../../../constants/providerFonts";
 import type { ProviderStatKind } from "../../../types/database";
 import { slotsPillText } from "../../../utils/slotsRowText";
@@ -251,8 +250,6 @@ function ProviderPageHeroInner({
                   style={[
                     styles.providerDisplayName,
                     { color: heroText, ...nameStyle },
-                    // A script's loops reach past its letters: room so they aren't cut.
-                    scriptNameBleed(pageStyle.heroNameFont ? pickedFont : provider.brandFont, typeof nameStyle.fontSize === "number" ? nameStyle.fontSize : undefined),
                     heroIsDark && styles.heroTextShadow,
                   ]}
                 >
