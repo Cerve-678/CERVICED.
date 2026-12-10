@@ -3,13 +3,19 @@
 
 const mockJPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0];
 const mockPNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
-const mockToBase64 = (bytes: number[]) => Buffer.from(bytes).toString('base64');
+const mockToBase64 = (bytes: number[] | Uint8Array) => Buffer.from(bytes).toString('base64');
 
-const mockFiles: Record<string, number[]> = {};
+const mockFiles: Record<string, number[] | Uint8Array> = {};
 const mockSizes: Record<string, { width: number; height: number }> = {};
 const mockResizeCalls: Array<{ width?: number | null; height?: number | null }> = [];
 const mockSaveCalls: Array<{ format?: string; compress?: number }> = [];
-const mockState = { renderFails: false };
+const mockState = { renderFails: false, bigPngSaves: false };
+/** A PNG file of `size` bytes: the signature, then nothing. */
+const mockBigPNG = (size: number) => {
+  const bytes = new Uint8Array(size);
+  bytes.set(mockPNG);
+  return bytes;
+};
 
 jest.mock('expo-file-system/legacy', () => ({
   EncodingType: { Base64: 'base64' },
@@ -23,7 +29,7 @@ jest.mock('expo-image-manipulator', () => {
     saveAsync: jest.fn(async (options: { format?: string; compress?: number }) => {
       mockSaveCalls.push(options);
       const uri = `${source}.shrunk.${options.format}`;
-      mockFiles[uri] = options.format === 'png' ? mockPNG : mockJPEG;
+      mockFiles[uri] = options.format === 'png' ? (mockState.bigPngSaves ? mockBigPNG(6 * 1024 * 1024) : mockPNG) : mockJPEG;
       return { uri, width: size.width, height: size.height };
     }),
   });
@@ -64,6 +70,7 @@ jest.mock('expo-location', () => ({}));
 
 import {
   MAX_DOCUMENT_IMAGE_HEIGHT_PX,
+  MAX_UPLOAD_BYTES,
   MAX_UPLOAD_IMAGE_EDGE_PX,
   uploadToStorage,
 } from '../services/providerRegistrationService';
@@ -73,6 +80,7 @@ beforeEach(() => {
   mockResizeCalls.length = 0;
   mockSaveCalls.length = 0;
   mockState.renderFails = false;
+  mockState.bigPngSaves = false;
 });
 
 describe('uploadToStorage image shrinking', () => {
@@ -189,5 +197,49 @@ describe('uploadToStorage document images (the detailed policy image)', () => {
     expect(mockResizeCalls).toEqual([
       { width: Math.round(1179 * (MAX_DOCUMENT_IMAGE_HEIGHT_PX / 16384)) },
     ]);
+  });
+});
+
+describe('uploadToStorage stays under the buckets\' 5 MB limit', () => {
+  // Owner, 2026-12-10: a Branding background failed with "The object exceeded
+  // the maximum allowed size". The crop kept the photo a PNG, the shrink keeps
+  // PNGs as PNG, and a photo as a PNG at 2,048 px is often 6-12 MB.
+  it('matches the limit every image bucket has', () => {
+    expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
+  });
+
+  it('saves a PNG photo that is over the limit as a JPEG instead of sending it to be refused', async () => {
+    mockFiles['file:///cropped.png'] = mockBigPNG(MAX_UPLOAD_BYTES + 1);
+    mockSizes['file:///cropped.png'] = { width: 1290, height: 2000 };
+
+    await uploadToStorage('provider-backgrounds', 'u1/background.png', 'file:///cropped.png');
+
+    expect(mockResizeCalls).toEqual([]);
+    expect(mockSaveCalls).toEqual([{ format: 'jpeg', compress: 0.8 }]);
+    expect(mockUploaded[0]?.contentType).toBe('image/jpeg');
+    expect(mockUploaded[0]?.path).toBe('u1/background.jpg');
+    expect(mockUploaded[0]!.bytes.length).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
+  });
+
+  it('saves it as a JPEG when the shrunk PNG is still over the limit', async () => {
+    mockFiles['file:///huge.png'] = mockPNG;
+    mockSizes['file:///huge.png'] = { width: 4000, height: 3000 };
+    mockSizes['file:///huge.png.shrunk.png'] = { width: 2048, height: 1536 };
+    mockState.bigPngSaves = true;
+
+    await uploadToStorage('portfolio', 'u1/huge.png', 'file:///huge.png');
+
+    expect(mockSaveCalls).toEqual([{ format: 'png' }, { format: 'jpeg', compress: 0.8 }]);
+    expect(mockUploaded[0]?.contentType).toBe('image/jpeg');
+  });
+
+  it('leaves a PNG under the limit as it is, so a logo keeps its transparency', async () => {
+    mockFiles['file:///small-logo.png'] = mockBigPNG(MAX_UPLOAD_BYTES);
+    mockSizes['file:///small-logo.png'] = { width: 1000, height: 1000 };
+
+    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///small-logo.png');
+
+    expect(mockSaveCalls).toEqual([]);
+    expect(mockUploaded[0]?.contentType).toBe('image/png');
   });
 });

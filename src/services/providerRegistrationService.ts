@@ -313,6 +313,15 @@ export const MAX_UPLOAD_IMAGE_EDGE_PX = 2048;
  *  bitmap too big for the phone to hold (2,048 x 8,192 is about 64 MB). */
 export const MAX_DOCUMENT_IMAGE_HEIGHT_PX = 8192;
 
+/** The most bytes one upload may be: every image bucket's file_size_limit
+ *  (migration 20260904084643_bound_image_bucket_uploads). Storage refuses
+ *  anything bigger with "The object exceeded the maximum allowed size". */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+/** JPEG qualities tried, in order, on an upload that is still over
+ *  MAX_UPLOAD_BYTES after shrinking. */
+const OVER_LIMIT_JPEG_QUALITIES = [0.8, 0.6] as const;
+
 /** How an upload is shrunk. A 'photo' fits its longest side in
  *  MAX_UPLOAD_IMAGE_EDGE_PX. A 'document' (the detailed policy image) is read
  *  top to bottom at full screen width, and can be pinch-zoomed, so its width
@@ -385,6 +394,30 @@ async function shrinkImageForUpload(
   }
 }
 
+/**
+ * The image saved as a JPEG, smaller each time, until it fits under
+ * MAX_UPLOAD_BYTES; null if it can't be re-encoded. Only reached by an image
+ * still over the limit after shrinking (in practice a photo kept as a PNG,
+ * which at 2,048 px is often 6-12 MB): the bucket would refuse it outright,
+ * so losing a PNG's transparency is the lesser cost. A PNG under the limit,
+ * such as a logo, never comes here.
+ */
+async function fitUnderUploadLimit(localUri: string): Promise<Uint8Array | null> {
+  try {
+    const image = await ImageManipulator.manipulate(localUri).renderAsync();
+    let bytes: Uint8Array | null = null;
+    for (const compress of OVER_LIMIT_JPEG_QUALITIES) {
+      const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress });
+      bytes = await readLocalFileBytes(saved.uri);
+      if (bytes.length <= MAX_UPLOAD_BYTES) break;
+    }
+    return bytes;
+  } catch (error) {
+    logger.warn('[uploadToStorage] could not re-encode an over-limit image:', error);
+    return null;
+  }
+}
+
 export async function uploadToStorage(
   bucket: string,
   storagePath: string,
@@ -397,6 +430,13 @@ export async function uploadToStorage(
   // them later downloads a few hundred KB rather than several MB.
   const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape);
   if (shrunkUri) bytes = await readLocalFileBytes(shrunkUri);
+
+  // Still over the buckets' limit (a photo kept as a PNG): send a JPEG of it
+  // rather than a file Storage will refuse.
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    const fitted = await fitUnderUploadLimit(shrunkUri ?? localUri);
+    if (fitted) bytes = fitted;
+  }
 
   // Content type comes from the bytes, never from the name. Only if the bytes
   // are unrecognisable do we fall back to reading the local URI's extension.
