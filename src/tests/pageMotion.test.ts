@@ -43,8 +43,8 @@ describe('flipThroughPhotos', () => {
 });
 
 describe('intro and reveal in profile_theme', () => {
-  const withMotion = (intro: Parameters<typeof encodeThemeKey>[12], reveal: Parameters<typeof encodeThemeKey>[13]) =>
-    encodeThemeKey('app', undefined, undefined, undefined, 'arch', undefined, DEFAULT_CUSTOM_CHOICES, '', false, undefined, null, false, intro, reveal);
+  const withMotion = (intro: Parameters<typeof encodeThemeKey>[11], reveal: Parameters<typeof encodeThemeKey>[12]) =>
+    encodeThemeKey('app', undefined, undefined, undefined, 'arch', undefined, DEFAULT_CUSTOM_CHOICES, '', undefined, null, false, intro, reveal);
 
   it('writes nothing extra while both are off', () => {
     expect(withMotion(DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL)).toBe(encodeThemeKey('app', undefined, undefined, undefined, 'arch'));
@@ -65,8 +65,8 @@ describe('intro and reveal in profile_theme', () => {
   });
 
   it('keeps the sign-off and lettering beside them', () => {
-    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, DEFAULT_CUSTOM_CHOICES, '', true, 'lava', 'lower', true, 'nameWindow', 'rise');
-    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ styleExtra: true, motion: 'lava', nameCase: 'lower', selfies: true, intro: 'nameWindow', reveal: 'rise' }));
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, DEFAULT_CUSTOM_CHOICES, '', 'lava', 'lower', true, 'nameWindow', 'rise');
+    expect(parseThemeKey(key)).toEqual(expect.objectContaining({ pageStyle: 'typeset', motion: 'lava', nameCase: 'lower', selfies: true, intro: 'nameWindow', reveal: 'rise' }));
   });
 
   it('still finds them if another part is slotted in after the tenth', () => {

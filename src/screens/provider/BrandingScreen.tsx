@@ -186,12 +186,6 @@ export default function BrandingScreen({ navigation }: any) {
   const [monogramLetters, setMonogramLetters] = useState('');
   // The name's lettering (Name tab): AA, Ab or aa; null keeps the style's own.
   const [nameCase, setNameCase]               = useState<NameCase | null>(null);
-  // Each style's own on/off extra (Typeset's script titles), kept per style:
-  // trying another style and coming back keeps the choice, and one style's
-  // choice never switches another's on.
-  const [extras, setExtras]                 = useState<Partial<Record<PageStyleKey, boolean>>>({});
-  const styleExtra = !!extras[pageStyle];
-  const setStyleExtra = useCallback((on: boolean) => setExtras(prev => ({ ...prev, [pageStyle]: on })), [pageStyle]);
   // The selfie sign-off at the foot of the page, on any style (owner,
   // 2026-12-08: "add selfie stuff to all layouts"). It stays as it is when
   // the provider changes style.
@@ -283,13 +277,12 @@ export default function BrandingScreen({ navigation }: any) {
         setPreviewPolicyPages(policyImageUrls(cached.bookingPolicies));
         setPreviewPolicyEdges(policyImageEdges(cached.bookingPolicies));
         setPreviewRating(String(Number(cached.rating) || 0));
-        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, styleExtra: cachedStyleExtra, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal } = parseThemeKey(cached.profileTheme);
+        const { base, sheet, finish, shape, pageStyle: cachedPageStyle, policyLook: cachedPolicyLook, custom: cachedCustom, monogram: cachedMonogram, motion: cachedMotion, nameCase: cachedNameCase, selfies: cachedSelfies, intro: cachedIntro, reveal: cachedReveal } = parseThemeKey(cached.profileTheme);
         setCardShape(shape);
         setPageStyle(cachedPageStyle);
         setPolicyLook(cachedPolicyLook);
         setCustomChoices(cachedCustom);
         setMonogramLetters(cachedMonogram);
-        setExtras(cachedStyleExtra ? { [cachedPageStyle]: true } : {});
         setNameCase(cachedNameCase);
         setSelfies(cachedSelfies);
         setPageIntro(cachedIntro);
@@ -325,13 +318,12 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
-          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal } = parseThemeKey(data.profile_theme);
+          const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
           setPageStyle(savedPageStyle);
           setPolicyLook(savedPolicyLook);
           setCustomChoices(savedCustom);
           setMonogramLetters(savedMonogram);
-          setExtras(savedStyleExtra ? { [savedPageStyle]: true } : {});
           setNameCase(savedNameCase);
           setSelfies(savedSelfies);
           setPageIntro(savedIntro);
@@ -552,7 +544,7 @@ export default function BrandingScreen({ navigation }: any) {
         : preset?.tokens.gradient ?? [preset?.tokens.hero ?? SHEET_BG, sheetColor];
       const baseKey = isCustom ? encodeCustomTheme(customBackdrop, customCard, customAccent) : themeChoice;
 
-      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, heroMotion, nameCase, selfies, pageIntro, pageReveal);
+      const resolvedProfileTheme = encodeThemeKey(baseKey, sheetColor, heroFinish, cardShape, pageStyle, policyLook, customChoices, monogramLetters, heroMotion, nameCase, selfies, pageIntro, pageReveal);
 
       // Ticks "Choose your page style & colours" on the setup checklist.
       // Started alongside the real save and never fails it: a lost marker
@@ -607,7 +599,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, nameCase, selfies, pageIntro, pageReveal, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -624,7 +616,6 @@ export default function BrandingScreen({ navigation }: any) {
     policyLook,
     customChoices,
     monogramLetters,
-    styleExtra,
     heroMotion,
     nameCase,
     selfies,
@@ -820,42 +811,6 @@ export default function BrandingScreen({ navigation }: any) {
       </View>
     </View>
   );
-  // Typeset's section titles: its own heavy capitals, or Serenade's script
-  // in a pill (owner, 2026-12-02).
-  const sectionTitlesSection = pageStyle === 'typeset' ? (
-    // Typeset's section titles: its own heavy capitals, or Serenade's
-            // script in a pill (owner, 2026-12-02).
-            <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-    <Text style={[styles.sectionTitle, { color: P.text }]}>Section titles</Text>
-    <Text style={[styles.sectionSub, { color: P.sub }]}>
-      How the titles of your sections are written: About, Policies, Services and the rest.
-    </Text>
-    <View style={styles.titleChoiceRow}>
-      {([false, true] as const).map(script => {
-        const on = styleExtra === script;
-        return (
-          <TouchableOpacity
-            key={script ? 'script' : 'caps'}
-            style={[styles.titleChoice, { borderColor: on ? P.text : P.border, backgroundColor: P.surface }]}
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
-              setStyleExtra(script);
-            }}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={script ? 'Script, as on Serenade' : 'Heavy capitals'}
-          >
-            <Text style={[script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }]} numberOfLines={1}>
-              {script ? 'Book a Service' : 'BOOK A SERVICE'}
-            </Text>
-            <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{script ? 'Script' : 'Heavy capitals'}</Text>
-          </TouchableOpacity>
-        );
-      })}
-    </View>
-            </View>
-  ) : null;
   // The selfie sign-off at the foot of the page, on every style, off to
   // start with (owner, 2026-12-08: "can be optional", then "all layouts").
   const selfieSignOffSection = (
@@ -1378,7 +1333,6 @@ export default function BrandingScreen({ navigation }: any) {
             />
           )}
 
-          {part === 'layout' && sectionTitlesSection}
           {part === 'layout' && selfieSignOffSection}
           {part === 'layout' && pageMotionSections}
 
@@ -1689,8 +1643,6 @@ const styles = StyleSheet.create({
   portraitAction: { fontFamily: 'BakbakOne-Regular', fontSize: 14 },
   titleChoiceRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
   titleChoice: { flex: 1, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', gap: 4 },
-  titleChoiceCaps: { fontFamily: 'Archivo-ExtraBold', fontSize: 13 },
-  titleChoiceScript: { fontFamily: 'GreatVibes_400Regular', fontSize: 20, lineHeight: 26, paddingHorizontal: 4 },
   titleChoiceLabel: { fontSize: 11 },
   nameCaseSample: { fontFamily: 'Archivo-ExtraBold', fontSize: 22, letterSpacing: 1 },
   monogramInput: {

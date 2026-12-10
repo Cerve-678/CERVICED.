@@ -26,35 +26,31 @@ describe('moving background in profile_theme', () => {
 
   it('leaves the stored value exactly as it was when the background is still', () => {
     expect(encodeThemeKey('clay', SHEET_BG)).toBe('clay');
-    expect(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'none'))
+    expect(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'none'))
       .toBe(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch'));
   });
 
   it('round-trips each motion on a plain page', () => {
     for (const { key } of HERO_MOTIONS) {
-      expect(parseThemeKey(encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'classic', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, key)).motion).toBe(key);
+      expect(parseThemeKey(encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'classic', 'melt', DEFAULT_CUSTOM_CHOICES, '', key)).motion).toBe(key);
     }
   });
 
-  it('keeps Monogram letters, Typeset script titles and Custom picks beside it', () => {
-    const mono = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', false, 'lava'));
+  it('keeps Monogram letters and Custom picks beside it', () => {
+    const mono = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', 'lava'));
     expect(mono.monogram).toBe('AB');
     expect(mono.motion).toBe('lava');
 
-    const typeset = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', true, 'sparkle'));
-    expect(typeset.styleExtra).toBe(true);
-    expect(typeset.motion).toBe('sparkle');
-
-    const custom = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'custom', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'flow'));
+    const custom = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'custom', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'flow'));
     expect(custom.custom).toEqual(DEFAULT_CUSTOM_CHOICES);
     expect(custom.motion).toBe('flow');
   });
 
   it('reads the same as before in a build that only knows the first seven parts', () => {
     const cases: Parameters<typeof encodeThemeKey>[] = [
-      ['garnet', '#F7E1E6', 'bloom', 'square', 'classic', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'bubbles'],
-      ['garnet', SHEET_BG, 'blend', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', false, 'butterfly'],
-      ['garnet', SHEET_BG, 'sheen', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', true, 'bokeh'],
+      ['garnet', '#F7E1E6', 'bloom', 'square', 'classic', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'bubbles'],
+      ['garnet', SHEET_BG, 'blend', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', 'butterfly'],
+      ['garnet', SHEET_BG, 'sheen', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'bokeh'],
     ];
     for (const args of cases) {
       const key = encodeThemeKey(...args);

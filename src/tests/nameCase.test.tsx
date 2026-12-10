@@ -47,14 +47,14 @@ describe('letterName', () => {
 describe('the pick in profile_theme', () => {
   it('leaves the stored value exactly as it was when nothing is picked', () => {
     expect(encodeThemeKey('clay', SHEET_BG)).toBe('clay');
-    expect(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'none', null))
+    expect(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'none', null))
       .toBe(encodeThemeKey('clay', '#F8ECF0', 'glow', 'square', 'arch'));
     expect(parseThemeKey('clay|#F8ECF0|glow|square|arch').nameCase).toBeNull();
   });
 
   it('round-trips each pick as a ninth part, beside the other parts', () => {
     for (const pick of NAME_CASES) {
-      const key = encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', false, 'lava', pick);
+      const key = encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'monogram', 'melt', DEFAULT_CUSTOM_CHOICES, 'AB', 'lava', pick);
       expect(key.split('|')).toHaveLength(9);
       const parts = parseThemeKey(key);
       expect(parts.nameCase).toBe(pick);
@@ -65,14 +65,14 @@ describe('the pick in profile_theme', () => {
   });
 
   it('keeps a still background still when only the pick is written', () => {
-    const parts = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'gazette', 'melt', DEFAULT_CUSTOM_CHOICES, '', false, 'none', 'lower'));
+    const parts = parseThemeKey(encodeThemeKey('garnet', SHEET_BG, 'blend', 'rounded', 'gazette', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'none', 'lower'));
     expect(parts.motion).toBe('none');
     expect(parts.pageStyle).toBe('gazette');
     expect(parts.nameCase).toBe('lower');
   });
 
   it('reads the same eight parts in a build from before the pick', () => {
-    const key = encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', true, 'bokeh', 'asWritten');
+    const key = encodeThemeKey('garnet', '#F7E1E6', 'bloom', 'rounded', 'typeset', 'melt', DEFAULT_CUSTOM_CHOICES, '', 'bokeh', 'asWritten');
     const older = key.split('|').slice(0, 8).join('|');
     const { nameCase: _ignored, ...rest } = parseThemeKey(key);
     const { nameCase: none, ...olderRest } = parseThemeKey(older);
@@ -81,7 +81,7 @@ describe('the pick in profile_theme', () => {
   });
 
   it('rides on the page style', () => {
-    expect(getPageStyle('gazette', undefined, undefined, false, 'asWritten').nameCase).toBe('asWritten');
+    expect(getPageStyle('gazette', undefined, undefined, 'asWritten').nameCase).toBe('asWritten');
     expect(getPageStyle('gazette').nameCase).toBeUndefined();
   });
 });
@@ -108,7 +108,7 @@ describe('the tops that set the name themselves', () => {
   it('draws Gazette\'s headline as written once Ab is picked, in capitals before', () => {
     const top = (nameCase: 'asWritten' | null) => render(
       <ProfileHeroLayout
-        pageStyle={getPageStyle('gazette', undefined, undefined, false, nameCase)}
+        pageStyle={getPageStyle('gazette', undefined, undefined, nameCase)}
         name="McKenzie Lashes" kicker="" location="Hackney, London"
         heroText="#111111" heroSub="#555555" heroIsDark={false}
         renderLogo={() => <View testID="logo" />}
