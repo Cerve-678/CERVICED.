@@ -738,7 +738,7 @@ export const providerProfile = {
   'providerProfile.ui.pageIntroNone': "None",
   'providerProfile.ui.pageIntroNoneHelp': "Your page opens just as it is.",
   'providerProfile.ui.pageIntroNameWindow': "Name window",
-  'providerProfile.ui.pageIntroNameWindowHelp': "Your colours show through one big word of your name, which rushes forward and opens onto your page.",
+  'providerProfile.ui.pageIntroNameWindowHelp': "Your colours show through your name, which rushes forward and opens onto your page.",
   'providerProfile.ui.pageIntroMarquee': "Marquee",
   'providerProfile.ui.pageIntroMarqueeHelp': "Your name runs across the screen in slanted ribbons, then they lift away.",
   'providerProfile.ui.pageIntroFlipThrough': "Flip-through",

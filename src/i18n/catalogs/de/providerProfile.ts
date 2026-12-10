@@ -735,7 +735,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.pageIntroNone': "Keins",
   'providerProfile.ui.pageIntroNoneHelp': "Deine Seite öffnet sich einfach so, wie sie ist.",
   'providerProfile.ui.pageIntroNameWindow': "Namensfenster",
-  'providerProfile.ui.pageIntroNameWindowHelp': "Deine Farben scheinen durch ein großes Wort deines Namens, das auf dich zukommt und sich zu deiner Seite öffnet.",
+  'providerProfile.ui.pageIntroNameWindowHelp': "Deine Farben scheinen durch deinen Namen, der auf dich zukommt und sich zu deiner Seite öffnet.",
   'providerProfile.ui.pageIntroMarquee': "Laufband",
   'providerProfile.ui.pageIntroMarqueeHelp': "Dein Name läuft in schrägen Bändern über den Bildschirm, dann heben sie sich weg.",
   'providerProfile.ui.pageIntroFlipThrough': "Durchblättern",
