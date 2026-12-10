@@ -1933,6 +1933,10 @@ export function serviceCardSurface(
     // Blur: each service a row on the page over a fine rule in the ink.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: blurRule(colours.sheet), marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "priceTable") {
+    // Custom's Table: each service a line of the table on the page, a fine rule under it.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: sheetInk(colours.sheet).border, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "arcPlans") {
     // Arc: three across like price plans, each a card with a fine edge.
     return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };

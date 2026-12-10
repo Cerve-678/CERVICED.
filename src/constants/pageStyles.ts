@@ -552,6 +552,8 @@ export type ServiceLayout =
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
   | 'bentoMenu' // each service in full in a rounded outlined tile, "1/" over the name in condensed capitals of their colour (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
+  | 'zigzag'  // one across: a bigger photo that swaps sides row by row, the number in italics over the name, an outline Book (Custom's Zigzag)
+  | 'priceTable' // no photos: Service, Time and Price headings once, then each service a line in those columns, a fine rule between (Custom's Table)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
