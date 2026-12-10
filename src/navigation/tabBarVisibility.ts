@@ -39,8 +39,14 @@ export const QUICK_ACCESS_ROUTES: readonly string[] = [
  * its rows open (owner, 2026-12-02: no bottom nav there).
  * The Loyalty card, opened from My Profile and from Promotions; its Save sits
  * at the foot of the screen (owner, 2026-12-09: hide the bottom nav there).
+ * Deposits & rules (Policies), Analytics, Schedule (Scheduling) and
+ * Availability (ProviderSchedule), opened from My Profile and elsewhere
+ * (owner, 2026-12-10: no bottom nav on these).
  */
-export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = ['Branding', 'Payments', 'ProviderChat', 'SetupChecklist', 'LoyaltyCard'];
+export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = [
+  'Branding', 'Payments', 'ProviderChat', 'SetupChecklist', 'LoyaltyCard',
+  'Policies', 'Analytics', 'Scheduling', 'ProviderSchedule',
+];
 
 /**
  * Whether the bottom nav is hidden on `tab` when its stack holds `stack`
