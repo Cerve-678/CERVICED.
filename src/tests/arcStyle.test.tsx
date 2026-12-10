@@ -10,6 +10,7 @@ import {
   arcDay,
   arcLede,
   arcNameLines,
+  ARC_NAME_PITCH,
   ARC_NAME_SPACING,
   arcPhotoPlaces,
 } from '../features/providers/heroes/ArcHero';
@@ -73,6 +74,11 @@ describe('Arc (owner, 2026-12-09, after the Pixel Rebels site)', () => {
 
   it('spaces the letters of the name a little apart (owner, 2026-12-09)', () => {
     expect(ARC_NAME_SPACING).toBeGreaterThan(0);
+  });
+
+  it('leaves a little air between the lines of a two-line name (owner, 2026-12-10)', () => {
+    // Anton's capitals are 0.859 of the size tall; the gap is what the pitch leaves over.
+    expect(ARC_NAME_PITCH - 0.859).toBeGreaterThanOrEqual(0.15);
   });
 
   it("gives each line of the name Anton's full height, so the tops of its capitals are never cut", () => {
