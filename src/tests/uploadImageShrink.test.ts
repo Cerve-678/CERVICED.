@@ -104,11 +104,11 @@ describe('uploadToStorage image shrinking', () => {
     expect(mockResizeCalls).toEqual([{ height: MAX_UPLOAD_IMAGE_EDGE_PX }]);
   });
 
-  it('keeps a PNG as PNG so a logo keeps its transparency', async () => {
+  it('keeps a logo PNG as PNG so it keeps its transparency', async () => {
     mockFiles['file:///logo.png'] = mockPNG;
     mockSizes['file:///logo.png'] = { width: 3000, height: 3000 };
 
-    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///logo.png');
+    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///logo.png', 'logo');
 
     expect(mockSaveCalls).toEqual([{ format: 'png' }]);
     expect(mockUploaded[0]?.contentType).toBe('image/png');
@@ -200,16 +200,14 @@ describe('uploadToStorage document images (the detailed policy image)', () => {
   });
 });
 
-describe('uploadToStorage stays under the buckets\' 5 MB limit', () => {
+describe('uploadToStorage picks the format by what the image is for', () => {
   // Owner, 2026-12-10: a Branding background failed with "The object exceeded
-  // the maximum allowed size". The crop kept the photo a PNG, the shrink keeps
-  // PNGs as PNG, and a photo as a PNG at 2,048 px is often 6-12 MB.
-  it('matches the limit every image bucket has', () => {
-    expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
-  });
-
-  it('saves a PNG photo that is over the limit as a JPEG instead of sending it to be refused', async () => {
-    mockFiles['file:///cropped.png'] = mockBigPNG(MAX_UPLOAD_BYTES + 1);
+  // the maximum allowed size". A photo kept as a PNG at 2,048 px is often
+  // 6-12 MB, over the buckets' 5 MB, and one under it still costs every
+  // client who sees it several MB. Photos are JPEG; only a logo (its
+  // transparency) and a document (its text) keep a PNG.
+  it('uploads a PNG photo as a JPEG even when it is already small enough', async () => {
+    mockFiles['file:///cropped.png'] = mockBigPNG(4 * 1024 * 1024);
     mockSizes['file:///cropped.png'] = { width: 1290, height: 2000 };
 
     await uploadToStorage('provider-backgrounds', 'u1/background.png', 'file:///cropped.png');
@@ -218,26 +216,63 @@ describe('uploadToStorage stays under the buckets\' 5 MB limit', () => {
     expect(mockSaveCalls).toEqual([{ format: 'jpeg', compress: 0.8 }]);
     expect(mockUploaded[0]?.contentType).toBe('image/jpeg');
     expect(mockUploaded[0]?.path).toBe('u1/background.jpg');
-    expect(mockUploaded[0]!.bytes.length).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
   });
 
-  it('saves it as a JPEG when the shrunk PNG is still over the limit', async () => {
+  it('shrinks a big PNG photo and saves it as a JPEG in one pass', async () => {
+    mockFiles['file:///shot.png'] = mockPNG;
+    mockSizes['file:///shot.png'] = { width: 3000, height: 4000 };
+
+    await uploadToStorage('portfolio', 'u1/shot.png', 'file:///shot.png');
+
+    expect(mockResizeCalls).toEqual([{ height: MAX_UPLOAD_IMAGE_EDGE_PX }]);
+    expect(mockSaveCalls).toEqual([{ format: 'jpeg', compress: 0.8 }]);
+    expect(mockUploaded[0]?.contentType).toBe('image/jpeg');
+  });
+
+  it('leaves a small logo PNG untouched', async () => {
+    mockFiles['file:///small-logo.png'] = mockPNG;
+    mockSizes['file:///small-logo.png'] = { width: 1000, height: 1000 };
+
+    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///small-logo.png', 'logo');
+
+    expect(mockSaveCalls).toEqual([]);
+    expect(mockUploaded[0]?.contentType).toBe('image/png');
+  });
+
+  it('keeps a document screenshot a PNG so its text stays sharp', async () => {
+    mockFiles['file:///sheet.png'] = mockPNG;
+    mockSizes['file:///sheet.png'] = { width: 4000, height: 6000 };
+
+    await uploadToStorage('portfolio', 'u1/sheet.png', 'file:///sheet.png', 'document');
+
+    expect(mockSaveCalls).toEqual([{ format: 'png' }]);
+    expect(mockUploaded[0]?.contentType).toBe('image/png');
+  });
+});
+
+describe('uploadToStorage stays under the buckets\' 5 MB limit', () => {
+  it('matches the limit every image bucket has (supabase/tests/database/storage_bucket_limits.sql checks the buckets)', () => {
+    expect(MAX_UPLOAD_BYTES).toBe(5 * 1024 * 1024);
+  });
+
+  it('saves a logo or document that is still over the limit as a JPEG instead of sending it to be refused', async () => {
     mockFiles['file:///huge.png'] = mockPNG;
     mockSizes['file:///huge.png'] = { width: 4000, height: 3000 };
     mockSizes['file:///huge.png.shrunk.png'] = { width: 2048, height: 1536 };
     mockState.bigPngSaves = true;
 
-    await uploadToStorage('portfolio', 'u1/huge.png', 'file:///huge.png');
+    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///huge.png', 'logo');
 
     expect(mockSaveCalls).toEqual([{ format: 'png' }, { format: 'jpeg', compress: 0.8 }]);
     expect(mockUploaded[0]?.contentType).toBe('image/jpeg');
+    expect(mockUploaded[0]!.bytes.length).toBeLessThanOrEqual(MAX_UPLOAD_BYTES);
   });
 
-  it('leaves a PNG under the limit as it is, so a logo keeps its transparency', async () => {
-    mockFiles['file:///small-logo.png'] = mockBigPNG(MAX_UPLOAD_BYTES);
-    mockSizes['file:///small-logo.png'] = { width: 1000, height: 1000 };
+  it('leaves a logo PNG of exactly the limit as it is', async () => {
+    mockFiles['file:///edge-logo.png'] = mockBigPNG(MAX_UPLOAD_BYTES);
+    mockSizes['file:///edge-logo.png'] = { width: 1000, height: 1000 };
 
-    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///small-logo.png');
+    await uploadToStorage('provider-logos', 'u1/logo.png', 'file:///edge-logo.png', 'logo');
 
     expect(mockSaveCalls).toEqual([]);
     expect(mockUploaded[0]?.contentType).toBe('image/png');
