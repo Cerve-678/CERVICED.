@@ -1947,8 +1947,8 @@ function ProfileHeroLayoutBody({
       return <HazeHero name={name} heroText={heroText} heroSub={heroSub} details={details} />;
 
     case "glamTop":
-      // Glam: the name in silver Lobster script with a glint (heroes/GlamHero).
-      return <GlamHero name={name} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+      // Glam: the name in Lobster, in the colour of its "Tag me." line (heroes/GlamHero).
+      return <GlamHero name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
 
     case "signpostTop":
       // Signpost: their photo across the page, the name over its foot in thin
