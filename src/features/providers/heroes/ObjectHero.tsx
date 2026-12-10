@@ -27,6 +27,7 @@ import { StyleSheet, Text, View, type LayoutChangeEvent, type TextStyle } from "
 import { balancedLines } from "./ChromeText";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The biggest the name is drawn. */
 const MAX_SIZE = 168;
@@ -154,7 +155,7 @@ export function ObjectHero({
                 style={
                   line.script
                     ? [styles.script, scriptStyle, { color: heroText }]
-                    : [styles.big, lineStyle, { color: heroText }, pickedFont]
+                    : withScriptRoom([styles.big, lineStyle, { color: heroText }, pickedFont])
                 }
                 numberOfLines={1}
               >

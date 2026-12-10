@@ -1,0 +1,50 @@
+import { StyleSheet, type TextStyle } from 'react-native';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { scriptRoom, withScriptRoom } from '../features/providers/heroes/scriptRoom';
+
+const flat = (style: Parameters<typeof withScriptRoom>[0]): TextStyle => StyleSheet.flatten(withScriptRoom(style)) ?? {};
+
+describe('room round a name in a handwritten script (owner, 2026-12-10: "the N etc in pinyon script")', () => {
+  it('gives Pinyon\'s loops room on every side and takes it back, so the name does not move', () => {
+    const style = flat({ fontFamily: 'PinyonScript_400Regular', fontSize: 40 });
+    const room = scriptRoom('PinyonScript_400Regular', 40)!;
+    // Pinyon's last "d" reaches 0.32 of the size past its own width.
+    expect(room.across).toBeGreaterThanOrEqual(Math.ceil(40 * 0.32));
+    expect(style).toMatchObject({
+      paddingLeft: room.across, marginLeft: -room.across,
+      paddingRight: room.across, marginRight: -room.across,
+      paddingTop: room.down, marginTop: -room.down,
+      paddingBottom: room.down, marginBottom: -room.down,
+    });
+  });
+
+  it('adds to the padding and margins a top already sets instead of replacing them', () => {
+    // Headline pulls its name up with its own margins; Neon pads for its glow.
+    const style = flat([{ fontFamily: 'PinyonScript_400Regular', fontSize: 50, marginTop: -18, paddingHorizontal: 18 }]);
+    const room = scriptRoom('PinyonScript_400Regular', 50)!;
+    expect(style.marginTop).toBe(-18 - room.down);
+    expect(style.paddingLeft).toBe(18 + room.across);
+    expect(style.marginLeft).toBe(-room.across);
+  });
+
+  it('leaves every font that is not a Signature script exactly as it was', () => {
+    const plain = { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 40 };
+    expect(withScriptRoom(plain)).toBe(plain);
+    expect(scriptRoom('Anton-Regular', 40)).toBeNull();
+    expect(scriptRoom('PinyonScript_400Regular', undefined)).toBeNull();
+  });
+
+  it('is on every top that letters the name in a picked font, not only Slate and Halo', () => {
+    const dir = join(__dirname, '../features/providers');
+    const files = ['ProfileHero.tsx', 'page/ProviderPageHero.tsx', 'ProfileStylePreview.tsx', 'heroes/StatementHero.tsx', 'heroes/CrossoverHero.tsx', 'heroes/HeadlineHero.tsx', 'heroes/TornHero.tsx', 'heroes/NameLineHero.tsx'];
+    for (const file of files) {
+      expect(readFileSync(join(dir, file), 'utf8')).toContain('withScriptRoom(');
+    }
+    // Every Text in ProfileHero drawn in the picked font gets the room.
+    const hero = readFileSync(join(dir, 'ProfileHero.tsx'), 'utf8');
+    const lines = hero.split('\n').filter(line => line.includes('style={') && line.includes('pickedName('));
+    expect(lines.length).toBeGreaterThan(10);
+    for (const line of lines) expect(line).toContain('withScriptRoom(');
+  });
+});

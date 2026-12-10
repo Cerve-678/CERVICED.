@@ -27,6 +27,7 @@ import { GlowText } from "./NeonHero";
 import { blend, withAlpha } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /**
  * The accent as a neon colour: the same hue, pushed bright and saturated, so
@@ -158,7 +159,7 @@ export function ChromeHero({
             The padding gives the glow room: iOS cuts a text shadow off at the
             text's own box, which shows as a square of colour round the name. */}
         <GlowText
-          style={[styles.caps, { fontSize: capsSize, lineHeight: Math.round(capsSize * 1.2) }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
+          style={withScriptRoom([styles.caps, { fontSize: capsSize, lineHeight: Math.round(capsSize * 1.2) }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null])}
           tube={tube}
           glow={glow}
           strength={heroIsDark ? 0.7 : 0.4}

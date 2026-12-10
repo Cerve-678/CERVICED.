@@ -23,7 +23,6 @@ import {
   resolveProviderFontFamily,
   resolveProviderFontScale,
   resolveProviderNameLineHeight,
-  scriptNameBleed,
 } from "../../../constants/providerFonts";
 import type { ProviderStatKind } from "../../../types/database";
 import { slotsPillText } from "../../../utils/slotsRowText";
@@ -50,6 +49,7 @@ import type { HeroPhotoFrames } from "../HeroPhoto";
 import { heroTopPadding } from "./heroTopPadding";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { withScriptRoom } from "../heroes/scriptRoom";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -248,13 +248,11 @@ function ProviderPageHeroInner({
               {/* Name + verified */}
               <View style={styles.providerNameRow}>
                 <Text
-                  style={[
+                  style={withScriptRoom([
                     styles.providerDisplayName,
                     { color: heroText, ...nameStyle },
-                    // A script's loops reach past its letters: room so they aren't cut.
-                    scriptNameBleed(pageStyle.heroNameFont ? pickedFont : provider.brandFont, typeof nameStyle.fontSize === "number" ? nameStyle.fontSize : undefined),
                     heroIsDark && styles.heroTextShadow,
-                  ]}
+                  ])}
                 >
                   {letterName(provider.displayName, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>

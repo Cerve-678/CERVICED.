@@ -98,6 +98,7 @@ import { PageIntroOverlay } from '../../features/providers/page/motion/PageIntro
 import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { withScriptRoom } from '../../features/providers/heroes/scriptRoom';
 
 const LIGHT = {
   bg: '#F5F1EC', surface: '#EDE8E2', card: '#FFFFFF',
@@ -1060,7 +1061,7 @@ export default function BrandingScreen({ navigation }: any) {
                   of these words, not behind them. */}
               <View style={styles.previewWords} onLayout={e => { const { x, width } = e.nativeEvent.layout; const right = Math.ceil(x + width); setPreviewWordsRight(prev => (prev === right ? prev : right)); }}>
               <View style={[styles.previewAccentChip, { backgroundColor: accentColor }]}>
-                <Text style={[styles.previewAccentLabel, { color: accentInk }]}>{tr('providerProfile.themePicker.accent')}</Text>
+                <Text style={withScriptRoom([styles.previewAccentLabel, { color: accentInk }])}>{tr('providerProfile.themePicker.accent')}</Text>
               </View>
               <Text style={[styles.previewName, { fontFamily: resolveProviderFontFamily(brandFont), fontSize: 20 * resolveProviderFontScale(brandFont), color: previewInk }, !previewOnLight && styles.previewShadow]}>{tr('providerProfile.branding.previewName')}</Text>
               <Text style={[styles.previewSub, { color: previewInk, opacity: 0.75 }]}>{tr('providerProfile.branding.previewSub')}</Text>
