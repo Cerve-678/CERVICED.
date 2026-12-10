@@ -5,7 +5,7 @@
 
 #generated
 
-**5160 functions** across **797 files**.
+**5161 functions** across **797 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -543,7 +543,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen

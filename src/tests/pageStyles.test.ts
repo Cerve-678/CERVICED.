@@ -81,7 +81,7 @@ describe('page style in the stored theme key', () => {
     const key = encodeThemeKey('blush', '#F8ECF0', 'glow', 'square', 'arch');
     expect(key).toBe('blush|#F8ECF0|glow|square|arch');
     expect(parseThemeKey(key)).toEqual({
-      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', motion: 'none', nameCase: null, selfies: false, intro: 'none', reveal: 'still',
+      base: 'blush', sheet: '#F8ECF0', finish: 'glow', shape: 'square', pageStyle: 'arch', policyLook: 'melt', custom: DEFAULT_CUSTOM_CHOICES, monogram: '', styleExtra: false, motion: 'none', nameCase: null, selfies: false, intro: 'none', reveal: 'still',
     });
   });
 
@@ -1738,16 +1738,30 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
   });
 });
 
-describe('Typeset\'s section titles are always its heavy capitals (owner, 2026-12-10: the script choice taken out)', () => {
-  it('reads a page saved with the old script choice as Typeset\'s own capitals', () => {
-    const saved = `app|${SHEET_BG}|blend|rounded|typeset|melt|script`;
-    expect(parseThemeKey(saved).pageStyle).toBe('typeset');
-    const provider = { ...samplePageProvider('typeset'), profileTheme: saved };
-    expect(buildProviderPagePalette(provider as never).pageStyle.heading).toBe('heavyCaps');
+describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
+  it('saves the choice in the theme key on Typeset only, and reads it back', () => {
+    const key = encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true);
+    expect(key.split('|')[6]).toBe('script');
+    expect(parseThemeKey(key).styleExtra).toBe(true);
+    expect(parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'typeset')).styleExtra).toBe(false);
+    // Any other style ignores it, and Monogram's letters are never read as it.
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'collage', undefined, undefined, undefined, true)).not.toContain('script');
+    expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|monogram|melt|script`).styleExtra).toBe(false);
   });
 
-  it('writes no seventh part for Typeset', () => {
-    expect(encodeThemeKey('app', undefined, undefined, undefined, 'typeset')).toBe(`app|${SHEET_BG}|blend|rounded|typeset`);
+  it('swaps Typeset\'s heavy caps for Serenade\'s script pill and leaves the rest of the page as it was', () => {
+    const plain = getPageStyle('typeset');
+    const script = getPageStyle('typeset', undefined, undefined, true);
+    expect(plain.heading).toBe('heavyCaps');
+    expect(script.heading).toBe(getPageStyle('serenade').heading);
+    expect({ ...script, heading: plain.heading }).toEqual(plain);
+    // Other styles keep their own titles whatever is passed.
+    expect(getPageStyle('collage', undefined, undefined, true).heading).toBe('heavyCaps');
+  });
+
+  it('reaches the page through the palette', () => {
+    const provider = { ...samplePageProvider('typeset'), profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'typeset', undefined, undefined, undefined, true) };
+    expect(buildProviderPagePalette(provider as never).pageStyle.heading).toBe('scriptTab');
   });
 });
 
@@ -1967,7 +1981,7 @@ describe('Letterhead (owner, 2026-12-04: "d should be a different branding templ
 describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
   it('saves the selfie sign-off on any style as its own tenth part, and reads it back', () => {
     const on = (style: Parameters<typeof encodeThemeKey>[4]) =>
-      encodeThemeKey('app', undefined, undefined, undefined, style, undefined, undefined, undefined, undefined, null, true);
+      encodeThemeKey('app', undefined, undefined, undefined, style, undefined, undefined, undefined, false, undefined, null, true);
     for (const style of ['classic', 'latte', 'outline', 'monogram'] as const) {
       expect(on(style).split('|')[9]).toBe('selfies');
       expect(parseThemeKey(on(style)).selfies).toBe(true);
@@ -1976,32 +1990,36 @@ describe('Outline (owner, 2026-12-08: the lash artist booking site)', () => {
   });
 
   it('keeps every other part as it was when the sign-off is on', () => {
-    const key = encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, 'lava', 'asWritten', true);
+    const key = encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true, 'lava', 'asWritten', true);
     const parts = parseThemeKey(key);
-    expect(parts).toEqual(expect.objectContaining({ sheet: '#222222', pageStyle: 'typeset', policyLook: 'story', motion: 'lava', nameCase: 'asWritten', selfies: true }));
+    expect(parts).toEqual(expect.objectContaining({ sheet: '#222222', pageStyle: 'typeset', policyLook: 'story', styleExtra: true, motion: 'lava', nameCase: 'asWritten', selfies: true }));
     // Off, the key is exactly what it was before the sign-off existed.
-    expect(encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story')).toBe(`app|#222222|blend|rounded|typeset|story`);
+    expect(encodeThemeKey('app', '#222222', undefined, undefined, 'typeset', 'story', undefined, undefined, true)).toBe(`app|#222222|blend|rounded|typeset|story|script`);
   });
 
   it('keeps the name\'s lettering in the ninth part whether or not the sign-off is on', () => {
-    const both = parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, undefined, 'lower', true));
+    const both = parseThemeKey(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, 'lower', true));
     expect(both).toEqual(expect.objectContaining({ nameCase: 'lower', selfies: true }));
-    const signOffOnly = encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, undefined, null, true);
+    const signOffOnly = encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, null, true);
     expect(parseThemeKey(signOffOnly).nameCase).toBeNull();
-    expect(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, undefined, 'lower')).not.toContain('selfies');
+    expect(encodeThemeKey('app', undefined, undefined, undefined, 'classic', undefined, undefined, undefined, false, undefined, 'lower')).not.toContain('selfies');
   });
 
   it('still reads an Outline page saved with the sign-off before it went to every style', () => {
     const parts = parseThemeKey(`app|${SHEET_BG}|blend|rounded|outline|melt|selfies`);
     expect(parts.selfies).toBe(true);
+    expect(parts.styleExtra).toBe(false);
     expect(parseThemeKey(`app|${SHEET_BG}|blend|rounded|typeset|melt|selfies`).selfies).toBe(false);
   });
 
   it('shows the sign-off on any style only when it is switched on', () => {
     for (const key of ['classic', 'latte', 'outline', 'typeset']) {
       expect(getPageStyle(key).selfieSignOff).toBeFalsy();
-      expect(getPageStyle(key, undefined, undefined, null, true).selfieSignOff).toBe(true);
+      expect(getPageStyle(key, undefined, undefined, false, null, true).selfieSignOff).toBe(true);
     }
+    // Typeset's own extra is its script titles, never the sign-off.
+    expect(getPageStyle('typeset', undefined, undefined, true).selfieSignOff).toBeFalsy();
+    expect(getPageStyle('outline', undefined, undefined, true).selfieSignOff).toBeFalsy();
   });
 
   it('has no content area: the sections sit on the page\'s own colour', () => {

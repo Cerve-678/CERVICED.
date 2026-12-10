@@ -1455,16 +1455,19 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
-export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, nameCase: NameCase | null = null, selfies = false): PageStyle {
-  const style = baseStyleFor(key, custom, monogram);
+export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
+  const style = baseStyleFor(key, custom, monogram, styleExtra);
   const lettered = nameCase ? { ...style, nameCase } : style;
   // Branding → Layout's selfie sign-off, on any style (owner, 2026-12-08).
   return selfies ? { ...lettered, selfieSignOff: true } : lettered;
 }
 
-function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined): PageStyle {
+function baseStyleFor(key: string | null | undefined, custom: CustomChoices | undefined, monogram: string | undefined, styleExtra: boolean): PageStyle {
   if (key === 'custom') return customPageStyle(custom ?? DEFAULT_CUSTOM_CHOICES);
   const style = PAGE_STYLES.find(s => s.key === key) ?? PAGE_STYLES[0]!;
+  // Typeset can take Serenade's script titles in place of its heavy caps
+  // (owner, 2026-12-02: "the Serenade text choice for the sections").
+  if (style.key === 'typeset' && styleExtra) return { ...style, heading: 'scriptTab' };
   const letters = takesMonogramLetters(style.key) ? cleanMonogramLetters(monogram) : '';
   return letters ? { ...style, monogramLetters: letters } : style;
 }

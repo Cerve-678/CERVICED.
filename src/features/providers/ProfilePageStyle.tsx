@@ -1052,7 +1052,7 @@ export function PageSectionHeading({
       // breaks its box's top line, the whole title in script in the accent
       // (Duet's handwriting, as it reads on the page).
       return (
-        <View {...a11y} accessible style={[headingStyles.scriptPill, section === "services" && style?.key === "serenade" && headingStyles.scriptPillOpen, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
+        <View {...a11y} accessible style={[headingStyles.scriptPill, (style?.cards !== "velvetTab" || section === "services" && style.key === "serenade") && headingStyles.scriptPillOpen, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
           <Text style={[headingStyles.scriptTabText, { color: color ?? accent }]} numberOfLines={1}>{words}</Text>
         </View>
       );
@@ -3299,7 +3299,7 @@ const headingStyles = StyleSheet.create({
   velvetName: { fontFamily: "Montserrat-Medium" },
   // Serenade: the same pill, a little less padding so the script's loops keep it the same height.
   scriptPill: { alignSelf: "center", borderWidth: 1.2, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 1 },
-  // Serenade's services title sits on the open page, so it needs room under it.
+  // Typeset with script titles: the pill sits on the open page, so it needs room under it.
   scriptPillOpen: { marginBottom: 14 },
   scriptTabText: { fontFamily: "GreatVibes_400Regular", fontSize: 21, lineHeight: 27, paddingHorizontal: 4 },
   // Raw, Lookbook and Cover Story (2026-11-29).
