@@ -2080,7 +2080,7 @@ function ProfileHeroLayoutBody({
       return (
         <NameLineHero
           name={name}
-          // Serenade uses plain script; Typeset keeps its caps.
+          // Serenade uses plain script; Typeset keeps its caps even with script titles.
           script={pageStyle.key === "serenade"}
           heroText={heroText}
           pickedNameStyle={pickedName(pageStyle.key === "serenade" ? 22 : 19)}

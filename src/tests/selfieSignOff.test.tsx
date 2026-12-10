@@ -8,7 +8,7 @@ const palette: PageStylePalette = {
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
   background: '#F5EEE9', cardBackground: '#F5EEE9', accent: '#8E5664',
   blurTint: 'light', blurIntensity: 0, highlightColors: ['#FFFFFF', '#FFFFFF'],
-  pageStyle: getPageStyle('outline', undefined, undefined),
+  pageStyle: getPageStyle('outline', undefined, undefined, true),
 };
 
 describe('instagramHandle', () => {
