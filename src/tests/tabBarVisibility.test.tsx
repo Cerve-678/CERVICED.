@@ -56,7 +56,7 @@ describe("provider Home tab", () => {
   });
 
   it("leaves other tabs alone, even on the same screens", () => {
-    expect(stackHidesTabBar("MyServices", ["MyServicesMain", "ProviderSchedule"])).toBe(false);
+    expect(stackHidesTabBar("MyServices", ["MyServicesMain", "Clientele"])).toBe(false);
     expect(stackHidesTabBar("LinkOnlyMessages", ["ProviderInbox"])).toBe(false);
   });
 });
@@ -91,6 +91,19 @@ describe("screens that never show the bar", () => {
     expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "Payments"])).toBe(true);
     expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "Payments"])).toBe(true);
     expect(stackHidesTabBar(SETTINGS_TAB, ["ProviderAccountMain", "Payments"])).toBe(true);
+    // My Profile itself keeps it.
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain"])).toBe(false);
+  });
+
+  it("hides it on Deposits & rules, Analytics, Schedule and Availability from every tab", () => {
+    for (const route of ["Policies", "Analytics", "Scheduling", "ProviderSchedule"]) {
+      expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", route])).toBe(true);
+      expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", route])).toBe(true);
+      expect(stackHidesTabBar(SETTINGS_TAB, ["ProviderAccountMain", route])).toBe(true);
+      expect(stackHidesTabBar("Becca", ["BeccaMain", route])).toBe(true);
+    }
+    // Payments opened from Analytics stays hidden too.
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "Analytics", "Payments"])).toBe(true);
     // My Profile itself keeps it.
     expect(stackHidesTabBar("MyServices", ["ProviderServicesMain"])).toBe(false);
   });
