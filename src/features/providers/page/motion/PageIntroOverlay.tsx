@@ -7,13 +7,11 @@
 // over every page style. A tap anywhere skips it. usePageIntro decides whether
 // it plays; this file only draws it.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
   Easing,
   interpolate,
-  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -68,7 +66,7 @@ export function introTiming(intro: PlayingIntro, photoCount: number): { clearAt:
     case 'softFocus':
       return { clearAt: 0, doneAt: SOFT_FOCUS_FOR };
     case 'nameWindow':
-      return { clearAt: 1500, doneAt: 2000 };
+      return { clearAt: NAME_RUSH_AT + NAME_RUSH_FOR - NAME_FADE_FOR, doneAt: NAME_RUSH_AT + NAME_RUSH_FOR };
     case 'marquee':
       return { clearAt: 1350, doneAt: 2200 };
     case 'openFromLine':
@@ -173,8 +171,18 @@ export function PageIntroOverlay({
 
 // ── Name window ──────────────────────────────────────────────────────────────
 // The screen is their content area's colour with their whole name cut out of
-// it, on up to three lines, so their top shows through the letters. It eases forward, then
-// rushes at the client while the screen dissolves onto the page.
+// it, on up to three lines, so their page shows through the letters (the page
+// is there under it from the first frame, drifting back: usePageIntro). It
+// eases forward, holds so the name can be read, then rushes at the client
+// while the screen dissolves onto the page. Slowed 2026-12-10 (owner: too
+// quick), closer to the mockup's hold before the rush.
+
+const NAME_GROW_FOR = 1000;
+/** The rush starts here, after the name has held still for a moment. */
+const NAME_RUSH_AT = 1600;
+const NAME_RUSH_FOR = 900;
+/** The screen dissolves over the end of the rush. */
+const NAME_FADE_FOR = 400;
 
 /** Roughly how wide a letter is, as a share of the font size. On the wide
  *  side, so a broad face still keeps the name inside the screen. */
@@ -187,8 +195,8 @@ function NameWindow({ lines, fontFamily, sheet, focusY, width, height }: {
   const scale = useSharedValue(0.84);
   useEffect(() => {
     scale.value = withSequence(
-      withTiming(1, { duration: 1000, easing: Easing.out(Easing.quad) }),
-      withTiming(17, { duration: 1000, easing: Easing.in(Easing.exp) }),
+      withTiming(1, { duration: NAME_GROW_FOR, easing: Easing.out(Easing.quad) }),
+      withDelay(NAME_RUSH_AT - NAME_GROW_FOR, withTiming(17, { duration: NAME_RUSH_FOR, easing: Easing.in(Easing.exp) })),
     );
   }, [scale]);
   const zoom = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -279,34 +287,21 @@ function MarqueeRow({ row, text, fontFamily, fontSize, ink, drift, width, height
 }
 
 // ── Soft focus ───────────────────────────────────────────────────────────────
-// The whole page drifts in out of a blur, like a camera finding focus. The
-// page fades in and settles from a little larger underneath (usePageIntro);
-// this is the blur over it, clearing, on their content colour at first so
-// nothing shows before the page has begun to arrive. Android has no live blur
-// without wrapping the whole page in a blur target, so there it is the fade
-// and the settle alone.
+// The page comes softly into place: it fades in through their content colour
+// and settles from a little larger (usePageIntro does the settle). It had a
+// native blur over the page too, until the owner saw it garble the page on a
+// phone (2026-12-10): iOS draws a blur view wrongly while anything around it
+// is fading, and the page is fading the whole time. No blur now.
 
 export const SOFT_FOCUS_FOR = 1200;
-const SOFT_FOCUS_BLUR = 60;
-const LIVE_BLUR = Platform.OS === 'ios' || Platform.OS === 'web';
-
-const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
 
 function SoftFocus({ sheet }: { sheet: string }) {
   const focus = useSharedValue(0);
   useEffect(() => {
     focus.value = withTiming(1, { duration: SOFT_FOCUS_FOR, easing: Easing.out(Easing.cubic) });
   }, [focus]);
-  const blurProps = useAnimatedProps(() => ({ intensity: SOFT_FOCUS_BLUR * (1 - focus.value) }));
   const washStyle = useAnimatedStyle(() => ({ opacity: interpolate(focus.value, [0, 0.55], [1, 0], 'clamp') }));
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {LIVE_BLUR ? (
-        <AnimatedBlurView animatedProps={blurProps} tint={isDarkColor(sheet) ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-      ) : null}
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }, washStyle]} />
-    </View>
-  );
+  return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }, washStyle]} pointerEvents="none" />;
 }
 
 // ── Open from the line ───────────────────────────────────────────────────────

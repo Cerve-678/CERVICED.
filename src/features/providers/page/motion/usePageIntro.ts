@@ -20,7 +20,7 @@ import {
 } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
 import { flipThroughPhotos, type PageIntro, type PageReveal } from '../../../../constants/pageMotion';
-import { SOFT_FOCUS_FOR, type IntroStatus, type PlayingIntro } from './PageIntroOverlay';
+import { introTiming, SOFT_FOCUS_FOR, type IntroStatus, type PlayingIntro } from './PageIntroOverlay';
 
 /** Providers whose intro has played in this run of the app. */
 const playedThisVisit = new Set<string>();
@@ -35,6 +35,9 @@ export const HOLD_FOR = 1200;
 const SETTLE_BY = 18;
 /** Soft focus settles from this much larger instead of rising. */
 const SOFT_FOCUS_SCALE = 1.05;
+/** Name window shows the page through its letters from the first frame, so
+ *  the page is there all along, drifting back from this much larger. */
+const NAME_WINDOW_SCALE = 1.25;
 
 interface UsePageIntroArgs {
   /** Null while the page itself is still loading. */
@@ -125,15 +128,29 @@ export function usePageIntro({ providerId, intro, reveal, photos }: UsePageIntro
   }, [holdingFor, photos]);
 
   const softFocus = current?.intro === 'softFocus';
+  const nameWindow = current?.intro === 'nameWindow';
+  // Name window: the page drifts back the whole time the name is up, rather
+  // than waiting for the intro to clear (owner, 2026-12-10: it didn't show
+  // properly, because the letters showed an empty screen, not the page).
+  const nameWindowRun = nameWindow && status === 'playing' ? current!.id : null;
+  useEffect(() => {
+    if (!nameWindowRun) return;
+    const { doneAt } = introTiming('nameWindow', 0);
+    settle.value = withTiming(1, { duration: doneAt, easing: Easing.out(Easing.quad) });
+  }, [nameWindowRun, settle]);
   const onClearing = useCallback(() => {
-    settle.value = withTiming(1, { duration: softFocus ? SOFT_FOCUS_FOR : 600, easing: Easing.out(Easing.cubic) });
     revealEnabled.value = 1;
-  }, [revealEnabled, settle, softFocus]);
+    if (nameWindow) return;
+    settle.value = withTiming(1, { duration: softFocus ? SOFT_FOCUS_FOR : 600, easing: Easing.out(Easing.cubic) });
+  }, [nameWindow, revealEnabled, settle, softFocus]);
   const onDone = useCallback(() => {
     setRun(prev => (prev ? { ...prev, status: 'done' } : prev));
   }, []);
 
-  const settleStyle = useAnimatedStyle(() => ({
+  const settleStyle = useAnimatedStyle(() => (nameWindow ? {
+    opacity: 1,
+    transform: [{ scale: NAME_WINDOW_SCALE - (NAME_WINDOW_SCALE - 1) * settle.value }],
+  } : {
     opacity: settle.value,
     transform: softFocus
       ? [{ scale: SOFT_FOCUS_SCALE - (SOFT_FOCUS_SCALE - 1) * settle.value }]
