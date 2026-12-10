@@ -1,4 +1,4 @@
-// Branding → Layout → Rest of the Page: each section of a provider's page
+// Branding → Layout → Section Reveal: each section of a provider's page
 // plays its move once, as the client scrolls it into view (Rise, Sharpen or
 // Unfold).
 //
