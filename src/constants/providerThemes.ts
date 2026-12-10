@@ -580,13 +580,6 @@ export function decodeCustomTheme(key: string | null | undefined): { backdrop: s
 /** Compose the stored profile_theme value from a base key, a sheet colour, a
  *  hero finish, a card shape and a page style (constants/pageStyles). Every part before a non-default one is
  *  written out, so the parts never shift position. */
-/** The seventh theme part, on the styles that have one on/off extra of their
- *  own, when it's switched on: Typeset's section titles in script. Any other
- *  style ignores it. */
-export const STYLE_EXTRA_PART: Partial<Record<PageStyleKey, string>> = {
-  typeset: 'script',
-};
-
 /** The ninth theme part when the selfie sign-off is on, on any style. */
 const SELFIES_PART = 'selfies';
 
@@ -601,8 +594,6 @@ export function encodeThemeKey(
   custom: CustomChoices = DEFAULT_CUSTOM_CHOICES,
   /** Branding → Name's monogram letters, written only while the page style is Monogram. */
   monogram = '',
-  /** The style's own on/off extra (STYLE_EXTRA_PART), written only on the styles that have one. */
-  styleExtra = false,
   /** Branding → Colours' moving background. Written as an eighth part, after
    *  the seventh (left empty when nothing else uses it), so a build from
    *  before it reads every other part exactly as before and stays still. */
@@ -628,7 +619,7 @@ export function encodeThemeKey(
       ? encodeCustomChoices(custom)
       : takesMonogramLetters(pageStyle)
         ? cleanMonogramLetters(monogram)
-        : styleExtra ? STYLE_EXTRA_PART[pageStyle] ?? '' : '';
+        : '';
     const eight = `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${seventh}|${motion}`;
     if (moving) {
       const eleven = `${eight}|${nameCase ?? ''}|${selfies ? SELFIES_PART : ''}|${intro}`;
@@ -642,8 +633,6 @@ export function encodeThemeKey(
   }
   const letters = takesMonogramLetters(pageStyle) ? cleanMonogramLetters(monogram) : '';
   if (letters) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${letters}`;
-  const extra = styleExtra ? STYLE_EXTRA_PART[pageStyle] : undefined;
-  if (extra) return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}|${extra}`;
   if (policyLook !== DEFAULT_POLICY_PICTURE_LOOK) {
     return `${base}|${sheet || SHEET_BG}|${finish}|${shape}|${pageStyle}|${policyLook}`;
   }
@@ -665,8 +654,6 @@ export function parseThemeKey(key: string | null | undefined): {
   custom: CustomChoices;
   /** Monogram's letters, '' when none were typed (or the style isn't Monogram). */
   monogram: string;
-  /** The style's own on/off extra is on (STYLE_EXTRA_PART): Typeset's script titles. */
-  styleExtra: boolean;
   /** The moving background behind the top, 'none' when it's still. */
   motion: HeroMotion;
   /** Branding → Name's lettering for the name; null keeps the style's own. */
@@ -682,7 +669,7 @@ export function parseThemeKey(key: string | null | undefined): {
     return {
       base: null, sheet: SHEET_BG, finish: DEFAULT_HERO_FINISH, shape: DEFAULT_CARD_SHAPE,
       pageStyle: DEFAULT_PAGE_STYLE, policyLook: DEFAULT_POLICY_PICTURE_LOOK, custom: DEFAULT_CUSTOM_CHOICES,
-      monogram: '', styleExtra: false, motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
+      monogram: '', motion: DEFAULT_HERO_MOTION, nameCase: null, selfies: false,
       intro: DEFAULT_PAGE_INTRO, reveal: DEFAULT_PAGE_REVEAL,
     };
   }
@@ -704,10 +691,10 @@ export function parseThemeKey(key: string | null | undefined): {
     pageStyle: isPageStyleKey(pageStyle) ? pageStyle : DEFAULT_PAGE_STYLE,
     policyLook: isPolicyPictureLook(policyLook) ? policyLook : DEFAULT_POLICY_PICTURE_LOOK,
     custom: parseCustomChoices(custom),
-    // The seventh part is Custom's picks on Custom, the letters on Monogram,
-    // and the style's own extra word (STYLE_EXTRA_PART) when it's switched on.
+    // The seventh part is Custom's picks on Custom and the letters on
+    // Monogram. A Typeset page saved with "script" there (its section titles
+    // in script, taken out on 2026-12-10) reads as Typeset's own capitals.
     monogram: takesMonogramLetters(validPageStyle) ? cleanMonogramLetters(custom) : '',
-    styleExtra: !!STYLE_EXTRA_PART[validPageStyle] && custom === STYLE_EXTRA_PART[validPageStyle],
     motion: isHeroMotion(motion) ? motion : DEFAULT_HERO_MOTION,
     nameCase: isNameCase(nameCase) ? nameCase : null,
     // Outline had the sign-off as its seventh part on 2026-12-08, before it
