@@ -8,14 +8,11 @@
 //
 // Everything runs on the UI thread: the section measures itself against the
 // window whenever the page scrolls, so scrolling never re-renders React.
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
-import { BlurView } from 'expo-blur';
+import React, { createContext, useContext, useEffect } from 'react';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   measure,
-  runOnJS,
-  useAnimatedProps,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedStyle,
@@ -33,8 +30,6 @@ export interface PageRevealContextValue {
   /** The window's height: a section plays once its top is inside it. */
   viewportHeight: number;
   kind: Exclude<PageReveal, 'still'>;
-  /** Sharpen's blur takes its tint from the page: dark on a dark page. */
-  darkPage: boolean;
 }
 
 export const PageRevealContext = createContext<PageRevealContextValue | null>(null);
@@ -43,14 +38,12 @@ export const PageRevealContext = createContext<PageRevealContextValue | null>(nu
 const PLAY_AT = 0.92;
 const RISE_BY = 24;
 const UNFOLD_FROM_DEG = -70;
+/** Sharpen settles each section from a little larger as it fades in. It had a
+ *  native blur over each section too, until the owner saw it distort the
+ *  sections on a phone (2026-12-10): iOS draws a blur view wrongly inside a
+ *  view that is fading or scaling, which is exactly what a section does. */
 const SHARPEN_FROM_SCALE = 1.04;
-const SHARPEN_BLUR = 40;
-/** Android has no live blur without a blur target around the page, so
- *  Sharpen there is its fade and settle alone. */
-const LIVE_BLUR = Platform.OS === 'ios' || Platform.OS === 'web';
 const DURATION: Record<PageRevealContextValue['kind'], number> = { rise: 700, sharpen: 900, unfold: 800 };
-
-const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
 
 interface RevealOnScrollProps {
   children: React.ReactNode;
@@ -71,9 +64,7 @@ export function RevealOnScroll({ children, ready = true, testID }: RevealOnScrol
 }
 
 function RevealingSection({ reveal, ready, testID, children }: RevealOnScrollProps & { reveal: PageRevealContextValue; ready: boolean }) {
-  const { scrollY, enabled, viewportHeight, kind, darkPage } = reveal;
-  // Sharpen's blur sits over the section only until it has sharpened.
-  const [blurring, setBlurring] = useState(kind === 'sharpen' && LIVE_BLUR);
+  const { scrollY, enabled, viewportHeight, kind } = reveal;
   const ref = useAnimatedRef<Animated.View>();
   const shown = useSharedValue(0);
   const played = useSharedValue(false);
@@ -92,9 +83,7 @@ function RevealingSection({ reveal, ready, testID, children }: RevealOnScrollPro
       const box = measure(ref);
       if (!box || box.pageY > viewportHeight * PLAY_AT) return;
       played.value = true;
-      shown.value = withTiming(1, { duration: DURATION[kind], easing: Easing.out(Easing.cubic) }, finished => {
-        if (finished && kind === 'sharpen') runOnJS(setBlurring)(false);
-      });
+      shown.value = withTiming(1, { duration: DURATION[kind], easing: Easing.out(Easing.cubic) });
     },
   );
 
@@ -104,7 +93,7 @@ function RevealingSection({ reveal, ready, testID, children }: RevealOnScrollPro
     if (kind === 'sharpen') return { opacity: shown.value, transform: [{ scale: 1 + hidden * (SHARPEN_FROM_SCALE - 1) }] };
     return { opacity: shown.value, transform: [{ translateY: hidden * RISE_BY }] };
   });
-  const blurProps = useAnimatedProps(() => ({ intensity: SHARPEN_BLUR * (1 - shown.value) }));
+
 
   return (
     <Animated.View
@@ -117,14 +106,6 @@ function RevealingSection({ reveal, ready, testID, children }: RevealOnScrollPro
       style={[kind === 'unfold' ? styles.fromTopEdge : null, style]}
     >
       {children}
-      {blurring ? (
-        <AnimatedBlurView
-          animatedProps={blurProps}
-          tint={darkPage ? 'dark' : 'light'}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
-      ) : null}
     </Animated.View>
   );
 }

@@ -3614,9 +3614,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   });
   const revealContext = useMemo<PageRevealContextValue | null>(
     () => (pageIntro.revealsMove && pageRevealKey !== "still"
-      ? { scrollY: revealScrollY, enabled: pageIntro.revealEnabled, viewportHeight: screenHeight, kind: pageRevealKey, darkPage: isDarkColor(OP.bg) }
+      ? { scrollY: revealScrollY, enabled: pageIntro.revealEnabled, viewportHeight: screenHeight, kind: pageRevealKey }
       : null),
-    [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight, OP.bg],
+    [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight],
   );
 
   if (loading || !provider) {
