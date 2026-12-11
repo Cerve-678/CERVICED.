@@ -2,7 +2,8 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
-import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import { PageSectionHeading, StyledPolicyList, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import { StyleSheet } from 'react-native';
 import { ProviderGlamHoursContact } from '../features/providers/ProviderProfileSections';
 import { GLAM_PINK, glamColour, glamLine, glamPanelInk, glamSlayLine } from '../features/providers/heroes/GlamHero';
 
@@ -16,7 +17,7 @@ const palette = (background: string, accent = '#E9799F'): PageStylePalette => ({
 describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => {
   it('has its own top, titles, policies, service boxes and Book, used by no other fixed style', () => {
     const glam = getPageStyle('glam');
-    const own = { hero: 'glamTop', heading: 'glamCaps', policies: 'glamCapsules', serviceLayout: 'glamRows', buttonShape: 'softBox' } as const;
+    const own = { hero: 'glamTop', heading: 'glamCaps', policies: 'glamBoxes', serviceLayout: 'glamRows', buttonShape: 'softBox' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(glam[part as keyof typeof glam]).toBe(value);
       for (const other of PAGE_STYLES.filter(s => s.key !== 'glam')) {
@@ -84,5 +85,20 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     expect(opened).toContain('https://instagram.com/halolashbrow');
     fireEvent.press(root.getByLabelText('Message'));
     expect(messaged).toBe(true);
+  });
+
+  it('puts each policy in a square box outlined in the ink, the same box as its services (owner, 2026-12-10)', () => {
+    const root = render(
+      <StyledPolicyList
+        rows={[{ icon: 'card-outline', label: 'Deposit', value: '£20 to book, taken off the total' }]}
+        palette={palette('#050505')}
+        ink={{ text: '#F5F5F5', sub: '#BBBBBB' }}
+      />,
+    );
+    // Written as they are, not in small capitals as the old capsules were.
+    expect(root.getByText('Deposit')).toBeTruthy();
+    const box = StyleSheet.flatten(root.getByText('Deposit').parent?.parent?.props['style']);
+    const service = serviceCardSurface(getPageStyle('glam'), { card: '#050505', accent: '#E9799F', sheet: '#050505' });
+    expect(box).toMatchObject({ borderWidth: service?.borderWidth, borderColor: service?.borderColor, borderRadius: 0 });
   });
 });

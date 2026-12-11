@@ -263,7 +263,7 @@ export type PagePolicies =
   | 'steps'      // outlined boxes lined up, a condensed caps label over each policy (Stepped)
   | 'heavyColumns' // two-up columns straight on the page, a heavy caps label over each policy (Collage)
   | 'boldIcons' // two-up, centred: a bold line icon, the label in heavy caps, the policy small under it (Statement)
-  | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
+  | 'glamBoxes'   // each policy in a square box outlined in the ink, like its services (Glam)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
@@ -552,6 +552,8 @@ export type ServiceLayout =
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
   | 'bentoMenu' // each service in full in a rounded outlined tile, "1/" over the name in condensed capitals of their colour (Bento)
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
+  | 'zigzag'  // one across: a bigger photo that swaps sides row by row, the number in italics over the name, an outline Book (Custom's Zigzag)
+  | 'priceTable' // no photos: Service, Time and Price headings once, then each service a line in those columns, a fine rule between (Custom's Table)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */
@@ -1301,8 +1303,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-12-09: the owner's pick from the same round, after the Style &
   // Grace Acuity site by chanelcreatives (heroes/GlamHero).
   {
-    key: 'glam', name: 'Glam', description: 'Your name in a bold script in your colour, your hours and contact on glowing panels of your colour, a silver bar for your area, and your policies in tall capsules',
-    heading: 'glamCaps', cards: 'open', policies: 'glamCapsules', logo: 'circle',
+    key: 'glam', name: 'Glam', description: 'Your name in a bold script in your colour, your hours and contact on glowing panels of your colour, a silver bar for your area, and your policies and services in square outlined boxes',
+    heading: 'glamCaps', cards: 'open', policies: 'glamBoxes', logo: 'circle',
     hero: 'glamTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'glamRows', buttonShape: 'softBox', glamHoursContact: true,

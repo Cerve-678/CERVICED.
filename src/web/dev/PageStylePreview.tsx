@@ -12,7 +12,7 @@ import type { ViewInstance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
-import { DEFAULT_CUSTOM_CHOICES, type CustomChoices } from '../../constants/customPageStyle';
+import { DEFAULT_CUSTOM_CHOICES, parseCustomChoices, type CustomChoices } from '../../constants/customPageStyle';
 import { encodeThemeKey, parseThemeKey } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
@@ -42,6 +42,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const fontParam = params?.get('font') ?? null;
   const nameParam = params?.get('name') ?? null;
   const topParam = params?.get('top') ?? null;
+  // ?custom=plain~prata~jura~t~blur~open~questions~plans~plain: every Custom pick, as saved.
+  const customParam = params?.get('custom') ?? null;
   const provider = useMemo(() => {
     const sample = samplePageProvider(pageStyleKey);
     return {
@@ -49,12 +51,12 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
       sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null),
       ...(fontParam ? { brandFont: fontParam } : {}),
       // ?top=object on style=custom: Custom with that top.
-      ...(topParam && pageStyleKey === 'custom'
-        ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }) }
+      ...(pageStyleKey === 'custom' && (customParam || topParam)
+        ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, customParam ? parseCustomChoices(customParam) : { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }) }
         : {}),
       ...(nameParam ? { displayName: nameParam } : {}),
     };
-  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam]);
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam]);
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const { height } = useWindowDimensions();
 

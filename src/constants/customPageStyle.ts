@@ -14,7 +14,7 @@
 // the parts once they differ from the look's), read only while the page style
 // is 'custom'. Anything unreadable falls back to the look's own part.
 
-import type { PageCards, PageHero, PageLogoFrame, PagePolicies, PageStyle } from './pageStyles';
+import type { PageCards, PageHeading, PageHero, PageLogoFrame, PagePolicies, PageStyle } from './pageStyles';
 
 export type CustomLayout = 'plain' | 'cards' | 'bigName' | 'banner' | 'soft' | 'bigBoxes';
 
@@ -87,12 +87,14 @@ export const CUSTOM_TEXT_FONTS: readonly CustomFont[] = [
   { key: 'varela', name: 'Varela', fontFamily: 'VarelaRound_400Regular' },
 ];
 
-export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver' | 'pill' | 'heavyCaps';
+export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 'script' | 'silver' | 'pill' | 'heavyCaps'
+  | 'statement' | 'letterhead' | 'signpost' | 'crossover' | 'flourish' | 'monogram' | 'coverStory';
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory'
-  | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate';
+  | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate'
+  | 'blur' | 'arc' | 'letterhead' | 'headline';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
-export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows';
+export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -134,6 +136,12 @@ export const CUSTOM_TOPS: readonly CustomPartOption<CustomTop>[] = [
   { key: 'posy', name: 'Posy', description: 'One of your photos beside your name' },
   { key: 'pure', name: 'Pure', description: 'Your logo beside your name, like an app' },
   { key: 'slate', name: 'Slate', description: 'A bold name over a fine accent line' },
+  // Owner, 2026-12-10: Blur's, Arc's, Letterhead's and Headline's tops in
+  // Custom, "the way it's designed, the surroundings": each that style's own top.
+  { key: 'blur', name: 'Blur', description: 'Your name huge and blurred in your colour, sharp on top, on pale marble' },
+  { key: 'arc', name: 'Arc', description: 'Your name huge in condensed capitals over a row of your photos, fine column lines' },
+  { key: 'letterhead', name: 'Letterhead', description: 'Your monogram beside your name, like headed paper' },
+  { key: 'headline', name: 'Headline', description: 'Your name as a headline, your photos drifting past' },
 ];
 
 export const CUSTOM_SURFACES: readonly CustomPartOption<CustomSurface>[] = [
@@ -159,6 +167,15 @@ export const CUSTOM_HEADING_STYLES: readonly CustomPartOption<CustomHeadingStyle
   { key: 'pill', name: 'Pill Titles', description: 'In an outlined pill, light then bold capitals' },
   // Owner, 2026-12-02: "add collage heading to custom".
   { key: 'heavyCaps', name: 'Heavy Caps', description: 'Heavy wide capitals, centred, a fine line over some' },
+  // Owner, 2026-12-10: the section titles of Statement, Letterhead, Signpost,
+  // Crossover, Flourish, Monogram and Cover Story, each drawn as on that style.
+  { key: 'statement', name: 'Statement', description: 'A heavy capital word with a big script word over it' },
+  { key: 'letterhead', name: 'Letterhead', description: 'Spaced capitals on a soft band of your colour, numbered' },
+  { key: 'signpost', name: 'Signpost', description: 'A heavy spaced word over big thin capitals' },
+  { key: 'crossover', name: 'Crossover', description: 'Heavy capitals with a handwritten word in your colour through them' },
+  { key: 'flourish', name: 'Flourish', description: 'A big handwritten title over a pen swash' },
+  { key: 'monogram', name: 'Monogram', description: 'A handwritten title, set into the line on outlined sections' },
+  { key: 'coverStory', name: 'Cover Story', description: 'A heavy serif title over a thick rule and a thin one' },
 ];
 
 export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] = [
@@ -172,6 +189,8 @@ export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] 
   { key: 'discs', name: 'Icons', description: 'Two across, each icon in a circle' },
   { key: 'notes', name: 'Notes', description: 'Centred, in soft italics' },
   { key: 'open', name: 'Tap to Open', description: 'Just the titles until tapped' },
+  // Owner, 2026-12-10: Arc's policies.
+  { key: 'questions', name: 'Questions', description: 'Capitals with a + that opens each one, the first open' },
 ];
 
 export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[] = [
@@ -194,6 +213,11 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'inkBoxes', name: 'Colour Boxes', description: 'No photos: each in a round box of your colour, a square Book' },
   // Owner, 2026-12-04: "add backdrop service area to custom".
   { key: 'rows', name: 'Rows', description: 'Tall photo cards in rows that each scroll sideways, under your group tabs' },
+  // Owner, 2026-12-10: picked from the new service layout mockups (7 and 9).
+  { key: 'zigzag', name: 'Zigzag', description: 'A bigger photo each, swapping sides row by row' },
+  { key: 'table', name: 'Table', description: 'No photos: the name, time and price in columns' },
+  // Owner, 2026-12-10: Arc's services.
+  { key: 'plans', name: 'Price Plans', description: 'Side by side like price plans, a pill to book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -337,7 +361,24 @@ function pick<K extends string>(options: readonly CustomPartOption<K>[], value: 
 
 /** The heading style's one-letter code. '0' and '1' are what "as typed" and
  *  "spaced caps" were saved as before there were more. */
-const HEADING_CODES: Record<CustomHeadingStyle, string> = { typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's', silver: 'm', pill: 'p', heavyCaps: 'h' };
+const HEADING_CODES: Record<CustomHeadingStyle, string> = {
+  typed: '0', caps: '1', numbered: 'n', underlined: 'u', script: 's', silver: 'm', pill: 'p', heavyCaps: 'h',
+  statement: 't', letterhead: 'l', signpost: 'g', crossover: 'x', flourish: 'f', monogram: 'o', coverStory: 'c',
+};
+
+/** The heading styles that are a page style's own titles, drawn by that
+ *  style's heading (in its own type) rather than in the picked font. */
+const STYLE_HEADINGS: Partial<Record<CustomHeadingStyle, PageHeading>> = {
+  pill: 'velvetTab',          // Velvet
+  heavyCaps: 'heavyCaps',     // Collage
+  statement: 'statementPair', // Statement
+  letterhead: 'galleryBand',  // Letterhead
+  signpost: 'signpostPair',   // Signpost
+  crossover: 'crossCaps',     // Crossover
+  flourish: 'swashScript',    // Flourish
+  monogram: 'scriptLegend',   // Monogram
+  coverStory: 'mastRule',     // Cover Story
+};
 
 /**
  * "plain~prata~jura~0" while the parts are still the look's own (so a page
@@ -371,7 +412,7 @@ export function parseCustomChoices(value: string | null | undefined): CustomChoi
   };
 }
 
-const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nameFontPickable?: boolean }> = {
+const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nameFontPickable?: boolean } & Partial<Pick<PageStyle, 'barePage' | 'pagePattern'>>> = {
   centred: { hero: 'stacked', logo: 'circle' },
   ringed: { hero: 'stacked', logo: 'doubleRing' },
   side: { hero: 'customLeft', logo: 'circle' },
@@ -399,6 +440,13 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   posy: { hero: 'split', logo: 'circle', nameFontPickable: true },
   pure: { hero: 'appHeader', logo: 'rounded', nameFontPickable: true },
   slate: { hero: 'slateHeader', logo: 'rounded' },
+  // Blur, Arc and Letterhead are drawn straight on the page with no content
+  // area, Blur on its marble and Arc on its column lines, so they bring those
+  // with them; Headline's top sits over the content area, as on Headline.
+  blur: { hero: 'blurTop', logo: 'circle', nameFontPickable: true, barePage: true, pagePattern: 'marble' },
+  arc: { hero: 'arcTop', logo: 'circle', nameFontPickable: true, barePage: true, pagePattern: 'columns' },
+  letterhead: { hero: 'letterhead', logo: 'circle', nameFontPickable: true, barePage: true },
+  headline: { hero: 'headlineTop', logo: 'circle', nameFontPickable: true },
 };
 
 const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
@@ -406,7 +454,7 @@ const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
 };
 
 const POLICY_LAYOUTS: Record<CustomPolicies, PagePolicies> = {
-  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion',
+  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions',
 };
 
 /** The page switches each service layout sets: the layout, and the Book
@@ -425,6 +473,9 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   metal: { buttonShape: 'metalPill' },            // Velvet
   inkBoxes: { serviceLayout: 'inkRows', buttonShape: 'square' }, // Collage
   rows: { serviceLayout: 'backdropRows', buttonShape: 'outline' }, // Backdrop
+  zigzag: { serviceLayout: 'zigzag', buttonShape: 'outline' },
+  table: { serviceLayout: 'priceTable', buttonShape: 'textLink' },
+  plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
@@ -448,9 +499,10 @@ export function customPageStyle(choices: CustomChoices): PageStyle {
     key: 'custom',
     name: 'Custom',
     description: 'Your own layout and fonts',
-    // Pill Titles are Velvet's own pills and Heavy Caps are Collage's own
-    // titles; every other style draws the title in the picked font.
-    heading: choices.headingStyle === 'pill' ? 'velvetTab' : choices.headingStyle === 'heavyCaps' ? 'heavyCaps' : 'custom',
+    // A page style's own titles (Velvet's pills, Collage's heavy caps,
+    // Statement's and the rest) are drawn as on that style; every other
+    // heading style draws the title in the picked font.
+    heading: STYLE_HEADINGS[choices.headingStyle] ?? 'custom',
     ...TOP_SWITCHES[choices.top],
     cards: SURFACE_CARDS[choices.surface],
     policies: POLICY_LAYOUTS[choices.policies],
