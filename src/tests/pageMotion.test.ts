@@ -5,6 +5,8 @@ import {
   introLines,
   isPageIntro,
   isPageReveal,
+  PAGE_INTROS,
+  PAGE_REVEALS,
 } from '../constants/pageMotion';
 import { encodeThemeKey, parseThemeKey } from '../constants/providerThemes';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
@@ -83,6 +85,20 @@ describe('intro and reveal in profile_theme', () => {
     const key = withMotion('openFromLine', 'unfold');
     expect(key.split('|')[10]).toBe('openFromLine');
     expect(parseThemeKey(key)).toEqual(expect.objectContaining({ intro: 'openFromLine', reveal: 'unfold' }));
+  });
+
+  it('saves and reads back Dealt in and Iris', () => {
+    expect(isPageReveal('dealtIn')).toBe(true);
+    expect(isPageReveal('iris')).toBe(true);
+    const dealt = withMotion('flipThrough', 'dealtIn');
+    expect(dealt.split('|')[11]).toBe('dealtIn');
+    expect(parseThemeKey(dealt)).toEqual(expect.objectContaining({ intro: 'flipThrough', reveal: 'dealtIn' }));
+    expect(parseThemeKey(withMotion(DEFAULT_PAGE_INTRO, 'iris'))).toEqual(expect.objectContaining({ intro: 'none', reveal: 'iris' }));
+  });
+
+  it('never gives a reveal the same name as an intro, since both are read from the same parts', () => {
+    for (const reveal of PAGE_REVEALS) expect(isPageIntro(reveal)).toBe(false);
+    for (const intro of PAGE_INTROS) expect(isPageReveal(intro)).toBe(false);
   });
 
   it('keeps the sign-off and lettering beside them', () => {

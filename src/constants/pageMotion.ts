@@ -4,6 +4,8 @@
 //
 // Added 2026-12-10 at the owner's ask: the intros Open from the line (same
 // mockup) and Soft focus (provider-page-openings.html), and the Sharpen reveal.
+// Added later that day: the Dealt in reveal (profile-scroll-reveals.html) and
+// Iris (section-reveals-new.html).
 //
 // Both are stored in profile_theme (parts 11 and 12, see providerThemes.ts),
 // so there's no migration and an older build simply ignores them.
@@ -12,13 +14,13 @@
 export type PageIntro = 'none' | 'softFocus' | 'nameWindow' | 'marquee' | 'flipThrough' | 'openFromLine';
 
 /** How each section of the page arrives as the client scrolls to it. */
-export type PageReveal = 'still' | 'rise' | 'sharpen' | 'unfold';
+export type PageReveal = 'still' | 'rise' | 'sharpen' | 'unfold' | 'dealtIn' | 'iris';
 
 export const DEFAULT_PAGE_INTRO: PageIntro = 'none';
 export const DEFAULT_PAGE_REVEAL: PageReveal = 'still';
 
 export const PAGE_INTROS: readonly PageIntro[] = ['none', 'softFocus', 'nameWindow', 'marquee', 'flipThrough', 'openFromLine'];
-export const PAGE_REVEALS: readonly PageReveal[] = ['still', 'rise', 'sharpen', 'unfold'];
+export const PAGE_REVEALS: readonly PageReveal[] = ['still', 'rise', 'sharpen', 'unfold', 'dealtIn', 'iris'];
 
 export function isPageIntro(value: unknown): value is PageIntro {
   return typeof value === 'string' && (PAGE_INTROS as readonly string[]).includes(value);

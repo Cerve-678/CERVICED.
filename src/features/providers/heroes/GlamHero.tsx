@@ -1,20 +1,20 @@
 // src/features/providers/heroes/GlamHero.tsx
 //
 // The Glam page style (pageStyles hero 'glamTop', heading 'glamCaps',
-// policies 'glamBoxes', serviceLayout 'glamRows'), from the Style & Grace
+// policies 'glamCapsules', serviceLayout 'glamRows'), from the Style & Grace
 // Acuity site (chanelcreatives) the owner sent on 2026-12-09 (mockup
 // .claude/handoffs/acuity-round2/AcuityRound2.html, "Glam"). Black, their
 // colour and silver on one plain page: the name in Lobster in their colour,
 // the hours and the ways in on glowing panels of their colour, a silver bar
-// for the area, the policies in square boxes outlined in the ink (as the
-// services are), a big bold script line and their Instagram on a silver
-// pill, then a band of their colour over the services.
+// for the area, the policies in tall capsules with a badge on top, a big
+// bold script line and their Instagram on a silver pill, then a band of
+// their colour over the services.
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, contrastRatio, isDarkColor, saturation, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { tr } from "../../../i18n";
@@ -27,16 +27,6 @@ export const GLAM_SILVER_INK = "#2A2A2E";
 
 /** The pink of the Style & Grace page. */
 export const GLAM_PINK = "#F1A7D3";
-
-/** How much colour a hex has, 0 (grey) to 1 (fully saturated). */
-function saturation(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  if (max === min) return 0;
-  const light = (max + min) / 2;
-  return (max - min) / (1 - Math.abs(2 * light - 1));
-}
 
 /** The colour of Glam's panels, capsules and bands: theirs, or the pink of
  *  the page it's after when theirs is a black, grey or white, or barely

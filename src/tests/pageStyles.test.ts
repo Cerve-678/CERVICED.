@@ -1524,6 +1524,17 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     expect(inkRowBox('#4A2C1E', '#F3EFEA')).toBe('#4A2C1E');
   });
 
+  it('turns a grey accent\'s boxes the page\'s opposite: white on a black page, black on a white one (owner, 2026-12-10)', () => {
+    // The Black set on Typeset: a black accent, lifted to a grey to show on the black page.
+    expect(inkRowBox('#000000', '#000000')).toBe('#FFFFFF');
+    expect(inkRowBox('#7A7A7A', '#0B0B0D')).toBe('#FFFFFF');
+    expect(inkRowBox('#8C8C8C', '#FFFFFF')).toBe('#000000');
+    // A colour keeps its own box on a dark page.
+    expect(inkRowBox('#C0485A', '#000000')).toBe('#C0485A');
+    // The Book on a white box is black with the word in white, not grey.
+    expect(inkRowBookWord('#7A7A7A', '#000000', '#FFFFFF')).toBe('#FFFFFF');
+  });
+
   it('writes Book in the box colour when the accent would vanish on the Book square', () => {
     // White accent, black box, white Book square: the word goes black.
     expect(inkRowBookWord('#FFFFFF', '#FFFFFF', '#000000')).toBe('#000000');
