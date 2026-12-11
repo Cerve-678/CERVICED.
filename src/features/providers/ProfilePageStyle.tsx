@@ -45,6 +45,7 @@ import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
+import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -724,6 +725,9 @@ export function PageSectionHeading({
     case "signpostPair":
       // Signpost: a heavy spaced word over big thin capitals, centred.
       return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
+    case "tonalLower":
+      // Tonal: bold lowercase, centred, in the one ink every word uses.
+      return <TonalTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background).ink : ink} />;
     case "maisonSerif":
       // Maison: a light Garamond title on the left, like a shop's collection.
       return <MaisonTitle section={section} custom={custom} title={title} ink={ink} fontKey={palette.pageStyle?.titleFontKey} />;
@@ -1947,6 +1951,11 @@ export function serviceCardSurface(
     // Signpost: each service straight on the page under its sign.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "tonalCards") {
+    // Tonal: each service on its own soft card in the wash of their colour.
+    const card = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? tonalColours(colours.accent, colours.sheet).card : colours.card;
+    return { ...flat, backgroundColor: card, borderRadius: TONAL_RADIUS, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "maisonMenu") {
     // Maison: each service a row on the page over a fine rule.
     const rule = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? maisonColours(colours.accent, colours.sheet).rule : sheetInk(colours.sheet).border;
@@ -2355,7 +2364,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "maisonRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2995,6 +3004,16 @@ function PolicyRowsLayout({
     return <AccordionPolicies rows={rows} ink={ink} separator={page.separator} />;
   }
 
+  if (layout === "tonalRows") {
+    // Tonal: rhode's ruled rows in bold lowercase, the open one in the ink
+    // and the rest softer, on the card its section sits on.
+    if (isSolidHex(palette.background) && isSolidHex(palette.accent)) {
+      const tone = tonalColours(palette.accent, palette.background);
+      return <AccordionPolicies rows={rows} ink={{ text: tone.ink, sub: tone.ink }} closedInk={tone.soft} separator={tone.rule} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;
+    }
+    return <AccordionPolicies rows={rows} ink={ink} separator={page.separator} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;
+  }
+
   if (layout === "maisonRows") {
     // Maison: the same rows that open, in spaced capitals over its fine rules.
     const rule = isSolidHex(palette.background) && isSolidHex(palette.accent) ? maisonColours(palette.accent, palette.background).rule : page.separator;
@@ -3312,12 +3331,18 @@ function AccordionPolicies({
   ink,
   separator,
   labelStyle,
+  labelCase = "upper",
+  closedInk,
 }: {
   rows: PolicyDisplayRow[];
   ink: { text: string; sub: string };
   separator: string;
   /** A style's own lettering for the row names (Maison's spaced capitals). */
   labelStyle?: TextStyle;
+  /** The row names in capitals (the usual) or lowercase (Tonal). */
+  labelCase?: "upper" | "lower";
+  /** The closed rows' names, softer than the open one's (Tonal). */
+  closedInk?: string;
 }) {
   const [open, setOpen] = useState<string | null>(rows[0]?.label ?? null);
   return (
@@ -3334,8 +3359,8 @@ function AccordionPolicies({
               accessibilityState={{ expanded: isOpen }}
               accessibilityLabel={row.label}
             >
-              <Text style={[policyStyles.accordionLabel, labelStyle, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
-              <Ionicons name={isOpen ? "remove" : "add"} size={18} color={ink.text} />
+              <Text style={[policyStyles.accordionLabel, labelStyle, { color: isOpen ? ink.text : closedInk ?? ink.text }]}>{labelCase === "lower" ? row.label.toLowerCase() : row.label.toUpperCase()}</Text>
+              <Ionicons name={isOpen ? "remove" : "add"} size={18} color={isOpen ? ink.text : closedInk ?? ink.text} />
             </TouchableOpacity>
             {isOpen ? (
               <View style={policyStyles.accordionBody}>
@@ -3820,6 +3845,7 @@ const policyStyles = StyleSheet.create({
   accordionRow: { borderTopWidth: StyleSheet.hairlineWidth },
   accordionHead: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   accordionLabel: { fontFamily: "Manrope-Bold", fontSize: 13, letterSpacing: 0.8, flexShrink: 1 },
+  tonalLabel: { fontFamily: TONAL_TITLE, fontSize: 19, lineHeight: 24, letterSpacing: 0 },
   maisonLabel: { fontFamily: MAISON_SANS, fontWeight: "400", letterSpacing: 1.8 },
   accordionBody: { paddingBottom: 14 },
   rulesList: { gap: 14 },

@@ -47,6 +47,12 @@ export function isClassicCombined(style: PageStyle): boolean {
 
 /** The style's own order, exactly as the page has always drawn it. */
 export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
+  if (style.tonalPage) {
+    // Tonal, as its mockup: the menu, the looks, About, the policies, and the
+    // foot card of hours and ways in last.
+    const head: PageBlockKey[] = ['services', 'photos', 'about', 'policies'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
+  }
   if (style.maisonPage) {
     // Maison, as its mockup: the looks, the facts and the menu, About, the
     // policies, and the dark foot of ways in and hours last.

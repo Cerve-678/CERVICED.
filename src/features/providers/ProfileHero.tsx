@@ -57,6 +57,7 @@ import { ArcHero } from "./heroes/ArcHero";
 import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
 import { MaisonHero } from "./heroes/MaisonHero";
+import { TonalHero } from "./heroes/TonalHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -1953,6 +1954,25 @@ function ProfileHeroLayoutBody({
     case "glamTop":
       // Glam: the name in Lobster, in the colour of its "Tag me." line (heroes/GlamHero).
       return <GlamHero name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+
+    case "tonalTop":
+      // Tonal: the name as a heavy lowercase wordmark on its own card, dots
+      // counting their photos, then a card of their photos with what they do
+      // and where and a Book pill (heroes/TonalHero).
+      return (
+        <TonalHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
 
     case "maisonTop":
       // Maison: their photo the page's width with the name in capitals and
