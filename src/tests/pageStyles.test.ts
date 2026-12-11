@@ -394,7 +394,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
     expect(heroPhotoPickLimit(getPageStyle('haze'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('bentoBox'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('arc'))).toBe(4);
-    expect(heroPhotoPickLimit(getPageStyle('blur'))).toBe(1);
+    expect(heroPhotoPickLimit(getPageStyle('blur'))).toBe(4);
     expect(heroPhotoPickLimit(getPageStyle('signpost'))).toBe(1);
   });
 
