@@ -56,6 +56,7 @@ import { BentoHero } from "./heroes/BentoHero";
 import { ArcHero } from "./heroes/ArcHero";
 import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
+import { MaisonHero } from "./heroes/MaisonHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -271,6 +272,8 @@ export interface ProfileHeroLayoutProps {
   /** How the provider framed each hero photo, by URL (Branding → Your Photos).
    *  Pass a memoized value: it feeds a context. Missing = centred, unzoomed. */
   photoFrames?: HeroPhotoFrames;
+  /** Maison's running band: their service names, then their area. */
+  bandWords?: readonly string[];
 }
 
 /** "LASHES · BROWS" → "Lashes & brows" (Gallery's line under the name, Apothecary's label). */
@@ -337,6 +340,7 @@ function ProfileHeroLayoutBody({
   sheetColour,
   onOpenHeroPhoto,
   pickedNameFont = null,
+  bandWords = [],
 }: ProfileHeroLayoutProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1949,6 +1953,26 @@ function ProfileHeroLayoutBody({
     case "glamTop":
       // Glam: the name in Lobster, in the colour of its "Tag me." line (heroes/GlamHero).
       return <GlamHero name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+
+    case "maisonTop":
+      // Maison: the name as a thin Bodoni wordmark, their photo the page's
+      // width with a white square Book now, then a band running their
+      // services (heroes/MaisonHero).
+      return (
+        <MaisonHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          onBookNow={onBookNow}
+          bandWords={bandWords}
+          tick={tick}
+          details={details}
+        />
+      );
 
     case "signpostTop":
       // Signpost: their photo across the page, the name over its foot in thin

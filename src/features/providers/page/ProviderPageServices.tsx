@@ -4,6 +4,7 @@ import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
 import { BlurCircle, blurRed } from "../heroes/BlurHero";
 import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
+import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, type MaisonCategory } from "../heroes/MaisonHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -368,6 +369,9 @@ function ProviderPageServicesInner({
   const serviceBlur = pageStyle.serviceLayout === "blurRows";
   // Signpost: each service under a cream pill on a long line, swapping sides.
   const serviceSignpost = pageStyle.serviceLayout === "signposts";
+  // Maison: a photo card per category, then rows over fine rules, the name
+  // in a light Garamond with its length and price under, a square BOOK.
+  const serviceMaison = pageStyle.serviceLayout === "maisonMenu";
   // Custom's Zigzag: one across, a bigger photo that swaps sides row by row,
   // the name and Book in a column beside it (owner, 2026-12-10, mockup 7).
   const serviceZigzag = pageStyle.serviceLayout === "zigzag";
@@ -400,8 +404,18 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceSignpost || serviceTable;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceSignpost || serviceTable;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
+  // Maison's category cards: each category's count and its first service photo.
+  const maisonCategories = useMemo((): MaisonCategory[] => {
+    if (!serviceMaison) return [];
+    const groups = provider.categoriesByType[selectedServiceType] ?? provider.categories;
+    return categoryNames.map(name => {
+      const list = groups[name] ?? [];
+      const pictured = list.find(service => (service.images?.length ?? 0) > 0 || !!service.image);
+      return { name, count: list.length, image: pictured ? (pictured.images?.[0] ?? pictured.image) : null };
+    });
+  }, [serviceMaison, provider.categoriesByType, provider.categories, selectedServiceType, categoryNames]);
   // Hibiscus: "Book now" then a small arrow in a circle. Storefront: a small square outline in spaced caps.
   const arrowPillButtons = pageStyle.buttonShape === "arrowPill";
   const shopBoxButtons = pageStyle.buttonShape === "shopBox";
@@ -428,6 +442,8 @@ function ProviderPageServicesInner({
   const blurCircleButtons = pageStyle.buttonShape === "blurCircle";
   // Signpost: a cream pill, the word in heavy type.
   const signpostPillButtons = pageStyle.buttonShape === "signpostPill";
+  // Maison: a small square outline in the ink, BOOK in spaced capitals.
+  const maisonBoxButtons = pageStyle.buttonShape === "maisonBox";
   const bento = bentoColours(adaptiveAccentColor, OP.bg);
   // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
   const hazePillButtons = pageStyle.buttonShape === "hazePill";
@@ -554,7 +570,7 @@ function ProviderPageServicesInner({
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
@@ -686,6 +702,8 @@ function ProviderPageServicesInner({
                     </View>
                   ) : serviceSignpost ? (
                     <SignpostLine label={service.name} index={serviceIndex} colours={signpost} />
+                  ) : serviceMaison ? (
+                    <Text style={[styles.maisonName, { color: TV.text }]}>{service.name}</Text>
                   ) : serviceBlur ? (
                     <View style={styles.blurNameRow}>
                       <Text style={[styles.blurName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
@@ -769,14 +787,14 @@ function ProviderPageServicesInner({
                   {serviceTable ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
                     {serviceSlots || (serviceSignpost && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceMaison && styles.maisonLength]}>
                       {serviceHeadline || serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
-                        : serviceStatement || serviceGlam ? `${service.duration} · £${service.price}` : service.duration}
+                        : serviceStatement || serviceGlam || serviceMaison ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || serviceMaison || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -887,6 +905,7 @@ function ProviderPageServicesInner({
                           arcPillButtons && styles.arcPillButton,
                           blurCircleButtons && styles.blurCircleButton,
                           signpostPillButtons && [styles.signpostPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : signpost.pill }],
+                          maisonBoxButtons && [styles.maisonBoxButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
@@ -927,6 +946,7 @@ function ProviderPageServicesInner({
                             arcPillButtons && !fullyBooked && [styles.arcPillButtonText, { color: arcOnAccent(adaptiveAccentColor) }],
                             blurCircleButtons && [styles.blurCircleButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             signpostPillButtons && !fullyBooked && [styles.signpostPillButtonText, { color: signpost.pillInk }],
+                            maisonBoxButtons && [styles.maisonBoxButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -955,6 +975,8 @@ function ProviderPageServicesInner({
                               ? "book"
                               : blurCircleButtons
                               ? tr('discover.page.book').toLowerCase()
+                              : maisonBoxButtons
+                              ? tr('discover.page.book').toUpperCase()
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
                         {blurCircleButtons && takingBookings && !fullyBooked ? <BlurCircle colour={blurRed(adaptiveAccentColor, OP.bg)} /> : null}
@@ -1124,8 +1146,19 @@ function ProviderPageServicesInner({
         </View>
       ) : null}
 
-      {/* Enhanced Category Tabs */}
-      {categoryNames.length > 0 ? (
+      {/* Enhanced Category Tabs (Maison: a photo card per category) */}
+      {serviceMaison && categoryNames.length > 0 ? (
+        <MaisonCategoryCards
+          categories={maisonCategories}
+          selected={selectedCategory}
+          onSelect={(category) => {
+            Haptics.selectionAsync().catch(() => {});
+            onSelectCategory(category);
+          }}
+          kicker={provider.displayName.toUpperCase()}
+          colours={maisonColours(adaptiveAccentColor, OP.bg)}
+        />
+      ) : categoryNames.length > 0 ? (
         <FlatList
           data={categoryNames}
           renderItem={({ item: category }) => (
@@ -1552,6 +1585,11 @@ const styles = StyleSheet.create({
   // columnGap too: the list's `gap: 15` would otherwise set a 15pt gap between
   // the two, wider than the room left beside them, and wrap them one a row.
   serviceTilesGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: SERVICE_TILE_GAP, columnGap: 0 },
+  maisonItem: { paddingHorizontal: 0, paddingVertical: 15, alignItems: "center" },
+  maisonName: { fontFamily: MAISON_SERIF, fontWeight: "400", fontSize: 21, lineHeight: 25 },
+  maisonLength: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 12.5, lineHeight: 17, marginTop: 3 },
+  maisonBoxButton: { backgroundColor: "transparent", borderWidth: 1, borderRadius: 0, minHeight: 0, paddingVertical: 8, paddingHorizontal: 14, shadowOpacity: 0, elevation: 0 },
+  maisonBoxButtonText: { fontFamily: MAISON_SANS, fontWeight: "400", fontSize: 11.5, letterSpacing: 1.8 },
   signpostItem: { flexDirection: "column", alignItems: "stretch", paddingHorizontal: 0, paddingVertical: 8 },
   signpostActionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch", gap: 10, marginTop: 8, marginLeft: 0 },
   signpostActionRowRight: { flexDirection: "row-reverse" },

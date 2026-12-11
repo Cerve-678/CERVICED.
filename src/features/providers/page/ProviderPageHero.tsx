@@ -50,6 +50,7 @@ import { heroTopPadding } from "./heroTopPadding";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { withScriptRoom } from "../heroes/scriptRoom";
+import { maisonBandWords } from "../heroes/MaisonHero";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -169,6 +170,12 @@ function ProviderPageHeroInner({
     detailsText,
     sheetColour,
   } = palette;
+  // Maison's running band: their service names in menu order, then their area.
+  const maisonTop = pageStyle.hero === "maisonTop";
+  const bandWords = React.useMemo(
+    () => (maisonTop ? maisonBandWords(Object.values(provider.categories).flat().map(service => service.name), provider.location) : []),
+    [maisonTop, provider.categories, provider.location],
+  );
 
   return (
     <View style={{ paddingTop: heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom) }}>
@@ -191,6 +198,7 @@ function ProviderPageHeroInner({
         photoCaptions={heroPhotoCaptions}
         photoFrames={heroPhotoFrames}
         sheetColour={sheetColour}
+        bandWords={bandWords}
         onOpenHeroPhoto={onOpenHeroPhoto}
         rating={showRating && !isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
         ratingHidden={!showRating}
