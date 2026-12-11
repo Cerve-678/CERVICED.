@@ -34,7 +34,7 @@ export function resetPlayedIntros(): void {
 export const HOLD_FOR = 1200;
 const SETTLE_BY = 18;
 /** Soft focus settles from this much larger instead of rising. */
-const SOFT_FOCUS_SCALE = 1.05;
+export const SOFT_FOCUS_SCALE = 1.1;
 /** Name window shows the page through its letters from the first frame, so
  *  the page is there all along, drifting back from this much larger. */
 const NAME_WINDOW_SCALE = 1.25;
@@ -141,7 +141,9 @@ export function usePageIntro({ providerId, intro, reveal, photos }: UsePageIntro
   const onClearing = useCallback(() => {
     revealEnabled.value = 1;
     if (nameWindow) return;
-    settle.value = withTiming(1, { duration: softFocus ? SOFT_FOCUS_FOR : 600, easing: Easing.out(Easing.cubic) });
+    settle.value = withTiming(1, softFocus
+      ? { duration: SOFT_FOCUS_FOR, easing: Easing.inOut(Easing.quad) }
+      : { duration: 600, easing: Easing.out(Easing.cubic) });
   }, [nameWindow, revealEnabled, settle, softFocus]);
   const onDone = useCallback(() => {
     setRun(prev => (prev ? { ...prev, status: 'done' } : prev));
