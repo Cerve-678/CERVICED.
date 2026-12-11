@@ -17,7 +17,7 @@ import {
   arcPhotoPlaces,
 } from '../features/providers/heroes/ArcHero';
 import { antonStackLine, antonWidth } from '../features/providers/heroes/antonFit';
-import { ARC_PLAN_PADDING, ARC_PLAN_TALL } from '../features/providers/page/ProviderPageServices';
+import { ARC_LIST_SIDE_PADDING } from '../features/providers/page/ProviderPageServices';
 
 const palette = (background: string): PageStylePalette => ({
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
@@ -106,9 +106,8 @@ describe('Arc (owner, 2026-12-09, after the Pixel Rebels site)', () => {
     expect((style!.lineHeight ?? 0) / style!.fontSize!).toBeGreaterThanOrEqual((1760 + 674) / 2048);
   });
 
-  it('stands each plan card taller than wide, with room inside (owner, 2026-12-11: "a bit bigger")', () => {
-    expect(ARC_PLAN_TALL).toBeGreaterThanOrEqual(1.3);
-    expect(ARC_PLAN_PADDING).toBeGreaterThan(8);
+  it('brings the plan cards closer to the edges, so each is wider, not taller (owner, 2026-12-11)', () => {
+    expect(ARC_LIST_SIDE_PADDING).toBeLessThan(20);
   });
 
   it('shows the hours as a track of days, the closed ones saying so', () => {
