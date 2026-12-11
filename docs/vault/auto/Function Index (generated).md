@@ -5,7 +5,7 @@
 
 #generated
 
-**5217 functions** across **799 files**.
+**5220 functions** across **799 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -412,7 +412,7 @@
 - `StatementHero.tsx` — onLayout · **StatementAbout** · **statementArtistTitle** · **StatementHero** · **statementName** · **statementNameSize** · **statementTagline** · **StatementTitle** · upper
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
-- `TonalHero.tsx` — go · kickerWords · lower · onPhotoLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalSwipeBadge** · **TonalTitle**
+- `TonalHero.tsx` — fitSize · go · kickerWords · lower · onGiantLayout · onPhotoLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalGiantType** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalSwipeBadge** · **TonalTitle**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
