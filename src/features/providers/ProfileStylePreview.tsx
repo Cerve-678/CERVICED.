@@ -18,7 +18,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from "./ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
 import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
@@ -803,7 +803,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately barePage={!!pageStyle.barePage} ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.hazePage ? (
@@ -814,6 +814,8 @@ export function ProfileStylePreview({
       </View>
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
+        {/* A page with no content area: the moving background over its colour. */}
+        {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
@@ -907,8 +909,8 @@ export function ProfileStylePreview({
           />, true)}
         </View>
 
-        {/* The butterfly flies over the top, as on the profile. */}
-        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} motion={motion} ground={sheetTop} />}
+        {/* The butterfly and the cartoons on the edge go over the top, as on the profile. */}
+        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} motion={motion} ground={sheetTop} pageColour={pageStyle.barePage ? OP.bg : undefined} />}
 
         <View
           onLayout={e => onSheetTop(e.nativeEvent.layout.y)}
