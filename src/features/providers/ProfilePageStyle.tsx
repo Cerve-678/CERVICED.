@@ -8,7 +8,7 @@
 
 import React, { useMemo, useState } from "react";
 import * as Haptics from "expo-haptics";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewStyle, useWindowDimensions } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -44,6 +44,7 @@ import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } fro
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
+import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -723,6 +724,9 @@ export function PageSectionHeading({
     case "signpostPair":
       // Signpost: a heavy spaced word over big thin capitals, centred.
       return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
+    case "maisonSerif":
+      // Maison: a light Garamond title on the left, like a shop's collection.
+      return <MaisonTitle section={section} custom={custom} title={title} ink={ink} />;
     case "blurCaps":
       // Blur: small, widely spaced heavy capitals in their colour.
       return <BlurTitle title={title} colour={isSolidHex(palette.accent) && isSolidHex(palette.background) ? blurRed(palette.accent, palette.background) : accent} />;
@@ -1929,6 +1933,11 @@ export function serviceCardSurface(
     // Signpost: each service straight on the page under its sign.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "maisonMenu") {
+    // Maison: each service a row on the page over a fine rule.
+    const rule = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? maisonColours(colours.accent, colours.sheet).rule : sheetInk(colours.sheet).border;
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: rule, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "blurRows") {
     // Blur: each service a row on the page over a fine rule in the ink.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: blurRule(colours.sheet), marginBottom: 0, elevation: 0 };
@@ -2332,7 +2341,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "maisonRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2972,6 +2981,12 @@ function PolicyRowsLayout({
     return <AccordionPolicies rows={rows} ink={ink} separator={page.separator} />;
   }
 
+  if (layout === "maisonRows") {
+    // Maison: the same rows that open, in spaced capitals over its fine rules.
+    const rule = isSolidHex(palette.background) && isSolidHex(palette.accent) ? maisonColours(palette.accent, palette.background).rule : page.separator;
+    return <AccordionPolicies rows={rows} ink={ink} separator={rule} labelStyle={policyStyles.maisonLabel} />;
+  }
+
   if (layout === "settingsRows") {
     // Pure: like a phone's settings list, the label on the left and the
     // policy on the right, a fine line between rows.
@@ -3282,10 +3297,13 @@ function AccordionPolicies({
   rows,
   ink,
   separator,
+  labelStyle,
 }: {
   rows: PolicyDisplayRow[];
   ink: { text: string; sub: string };
   separator: string;
+  /** A style's own lettering for the row names (Maison's spaced capitals). */
+  labelStyle?: TextStyle;
 }) {
   const [open, setOpen] = useState<string | null>(rows[0]?.label ?? null);
   return (
@@ -3302,7 +3320,7 @@ function AccordionPolicies({
               accessibilityState={{ expanded: isOpen }}
               accessibilityLabel={row.label}
             >
-              <Text style={[policyStyles.accordionLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+              <Text style={[policyStyles.accordionLabel, labelStyle, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
               <Ionicons name={isOpen ? "remove" : "add"} size={18} color={ink.text} />
             </TouchableOpacity>
             {isOpen ? (
@@ -3788,6 +3806,7 @@ const policyStyles = StyleSheet.create({
   accordionRow: { borderTopWidth: StyleSheet.hairlineWidth },
   accordionHead: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   accordionLabel: { fontFamily: "Manrope-Bold", fontSize: 13, letterSpacing: 0.8, flexShrink: 1 },
+  maisonLabel: { fontFamily: MAISON_SANS, fontWeight: "400", letterSpacing: 1.8 },
   accordionBody: { paddingBottom: 14 },
   rulesList: { gap: 14 },
   ruleRow: { flexDirection: "row", gap: 12 },

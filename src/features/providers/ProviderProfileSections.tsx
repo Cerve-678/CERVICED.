@@ -39,6 +39,7 @@ import {
   SectionFrame,
   framesOwnSections,
   barePageLineAccent,
+  isSolidHex,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -49,6 +50,7 @@ import { groupOpeningHours } from "./page/groupOpeningHours";
 import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/GlamHero";
 import { SpotlightRail } from "./heroes/SpotlightHero";
+import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
 import { tr, useTranslation } from '../../i18n';
@@ -535,6 +537,48 @@ export const ProviderBlurContact = React.memo(function ProviderBlurContact({
  * Contact on another, each way in as a dark pill under its icon, ending on a
  * message in the app; then a silver bar the width of the page for the area.
  */
+/**
+ * Maison (from the kabelluxehair.co shop pages, owner 2026-12-11): the ways
+ * in and the hours as the page's dark foot, under the name as a wordmark.
+ * The area is the line under the name, so it isn't a way in here.
+ */
+export const ProviderMaisonFoot = React.memo(function ProviderMaisonFoot({
+  name,
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  name: string;
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const links: MaisonFootLink[] = contactRowsOf(contact)
+    .filter(row => row.kind !== "location")
+    .map(row => ({
+      key: row.kind,
+      label: row.label,
+      a11y: `${row.label}: ${contactLineText(row)}`,
+      onPress: () => {
+        if (row.url) (row.publicLink ? onOpenPublicLink : onOpenLink)(row.url);
+      },
+    }));
+  links.push({ key: "message", label: tr('discover.page.messageLabel'), a11y: tr('discover.page.messageLabel'), onPress: onGetInTouch });
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
+    ? maisonColours(palette.accent, palette.background)
+    : maisonColours("#3B3531", "#F2F0EC");
+  return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} />;
+});
+
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
   contact,
   openingHours,
@@ -897,6 +941,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   palette: rawPalette,
   onOpenImage,
   interactiveImages = true,
+  bookLook,
 }: {
   items: DbPortfolioItem[];
   loading?: boolean;
@@ -905,6 +950,9 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   palette: SectionPalette;
   onOpenImage: (images: { uri: string }[], index: number) => void;
   interactiveImages?: boolean;
+  /** Maison's Book this look: the provider's bookable services' names by
+   *  id, and what books one. Left out where nothing can be booked. */
+  bookLook?: { names: Readonly<Record<string, string>>; onBook: (serviceId: string) => void } | undefined;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1001,6 +1049,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const arcPhotos = palette.pageStyle?.photoLayout === "arc";
   // Blur: three across, a word on each, a heart drawn over.
   const blurTiles = palette.pageStyle?.photoLayout === "blurTiles";
+  // Maison: one row of tall photos; a photo tagged with a service books it.
+  const maisonLooks = palette.pageStyle?.photoLayout === "maisonLooks";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -1018,7 +1068,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
   const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  const seeAll = !swipe && !spotlightRail && items.length > inlineLimit ? (
+  const seeAll = !swipe && !spotlightRail && !maisonLooks && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
@@ -1053,7 +1103,23 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = blurTiles ? (
+      const body = maisonLooks ? (
+        <MaisonLooks
+          looks={items.map(item => {
+            const serviceName = item.service_id ? bookLook?.names[item.service_id] : undefined;
+            const serviceId = item.service_id;
+            return {
+              id: item.id,
+              uri: item.image_url,
+              title: serviceName ?? item.caption ?? "",
+              onBook: serviceName && serviceId && bookLook ? () => bookLook.onBook(serviceId) : undefined,
+            };
+          })}
+          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? maisonColours(palette.accent, palette.background) : { button: pageInk.text, buttonInk: palette.background }}
+          ink={pageInk.text}
+          onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+        />
+      ) : blurTiles ? (
         <BlurTiles
           items={items.slice(0, BLUR_TILE_LIMIT).map(item => ({ id: item.id, uri: item.image_url, caption: item.caption ?? "" }))}
           accent={palette.accent}

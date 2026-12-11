@@ -338,6 +338,11 @@ function ProviderWebPageContent({
     setSheetVisible(true);
     pushSheetEntry('booking');
   }, [pushSheetEntry]);
+  // Maison's Book this look: the photo's tagged service, as its own Book would.
+  const bookLook = useCallback((serviceId: string) => {
+    const match = Object.values(provider.categories).flat().find(service => service.dbId === serviceId);
+    if (match) openBookingSheet(match);
+  }, [provider.categories, openBookingSheet]);
   const closeBookingSheetNow = useCallback(() => {
     setHandingOver(false);
     setSheetVisible(false);
@@ -570,6 +575,7 @@ function ProviderWebPageContent({
               onPublicContactLink={openUrl}
               onGetInTouch={openContact}
               onOpenImage={openImages}
+              onBookLook={canBook && data.takingBookings ? bookLook : undefined}
             />
           </ScrollView>
         </View>
