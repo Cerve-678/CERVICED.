@@ -296,14 +296,19 @@ function MarqueeRow({ row, text, fontFamily, fontSize, ink, drift, width, height
 // phone (2026-12-10): iOS draws a blur view wrongly while anything around it
 // is fading, and the page is fading the whole time. No blur now.
 
-export const SOFT_FOCUS_FOR = 1200;
+// Owner, 2026-12-11: "too fast, I can't see it". It ran 1.2s on an ease-out,
+// so the wash was nearly gone in the first quarter second. Now 2.4s, eased in
+// and out so the change is spread across it, the wash lifting over most of it.
+export const SOFT_FOCUS_FOR = 2400;
+/** The share of Soft focus over which the wash of their content colour lifts. */
+export const SOFT_FOCUS_WASH_UNTIL = 0.75;
 
 function SoftFocus({ sheet }: { sheet: string }) {
   const focus = useSharedValue(0);
   useEffect(() => {
-    focus.value = withTiming(1, { duration: SOFT_FOCUS_FOR, easing: Easing.out(Easing.cubic) });
+    focus.value = withTiming(1, { duration: SOFT_FOCUS_FOR, easing: Easing.inOut(Easing.quad) });
   }, [focus]);
-  const washStyle = useAnimatedStyle(() => ({ opacity: interpolate(focus.value, [0, 0.55], [1, 0], 'clamp') }));
+  const washStyle = useAnimatedStyle(() => ({ opacity: interpolate(focus.value, [0, SOFT_FOCUS_WASH_UNTIL], [1, 0], 'clamp') }));
   return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: sheet }, washStyle]} pointerEvents="none" />;
 }
 
