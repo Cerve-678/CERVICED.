@@ -94,7 +94,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'blur' | 'arc' | 'letterhead' | 'headline';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans' | 'glam';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans' | 'glam' | 'maison';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -222,6 +222,8 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'plans', name: 'Price Plans', description: 'Side by side like price plans, a pill to book' },
   // Owner, 2026-12-10: Glam's services.
   { key: 'glam', name: 'Square Boxes', description: 'No photos: each in a square box outlined in your ink, a soft Book in your colour' },
+  // Owner, 2026-12-11: "add its services section to custom" (Maison's).
+  { key: 'maison', name: 'Shop Menu', description: 'A photo card for each group, then each service on a fine line with a square Book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -481,6 +483,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   table: { serviceLayout: 'priceTable', buttonShape: 'textLink' },
   plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
   glam: { serviceLayout: 'glamRows', buttonShape: 'softBox' }, // Glam
+  maison: { serviceLayout: 'maisonMenu', buttonShape: 'maisonBox' }, // Maison
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {

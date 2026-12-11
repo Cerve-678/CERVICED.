@@ -1955,8 +1955,8 @@ function ProfileHeroLayoutBody({
       return <GlamHero name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
 
     case "maisonTop":
-      // Maison: the name as a thin Bodoni wordmark, their photo the page's
-      // width with a white square Book now, then a band running their
+      // Maison: their photo the page's width with the name in capitals and
+      // a white square Book now, then a band running their
       // services (heroes/MaisonHero).
       return (
         <MaisonHero
@@ -1971,6 +1971,7 @@ function ProfileHeroLayoutBody({
           bandWords={bandWords}
           tick={tick}
           details={details}
+          fontKey={pageStyle.titleFontKey}
         />
       );
 

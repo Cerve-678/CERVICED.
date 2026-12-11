@@ -726,7 +726,7 @@ export function PageSectionHeading({
       return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
     case "maisonSerif":
       // Maison: a light Garamond title on the left, like a shop's collection.
-      return <MaisonTitle section={section} custom={custom} title={title} ink={ink} />;
+      return <MaisonTitle section={section} custom={custom} title={title} ink={ink} fontKey={palette.pageStyle?.titleFontKey} />;
     case "blurCaps":
       // Blur: small, widely spaced heavy capitals in their colour.
       return <BlurTitle title={title} colour={isSolidHex(palette.accent) && isSolidHex(palette.background) ? blurRed(palette.accent, palette.background) : accent} />;

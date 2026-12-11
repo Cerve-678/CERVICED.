@@ -22,7 +22,7 @@ import {
 import { BUSINESS_TYPE_LABEL } from "../profilePresentation";
 import type { ProviderProfileData } from "../profileTypes";
 import { resolveBlockOrder, sectionSlots } from "./sectionOrder";
-import { getPageStyle, policyPicturePlacement } from "../../../constants/pageStyles";
+import { getPageStyle, policyPicturePlacement, withTitleFont } from "../../../constants/pageStyles";
 import {
   accentOnLightSurfaces,
   accentOnSheet,
@@ -49,7 +49,8 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // the policy layout and the logo frame, on top of the colours. Classic is
   // the profile exactly as it was.
   const themeParts = parseThemeKey(provider?.profileTheme);
-  const pageStyle = getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.styleExtra, themeParts.nameCase, themeParts.selfies);
+  // Maison letters its titles in their Business Name Font too, once picked.
+  const pageStyle = withTitleFont(getPageStyle(themeParts.pageStyle, themeParts.custom, themeParts.monogram, themeParts.styleExtra, themeParts.nameCase, themeParts.selfies), provider?.brandFont);
   // Branding → Custom's text font, laid over the page's body text; null on
   // every other style, which keeps Jura.
   const bodyFont = customTextStyle(pageStyle);

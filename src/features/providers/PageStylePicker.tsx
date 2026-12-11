@@ -1237,10 +1237,10 @@ export const MiniProfile = React.memo(function MiniProfile({
             </View>
           </View>
         ) : style.hero === 'maisonTop' ? (
-          // Maison: a thin wordmark, the photo with a white square Book now, a band of the accent.
+          // Maison: the photo with the name and a white square Book now, a band of the accent.
           <View style={mini.signpostHero}>
-            <Text style={[mini.maisonWord, { color: ink }]} numberOfLines={1}>NAME</Text>
             <View style={[mini.signpostPhoto, { backgroundColor: blend(accent, '#2A2420', 0.55) }]}>
+              <Text style={mini.maisonName} numberOfLines={1}>NAME</Text>
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
@@ -1986,7 +1986,7 @@ const mini = StyleSheet.create({
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
-  maisonWord: { fontFamily: 'BodoniModa-Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textAlign: 'center', marginBottom: 4 },
+  maisonName: { fontFamily: 'TenorSans_400Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.6, color: '#FFFFFF', textAlign: 'center', marginBottom: 6 },
   maisonBookNow: { width: '78%', height: 7, backgroundColor: '#FFFFFF' },
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },

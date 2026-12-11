@@ -1457,7 +1457,10 @@ export default function BrandingScreen({ navigation }: any) {
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.branding.font')}</Text>
               {fontShows ? (
                 <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {getPageStyle(pageStyle, customChoices).nameFontPickable
+                  {getPageStyle(pageStyle, customChoices).titlesTakeNameFont
+                    // Maison: the font letters the name and every section's titles.
+                    ? `Your business name and the titles across your page. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
+                    : getPageStyle(pageStyle, customChoices).nameFontPickable
                     // Noir, Muse, Ledger, Hush, Quiet, Signature: Classic keeps their own lettering.
                     ? `How your business name appears on your profile. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
                     : tr('providerProfile.ui.howYourBusinessNameAppearsOn')}
