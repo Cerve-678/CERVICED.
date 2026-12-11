@@ -24,6 +24,7 @@ import {
   romanNumeral,
   SECTION_NUMBERS,
   type PageSectionKey,
+  type PageHeading,
   type PageStyle,
 } from "../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, saturation, withAlpha } from "../../constants/providerThemes";
@@ -1339,10 +1340,25 @@ function PageSectionSurface({
       );
     }
     const side = VELVET_TAB_SIDE[slotOf(palette, section)] ?? "left";
+    const boxStyle = [surfaceStyles.velvetBox, { borderColor: withAlpha(sheetInk(palette.background).text, 0.6) }];
+    if (!headingSitsInBoxLine(pageStyle)) {
+      // A title made to stand on the page (Custom's Statement, Signpost and
+      // the rest) sits inside the box, at its top, instead of in the line.
+      return (
+        <View style={[boxStyle, surfaceStyles.boxTitleInside, style]}>
+          <HeadingLine headingRight={headingRight} centered={isCentredHeading(pageStyle)}>
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </HeadingLine>
+          {children}
+        </View>
+      );
+    }
     return (
-      <View style={[surfaceStyles.velvetBox, { borderColor: withAlpha(sheetInk(palette.background).text, 0.6) }, style]}>
-        <View style={[surfaceStyles.velvetTab, side === "right" ? surfaceStyles.velvetTabRight : surfaceStyles.velvetTabLeft]} pointerEvents="box-none">
-          <PageSectionHeading section={section} palette={palette} title={title} />
+      <View style={[boxStyle, surfaceStyles.boxTitleInLine, style]}>
+        <View style={surfaceStyles.velvetTab} pointerEvents="box-none">
+          <View style={[surfaceStyles.velvetTabRow, side === "right" ? surfaceStyles.velvetTabRight : surfaceStyles.velvetTabLeft]} pointerEvents="box-none">
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </View>
         </View>
         {headingRight ? <View style={side === "right" ? surfaceStyles.velvetRightLow : surfaceStyles.legendRight}>{headingRight}</View> : null}
         {children}
@@ -1351,19 +1367,29 @@ function PageSectionSurface({
   }
 
   if (pageStyle.cards === "outline") {
+    const inLine = headingSitsInBoxLine(pageStyle);
     return (
       <View
         style={[
           surfaceStyles.outline,
           { borderColor: withAlpha(barePageLineAccent(pageStyle, palette.accent, palette.background), 0.6) },
           bare && surfaceStyles.outlineBare,
+          inLine ? surfaceStyles.boxTitleInLine : surfaceStyles.boxTitleInside,
           style,
         ]}
       >
-        <View style={surfaceStyles.legendWrap} pointerEvents="box-none">
-          <PageSectionHeading section={section} palette={palette} title={title} />
-        </View>
-        {headingRight ? <View style={surfaceStyles.legendRight}>{headingRight}</View> : null}
+        {inLine ? (
+          <View style={[surfaceStyles.legendWrap, bare && surfaceStyles.legendWrapBare]} pointerEvents="box-none">
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </View>
+        ) : (
+          // A title made to stand on the page (Custom's Statement, Signpost
+          // and the rest) sits inside the box, at its top, instead of in the line.
+          <HeadingLine headingRight={headingRight} centered={isCentredHeading(pageStyle)}>
+            <PageSectionHeading section={section} palette={palette} title={title} />
+          </HeadingLine>
+        )}
+        {inLine && headingRight ? <View style={surfaceStyles.legendRight}>{headingRight}</View> : null}
         {children}
       </View>
     );
@@ -1659,6 +1685,16 @@ export function SectionFrame({
       </StepRail>
     </View>
   );
+}
+
+/** The headings drawn to sit in an outlined or tabbed box's top line: each
+ *  carries the page colour behind it to break the line. Every other heading
+ *  (the page styles' own titles Custom can pick) is drawn to stand on the
+ *  page, so on those boxes it sits inside, at the top. */
+const BOX_LINE_HEADINGS: readonly PageHeading[] = ["legend", "tabPair", "scriptLegend", "velvetTab", "scriptTab", "custom"];
+
+export function headingSitsInBoxLine(style: PageStyle): boolean {
+  return BOX_LINE_HEADINGS.includes(style.heading);
 }
 
 function isCentredHeading(style: PageStyle): boolean {
@@ -3609,13 +3645,22 @@ const surfaceStyles = StyleSheet.create({
   outlineBare: { paddingHorizontal: 10 },
   // Velvet: a rounded box, its pill set into the top line on one side.
   velvetBox: { borderWidth: 1.2, borderRadius: 28, paddingHorizontal: 16, paddingTop: 30, paddingBottom: 16, marginTop: 16, marginBottom: 30 },
-  velvetTab: { position: "absolute", top: -15 },
-  velvetTabLeft: { left: 18 },
-  velvetTabRight: { right: 18 },
+  velvetTab: { marginTop: -15, minHeight: 45, paddingBottom: 5 },
+  velvetTabRow: { flexDirection: "row" },
+  velvetTabLeft: { justifyContent: "flex-start", marginLeft: 2 },
+  velvetTabRight: { justifyContent: "flex-end", marginRight: 2 },
   velvetRightLow: { position: "absolute", top: 6, left: 14 },
   velvetOnPageTitle: { alignItems: "center", marginBottom: 14 },
   velvetOnPageRight: { alignSelf: "flex-end", marginBottom: 6 },
-  legendWrap: { position: "absolute", top: -16, left: 0, right: 0, alignItems: "center" },
+  // A title in an outlined or tabbed box's top line takes its own height in
+  // the box, so a tall one (a handwritten word over capitals) pushes the
+  // content down rather than over it. One that fits keeps the 30 it always had.
+  boxTitleInLine: { paddingTop: 0 },
+  legendWrap: { marginTop: -16, marginHorizontal: -16, minHeight: 46, paddingBottom: 5, alignItems: "center" },
+  legendWrapBare: { marginHorizontal: -10 },
+  // A title made to stand on the page, inside the box at its top; it brings
+  // the space under it that it has on an open page.
+  boxTitleInside: { paddingTop: 20 },
   legendRight: { position: "absolute", top: 6, right: 10 },
   centred: { alignItems: "center" },
   headingLine: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
