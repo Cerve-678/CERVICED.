@@ -3073,6 +3073,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     openBookingSheet();
   }, [tryOpenExternalBooking, isOwnProvider, showAlert, refuseBookingAsProvider, takingBookings, closureReason, holdForDetails]);
 
+  // Maison's Book this look: the photo's tagged service, through handleBook.
+  const handleBookLook = useCallback((serviceId: string) => {
+    if (!provider) return;
+    const match = Object.values(provider.categories).flat().find((s) => s.dbId === serviceId);
+    if (match) handleBook(match);
+  }, [provider, handleBook]);
+
   // ───────────────── Multi-select: add several services to cart at once ────
   const toggleSelectMode = useCallback(() => {
     Haptics.selectionAsync().catch(() => {});
@@ -4804,6 +4811,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onPublicContactLink={handlePublicContactLink}
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
+              onBookLook={handleBookLook}
               onTopMeasured={provider.backgroundImage ? undefined : handleSheetTop}
             />
           </ScrollView>

@@ -16,6 +16,7 @@ import Svg, { Path } from 'react-native-svg';
 import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { accentOnSheet, blend, isDarkColor, withAlpha } from '../../constants/providerThemes';
 import { signpostColours } from './heroes/SignpostHero';
+import { maisonColours } from './heroes/MaisonHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
 import { capsuleTones } from './heroes/CapsuleHero';
@@ -194,6 +195,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   arc: { text: 'SERVICES' },
   blur: { text: 'SERVICES' },
   signpost: { lead: 'THE', text: 'MENU' },
+  maison: { text: 'The menu' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -463,6 +465,18 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.bar, mini.menuPrice, { backgroundColor: accent }]} />
             <View style={[mini.squareBook, { backgroundColor: accent }]} />
+          </View>
+        );
+      case 'maisonMenu':
+        // Maison: rows over fine rules, a small square outline for BOOK.
+        return (
+          <View>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.2), paddingBottom: 3, marginBottom: 3 }]}>
+                <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.55) }]} />
+                <View style={[mini.maisonBook, { borderColor: ink }]} />
+              </View>
+            ))}
           </View>
         );
       case 'signposts':
@@ -807,6 +821,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
+      case 'maisonSerif':
+        // Maison: a light Garamond title on the left.
+        return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'signpostPair':
         // Signpost: a heavy spaced word over big thin capitals, centred.
         return (
@@ -1218,6 +1235,15 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
               ))}
             </View>
+          </View>
+        ) : style.hero === 'maisonTop' ? (
+          // Maison: a thin wordmark, the photo with a white square Book now, a band of the accent.
+          <View style={mini.signpostHero}>
+            <Text style={[mini.maisonWord, { color: ink }]} numberOfLines={1}>NAME</Text>
+            <View style={[mini.signpostPhoto, { backgroundColor: blend(accent, '#2A2420', 0.55) }]}>
+              <View style={mini.maisonBookNow} />
+            </View>
+            <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
           </View>
         ) : style.hero === 'signpostTop' ? (
           // Signpost: a photo with the name in thin wide capitals, an area pill over its edge.
@@ -1960,6 +1986,11 @@ const mini = StyleSheet.create({
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
+  maisonWord: { fontFamily: 'BodoniModa-Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textAlign: 'center', marginBottom: 4 },
+  maisonBookNow: { width: '78%', height: 7, backgroundColor: '#FFFFFF' },
+  maisonBand: { height: 6 },
+  maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
+  maisonBook: { width: 18, height: 8, borderWidth: 1 },
   signpostPhoto: { height: 52, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 9 },
   signpostName: { fontFamily: 'Jost-Light', fontSize: 15, letterSpacing: 1.6, color: '#FFFFFF' },
   signpostBar: { height: 8, borderRadius: 4, marginHorizontal: 12, marginTop: -4 },

@@ -21,6 +21,8 @@ import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/Blur
 import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
+import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
+import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { RevealOnScroll } from "./motion/RevealOnScroll";
@@ -63,6 +65,7 @@ import {
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
   ProviderBlurContact,
+  ProviderMaisonFoot,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -125,6 +128,9 @@ export interface ProviderPageSheetProps {
   onPublicContactLink: Props<typeof ProviderContactSection>["onOpenPublicLink"];
   onGetInTouch: () => void;
   onOpenImage: Props<typeof ProviderPortfolioSection>["onOpenImage"];
+  /** Maison's Book this look: books one of their services by id. Left out
+   *  where nothing can be booked (Branding's preview). */
+  onBookLook?: ((serviceId: string) => void) | undefined;
   /** Where the sheet's top edge sits in the page, for the cartoon moving
    *  backgrounds that stand on it. */
   onTopMeasured?: ((y: number) => void) | undefined;
@@ -173,6 +179,7 @@ function ProviderPageSheetInner({
   onPublicContactLink,
   onGetInTouch,
   onOpenImage,
+  onBookLook,
   onTopMeasured,
 }: ProviderPageSheetProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -240,6 +247,32 @@ function ProviderPageSheetInner({
       : key === "reviews" ? !reviewsLoading
         : key === "hoursContact" ? !openingHoursLoading
           : true;
+  // Maison: the bookable services by id, so a tagged photo can carry its
+  // service's name and book it; and the facts in its pale boxes.
+  const maison = !!pageStyle.maisonPage;
+  const bookLook = useMemo(() => {
+    if (!maison || !onBookLook || isLinkOnly) return undefined;
+    const names: Record<string, string> = {};
+    for (const service of Object.values(provider.categories).flat()) names[service.dbId] = service.name;
+    return { names, onBook: onBookLook };
+  }, [maison, onBookLook, isLinkOnly, provider.categories]);
+  const facts = useMemo(() => {
+    if (!maison) return [];
+    const policies = provider.bookingPolicies;
+    const depositAmount = policies?.depositAmount?.trim();
+    // Only a deposit the checkout actually takes: required, on a provider
+    // who's paid through the app (a link-only provider's isn't applied here).
+    const deposit = !isLinkOnly && provider.takesOnlinePayment && depositAmount && resolveDepositMode(policies) === "deposit_required"
+      ? policies?.depositType === "percent" ? `${depositAmount}%` : `£${depositAmount}`
+      : null;
+    const services = Object.values(provider.categories).flat();
+    return maisonFacts({
+      location: provider.location,
+      openingHours: openingHoursLoading ? null : openingHours,
+      deposit,
+      patchTests: { needed: services.filter(service => service.patchTestRequired).length, of: services.length },
+    });
+  }, [maison, provider.bookingPolicies, provider.takesOnlinePayment, provider.categories, provider.location, isLinkOnly, openingHours, openingHoursLoading]);
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -248,6 +281,7 @@ function ProviderPageSheetInner({
       onRetry={onRetryPortfolio}
       palette={orderedPalette}
       onOpenImage={onOpenImage}
+      bookLook={bookLook}
     />
   );
 
@@ -661,6 +695,17 @@ function ProviderPageSheetInner({
         collapsable={false}
       >
           {bandEdge(servicesPalette)}
+        {maison && facts.length > 0 ? (
+          // Maison: the facts they've set in pale boxes, two across, before the menu.
+          <View style={styles.maisonFacts}>
+            <MaisonFacts
+              facts={facts}
+              box={maisonColours(adaptiveAccentColor, servicesPalette.background).box}
+              ink={sheetInk(servicesPalette.background).text}
+              sub={sheetInk(servicesPalette.background).sub}
+            />
+          </View>
+        ) : null}
         {pageStyle.hero === "glamTop" ? (
           // Glam: a big bold script line and their Instagram before the services.
           <GlamSlay kicker={palette.heroKicker} instagram={provider.instagram} ink={sheetInk(servicesPalette.background).text} accent={adaptiveAccentColor} page={servicesPalette.background} />
@@ -768,7 +813,18 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.blurPage ? (
+      maison ? (
+              // Maison: the page's dark foot, the ways in and the hours under the wordmark.
+              <ProviderMaisonFoot
+                name={provider.displayName}
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.blurPage ? (
               // Blur: the ways in as stacked heavy capitals, the first in the
               // ink and the rest soft, ending on a message; then the hours.
               <>
@@ -1053,6 +1109,7 @@ const styles = StyleSheet.create({
   bentoAbout: { marginTop: 8, marginBottom: 34 },
   blurAbout: { marginTop: 22, marginBottom: 26 },
   signpostAbout: { marginBottom: 30 },
+  maisonFacts: { marginBottom: 26 },
   signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
   signpostMore: { alignSelf: "center" },
   blurAboutLead: { fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 16, textTransform: "uppercase" },

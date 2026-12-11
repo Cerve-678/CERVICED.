@@ -28,7 +28,7 @@ describe('heroTopPadding', () => {
   it('leaves a centred top, or one that already sits low, where it was', () => {
     for (const key of [
       'classic', 'glossy', 'bonbon', 'ledger', 'neon', 'latte', 'sheer', 'sheerFloating', 'sheerBoxed',
-      'coverStory', 'monogram', 'boutique', 'outline',
+      'coverStory', 'monogram', 'boutique', 'outline', 'maison',
     ]) {
       expect(heroTopPadding(heroOf(key), true, ISLAND_HEADER)).toBe(HERO_TOP_PADDING);
     }
