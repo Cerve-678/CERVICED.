@@ -53,7 +53,7 @@ import {
 } from '../../constants/providerThemes';
 import { NAME_CASES, type NameCase } from '../../constants/nameCase';
 import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
-import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { motionShowsOnStyle } from '../../features/providers/ProfileHeroBackdrop';
 import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
 import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
@@ -1302,6 +1302,13 @@ export default function BrandingScreen({ navigation }: any) {
                     ? tr('providerProfile.ui.yourBackgroundPhotoIsShowingInstead')
                     : tr('providerProfile.ui.somethingMovingGentlyBehindYourName')}
                 </Text>
+                {/* A style whose top paints its own background: only the ones
+                    drawn in front of it show, so the rest are greyed out. */}
+                {!backgroundImage && liveStyle.topHidesMotion ? (
+                  <Text style={[styles.sectionSub, { color: P.sub }]}>
+                    {tr('providerProfile.ui.styleTopHidesMotion', { style: liveStyle.name })}
+                  </Text>
+                ) : null}
                 {/* Each swatch moves as it would on the page, over the finish picked above. */}
                 <ScrollView
                   horizontal
@@ -1312,18 +1319,20 @@ export default function BrandingScreen({ navigation }: any) {
                   {HERO_MOTIONS.map(m => {
                     const selected = heroMotion === m.key;
                     const locked = limited && !LINK_ONLY_HERO_MOTIONS.includes(m.key);
+                    const hidden = !motionShowsOnStyle(m.key, liveStyle);
                     return (
                       <TouchableOpacity
                         key={m.key}
-                        style={[styles.finishRailOption, locked && styles.finishLocked]}
+                        style={[styles.finishRailOption, (locked || hidden) && styles.finishLocked]}
                         onPress={() => {
+                          if (hidden && !locked) return;
                           Haptics.selectionAsync().catch(() => {});
                           if (locked) showLocked();
                           else setHeroMotion(m.key);
                         }}
-                        activeOpacity={0.8}
+                        activeOpacity={hidden && !locked ? 1 : 0.8}
                         accessibilityRole="button"
-                        accessibilityState={{ selected }}
+                        accessibilityState={{ selected, disabled: hidden && !locked }}
                         accessibilityLabel={`${m.name}: ${m.description}${locked ? ', locked' : ''}`}
                       >
                         <View style={[styles.finishSwatch, { borderColor: selected ? P.text : P.border }, selected && styles.finishSwatchOn]}>

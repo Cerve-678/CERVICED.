@@ -49,7 +49,7 @@ import { SafeAreaView, WindowControlsInsetProvider } from "../../components/Safe
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from "../../features/providers/ProfileHeroBackdrop";
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "../../features/providers/ProfileHeroBackdrop";
 import { useSheetTop } from "../../features/providers/page/useSheetTop";
 import { FullImageViewer } from "../../components/FullImageViewer";
 import { LogoZoomViewer, type LogoOrigin } from "../../features/providers/LogoZoomViewer";
@@ -3862,6 +3862,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             finish={parseThemeKey(provider.profileTheme).finish}
             motion={parseThemeKey(provider.profileTheme).motion}
             frontMotionDrawnSeparately
+            barePage={!!pageStyle.barePage}
             ground={sheetTop}
             contentArea={baseTheme.bg}
             style={styles.heroImage}
@@ -4741,6 +4742,17 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             onTouchStart={recommend.dismissFloating}
             nestedScrollEnabled={true}
           >
+            {/* A page with no content area: the moving background over the
+                page's own colour, which hid it, and behind the top. */}
+            {provider.backgroundImage ? null : (
+              <ProfileHeroPageMotion
+                colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                motion={parseThemeKey(provider.profileTheme).motion}
+                ground={sheetTop}
+                barePage={!!pageStyle.barePage}
+                pageColour={OP.bg}
+              />
+            )}
             {/* Logo + profile info — floats directly over the hero photo/gradient */}
             <ProviderPageHero
               provider={provider}
@@ -4766,13 +4778,16 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             />
             {/* The butterfly flies over the top rather than behind it, so the
                 logo or the name can't hide it, and under the back, bookmark
-                and share buttons rather than behind them. */}
+                and share buttons rather than behind them. The cartoons that
+                sit on the edge go in front too, so the top's own blocks
+                can't cover them. */}
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 below={headerBottom}
+                pageColour={pageStyle.barePage ? OP.bg : undefined}
               />
             )}
             <ProviderPageSheet

@@ -362,8 +362,13 @@ const MOTIONS: Record<Exclude<HeroMotion, 'none'>, (props: Drawn) => React.React
   ...CARTOONS,
 };
 
-export default function ProfileHeroMotion({ motion, from, second, light, ground, cartoonsLeft }: {
+export default function ProfileHeroMotion({ motion, from, second, light, ground, cartoonsLeft, inkOn }: {
   motion: HeroMotion;
+  /** The colour the motion is actually drawn over, where that isn't the
+   *  hero's first colour (a page with no content area draws its own). The
+   *  cartoons take their outline and their notes and Zs from it, so a white
+   *  Z doesn't land on a cream page. */
+  inkOn?: string | undefined;
   /** Where the cartoons' stage starts, across; left out, the whole width.
    *  The rest of the moving backgrounds always fill it. */
   cartoonsLeft?: number | undefined;
@@ -397,7 +402,7 @@ export default function ProfileHeroMotion({ motion, from, second, light, ground,
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none" onLayout={onLayout}>
       {size ? (
         <View style={[styles.abs, { left, top: 0, width: size.width - left, height: size.height }]}>
-          <Draw width={size.width - left} height={size.height} hero={hero} ground={edge} from={from} second={second} light={light} still={still} />
+          <Draw width={size.width - left} height={size.height} hero={hero} ground={edge} from={motion in CARTOONS && inkOn ? inkOn : from} second={second} light={light} still={still} />
         </View>
       ) : null}
     </View>

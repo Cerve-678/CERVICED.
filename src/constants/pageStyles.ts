@@ -442,6 +442,11 @@ export interface PageStyle {
   curtainPage?: boolean;
   /** Satin in the page's colour behind the whole page, the top included (Spotlight). */
   satinPage?: boolean;
+  /** The top paints a solid background of its own over the whole backdrop
+   *  (Lounge's colour block, Neon's wall), so a moving background drawn
+   *  behind the page can't show; only the ones drawn in front of the top
+   *  (motionDrawsInFront) do. Branding greys the rest out (owner, 2026-12-11). */
+  topHidesMotion?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -797,7 +802,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'callingCard', name: 'Calling Card', description: 'Your name on a card held by a clip, over satin in your colours',
     heading: 'engravedCaps', cards: 'clipped', policies: 'ribbon', logo: 'circle',
-    hero: 'callingCard', aboutInHero: false, clippedPhotos: true,
+    hero: 'callingCard', topHidesMotion: true, aboutInHero: false, clippedPhotos: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS,
@@ -805,7 +810,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'boutique', name: 'Boutique', description: 'Your page as a product page: your logo up top, Add to basket',
     heading: 'shopSerif', cards: 'product', policies: 'accordion', logo: 'circle',
-    hero: 'productPage', aboutInHero: false,
+    hero: 'productPage', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     bookLabel: 'Add to basket',
   },
@@ -844,7 +849,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'lounge', name: 'Lounge', description: 'Your name in tall caps on your colour, outlined round boxes',
     heading: 'loungeCaps', cards: 'outlineRound', policies: 'loungeGrid', logo: 'circle',
-    hero: 'lounge', aboutInHero: false, roundedPhotos: true,
+    hero: 'lounge', topHidesMotion: true, aboutInHero: false, roundedPhotos: true,
     heroPills: false, jumpBar: true, jumpBarRuled: true, separateAboutAndPolicies: true, numberedServices: false,
   },
   {
@@ -1053,7 +1058,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'neon', name: 'Neon', description: 'Your name as a glowing neon sign on a dark wall, lit outlines round your services',
     heading: 'neonScript', cards: 'lit', policies: 'outlined', logo: 'circle',
-    hero: 'neonSign', aboutInHero: false,
+    hero: 'neonSign', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill', nameFontPickable: true,
   },
@@ -1076,7 +1081,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'latte', name: 'Latte', description: 'A tonal pour: each section a shade deeper than the last, milk to espresso, soft pill services',
     heading: 'pourSerif', cards: 'pour', policies: 'gentleNotes', logo: 'circle',
-    hero: 'pourTop', aboutInHero: false,
+    hero: 'pourTop', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true,
   },
