@@ -88,6 +88,8 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
+import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, TonalSwipeBadge, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
+import { blurAboutParts } from "./heroes/BlurHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
@@ -457,8 +459,16 @@ export function ProfileStylePreview({
   const portfolioItems = portfolio !== undefined
     ? (portfolio as DbPortfolioItem[])
     : full ? [] : PLACEHOLDER_PORTFOLIO;
+  // Tonal: every part on a soft card in a wash of their colour, as on the profile.
+  const tonal = pageStyle.tonalPage && isSolidHex(accent) && isSolidHex(OP.bg) ? tonalColours(accent, OP.bg) : null;
   const portfolioSection = (
-    <ProviderPortfolioSection items={portfolioItems} palette={orderedPalette} onOpenImage={noop} interactiveImages={false} />
+    <ProviderPortfolioSection
+      items={portfolioItems}
+      palette={orderedPalette}
+      onOpenImage={noop}
+      interactiveImages={false}
+      tonal={pageStyle.photoLayout === "tonalLooks" ? { name, onInstagram: noop } : undefined}
+    />
   );
   // Riviera's pinned Book bar: their cheapest service, as on the profile.
   const pinnedLines: PinnedBarLine[] = pinnedBarServices(content?.services ?? []).map((service, index) => ({
@@ -494,7 +504,18 @@ export function ProfileStylePreview({
         {aboutBody(OP.text, OP.sep)}
       </BlurView>
     ) : (
-      !pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
+      tonal ? (
+                      // Tonal: their portrait, the first sentence big, Message.
+                      zone("surface", "Sections", (
+                        <View style={styles.tonalBlock}>
+                          <TonalAbout uri={portraitUri} name={name} lead={blurAboutParts(about).lead} colours={tonal} onMessage={noop}>
+                            {blurAboutParts(about).rest ? (
+                              <Text style={[styles.aboutText, styles.tonalAboutRest, { color: tonal.ink }]} numberOfLines={full ? undefined : 3}>{blurAboutParts(about).rest}</Text>
+                            ) : about ? null : lines(tonal.faint, [100, 92, 64])}
+                          </TonalAbout>
+                        </View>
+                      ))
+                    ) : !pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
                       <AccentBandSection section="about" palette={orderedPalette} waves={false}>
                         {aboutBody(onAccentInk(accent).text, withAlpha(onAccentInk(accent).text, 0.35))}
                       </AccentBandSection>
@@ -507,7 +528,14 @@ export function ProfileStylePreview({
                     ) : null
     ),
     policies: classicCombined ? null : (
-      pageStyle.policies === "band" ? (
+      tonal ? zone("policies", "Policies", (
+                      // Tonal: the rows on their own soft card.
+                      <TonalCard colour={tonal.card} style={styles.tonalPolicies}>
+                        <PageSection section="policies" palette={policiesPalette} bare>
+                          <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={policiesPalette} ink={{ text: tonal.ink, sub: tonal.ink }} />
+                        </PageSection>
+                      </TonalCard>
+                    )) : pageStyle.policies === "band" ? (
                       <AccentBandSection section="policies" palette={orderedPalette}>
                         <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={orderedPalette} ink={onAccentInk(accent)} />
                       </AccentBandSection>
@@ -561,11 +589,11 @@ export function ProfileStylePreview({
                 category={category}
                 isSelected={on}
                 onPress={() => setSelectedCategory(category)}
-                cardBg={on ? sheetAccent : cardBg}
+                cardBg={tonal ? (on ? tonal.ink : "transparent") : on ? sheetAccent : cardBg}
                 blurIntensity={blurIntensity}
                 blurTint={blurTint}
-                borderColor={on ? "transparent" : OP.border}
-                textColor={on ? onAccentInk(sheetAccent).text : OP.text}
+                borderColor={tonal ? tonal.ink : on ? "transparent" : OP.border}
+                textColor={tonal ? (on ? tonal.card : tonal.ink) : on ? onAccentInk(sheetAccent).text : OP.text}
                 square={squareCards}
               />
             );
@@ -590,7 +618,46 @@ export function ProfileStylePreview({
       {categoryDescription ? (
         <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
       ) : null}
-      {backdropCards ? zone("services", "Services", (
+      {tonal && pageStyle.serviceLayout === "tonalCards" ? zone("services", "Services", (
+        // Tonal: a card per service in a row that swipes, as on the profile.
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.tonalRowContent}>
+            {(services.length > 0 ? services : [null, null]).map((service, index, all) => (
+              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.tonalCard, { backgroundColor: tonal.card }]}>
+                <Text style={[styles.tonalWord, { color: tonal.ink }]} numberOfLines={1}>
+                  {tonalCategoryWord(selectedCategory || kicker.split("·")[0] || "menu")}
+                </Text>
+                <View>
+                  <View style={[styles.tonalPhoto, { backgroundColor: withAlpha(tonal.ink, 0.1) }]}>
+                    {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
+                  </View>
+                  {index === 0 && all.length > 1 ? <TonalSwipeBadge colours={tonal} /> : null}
+                </View>
+                {service ? (
+                  <>
+                    <View style={styles.tonalNameRow}>
+                      <Text style={[styles.tonalName, { color: tonal.ink }]} numberOfLines={1}>{service.name.toUpperCase()}</Text>
+                      <Text style={[styles.tonalName, { color: tonal.ink }]}>{previewPrice(service.price)}</Text>
+                    </View>
+                    <Text style={[styles.tonalLength, { color: tonal.ink }]}>{formatDurationMinutes(service.minutes)}</Text>
+                  </>
+                ) : (
+                  <View style={styles.tonalBlank}>
+                    <View style={[styles.line, { width: "70%", backgroundColor: tonal.faint }]} />
+                    <View style={[styles.line, { width: "40%", backgroundColor: tonal.faint }]} />
+                  </View>
+                )}
+                <View style={[styles.tonalPill, { borderColor: tonal.ink }]}>
+                  <Text style={[styles.tonalPillText, { color: tonal.ink }]} numberOfLines={1}>
+                    {(service ? `${tr('discover.page.book')} ${service.name} · ${previewPrice(service.price)}` : tr('discover.page.book')).toUpperCase()}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+          <TonalDots count={Math.max(services.length, 2)} index={0} colours={tonal} />
+        </View>
+      )) : backdropCards ? zone("services", "Services", (
         <View>
           {(services.length > 0 ? backdropRowSplit(services) : [[null, null, null]]).map((row, rowIndex) => (
             <ScrollView
@@ -785,6 +852,14 @@ export function ProfileStylePreview({
         {afterPortfolio}
       </>
     ),
+    // Tonal ends on its foot card, as on the profile.
+    ...(tonal ? {
+      hoursContact: zone("surface", "Sections", (
+        <View style={styles.tonalBlock}>
+          <TonalFoot name={name} location={location} links={[]} hours={[]} colours={tonal} onMessage={noop} />
+        </View>
+      )),
+    } : {}),
   };
 
   return (
@@ -999,6 +1074,21 @@ export function ProfileStylePreview({
 }
 
 const styles = StyleSheet.create({
+  // Tonal, as ProviderPageServices and ProviderPageSheet draw it.
+  tonalBlock: { marginBottom: 22 },
+  tonalAboutRest: { fontSize: 14, lineHeight: 22 },
+  tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
+  tonalRow: { marginHorizontal: -20 },
+  tonalRowContent: { gap: 12, paddingHorizontal: 20 },
+  tonalCard: { width: 292, borderRadius: TONAL_RADIUS, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 14 },
+  tonalWord: { fontFamily: TONAL_WORD, fontSize: 40, lineHeight: 48, letterSpacing: -1.6, marginHorizontal: 2, marginBottom: 10 },
+  tonalPhoto: { height: 214, borderRadius: 9, overflow: "hidden" },
+  tonalNameRow: { flexDirection: "row", justifyContent: "space-between", gap: 10, marginTop: 14 },
+  tonalName: { flexShrink: 1, fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19, letterSpacing: 0.3 },
+  tonalLength: { fontSize: 14, lineHeight: 19, marginTop: 2 },
+  tonalBlank: { marginTop: 16, gap: 8 },
+  tonalPill: { marginTop: 14, borderWidth: 1.5, borderRadius: 40, minHeight: 36, paddingVertical: 7, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  tonalPillText: { fontFamily: TONAL_LABEL, fontSize: 13.5, lineHeight: 18, letterSpacing: 0.3 },
   root: { flex: 1 },
   scroll: { backgroundColor: "transparent" },
   // As ProviderProfileScreen's background photo.

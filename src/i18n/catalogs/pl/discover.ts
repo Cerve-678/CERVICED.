@@ -622,6 +622,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.maisonPatchSome': 'Wymagany przy niektórych zabiegach',
   'discover.page.maisonPatchAll': 'Wymagany przed zabiegiem',
   'discover.page.tonalWhatWhere': '{what}, {place}',
+  'discover.page.tonalBookNow': 'Zarezerwuj teraz',
   'discover.page.tonalSwipe': 'przesuń',
   'discover.page.tonalLooksBy': 'stylizacje: {name}',
   'discover.page.tonalMoreOnInstagram': 'Więcej na Instagramie',

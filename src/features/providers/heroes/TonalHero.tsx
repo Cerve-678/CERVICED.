@@ -258,7 +258,7 @@ export function TonalHero({
           {headline ? <Text style={[styles.headline, { color: colours.ink }]}>{headline}</Text> : null}
           {onBookNow ? (
             <View style={styles.heroBook}>
-              <TonalPill label={tr("discover.page.bookATreatment")} a11y={tr("discover.page.bookNowGoToServices")} ink={colours.ink} onPress={onBookNow} />
+              <TonalPill label={tr("discover.page.tonalBookNow")} a11y={tr("discover.page.bookNowGoToServices")} ink={colours.ink} onPress={onBookNow} />
             </View>
           ) : null}
         </View>
@@ -273,7 +273,7 @@ export const TONAL_TITLES: Record<PageSectionKey, string> = {
   about: "about",
   policies: "before you book",
   services: "the menu",
-  reviews: "kind words",
+  reviews: "reviews",
   hours: "hours",
   contact: "get in touch",
   info: "good to know",
@@ -449,6 +449,53 @@ export function TonalAbout({
   );
 }
 
+/** Bricolage ExtraBold's lowercase runs about 0.58 of its size a letter at
+ *  Tonal's tight spacing (a space about 0.25). */
+const GIANT_ADVANCE = 0.58;
+const GIANT_MAX = 120;
+
+/** Below this a one-line name stops reading as the page's sign-off. */
+const GIANT_ONE_LINE_MIN = 40;
+
+function fitSize(line: string, width: number): number {
+  const letters = Math.max(1, line.replace(/\s/g, "").length);
+  const spaces = (line.match(/\s/g) ?? []).length;
+  return Math.min(GIANT_MAX, Math.floor(width / (letters * GIANT_ADVANCE + spaces * 0.25)));
+}
+
+/**
+ * The foot's name, whole, at the size that fits the width (at most 120). A
+ * name too long to stay big on one line breaks at the space nearest its
+ * middle and runs on two. Each line is 1.22 of the size: Bricolage's
+ * lowercase reaches 1.18 above the baseline, and iOS cuts the tops off a
+ * shorter line.
+ */
+export function tonalGiantType(name: string, width: number): { text: string; lines: 1 | 2; fontSize: number; lineHeight: number; letterSpacing: number } {
+  const whole = name.trim();
+  const oneLine = fitSize(whole, width);
+  let text = whole;
+  let lines: 1 | 2 = 1;
+  let fontSize = oneLine;
+  if (oneLine < GIANT_ONE_LINE_MIN) {
+    const middle = whole.length / 2;
+    let split = -1;
+    for (let i = 0; i < whole.length; i += 1) {
+      if (whole[i] === " " && (split < 0 || Math.abs(i - middle) < Math.abs(split - middle))) split = i;
+    }
+    if (split > 0) {
+      const first = whole.slice(0, split);
+      const second = whole.slice(split + 1);
+      const twoLines = Math.min(fitSize(first, width), fitSize(second, width));
+      if (twoLines > oneLine) {
+        text = `${first}\n${second}`;
+        lines = 2;
+        fontSize = twoLines;
+      }
+    }
+  }
+  return { text, lines, fontSize, lineHeight: Math.ceil(fontSize * 1.22), letterSpacing: -fontSize * 0.04 };
+}
+
 export interface TonalFootLink {
   key: string;
   label: string;
@@ -475,6 +522,12 @@ export function TonalFoot({
   const nameCase = useHeroNameCase();
   const place = location.trim();
   const first = tonalFirstName(name);
+  // The whole name, as big as fits the card's width (owner, 2026-12-11: it
+  // was cut off at the foot).
+  const giantName = letterName(name.trim(), "lower", nameCase);
+  const [giantWidth, setGiantWidth] = useState(0);
+  const onGiantLayout = useCallback((e: LayoutChangeEvent) => setGiantWidth(Math.round(e.nativeEvent.layout.width)), []);
+  const giantType = giantWidth > 0 ? tonalGiantType(giantName, giantWidth) : null;
   return (
     <TonalCard colour={colours.card} style={styles.foot}>
       <View style={styles.footCols}>
@@ -519,8 +572,17 @@ export function TonalFoot({
           <Text style={[styles.boxGoText, { color: colours.ink }]}>{tr("discover.page.messageLabel").toUpperCase()}</Text>
         </View>
       </TouchableOpacity>
-      <View style={styles.giantWrap} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Text style={[styles.giant, { color: colours.ink }]} numberOfLines={1}>{letterName(tonalFirstName(name), "lower", nameCase)}</Text>
+      <View style={styles.giantWrap} onLayout={onGiantLayout} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {giantType ? (
+          <Text
+            style={[styles.giant, { fontSize: giantType.fontSize, lineHeight: giantType.lineHeight, letterSpacing: giantType.letterSpacing, color: colours.ink }]}
+            numberOfLines={giantType.lines}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+          >
+            {giantType.text}
+          </Text>
+        ) : null}
       </View>
     </TonalCard>
   );
@@ -576,6 +638,6 @@ const styles = StyleSheet.create({
   boxGo: { borderLeftWidth: 1, paddingHorizontal: 18, justifyContent: "center" },
   boxGoText: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 18, letterSpacing: 0.4 },
   // The name runs off the card's foot: only its top two thirds show.
-  giantWrap: { height: 96, marginTop: 22, overflow: "hidden" },
-  giant: { fontFamily: TONAL_WORD, fontSize: 150, lineHeight: 178, letterSpacing: -8, marginLeft: 10, marginTop: -8, opacity: 0.92 },
+  giantWrap: { marginTop: 18, marginHorizontal: 18, marginBottom: 14 },
+  giant: { fontFamily: TONAL_WORD, textAlign: "center", opacity: 0.92 },
 });

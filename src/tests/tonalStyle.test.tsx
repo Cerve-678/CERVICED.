@@ -14,6 +14,7 @@ import {
   tonalCategoryWord,
   tonalColours,
   tonalFirstName,
+  tonalGiantType,
   tonalHeadline,
 } from '../features/providers/heroes/TonalHero';
 import type { DbPortfolioItem } from '../types/database';
@@ -90,10 +91,10 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
     expect(withBook.getByRole('header', { name: 'Amara Lash Studio' })).toBeTruthy();
     expect(withBook.getByText('amara lash studio')).toBeTruthy();
     expect(withBook.getByText('lashes in hackney')).toBeTruthy();
-    fireEvent.press(withBook.getByText('BOOK A TREATMENT'));
+    fireEvent.press(withBook.getByText('BOOK NOW'));
     expect(onBookNow).toHaveBeenCalled();
     const linkOnly = render(<TonalHero name="Amara" kicker="" location="" accent="#67645E" page="#FFFFFF" photoUris={[]} tick={null} details={null} />);
-    expect(linkOnly.queryByText('BOOK A TREATMENT')).toBeNull();
+    expect(linkOnly.queryByText('BOOK NOW')).toBeNull();
   });
 
   it('titles its sections in bold lowercase, read out as the plain title', () => {
@@ -101,6 +102,8 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
     expect(getByText('the menu')).toBeTruthy();
     expect(getByLabelText('Services')).toBeTruthy();
     expect(render(<PageSectionHeading section="policies" palette={palette('#FFFFFF')} />).getByText('before you book')).toBeTruthy();
+    // Owner, 2026-12-11: not "kind words".
+    expect(render(<PageSectionHeading section="reviews" palette={palette('#FFFFFF')} />).getByText('reviews')).toBeTruthy();
   });
 
   it('puts the looks on their own card under "looks by" their first name, with Instagram only when they have it', () => {
@@ -125,6 +128,24 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
     expect(getByText('Eight years of lashes in east London.')).toBeTruthy();
     fireEvent.press(getByText('MESSAGE AMARA'));
     expect(onMessage).toHaveBeenCalled();
+  });
+
+  it('sets the whole name at the foot at a size that fits the card, never cut off (owner, 2026-12-11)', () => {
+    for (const name of ['amara', 'amara lash studio', 'the brow and lash collective of east london']) {
+      const type = tonalGiantType(name, 318);
+      expect(type.text.replace('\n', ' ')).toBe(name);
+      for (const line of type.text.split('\n')) {
+        const letters = line.replace(/\s/g, '').length;
+        const spaces = line.length - letters;
+        expect(type.fontSize * (letters * 0.58 + spaces * 0.25)).toBeLessThanOrEqual(318);
+      }
+      expect(type.lineHeight).toBeGreaterThanOrEqual(type.fontSize * 1.19);
+      expect(type.fontSize).toBeLessThanOrEqual(120);
+    }
+    expect(tonalGiantType('amara', 318).lines).toBe(1);
+    expect(tonalGiantType('the brow and lash collective of east london', 318).lines).toBe(2);
+    const { getByText } = render(<TonalFoot name="Amara Lash Studio" location="" links={[]} hours={[]} colours={tonalColours('#67645E', '#FFFFFF')} onMessage={jest.fn()} />);
+    expect(() => getByText('amara lash studio')).toThrow(); // drawn once its width is known
   });
 
   it('ends on the hours, the ways in and the area, and a Message box', () => {
