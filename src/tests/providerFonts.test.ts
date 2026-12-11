@@ -28,10 +28,10 @@ describe('provider fonts', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('carries the owner’s fifteen picks and the six from the Acuity templates alongside the original nine', () => {
-    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(21);
+  it('carries the owner’s fifteen picks, the six from the Acuity templates and Archivo alongside the original nine', () => {
+    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(22);
     expect(PROVIDER_FONTS.map(f => f.key)).toEqual(expect.arrayContaining([
-      'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage',
+      'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage', 'archivo',
     ]));
     expect(PROVIDER_FONTS.filter(f => f.collection === 'classics')).toHaveLength(9);
   });

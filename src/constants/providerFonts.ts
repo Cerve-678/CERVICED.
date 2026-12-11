@@ -66,6 +66,9 @@ export const PROVIDER_FONTS: ProviderFontOption[] = [
   { key: 'allura',           name: 'Allura',           fontFamily: 'Allura-Regular',          collection: 'signature', sizeScale: 1.25, nameLineRatio: 1.7 },
   { key: 'parisienne',       name: 'Parisienne',       fontFamily: 'Parisienne-Regular',      collection: 'signature', sizeScale: 1.1, nameLineRatio: 1.7 },
   { key: 'bricolage',        name: 'Bricolage',        fontFamily: 'BricolageGrotesque-ExtraBold', collection: 'modern', sizeScale: 0.95 },
+  // 2026-12-11: the heavy capitals Typeset and Collage use for their titles, so a
+  // provider can letter their name in it anywhere (owner: "is that a font if not add it").
+  { key: 'archivo',          name: 'Archivo',          fontFamily: 'Archivo-ExtraBold',       collection: 'modern', sizeScale: 0.95 },
   { key: 'default', name: 'Classic', fontFamily: 'Prata-Regular', collection: 'classics' },
   { key: 'lobster', name: 'Rounded Script', fontFamily: 'Lobster_400Regular', collection: 'classics', nameLineRatio: 1.55 },
   { key: 'dancing-script', name: 'Elegant Script', fontFamily: 'DancingScript_700Bold', collection: 'classics', nameLineRatio: 1.55 },
