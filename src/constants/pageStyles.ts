@@ -1418,7 +1418,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'hazeTop': return 1; // Haze's photo, blurred behind the whole page
     case 'bentoTop': return 1; // Bento's photo across the top
     case 'arcTop': return 4; // Arc's row of photos under the name
-    case 'blurTop': return 1; // Blur's photo beside what they do
+    case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo under the wordmark
     default: return 0;

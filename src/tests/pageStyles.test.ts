@@ -394,7 +394,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
     expect(heroPhotoPickLimit(getPageStyle('haze'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('bentoBox'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('arc'))).toBe(4);
-    expect(heroPhotoPickLimit(getPageStyle('blur'))).toBe(1);
+    expect(heroPhotoPickLimit(getPageStyle('blur'))).toBe(4);
     expect(heroPhotoPickLimit(getPageStyle('signpost'))).toBe(1);
   });
 
@@ -1522,6 +1522,17 @@ describe('Collage (owner, 2026-12-01, from the nikahairlab booking page)', () =>
     // A colour that shows on the page keeps its own box.
     expect(inkRowBox('#9E6A66', '#FFFFFF')).toBe('#9E6A66');
     expect(inkRowBox('#4A2C1E', '#F3EFEA')).toBe('#4A2C1E');
+  });
+
+  it('turns a grey accent\'s boxes the page\'s opposite: white on a black page, black on a white one (owner, 2026-12-10)', () => {
+    // The Black set on Typeset: a black accent, lifted to a grey to show on the black page.
+    expect(inkRowBox('#000000', '#000000')).toBe('#FFFFFF');
+    expect(inkRowBox('#7A7A7A', '#0B0B0D')).toBe('#FFFFFF');
+    expect(inkRowBox('#8C8C8C', '#FFFFFF')).toBe('#000000');
+    // A colour keeps its own box on a dark page.
+    expect(inkRowBox('#C0485A', '#000000')).toBe('#C0485A');
+    // The Book on a white box is black with the word in white, not grey.
+    expect(inkRowBookWord('#7A7A7A', '#000000', '#FFFFFF')).toBe('#FFFFFF');
   });
 
   it('writes Book in the box colour when the accent would vanish on the Book square', () => {
