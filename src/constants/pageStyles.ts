@@ -1497,6 +1497,20 @@ export function withTitleFont(style: PageStyle, brandFont: string | null | undef
   return style.titlesTakeNameFont && brandFont && brandFont !== DEFAULT_PROVIDER_FONT ? { ...style, titleFontKey: brandFont } : style;
 }
 
+/** The Business Name Font after a provider switches style in Branding. A
+ *  style that letters its titles in the picked font (Maison) opens in its own
+ *  lettering, so a font chosen for another style doesn't re-letter the whole
+ *  page the moment it's tapped (owner, 2026-12-11: "it should still have its
+ *  original font when clicked initially"). `kept` holds the font they had;
+ *  leaving again without picking a new one puts it back. */
+export function brandFontOnStyleSwitch(from: PageStyle, to: PageStyle, font: string, kept: string | null): { font: string; kept: string | null } {
+  const was = !!from.titlesTakeNameFont;
+  const now = !!to.titlesTakeNameFont;
+  if (now && !was) return { font: DEFAULT_PROVIDER_FONT, kept: font };
+  if (was && !now) return { font: font === DEFAULT_PROVIDER_FONT && kept ? kept : font, kept: null };
+  return { font, kept };
+}
+
 export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
   const style = baseStyleFor(key, custom, monogram, styleExtra);
   const lettered = nameCase ? { ...style, nameCase } : style;

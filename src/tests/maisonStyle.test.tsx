@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
-import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, withTitleFont } from '../constants/pageStyles';
+import { PAGE_STYLES, brandFontOnStyleSwitch, getPageStyle, heroPhotoPickLimit, withTitleFont } from '../constants/pageStyles';
 import { resolveProviderFontFamily } from '../constants/providerFonts';
 import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
@@ -127,6 +127,20 @@ describe('Maison (owner, 2026-12-11, after the kabelluxehair.co shop pages)', ()
     expect(StyleSheet.flatten(titles.getByText('The menu').props['style']).fontFamily).toBe(family);
     const own = render(<PageSectionHeading section="services" palette={palette('#F2F0EC')} />);
     expect(StyleSheet.flatten(own.getByText('The menu').props['style']).fontFamily).toBe(MAISON_SERIF);
+  });
+
+  it('opens in its own lettering when picked, and gives back the font they had if they leave without picking one (owner, 2026-12-11)', () => {
+    const maison = getPageStyle('maison');
+    const noir = getPageStyle('noir');
+    const into = brandFontOnStyleSwitch(noir, maison, 'great-vibes', null);
+    expect(into).toEqual({ font: 'default', kept: 'great-vibes' });
+    expect(withTitleFont(maison, into.font).titleFontKey).toBeUndefined();
+    // Left again without picking: their font comes back.
+    expect(brandFontOnStyleSwitch(maison, noir, into.font, into.kept)).toEqual({ font: 'great-vibes', kept: null });
+    // Picked one on Maison: that one stays.
+    expect(brandFontOnStyleSwitch(maison, noir, 'syne', into.kept)).toEqual({ font: 'syne', kept: null });
+    // Moving between styles that don't letter their titles leaves the font alone.
+    expect(brandFontOnStyleSwitch(noir, getPageStyle('signpost'), 'great-vibes', null)).toEqual({ font: 'great-vibes', kept: null });
   });
 
   it('shows the name once, on the photo, with no wordmark over it (owner, 2026-12-11)', () => {
