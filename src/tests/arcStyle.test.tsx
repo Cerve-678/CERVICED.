@@ -1,10 +1,12 @@
 import React from 'react';
+import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { wantsSectionLinks } from '../features/providers/page/jumpTargets';
 import {
   ARC_PHOTO_LIMIT,
+  ArcGhostName,
   ArcHoursTrack,
   ArcQuestions,
   arcDay,
@@ -15,6 +17,7 @@ import {
   arcPhotoPlaces,
 } from '../features/providers/heroes/ArcHero';
 import { antonStackLine, antonWidth } from '../features/providers/heroes/antonFit';
+import { ARC_LIST_SIDE_PADDING } from '../features/providers/page/ProviderPageServices';
 
 const palette = (background: string): PageStylePalette => ({
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
@@ -86,6 +89,25 @@ describe('Arc (owner, 2026-12-09, after the Pixel Rebels site)', () => {
     expect(line.lineHeight).toBeGreaterThanOrEqual(Math.round(80 * 1.5));
     // What each line takes up is the pitch it's set at.
     expect(line.lineHeight + line.marginTop + line.marginBottom).toBe(Math.round(80 * 0.94));
+  });
+
+  it("gives the name at the foot of the page Anton's full height, so its capitals aren't cut off at the top on iPhone", () => {
+    // Owner, 2026-12-11: "the very bottom business name is cut off at the top".
+    // On iOS a line shorter than Anton's own (capitals 1760/2048 of the size,
+    // descent 674/2048) sits its baseline at the line's foot less the descent,
+    // and the tops of the capitals fall above the line and are cut.
+    const foot = render(<ArcGhostName name="Halo Lash" ink="#111111" />);
+    const wrap = foot.UNSAFE_root.findAll(node => typeof node.props['onLayout'] === 'function')[0]!;
+    fireEvent(wrap, 'layout', { nativeEvent: { layout: { width: 390, height: 120, x: 0, y: 0 } } });
+    const [style] = foot.UNSAFE_root.findAllByType(Text)
+      .map(node => StyleSheet.flatten(node.props['style'] as StyleProp<TextStyle>) ?? {})
+      .filter(s => s.fontFamily === 'Anton-Regular' && typeof s.fontSize === 'number');
+    expect(style).toBeDefined();
+    expect((style!.lineHeight ?? 0) / style!.fontSize!).toBeGreaterThanOrEqual((1760 + 674) / 2048);
+  });
+
+  it('brings the plan cards closer to the edges, so each is wider, not taller (owner, 2026-12-11)', () => {
+    expect(ARC_LIST_SIDE_PADDING).toBeLessThan(20);
   });
 
   it('shows the hours as a track of days, the closed ones saying so', () => {

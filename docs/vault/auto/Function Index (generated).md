@@ -5,7 +5,7 @@
 
 #generated
 
-**5196 functions** across **798 files**.
+**5220 functions** across **799 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -57,7 +57,7 @@
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
 - `nameCase.ts` — **isNameCase** · **letterName** · titleCase
 - `pageMotion.ts` — **flipThroughPhotos** · **introLines** · **isPageIntro** · **isPageReveal** · longestLine · **nameWindowScreen**
-- `pageStyles.ts` — baseStyleFor · **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters**
+- `pageStyles.ts` — baseStyleFor · **brandFontOnStyleSwitch** · **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters** · **withTitleFont**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
@@ -344,7 +344,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderBlurContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · tileHeight · title · venueImages
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderBlurContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPortfolioSection** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · tileHeight · title · venueImages
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -368,7 +368,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (45)
+### `src/features/providers/heroes/` (46)
 - `antonFit.ts` — **antonFitSize** · **antonStackLine** · **antonWidth**
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcTitle** · fit · onLayout · photo
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
@@ -395,7 +395,7 @@
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlinePenColour** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · photo · row · upper
 - `heroNameCase.ts` — **useHeroNameCase**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
-- `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
+- `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
 - `MercuryHero.tsx` — **MercuryHero**
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
@@ -412,6 +412,7 @@
 - `StatementHero.tsx` — onLayout · **StatementAbout** · **statementArtistTitle** · **StatementHero** · **statementName** · **statementNameSize** · **statementTagline** · **StatementTitle** · upper
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
+- `TonalHero.tsx` — go · kickerWords · lower · onPhotoLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalSwipeBadge** · **TonalTitle**
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
@@ -425,7 +426,7 @@
 - `ProviderPageHero.tsx` — bandWords · ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · maisonCategories · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
-- `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · facts · footer · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots
+- `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · facts · footer · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `shortLineItems.ts` — **shortLineItems**
@@ -544,7 +545,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen

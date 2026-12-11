@@ -4,10 +4,10 @@
 // on 2026-12-11 (mockup .claude/handoffs/maison/Maison.html, picked whole:
 // "yes build"). A plain page (barePage) in the provider's own page colour.
 //
-// The top (hero 'maisonTop'): the name as a thin Bodoni wordmark centred
-// between the app's buttons, then their photo the width of the page with
-// what they do in small spaced letters, the name in capitals, their area, and
-// a white square Book now; under it a band of their colour that slowly runs
+// The top (hero 'maisonTop'): their photo the width of the page with what
+// they do in small spaced letters, the name in capitals, their area, and a
+// white square Book now (the thin wordmark that sat over it was taken out,
+// owner 2026-12-11: the name only once); under it a band of their colour that slowly runs
 // their service names and area, and stands still under Reduce Motion.
 // Titles (heading 'maisonSerif') are a Cormorant title on the left ("The
 // looks", "The menu", "Before you book"). Their work (photoLayout
@@ -19,9 +19,14 @@
 // 'maisonBox'). Policies (policies 'maisonRows') are ruled rows that open.
 // The page ends on a dark foot: the wordmark, their area, the ways in and
 // their hours (the flag `maisonPage`).
+// A Business Name Font picked in Branding → Name (anything but Classic)
+// letters the name and every section's titles and names (owner, 2026-12-11:
+// "allow for font change in maison, its apply to all sections"); the small
+// spaced labels and the body lines keep Maison's own type so they stay
+// readable in a script (`maisonFace`, PageStyle.titleFontKey).
 
 import React, { useEffect, useState } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
@@ -37,6 +42,7 @@ import { HeroPhoto } from "../HeroPhoto";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
+import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../../constants/providerFonts";
 import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityService";
 import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { tr, trp } from "../../../i18n";
@@ -47,6 +53,15 @@ export const MAISON_WORDMARK = "BodoniModa-Regular";
 export const MAISON_SERIF = "CormorantGaramond-Light";
 export const MAISON_SANS = "TenorSans_400Regular";
 export const MAISON_BODY = "Jost-Light";
+
+/** The Business Name Font laid over one of Maison's display faces at that
+ *  face's own size, thin scripts drawn larger with the taller line their
+ *  loops need. Undefined (no font picked) keeps Maison's own face. */
+export function maisonFace(fontKey: string | null | undefined, size: number): TextStyle | undefined {
+  if (!fontKey) return undefined;
+  const fontSize = size * resolveProviderFontScale(fontKey);
+  return { fontFamily: resolveProviderFontFamily(fontKey), fontWeight: "400", fontSize, lineHeight: resolveProviderNameLineHeight(fontKey, fontSize) };
+}
 
 const PHOTO_HEIGHT = 330;
 /** The white of the top's Book now, and the ink on it. */
@@ -134,6 +149,7 @@ export function MaisonHero({
   bandWords,
   tick,
   details,
+  fontKey,
 }: {
   name: string;
   /** What they do, its parts split by "·". */
@@ -150,28 +166,16 @@ export function MaisonHero({
   bandWords: readonly string[];
   tick: React.ReactNode;
   details: React.ReactNode;
+  /** The Business Name Font, when one is picked. */
+  fontKey?: string | null | undefined;
 }) {
   const nameCase = useHeroNameCase();
   const colours = maisonColours(accent, page);
-  const ink = isDarkColor(page) ? "#EFEAE3" : PAPER_INK;
   const caps = letterName(name, "upper", nameCase);
   const small = maisonKicker(kicker);
   const place = location.trim();
   return (
     <View style={styles.wrap}>
-      <View style={styles.wordRow}>
-        <Text
-          accessibilityRole="header"
-          accessibilityLabel={name}
-          style={[styles.wordmark, { color: ink }]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.55}
-        >
-          {caps}
-        </Text>
-        {tick ? <View style={styles.tick}>{tick}</View> : null}
-      </View>
       <TouchableOpacity
         activeOpacity={0.95}
         disabled={!photoUri || !onOpenPhoto}
@@ -189,7 +193,10 @@ export function MaisonHero({
         />
         <View style={styles.over} pointerEvents="box-none">
           {small ? <Text style={styles.kick} numberOfLines={1}>{small}</Text> : null}
-          <Text style={styles.caps} numberOfLines={2} accessibilityElementsHidden importantForAccessibility="no">{caps}</Text>
+          <View style={styles.capsRow}>
+            <Text accessibilityRole="header" accessibilityLabel={name} style={[styles.caps, maisonFace(fontKey, 23)]} numberOfLines={2}>{caps}</Text>
+            {tick ? <View style={styles.tick}>{tick}</View> : null}
+          </View>
           {place ? <Text style={styles.place} numberOfLines={1}>{place}</Text> : null}
           {onBookNow ? (
             <TouchableOpacity
@@ -264,10 +271,10 @@ export const MAISON_TITLES: Record<PageSectionKey, string> = {
 };
 
 /** A section's title as Maison sets it: a light Garamond title on the left. A Custom section keeps its own name. */
-export function MaisonTitle({ section, custom, title, ink }: { section: PageSectionKey; custom: string | null; title: string; ink: string }) {
+export function MaisonTitle({ section, custom, title, ink, fontKey }: { section: PageSectionKey; custom: string | null; title: string; ink: string; fontKey?: string | null | undefined }) {
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
-      <Text style={[styles.title, { color: ink }]} numberOfLines={2}>{custom ?? MAISON_TITLES[section] ?? title}</Text>
+      <Text style={[styles.title, maisonFace(fontKey, 30), { color: ink }]} numberOfLines={2}>{custom ?? MAISON_TITLES[section] ?? title}</Text>
     </View>
   );
 }
@@ -328,13 +335,13 @@ export function maisonFacts({
 }
 
 /** The pale boxes, two across. One fact on its own takes the row. */
-export function MaisonFacts({ facts, box, ink, sub }: { facts: readonly MaisonFact[]; box: string; ink: string; sub: string }) {
+export function MaisonFacts({ facts, box, ink, sub, fontKey }: { facts: readonly MaisonFact[]; box: string; ink: string; sub: string; fontKey?: string | null | undefined }) {
   if (facts.length === 0) return null;
   return (
     <View style={styles.facts}>
       {facts.map(fact => (
         <View key={fact.key} style={[styles.fact, facts.length === 1 && styles.factWide, { backgroundColor: box }]}>
-          <Text style={[styles.factTitle, { color: ink }]} numberOfLines={2}>{fact.title}</Text>
+          <Text style={[styles.factTitle, maisonFace(fontKey, 22), { color: ink }]} numberOfLines={2}>{fact.title}</Text>
           <Text style={[styles.factLine, { color: sub }]} numberOfLines={2}>{fact.line}</Text>
         </View>
       ))}
@@ -361,11 +368,13 @@ export function MaisonLooks({
   colours,
   ink,
   onOpen,
+  fontKey,
 }: {
   looks: readonly MaisonLook[];
   colours: Pick<MaisonColours, "button" | "buttonInk">;
   ink: string;
   onOpen?: ((index: number) => void) | undefined;
+  fontKey?: string | null | undefined;
 }) {
   return (
     // A list, not a ScrollView: the whole portfolio is in this row, so only
@@ -395,7 +404,7 @@ export function MaisonLooks({
           >
             <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
           </TouchableOpacity>
-          {item.title ? <Text style={[styles.lookTitle, { color: ink }]} numberOfLines={2}>{item.title}</Text> : null}
+          {item.title ? <Text style={[styles.lookTitle, maisonFace(fontKey, 25), { color: ink }]} numberOfLines={2}>{item.title}</Text> : null}
           {item.onBook ? (
             <TouchableOpacity
               onPress={item.onBook}
@@ -421,6 +430,11 @@ export interface MaisonCategory {
 }
 
 const CATEGORY_WIDTH = 236;
+/** A picked font draws the category names a step smaller than Maison's 28:
+ *  a script in capitals runs much wider, and a long name broke mid-word. */
+const CARD_NAME_PICKED_SIZE = 22;
+/** The foot's name in a picked font, a step under the wordmark's 26 for the same reason. */
+const FOOT_NAME_PICKED_SIZE = 22;
 
 /** A category's name in capitals, as the shop sets its collections. */
 function categoryCaps(category: string): string {
@@ -434,6 +448,7 @@ export function MaisonCategoryCards({
   onSelect,
   kicker,
   colours,
+  fontKey,
 }: {
   categories: readonly MaisonCategory[];
   selected: string;
@@ -441,6 +456,7 @@ export function MaisonCategoryCards({
   /** Their name, small and spaced over each category. */
   kicker: string;
   colours: Pick<MaisonColours, "button" | "buttonInk">;
+  fontKey?: string | null | undefined;
 }) {
   return (
     <FlatList
@@ -474,7 +490,7 @@ export function MaisonCategoryCards({
             />
             <View style={styles.cardFoot}>
               {kicker ? <Text style={styles.cardKicker} numberOfLines={1}>{kicker}</Text> : null}
-              <Text style={styles.cardName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{categoryCaps(item.name)}</Text>
+              <Text style={[styles.cardName, maisonFace(fontKey, CARD_NAME_PICKED_SIZE)]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{categoryCaps(item.name)}</Text>
               <View style={[styles.cardButton, on ? { backgroundColor: colours.button } : styles.cardButtonOpen]}>
                 <Text style={[styles.cardButtonText, { color: on ? colours.buttonInk : "#FFFFFF" }]}>
                   {trp("discover.page.maisonServices", item.count).toUpperCase()}
@@ -502,18 +518,20 @@ export function MaisonFoot({
   links,
   hours,
   colours,
+  fontKey,
 }: {
   name: string;
   location: string;
   links: readonly MaisonFootLink[];
   hours: readonly OpeningHoursRun[];
   colours: Pick<MaisonColours, "foot" | "footInk">;
+  fontKey?: string | null | undefined;
 }) {
   const nameCase = useHeroNameCase();
   const place = location.trim();
   return (
     <View style={[styles.foot, { backgroundColor: colours.foot }]}>
-      <Text style={[styles.footWord, { color: colours.footInk.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+      <Text style={[styles.footWord, maisonFace(fontKey, FOOT_NAME_PICKED_SIZE), { color: colours.footInk.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {letterName(name, "upper", nameCase)}
       </Text>
       {place ? <Text style={[styles.footPlace, { color: colours.footInk.sub }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}
@@ -550,14 +568,12 @@ export function MaisonFoot({
 
 const styles = StyleSheet.create({
   wrap: { width: "100%" },
-  // Centred between the app's back and share buttons, which take about 60 each side.
-  wordRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", paddingHorizontal: 64, paddingBottom: 18, gap: 6 },
-  wordmark: { fontFamily: MAISON_WORDMARK, fontSize: 25, lineHeight: 32, letterSpacing: 1.5, textAlign: "center", flexShrink: 1 },
-  tick: { marginTop: 2 },
+  tick: { marginTop: 12 },
   stage: { height: PHOTO_HEIGHT, overflow: "hidden" },
   over: { position: "absolute", left: 18, right: 18, top: 26, alignItems: "center" },
   kick: { fontFamily: MAISON_SANS, fontSize: 12.5, lineHeight: 17, letterSpacing: 3.4, color: "#FFFFFF", textAlign: "center" },
-  caps: { marginTop: 12, fontFamily: MAISON_SANS, fontSize: 23, lineHeight: 28, letterSpacing: 0.4, color: "#FFFFFF", textAlign: "center" },
+  capsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  caps: { marginTop: 12, flexShrink: 1, fontFamily: MAISON_SANS, fontSize: 23, lineHeight: 28, letterSpacing: 0.4, color: "#FFFFFF", textAlign: "center" },
   place: { marginTop: 4, fontFamily: MAISON_BODY, fontSize: 15.5, lineHeight: 21, color: "#FFFFFF", textAlign: "center" },
   bookNow: { alignSelf: "stretch", marginTop: 22, backgroundColor: PAPER, paddingVertical: 15, alignItems: "center" },
   bookNowText: { fontFamily: MAISON_SANS, fontSize: 15, lineHeight: 19, letterSpacing: 1, color: PAPER_INK },

@@ -51,6 +51,7 @@ import { CrossoverTitle } from "./heroes/CrossoverHero";
 import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/GlamHero";
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
+import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
 import { tr, useTranslation } from '../../i18n';
@@ -576,8 +577,50 @@ export const ProviderMaisonFoot = React.memo(function ProviderMaisonFoot({
   const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
     ? maisonColours(palette.accent, palette.background)
     : maisonColours("#3B3531", "#F2F0EC");
-  return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} />;
+  return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} fontKey={palette.pageStyle?.titleFontKey} />;
 });
+
+/**
+ * Tonal (after rhodeskin.com, owner 2026-12-11): the page's foot on a card,
+ * the hours, the ways in and the area in columns as rhode's footer, a
+ * Message box in the shape of its email sign-up, and the name very big.
+ */
+export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
+  name,
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  name: string;
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const links: TonalFootLink[] = contactRowsOf(contact)
+    .filter(row => row.kind !== "location")
+    .map(row => ({
+      key: row.kind,
+      label: row.label,
+      a11y: `${row.label}: ${contactLineText(row)}`,
+      onPress: () => {
+        if (row.url) (row.publicLink ? onOpenPublicLink : onOpenLink)(row.url);
+      },
+    }));
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
+    ? tonalColours(palette.accent, palette.background)
+    : tonalColours("#67645E", "#FFFFFF");
+  return <TonalFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} onMessage={onGetInTouch} />;
+});
+
 
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
   contact,
@@ -942,6 +985,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   onOpenImage,
   interactiveImages = true,
   bookLook,
+  tonal,
 }: {
   items: DbPortfolioItem[];
   loading?: boolean;
@@ -953,6 +997,9 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   /** Maison's Book this look: the provider's bookable services' names by
    *  id, and what books one. Left out where nothing can be booked. */
   bookLook?: { names: Readonly<Record<string, string>>; onBook: (serviceId: string) => void } | undefined;
+  /** Tonal's looks card: their name for its title, and their Instagram for
+   *  its pill (left out when they haven't added one). */
+  tonal?: { name: string; onInstagram?: (() => void) | undefined } | undefined;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1051,6 +1098,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const blurTiles = palette.pageStyle?.photoLayout === "blurTiles";
   // Maison: one row of tall photos; a photo tagged with a service books it.
   const maisonLooks = palette.pageStyle?.photoLayout === "maisonLooks";
+  // Tonal: the looks on their own card, its title inside it.
+  const tonalLooks = palette.pageStyle?.photoLayout === "tonalLooks";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -1068,7 +1117,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
   const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  const seeAll = !swipe && !spotlightRail && !maisonLooks && items.length > inlineLimit ? (
+  const seeAll = !swipe && !spotlightRail && !maisonLooks && !tonalLooks && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
@@ -1082,7 +1131,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   return (
     <View style={[styles.portfolioSection, pourBandStyle(palette)]}>
       {divider ? <SectionDivider divider={divider} accent={palette.accent} /> : null}
-      {framed || arcPhotos ? null : (
+      {framed || arcPhotos || tonalLooks ? null : (
       <View style={styles.portfolioHeading}>
         {/* Classic's Portfolio title has always sat on the page in Bakbak, not
             inside a card, so it keeps its own Text; a page style draws its
@@ -1103,7 +1152,15 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = maisonLooks ? (
+      const body = tonalLooks ? (
+        <TonalLooks
+          name={tonal?.name ?? ""}
+          looks={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption ?? "" }))}
+          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background) : tonalColours("#67645E", "#FFFFFF")}
+          onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+          onInstagram={tonal?.onInstagram}
+        />
+      ) : maisonLooks ? (
         <MaisonLooks
           looks={items.map(item => {
             const serviceName = item.service_id ? bookLook?.names[item.service_id] : undefined;
@@ -1118,6 +1175,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
           colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? maisonColours(palette.accent, palette.background) : { button: pageInk.text, buttonInk: palette.background }}
           ink={pageInk.text}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+          fontKey={palette.pageStyle?.titleFontKey}
         />
       ) : blurTiles ? (
         <BlurTiles

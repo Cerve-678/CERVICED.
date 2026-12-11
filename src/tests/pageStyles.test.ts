@@ -111,7 +111,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal',
     ]);
   });
 
@@ -384,7 +384,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -461,6 +461,7 @@ describe('which styles show the picked name font', () => {
       'neon', 'moodboard',
       'raw', 'lookbook', 'coverStory',
       'collage', 'typeset', 'serenade',
+      'maison',
     ].sort());
   });
 
@@ -644,7 +645,7 @@ describe('Collage with a picked name font (owner, 2026-12-02)', () => {
 });
 
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
-  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset', 'serenade'] as const;
+  const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset', 'serenade', 'maison'] as const;
 
   it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
     for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
@@ -1695,7 +1696,7 @@ describe("Chrome Doll's script keeps its tails (owner, 2026-12-02: y and j cut o
 describe('Typeset and Serenade: no content area, straight to the point (owner, 2026-12-02)', () => {
   it('are the only styles with no content area, each opening on one line with the name', () => {
     // Spotlight (2026-12-04) has no content area either: its satin runs down the whole page. Outline (12-08) neither: owner, "I don't want content area backdrop".
-    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison']);
+    expect(PAGE_STYLES.filter(s => s.barePage).map(s => s.key)).toEqual(['monogramRows', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal']);
     expect(PAGE_STYLES.filter(s => s.hero === 'nameLine').map(s => s.key)).toEqual(['typeset', 'serenade']);
     for (const key of ['typeset', 'serenade']) {
       const style = getPageStyle(key);

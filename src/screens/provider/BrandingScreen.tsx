@@ -60,6 +60,7 @@ import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFr
 import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
+  brandFontOnStyleSwitch,
   getPageStyle,
   cleanMonogramLetters,
   takesMonogramLetters,
@@ -507,6 +508,17 @@ export default function BrandingScreen({ navigation }: any) {
       });
     return () => { active = false; };
   }, [providerId]);
+
+  // Picking a style. Maison opens in its own lettering rather than the font
+  // they'd picked for another style; leaving it before picking a new one
+  // puts their font back (brandFontOnStyleSwitch).
+  const keptFontRef = useRef<string | null>(null);
+  const pickStyle = useCallback((next: PageStyleKey) => {
+    const switched = brandFontOnStyleSwitch(getPageStyle(pageStyle, customChoices), getPageStyle(next, customChoices), brandFont, keptFontRef.current);
+    keptFontRef.current = switched.kept;
+    if (switched.font !== brandFont) setBrandFont(switched.font);
+    setPageStyle(next);
+  }, [pageStyle, customChoices, brandFont]);
 
   // The picked font only shows on styles whose hero draws the name in it.
   const fontShows = heroUsesBrandFont(getPageStyle(pageStyle, customChoices));
@@ -996,7 +1008,7 @@ export default function BrandingScreen({ navigation }: any) {
           <BrandingPreviewFrame
             onClose={() => { setPreviewOpen(false); setTapPart(null); setIntroPlaying(false); }}
             pageStyle={pageStyle}
-            onPickStyle={setPageStyle}
+            onPickStyle={pickStyle}
             isLocked={key => limited && key !== DEFAULT_PAGE_STYLE}
             onLockedPress={() => {
               setPreviewOpen(false);
@@ -1011,7 +1023,7 @@ export default function BrandingScreen({ navigation }: any) {
                 choices={customChoices}
                 onPick={(key, value) => {
                   setCustomChoices(prev => withPart(prev, key, value));
-                  setPageStyle('custom');
+                  pickStyle('custom');
                 }}
                 accent={accentColor}
                 bottomInset={bottomInset}
@@ -1166,7 +1178,7 @@ export default function BrandingScreen({ navigation }: any) {
                 ) : null}
                 <PageStylePicker
                   value={pageStyle}
-                  onChange={setPageStyle}
+                  onChange={pickStyle}
                   isLocked={key => limited && key !== DEFAULT_PAGE_STYLE}
                   onLockedPress={showLocked}
                   gradient={gradient}
@@ -1385,7 +1397,7 @@ export default function BrandingScreen({ navigation }: any) {
               choices={customChoices}
               onChange={setCustomChoices}
               active={pageStyle === 'custom'}
-              onUse={() => setPageStyle('custom')}
+              onUse={() => pickStyle('custom')}
               brandFont={brandFont}
               onBrandFontChange={setBrandFont}
               cardShape={cardShape}
@@ -1466,7 +1478,10 @@ export default function BrandingScreen({ navigation }: any) {
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.branding.font')}</Text>
               {fontShows ? (
                 <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {getPageStyle(pageStyle, customChoices).nameFontPickable
+                  {getPageStyle(pageStyle, customChoices).titlesTakeNameFont
+                    // Maison: the font letters the name and every section's titles.
+                    ? `Your business name and the titles across your page. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
+                    : getPageStyle(pageStyle, customChoices).nameFontPickable
                     // Noir, Muse, Ledger, Hush, Quiet, Signature: Classic keeps their own lettering.
                     ? `How your business name appears on your profile. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
                     : tr('providerProfile.ui.howYourBusinessNameAppearsOn')}

@@ -1,13 +1,17 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
-import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
+import { PAGE_STYLES, brandFontOnStyleSwitch, getPageStyle, heroPhotoPickLimit, withTitleFont } from '../constants/pageStyles';
+import { resolveProviderFontFamily } from '../constants/providerFonts';
 import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { ProviderPortfolioSection } from '../features/providers/ProviderProfileSections';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import {
+  MAISON_SERIF,
   MaisonHero,
   MaisonLooks,
+  maisonFace,
   maisonBandWords,
   maisonColours,
   maisonFacts,
@@ -104,6 +108,45 @@ describe('Maison (owner, 2026-12-11, after the kabelluxehair.co shop pages)', ()
     expect(withBook.getByLabelText('Silk press, Peckham')).toBeTruthy();
     const linkOnly = render(<MaisonHero name="Kemi Rose" kicker="" location="" accent="#8E5D66" page="#F2F0EC" bandWords={[]} tick={null} details={null} />);
     expect(linkOnly.queryByText('BOOK NOW')).toBeNull();
+  });
+
+  it('letters the name and every title in a picked Business Name Font, keeping its own until one is picked (owner, 2026-12-11)', () => {
+    const maison = getPageStyle('maison');
+    expect(maison.nameFontPickable).toBe(true);
+    expect(withTitleFont(maison, null).titleFontKey).toBeUndefined();
+    expect(withTitleFont(maison, 'default').titleFontKey).toBeUndefined();
+    expect(withTitleFont(maison, 'playfair-display').titleFontKey).toBe('playfair-display');
+    // Only a style that takes it on its titles.
+    expect(withTitleFont(getPageStyle('signpost'), 'playfair-display').titleFontKey).toBeUndefined();
+    const family = resolveProviderFontFamily('playfair-display');
+    expect(maisonFace(null, 30)).toBeUndefined();
+    expect(maisonFace('playfair-display', 30)?.fontFamily).toBe(family);
+    const hero = render(<MaisonHero name="Kemi Rose" kicker="" location="" accent="#8E5D66" page="#F2F0EC" bandWords={[]} tick={null} details={null} fontKey="playfair-display" />);
+    expect(StyleSheet.flatten(hero.getByText('KEMI ROSE').props['style']).fontFamily).toBe(family);
+    const titles = render(<PageSectionHeading section="services" palette={{ ...palette('#F2F0EC'), pageStyle: withTitleFont(maison, 'playfair-display') }} />);
+    expect(StyleSheet.flatten(titles.getByText('The menu').props['style']).fontFamily).toBe(family);
+    const own = render(<PageSectionHeading section="services" palette={palette('#F2F0EC')} />);
+    expect(StyleSheet.flatten(own.getByText('The menu').props['style']).fontFamily).toBe(MAISON_SERIF);
+  });
+
+  it('opens in its own lettering when picked, and gives back the font they had if they leave without picking one (owner, 2026-12-11)', () => {
+    const maison = getPageStyle('maison');
+    const noir = getPageStyle('noir');
+    const into = brandFontOnStyleSwitch(noir, maison, 'great-vibes', null);
+    expect(into).toEqual({ font: 'default', kept: 'great-vibes' });
+    expect(withTitleFont(maison, into.font).titleFontKey).toBeUndefined();
+    // Left again without picking: their font comes back.
+    expect(brandFontOnStyleSwitch(maison, noir, into.font, into.kept)).toEqual({ font: 'great-vibes', kept: null });
+    // Picked one on Maison: that one stays.
+    expect(brandFontOnStyleSwitch(maison, noir, 'syne', into.kept)).toEqual({ font: 'syne', kept: null });
+    // Moving between styles that don't letter their titles leaves the font alone.
+    expect(brandFontOnStyleSwitch(noir, getPageStyle('signpost'), 'great-vibes', null)).toEqual({ font: 'great-vibes', kept: null });
+  });
+
+  it('shows the name once, on the photo, with no wordmark over it (owner, 2026-12-11)', () => {
+    const { getAllByText, getByRole } = render(<MaisonHero name="Kemi Rose" kicker="SILK PRESS" location="Peckham" accent="#8E5D66" page="#F2F0EC" bandWords={[]} tick={null} details={null} />);
+    expect(getAllByText('KEMI ROSE')).toHaveLength(1);
+    expect(getByRole('header', { name: 'Kemi Rose' })).toBeTruthy();
   });
 
   it('titles its sections in its own words, read out as the plain title', () => {

@@ -17,6 +17,7 @@ import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../../constants/
 import { accentOnSheet, blend, isDarkColor, withAlpha } from '../../constants/providerThemes';
 import { signpostColours } from './heroes/SignpostHero';
 import { maisonColours } from './heroes/MaisonHero';
+import { tonalColours } from './heroes/TonalHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
 import { capsuleTones } from './heroes/CapsuleHero';
@@ -196,6 +197,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   blur: { text: 'SERVICES' },
   signpost: { lead: 'THE', text: 'MENU' },
   maison: { text: 'The menu' },
+  tonal: { text: 'the menu' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -479,6 +481,21 @@ export const MiniProfile = React.memo(function MiniProfile({
             ))}
           </View>
         );
+      case 'tonalCards': {
+        // Tonal: soft cards side by side, a big word, a photo and a full pill.
+        const tone = tonalColours(accent, sheet);
+        return (
+          <View style={mini.tonalCards}>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.tonalCard, { backgroundColor: tone.card }]}>
+                <View style={[mini.bar, mini.tonalWord, { backgroundColor: tone.ink }]} />
+                <View style={[mini.tonalPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.45) }]} />
+                <View style={[mini.tonalPill, { borderColor: tone.ink }]} />
+              </View>
+            ))}
+          </View>
+        );
+      }
       case 'signposts':
         // Signpost: each service under a cream pill on a line, swapping sides.
         return (
@@ -821,6 +838,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
+      case 'tonalLower':
+        // Tonal: bold lowercase, centred.
+        return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1236,11 +1256,22 @@ export const MiniProfile = React.memo(function MiniProfile({
               ))}
             </View>
           </View>
+        ) : style.hero === 'tonalTop' ? (
+          // Tonal: the name on its own soft card, dots, then the photo card with its pill.
+          <View style={mini.tonalHero}>
+            <View style={[mini.tonalWordCard, { backgroundColor: tonalColours(accent, sheet).card }]}>
+              <Text style={[mini.tonalName, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>name</Text>
+            </View>
+            <View style={[mini.tonalPhotoCard, { backgroundColor: tonalColours(accent, sheet).card }]}>
+              <View style={[mini.tonalHeroPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
+              <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
+            </View>
+          </View>
         ) : style.hero === 'maisonTop' ? (
-          // Maison: a thin wordmark, the photo with a white square Book now, a band of the accent.
+          // Maison: the photo with the name and a white square Book now, a band of the accent.
           <View style={mini.signpostHero}>
-            <Text style={[mini.maisonWord, { color: ink }]} numberOfLines={1}>NAME</Text>
             <View style={[mini.signpostPhoto, { backgroundColor: blend(accent, '#2A2420', 0.55) }]}>
+              <Text style={mini.maisonName} numberOfLines={1}>NAME</Text>
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
@@ -1986,11 +2017,23 @@ const mini = StyleSheet.create({
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
-  maisonWord: { fontFamily: 'BodoniModa-Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.8, textAlign: 'center', marginBottom: 4 },
+  maisonName: { fontFamily: 'TenorSans_400Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.6, color: '#FFFFFF', textAlign: 'center', marginBottom: 6 },
   maisonBookNow: { width: '78%', height: 7, backgroundColor: '#FFFFFF' },
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  tonalCards: { flexDirection: 'row', gap: 4 },
+  tonalCard: { flex: 1, borderRadius: 4, padding: 4, gap: 3 },
+  tonalWord: { width: '55%', height: 5 },
+  tonalPhoto: { height: 18, borderRadius: 3 },
+  tonalPill: { height: 6, borderRadius: 3, borderWidth: 1 },
+  tonalTitle: { fontFamily: 'Manrope-Bold', fontSize: 14, lineHeight: 18, textAlign: 'center', alignSelf: 'stretch' },
+  tonalHero: { alignSelf: 'stretch', gap: 4 },
+  tonalWordCard: { borderRadius: 4, paddingVertical: 3, alignItems: 'center' },
+  tonalName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 13, lineHeight: 16, letterSpacing: -0.5 },
+  tonalPhotoCard: { borderRadius: 4, overflow: 'hidden', paddingBottom: 4 },
+  tonalHeroPhoto: { height: 34 },
+  tonalHeroPill: { width: '50%', marginTop: 4, marginLeft: 4 },
   signpostPhoto: { height: 52, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 9 },
   signpostName: { fontFamily: 'Jost-Light', fontSize: 15, letterSpacing: 1.6, color: '#FFFFFF' },
   signpostBar: { height: 8, borderRadius: 4, marginHorizontal: 12, marginTop: -4 },

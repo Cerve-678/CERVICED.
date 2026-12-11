@@ -4,7 +4,8 @@ import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
 import { BlurCircle, blurRed } from "../heroes/BlurHero";
 import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
-import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, type MaisonCategory } from "../heroes/MaisonHero";
+import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, TonalSwipeBadge, tonalCategoryWord, tonalColours } from "../heroes/TonalHero";
+import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -47,6 +48,10 @@ const MAX_PILL_DOTS = 3;
 const SERVICE_TILE_GAP = 10;
 /** The gap between Arc's three plan cards. */
 const ARC_PLAN_GAP = 6;
+// Arc's three plan cards come closer to the page's edges than other lists,
+// so each is a little wider (owner, 2026-12-11: "a bit bigger", "just wider
+// not taller", three across with less edge).
+export const ARC_LIST_SIDE_PADDING = 10;
 const SERVICE_TILE_PADDING = 8;
 /** The padding inside a usual service card (styles.serviceItem). */
 const SERVICE_CARD_PADDING = 15;
@@ -372,6 +377,12 @@ function ProviderPageServicesInner({
   // Maison: a photo card per category, then rows over fine rules, the name
   // in a light Garamond with its length and price under, a square BOOK.
   const serviceMaison = pageStyle.serviceLayout === "maisonMenu";
+  // Tonal: one soft card per service, swiped across, the category as a big
+  // lowercase word over the photo and a full-width pill that books it.
+  const serviceTonal = pageStyle.serviceLayout === "tonalCards";
+  const tonal = serviceTonal && isSolidHex(adaptiveAccentColor) && isSolidHex(OP.bg) ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  // Which of Tonal's cards the row has come to rest on, for its dots.
+  const [tonalIndex, setTonalIndex] = useState(0);
   // Custom's Zigzag: one across, a bigger photo that swaps sides row by row,
   // the name and Book in a column beside it (owner, 2026-12-10, mockup 7).
   const serviceZigzag = pageStyle.serviceLayout === "zigzag";
@@ -404,7 +415,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceSignpost || serviceTable;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceTonal || serviceSignpost || serviceTable;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -444,6 +455,8 @@ function ProviderPageServicesInner({
   const signpostPillButtons = pageStyle.buttonShape === "signpostPill";
   // Maison: a small square outline in the ink, BOOK in spaced capitals.
   const maisonBoxButtons = pageStyle.buttonShape === "maisonBox";
+  // Tonal: an outlined pill the width of the card, "BOOK {SERVICE} · £{PRICE}".
+  const tonalPillButtons = pageStyle.buttonShape === "tonalPill";
   const bento = bentoColours(adaptiveAccentColor, OP.bg);
   // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
   const hazePillButtons = pageStyle.buttonShape === "hazePill";
@@ -494,7 +507,7 @@ function ProviderPageServicesInner({
   const flush = framesOwnSections(pageStyle) ? styles.railFlush : null;
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
-  const cardsWidth = listWidth > 0 ? listWidth - SERVICE_LIST_SIDE_PADDING * 2 : 0;
+  const cardsWidth = listWidth > 0 ? listWidth - (serviceArc ? ARC_LIST_SIDE_PADDING : SERVICE_LIST_SIDE_PADDING) * 2 : 0;
   // Backdrop's cards are wider than half, so the next one peeks in from the edge.
   const serviceTileWidth = cardsWidth > 0
     ? Math.floor(serviceBackdrop ? cardsWidth * BACKDROP_CARD_SHARE : serviceArc ? (cardsWidth - ARC_PLAN_GAP * 2) / 3 : (cardsWidth - SERVICE_TILE_GAP) / 2)
@@ -556,6 +569,7 @@ function ProviderPageServicesInner({
               serviceInsertCards && insertCardTilt(serviceIndex),
               squareCards && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
+              serviceTonal && styles.tonalCard,
               serviceStatement && serviceIndex === services.length - 1 && { borderBottomWidth: 2, borderBottomColor: TV.text },
             ]}
           >
@@ -570,7 +584,7 @@ function ProviderPageServicesInner({
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
@@ -589,6 +603,33 @@ function ProviderPageServicesInner({
                     <OutlineNumber value={menuNumber(serviceIndex)} ink={TV.text} />
                   </View>
                 ) : null}
+                {serviceTonal ? (() => {
+                  // Tonal: the category as the big word, then the photo with
+                  // "swipe" on the first card; with no photo, the word bigger.
+                  const imgSrc = service.images?.[0] ?? service.image;
+                  const ink = tonal?.ink ?? TV.text;
+                  return (
+                    <View>
+                      <Text style={[styles.tonalWord, !imgSrc && styles.tonalWordAlone, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                        {tonalCategoryWord(selectedCategory)}
+                      </Text>
+                      {imgSrc ? (
+                        <View>
+                          <TouchableOpacity
+                            activeOpacity={0.9}
+                            onPress={() => onOpenImages(service.images?.length ? service.images : [imgSrc], 0)}
+                            accessibilityRole="imagebutton"
+                            accessibilityLabel={service.name}
+                            style={[styles.tonalPhoto, { backgroundColor: withAlpha(ink, 0.08) }]}
+                          >
+                            <Image source={imgSrc} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+                          </TouchableOpacity>
+                          {serviceIndex === 0 && services.length > 1 && tonal ? <TonalSwipeBadge colours={tonal} /> : null}
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })() : null}
                 {serviceNoPhoto ? null : (() => {
                   const isMulti = (service.images?.length ?? 0) > 1;
                   const hasSingle = (service.images?.length ?? 0) === 1;
@@ -702,8 +743,13 @@ function ProviderPageServicesInner({
                     </View>
                   ) : serviceSignpost ? (
                     <SignpostLine label={service.name} index={serviceIndex} colours={signpost} />
+                  ) : serviceTonal ? (
+                    <View style={styles.tonalNameRow}>
+                      <Text style={[styles.tonalName, { color: tonal?.ink ?? TV.text }]}>{service.name.toUpperCase()}</Text>
+                      <Text style={[styles.tonalPrice, { color: tonal?.ink ?? TV.text }]}>£{service.price}</Text>
+                    </View>
                   ) : serviceMaison ? (
-                    <Text style={[styles.maisonName, { color: TV.text }]}>{service.name}</Text>
+                    <Text style={[styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: TV.text }]}>{service.name}</Text>
                   ) : serviceBlur ? (
                     <View style={styles.blurNameRow}>
                       <Text style={[styles.blurName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
@@ -787,14 +833,14 @@ function ProviderPageServicesInner({
                   {serviceTable ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
                     {serviceSlots || (serviceSignpost && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceMaison && styles.maisonLength]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceHeadline || serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
                         : serviceStatement || serviceGlam || serviceMaison ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || serviceMaison || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
@@ -813,7 +859,7 @@ function ProviderPageServicesInner({
                 {/* Booking controls are absent, rather than merely disabled,
                     on the provider's own profile and while ownership loads. */}
                 {canBook && (
-                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight], serviceZigzag && styles.zigzagAction, serviceTable && styles.tableAction]}>
+                <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceTonal && styles.tonalAction, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight], serviceZigzag && styles.zigzagAction, serviceTable && styles.tableAction]}>
                   {/* Signpost: the length and price beside Book, on the sign's other side. */}
                   {serviceSignpost ? <Text style={[styles.signpostMeta, { color: TV.sub }]} numberOfLines={1}>{`${service.duration} · £${service.price}`}</Text> : null}
                   {/* Arc: the price beside its small Book pill, as on a price plan. */}
@@ -906,6 +952,7 @@ function ProviderPageServicesInner({
                           blurCircleButtons && styles.blurCircleButton,
                           signpostPillButtons && [styles.signpostPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : signpost.pill }],
                           maisonBoxButtons && [styles.maisonBoxButton, { borderColor: fullyBooked ? TV.border : TV.text }],
+                          tonalPillButtons && [styles.tonalPillButton, { borderColor: fullyBooked ? TV.border : tonal?.ink ?? TV.text }],
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
                           chromeButtons && !fullyBooked && styles.chromeButton,
@@ -947,6 +994,7 @@ function ProviderPageServicesInner({
                             blurCircleButtons && [styles.blurCircleButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             signpostPillButtons && !fullyBooked && [styles.signpostPillButtonText, { color: signpost.pillInk }],
                             maisonBoxButtons && [styles.maisonBoxButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -960,8 +1008,8 @@ function ProviderPageServicesInner({
                             // bookings" far past the pill (owner, 11-24).
                             !takingBookings && styles.closedButtonText,
                           ]}
-                          numberOfLines={takingBookings ? undefined : 2}
-                          adjustsFontSizeToFit={!takingBookings}
+                          numberOfLines={takingBookings ? (tonalPillButtons ? 1 : undefined) : 2}
+                          adjustsFontSizeToFit={!takingBookings || tonalPillButtons}
                           minimumFontScale={0.8}
                         >
                           {!takingBookings
@@ -977,6 +1025,8 @@ function ProviderPageServicesInner({
                               ? tr('discover.page.book').toLowerCase()
                               : maisonBoxButtons
                               ? tr('discover.page.book').toUpperCase()
+                              : tonalPillButtons
+                              ? `${tr('discover.page.book')} ${service.name} · £${service.price}`.toUpperCase()
                               : pageStyle.bookLabel ?? "Book"}
                         </Text>
                         {blurCircleButtons && takingBookings && !fullyBooked ? <BlurCircle colour={blurRed(adaptiveAccentColor, OP.bg)} /> : null}
@@ -1157,6 +1207,7 @@ function ProviderPageServicesInner({
           }}
           kicker={provider.displayName.toUpperCase()}
           colours={maisonColours(adaptiveAccentColor, OP.bg)}
+          fontKey={pageStyle.titleFontKey}
         />
       ) : categoryNames.length > 0 ? (
         <FlatList
@@ -1167,14 +1218,16 @@ function ProviderPageServicesInner({
               isSelected={selectedCategory === category}
               onPress={() => onSelectCategory(category)}
               cardBg={
-                selectedCategory === category ? sheetAccent : chipBg
+                tonal
+                  ? selectedCategory === category ? tonal.ink : "transparent"
+                  : selectedCategory === category ? sheetAccent : chipBg
               }
               blurIntensity={cardBlurIntensity}
               blurTint={cardBlurTint}
               borderColor={
-                selectedCategory === category ? "transparent" : SV.border
+                tonal ? tonal.ink : selectedCategory === category ? "transparent" : SV.border
               }
-              textColor={selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
+              textColor={tonal ? (selectedCategory === category ? tonal.card : tonal.ink) : selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
               square={squareCards}
             />
           )}
@@ -1230,7 +1283,28 @@ function ProviderPageServicesInner({
         style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, flush]}
         onLayout={serviceStacked || serviceZigzag ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
-        {serviceBackdrop
+        {serviceTonal
+          ? (
+            <>
+              {/* Tonal: the cards in one row that swipes, each a card's
+                  width with the next peeking, dots counting them under it. */}
+              <FlatList
+                data={services}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                nestedScrollEnabled
+                keyExtractor={service => `svc-${service.id}`}
+                style={styles.tonalRow}
+                contentContainerStyle={styles.tonalRowContent}
+                snapToInterval={TONAL_CARD_WIDTH + TONAL_CARD_GAP}
+                decelerationRate="fast"
+                onMomentumScrollEnd={e => setTonalIndex(Math.max(0, Math.min(services.length - 1, Math.round(e.nativeEvent.contentOffset.x / (TONAL_CARD_WIDTH + TONAL_CARD_GAP)))))}
+                renderItem={({ item, index }) => renderServiceCard(item, index)}
+              />
+              {tonal ? <TonalDots count={services.length} index={Math.min(tonalIndex, services.length - 1)} colours={tonal} /> : null}
+            </>
+          )
+          : serviceBackdrop
           ? backdropRows.map((rowServices, row) => (
               <View key={`row-${selectedCategory}-${rowServices[0]?.id ?? row}`} style={styles.backdropRow}>
                 <FlatList
@@ -1318,7 +1392,27 @@ const BACKDROP_CARD_SHARE = 0.6;
 /** From the list's edge to the page's: its own padding and the section's. */
 const BACKDROP_ROW_BLEED = SERVICE_LIST_SIDE_PADDING * 2;
 
+/** Tonal: each service card's width, and the gap between cards. */
+const TONAL_CARD_WIDTH = 292;
+const TONAL_CARD_GAP = 12;
+
 const styles = StyleSheet.create({
+  // Tonal's row runs to both of the page's edges, the first card in line with the page.
+  tonalRow: { marginHorizontal: -BACKDROP_ROW_BLEED },
+  tonalRowContent: { gap: TONAL_CARD_GAP, paddingHorizontal: BACKDROP_ROW_BLEED },
+  tonalCard: { width: TONAL_CARD_WIDTH, borderRadius: TONAL_RADIUS },
+  tonalItem: { flexDirection: "column", alignItems: "stretch", paddingHorizontal: 12, paddingTop: 14, paddingBottom: 14 },
+  // Bricolage's lowercase needs a line of 1.2 of its size, or iOS cuts its tops.
+  tonalWord: { fontFamily: TONAL_WORD, fontSize: 40, lineHeight: 48, letterSpacing: -1.6, marginHorizontal: 2, marginBottom: 10 },
+  tonalWordAlone: { fontSize: 56, lineHeight: 67, letterSpacing: -2.2 },
+  tonalPhoto: { height: 214, borderRadius: 9, overflow: "hidden" },
+  tonalNameRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 14 },
+  tonalName: { flex: 1, fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19, letterSpacing: 0.3 },
+  tonalPrice: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19 },
+  tonalLength: { fontFamily: undefined, fontWeight: "400", fontSize: 14, lineHeight: 19, marginTop: 2 },
+  tonalAction: { alignSelf: "stretch", alignItems: "stretch", marginTop: 14, marginLeft: 0 },
+  tonalPillButton: { backgroundColor: "transparent", borderWidth: 1.5, borderRadius: 40, minHeight: 36, paddingVertical: 7, paddingHorizontal: 10, shadowOpacity: 0, elevation: 0 },
+  tonalPillButtonText: { fontFamily: TONAL_LABEL, fontWeight: "400", fontSize: 13.5, letterSpacing: 0.3 },
   backdropRow: { marginBottom: 22 },
   // The row runs on to the page's edge, so the next card is cut by the
   // screen rather than by the list's padding; the first sits under the label.
@@ -1619,7 +1713,7 @@ const styles = StyleSheet.create({
   blurPrice: { fontFamily: "Montserrat-Medium", fontSize: 13, lineHeight: 18 },
   blurCircleButton: { backgroundColor: "transparent", minHeight: 0, minWidth: 0, paddingVertical: 0, paddingHorizontal: 0, marginVertical: 8, marginHorizontal: 12, shadowOpacity: 0, elevation: 0, overflow: "visible" },
   blurCircleButtonText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19 },
-  arcPlansGrid: { justifyContent: "flex-start", columnGap: ARC_PLAN_GAP },
+  arcPlansGrid: { justifyContent: "flex-start", columnGap: ARC_PLAN_GAP, paddingHorizontal: ARC_LIST_SIDE_PADDING },
   arcActionRow: { flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", gap: 4, marginTop: "auto", paddingTop: 10 },
   arcPrice: { fontFamily: "Anton-Regular", fontSize: 16, lineHeight: 22 },
   arcPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 4, paddingHorizontal: 9, shadowOpacity: 0, elevation: 0 },

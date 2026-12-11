@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
-import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, type PageSectionKey } from "../../constants/pageStyles";
+import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, withTitleFont, type PageSectionKey } from "../../constants/pageStyles";
 import { letterName } from "../../constants/nameCase";
 import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
@@ -267,7 +267,8 @@ export function ProfileStylePreview({
     );
   };
   const { finish, motion, shape, pageStyle: styleKey, custom, monogram, styleExtra, nameCase, selfies } = parseThemeKey(themeKey);
-  const pageStyle = getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies);
+  // As on the page: Maison letters its titles in the picked Business Name Font too.
+  const pageStyle = withTitleFont(getPageStyle(styleKey, custom, monogram, styleExtra, nameCase, selfies), brandFont);
   const bodyFont = customTextStyle(pageStyle);
   const baseTheme = resolveProviderTheme(themeKey);
   // As on the profile: a veil page (Sheer) puts the content on dark glass.
