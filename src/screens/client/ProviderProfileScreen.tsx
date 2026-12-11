@@ -113,6 +113,7 @@ import {
   type ProviderThemeTokens,
 } from "../../constants/providerThemes";
 import { onAccentInk, sheetInk } from "../../features/providers/ProfilePageStyle";
+import { nameWindowScreen } from "../../constants/pageMotion";
 import { logger } from "../../utils/logger";
 import { mapsUrlFor } from "../../utils/mapsLink";
 import { dateToYMD, formatShortDate, formatLongDate, formatTime12, ordinalSuffix } from "../../utils/dateUtils";
@@ -4827,6 +4828,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             colours={{
               hero: (provider.hasCustomGradient ? provider.gradient[0] : undefined) ?? baseTheme.hero,
               sheet: OP.bg,
+              nameWindow: nameWindowScreen(OP.bg, pageInk.text, !!pageStyle.barePage),
               accent: adaptiveAccentColor,
             }}
             focusY={screenHeight * 0.32}

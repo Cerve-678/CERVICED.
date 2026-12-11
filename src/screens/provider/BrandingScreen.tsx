@@ -91,10 +91,11 @@ import { ImageCropModal } from '../../components/ImageCropModal';
 import { coloursFromPhoto } from '../../features/provider-registration/photoColours';
 import { logger } from '../../utils/logger';
 import {
-  DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL, PAGE_INTROS, PAGE_REVEALS, flipThroughPhotos,
+  DEFAULT_PAGE_INTRO, DEFAULT_PAGE_REVEAL, PAGE_INTROS, PAGE_REVEALS, flipThroughPhotos, nameWindowScreen,
   type PageIntro, type PageReveal,
 } from '../../constants/pageMotion';
 import { PageIntroOverlay } from '../../features/providers/page/motion/PageIntroOverlay';
+import { sheetInk } from '../../features/providers/ProfilePageStyle';
 import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -1053,7 +1054,12 @@ export default function BrandingScreen({ navigation }: any) {
               photos={flipThroughPhotos(introPhotoUris) ?? []}
               name={profileName || tr('providerProfile.branding.previewName')}
               fontFamily={resolveProviderFontFamily(brandFont)}
-              colours={{ hero: gradient[0] ?? sheetColor, sheet: sheetColor, accent: accentColor }}
+              colours={{
+                hero: gradient[0] ?? sheetColor,
+                sheet: sheetColor,
+                nameWindow: nameWindowScreen(sheetColor, sheetInk(sheetColor).text, !!liveStyle.barePage),
+                accent: accentColor,
+              }}
               focusY={Dimensions.get('window').height * 0.32}
               onClearing={() => {}}
               onDone={() => setIntroPlaying(false)}
