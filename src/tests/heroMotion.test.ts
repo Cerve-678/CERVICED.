@@ -156,16 +156,53 @@ describe('the cartoons', () => {
   });
 });
 
-describe('the butterfly flies in front of the page top (user, 2026-12-09)', () => {
+describe('the butterfly and the cartoons on the edge go in front of the page top (user, 2026-12-09 and 2026-12-11)', () => {
   // Required here, not imported at the top, so the rest of this file doesn't
   // load the finishes' SVG module.
   const { motionDrawsInFront } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
   const fs = require('fs') as typeof import('fs');
   const path = require('path') as typeof import('path');
 
-  it('draws only the butterfly in front, so nothing else moves over the page', () => {
-    expect(HERO_MOTIONS.filter(m => motionDrawsInFront(m.key)).map(m => m.key)).toEqual(['butterfly']);
+  it('draws in front only the butterfly and the cartoons that stay clear of the buttons', () => {
+    // Bird and Snail cross the page, over the buttons and the name, so they
+    // stay behind it; the backgrounds that fill the top would cover the name.
+    expect(HERO_MOTIONS.filter(m => motionDrawsInFront(m.key)).map(m => m.key)).toEqual(['butterfly', 'polish', 'puff', 'cat']);
     expect(motionDrawsInFront(undefined)).toBe(false);
+  });
+
+  it('draws the rest over the page colour on a page with no content area, where the colour hid them', () => {
+    const { motionDrawsOverPage } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+    const overBare = HERO_MOTIONS.filter(m => motionDrawsOverPage(m.key, true)).map(m => m.key);
+    expect(overBare).toEqual(['lava', 'bokeh', 'bubbles', 'sparkle', 'flow', 'bee', 'bird', 'snail', 'doodles']);
+    // Each motion is drawn in exactly one layer.
+    for (const m of HERO_MOTIONS) {
+      if (m.key === 'none') continue;
+      expect(motionDrawsInFront(m.key) !== motionDrawsOverPage(m.key, true)).toBe(true);
+    }
+    expect(HERO_MOTIONS.some(m => motionDrawsOverPage(m.key, false))).toBe(false);
+    expect(motionDrawsOverPage(undefined, true)).toBe(false);
+  });
+
+  it('greys out in Branding only what a solid top would hide (owner, 2026-12-11)', () => {
+    const { motionShowsOnStyle } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+    const { PAGE_STYLES, getPageStyle } = require('../constants/pageStyles') as typeof import('../constants/pageStyles');
+    // Measured: Lava, Bird and the rest don't show on these tops at all.
+    expect(PAGE_STYLES.filter(p => p.topHidesMotion).map(p => p.key).sort()).toEqual(['boutique', 'callingCard', 'latte', 'lounge', 'neon']);
+    expect(HERO_MOTIONS.filter(m => motionShowsOnStyle(m.key, getPageStyle('lounge'))).map(m => m.key)).toEqual(['none', 'butterfly', 'polish', 'puff', 'cat']);
+    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('classic')))).toBe(true);
+    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('typeset')))).toBe(true);
+  });
+
+  it('draws them over the page colour wherever a page with no content area shows', () => {
+    for (const file of [
+      'src/screens/client/ProviderProfileScreen.tsx',
+      'src/web/ProviderWebPage.tsx',
+      'src/features/providers/ProfileStylePreview.tsx',
+    ]) {
+      const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+      expect(source).toContain('<ProfileHeroPageMotion');
+      expect(source).toMatch(/<ProfileHeroBackdrop[\s\S]*?barePage=\{!!pageStyle\.barePage\}/);
+    }
   });
 
   it('draws it over the top wherever the whole page shows, and not twice', () => {

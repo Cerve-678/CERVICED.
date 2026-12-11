@@ -22,6 +22,7 @@ import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
+import { TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff } from "./SelfieSignOff";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -66,6 +67,7 @@ import {
   ProviderGlamHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
+  ProviderTonalFoot,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -250,6 +252,18 @@ function ProviderPageSheetInner({
   // Maison: the bookable services by id, so a tagged photo can carry its
   // service's name and book it; and the facts in its pale boxes.
   const maison = !!pageStyle.maisonPage;
+  // Tonal: every part on a soft card in a wash of their colour; its looks
+  // card takes their name for its title and their Instagram for its pill.
+  const tonalPage = !!pageStyle.tonalPage;
+  const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  const tonalLooks = useMemo(() => {
+    if (!tonalPage) return undefined;
+    const instagram = contactDetails.instagram;
+    return {
+      name: provider.displayName,
+      onInstagram: instagram ? () => onPublicContactLink(`https://instagram.com/${instagram}`) : undefined,
+    };
+  }, [tonalPage, contactDetails.instagram, provider.displayName, onPublicContactLink]);
   const bookLook = useMemo(() => {
     if (!maison || !onBookLook || isLinkOnly) return undefined;
     const names: Record<string, string> = {};
@@ -282,6 +296,7 @@ function ProviderPageSheetInner({
       palette={orderedPalette}
       onOpenImage={onOpenImage}
       bookLook={bookLook}
+      tonal={tonalLooks}
     />
   );
 
@@ -578,6 +593,32 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : tonal ? (
+                  // Tonal: their About on a card, their portrait over it, the
+                  // first sentence big (rhode's statement), the rest under it.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.tonalAbout}>
+                    <TonalAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      lead={blurAboutParts(provider.aboutText).lead}
+                      colours={tonal}
+                      onMessage={onGetInTouch}
+                    >
+                      {blurAboutParts(provider.aboutText).rest ? (
+                        <ExpandableAboutText
+                          text={blurAboutParts(provider.aboutText).rest}
+                          translate
+                          textStyle={[styles.aboutText, styles.tonalAboutText, { color: tonal.ink }]}
+                          linkStyle={styles.moreButton}
+                          linkTextStyle={[styles.moreButtonText, { color: tonal.ink }]}
+                          onCollapse={onAboutCollapse}
+                        />
+                      ) : null}
+                    </TonalAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : pageStyle.blurPage ? (
                   // Blur: a photo of them with a cross drawn on it, their About
                   // beside it, the first sentence in heavy capitals, the rest light.
@@ -665,6 +706,17 @@ function ProviderPageSheetInner({
                             <StyledPolicyList rows={rows} palette={orderedPalette} ink={ink} />
                             {footer(ink)}
                           </AccentBandSection>
+                        );
+                      }
+                      if (tonal) {
+                        // Tonal: the rows on their own soft card, as rhode's.
+                        return (
+                          <TonalCard colour={tonal.card} style={styles.tonalPolicies}>
+                            <PageSection section="policies" palette={policiesPalette} bare>
+                              <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: tonal.ink, sub: tonal.ink }} />
+                              {footer({ text: tonal.ink, sub: tonal.ink })}
+                            </PageSection>
+                          </TonalCard>
                         );
                       }
                       const bare = policiesBringOwnSurface(pageStyle);
@@ -814,7 +866,18 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      maison ? (
+      tonalPage ? (
+              // Tonal: the page's foot on a card, rhode's footer columns.
+              <ProviderTonalFoot
+                name={provider.displayName}
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : maison ? (
               // Maison: the page's dark foot, the ways in and the hours under the wordmark.
               <ProviderMaisonFoot
                 name={provider.displayName}
@@ -1057,7 +1120,7 @@ function ProviderPageSheetInner({
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
-        <View style={pourBandStyle(signOffPalette)}>
+        <View style={[pourBandStyle(signOffPalette), tonalPage && styles.tonalSignOff]}>
           {bandEdge(signOffPalette)}
           <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={signOffPalette} />
         </View>
@@ -1111,6 +1174,11 @@ const styles = StyleSheet.create({
   blurAbout: { marginTop: 22, marginBottom: 26 },
   signpostAbout: { marginBottom: 30 },
   maisonFacts: { marginBottom: 26 },
+  tonalAbout: { marginBottom: 22 },
+  // Tonal: the sign-off clear of the foot card above it (owner, 2026-12-11: lower it).
+  tonalSignOff: { marginTop: 30 },
+  tonalAboutText: { fontSize: 14, lineHeight: 22 },
+  tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
   signpostMore: { alignSelf: "center" },
   blurAboutLead: { fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 16, textTransform: "uppercase" },

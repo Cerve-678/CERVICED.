@@ -18,7 +18,7 @@ import { BookingSheet } from '../features/bookings/BookingSheet';
 import type { BookingSheetProps, BookingSheetResult } from '../features/bookings/BookingSheet';
 import { FullImageViewer } from '../components/FullImageViewer';
 import { LogoZoomViewer, type LogoOrigin } from '../features/providers/LogoZoomViewer';
-import ProfileHeroBackdrop, { ProfileHeroFrontMotion } from '../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../features/providers/ProfileHeroBackdrop';
 import { heroPhotoPickLimit } from '../constants/pageStyles';
 import { isDarkColor, parseThemeKey } from '../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../features/providers/additionalInfo';
@@ -484,6 +484,7 @@ function ProviderWebPageContent({
               finish={parseThemeKey(provider.profileTheme).finish}
               motion={parseThemeKey(provider.profileTheme).motion}
               frontMotionDrawnSeparately
+              barePage={!!pageStyle.barePage}
               ground={sheetTop}
               contentArea={palette.baseTheme.bg}
               style={StyleSheet.absoluteFill}
@@ -502,6 +503,16 @@ function ProviderWebPageContent({
             onScroll={event => { scrollY.current = event.nativeEvent.contentOffset.y; }}
             scrollEventThrottle={64}
           >
+            {/* A page with no content area: the moving background over its colour, as in the app. */}
+            {provider.backgroundImage ? null : (
+              <ProfileHeroPageMotion
+                colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
+                motion={parseThemeKey(provider.profileTheme).motion}
+                ground={sheetTop}
+                barePage={!!pageStyle.barePage}
+                pageColour={palette.OP.bg}
+              />
+            )}
             <ProviderPageHero
               provider={provider}
               palette={palette}
@@ -530,12 +541,13 @@ function ProviderWebPageContent({
               onOpenLinkOnlyBooking={() => provider.externalBookingUrl && openUrl(provider.externalBookingUrl)}
               onRecordStat={noop}
             />
-            {/* The butterfly flies over the top rather than behind it, as in the app. */}
+            {/* The butterfly and the cartoons on the edge go over the top rather than behind it, as in the app. */}
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
+                pageColour={pageStyle.barePage ? palette.OP.bg : undefined}
               />
             )}
             <ProviderPageSheet

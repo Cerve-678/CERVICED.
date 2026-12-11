@@ -706,6 +706,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishIntoPage': "Twój pierwszy kolor przechodzący w kolor strony",
   'providerProfile.ui.movingBackground': "Ruchome tło",
   'providerProfile.ui.somethingMovingGentlyBehindYourName': "Coś, co porusza się delikatnie za twoją nazwą. Pozostaje nieruchome dla osób, które wyłączyły ruch w telefonie.",
+  'providerProfile.ui.styleTopHidesMotion': "{style} ma u góry własne tło, więc wyszarzone się na nim nie pokazują.",
   'providerProfile.ui.heroMotionNone': "Nic się nie porusza, tylko twoje wykończenie",
   'providerProfile.ui.heroMotionLava': "Dwa miękkie kształty w twoich kolorach powoli unoszące się, jak lampa lava",
   'providerProfile.ui.heroMotionBokeh': "Nieostre kręgi światła dryfujące jak światła za portretem",

@@ -19,6 +19,7 @@ jest.mock('../features/providers/ProfileHeroBackdrop', () => ({
   __esModule: true,
   default: () => null,
   ProfileHeroFrontMotion: () => null,
+  ProfileHeroPageMotion: () => null,
 }));
 jest.mock('../components/FramedLogo', () => ({ LogoCircle: () => null }));
 

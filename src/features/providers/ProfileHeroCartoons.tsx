@@ -352,13 +352,21 @@ const CAT_TAIL: Stops = [[0, 0], [0.58, 0, EASE.inOut], [0.62, -16, EASE.inOut],
 const CAT_EAR: Stops = [[0, 0], [0.8, 0], [0.81, -20], [0.825, 0], [0.84, -15], [0.855, 0], [1, 0]];
 const ZED = channels([{ at: 0, o: 0, s: 0.5 }, { at: 15, x: -2.4, y: -6.9, o: 0.9, s: 0.61 }, { at: 100, x: -16, y: -46, o: 0, s: 1.25 }]);
 
+/** A Z the cat breathes out: cream inside the cat's own outline, so it reads
+ *  on a dark top and on a light panel alike. It was plain white or black from
+ *  the hero's colour, which went faint where the cat sits on a light block
+ *  (Lounge, Latte; owner, 2026-12-11). */
 function Zed({ clock, phase, index, k, ink }: { clock: SharedValue<number>; phase: number; index: number; k: number; ink: string }) {
   const pose = usePose(clock, ZED, k, phase);
   const x = 142 - index * 2;
   const s = 7 + index * 1.5;
+  const d = `M${x} ${200 - s} H${x + s * 0.8} L${x} 200 H${x + s * 0.8}`;
   return (
     <Part box={Z_BOX} k={k} pivot={[x + s * 0.4, 200 - s / 2]} style={pose} art={
-      <Path d={`M${x} ${200 - s} H${x + s * 0.8} L${x} 200 H${x + s * 0.8}`} stroke={ink} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <>
+        <Path d={d} stroke={ink} strokeWidth={3.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d={d} stroke={C.cream} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </>
     } />
   );
 }
@@ -376,7 +384,6 @@ function Cat({ width, ground, from, still }: CartoonProps) {
   const k0 = width / DRAWN_WIDTH;
   const k = k0 * CAT_SCALE;
   const ink = darken(from, 0.72);
-  const zInk = isDarkColor(from) ? '#FFFFFF' : '#1F1D1A';
   const breath = useClock(4000, still, 0);
   const tailClock = useClock(6000, still, 0);
   const earClock = useClock(7000, still, 0);
@@ -425,7 +432,7 @@ function Cat({ width, ground, from, still }: CartoonProps) {
       </Grounded>
       {still ? null : (
         <Grounded box={Z_BOX} k={k0} ground={ground} scale={CAT_SCALE} anchor={CAT_ANCHOR}>
-          {[0, 1, 2].map(i => <Zed key={i} clock={zClock} phase={i / 3} index={i} k={k} ink={zInk} />)}
+          {[0, 1, 2].map(i => <Zed key={i} clock={zClock} phase={i / 3} index={i} k={k} ink={ink} />)}
         </Grounded>
       )}
     </>
@@ -515,9 +522,15 @@ const BIRD_BOX: Box = { vx: -2, vy: 200, vw: 42, vh: 36 };
 const NOTE_BOX: Box = { vx: 100, vy: 184, vw: 20, vh: 22 };
 /** The note was drawn over the bird where it sang at x 82; it sings at 17 now. */
 const NOTE_SHIFT = -65;
+/** The bird is drawn as it was on the options page, coming in from the left,
+ *  then mirrored on the page (Bird below): it hops in from the right-hand
+ *  edge, rests where the cat lies, and flies off to the top left. On the
+ *  left it stood behind "Stay updated" on every style with its buttons on the
+ *  left (Typeset, Arc, Blur, Bento, Pure, Pinboard; owner, 2026-12-11). */
 const BIRD_HOPS = (() => {
   const b: Beat[] = [{ at: 0, x: -50, o: 1 }];
-  // It stays left of the buttons: its body is 0-36, so no further than 17.
+  // It stays clear of the buttons: its body is 0-36, so no further than 17
+  // (184-220 once mirrored).
   hop(b, 2, 5, -50, -28, 11); hop(b, 7, 5, -28, -6, 11); hop(b, 12, 5, -6, 17, 11);
   b.push(
     { at: 25, x: 17, e: EASE.in }, { at: 27, r: 24 }, { at: 29, e: EASE.in }, { at: 31, r: 24 }, { at: 33 },
@@ -527,8 +540,8 @@ const BIRD_HOPS = (() => {
   b.push(
     { at: 70, x: 17, e: EASE.out }, { at: 72, y: 2, sx: 1.12, sy: 0.86, e: EASE.out },
     { at: 76, x: 43, y: -40, r: -14, sx: 0.94, sy: 1.08 }, { at: 81, x: 105, y: -100, r: -20 },
-    // Off the top right, it goes out of sight there and only then moves back
-    // to where it starts, off the left edge, so it never slides back across
+    // Off the top corner, it goes out of sight there and only then moves
+    // back to where it starts, off the edge, so it never slides back across
     // the page (owner, 2026-12-07).
     { at: 86, x: 260, y: -170, r: -20, o: 1 }, { at: 86.01, x: 260, y: -170, r: -20, o: 0 },
     { at: 86.02, x: -50, o: 0 }, { at: 99.99, x: -50, o: 0 }, { at: 100, x: -50, o: 1 },
@@ -551,7 +564,6 @@ const BIRD_NOTE = channels([{ at: 0, o: 0 }, { at: 63, o: 0, e: EASE.out }, { at
 function Bird({ width, ground, from, still }: CartoonProps) {
   const k = width / DRAWN_WIDTH;
   const ink = darken(from, 0.72);
-  const noteInk = isDarkColor(from) ? '#FFFFFF' : '#1F1D1A';
   const clock = useClock(10000, still, 0.45);
   const body = usePose(clock, BIRD_HOPS, k);
   const wing = useTurn(clock, BIRD_WING);
@@ -560,7 +572,7 @@ function Bird({ width, ground, from, still }: CartoonProps) {
   const blink = useBlink(clock, 0.12);
   const box = BIRD_BOX;
   return (
-    <>
+    <View style={[StyleSheet.absoluteFill, styles.mirrored]}>
       <Grounded box={box} k={k} ground={ground}>
         <Part box={box} k={k} pivot={[19, 233]} style={body} art={<Path d="M17 228 v5 M23 228 v5" stroke={ink} strokeWidth={1.6} strokeLinecap="round" />}>
           <Part box={box} k={k} pivot={[10, 219]} style={tail} art={<Path d="M10 219 L0 213 L2 223 Z" fill={C.bird} stroke={ink} strokeWidth={1.8} strokeLinejoin="round" />} />
@@ -576,14 +588,19 @@ function Bird({ width, ground, from, still }: CartoonProps) {
         </Part>
       </Grounded>
       <Grounded box={NOTE_BOX} k={k} ground={ground} shift={NOTE_SHIFT}>
+        {/* Turned back the right way round inside the mirror. */}
+        <View style={[StyleSheet.absoluteFill, styles.mirrored]}>
         <Part box={NOTE_BOX} k={k} pivot={[108, 196]} style={note} art={
           <>
-            <Ellipse cx={106} cy={200} rx={3} ry={2.3} fill={noteInk} />
-            <Path d="M108.6 199.5 V188 Q114 190 113.5 195" stroke={noteInk} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+            {/* Cream inside the bird's outline, like the cat's Zs. */}
+            <Path d="M108.6 199.5 V188 Q114 190 113.5 195" stroke={ink} strokeWidth={3.4} fill="none" strokeLinecap="round" />
+            <Ellipse cx={106} cy={200} rx={3} ry={2.3} fill={C.cream} stroke={ink} strokeWidth={1.4} />
+            <Path d="M108.6 199.5 V188 Q114 190 113.5 195" stroke={C.cream} strokeWidth={1.4} fill="none" strokeLinecap="round" />
           </>
         } />
+        </View>
       </Grounded>
-    </>
+    </View>
   );
 }
 
@@ -759,7 +776,8 @@ export function edgeRestSpans(): Record<'polish' | 'puff' | 'cat' | 'bird', [num
     polish: [158 + polishX, 186 + polishX],
     puff: [147 + PUFF_SHIFT, 181 + PUFF_SHIFT],
     cat: [shrink(138), shrink(212)],
-    bird: [birdX, 36 + birdX],
+    // Mirrored on the page: it rests at the right-hand edge.
+    bird: [DRAWN_WIDTH - 36 - birdX, DRAWN_WIDTH - birdX],
   };
 }
 
@@ -775,4 +793,5 @@ export const CARTOONS = {
 
 const styles = StyleSheet.create({
   abs: { position: 'absolute' },
+  mirrored: { transform: [{ scaleX: -1 }] },
 });

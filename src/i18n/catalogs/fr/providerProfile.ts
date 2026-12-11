@@ -697,6 +697,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.heroFinishIntoPage': "Votre première couleur qui se fond dans la couleur de votre page",
   'providerProfile.ui.movingBackground': "Arrière-plan animé",
   'providerProfile.ui.somethingMovingGentlyBehindYourName': "Quelque chose qui bouge doucement derrière votre nom. Il reste immobile pour celles et ceux qui ont désactivé les animations sur leur téléphone.",
+  'providerProfile.ui.styleTopHidesMotion': "{style} a son propre fond en haut, donc ceux en gris ne s'y affichent pas.",
   'providerProfile.ui.heroMotionNone': "Rien ne bouge, seulement votre finition",
   'providerProfile.ui.heroMotionLava': "Deux formes douces de vos couleurs qui flottent lentement, comme une lampe à lave",
   'providerProfile.ui.heroMotionBokeh': "Des cercles de lumière flous qui dérivent, comme les lumières derrière un portrait",

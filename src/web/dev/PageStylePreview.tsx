@@ -10,10 +10,10 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import ProfileHeroBackdrop from '../../features/providers/ProfileHeroBackdrop';
+import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, parseCustomChoices, type CustomChoices } from '../../constants/customPageStyle';
-import { encodeThemeKey, parseThemeKey } from '../../constants/providerThemes';
+import { HERO_MOTIONS, encodeThemeKey, parseThemeKey, type HeroMotion } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
 import { VelvetCurtain } from '../../features/providers/heroes/VelvetHero';
@@ -44,6 +44,9 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const topParam = params?.get('top') ?? null;
   // ?custom=plain~prata~jura~t~blur~open~questions~plans~plain: every Custom pick, as saved.
   const customParam = params?.get('custom') ?? null;
+  // ?motion=cat: a moving background, drawn in the layers the client profile draws it in.
+  const motionParam = params?.get('motion') ?? null;
+  const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
     const sample = samplePageProvider(pageStyleKey);
     return {
@@ -57,7 +60,9 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
       ...(nameParam ? { displayName: nameParam } : {}),
     };
   }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam]);
+  const motion = motionKey ?? parseThemeKey(provider.profileTheme).motion;
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
+  const heroColours = provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg];
   const { height } = useWindowDimensions();
 
   const [selectedServiceType, setSelectedServiceType] = useState(provider.serviceTypes[0] ?? '');
@@ -139,9 +144,11 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
         </ScrollView>
         <View style={[styles.page, { height: height - 52 }]}>
           <ProfileHeroBackdrop
-            colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
+            colors={heroColours}
             finish={parseThemeKey(provider.profileTheme).finish}
-            motion={parseThemeKey(provider.profileTheme).motion}
+            motion={motion}
+            frontMotionDrawnSeparately
+            barePage={!!palette.pageStyle.barePage}
             ground={sheetTop}
             contentArea={palette.baseTheme.bg}
             style={StyleSheet.absoluteFill}
@@ -153,6 +160,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
           {palette.pageStyle.curtainPage ? <VelvetCurtain heroColour={palette.pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           {palette.pageStyle.satinPage ? <SpotlightSatin colour={palette.OP.bg} /> : null}
           <ScrollView style={styles.flex}>
+            <ProfileHeroPageMotion colors={heroColours} motion={motion} ground={sheetTop} barePage={!!palette.pageStyle.barePage} pageColour={palette.OP.bg} />
             <ProviderPageHero
               provider={provider}
               palette={palette}
@@ -171,6 +179,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
               onOpenLinkOnlyBooking={noop}
               onRecordStat={noop}
             />
+            <ProfileHeroFrontMotion colors={heroColours} motion={motion} ground={sheetTop} pageColour={palette.pageStyle.barePage ? palette.OP.bg : undefined} />
             <ProviderPageSheet
               onTopMeasured={onSheetTop}
               provider={provider}

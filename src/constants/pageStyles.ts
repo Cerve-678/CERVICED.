@@ -120,6 +120,8 @@ export type PageStyleKey =
   | 'signpost'
   // 2026-12-11, from the kabelluxehair.co shop pages the owner sent.
   | 'maison'
+  // 2026-12-11, after rhodeskin.com, from the owner's ask for a template inspired by it.
+  | 'tonal'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -187,6 +189,7 @@ export type PageHeading =
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
+  | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
   | 'maisonSerif' // a light Garamond title on the left ("The looks", "The menu"), like a shop's collection (Maison)
   | 'blurCaps' // small, very widely spaced heavy capitals in their colour (Blur)
   | 'arcCaps' // condensed capitals, centred; Policies' title moves beside its questions (Arc)
@@ -270,6 +273,7 @@ export type PagePolicies =
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
+  | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
   | 'maisonRows' // ruled rows in spaced capitals that open and close, the first open (Maison)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
@@ -363,6 +367,7 @@ export type PageHero =
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
+  | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
   | 'maisonTop' // their photo the page's width, the name in capitals over it with a white square Book now, then a band running their services (Maison)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
   | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and a row of photos (Arc)
@@ -437,6 +442,11 @@ export interface PageStyle {
   curtainPage?: boolean;
   /** Satin in the page's colour behind the whole page, the top included (Spotlight). */
   satinPage?: boolean;
+  /** The top paints a solid background of its own over the whole backdrop
+   *  (Lounge's colour block, Neon's wall), so a moving background drawn
+   *  behind the page can't show; only the ones drawn in front of the top
+   *  (motionDrawsInFront) do. Branding greys the rest out (owner, 2026-12-11). */
+  topHidesMotion?: boolean;
   /** Portfolio photos with big round corners (Lounge, Soft Focus, Bow). */
   roundedPhotos?: boolean;
   /** How each service on the price list is laid out, when not as the usual
@@ -509,6 +519,10 @@ export interface PageStyle {
   /** Pale fact boxes before the menu, Book this look on tagged work and a
    *  dark foot with the ways in and the hours (Maison). */
   maisonPage?: boolean;
+  /** Every part on a soft card in a wash of their colour: their About with
+   *  its first sentence big, the policies on a card, and a foot card of the
+   *  hours, the ways in and the area with the name very big (Tonal). */
+  tonalPage?: boolean;
   /** A Business Name Font picked in Branding → Name letters the style's
    *  titles and names in every section too, not only the business name
    *  (Maison, owner 2026-12-11). Small labels and body text keep the
@@ -566,6 +580,7 @@ export type ServiceLayout =
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
+  | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
   | 'maisonMenu' // a photo card per category, then no photos: the name in a light Garamond, its length and price under, a fine rule between (Maison)
   | 'blurRows' // no photos: the name in heavy capitals, its price on the right, its length under, a fine rule between rows (Blur)
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
@@ -591,6 +606,7 @@ export type PhotoLayout =
   | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
+  | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
   | 'maisonLooks'; // one row of tall photos, the next peeking; a photo tagged with a service carries its name and Book this look (Maison)
 
 export type SectionDivider =
@@ -617,6 +633,7 @@ export type ButtonShape =
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
+  | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
   | 'maisonBox' // a small square outline in the ink, BOOK in spaced capitals (Maison)
   | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
   | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
@@ -785,7 +802,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'callingCard', name: 'Calling Card', description: 'Your name on a card held by a clip, over satin in your colours',
     heading: 'engravedCaps', cards: 'clipped', policies: 'ribbon', logo: 'circle',
-    hero: 'callingCard', aboutInHero: false, clippedPhotos: true,
+    hero: 'callingCard', topHidesMotion: true, aboutInHero: false, clippedPhotos: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS,
@@ -793,7 +810,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'boutique', name: 'Boutique', description: 'Your page as a product page: your logo up top, Add to basket',
     heading: 'shopSerif', cards: 'product', policies: 'accordion', logo: 'circle',
-    hero: 'productPage', aboutInHero: false,
+    hero: 'productPage', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     bookLabel: 'Add to basket',
   },
@@ -832,7 +849,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'lounge', name: 'Lounge', description: 'Your name in tall caps on your colour, outlined round boxes',
     heading: 'loungeCaps', cards: 'outlineRound', policies: 'loungeGrid', logo: 'circle',
-    hero: 'lounge', aboutInHero: false, roundedPhotos: true,
+    hero: 'lounge', topHidesMotion: true, aboutInHero: false, roundedPhotos: true,
     heroPills: false, jumpBar: true, jumpBarRuled: true, separateAboutAndPolicies: true, numberedServices: false,
   },
   {
@@ -1041,7 +1058,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'neon', name: 'Neon', description: 'Your name as a glowing neon sign on a dark wall, lit outlines round your services',
     heading: 'neonScript', cards: 'lit', policies: 'outlined', logo: 'circle',
-    hero: 'neonSign', aboutInHero: false,
+    hero: 'neonSign', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true, buttonShape: 'glowPill', nameFontPickable: true,
   },
@@ -1064,7 +1081,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   {
     key: 'latte', name: 'Latte', description: 'A tonal pour: each section a shade deeper than the last, milk to espresso, soft pill services',
     heading: 'pourSerif', cards: 'pour', policies: 'gentleNotes', logo: 'circle',
-    hero: 'pourTop', aboutInHero: false,
+    hero: 'pourTop', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     roundedPhotos: true,
   },
@@ -1387,6 +1404,15 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'maisonMenu', buttonShape: 'maisonBox', maisonPage: true,
     nameFontPickable: true, titlesTakeNameFont: true,
   },
+  // 2026-12-11: after rhodeskin.com; the mockup picked whole ("build")
+  // (heroes/TonalHero).
+  {
+    key: 'tonal', name: 'Tonal', description: 'Every part on a soft rounded card in a wash of your colour, your name as a heavy lowercase wordmark, your menu as cards that swipe, and outlined pill buttons, like a skincare shop',
+    heading: 'tonalLower', cards: 'open', policies: 'tonalRows', logo: 'circle',
+    hero: 'tonalTop', aboutInHero: false, barePage: true, photoLayout: 'tonalLooks',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'tonalCards', buttonShape: 'tonalPill', tonalPage: true,
+  },
 
 ];
 
@@ -1431,6 +1457,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
+    case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
     default: return 0;
   }
 }
@@ -1468,6 +1495,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'blurTop': return 146 / 84; // Blur's photo beside what they do
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
+    case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;
