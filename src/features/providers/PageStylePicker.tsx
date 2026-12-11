@@ -1294,7 +1294,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             {style.key === 'serenade' ? (
               <Text style={{ flex: 1, color: ink, fontFamily: 'GreatVibes_400Regular', fontSize: 22, lineHeight: 31 }} numberOfLines={1}>Name</Text>
             ) : (
-              <Text style={[mini.typeName, { color: ink }]} numberOfLines={1}>N A M E</Text>
+              <Text style={[mini.typeName, { color: ink }]} numberOfLines={1}>NAME</Text>
             )}
           </View>
         ) : style.hero === 'mosaicTop' ? (
@@ -2026,7 +2026,7 @@ const mini = StyleSheet.create({
   nameLine: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7 },
   nameLineLogo: { width: 14, height: 14, borderRadius: 7 },
   nameLineHero: { flex: 0, height: 34 },
-  typeName: { fontFamily: 'Jost-Light', fontSize: 10, letterSpacing: 2 },
+  typeName: { fontFamily: 'Archivo-ExtraBold', fontSize: 11, letterSpacing: -0.1 },
   scriptTabText: { fontFamily: 'GreatVibes_400Regular', fontSize: 10, lineHeight: 13, paddingHorizontal: 2 },
   lookHero: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 1 },
   lookCell: { width: '49.5%', height: '49.5%' },
