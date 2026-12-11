@@ -7,8 +7,10 @@
 // name, the tick) with the stars and the rest in a row under it, and no rule
 // after it; the sections follow straight away on the page.
 //
-// Typeset letters the name in thin, spaced capitals (or the provider's picked
-// font); Serenade uses plain script that follows the page's ink.
+// Typeset letters the name in the same heavy capitals as its section titles
+// and service names (Archivo ExtraBold; owner, 2026-12-11: "typeset business
+// name needs to match the rest"), or the provider's picked font; Serenade uses
+// plain script that follows the page's ink.
 
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
   wrap: { width: "100%", paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 },
   line: { flexDirection: "row", alignItems: "center", gap: 12 },
   name: { flex: 1, minWidth: 0 },
-  caps: { fontFamily: "Jost-Light", fontSize: 19, lineHeight: 26, letterSpacing: 5 },
+  caps: { fontFamily: "Archivo-ExtraBold", fontSize: 22, lineHeight: 28, letterSpacing: -0.2 },
   script: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52 },
   asTyped: { letterSpacing: 0, paddingHorizontal: 4 },
   details: { marginTop: 12, flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: 12, rowGap: 8 },

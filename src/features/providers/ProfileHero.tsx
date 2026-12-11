@@ -2108,7 +2108,7 @@ function ProfileHeroLayoutBody({
           // Serenade uses plain script; Typeset keeps its caps even with script titles.
           script={pageStyle.key === "serenade"}
           heroText={heroText}
-          pickedNameStyle={pickedName(pageStyle.key === "serenade" ? 22 : 19)}
+          pickedNameStyle={pickedName(22)}
           pickedNameScript={isScriptFont(pickedNameFont)}
           renderLogo={renderLogo}
           tick={tick}

@@ -352,7 +352,7 @@ export type PageHero =
   | 'plannerCover' // what they do as an overline, the name in a big script on the left, their area and About, coloured diary tabs down the right edge (Planner)
   | 'mosaicTop' // up to four chosen photos tiled edge to edge (two small stacked on the left, two tall beside them), the whole name in thin, very widely spaced caps over their foot, what they do and where in heavy caps under it (Collage)
   | 'crossoverTop' // "THANK YOU FOR CHOOSING", the whole name in a big serif in the accent, what they do and their area in spaced caps, up to two chosen photos as overlapping circles on the right (Crossover)
-  | 'nameLine' // no top to speak of: one small line of the logo and the name (spaced caps, or Velvet's metal script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
+  | 'nameLine' // no top to speak of: one small line of the logo and the name (heavy caps like the section titles on Typeset, plain script on Serenade), the stars and the rest in a row under it, then straight into the sections (Typeset, Serenade)
   | 'spotlightTop' // the name as a mark beside a square Book, the first chosen photo lighting the right and fading into the satin, the first word of the name in script stacked on the rest in serif capitals, the photo's caption and their About (Spotlight)
   | 'letterhead' // a small monogram beside the name in tall serif capitals on two lines, a fine rule, what they do on the left and where on the right (Letterhead)
   | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
