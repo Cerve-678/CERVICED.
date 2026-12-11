@@ -356,3 +356,43 @@ describe('Backdrop\'s services in Custom (owner, 2026-12-04: "add backdrop servi
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
 });
+
+describe('more of the page styles\' parts in Custom (owner, 2026-12-10)', () => {
+  it.each([
+    ['statement', 'statement'], ['letterhead', 'letterhead'], ['signpost', 'signpost'], ['crossover', 'crossover'],
+    ['flourish', 'flourish'], ['monogram', 'monogram'], ['coverStory', 'coverStory'],
+  ] as const)('the %s titles are drawn as that style draws them, and save', (headingStyle, styleKey) => {
+    const choices: CustomChoices = { ...DEFAULT_CUSTOM_CHOICES, headingStyle };
+    expect(customPageStyle(choices).heading).toBe(getPageStyle(styleKey).heading);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it('gives every heading style its own saved letter', () => {
+    const headings = CUSTOM_PARTS.find(part => part.key === 'headingStyle')!.options;
+    const saved = headings.map(option => encodeCustomChoices({ ...DEFAULT_CUSTOM_CHOICES, headingStyle: option.key as CustomChoices['headingStyle'] }));
+    expect(new Set(saved).size).toBe(headings.length);
+  });
+
+  it.each([['blur', 'blur'], ['arc', 'arc'], ['letterhead', 'letterhead'], ['headline', 'headline']] as const)(
+    'the %s top is that style\'s own top, with the page it sits on, and saves',
+    (top, styleKey) => {
+      const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', top);
+      const style = customPageStyle(choices);
+      const own = getPageStyle(styleKey);
+      expect(style.hero).toBe(own.hero);
+      expect(!!style.barePage).toBe(!!own.barePage);
+      expect(style.pagePattern).toBe(own.pagePattern);
+      expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+    },
+  );
+
+  it('Questions and Price Plans are Arc\'s policies and services, with its Book, and save', () => {
+    const arc = getPageStyle('arc');
+    const choices = withPart(withPart(DEFAULT_CUSTOM_CHOICES, 'policies', 'questions'), 'services', 'plans');
+    const style = customPageStyle(choices);
+    expect(style.policies).toBe(arc.policies);
+    expect(style.serviceLayout).toBe(arc.serviceLayout);
+    expect(style.buttonShape).toBe(arc.buttonShape);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});

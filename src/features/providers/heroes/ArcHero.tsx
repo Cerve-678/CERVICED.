@@ -304,12 +304,12 @@ export interface ArcQuestion {
  * Arc's policies: the section's name big on the left, each policy a line in
  * condensed capitals that opens to its words, the first one open.
  */
-export function ArcQuestions({ title, rows, ink, sub }: { title: string; rows: readonly ArcQuestion[]; ink: string; sub: string }) {
+export function ArcQuestions({ title, rows, ink, sub }: { title: string | null; rows: readonly ArcQuestion[]; ink: string; sub: string }) {
   const [open, setOpen] = useState<string | null>(rows[0]?.label ?? null);
   const line = withAlpha(ink, 0.25);
   return (
     <View style={styles.faq}>
-      <Text style={[styles.faqTitle, { color: ink }]} accessibilityRole="header">{title.toUpperCase()}</Text>
+      {title ? <Text style={[styles.faqTitle, { color: ink }]} accessibilityRole="header">{title.toUpperCase()}</Text> : null}
       <View style={styles.faqRows}>
         {rows.map(row => {
           const isOpen = open === row.label;
