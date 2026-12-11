@@ -187,6 +187,13 @@ export function motionDrawsInFront(motion: HeroMotion | undefined): boolean {
   return motion === 'butterfly' || (!!motion && EDGE_CARTOONS_IN_FRONT.includes(motion));
 }
 
+/** Whether a moving background shows at all on a page in this style. On a
+ *  style whose top paints its own solid background (topHidesMotion) only the
+ *  ones drawn in front of the top do; Branding greys the rest out. */
+export function motionShowsOnStyle(motion: HeroMotion, style: { topHidesMotion?: boolean | undefined }): boolean {
+  return motion === 'none' || !style.topHidesMotion || motionDrawsInFront(motion);
+}
+
 /** A page with no content area (pageStyles barePage: Typeset, Blur, Arc,
  *  Maison and the rest) draws its own colour over the whole backdrop, which
  *  hid every moving background drawn with the finish. There the screen draws

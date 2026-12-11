@@ -183,6 +183,16 @@ describe('the butterfly and the cartoons on the edge go in front of the page top
     expect(motionDrawsOverPage(undefined, true)).toBe(false);
   });
 
+  it('greys out in Branding only what a solid top would hide (owner, 2026-12-11)', () => {
+    const { motionShowsOnStyle } = require('../features/providers/ProfileHeroBackdrop') as typeof import('../features/providers/ProfileHeroBackdrop');
+    const { PAGE_STYLES, getPageStyle } = require('../constants/pageStyles') as typeof import('../constants/pageStyles');
+    // Measured: Lava, Bird and the rest don't show on these tops at all.
+    expect(PAGE_STYLES.filter(p => p.topHidesMotion).map(p => p.key).sort()).toEqual(['boutique', 'callingCard', 'latte', 'lounge', 'neon']);
+    expect(HERO_MOTIONS.filter(m => motionShowsOnStyle(m.key, getPageStyle('lounge'))).map(m => m.key)).toEqual(['none', 'butterfly', 'polish', 'puff', 'cat']);
+    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('classic')))).toBe(true);
+    expect(HERO_MOTIONS.every(m => motionShowsOnStyle(m.key, getPageStyle('typeset')))).toBe(true);
+  });
+
   it('draws them over the page colour wherever a page with no content area shows', () => {
     for (const file of [
       'src/screens/client/ProviderProfileScreen.tsx',
