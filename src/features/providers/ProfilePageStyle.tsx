@@ -38,7 +38,7 @@ import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
 import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
-import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
+import { GlamTitle, glamColour } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
 import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } from "./heroes/BentoHero";
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
@@ -2332,7 +2332,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2432,7 +2432,10 @@ function PolicyRowsLayout({
 
   if (layout === "arcQuestions") {
     // Arc: the title big on the left, each policy a line that opens.
-    return <ArcQuestions title={PAGE_SECTION_TITLES.policies} rows={rows} ink={ink.text} sub={ink.sub} />;
+    // Arc's own titles hide Policies' so it can sit here beside the questions;
+    // under any other titles (a Custom page) the section already has one.
+    const title = palette.pageStyle?.heading === "arcCaps" ? PAGE_SECTION_TITLES.policies : null;
+    return <ArcQuestions title={title} rows={rows} ink={ink.text} sub={ink.sub} />;
   }
 
   if (layout === "bentoTiles") {
@@ -2492,24 +2495,18 @@ function PolicyRowsLayout({
     );
   }
 
-  if (layout === "glamCapsules") {
-    // Glam: tall capsules outlined in the accent and glowing, the policy's
-    // icon in a ringed badge on the top edge, its words in small capitals.
-    const line = isSolidHex(palette.accent) && isSolidHex(palette.background) ? glamLine(palette.accent, palette.background) : palette.accent;
-    // A capsule a quarter of the page holds about a sentence; longer
-    // policies go two across so their small capitals stay a readable size.
-    const long = rows.some(row => `${row.value} ${(row.notes ?? []).join(" ")}`.length > 110);
+  if (layout === "glamBoxes") {
+    // Glam: each policy in a square box outlined in the page's ink, the
+    // same box as its services (owner, 2026-12-10: the policies "with the
+    // same outline look" as the service section).
     return (
-      <View style={policyStyles.capsuleGrid}>
+      <View>
         {rows.map(row => (
-          <View key={row.label} style={[policyStyles.capsule, long && policyStyles.capsuleWide, { borderColor: line, shadowColor: line }]}>
-            <View style={[policyStyles.capsuleBadge, { borderColor: line, backgroundColor: palette.background }]}>
-              <Ionicons name={row.icon} size={15} color={line} />
-            </View>
-            <Text style={[policyStyles.capsuleLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
-            <Text style={[policyStyles.capsuleValue, { color: ink.sub }]}>{row.value.toUpperCase()}</Text>
+          <View key={row.label} style={[policyStyles.glamBox, { borderColor: page.text }]}>
+            <Text style={[policyStyles.glamBoxLabel, { color: ink.text }]}>{row.label}</Text>
+            <Text style={[policyStyles.glamBoxValue, { color: ink.sub }]}>{row.value}</Text>
             {row.notes?.map(note => (
-              <Text key={note} style={[policyStyles.capsuleValue, { color: ink.sub }]}>{note.toUpperCase()}</Text>
+              <Text key={note} style={[policyStyles.glamBoxValue, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
               <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
@@ -3722,13 +3719,10 @@ const policyStyles = StyleSheet.create({
   hazeCellLeft: { borderRightWidth: StyleSheet.hairlineWidth * 2 },
   hazeLabel: { fontFamily: "Jost-Light", fontSize: 15, lineHeight: 20, letterSpacing: 1.2, textAlign: "center", marginBottom: 3 },
   hazeValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
-  // Glam: four across like the Style & Grace page.
-  capsuleGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8, rowGap: 26, paddingTop: 16 },
-  capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: 22, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
-  capsuleWide: { width: "47%", minHeight: 0 },
-  capsuleBadge: { position: "absolute", top: -16, width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  capsuleLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 9, lineHeight: 13, letterSpacing: 0.3, textAlign: "center", marginBottom: 3 },
-  capsuleValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 8.6, lineHeight: 12.5, textAlign: "center" },
+  // Glam: the box and lettering of its services (glamRows, serviceNameGlam, statementLength).
+  glamBox: { borderWidth: 1.5, borderRadius: 0, padding: 15, marginBottom: 14 },
+  glamBoxLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19, marginBottom: 4 },
+  glamBoxValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16 },
   boldGrid: { rowGap: 20 },
   boldCell: { alignItems: "center", paddingHorizontal: 6 },
   boldLabel: { fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 17, letterSpacing: 0.2, textAlign: "center", marginTop: 6, marginBottom: 4 },
