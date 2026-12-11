@@ -17,7 +17,7 @@ const palette = (background: string, accent = '#E9799F'): PageStylePalette => ({
 describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => {
   it('has its own top, titles, policies, service boxes and Book, used by no other fixed style', () => {
     const glam = getPageStyle('glam');
-    const own = { hero: 'glamTop', heading: 'glamCaps', policies: 'glamBoxes', serviceLayout: 'glamRows', buttonShape: 'softBox' } as const;
+    const own = { hero: 'glamTop', heading: 'glamCaps', policies: 'glamCapsules', serviceLayout: 'glamRows', buttonShape: 'softBox' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(glam[part as keyof typeof glam]).toBe(value);
       for (const other of PAGE_STYLES.filter(s => s.key !== 'glam')) {
@@ -87,15 +87,15 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     expect(messaged).toBe(true);
   });
 
-  it('puts each policy in a square box outlined in the ink, the same box as its services (owner, 2026-12-10)', () => {
+  it("Custom's Square Boxes put each policy in the same square ink-outlined box as Glam's services (owner, 2026-12-10)", () => {
     const root = render(
       <StyledPolicyList
         rows={[{ icon: 'card-outline', label: 'Deposit', value: '£20 to book, taken off the total' }]}
-        palette={palette('#050505')}
+        palette={{ ...palette('#050505'), pageStyle: { ...getPageStyle('custom'), policies: 'glamBoxes' } }}
         ink={{ text: '#F5F5F5', sub: '#BBBBBB' }}
       />,
     );
-    // Written as they are, not in small capitals as the old capsules were.
+    // Written as they are, not in Glam's small capitals.
     expect(root.getByText('Deposit')).toBeTruthy();
     const box = StyleSheet.flatten(root.getByText('Deposit').parent?.parent?.props['style']);
     const service = serviceCardSurface(getPageStyle('glam'), { card: '#050505', accent: '#E9799F', sheet: '#050505' });
