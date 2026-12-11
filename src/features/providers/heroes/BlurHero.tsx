@@ -7,7 +7,9 @@
 // it on top at the left, the rest of the name big at the right and a few
 // small words of what they do and where placed round it, with a scribble.
 // Under it a row of section links, "book" circled by hand in their colour,
-// then their photo beside what they do in big capitals. Their About sits
+// then their photo beside what they do in big capitals. With more than one
+// photo picked it fades through them in turn (owner, 2026-12-10: "cycle
+// through"), holding the first under Reduce Motion. Their About sits
 // beside a photo of them with a cross drawn on it, its first sentence in heavy
 // capitals and the rest light. Titles (heading 'blurCaps') are small, widely
 // spaced capitals in their colour; services are rows (serviceLayout
@@ -15,10 +17,12 @@
 // across with a word on each and a heart drawn over (photoLayout 'blurTiles');
 // the ways in are stacked heavy capitals (blurPage).
 
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import Svg, { Defs, FeGaussianBlur, Filter, Path, Text as SvgText } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
+import { HERO_PHOTO_LIMIT } from "../heroPhotos";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
@@ -82,6 +86,28 @@ const SMALL_PLACES = [
   { left: 196 / MAST_WIDTH, top: 104 },
   { left: 150 / MAST_WIDTH, top: 168 },
 ];
+
+/** How long each photo beside what they do shows before the next fades in. */
+export const BLUR_PHOTO_HOLD_MS = 3500;
+/** How long the fade between two photos takes. */
+const BLUR_PHOTO_FADE_MS = 700;
+
+/** The photo after `index` of `count`, round to the first. */
+export function nextBlurPhoto(index: number, count: number): number {
+  return count > 0 ? (index + 1) % count : 0;
+}
+
+/** One of the photos beside what they do, faded in while it's the one showing. */
+function BlurCyclePhoto({ uri, showing, still }: { uri: string; showing: boolean; still: boolean }) {
+  const look = useAnimatedStyle(() => ({
+    opacity: still ? (showing ? 1 : 0) : withTiming(showing ? 1 : 0, { duration: BLUR_PHOTO_FADE_MS }),
+  }), [showing, still]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, look]} pointerEvents="none">
+      <HeroPhoto uri={uri} />
+    </Animated.View>
+  );
+}
 
 /** The sections the links show in Branding's preview, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "about"];
@@ -167,7 +193,7 @@ export function BlurHero({
   location,
   accent,
   heroText,
-  photoUri,
+  photoUris,
   onOpenPhoto,
   tabs,
   onBookNow,
@@ -180,8 +206,10 @@ export function BlurHero({
   location: string;
   accent: string;
   heroText: string;
-  photoUri?: string | undefined;
-  onOpenPhoto?: (() => void) | undefined;
+  /** Their picked photos; more than one and they take turns. */
+  photoUris: readonly string[];
+  /** Opens the photo showing, by its place in `photoUris`. */
+  onOpenPhoto?: ((index: number) => void) | undefined;
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
   /** Jumps to Services; left out on a link-only page, and then there's no "book". */
   onBookNow?: (() => void) | undefined;
@@ -189,6 +217,16 @@ export function BlurHero({
   details: React.ReactNode;
 }) {
   const nameCase = useHeroNameCase();
+  const still = useReducedMotion();
+  const photos = photoUris.slice(0, HERO_PHOTO_LIMIT);
+  const [showing, setShowing] = useState(0);
+  const count = photos.length;
+  useEffect(() => {
+    if (still || count < 2) { setShowing(0); return; }
+    const timer = setInterval(() => setShowing(index => nextBlurPhoto(index, count)), BLUR_PHOTO_HOLD_MS);
+    return () => clearInterval(timer);
+  }, [still, count]);
+  const current = showing < count ? showing : 0;
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const lower = letterName(name, "lower", nameCase).trim().split(/\s+/).filter(Boolean);
@@ -274,13 +312,15 @@ export function BlurHero({
       <View style={styles.feature}>
         <TouchableOpacity
           activeOpacity={0.9}
-          disabled={!photoUri || !onOpenPhoto}
-          onPress={onOpenPhoto}
-          accessibilityRole={photoUri ? "imagebutton" : undefined}
-          accessibilityLabel={photoUri ? tr("discover.page.featuredWork", { name }) : undefined}
+          disabled={count === 0 || !onOpenPhoto}
+          onPress={() => onOpenPhoto?.(current)}
+          accessibilityRole={count > 0 ? "imagebutton" : undefined}
+          accessibilityLabel={count > 0 ? tr("discover.page.featuredWork", { name }) : undefined}
           style={[styles.featurePhoto, { backgroundColor: withAlpha(heroText, 0.08) }]}
         >
-          {photoUri ? <HeroPhoto uri={photoUri} /> : null}
+          {count === 1 ? <HeroPhoto uri={photos[0]!} /> : photos.map((uri, index) => (
+            <BlurCyclePhoto key={`${index}-${uri}`} uri={uri} showing={index === current} still={still} />
+          ))}
         </TouchableOpacity>
         {feature ? (
           <Text style={[styles.featureWord, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
