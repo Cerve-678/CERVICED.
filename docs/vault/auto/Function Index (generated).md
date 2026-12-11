@@ -5,7 +5,7 @@
 
 #generated
 
-**5195 functions** across **798 files**.
+**5197 functions** across **798 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -57,7 +57,7 @@
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
 - `nameCase.ts` — **isNameCase** · **letterName** · titleCase
 - `pageMotion.ts` — **flipThroughPhotos** · **introLines** · **isPageIntro** · **isPageReveal** · longestLine · **nameWindowScreen**
-- `pageStyles.ts` — baseStyleFor · **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters** · **withTitleFont**
+- `pageStyles.ts` — baseStyleFor · **brandFontOnStyleSwitch** · **chapterHeading** · **cleanMonogramLetters** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · **takesMonogramLetters** · **withTitleFont**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
@@ -544,7 +544,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
