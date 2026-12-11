@@ -42,6 +42,19 @@ export function flipThroughPhotos(uris: readonly (string | null | undefined)[]):
   return photos.length >= FLIP_THROUGH_MIN_PHOTOS ? photos : null;
 }
 
+/** Name window's screen colour. Their name is cut out of the screen, so the
+ *  screen has to differ from what shows through the letters. On most pages
+ *  that's their top (a photo or their colours), under a screen in their
+ *  content area's colour. A page with no content area (Typeset, Serenade,
+ *  Spotlight and the rest of `barePage`) is one colour from top to bottom,
+ *  and the sections are still hidden while the intro plays, so a screen in
+ *  that colour cut the name out of the same colour and nothing read (owner,
+ *  2026-12-11: "doesn't show properly client side"). There the screen is the
+ *  page's ink instead, and the name shows in the page's own colour. */
+export function nameWindowScreen(sheet: string, ink: string, barePage: boolean): string {
+  return barePage ? ink : sheet;
+}
+
 /** Name window's line length: a name this long or shorter sits on one line
  *  ("Glow", "Lash Co", "Studio Nour"); up to twice that and a little, two
  *  lines; longer, three. */

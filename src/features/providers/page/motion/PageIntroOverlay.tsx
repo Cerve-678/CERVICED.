@@ -32,8 +32,10 @@ export type IntroStatus = 'holding' | 'playing' | 'cancelled';
 export interface PageIntroColours {
   /** The top of their page: the first colour of their gradient. */
   hero: string;
-  /** Their content area's colour, which Name window's and Open from the line's screens are made of. */
+  /** Their content area's colour, which Open from the line's screen is made of. */
   sheet: string;
+  /** Name window's screen, which their name is cut out of: see nameWindowScreen. */
+  nameWindow: string;
   /** Their accent: Open from the line's line and name. */
   accent: string;
 }
@@ -150,7 +152,7 @@ export function PageIntroOverlay({
         accessibilityLabel={tr('providerProfile.ui.skipIntroA11y')}
       >
         {playing && intro === 'nameWindow' ? (
-          <NameWindow lines={introLines(name)} fontFamily={fontFamily} sheet={colours.sheet} focusY={focusY} width={width} height={height} />
+          <NameWindow lines={introLines(name)} fontFamily={fontFamily} screen={colours.nameWindow} focusY={focusY} width={width} height={height} />
         ) : null}
         {playing && intro === 'marquee' ? (
           <Marquee name={name} fontFamily={fontFamily} hero={colours.hero} width={width} height={height} />
@@ -170,7 +172,8 @@ export function PageIntroOverlay({
 }
 
 // ── Name window ──────────────────────────────────────────────────────────────
-// The screen is their content area's colour with their whole name cut out of
+// The screen is their content area's colour (their ink on a page with no
+// content area: nameWindowScreen) with their whole name cut out of
 // it, on up to three lines, so their page shows through the letters (the page
 // is there under it from the first frame, drifting back: usePageIntro). It
 // eases forward, holds so the name can be read, then rushes at the client
@@ -189,8 +192,8 @@ const NAME_FADE_FOR = 400;
 const LETTER_WIDTH = 0.62;
 const LINE_HEIGHT = 1.08;
 
-function NameWindow({ lines, fontFamily, sheet, focusY, width, height }: {
-  lines: readonly string[]; fontFamily: string; sheet: string; focusY: number; width: number; height: number;
+function NameWindow({ lines, fontFamily, screen, focusY, width, height }: {
+  lines: readonly string[]; fontFamily: string; screen: string; focusY: number; width: number; height: number;
 }) {
   const scale = useSharedValue(0.84);
   useEffect(() => {
@@ -232,7 +235,7 @@ function NameWindow({ lines, fontFamily, sheet, focusY, width, height }: {
             ))}
           </Mask>
         </Defs>
-        <Rect x={0} y={0} width={w} height={h} fill={sheet} mask="url(#pageIntroWindow)" />
+        <Rect x={0} y={0} width={w} height={h} fill={screen} mask="url(#pageIntroWindow)" />
       </Svg>
     </Animated.View>
   );

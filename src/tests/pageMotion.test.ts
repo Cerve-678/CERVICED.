@@ -3,6 +3,7 @@ import {
   DEFAULT_PAGE_REVEAL,
   flipThroughPhotos,
   introLines,
+  nameWindowScreen,
   isPageIntro,
   isPageReveal,
   PAGE_INTROS,
@@ -10,6 +11,7 @@ import {
 } from '../constants/pageMotion';
 import { encodeThemeKey, parseThemeKey } from '../constants/providerThemes';
 import { DEFAULT_CUSTOM_CHOICES } from '../constants/customPageStyle';
+import { getPageStyle } from '../constants/pageStyles';
 
 describe('introLines', () => {
   it('keeps a short name whole on one line', () => {
@@ -49,6 +51,19 @@ describe('flipThroughPhotos', () => {
 
   it('deals at most seven, in the portfolio order', () => {
     expect(flipThroughPhotos(['1', '2', '3', '4', '5', '6', '7', '8', '9'])).toEqual(['1', '2', '3', '4', '5', '6', '7']);
+  });
+});
+
+describe('nameWindowScreen', () => {
+  it('keeps the content area colour where their top shows through the letters', () => {
+    expect(nameWindowScreen('#FBF6EC', '#26201E', false)).toBe('#FBF6EC');
+  });
+
+  // Owner, 2026-12-11: on a Typeset page the name was cut out of the page's
+  // own colour, so nothing showed through the letters.
+  it('uses the page ink on a page with no content area', () => {
+    expect(getPageStyle('typeset').barePage).toBe(true);
+    expect(nameWindowScreen('#FBF6EC', '#26201E', true)).toBe('#26201E');
   });
 });
 
