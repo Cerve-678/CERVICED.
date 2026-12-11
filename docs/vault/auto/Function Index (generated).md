@@ -432,7 +432,7 @@
 
 ### `src/features/providers/page/motion/` (3)
 - `PageIntroOverlay.tsx` — clear · DealtPhoto · done · fadeOut · FlipThrough · **introTiming** · Marquee · MarqueeRow · NameWindow · OpenFromLine · **PageIntroOverlay** · SoftFocus
-- `RevealOnScroll.tsx` — RevealingSection · **RevealOnScroll**
+- `RevealOnScroll.tsx` — nextDealTilt · RevealingSection · **RevealOnScroll**
 - `usePageIntro.ts` — onClearing · onDone · **resetPlayedIntros** · **usePageIntro**
 
 ### `src/features/safety/` (3)

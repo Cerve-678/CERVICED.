@@ -921,6 +921,8 @@ export default function BrandingScreen({ navigation }: any) {
     rise: ['providerProfile.ui.revealRise', 'providerProfile.ui.revealRiseHelp'],
     sharpen: ['providerProfile.ui.revealSharpen', 'providerProfile.ui.revealSharpenHelp'],
     unfold: ['providerProfile.ui.revealUnfold', 'providerProfile.ui.revealUnfoldHelp'],
+    dealtIn: ['providerProfile.ui.revealDealtIn', 'providerProfile.ui.revealDealtInHelp'],
+    iris: ['providerProfile.ui.revealIris', 'providerProfile.ui.revealIrisHelp'],
   };
   const pageMotionSections = (
     <>
