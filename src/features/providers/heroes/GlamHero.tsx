@@ -14,7 +14,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { accentOnSheet, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, contrastRatio, isDarkColor, saturation, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { tr } from "../../../i18n";
@@ -27,16 +27,6 @@ export const GLAM_SILVER_INK = "#2A2A2E";
 
 /** The pink of the Style & Grace page. */
 export const GLAM_PINK = "#F1A7D3";
-
-/** How much colour a hex has, 0 (grey) to 1 (fully saturated). */
-function saturation(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  if (max === min) return 0;
-  const light = (max + min) / 2;
-  return (max - min) / (1 - Math.abs(2 * light - 1));
-}
 
 /** The colour of Glam's panels, capsules and bands: theirs, or the pink of
  *  the page it's after when theirs is a black, grey or white, or barely

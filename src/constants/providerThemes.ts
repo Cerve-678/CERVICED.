@@ -301,6 +301,16 @@ export function isDarkColor(hex: string): boolean {
   return whiteContrast >= navyContrast;
 }
 
+/** How much colour a hex has, 0 (grey) to 1 (fully saturated). */
+export function saturation(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max === min) return 0;
+  const light = (max + min) / 2;
+  return (max - min) / (1 - Math.abs(2 * light - 1));
+}
+
 /** Blend hex colour toward a target by t (0..1), returning a solid hex. */
 export function blend(hex: string, target: string, t: number): string {
   const a = hexChannels(hex);
