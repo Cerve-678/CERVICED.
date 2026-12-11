@@ -356,7 +356,9 @@ export function ArcGhostName({ name, ink }: { name: string; ink: string }) {
       pointerEvents="none"
     >
       {width > 0 ? (
-        <Text style={[styles.ghostText, { color: withAlpha(ink, isDarkColor(ink) ? 0.08 : 0.1), fontSize: size, lineHeight: Math.round(size * 1.12) }]}>
+        // Anton's full line, so iOS doesn't cut the tops of the capitals
+        // (owner, 2026-12-11), taking the same 1.12 of the size it always has.
+        <Text style={[styles.ghostText, { color: withAlpha(ink, isDarkColor(ink) ? 0.08 : 0.1) }, antonStackLine(size, 1.12)]}>
           {caps}
         </Text>
       ) : null}
