@@ -407,4 +407,15 @@ describe('more of the page styles\' parts in Custom (owner, 2026-12-10)', () => 
     expect(style.policies).toBe('glamBoxes');
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
+
+  it('Shop Menu is Maison\'s services with its square Book, and saves', () => {
+    const maison = getPageStyle('maison');
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'maison');
+    const style = customPageStyle(choices);
+    expect(style.serviceLayout).toBe(maison.serviceLayout);
+    expect(style.buttonShape).toBe(maison.buttonShape);
+    // Only the menu: the rest of Maison's page (its foot, facts, Book this look) stays on Maison.
+    expect(style.maisonPage).toBeFalsy();
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
 });

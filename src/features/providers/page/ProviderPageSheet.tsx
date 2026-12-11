@@ -703,6 +703,7 @@ function ProviderPageSheetInner({
               box={maisonColours(adaptiveAccentColor, servicesPalette.background).box}
               ink={sheetInk(servicesPalette.background).text}
               sub={sheetInk(servicesPalette.background).sub}
+              fontKey={pageStyle.titleFontKey}
             />
           </View>
         ) : null}

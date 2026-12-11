@@ -4,7 +4,7 @@ import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
 import { BlurCircle, blurRed } from "../heroes/BlurHero";
 import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
-import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, type MaisonCategory } from "../heroes/MaisonHero";
+import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
@@ -703,7 +703,7 @@ function ProviderPageServicesInner({
                   ) : serviceSignpost ? (
                     <SignpostLine label={service.name} index={serviceIndex} colours={signpost} />
                   ) : serviceMaison ? (
-                    <Text style={[styles.maisonName, { color: TV.text }]}>{service.name}</Text>
+                    <Text style={[styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: TV.text }]}>{service.name}</Text>
                   ) : serviceBlur ? (
                     <View style={styles.blurNameRow}>
                       <Text style={[styles.blurName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
@@ -1157,6 +1157,7 @@ function ProviderPageServicesInner({
           }}
           kicker={provider.displayName.toUpperCase()}
           colours={maisonColours(adaptiveAccentColor, OP.bg)}
+          fontKey={pageStyle.titleFontKey}
         />
       ) : categoryNames.length > 0 ? (
         <FlatList

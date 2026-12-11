@@ -17,6 +17,7 @@
 // own: the profile keeps one structure, and these decide how each part looks.
 
 import type { NameCase } from './nameCase';
+import { DEFAULT_PROVIDER_FONT } from './providerFonts';
 import { customPageStyle, DEFAULT_CUSTOM_CHOICES, type CustomChoices, type CustomHeadingStyle, type CustomLayout } from './customPageStyle';
 
 export type PageStyleKey =
@@ -362,7 +363,7 @@ export type PageHero =
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
-  | 'maisonTop' // the name as a thin Bodoni wordmark, their photo the page's width with a white square Book now, then a band running their services (Maison)
+  | 'maisonTop' // their photo the page's width, the name in capitals over it with a white square Book now, then a band running their services (Maison)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
   | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and a row of photos (Arc)
   | 'bentoTop' // a pill of section links, then their photo across the page with the name in tall condensed capitals of their colour along its foot (Bento)
@@ -508,6 +509,14 @@ export interface PageStyle {
   /** Pale fact boxes before the menu, Book this look on tagged work and a
    *  dark foot with the ways in and the hours (Maison). */
   maisonPage?: boolean;
+  /** A Business Name Font picked in Branding → Name letters the style's
+   *  titles and names in every section too, not only the business name
+   *  (Maison, owner 2026-12-11). Small labels and body text keep the
+   *  style's own type. */
+  titlesTakeNameFont?: boolean;
+  /** That font's key once picked, laid on by `withTitleFont` from the
+   *  saved brand_font. Left out keeps the style's own lettering. */
+  titleFontKey?: string;
   /** Their About centred in widely spaced type (Crossover). */
   spacedAbout?: boolean;
   /** Monogram: the one to three letters the provider typed for their monogram
@@ -1371,11 +1380,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // 2026-12-11: from the kabelluxehair.co shop pages the owner sent; the
   // mockup picked whole ("yes build") (heroes/MaisonHero).
   {
-    key: 'maison', name: 'Maison', description: 'Your name as a fine wordmark over your photo with a white Book now, a band running your services, your work in tall photos that each book their look, and your menu by category, like a luxury shop',
+    key: 'maison', name: 'Maison', description: 'Your photo across the top with your name and a white Book now, a band running your services, your work in tall photos that each book their look, and your menu by category, like a luxury shop',
     heading: 'maisonSerif', cards: 'open', policies: 'maisonRows', logo: 'circle',
     hero: 'maisonTop', aboutInHero: false, barePage: true, photoLayout: 'maisonLooks',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'maisonMenu', buttonShape: 'maisonBox', maisonPage: true,
+    nameFontPickable: true, titlesTakeNameFont: true,
   },
 
 ];
@@ -1420,7 +1430,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'arcTop': return 4; // Arc's row of photos under the name
     case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
-    case 'maisonTop': return 1; // Maison's photo under the wordmark
+    case 'maisonTop': return 1; // Maison's photo across the top
     default: return 0;
   }
 }
@@ -1480,6 +1490,13 @@ export function isPageStyleKey(value: string | null | undefined): value is PageS
 /** The style for a stored key; anything unknown is Classic. Custom isn't in
  *  PAGE_STYLES (it has no fixed design): pass the provider's picks, or it
  *  shows with the default ones. */
+/** The style with their Business Name Font on its titles, when the style
+ *  takes it there (`titlesTakeNameFont`) and they've picked one other than
+ *  Classic. Otherwise the style as it is. */
+export function withTitleFont(style: PageStyle, brandFont: string | null | undefined): PageStyle {
+  return style.titlesTakeNameFont && brandFont && brandFont !== DEFAULT_PROVIDER_FONT ? { ...style, titleFontKey: brandFont } : style;
+}
+
 export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
   const style = baseStyleFor(key, custom, monogram, styleExtra);
   const lettered = nameCase ? { ...style, nameCase } : style;

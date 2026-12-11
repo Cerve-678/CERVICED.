@@ -576,7 +576,7 @@ export const ProviderMaisonFoot = React.memo(function ProviderMaisonFoot({
   const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
     ? maisonColours(palette.accent, palette.background)
     : maisonColours("#3B3531", "#F2F0EC");
-  return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} />;
+  return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} fontKey={palette.pageStyle?.titleFontKey} />;
 });
 
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
@@ -1118,6 +1118,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
           colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? maisonColours(palette.accent, palette.background) : { button: pageInk.text, buttonInk: palette.background }}
           ink={pageInk.text}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+          fontKey={palette.pageStyle?.titleFontKey}
         />
       ) : blurTiles ? (
         <BlurTiles
