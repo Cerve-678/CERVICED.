@@ -47,6 +47,10 @@ const MAX_PILL_DOTS = 3;
 const SERVICE_TILE_GAP = 10;
 /** The gap between Arc's three plan cards. */
 const ARC_PLAN_GAP = 6;
+// Arc's plan cards stand taller than wide, with more room inside, so a
+// service doesn't sit cramped in its box (owner, 2026-12-11: "a bit bigger").
+export const ARC_PLAN_TALL = 1.4;
+export const ARC_PLAN_PADDING = 12;
 const SERVICE_TILE_PADDING = 8;
 /** The padding inside a usual service card (styles.serviceItem). */
 const SERVICE_CARD_PADDING = 15;
@@ -556,6 +560,7 @@ function ProviderPageServicesInner({
               serviceInsertCards && insertCardTilt(serviceIndex),
               squareCards && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
+              serviceArc && serviceTileWidth > 0 && { minHeight: Math.round(serviceTileWidth * ARC_PLAN_TALL) },
               serviceStatement && serviceIndex === services.length - 1 && { borderBottomWidth: 2, borderBottomColor: TV.text },
             ]}
           >
@@ -570,7 +575,7 @@ function ProviderPageServicesInner({
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceSignpost && styles.signpostItem, serviceTable && styles.tableItem, serviceArc && styles.arcItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceContents ? (
                   <Text style={[styles.contentsNumber, { color: adaptiveAccentColor }]}>{menuNumber(serviceIndex)}</Text>
                 ) : null}
@@ -1622,10 +1627,11 @@ const styles = StyleSheet.create({
   blurCircleButtonText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   arcPlansGrid: { justifyContent: "flex-start", columnGap: ARC_PLAN_GAP },
   arcActionRow: { flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", gap: 4, marginTop: "auto", paddingTop: 10 },
-  arcPrice: { fontFamily: "Anton-Regular", fontSize: 16, lineHeight: 22 },
-  arcPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 4, paddingHorizontal: 9, shadowOpacity: 0, elevation: 0 },
-  arcPillButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10 },
-  serviceNameArc: { fontFamily: "Anton-Regular", fontSize: 15, lineHeight: 20 },
+  arcItem: { flexGrow: 1, padding: ARC_PLAN_PADDING },
+  arcPrice: { fontFamily: "Anton-Regular", fontSize: 18, lineHeight: 24 },
+  arcPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 5, paddingHorizontal: 10, shadowOpacity: 0, elevation: 0 },
+  arcPillButtonText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11 },
+  serviceNameArc: { fontFamily: "Anton-Regular", fontSize: 16, lineHeight: 22 },
   // Service-type switch — plain underline indicator, mirroring the
   // History / To Do row on ProviderBookingHistoryScreen: enough to show
   // selection without a second filled control competing with the category
