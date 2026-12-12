@@ -618,7 +618,6 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.maisonPatchAll': 'Necesaria antes de tu tratamiento',
   'discover.page.tonalWhatWhere': '{what} en {place}',
   'discover.page.tonalBookNow': 'Reservar ahora',
-  'discover.page.tonalSwipe': 'desliza',
   'discover.page.tonalLooksBy': 'looks de {name}',
   'discover.page.tonalMoreOnInstagram': 'Más en Instagram',
   'discover.page.tonalMessage': 'Escribe a {name}',

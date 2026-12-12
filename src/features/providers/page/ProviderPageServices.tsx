@@ -4,7 +4,7 @@ import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
 import { BlurCircle, blurRed } from "../heroes/BlurHero";
 import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
-import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, TonalSwipeBadge, tonalCategoryWord, tonalColours } from "../heroes/TonalHero";
+import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, tonalColours } from "../heroes/TonalHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
@@ -139,6 +139,59 @@ const MultiImagePill: React.FC<{
 });
 
 MultiImagePill.displayName = "MultiImagePill";
+
+/**
+ * Tonal: a service's photos, one card-width page each, swiped through
+ * sideways with dots on the photo (owner, 2026-12-12). It doesn't bounce, so
+ * at the first or last photo the swipe goes on to the next card. A tap opens
+ * the photo full screen.
+ */
+export const TonalPhotoPager: React.FC<{
+  images: any[];
+  name: string;
+  wash: string;
+  onOpen: (images: any[], index: number) => void;
+}> = React.memo(({ images, name, wash, onOpen }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
+  // Each page is the photo's own measured width, so a swipe lands square.
+  const [width, setWidth] = useState(0);
+  return (
+    <View style={[styles.tonalPhoto, { backgroundColor: wash }]} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 ? <ScrollView
+        horizontal
+        pagingEnabled
+        bounces={false}
+        nestedScrollEnabled
+        directionalLockEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onMomentumScrollEnd={e => setActiveIdx(Math.round(e.nativeEvent.contentOffset.x / width))}
+      >
+        {images.map((img, i) => (
+          <TouchableOpacity
+            key={i}
+            activeOpacity={0.9}
+            onPress={() => onOpen(images, i)}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={images.length > 1 ? `${name}, ${i + 1} / ${images.length}` : name}
+            style={{ width, height: "100%" }}
+          >
+            <Image source={img} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+          </TouchableOpacity>
+        ))}
+      </ScrollView> : null}
+      {images.length > 1 ? (
+        <View style={styles.tonalPhotoDots} pointerEvents="none" importantForAccessibility="no-hide-descendants">
+          {images.slice(0, 8).map((_, i) => (
+            <View key={i} style={[styles.tonalPhotoDot, i === Math.min(activeIdx, 7) && styles.tonalPhotoDotOn]} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+TonalPhotoPager.displayName = "TonalPhotoPager";
 
 /** A service description clamped to two lines, with See more only when the
  *  clamp actually cuts something off. A character count can't tell: the card
@@ -604,8 +657,8 @@ function ProviderPageServicesInner({
                   </View>
                 ) : null}
                 {serviceTonal ? (() => {
-                  // Tonal: the category as the big word, then the photo with
-                  // "swipe" on the first card; with no photo, the word bigger.
+                  // Tonal: the category as the big word, then the photos to
+                  // swipe through; with no photo, the word bigger.
                   const imgSrc = service.images?.[0] ?? service.image;
                   const ink = tonal?.ink ?? TV.text;
                   return (
@@ -614,18 +667,12 @@ function ProviderPageServicesInner({
                         {tonalCategoryWord(selectedCategory)}
                       </Text>
                       {imgSrc ? (
-                        <View>
-                          <TouchableOpacity
-                            activeOpacity={0.9}
-                            onPress={() => onOpenImages(service.images?.length ? service.images : [imgSrc], 0)}
-                            accessibilityRole="imagebutton"
-                            accessibilityLabel={service.name}
-                            style={[styles.tonalPhoto, { backgroundColor: withAlpha(ink, 0.08) }]}
-                          >
-                            <Image source={imgSrc} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
-                          </TouchableOpacity>
-                          {serviceIndex === 0 && services.length > 1 && tonal ? <TonalSwipeBadge colours={tonal} /> : null}
-                        </View>
+                        <TonalPhotoPager
+                          images={service.images?.length ? service.images : [imgSrc]}
+                          name={service.name}
+                          wash={withAlpha(ink, 0.08)}
+                          onOpen={onOpenImages}
+                        />
                       ) : null}
                     </View>
                   );
@@ -1406,6 +1453,9 @@ const styles = StyleSheet.create({
   tonalWord: { fontFamily: TONAL_WORD, fontSize: 40, lineHeight: 48, letterSpacing: -1.6, marginHorizontal: 2, marginBottom: 10 },
   tonalWordAlone: { fontSize: 56, lineHeight: 67, letterSpacing: -2.2 },
   tonalPhoto: { height: 214, borderRadius: 9, overflow: "hidden" },
+  tonalPhotoDots: { position: "absolute", left: 0, right: 0, bottom: 10, flexDirection: "row", justifyContent: "center", gap: 5 },
+  tonalPhotoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.55)" },
+  tonalPhotoDotOn: { width: 16, backgroundColor: "#FFFFFF" },
   tonalNameRow: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginTop: 14 },
   tonalName: { flex: 1, fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19, letterSpacing: 0.3 },
   tonalPrice: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19 },

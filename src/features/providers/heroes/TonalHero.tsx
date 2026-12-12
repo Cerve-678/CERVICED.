@@ -301,15 +301,6 @@ export function tonalCategoryWord(category: string): string {
   return lower(category.trim());
 }
 
-/** The round "swipe" badge on the menu's first card. */
-export function TonalSwipeBadge({ colours }: { colours: Pick<TonalColours, "chip" | "ink"> }) {
-  return (
-    <View style={[styles.swipe, { backgroundColor: colours.chip }]} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-      <Text style={[styles.swipeText, { color: colours.ink }]}>{tr("discover.page.tonalSwipe")}</Text>
-    </View>
-  );
-}
-
 export interface TonalLook {
   id: string;
   uri: string;
@@ -612,8 +603,6 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 18, letterSpacing: 0.3 },
   titleWrap: { alignSelf: "stretch", alignItems: "center", paddingTop: 14, paddingBottom: 16 },
   title: { fontFamily: TONAL_TITLE, fontSize: 23, lineHeight: 29, letterSpacing: -0.2, textAlign: "center" },
-  swipe: { position: "absolute", right: -6, bottom: 30, width: 70, height: 70, borderRadius: 35, alignItems: "center", justifyContent: "center", shadowColor: "#000000", shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
-  swipeText: { fontFamily: TONAL_WORD, fontSize: 15, lineHeight: 19, letterSpacing: -0.4 },
   looksCard: { paddingTop: 18, paddingBottom: 22 },
   looksTitle: { fontFamily: TONAL_TITLE, fontSize: 20, lineHeight: 26, paddingHorizontal: 18, marginBottom: 14 },
   looksRow: { flexGrow: 0 },

@@ -88,7 +88,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
-import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, TonalSwipeBadge, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
+import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { blurAboutParts } from "./heroes/BlurHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
@@ -622,7 +622,7 @@ export function ProfileStylePreview({
         // Tonal: a card per service in a row that swipes, as on the profile.
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.tonalRowContent}>
-            {(services.length > 0 ? services : [null, null]).map((service, index, all) => (
+            {(services.length > 0 ? services : [null, null]).map((service, index) => (
               <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.tonalCard, { backgroundColor: tonal.card }]}>
                 <Text style={[styles.tonalWord, { color: tonal.ink }]} numberOfLines={1}>
                   {tonalCategoryWord(selectedCategory || kicker.split("·")[0] || "menu")}
@@ -631,7 +631,6 @@ export function ProfileStylePreview({
                   <View style={[styles.tonalPhoto, { backgroundColor: withAlpha(tonal.ink, 0.1) }]}>
                     {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
                   </View>
-                  {index === 0 && all.length > 1 ? <TonalSwipeBadge colours={tonal} /> : null}
                 </View>
                 {service ? (
                   <>
