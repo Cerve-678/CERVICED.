@@ -6,6 +6,7 @@ import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type P
 import { ProviderPortfolioSection } from '../features/providers/ProviderProfileSections';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
+import { TonalPhotoPager } from '../features/providers/page/ProviderPageServices';
 import {
   TONAL_RADIUS,
   TonalAbout,
@@ -171,5 +172,25 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
     const bare = render(<TonalFoot name="Amara" location="" links={[]} hours={[]} colours={tonalColours('#67645E', '#FFFFFF')} onMessage={onMessage} />);
     expect(bare.queryByText('HOURS')).toBeNull();
     expect(queryByText('CONTACT')).toBeTruthy();
+  });
+
+  it("swipes through a service's photos on its card, with no swipe badge (owner, 2026-12-12)", () => {
+    const images = [{ uri: 'a.jpg' }, { uri: 'b.jpg' }, { uri: 'c.jpg' }];
+    const onOpen = jest.fn();
+    const withLayout = (node: { props: Record<string, unknown> }) => typeof node.props['onLayout'] === 'function';
+    const pager = render(<TonalPhotoPager images={images} name="Lash lift" wash="#EEEEEE" onOpen={onOpen} />);
+    // Nothing to page until the photo knows its width.
+    expect(pager.queryAllByRole('imagebutton')).toHaveLength(0);
+    fireEvent(pager.UNSAFE_root.find(withLayout), 'layout', { nativeEvent: { layout: { width: 268, height: 214 } } });
+    expect(pager.getAllByRole('imagebutton')).toHaveLength(3);
+    fireEvent.press(pager.getByLabelText('Lash lift, 2 / 3'));
+    expect(onOpen).toHaveBeenCalledWith(images, 1);
+
+    const one = render(<TonalPhotoPager images={[images[0]]} name="Brow tint" wash="#EEEEEE" onOpen={onOpen} />);
+    fireEvent(one.UNSAFE_root.find(withLayout), 'layout', { nativeEvent: { layout: { width: 268, height: 214 } } });
+    expect(one.getByLabelText('Brow tint')).toBeTruthy();
+
+    const hero = require('fs').readFileSync(require('path').join(__dirname, '..', 'features', 'providers', 'heroes', 'TonalHero.tsx'), 'utf8');
+    expect(hero).not.toMatch(/SwipeBadge|tonalSwipe/);
   });
 });

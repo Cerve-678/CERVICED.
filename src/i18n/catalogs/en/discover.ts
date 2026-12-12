@@ -634,7 +634,6 @@ export const discover = {
   'discover.page.maisonPatchAll': 'Needed before your treatment',
   'discover.page.tonalWhatWhere': '{what} in {place}',
   'discover.page.tonalBookNow': 'Book now',
-  'discover.page.tonalSwipe': 'swipe',
   'discover.page.tonalLooksBy': 'looks by {name}',
   'discover.page.tonalMoreOnInstagram': 'More on Instagram',
   'discover.page.tonalMessage': 'Message {name}',
