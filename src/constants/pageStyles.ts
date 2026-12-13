@@ -576,7 +576,7 @@ export type ServiceLayout =
   | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'satinMenu' // no photos: the name in a serif, its length under, the price in italic in the accent, a square Book, a fine rule between rows (Spotlight)
   | 'backdropRows' // one labelled row per group of the chosen type, each a sideways row of tall cards: the photo, the name, length, price and Book (Backdrop)
-  | 'headlineRows' // no photos: the name in Anton capitals, its length under in spaced caps, the price in Anton, a fine rule between rows (Headline)
+  | 'headlineTable' // no photos: SERVICE. TIME. PRICE. once in tall thin capitals, then each service a line in those columns: the name in Anton capitals, the length in spaced caps, the price in Anton in their colour, a fine rule between (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
@@ -1287,7 +1287,10 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
     hero: 'headlineTop', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'headlineRows', buttonShape: 'outline',
+    // Owner, 2026-12-13: "a different look for headline with the table for
+    // services", picked as H3 on the New service layouts canvas, without its
+    // "worth every minute" line.
+    serviceLayout: 'headlineTable', buttonShape: 'outline',
   },
   // Owner, 2026-12-04: "let me get the other design", from the same videos
   // (Stella's DESIGNS and its portfolio shot): satin down the whole page, no

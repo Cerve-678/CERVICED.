@@ -451,7 +451,11 @@ function ProviderPageServicesInner({
   // capitals on a black board in a wooden frame (owner, 2026-12-13, mockup 10).
   // Its lines keep Table's columns, without the headings.
   const serviceBoard = pageStyle.serviceLayout === "letterBoard";
-  const serviceColumns = serviceTable || serviceBoard;
+  // Headline: Table's columns under SERVICE. TIME. PRICE. in tall thin
+  // capitals, the name in Anton capitals, the length in spaced caps and the
+  // price in Anton in their colour (owner, 2026-12-13, H3 on the canvas).
+  const serviceHeadline = pageStyle.serviceLayout === "headlineTable";
+  const serviceColumns = serviceTable || serviceBoard || serviceHeadline;
   // The Book link in the accent, moved until it reads on the black board.
   const boardBook = isSolidHex(adaptiveAccentColor) ? accentOnSheet(adaptiveAccentColor, BOARD.felt, 4.5) : BOARD.heading;
   // Which card the deck is showing, for the category it was turned in: a new
@@ -464,8 +468,6 @@ function ProviderPageServicesInner({
   // 12-01: "should match them, not just stay black"), the name in heavy caps,
   // a square Book in the ink that reads on the box.
   const serviceInkRows = pageStyle.serviceLayout === "inkRows";
-  // Headline: no photos, the name and the price in Anton capitals, the length in spaced caps.
-  const serviceHeadline = pageStyle.serviceLayout === "headlineRows";
   // Statement: no photos, the name in heavy caps over its length and price,
   // a thick ink rule over each row and under the last.
   const serviceStatement = pageStyle.serviceLayout === "statementRows";
@@ -899,15 +901,15 @@ function ProviderPageServicesInner({
                   {serviceColumns ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails]}>
                     {serviceSlots || (serviceSignpost && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceHeadline && styles.headlineLength, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
-                      {serviceHeadline || serviceGallery
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
+                      {serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
                         : serviceStatement || serviceGlam || serviceMaison ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
                     {serviceMenu || serviceTagged || serviceGallery || serviceStatement || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || (serviceSignpost && canBook) ? null : (
-                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceHeadline && styles.headlinePrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
+                    <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice]}>
                       £{service.price}
                     </Text>
                     )}
@@ -917,8 +919,8 @@ function ProviderPageServicesInner({
                 {/* Table: the length and price in their own columns, under the headings. */}
                 {serviceColumns ? (
                   <>
-                    <Text style={[styles.tableTime, { color: TV.sub }, bodyFont, serviceBoard && styles.boardTime]}>{serviceBoard ? service.duration.toUpperCase() : service.duration}</Text>
-                    <Text style={[styles.tablePrice, { color: TV.text }, bodyFont, serviceBoard && styles.boardPrice]}>£{service.price}</Text>
+                    <Text style={[styles.tableTime, { color: TV.sub }, bodyFont, serviceBoard && styles.boardTime, serviceHeadline && styles.headlineLength]}>{serviceBoard || serviceHeadline ? service.duration.toUpperCase() : service.duration}</Text>
+                    <Text style={[styles.tablePrice, { color: TV.text }, bodyFont, serviceBoard && styles.boardPrice, serviceHeadline && [styles.headlinePrice, { color: sheetAccent }]]}>£{service.price}</Text>
                   </>
                 ) : null}
 
@@ -1388,11 +1390,11 @@ function ProviderPageServicesInner({
             ))
           : (
             <>
-              {serviceTable && services.length > 0 ? (
+              {(serviceTable || serviceHeadline) && services.length > 0 ? (
                 <View style={[styles.tableHeader, { borderBottomColor: serviceInk.text }]}>
-                  <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }]}>{tr('discover.page.tableService')}</Text>
-                  <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tableTime')}</Text>
-                  <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
+                  <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tableService', serviceHeadline)}</Text>
+                  <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tableTime', serviceHeadline)}</Text>
+                  <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tablePrice', serviceHeadline)}</Text>
                   {canBook ? <View style={styles.tableAction} /> : null}
                 </View>
               ) : null}
@@ -1429,6 +1431,12 @@ function ProviderPageServicesInner({
       </View>
     </>
   );
+}
+
+/** A Table heading: as written, or Headline's capitals with a full stop, like its section titles ("SERVICES."). */
+function tableHeading(key: 'discover.page.tableService' | 'discover.page.tableTime' | 'discover.page.tablePrice', headline: boolean): string {
+  const word = tr(key);
+  return headline ? `${word.toUpperCase()}.` : word;
 }
 
 /** Zigzag: the name and Book stacked in one column beside the photo. Every
@@ -1874,14 +1882,18 @@ const styles = StyleSheet.create({
   // Anton's full line height or iOS clips its tops; the room is taken back with margins.
   serviceNameSatin: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   satinPrice: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 19, lineHeight: 24 },
-  serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 20, lineHeight: 30, marginTop: -4, marginBottom: -4, letterSpacing: 0.2 },
+  // Anton's tall letters lose their tops on iOS below 1.19 times the size.
+  serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 21, letterSpacing: 0.2, marginBottom: 0 },
   // Anton reaches about 1.18 of its size above the line: a tighter line clips its tops on a phone.
   serviceNameBento: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: -0.2 },
   serviceNameGlam: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   serviceNameStatement: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19, letterSpacing: 0 },
   statementLength: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5 },
-  headlineLength: { fontSize: 10.5, letterSpacing: 1.6 },
-  headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 18, lineHeight: 27, marginVertical: -4 },
+  // Headline's table: the length in spaced caps, the price in Anton, the
+  // headings in League Gothic like its section titles.
+  headlineLength: { fontSize: 10, lineHeight: 21, letterSpacing: 1.6 },
+  headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24, marginTop: -2 },
+  headlineHeading: { fontFamily: "LeagueGothic-Regular", fontWeight: "400", fontSize: 18, lineHeight: 22, letterSpacing: 1.4, textTransform: "none" },
   serviceNameInk: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
   galleryPrice: { fontFamily: "GildaDisplay-Regular", fontWeight: "400", fontSize: 30, lineHeight: 36, marginBottom: 6 },
