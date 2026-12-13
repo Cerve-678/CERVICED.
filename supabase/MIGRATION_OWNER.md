@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/chat-shows-what-you-know (Claude, 2026-12-13) — 20261213120000_chat_cards, applying
 ```
 
 ### Applied 2026-12-09 (the check-in's loyalty card line)
