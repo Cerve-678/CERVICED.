@@ -2019,7 +2019,28 @@ export function serviceCardSurface(
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
   }
   if (style.serviceLayout === "glamRows") {
-    // Glam: each service in a square box outlined in the page's ink.
+    // Glam: each service in a square box outlined and glowing in their
+    // colour, the same line as the policy capsules (owner, 2026-12-13: "same
+    // coloured boxes as the deposit section"). Custom's Square Boxes keep the
+    // page's ink, the line of their own policy boxes.
+    if (style.policies === "glamCapsules" && isSolidHex(colours.accent) && isSolidHex(colours.sheet)) {
+      const line = glamLine(colours.accent, colours.sheet);
+      return {
+        ...flat,
+        backgroundColor: "transparent",
+        borderWidth: 2,
+        borderColor: line,
+        borderRadius: 0,
+        marginBottom: 14,
+        elevation: 0,
+        // The glow, as on the capsules; a clipped card would cut it off.
+        overflow: "visible",
+        shadowColor: line,
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 0 },
+      };
+    }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
   if (style.serviceLayout === "statementRows") {

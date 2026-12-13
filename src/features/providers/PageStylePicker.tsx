@@ -559,9 +559,10 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       case 'glamRows':
-        // Glam: a box outlined in the ink, the name, a softly rounded Book in the accent.
+        // Glam: a box outlined in their colour like its policy capsules (in
+        // the ink for Custom's Square Boxes), the name, a softly rounded Book.
         return (
-          <View style={[mini.menuLine, { borderWidth: 1, borderColor: ink, paddingVertical: 4, paddingHorizontal: 5 }]}>
+          <View style={[mini.menuLine, { borderWidth: 1, borderColor: style.policies === 'glamCapsules' ? glamLine(accent, sheet) : ink, paddingVertical: 4, paddingHorizontal: 5 }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: withAlpha(ink, 0.6) }]} />
             <View style={[mini.statementBook, { backgroundColor: accent, borderRadius: 3 }]} />
           </View>
