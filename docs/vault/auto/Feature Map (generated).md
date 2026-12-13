@@ -210,7 +210,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **135 files**
 - … +105 more
 
 ## Waitlist
-Curated: [[Booking Flow]] · **132 files**
+Curated: [[Booking Flow]] · **133 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(274)_
 - `src/screens/client/BookingsScreen.tsx` _(189)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
@@ -241,7 +241,7 @@ Curated: [[Booking Flow]] · **132 files**
 - `supabase/waitlist_schema.sql` _(20)_
 - `src/features/bookings/useWaitlistHoldActions.ts` _(19)_
 - `supabase/booking_flow_fixes.sql` _(19)_
-- … +102 more
+- … +103 more
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **328 files**

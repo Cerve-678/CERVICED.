@@ -33,7 +33,7 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
   it('outlines and glows its service boxes in the same colour as its policy capsules (owner, 2026-12-13)', () => {
     for (const [accent, sheet] of [['#E9799F', '#050505'], ['#000000', '#000000'], ['#B04A68', '#FFFFFF']] as const) {
       const service = serviceCardSurface(getPageStyle('glam'), { card: sheet, accent, sheet });
-      expect(service).toMatchObject({ borderColor: glamLine(accent, sheet), shadowColor: glamLine(accent, sheet), overflow: 'visible' });
+      expect(service).toMatchObject({ borderColor: glamLine(accent, sheet), shadowColor: glamLine(accent, sheet), overflow: 'visible', borderRadius: 22 });
       expect(service?.shadowOpacity).toBeGreaterThan(0);
     }
   });
@@ -93,6 +93,15 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     expect(opened).toContain('https://instagram.com/halolashbrow');
     fireEvent.press(root.getByLabelText('Message'));
     expect(messaged).toBe(true);
+  });
+
+  it("keeps Glam's service boxes rounded like its capsules when Card Shape is Square (owner, 2026-12-13)", () => {
+    const fs = jest.requireActual<typeof import('fs')>('fs');
+    const path = jest.requireActual<typeof import('path')>('path');
+    const page = fs.readFileSync(path.join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
+    expect(page).toContain('squareCards && !glamCapsuleBoxes && styles.squareCard');
+    const preview = fs.readFileSync(path.join(__dirname, '../features/providers/ProfileStylePreview.tsx'), 'utf8');
+    expect(preview).toContain('squareCards && !(pageStyle.serviceLayout === "glamRows" && pageStyle.policies === "glamCapsules") && styles.square');
   });
 
   it("Custom's Square Boxes put each policy in the same square ink-outlined box as Glam's services (owner, 2026-12-10)", () => {

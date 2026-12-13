@@ -588,6 +588,8 @@ export type ServiceLayout =
   | 'hazeMenu' // two across, no photos: the name in small spaced capitals with its price on the right, a thin dark pill for Book (Haze)
   | 'zigzag'  // one across: a bigger photo that swaps sides row by row, the number in italics over the name, an outline Book (Custom's Zigzag)
   | 'priceTable' // no photos: Service, Time and Price headings once, then each service a line in those columns, a fine rule between (Custom's Table)
+  | 'deck'    // one card at a time with its photo on top, two more tilted behind it, arrows and dots under it to go through them (Custom's Card Deck)
+  | 'letterBoard' // no photos: white condensed capitals on a black board in a wooden frame, the group's name across the top (Custom's Letter Board)
   | 'menu';      // a printed menu: no photos, the name, a dotted leader and the price, its length under (Muse)
 
 /** Portfolio layouts beyond the usual columns. */

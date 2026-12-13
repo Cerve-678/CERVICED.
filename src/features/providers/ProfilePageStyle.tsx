@@ -1974,6 +1974,9 @@ export function inkRowBookWord(accent: string, bookFill: string, box: string): s
   return contrastRatio(accent, bookFill) >= 3 ? accent : box;
 }
 
+/** Glam's service boxes, rounded as its policy capsules are (policyStyles.capsule). */
+export const GLAM_SERVICE_RADIUS = 22;
+
 export function serviceCardSurface(
   style: PageStyle,
   colours: { card: string; accent: string; sheet: string },
@@ -2005,6 +2008,16 @@ export function serviceCardSurface(
     // Custom's Table: each service a line of the table on the page, a fine rule under it.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: sheetInk(colours.sheet).border, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "letterBoard") {
+    // Custom's Letter Board: each service a line of letters on the board, no card of its own.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
+  if (style.serviceLayout === "deck") {
+    // Custom's Card Deck: the front card is solid, so the two tilted behind it
+    // don't show through, with a fine edge in case it matches the page.
+    const card = isSolidHex(colours.card) ? colours.card : colours.sheet;
+    return { ...flat, backgroundColor: card, borderWidth: 1, borderColor: sheetInk(card).border, borderRadius: 22, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "arcPlans") {
     // Arc: three across like price plans, each a card with a fine edge.
     return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };
@@ -2030,7 +2043,8 @@ export function serviceCardSurface(
         backgroundColor: "transparent",
         borderWidth: 2,
         borderColor: line,
-        borderRadius: 0,
+        // Rounded like the capsules too (owner, 2026-12-13: "yes it should be rounded").
+        borderRadius: GLAM_SERVICE_RADIUS,
         marginBottom: 14,
         elevation: 0,
         // The glow, as on the capsules; a clipped card would cut it off.
@@ -3873,7 +3887,7 @@ const policyStyles = StyleSheet.create({
   hazeValue: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
   // Glam: four across like the Style & Grace page.
   capsuleGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 8, rowGap: 26, paddingTop: 16 },
-  capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: 22, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  capsule: { width: "22.5%", minHeight: 124, borderWidth: 2, borderRadius: GLAM_SERVICE_RADIUS, paddingTop: 22, paddingBottom: 12, paddingHorizontal: 5, alignItems: "center", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
   capsuleWide: { width: "47%", minHeight: 0 },
   capsuleBadge: { position: "absolute", top: -16, width: 30, height: 30, borderRadius: 15, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   capsuleLabel: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 9, lineHeight: 13, letterSpacing: 0.3, textAlign: "center", marginBottom: 3 },
