@@ -33,7 +33,7 @@ DECLARE
   v_provider uuid := tests.make_provider();
   v_other_provider uuid := tests.make_provider();
   v_booking uuid := tests.paid_booking(v_client, v_provider);
-  v_their_booking uuid := tests.paid_booking(v_other_client, v_provider);
+  v_their_booking uuid := tests.paid_booking(v_other_client, v_provider, '{"booking_time": "15:00"}');
   v_chat uuid := tests.conversation(v_client, v_provider);
   v_message uuid;
   v_content text;
