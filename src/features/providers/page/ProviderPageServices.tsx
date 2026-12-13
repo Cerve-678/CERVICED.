@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { glamColour, glamPanelInk } from "../heroes/GlamHero";
 import { bentoColours } from "../heroes/BentoHero";
 import { arcOnAccent } from "../heroes/ArcHero";
@@ -462,6 +462,17 @@ function ProviderPageServicesInner({
   // category starts again at its first card.
   const [deckTurn, setDeckTurn] = useState({ category: selectedCategory, index: 0 });
   const deckIndex = deckTurn.category === selectedCategory ? Math.min(deckTurn.index, Math.max(0, services.length - 1)) : 0;
+  // The photos either side of the deck's top card, loaded before they're
+  // turned to, so a card never arrives with its photo still blank.
+  const deckNeighbourPhotos = serviceDeck && services.length > 1
+    ? [services[(deckIndex + 1) % services.length], services[(deckIndex - 1 + services.length) % services.length]]
+        .map(service => photoUri(service?.images?.[0] ?? service?.image))
+        .filter((uri): uri is string => uri !== null)
+        .join("\n")
+    : "";
+  useEffect(() => {
+    if (deckNeighbourPhotos) Image.prefetch(deckNeighbourPhotos.split("\n"), "memory-disk").catch(() => {});
+  }, [deckNeighbourPhotos]);
   const signpost = signpostColours(adaptiveAccentColor, OP.bg);
   const serviceTwoUp = serviceTiles || serviceArches || serviceWorks || serviceBackdrop || serviceGallery || serviceHaze || serviceArc;
   // Collage: no photos, each service a rounded box in their accent (owner,
@@ -784,6 +795,8 @@ function ProviderPageServicesInner({
                           style={serviceStacked ? serviceTopImage : serviceZigzag ? serviceZigzagImage : styles.serviceImage}
                           contentFit="cover"
                           transition={0}
+                          // The deck reads the photos loaded ahead for it from memory.
+                          cachePolicy={serviceDeck ? "memory-disk" : "disk"}
                         />
                       </View>
                     </TouchableOpacity>
@@ -1410,6 +1423,8 @@ function ProviderPageServicesInner({
               ) : null}
               {serviceDeck && services.length > 0 ? (
                 <ServiceDeck
+                  // A new category deals a new deck, with nothing of the last still in flight.
+                  key={`deck-${selectedCategory}`}
                   count={services.length}
                   index={deckIndex}
                   onTurn={index => setDeckTurn({ category: selectedCategory, index })}
@@ -1444,6 +1459,12 @@ function ProviderPageServicesInner({
 }
 
 /** A Table heading: as written, or Headline's capitals with a full stop, like its section titles ("SERVICES."). */
+/** A photo's web address, from a plain string or an image source; null for anything else. */
+function photoUri(photo: unknown): string | null {
+  const uri = typeof photo === "string" ? photo : photo && typeof photo === "object" ? (photo as { uri?: unknown }).uri : null;
+  return typeof uri === "string" && /^https?:\/\//.test(uri) ? uri : null;
+}
+
 function tableHeading(key: 'discover.page.tableService' | 'discover.page.tableTime' | 'discover.page.tablePrice', headline: boolean): string {
   const word = tr(key);
   return headline ? `${word.toUpperCase()}.` : word;

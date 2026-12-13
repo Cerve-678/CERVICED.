@@ -63,11 +63,24 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
     expect(deck).toContain('.failOffsetY([-12, 12])');
     expect(deck).toContain('touchAction="pan-y"');
     // Left brings the next card, right the one before.
-    expect(deck).toContain('fling(e.translationX < 0 ? 1 : -1)');
-    // Each new top card starts square on the deck.
-    expect(deck).toContain('<TopCard key={index}');
+    expect(deck).toContain('const step: Step = e.translationX < 0 ? 1 : -1;');
     // The arrows throw it too, rather than swapping it in place.
     expect(deck).toContain('throwTop.current ? throwTop.current(step) : turn(step)');
+  });
+
+  it('no flash swiping through (owner, 2026-12-13): the next card is in place the moment one is let go, and the thrown one flies on over it', () => {
+    // Turns on release, not once the card has gone.
+    expect(deck).toMatch(/launch\(step\);\s*runOnJS\(onThrown\)\(step\);/);
+    // The thrown card is kept, keyed by its place, so it isn't drawn again.
+    expect(deck).toContain('key={card.index}');
+    expect(deck).toContain('{ index, node: children }');
+    expect(deck).toContain('if (done) runOnJS(onGone)(cardIndex);');
+    // One turned back to mid-flight comes back onto the deck rather than staying "leaving".
+    expect(deck).toContain('card.index !== index && card.index !== next');
+    expect(list).toContain('key={`deck-${selectedCategory}`}');
+    // The photos either side are loaded before they're turned to.
+    expect(list).toContain('Image.prefetch(deckNeighbourPhotos.split');
+    expect(list).toContain('cachePolicy={serviceDeck ? "memory-disk" : "disk"}');
   });
 
   it('the cards behind fan out either side and close up as the top card is pulled away', () => {
