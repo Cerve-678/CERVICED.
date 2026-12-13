@@ -5,7 +5,7 @@
 
 #generated
 
-**5271 functions** across **804 files**.
+**5274 functions** across **804 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -435,7 +435,7 @@
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · facts · footer · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
-- `ServiceDeck.tsx` — **ServiceDeck** · turn
+- `ServiceDeck.tsx` — fling · press · **ServiceDeck** · TopCard · turn
 - `shortLineItems.ts` — **shortLineItems**
 - `useSheetTop.ts` — onSheetTop · **useSheetTop**
 

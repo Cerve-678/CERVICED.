@@ -29,6 +29,7 @@ import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStory
 import type { PolicyImageEdge } from "./policyImages";
 import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import { BOARD } from "./page/LetterBoard";
+import { DECK_PHOTO_RATIO } from "./page/ServiceDeck";
 import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
 import { ProviderPortfolioSection } from "./ProviderProfileSections";
@@ -736,7 +737,7 @@ export function ProfileStylePreview({
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
             {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns ? null : (
-            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
+            <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
               ) : (
@@ -1265,10 +1266,12 @@ const styles = StyleSheet.create({
   board: { borderWidth: 6, borderColor: BOARD.wood, borderRadius: 4, backgroundColor: BOARD.felt, paddingHorizontal: 8, paddingVertical: 6 },
   boardName: { fontFamily: "Oswald-Medium", fontWeight: "400", letterSpacing: 1.4 },
   boardTime: { fontFamily: "Oswald-Medium", letterSpacing: 1 },
-  deckStack: { paddingTop: 8, paddingHorizontal: 6 },
-  deckBack: { position: "absolute", top: 8, bottom: 17, left: 6, right: 6, borderRadius: 22 },
-  deckBackNear: { transform: [{ rotate: "-3deg" }] },
-  deckBackFar: { transform: [{ rotate: "4deg" }], top: 14, left: 12, right: 12 },
+  // The fan behind the card and its tall photo, at the deck's resting pose.
+  deckStack: { paddingTop: 6, paddingHorizontal: 10 },
+  deckBack: { position: "absolute", top: 6, bottom: 17, left: 10, right: 10, borderRadius: 22 },
+  deckBackNear: { transform: [{ translateX: -10 }, { rotate: "-5deg" }, { scale: 0.96 }] },
+  deckBackFar: { transform: [{ translateX: 13 }, { rotate: "6deg" }, { scale: 0.92 }] },
+  deckThumb: { aspectRatio: 1 / DECK_PHOTO_RATIO },
   deckDots: { flexDirection: "row", justifyContent: "center", gap: 5, height: 7, marginTop: 10 },
   deckDot: { width: 7, height: 7, borderRadius: 3.5 },
   serviceThumb: { width: 64, height: 64, borderRadius: 14, alignItems: "center", justifyContent: "center" },
