@@ -36,7 +36,7 @@ import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
-import { DECK_SIDE_ROOM, ServiceDeck } from "./ServiceDeck";
+import { DECK_PHOTO_RATIO, DECK_SIDE_ROOM, ServiceDeck } from "./ServiceDeck";
 import { BOARD, LetterBoard } from "./LetterBoard";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
@@ -602,6 +602,10 @@ function ProviderPageServicesInner({
     ? { width: serviceTileImageWidth, height: Math.round(serviceTileImageWidth * 0.82), borderRadius: 14 }
     : serviceBackdrop
     ? { width: serviceTileImageWidth, height: Math.round(serviceTileImageWidth * (4 / 3)), borderRadius: 2 }
+    // The deck's card is the one thing on show, so its photo stands tall like
+    // a playing card's face (owner, 2026-12-13: "needs to be bigger").
+    : serviceDeck
+    ? { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * DECK_PHOTO_RATIO), borderRadius: 16 }
     : { width: serviceWideImageWidth, height: Math.round(serviceWideImageWidth * 0.5), borderRadius: 16 };
   // Storefront's arch frame round each photo: a soft wash of the accent.
   const archFrame = serviceArches
@@ -702,8 +706,11 @@ function ProviderPageServicesInner({
                   );
                 })() : null}
                 {serviceNoPhoto ? null : (() => {
-                  const isMulti = (service.images?.length ?? 0) > 1;
-                  const hasSingle = (service.images?.length ?? 0) === 1;
+                  // The deck's card swipes as a whole, so it shows the first
+                  // photo rather than a row of them to swipe, and a tap opens
+                  // them all.
+                  const isMulti = (service.images?.length ?? 0) > 1 && !serviceDeck;
+                  const hasSingle = (service.images?.length ?? 0) === 1 || (serviceDeck && (service.images?.length ?? 0) > 1);
                   const hasLocal = !!service.image;
 
                   if (isMulti) {

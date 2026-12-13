@@ -57,6 +57,31 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
     expect(deck).toContain('onTurn((index + step + count) % count)');
   });
 
+  it('the deck swipes: a sideways drag throws the top card, an up-or-down drag still scrolls the page (owner, 2026-12-13: "bigger and swipeable, like a swipe stack fan")', () => {
+    expect(deck).toContain('Gesture.Pan()');
+    expect(deck).toContain('.activeOffsetX([-12, 12])');
+    expect(deck).toContain('.failOffsetY([-12, 12])');
+    expect(deck).toContain('touchAction="pan-y"');
+    // Left brings the next card, right the one before.
+    expect(deck).toContain('fling(e.translationX < 0 ? 1 : -1)');
+    // Each new top card starts square on the deck.
+    expect(deck).toContain('<TopCard key={index}');
+    // The arrows throw it too, rather than swapping it in place.
+    expect(deck).toContain('throwTop.current ? throwTop.current(step) : turn(step)');
+  });
+
+  it('the cards behind fan out either side and close up as the top card is pulled away', () => {
+    expect(deck).toMatch(/const NEAR = \{ tilt: -\d+, shift: -\d+, scale: 0\.\d+ \}/);
+    expect(deck).toMatch(/const FAR = \{ tilt: \d+, shift: \d+, scale: 0\.\d+ \}/);
+    expect(deck).toContain('interpolate(pull.value, [0, 1], [NEAR.tilt, 0])');
+  });
+
+  it("the deck's photo stands tall, and a card with several photos shows the first rather than a row to swipe", () => {
+    expect(list).toContain('height: Math.round(serviceWideImageWidth * DECK_PHOTO_RATIO)');
+    expect(list).toContain('const isMulti = (service.images?.length ?? 0) > 1 && !serviceDeck;');
+    expect(preview).toContain('deck && styles.deckThumb');
+  });
+
   it("the board keeps Table's columns but not its headings, and its letters stay white whatever the page", () => {
     expect(list).toMatch(/const serviceColumns = serviceTable \|\| serviceBoard\b/);
     expect(list).toMatch(/\{\(serviceTable \|\| serviceHeadline\) && services\.length > 0 \? \(\s*<View style=\{\[styles\.tableHeader/);
