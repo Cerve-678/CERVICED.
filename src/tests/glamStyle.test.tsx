@@ -95,6 +95,15 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     expect(messaged).toBe(true);
   });
 
+  it("keeps Glam's service boxes rounded like its capsules when Card Shape is Square (owner, 2026-12-13)", () => {
+    const fs = jest.requireActual<typeof import('fs')>('fs');
+    const path = jest.requireActual<typeof import('path')>('path');
+    const page = fs.readFileSync(path.join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
+    expect(page).toContain('squareCards && !glamCapsuleBoxes && styles.squareCard');
+    const preview = fs.readFileSync(path.join(__dirname, '../features/providers/ProfileStylePreview.tsx'), 'utf8');
+    expect(preview).toContain('squareCards && !(pageStyle.serviceLayout === "glamRows" && pageStyle.policies === "glamCapsules") && styles.square');
+  });
+
   it("Custom's Square Boxes put each policy in the same square ink-outlined box as Glam's services (owner, 2026-12-10)", () => {
     const root = render(
       <StyledPolicyList
