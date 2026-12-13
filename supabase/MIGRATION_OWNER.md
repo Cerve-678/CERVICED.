@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/chat-shows-what-you-know (Claude, 2026-12-13) — 20261213120000_chat_cards, applying
+OWNER:  (none)
 ```
+
+### Applied 2026-12-13 (chat cards, provider_messages read-only)
+
+20261213120000_chat_cards.sql — applied 2026-12-13 on the owner's "apply and merge", via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row. Lock taken first (#1210). Live max `20261209100000` re-checked immediately before; the November locks on #415/#420 are stale (many migrations applied above them since). The CI Database job passed `supabase/tests/database/chat_cards.sql` on the branch, and a forced-rollback dry run of the exact file (md5 `11ddb109…`) returned DRYRUN_OK with live max unchanged. Verified live: version recorded (live max); `provider_messages.kind`/`ref_id` exist; its only policy is "Participants read conversation messages" (SELECT); `send_provider_conversation_card` and `get_conversation_cards` are SECURITY DEFINER, executable by authenticated, not anon; 4 triggers intact; still in the realtime publication; 48 existing messages, all `kind = 'text'`.
 
 ### Applied 2026-12-09 (the check-in's loyalty card line)
 
