@@ -94,7 +94,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
   | 'blur' | 'arc' | 'letterhead' | 'headline';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'plans' | 'glam' | 'maison';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison';
 export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
@@ -218,6 +218,9 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   // Owner, 2026-12-10: picked from the new service layout mockups (7 and 9).
   { key: 'zigzag', name: 'Zigzag', description: 'A bigger photo each, swapping sides row by row' },
   { key: 'table', name: 'Table', description: 'No photos: the name, time and price in columns' },
+  // Owner, 2026-12-13: "add 8 and 10 from service looks to custom" (the same mockups).
+  { key: 'deck', name: 'Card Deck', description: 'One card at a time with its photo, the rest stacked behind' },
+  { key: 'letterBoard', name: 'Letter Board', description: 'No photos: white capitals on a black board in a wooden frame' },
   // Owner, 2026-12-10: Arc's services.
   { key: 'plans', name: 'Price Plans', description: 'Side by side like price plans, a pill to book' },
   // Owner, 2026-12-10: Glam's services.
@@ -481,6 +484,8 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   rows: { serviceLayout: 'backdropRows', buttonShape: 'outline' }, // Backdrop
   zigzag: { serviceLayout: 'zigzag', buttonShape: 'outline' },
   table: { serviceLayout: 'priceTable', buttonShape: 'textLink' },
+  deck: { serviceLayout: 'deck' },
+  letterBoard: { serviceLayout: 'letterBoard', buttonShape: 'textLink' },
   plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
   glam: { serviceLayout: 'glamRows', buttonShape: 'softBox' }, // Glam
   maison: { serviceLayout: 'maisonMenu', buttonShape: 'maisonBox' }, // Maison

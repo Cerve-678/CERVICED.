@@ -598,6 +598,8 @@ export const discover = {
   'discover.page.tableService': 'Service',
   'discover.page.tableTime': 'Time',
   'discover.page.tablePrice': 'Price',
+  'discover.page.deckPrevious': 'Previous service',
+  'discover.page.deckNext': 'Next service',
   'discover.page.byAppointment': 'By appointment',
   'discover.page.byAppointmentWhat': '{what} by appointment',
   'discover.page.spotlightWorkOver': 'The work',
