@@ -365,8 +365,8 @@ export function ProfileStylePreview({
   const blockBook = pageStyle.buttonShape === "block";
   // Desktop: rows in a window, a small chrome pill.
   const osRows = pageStyle.serviceLayout === "osRows";
-  // Headline: no photos, the name in Anton capitals.
-  const headlineRows = pageStyle.serviceLayout === "headlineRows";
+  // Headline: no photos, Table's columns in its own capitals.
+  const headlineTable = pageStyle.serviceLayout === "headlineTable";
   const statementRows = pageStyle.serviceLayout === "statementRows";
   const glamRows = pageStyle.serviceLayout === "glamRows";
   const hazeMenu = pageStyle.serviceLayout === "hazeMenu";
@@ -382,7 +382,8 @@ export function ProfileStylePreview({
   // Custom's Letter Board: Table's columns without the headings, in white
   // condensed capitals on a black board in a wooden frame.
   const board = pageStyle.serviceLayout === "letterBoard";
-  const columns = priceTable || board;
+  // Headline's services are Table's columns too, in its own capitals.
+  const columns = priceTable || board || headlineTable;
   const signpostBook = pageStyle.buttonShape === "signpostPill";
   // Spotlight: no photos, the name in a serif.
   const satinMenu = pageStyle.serviceLayout === "satinMenu";
@@ -711,11 +712,11 @@ export function ProfileStylePreview({
           {services.length > 2 ? <View pointerEvents="none" style={[styles.deckBack, styles.deckBackFar, { backgroundColor: withAlpha(accent, 0.18) }]} /> : null}
           <View pointerEvents="none" style={[styles.deckBack, styles.deckBackNear, { backgroundColor: withAlpha(accent, 0.3) }]} />
         </>
-      ) : null}{priceTable ? (
+      ) : null}{priceTable || headlineTable ? (
         <View style={[styles.tableHeader, { borderBottomColor: serviceInk.text }]}>
-          <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }]}>{tr('discover.page.tableService')}</Text>
-          <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tableTime')}</Text>
-          <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
+          <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }, headlineTable && styles.headlineHeading]}>{headlineTable ? `${tr('discover.page.tableService').toUpperCase()}.` : tr('discover.page.tableService')}</Text>
+          <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }, headlineTable && styles.headlineHeading]}>{headlineTable ? `${tr('discover.page.tableTime').toUpperCase()}.` : tr('discover.page.tableTime')}</Text>
+          <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }, headlineTable && styles.headlineHeading]}>{headlineTable ? `${tr('discover.page.tablePrice').toUpperCase()}.` : tr('discover.page.tablePrice')}</Text>
           <View style={styles.tableBook} />
         </View>
       ) : null}{(deck ? [0] : services.length > 0 ? services.map((_, index) => index) : [0, 1]).map(index => (
@@ -734,7 +735,7 @@ export function ProfileStylePreview({
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || headlineRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -750,9 +751,9 @@ export function ProfileStylePreview({
                 {zigzag ? <Text style={[styles.zigzagNumber, { color: accent }]}>{`0${index + 1}`}</Text> : null}
                 {columns ? (
                   <View style={styles.menuRow}>
-                    <Text style={[styles.serviceName, styles.tableHeadingName, { color: serviceInk.text }, bodyFont, board && styles.boardName]} numberOfLines={1}>{board ? services[index].name.toUpperCase() : services[index].name}</Text>
-                    <Text style={[styles.tableTime, { color: serviceInk.sub }, bodyFont, board && styles.boardTime]} numberOfLines={1}>{board ? formatDurationMinutes(services[index].minutes).toUpperCase() : formatDurationMinutes(services[index].minutes)}</Text>
-                    <Text style={[styles.tablePrice, { color: serviceInk.text }, bodyFont, board && styles.boardName]}>{previewPrice(services[index].price)}</Text>
+                    <Text style={[styles.serviceName, styles.tableHeadingName, { color: serviceInk.text }, bodyFont, board && styles.boardName, headlineTable && styles.headlineName]} numberOfLines={1}>{board || headlineTable ? services[index].name.toUpperCase() : services[index].name}</Text>
+                    <Text style={[styles.tableTime, { color: serviceInk.sub }, bodyFont, board && styles.boardTime, headlineTable && styles.headlineLength]} numberOfLines={1}>{board || headlineTable ? formatDurationMinutes(services[index].minutes).toUpperCase() : formatDurationMinutes(services[index].minutes)}</Text>
+                    <Text style={[styles.tablePrice, { color: serviceInk.text }, bodyFont, board && styles.boardName, headlineTable && [styles.headlinePrice, { color: accent }]]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : pills ? (
                   <View style={styles.menuRow}>
@@ -780,7 +781,7 @@ export function ProfileStylePreview({
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
                 ) : (
-                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, headlineRows && styles.headlineName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || headlineRows || statementRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : services[index].name}</Text>
+                  <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont, spotlight && styles.spotlightName, specs && styles.specName, looks && styles.lookName, contents && styles.contentsName, steps && styles.stepName, osRows && styles.stepName, works && styles.worksName, inkRows && styles.inkName, statementRows && styles.statementName, (glamRows || hazeMenu) && styles.glamName, satinMenu && styles.satinName, arcPlans && styles.arcName, bentoMenu && [styles.bentoName, { color: accent }], (blurRows || signposts) && styles.blurName]} numberOfLines={1}>{spotlight || specs || looks || inkRows || statementRows || arcPlans || bentoMenu || blurRows || signposts ? services[index].name.toUpperCase() : services[index].name}</Text>
                 )}
                 {columns ? null : (
                 <Text style={[styles.serviceMeta, { color: serviceInk.sub }, bodyFont, specs && styles.specMeta, contents && styles.contentsMeta]} numberOfLines={1}>
@@ -1314,7 +1315,11 @@ const styles = StyleSheet.create({
   bookBlurText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 13 },
   bookSoftBox: { borderRadius: 7 },
   statementName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 18 },
-  headlineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 24, marginVertical: -3, letterSpacing: 0.2 },
+  // Headline's table, as on the profile: Anton names and prices, League Gothic headings.
+  headlineName: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
+  headlineLength: { fontSize: 9, letterSpacing: 1.2 },
+  headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 15, lineHeight: 19 },
+  headlineHeading: { fontFamily: "LeagueGothic-Regular", fontWeight: "400", fontSize: 14, letterSpacing: 1.2, textTransform: "none" },
   inkName: { fontFamily: "Archivo-ExtraBold", fontSize: 12, letterSpacing: 0.2 },
   worksNumber: { fontFamily: "Jura-VariableFont_wght", fontSize: 11 },
   worksName: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 17 },

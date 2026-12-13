@@ -1780,7 +1780,7 @@ describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
 describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking site" videos)', () => {
   it('has its own top, titles and service rows, used by no other fixed style', () => {
     const headline = getPageStyle('headline');
-    const own = { hero: 'headlineTop', heading: 'headlineCaps', serviceLayout: 'headlineRows' } as const;
+    const own = { hero: 'headlineTop', heading: 'headlineCaps', serviceLayout: 'headlineTable' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(headline[part as keyof typeof headline]).toBe(value);
       for (const other of PAGE_STYLES.filter(s => s.key !== 'headline')) {
