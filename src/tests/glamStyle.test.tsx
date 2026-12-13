@@ -33,7 +33,7 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
   it('outlines and glows its service boxes in the same colour as its policy capsules (owner, 2026-12-13)', () => {
     for (const [accent, sheet] of [['#E9799F', '#050505'], ['#000000', '#000000'], ['#B04A68', '#FFFFFF']] as const) {
       const service = serviceCardSurface(getPageStyle('glam'), { card: sheet, accent, sheet });
-      expect(service).toMatchObject({ borderColor: glamLine(accent, sheet), shadowColor: glamLine(accent, sheet), overflow: 'visible' });
+      expect(service).toMatchObject({ borderColor: glamLine(accent, sheet), shadowColor: glamLine(accent, sheet), overflow: 'visible', borderRadius: 22 });
       expect(service?.shadowOpacity).toBeGreaterThan(0);
     }
   });
