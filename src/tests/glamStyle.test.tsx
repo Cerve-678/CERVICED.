@@ -27,7 +27,15 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     expect(glam.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.glamHoursContact).map(s => s.key)).toEqual(['glam']);
     expect(policiesBringOwnSurface(glam)).toBe(true);
-    expect(serviceCardSurface(glam, { card: '#FFFFFF', accent: '#E9799F', sheet: '#050505' })).toMatchObject({ borderWidth: 1.5, backgroundColor: 'transparent' });
+    expect(serviceCardSurface(glam, { card: '#FFFFFF', accent: '#E9799F', sheet: '#050505' })).toMatchObject({ borderWidth: 2, backgroundColor: 'transparent' });
+  });
+
+  it('outlines and glows its service boxes in the same colour as its policy capsules (owner, 2026-12-13)', () => {
+    for (const [accent, sheet] of [['#E9799F', '#050505'], ['#000000', '#000000'], ['#B04A68', '#FFFFFF']] as const) {
+      const service = serviceCardSurface(getPageStyle('glam'), { card: sheet, accent, sheet });
+      expect(service).toMatchObject({ borderColor: glamLine(accent, sheet), shadowColor: glamLine(accent, sheet), overflow: 'visible' });
+      expect(service?.shadowOpacity).toBeGreaterThan(0);
+    }
   });
 
   it('uses their colour, or the pink of the page it is after when theirs is a neutral or lost on the page', () => {
@@ -98,7 +106,7 @@ describe('Glam (owner, 2026-12-09, after the Style & Grace Acuity site)', () => 
     // Written as they are, not in Glam's small capitals.
     expect(root.getByText('Deposit')).toBeTruthy();
     const box = StyleSheet.flatten(root.getByText('Deposit').parent?.parent?.props['style']);
-    const service = serviceCardSurface(getPageStyle('glam'), { card: '#050505', accent: '#E9799F', sheet: '#050505' });
+    const service = serviceCardSurface({ ...getPageStyle('custom'), serviceLayout: 'glamRows', policies: 'glamBoxes' }, { card: '#050505', accent: '#E9799F', sheet: '#050505' });
     expect(box).toMatchObject({ borderWidth: service?.borderWidth, borderColor: service?.borderColor, borderRadius: 0 });
   });
 });
