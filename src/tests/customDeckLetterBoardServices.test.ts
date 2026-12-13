@@ -1,0 +1,70 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import {
+  CUSTOM_SERVICE_LAYOUTS,
+  DEFAULT_CUSTOM_CHOICES,
+  customPageStyle,
+  encodeCustomChoices,
+  parseCustomChoices,
+  withPart,
+} from '../constants/customPageStyle';
+import { serviceCardSurface } from '../features/providers/ProfilePageStyle';
+
+const page = join(__dirname, '..', 'features', 'providers', 'page');
+const list = readFileSync(join(page, 'ProviderPageServices.tsx'), 'utf8');
+const deck = readFileSync(join(page, 'ServiceDeck.tsx'), 'utf8');
+const preview = readFileSync(join(__dirname, '..', 'features', 'providers', 'ProfileStylePreview.tsx'), 'utf8');
+
+describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add 8 and 10 from service looks to custom")', () => {
+  it('offers both under Services, and keeps Table as it was', () => {
+    const keys = CUSTOM_SERVICE_LAYOUTS.map(o => o.key);
+    expect(keys).toEqual(expect.arrayContaining(['deck', 'letterBoard', 'table']));
+    const table = customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'table'));
+    expect(table.serviceLayout).toBe('priceTable');
+    expect(table.buttonShape).toBe('textLink');
+  });
+
+  it('Card Deck lays services out as a deck, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'deck');
+    expect(customPageStyle(choices).serviceLayout).toBe('deck');
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it('Letter Board lays services out on the board with a text-link Book, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'letterBoard');
+    const style = customPageStyle(choices);
+    expect(style.serviceLayout).toBe('letterBoard');
+    expect(style.buttonShape).toBe('textLink');
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it("the deck's top card is solid, so the cards tilted behind it don't show through, whatever surface Custom picked", () => {
+    const style = customPageStyle({ ...withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'deck'), surface: 'open' });
+    expect(serviceCardSurface(style, { card: 'rgba(255,255,255,0.5)', accent: '#8C4A50', sheet: '#F6F1EC' })).toMatchObject({
+      backgroundColor: '#F6F1EC',
+    });
+  });
+
+  it("the board's lines have no card or rule of their own", () => {
+    const style = customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'letterBoard'));
+    const surface = serviceCardSurface(style, { card: '#FFFFFF', accent: '#8C4A50', sheet: '#F6F1EC' });
+    expect(surface).toMatchObject({ backgroundColor: 'transparent', borderWidth: 0 });
+    expect(surface).not.toHaveProperty('borderBottomWidth');
+  });
+
+  it('the deck shows one card at a time and turns round past either end', () => {
+    expect(list).toContain('renderServiceCard(services[deckIndex]!, deckIndex)');
+    expect(deck).toContain('onTurn((index + step + count) % count)');
+  });
+
+  it("the board keeps Table's columns but not its headings, and its letters stay white whatever the page", () => {
+    expect(list).toContain('const serviceColumns = serviceTable || serviceBoard;');
+    expect(list).toMatch(/\{serviceTable && services\.length > 0 \? \(\s*<View style=\{\[styles\.tableHeader/);
+    expect(list).toContain('if (serviceBoard) return { ...SV, text: BOARD.letters');
+  });
+
+  it('both show in the Branding preview', () => {
+    expect(preview).toContain('const deck = pageStyle.serviceLayout === "deck";');
+    expect(preview).toContain('const board = pageStyle.serviceLayout === "letterBoard";');
+  });
+});

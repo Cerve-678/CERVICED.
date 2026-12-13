@@ -589,6 +589,8 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.tableService': 'Service',
   'discover.page.tableTime': 'Dauer',
   'discover.page.tablePrice': 'Preis',
+  'discover.page.deckPrevious': 'Vorheriger Service',
+  'discover.page.deckNext': 'Nächster Service',
   'discover.page.byAppointment': 'Nach Vereinbarung',
   'discover.page.byAppointmentWhat': '{what} nach Vereinbarung',
   'discover.page.spotlightWorkOver': 'Die Arbeiten',

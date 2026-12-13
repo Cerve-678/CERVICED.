@@ -2008,6 +2008,16 @@ export function serviceCardSurface(
     // Custom's Table: each service a line of the table on the page, a fine rule under it.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: 1, borderBottomColor: sheetInk(colours.sheet).border, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "letterBoard") {
+    // Custom's Letter Board: each service a line of letters on the board, no card of its own.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
+  if (style.serviceLayout === "deck") {
+    // Custom's Card Deck: the front card is solid, so the two tilted behind it
+    // don't show through, with a fine edge in case it matches the page.
+    const card = isSolidHex(colours.card) ? colours.card : colours.sheet;
+    return { ...flat, backgroundColor: card, borderWidth: 1, borderColor: sheetInk(card).border, borderRadius: 22, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "arcPlans") {
     // Arc: three across like price plans, each a card with a fine edge.
     return { ...flat, backgroundColor: arcCardColour(colours.sheet), borderWidth: 1, borderColor: withAlpha(sheetInk(colours.sheet).text, 0.18), borderRadius: 8, marginBottom: 0, elevation: 0 };
