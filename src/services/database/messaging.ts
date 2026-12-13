@@ -15,6 +15,29 @@ export interface DbProviderMessage {
   content: string;
   created_at: string;
   read_at: string | null;
+  /** 'text', or a card pointing at a booking or a service (20261213120000).
+   *  Optional so a row from before that migration still reads as text. */
+  kind?: ChatMessageKind;
+  ref_id?: string | null;
+}
+
+export type ChatMessageKind = "text" | "service" | "booking";
+export type ChatCardKind = Exclude<ChatMessageKind, "text">;
+
+/** What a card in a chat shows, read live (get_conversation_cards). */
+export interface ChatCardDetails {
+  messageId: string;
+  kind: ChatCardKind;
+  refId: string;
+  title: string | null;
+  bookingDate: string | null;
+  bookingTime: string | null;
+  bookingStatus: string | null;
+  price: number | null;
+  priceMax: number | null;
+  durationMinutes: number | null;
+  /** False when the service was taken off, or the booking can't be read. */
+  available: boolean;
 }
 
 /** Find an existing conversation or create one. Returns the conversation ID. */
@@ -60,7 +83,7 @@ export async function getConversationMessages(
 ): Promise<DbProviderMessage[]> {
   const { data, error } = await supabase
     .from("provider_messages")
-    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at")
+    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at, kind, ref_id")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(Math.trunc(limit), 1), 200));
@@ -110,6 +133,57 @@ export async function sendProviderMessage(params: {
     .single();
   if (error) throw error;
   return data as DbProviderMessage;
+}
+
+/** Share a booking or a service into a conversation as a card. The database
+ *  checks it belongs to these two people and writes the message's text from
+ *  the real row; a refusal arrives as a P0001 guard message. */
+export async function sendConversationCard(params: {
+  conversationId: string;
+  kind: ChatCardKind;
+  refId: string;
+}): Promise<DbProviderMessage> {
+  const { data, error } = await supabase
+    .rpc("send_provider_conversation_card", {
+      p_conversation_id: params.conversationId,
+      p_kind: params.kind,
+      p_ref_id: params.refId,
+    })
+    .single();
+  if (error) throw error;
+  return data as DbProviderMessage;
+}
+
+/** The details every card in `messageIds` shows, in one call. Only the two
+ *  people in the conversation get an answer. */
+export async function getConversationCards(
+  conversationId: string,
+  messageIds: string[],
+): Promise<ChatCardDetails[]> {
+  if (messageIds.length === 0) return [];
+  const { data, error } = await supabase.rpc("get_conversation_cards", {
+    p_conversation_id: conversationId,
+    p_message_ids: messageIds.slice(0, 200),
+  });
+  if (error) throw error;
+  type Row = {
+    message_id: string; kind: ChatCardKind; ref_id: string; title: string | null;
+    booking_date: string | null; booking_time: string | null; booking_status: string | null;
+    price: number | null; price_max: number | null; duration_minutes: number | null; available: boolean;
+  };
+  return ((data ?? []) as Row[]).map((row) => ({
+    messageId: row.message_id,
+    kind: row.kind,
+    refId: row.ref_id,
+    title: row.title,
+    bookingDate: row.booking_date,
+    bookingTime: row.booking_time,
+    bookingStatus: row.booking_status,
+    price: row.price === null ? null : Number(row.price),
+    priceMax: row.price_max === null ? null : Number(row.price_max),
+    durationMinutes: row.duration_minutes,
+    available: row.available,
+  }));
 }
 
 /** Update the inbox preview after a message has been accepted by RLS. The

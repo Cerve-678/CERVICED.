@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### Applied 2026-12-13 (chat cards, provider_messages read-only)
+
+20261213120000_chat_cards.sql — applied 2026-12-13 on the owner's "apply and merge", via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row. Lock taken first (#1210). Live max `20261209100000` re-checked immediately before; the November locks on #415/#420 are stale (many migrations applied above them since). The CI Database job passed `supabase/tests/database/chat_cards.sql` on the branch, and a forced-rollback dry run of the exact file (md5 `11ddb109…`) returned DRYRUN_OK with live max unchanged. Verified live: version recorded (live max); `provider_messages.kind`/`ref_id` exist; its only policy is "Participants read conversation messages" (SELECT); `send_provider_conversation_card` and `get_conversation_cards` are SECURITY DEFINER, executable by authenticated, not anon; 4 triggers intact; still in the realtime publication; 48 existing messages, all `kind = 'text'`.
+
 ### Applied 2026-12-09 (the check-in's loyalty card line)
 
 20261209100000_check_in_loyalty_line.sql — applied 2026-12-09 on the owner's "appy and merge", via `supabase db query --linked -f`, in one transaction with its ledger row. Lock taken first; live max `20261208230000` and the md5 guard on `process_post_appt_check_ins()` (`65477876…`) re-checked immediately before; the file matched main (#1140) byte for byte and had passed the CI Database job. No live dry run. Verified live: version recorded (live max), `loyalty_check_in_line(uuid, uuid, text)` exists with no EXECUTE for anon or authenticated, `process_post_appt_check_ins` still SECURITY DEFINER, calls the helper, and is not executable by anon or authenticated. 2 loyalty cards live at apply time. `supabase/tests/database/check_in_loyalty_line.sql` pins it in CI.

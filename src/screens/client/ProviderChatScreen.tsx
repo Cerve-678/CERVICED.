@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -38,7 +38,29 @@ import {
   ProviderAddressPolicy,
   ClientBookingSummary,
   subscribeToConversationMessages,
+  getProviderBySlug,
+  getMyBookingsWithProvider,
+  type ChatBooking,
 } from "../../services/databaseService";
+import { mapProviderProfileData } from "../../features/providers/profileMapper";
+import type { ProviderProfileData } from "../../features/providers/profileTypes";
+import { buildPolicyDisplayRows, type PolicyDisplayData } from "../../utils/policyDisplay";
+import {
+  chatAnswersFor,
+  hasChatInfo,
+  nextChatBooking,
+  servicePriceLine,
+  type AnswerableChip,
+  type ChatAnswer,
+} from "../../features/messaging/chatContext";
+import {
+  ChatAnswerSheet,
+  ChatBookingStrip,
+  ChatCardBubble,
+  ChatInfoRow,
+  ProviderInfoSheet,
+} from "../../features/messaging/ChatContextViews";
+import { isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
 import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
 import { toUserMessageAllowingDbGuard } from "../../utils/userFacingError";
@@ -50,14 +72,13 @@ import { useTranslation, tr } from "../../i18n";
 
 type Props = NativeStackScreenProps<HomeStackParamList, "ProviderChat">;
 
-interface Message {
-  id: string;
-  conversation_id: string;
-  sender_id: string;
-  sender_type: "user" | "provider";
-  content: string;
-  created_at: string;
-  read_at: string | null;
+type Message = DbProviderMessage;
+
+interface Prompt {
+  label: string;
+  text: string;
+  /** Set when the provider may already have answered this in their own words. */
+  answers?: AnswerableChip;
 }
 
 export default function ProviderChatScreen({ navigation, route }: Props) {
@@ -150,6 +171,59 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
       .then(setAddressSettings)
       .catch((err) => logger.error('[ProviderChat] address policy load failed:', err));
   }, [providerDbId]);
+
+  // What the chat already knows: the provider's own words (FAQs, Key
+  // Information, Aftercare, Custom sections, policy) from the same cached
+  // profile read their page uses, and the bookings between the two of them.
+  // Both are extras: if either fails, the chat still works as plain messages.
+  const [providerPage, setProviderPage] = useState<ProviderProfileData | null>(null);
+  const [chatBookings, setChatBookings] = useState<ChatBooking[]>([]);
+  useEffect(() => {
+    if (!providerDbId) return;
+    let cancelled = false;
+    setProviderPage(null);
+    setChatBookings([]);
+    getProviderBySlug(providerDbId)
+      .then((row) => { if (!cancelled && row) setProviderPage(mapProviderProfileData(row)); })
+      .catch((err) => logger.error('[ProviderChat] provider page load failed:', err));
+    getMyBookingsWithProvider(providerDbId)
+      .then((rows) => { if (!cancelled) setChatBookings(rows); })
+      .catch((err) => logger.error('[ProviderChat] bookings load failed:', err));
+    return () => { cancelled = true; };
+  }, [providerDbId]);
+
+  const nextBooking = useMemo(() => nextChatBooking(chatBookings), [chatBookings]);
+  const ownSections = useMemo(() => providerPage?.ownSections ?? {}, [providerPage]);
+  // The policy the client agreed to when they booked, when there is a booking
+  // to come (#1097); otherwise the policy on the provider's page today. The
+  // same rows their page and the booking page draw.
+  // Only with consent on record: a few old rows carry a snapshot with no
+  // policy_accepted_at, and a snapshot alone is not "you agreed to".
+  const snapshot = nextBooking?.policy_snapshot ?? null;
+  const agreedPolicy =
+    nextBooking?.policy_accepted_at && snapshot && Object.keys(snapshot).length > 0 ? snapshot : null;
+  const policyRows = useMemo(() => {
+    if (agreedPolicy) return buildPolicyDisplayRows(agreedPolicy as PolicyDisplayData);
+    if (!providerPage) return [];
+    return buildPolicyDisplayRows(providerPage.bookingPolicies, providerPage.cancellationNoticeHours, {
+      linkOnly: providerPage.isLinkOnly,
+    });
+  }, [agreedPolicy, providerPage]);
+  const showInfo = hasChatInfo(ownSections, policyRows);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [answerFor, setAnswerFor] = useState<{ answers: ChatAnswer[]; text: string } | null>(null);
+
+  const shareableServices = useMemo((): ShareableService[] => {
+    if (!providerPage || providerPage.isLinkOnly) return [];
+    const seen = new Set<string>();
+    const list: ShareableService[] = [];
+    for (const service of Object.values(providerPage.categories).flat()) {
+      if (seen.has(service.dbId)) continue;
+      seen.add(service.dbId);
+      list.push({ id: service.dbId, name: service.name, line: servicePriceLine(service.price, null, null) });
+    }
+    return list;
+  }, [providerPage]);
 
   // Get or create conversation
   useEffect(() => {
@@ -299,7 +373,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   // in a template; they use the booking-scoped address flow instead.
   const isMobileProvider = addressSettings?.business_type === "mobile";
 
-  const enquiryPrompts = [
+  const enquiryPrompts: Prompt[] = [
     {
       label: t('clientAccount.chat.prompt.serviceQuestion'),
       text: t('clientAccount.chat.promptText.serviceQuestion', { name: providerName }),
@@ -307,6 +381,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     {
       label: t('clientAccount.chat.prompt.pricePackages'),
       text: t('clientAccount.chat.promptText.pricePackages', { name: providerName }),
+      answers: 'pricePackages',
     },
     {
       label: t('clientAccount.chat.prompt.availability'),
@@ -315,16 +390,19 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     {
       label: t('clientAccount.chat.prompt.beforeBook'),
       text: t('clientAccount.chat.promptText.beforeBook', { name: providerName }),
+      answers: 'beforeBook',
     },
     {
       label: t('clientAccount.chat.prompt.patchTest'),
       text: t('clientAccount.chat.promptText.patchTest', { name: providerName }),
+      answers: 'patchTest',
     },
     {
       label: isMobileProvider ? t('clientAccount.chat.prompt.travelArea') : t('clientAccount.chat.prompt.locationAccess'),
       text: isMobileProvider
         ? t('clientAccount.chat.promptText.travelArea', { name: providerName })
         : t('clientAccount.chat.promptText.locationAccess', { name: providerName }),
+      answers: isMobileProvider ? 'travelArea' : 'locationAccess',
     },
     {
       label: t('clientAccount.chat.prompt.suitable'),
@@ -336,7 +414,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     },
   ];
 
-  const conversationPrompts = [
+  const conversationPrompts: Prompt[] = [
     {
       label: t('clientAccount.chat.prompt.hello'),
       text: t('clientAccount.chat.promptText.hello', { name: providerName }),
@@ -348,6 +426,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     {
       label: t('clientAccount.chat.prompt.reschedule'),
       text: t('clientAccount.chat.promptText.reschedule', { name: providerName }),
+      answers: 'reschedule',
     },
     {
       label: t('clientAccount.chat.prompt.runningLate'),
@@ -362,18 +441,22 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
       text: isMobileProvider
         ? t('clientAccount.chat.promptText.addressAccess', { name: providerName })
         : t('clientAccount.chat.promptText.locationAccessBooking', { name: providerName }),
+      answers: isMobileProvider ? 'addressAccess' : 'locationAccess',
     },
     {
       label: t('clientAccount.chat.prompt.payment'),
       text: t('clientAccount.chat.promptText.payment', { name: providerName }),
+      answers: 'payment',
     },
     {
       label: t('clientAccount.chat.prompt.cancelBooking'),
       text: t('clientAccount.chat.promptText.cancelBooking', { name: providerName }),
+      answers: 'cancelBooking',
     },
     {
       label: t('clientAccount.chat.prompt.aftercare'),
       text: t('clientAccount.chat.promptText.aftercare', { name: providerName }),
+      answers: 'aftercare',
     },
     {
       label: t('clientAccount.chat.prompt.thankYou'),
@@ -382,6 +465,43 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   ];
 
   const quickPrompts = promptMode === "enquiry" ? enquiryPrompts : conversationPrompts;
+
+  // A chip the provider has already answered shows their answer first; the
+  // client can still ask. Otherwise it drafts the message as before.
+  const onPromptPress = (prompt: Prompt) => {
+    const answers = prompt.answers ? chatAnswersFor(prompt.answers, ownSections, policyRows) : [];
+    if (answers.length > 0) setAnswerFor({ answers, text: prompt.text });
+    else setInputText(prompt.text);
+  };
+
+  const routeNames = navigation.getState()?.routeNames ?? [];
+  const canOpenBooking = routeNames.includes("BookingDetail");
+  const openBooking = useCallback(
+    (bookingId: string) => navigation.navigate("BookingDetail", { bookingId }),
+    [navigation],
+  );
+  const openService = useCallback(
+    (serviceId: string) => navigation.navigate("ProviderProfile", { providerId: providerDbId, openServiceId: serviceId }),
+    [navigation, providerDbId],
+  );
+
+  const cards = useChatCards(conversationId, messages);
+  const onCardSent = useCallback((inserted: DbProviderMessage) => {
+    setMessages((prev) => (prev.find((m) => m.id === inserted.id) ? prev : [...prev, inserted]));
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
+  }, []);
+  const onShareError = useCallback(
+    (message: string) => Alert.alert(t('clientAccount.chat.messageNotSent'), message),
+    [t],
+  );
+  const share = useChatShare({
+    conversationId,
+    side: "client",
+    bookings: chatBookings,
+    services: shareableServices,
+    onSent: onCardSent,
+    onError: onShareError,
+  });
 
   // A navigator can reuse this component for another provider. Never render a
   // stale thread while the next conversation is being resolved.
@@ -465,6 +585,22 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
             </Text>
           )}
           <View style={[styles.row, isUser ? styles.rowRight : styles.rowLeft]}>
+            {isCardMessage(item) && item.ref_id ? (
+              <ChatCardBubble
+                kind={item.kind === "service" ? "service" : "booking"}
+                fallbackText={item.content}
+                details={cards[item.id]}
+                mine={isUser}
+                side="client"
+                otherName={providerName}
+                onPress={
+                  item.kind === "service"
+                    ? () => openService(item.ref_id!)
+                    : canOpenBooking ? () => openBooking(item.ref_id!) : undefined
+                }
+                onLongPress={isUser ? undefined : () => confirmReportMessage(item.id)}
+              />
+            ) : (
             <TouchableOpacity
               activeOpacity={0.8}
               disabled={isUser}
@@ -489,11 +625,12 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                 {item.content}
               </Text>
             </TouchableOpacity>
+            )}
           </View>
         </View>
       );
     },
-    [messages, OP, confirmReportMessage],
+    [messages, OP, confirmReportMessage, cards, providerName, openService, openBooking, canOpenBooking],
   );
 
   if (loading) {
@@ -512,6 +649,15 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
         onLayout={measureKeyboardArea}
       >
         <KeyboardDismissView style={{ flex: 1 }} extraOffset={keyboardAreaTop}>
+          {nextBooking ? (
+            <ChatBookingStrip
+              booking={nextBooking}
+              side="client"
+              otherName={providerName}
+              onPress={canOpenBooking ? () => openBooking(nextBooking.id) : undefined}
+            />
+          ) : null}
+          {showInfo ? <ChatInfoRow providerName={providerName} onPress={() => setInfoOpen(true)} /> : null}
           <FlatList
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
@@ -598,7 +744,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                     styles.quickPrompt,
                     { backgroundColor: OP.surface, borderColor: OP.border },
                   ]}
-                  onPress={() => setInputText(prompt.text)}
+                  onPress={() => onPromptPress(prompt)}
                   activeOpacity={0.75}
                 >
                   <Text style={[styles.quickPromptText, { color: OP.accentText }]}>
@@ -624,6 +770,16 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
               },
             ]}
           >
+            {conversationId ? (
+              <TouchableOpacity
+                style={[styles.shareBtn, { borderColor: OP.border }]}
+                onPress={share.open}
+                activeOpacity={0.75}
+                accessibilityLabel={tr('shared.chat.share.a11y')}
+              >
+                <Ionicons name="add" size={20} color={OP.accentText} />
+              </TouchableOpacity>
+            ) : null}
             <TextInput
               style={[
                 styles.input,
@@ -794,6 +950,25 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
         </KeyboardDismissView>
       </View>
       <FloatingActionSheet {...chatMenu} />
+      <FloatingActionSheet {...share.sheet} />
+      <ProviderInfoSheet
+        visible={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        providerName={providerName}
+        sections={ownSections}
+        policyRows={policyRows}
+        policyIsAgreed={!!agreedPolicy}
+      />
+      <ChatAnswerSheet
+        visible={answerFor !== null}
+        providerName={providerName}
+        answers={answerFor?.answers ?? []}
+        onAskAnyway={() => {
+          if (answerFor) setInputText(answerFor.text);
+          setAnswerFor(null);
+        }}
+        onClose={() => setAnswerFor(null)}
+      />
       <DialogHost />
     </ThemedBackground>
   );
@@ -876,6 +1051,14 @@ const styles = StyleSheet.create({
     fontFamily: "Jura-VariableFont_wght",
     fontSize: 14,
     maxHeight: 120,
+  },
+  shareBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: "center",
+    justifyContent: "center",
   },
   sendBtn: {
     width: 42,

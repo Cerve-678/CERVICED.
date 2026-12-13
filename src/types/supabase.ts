@@ -3429,7 +3429,9 @@ export type Database = {
           conversation_id: string
           created_at: string | null
           id: string
+          kind: string
           read_at: string | null
+          ref_id: string | null
           sender_id: string
           sender_type: string
         }
@@ -3439,7 +3441,9 @@ export type Database = {
           conversation_id: string
           created_at?: string | null
           id?: string
+          kind?: string
           read_at?: string | null
+          ref_id?: string | null
           sender_id: string
           sender_type: string
         }
@@ -3448,7 +3452,9 @@ export type Database = {
           conversation_id?: string
           created_at?: string | null
           id?: string
+          kind?: string
           read_at?: string | null
+          ref_id?: string | null
           sender_id?: string
           sender_type?: string
         }
@@ -6219,6 +6225,22 @@ export type Database = {
           reason: string
         }[]
       }
+      get_conversation_cards: {
+        Args: { p_conversation_id: string; p_message_ids: string[] }
+        Returns: {
+          available: boolean
+          booking_date: string
+          booking_status: string
+          booking_time: string
+          duration_minutes: number
+          kind: string
+          message_id: string
+          price: number
+          price_max: number
+          ref_id: string
+          title: string
+        }[]
+      }
       get_conversation_block_state: {
         Args: { p_conversation_id: string | null }
         Returns: boolean
@@ -7218,6 +7240,20 @@ export type Database = {
           p_type: string | null
         }
         Returns: number
+      }
+      send_provider_conversation_card: {
+        Args: { p_conversation_id: string; p_kind: string; p_ref_id: string }
+        Returns: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          kind: string
+          read_at: string
+          ref_id: string
+          sender_id: string
+          sender_type: string
+        }[]
       }
       send_provider_conversation_message: {
         Args: { p_content: string | null; p_conversation_id: string | null }

@@ -7,7 +7,7 @@ tags: [screen, provider]
 **Registered route(s):** `ProviderConversation`
 
 ## → Navigates to
-- _— none —_
+- [[ProviderBookingDetailScreen\|BookingDetail]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]

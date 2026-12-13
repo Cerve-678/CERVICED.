@@ -269,4 +269,17 @@ export const clientAccount: AreaCatalog<typeof en> = {
   'clientAccount.chat.blocked':
     'Du hast {name} blockiert. Ihr könnt euch hier beide keine Nachrichten schicken.',
   'clientAccount.chat.unblock': 'Entsperren',
+  "clientAccount.chat.info.row": "FAQs und Richtlinien von {name}",
+  "clientAccount.chat.info.title": "Von {name}",
+  "clientAccount.chat.info.subtitle": "In eigenen Worten, von der Seite.",
+  "clientAccount.chat.info.keyInfo": "Wichtige Infos",
+  "clientAccount.chat.info.faqs": "FAQs",
+  "clientAccount.chat.info.policy": "Richtlinien",
+  "clientAccount.chat.info.agreedPolicy": "Die Richtlinie, der du zugestimmt hast",
+  "clientAccount.chat.info.aftercare": "Nachpflege",
+  "clientAccount.chat.info.readMore": "Mehr lesen",
+  "clientAccount.chat.info.readLess": "Weniger anzeigen",
+  "clientAccount.chat.answer.title": "Was {name} dazu sagt",
+  "clientAccount.chat.answer.ask": "Trotzdem fragen",
+  "clientAccount.chat.answer.done": "Danke, das hilft",
 };
