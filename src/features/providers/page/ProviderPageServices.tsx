@@ -471,6 +471,9 @@ function ProviderPageServicesInner({
   const serviceStatement = pageStyle.serviceLayout === "statementRows";
   // Glam: no photos, each service in a box outlined in the ink.
   const serviceGlam = pageStyle.serviceLayout === "glamRows";
+  // Glam's service boxes are drawn like its policy capsules, rounded in their
+  // colour, so Card Shape's Square leaves them as the capsules (owner, 2026-12-13).
+  const glamCapsuleBoxes = serviceGlam && pageStyle.policies === "glamCapsules";
   // Bento: each service in full in its own rounded outlined tile.
   const serviceBento = pageStyle.serviceLayout === "bentoMenu";
   // Spotlight: no photos, the name in a serif, the price in italic in the accent.
@@ -639,7 +642,7 @@ function ProviderPageServicesInner({
               serviceSurfaceStyle,
               capsuleServices && capsuleServiceSurface(adaptiveAccentColor, OP.bg, OP.card, serviceIndex),
               serviceInsertCards && insertCardTilt(serviceIndex),
-              squareCards && styles.squareCard,
+              squareCards && !glamCapsuleBoxes && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
               serviceTonal && styles.tonalCard,
               serviceStatement && serviceIndex === services.length - 1 && { borderBottomWidth: 2, borderBottomColor: TV.text },
