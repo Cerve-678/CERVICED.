@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -31,7 +31,16 @@ import {
   updateConversationLastMessage,
   DbProviderMessage,
   subscribeToConversationMessages,
+  getMyBookingsWithClient,
+  getMyProviderServices,
+  getMyProviderProfile,
+  getIntakeFormsByBooking,
+  type ChatBooking,
 } from '../../services/databaseService';
+import { nextChatBooking, servicePriceLine } from '../../features/messaging/chatContext';
+import { resolveDepositMode } from '../../utils/depositPolicy';
+import { ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
+import { isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
 import { formatShortDate, formatTime12 } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
@@ -42,20 +51,12 @@ import { useTranslation } from '../../i18n';
 
 type Props = NativeStackScreenProps<ProviderHomeStackParamList, 'ProviderConversation'>;
 
-interface Message {
-  id: string;
-  conversation_id: string;
-  sender_id: string;
-  sender_type: 'user' | 'provider';
-  content: string;
-  created_at: string;
-  read_at: string | null;
-}
+type Message = DbProviderMessage;
 
 export default function ProviderConversationScreen({ navigation, route }: Props) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  const { conversationId, clientName } = route.params;
+  const { conversationId, clientName, clientUserId } = route.params;
   // Use the shared provider palette from the theme context so this screen obeys
   // light/dark mode the same way every other provider surface does, instead of a
   // hand-rolled OL/OD copy that could drift from the canonical palette.
@@ -96,6 +97,83 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
       hideSub.remove();
     };
   }, []);
+
+  // What the chat already knows about this client: the bookings between you
+  // (the next one pinned above the thread, with its patch test and form), and
+  // your services and bookings to share as cards. Extras: if a read fails the
+  // chat still works as plain messages.
+  const [chatBookings, setChatBookings] = useState<ChatBooking[]>([]);
+  const [myServices, setMyServices] = useState<ShareableService[]>([]);
+  const [isLinkOnly, setIsLinkOnly] = useState(false);
+  const [takesDepositInApp, setTakesDepositInApp] = useState(false);
+  const [formsWaiting, setFormsWaiting] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!clientUserId) return;
+    let cancelled = false;
+    getMyBookingsWithClient(clientUserId)
+      .then((rows) => { if (!cancelled) setChatBookings(rows); })
+      .catch((err) => logger.error('[ProviderConversation] bookings load failed:', err));
+    return () => { cancelled = true; };
+  }, [clientUserId]);
+  useEffect(() => {
+    getMyProviderServices()
+      .then((rows) => setMyServices(rows.map((service) => ({
+        id: service.id,
+        name: service.name,
+        line: servicePriceLine(service.price, service.price_max, service.duration_minutes),
+      }))))
+      .catch((err) => logger.error('[ProviderConversation] services load failed:', err));
+    getMyProviderProfile()
+      .then((profile) => {
+        const linkOnly = profile?.booking_mode === 'external' && !!profile?.external_booking_url;
+        setIsLinkOnly(linkOnly);
+        // Same rule as the client's booking sheet: a deposit is taken only
+        // through the app's own checkout, with payouts on, under a policy
+        // that asks for one.
+        const mode = resolveDepositMode(profile?.booking_policies ?? null);
+        setTakesDepositInApp(
+          !linkOnly && profile?.stripe_payouts_enabled === true && (mode === 'deposit_required' || mode === 'client_choice'),
+        );
+      })
+      .catch((err) => logger.error('[ProviderConversation] profile load failed:', err));
+  }, []);
+  const nextBooking = useMemo(() => nextChatBooking(chatBookings), [chatBookings]);
+  const nextBookingId = nextBooking?.id ?? null;
+  useEffect(() => {
+    setFormsWaiting(null);
+    if (!nextBookingId) return;
+    let cancelled = false;
+    getIntakeFormsByBooking(nextBookingId)
+      .then((forms) => {
+        if (cancelled || forms.length === 0) return;
+        setFormsWaiting(forms.some((form) => form.status === 'pending'));
+      })
+      .catch((err) => logger.error('[ProviderConversation] forms load failed:', err));
+    return () => { cancelled = true; };
+  }, [nextBookingId]);
+
+  const routeNames = navigation.getState()?.routeNames ?? [];
+  const canOpenBooking = routeNames.includes('BookingDetail');
+  const openBooking = useCallback(
+    (bookingId: string) => navigation.navigate('BookingDetail', { bookingId }),
+    [navigation],
+  );
+  const cards = useChatCards(conversationId, messages);
+  const onCardSent = useCallback((inserted: DbProviderMessage) => {
+    setMessages((prev) => (prev.find((m) => m.id === inserted.id) ? prev : [...prev, inserted]));
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
+  }, []);
+  const onShareError = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const share = useChatShare({
+    conversationId,
+    side: 'provider',
+    bookings: chatBookings,
+    // A link-only provider's services are booked on their own site, so a
+    // card that opens them here would lead nowhere.
+    services: isLinkOnly ? [] : myServices,
+    onSent: onCardSent,
+    onError: onShareError,
+  });
 
   useEffect(() => {
     getMyProviderMessageTemplates()
@@ -195,15 +273,25 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
     { label: tr('providerBusiness.conversation.prompt.onMyWay'), text: 'On my way now — see you shortly!' },
     { label: tr('providerBusiness.conversation.prompt.runningLate'), text: 'Sorry, I\'m running a little behind — I\'ll be there as soon as I can and will keep you posted.' },
     { label: tr('providerBusiness.conversation.prompt.reschedule'), text: 'Would you like to reschedule? Let me know a few days/times that work for you.' },
-    { label: tr('providerBusiness.conversation.prompt.patchTest'), text: 'Quick reminder — this service needs a patch test at least 48 hours before your appointment. Let me know if you\'d like to arrange one.' },
+    // No number of hours: how far ahead is the provider's own rule, not ours.
+    { label: tr('providerBusiness.conversation.prompt.patchTest'), text: 'Quick reminder: this service needs a patch test before your appointment. Let me know when suits you to come in for one.' },
     { label: tr('providerBusiness.conversation.prompt.aftercare'), text: 'Thanks for booking in! I\'ll send over your aftercare notes after the appointment.' },
-    { label: tr('providerBusiness.conversation.prompt.deposit'), text: 'To secure this slot I\'ll need a deposit — I\'ll send payment details shortly.' },
     { label: tr('providerBusiness.conversation.prompt.priceCheck'), text: 'Thanks for asking — let me confirm the price for you and get right back.' },
     { label: tr('providerBusiness.conversation.prompt.parking'), text: 'Just so you know, here\'s some info on parking/access for your appointment.' },
     { label: tr('providerBusiness.conversation.prompt.mobile'), text: 'I travel to clients for this service — happy to come to you if that\'s easier.' },
     { label: tr('providerBusiness.conversation.prompt.thankYou'), text: 'Thank you so much — really appreciate it!' },
     { label: tr('providerBusiness.conversation.prompt.cantMake'), text: 'Unfortunately I\'m not able to make this one — really sorry for the short notice. Let me help find another time.' },
   ];
+  // A deposit is only ever taken by the app's own checkout when the client
+  // books, never by sending payment details in a chat (CLAUDE.md, Security).
+  // Offered only to a provider whose checkout actually takes one; for anyone
+  // else (no deposit, payouts off, link-only) the line would be untrue.
+  if (takesDepositInApp) {
+    defaultPrompts.push({
+      label: tr('providerBusiness.conversation.prompt.deposit'),
+      text: 'The deposit is taken here in the app when you book, so there\'s no need to send it another way.',
+    });
+  }
   const quickPrompts = savedTemplates.length > 0
     ? savedTemplates.map(template => ({ label: template.label, text: template.content }))
     : defaultPrompts;
@@ -227,6 +315,18 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
           </Text>
         )}
         <View style={[styles.row, isMine ? styles.rowRight : styles.rowLeft]}>
+          {isCardMessage(item) && item.ref_id ? (
+            <ChatCardBubble
+              kind={item.kind === 'service' ? 'service' : 'booking'}
+              fallbackText={item.content}
+              details={cards[item.id]}
+              mine={isMine}
+              side="provider"
+              otherName={clientName}
+              onPress={item.kind === 'booking' && canOpenBooking ? () => openBooking(item.ref_id!) : undefined}
+              onLongPress={isMine ? undefined : () => confirmReportMessage(item.id)}
+            />
+          ) : (
           <TouchableOpacity
             activeOpacity={0.8}
             disabled={isMine}
@@ -243,10 +343,11 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
               {item.content}
             </Text>
           </TouchableOpacity>
+          )}
         </View>
       </View>
     );
-  }, [messages, OP, confirmReportMessage]);
+  }, [messages, OP, confirmReportMessage, cards, clientName, canOpenBooking, openBooking]);
 
   // The custom header is inside this root; its height is already in the
   // avoiding view's measured y position. Adding it again doubles the gap.
@@ -293,6 +394,15 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
       <KeyboardDismissView
         style={{ flex: 1 }}
       >
+        {nextBooking ? (
+          <ChatBookingStrip
+            booking={nextBooking}
+            side="provider"
+            otherName={clientName}
+            formsWaiting={formsWaiting}
+            onPress={canOpenBooking ? () => openBooking(nextBooking.id) : undefined}
+          />
+        ) : null}
         <FlatList
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -353,6 +463,14 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
           borderTopColor: OP.border,
           paddingBottom: keyboardVisible ? 10 : tabBarHidden ? Math.max(insets.bottom, 10) : FLOATING_TAB_BAR_CLEARANCE,
         }]}>
+          <TouchableOpacity
+            style={[styles.shareBtn, { borderColor: OP.border }]}
+            onPress={share.open}
+            activeOpacity={0.75}
+            accessibilityLabel={tr('shared.chat.share.a11y')}
+          >
+            <Ionicons name="add" size={20} color={OP.accent} />
+          </TouchableOpacity>
           <TextInput
             style={[styles.input, { backgroundColor: OP.surface, color: OP.text, borderColor: OP.border }]}
             value={inputText}
@@ -380,6 +498,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         )}
       </KeyboardDismissView>
       <FloatingActionSheet {...chatMenu} />
+      <FloatingActionSheet {...share.sheet} />
       <DialogHost />
     </View>
   );
@@ -398,6 +517,14 @@ const styles = StyleSheet.create({
   blockedBtn: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   blockedBtnText: { fontSize: 13, fontWeight: '600' },
   fill: { flex: 1 },
+  shareBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   center: { justifyContent: 'center', alignItems: 'center' },
   header: {
     flexDirection: 'row',

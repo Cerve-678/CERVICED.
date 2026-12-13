@@ -191,6 +191,15 @@ the keys switch to live.**
 | Provider rebooking nudge dedupe | ⚠️ written, unapplied | `process_rebooking_nudges()` skips when the client has an active maintenance item for that provider + last service |
 | Profile tab "For You" section + "N due" badge | ✅ | `UserProfileScreen`, `useMaintenanceDueCount` |
 
+### Client ↔ provider messaging
+
+| Feature | Status | Where |
+|---|---|---|
+| Next appointment pinned above the thread (both sides) | ✅ code (2026-12-13), not device-run | `ChatBookingStrip` in `src/features/messaging/ChatContextViews.tsx`; `getMyBookingsWithProvider` / `getMyBookingsWithClient` in `database/bookings.ts`; `nextChatBooking` in `features/messaging/chatContext.ts`. The client sees money taken through checkout only; the provider sees patch test and form status |
+| Provider's FAQs, Key Information, Aftercare, Custom sections and policy in the client's chat | ✅ code (2026-12-13), not device-run | `ChatInfoRow` → `ProviderInfoSheet`. The policy shown is the one frozen on the client's next booking (#1097) when there is one, else the page's live policy, both via `buildPolicyDisplayRows` |
+| Prompt chips answer first | ✅ code (2026-12-13), not device-run | `chatAnswersFor` matches a chip to the provider's own FAQ, Custom section or policy line; `ChatAnswerSheet` shows it with "Ask anyway" |
+| Booking and service cards | ✅ code (2026-12-13), not device-run | `provider_messages.kind` + `ref_id`, `send_provider_conversation_card` (checks the booking or service belongs to the chat and writes the text itself) and `get_conversation_cards` (migration `20261213120000_chat_cards.sql`, test `supabase/tests/database/chat_cards.sql`). The same migration made `provider_messages` read-only to signed-in users; every write goes through the SECURITY DEFINER send functions |
+
 ### AI (Becca)
 
 | Feature | Status | Where |

@@ -188,6 +188,113 @@ export async function getMyLatestCompletedBooking(): Promise<BookingWithAddOns |
   return ((data ?? [])[0] as BookingWithAddOns | undefined) ?? null;
 }
 
+/** bookings.status as the database stores it (bookings_status_check), less
+ *  'on_hold', which neither chat read returns. */
+export type ChatBookingStatus =
+  | "pending"
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "no_show"
+  | "provider_no_show";
+
+/** One appointment between the two people in a chat: what the booking strip
+ *  at the top of the thread and "Share a booking" need, and nothing more. No
+ *  address on either side. */
+export interface ChatBooking {
+  id: string;
+  service_name_snapshot: string;
+  booking_date: string;
+  booking_time: string;
+  status: ChatBookingStatus;
+  /** What went through the app's checkout, platform fee included. Never a
+   *  balance paid in person. Only "taken" when payment_status says charged. */
+  amount_paid: number;
+  payment_status: string | null;
+  /** When the client accepted policy_snapshot at checkout. NULL on a few old
+   *  rows that have a snapshot but no recorded consent: never read a snapshot
+   *  alone as "agreed" (LEGAL-COMPLIANCE-NOTES §2). Client side only. */
+  policy_accepted_at: string | null;
+  /** The policy the client agreed to when they booked (#1097). Client side only. */
+  policy_snapshot: Record<string, unknown> | null;
+  /** Whether the booked service asks for a patch test. Provider side only. */
+  patch_test_required: boolean | null;
+}
+
+const CHAT_BOOKINGS_LIMIT = 20;
+
+/** The signed-in client's bookings with one provider, newest first, for the
+ *  chat with that provider. Reads the gated client_bookings view, filtered to
+ *  the client's own rows (see getMyBookings for why the filter is needed). */
+export async function getMyBookingsWithProvider(providerId: string): Promise<ChatBooking[]> {
+  const {
+    data: { user },
+  } = await getSessionUser();
+  if (!user) return [];
+
+  const { data, error } = await supabase
+    .from("client_bookings") // gated view, client-side only — see getMyBookings
+    .select("id, service_name_snapshot, booking_date, booking_time, status, amount_paid, payment_status, policy_snapshot, policy_accepted_at")
+    .eq("user_id", user.id)
+    .eq("provider_id", providerId)
+    .order("booking_date", { ascending: false })
+    .order("booking_time", { ascending: false })
+    .limit(CHAT_BOOKINGS_LIMIT);
+
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id as string,
+    service_name_snapshot: row.service_name_snapshot as string,
+    booking_date: row.booking_date as string,
+    booking_time: row.booking_time as string,
+    status: row.status as ChatBookingStatus,
+    amount_paid: Number(row.amount_paid ?? 0),
+    payment_status: (row.payment_status as string | null) ?? null,
+    policy_snapshot: (row.policy_snapshot as Record<string, unknown> | null) ?? null,
+    policy_accepted_at: (row.policy_accepted_at as string | null) ?? null,
+    patch_test_required: null,
+  }));
+}
+
+/** The signed-in provider's bookings with one client, newest first, for the
+ *  chat with that client. Their own rows only (provider_id is theirs). */
+export async function getMyBookingsWithClient(clientUserId: string): Promise<ChatBooking[]> {
+  const providerId = (await getMyProviderProfile())?.id;
+  if (!providerId) return [];
+
+  // The provider reading their own bookings (provider_id is theirs), so the
+  // has_gone_live rule for client-facing provider reads doesn't apply.
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("id, service_name_snapshot, booking_date, booking_time, status, amount_paid, payment_status, services ( patch_test_required )")
+    .eq("provider_id", providerId)
+    .eq("user_id", clientUserId)
+    .neq("status", "on_hold")
+    .order("booking_date", { ascending: false })
+    .order("booking_time", { ascending: false })
+    .limit(CHAT_BOOKINGS_LIMIT);
+
+  if (error) throw error;
+  return (data ?? []).map((row) => {
+    // A to-one embed can come back as an object or a one-item array.
+    const embed: unknown = row.services;
+    const service = (Array.isArray(embed) ? embed[0] : embed) as { patch_test_required?: boolean } | null | undefined;
+    return {
+      id: row.id,
+      service_name_snapshot: row.service_name_snapshot,
+      booking_date: row.booking_date,
+      booking_time: row.booking_time,
+      status: row.status as ChatBookingStatus,
+      amount_paid: Number(row.amount_paid ?? 0),
+      payment_status: row.payment_status ?? null,
+      policy_snapshot: null,
+      policy_accepted_at: null,
+      patch_test_required: service?.patch_test_required ?? null,
+    };
+  });
+}
+
 /**
  * Look up a provider's UUID by display_name (used at checkout to get provider_id).
  *

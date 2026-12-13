@@ -235,6 +235,8 @@ export {
   getMyUpcomingBookedSpans,
   getOlderBookings,
   getMyLatestCompletedBooking,
+  getMyBookingsWithProvider,
+  getMyBookingsWithClient,
   getProviderIdByDisplayName,
   isSlotTaken,
   getProviderBookings,
@@ -265,6 +267,8 @@ export {
 export type {
   RawBooking,
   ClientBookedSpan,
+  ChatBooking,
+  ChatBookingStatus,
   ProviderBookingLiveUpdate,
   ProviderConversationWithClient,
   ProviderEnquirySummary,
@@ -597,9 +601,14 @@ export {
   sendProviderMessage,
   updateConversationLastMessage,
   sendConversationQuickReply,
+  sendConversationCard,
+  getConversationCards,
 } from "./database/messaging";
 export type {
   DbProviderMessage,
+  ChatMessageKind,
+  ChatCardKind,
+  ChatCardDetails,
 } from "./database/messaging";
 export {
   getBeccaSessions,
