@@ -578,12 +578,12 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.statementBook, { backgroundColor: ink }]} />
           </View>
         );
-      case 'headlineRows':
-        // Headline: a condensed caps name, the price beside it, a fine rule under.
+      case 'headlineTable':
+        // Headline: a caps name and its price in their colour, a fine rule under, as a line of the table.
         return (
           <View style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.2), paddingBottom: 3 }]}>
             <View style={[mini.bar, { flex: 1, height: 5, backgroundColor: withAlpha(ink, 0.75) }]} />
-            <View style={[mini.bar, mini.menuPrice, { height: 5, backgroundColor: withAlpha(ink, 0.75) }]} />
+            <View style={[mini.bar, mini.menuPrice, { height: 5, backgroundColor: accent }]} />
           </View>
         );
       case 'menu':

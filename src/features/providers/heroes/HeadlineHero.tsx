@@ -1,7 +1,7 @@
 // src/features/providers/heroes/HeadlineHero.tsx
 //
 // The Headline page style (pageStyles hero 'headlineTop', heading
-// 'headlineCaps', serviceLayout 'headlineRows'), from the "POV: I designed
+// 'headlineCaps', serviceLayout 'headlineTable'), from the "POV: I designed
 // your booking site" videos the owner sent on 2026-12-04 ("Stacy's NAILS.").
 // The top reads like a magazine headline: the last word of the name enormous
 // in Anton capitals with a full stop, the rest of the name written across it
