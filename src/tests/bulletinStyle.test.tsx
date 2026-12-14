@@ -4,7 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } from '../constants/pageStyles';
 import { policiesBringOwnSurface, serviceCardSurface, StyledPolicyList, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  BulletinHero, BulletinPills, BulletinReminders, BulletinThankYou, BulletinTitle,
+  BulletinFacts, BulletinHero, BulletinPills, BulletinThankYou, BulletinTitle,
   bulletinBoxBold, bulletinHours, bulletinKicker, bulletinStrip,
 } from '../features/providers/heroes/BulletinHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
@@ -79,14 +79,16 @@ describe('Bulletin (owner, 2026-12-14, after the Lamin Label Acuity page)', () =
     expect(onPress).toHaveBeenCalled();
   });
 
-  it('shows each group of facts under its letter, and keeps every group', () => {
+  it('puts each group of facts in an outlined pill under its name, two across, and keeps every group', () => {
     const groups = [
       { label: 'Payment', chips: ['Card'] }, { label: 'Languages', chips: ['English', 'French'] },
       { label: 'Team', chips: ['Solo'] }, { label: 'Accessibility', chips: ['Step-free'] }, { label: 'Credentials', chips: ['Insured (self-declared)'] },
     ];
-    const reminders = render(<BulletinReminders groups={groups} ink="#0E0E0E" sub="#3F3F3F" page="#FFFFFF" />);
-    for (const group of groups) expect(reminders.getByText(group.label.toUpperCase())).toBeTruthy();
-    expect(reminders.getByText('English, French')).toBeTruthy();
+    const facts = render(<BulletinFacts groups={[...groups, { label: 'Specialities', chips: ['', ' '] }]} ink="#0E0E0E" sub="#3F3F3F" page="#FFFFFF" />);
+    for (const group of groups) expect(facts.getByText(group.label.toUpperCase())).toBeTruthy();
+    expect(facts.getByText('English, French')).toBeTruthy();
+    // A group with nothing in it is left out rather than drawn as an empty pill.
+    expect(facts.queryByText('SPECIALITIES')).toBeNull();
   });
 
   it('signs off THANK YOU for Booking, pointing back up at the services', () => {

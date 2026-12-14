@@ -8,11 +8,12 @@
 // tiled edge to edge, two across and one beside a square that holds "ABOUT"
 // huge in thin capitals, the name in italic under it and their About in
 // small capitals. Titles (heading 'mosaicCaps') are thin geometric capitals,
-// a one-word title spaced right out ("S E R V I C E S"). The policies, then
-// the contact and hours (the flag `mosaicPage`), are one table three across
+// a one-word title spaced right out ("S E R V I C E S"). The policies, the
+// hours and the contact (the flag `mosaicPage`) are each a table three across
 // under a fine rule with upright rules between the columns (policies
 // 'mosaicTable'). Services are numbered tiles two across (serviceLayout
-// 'mosaicTiles') with a small outlined BOOK (button 'mosaicBox').
+// 'mosaicTiles') with a small outlined BOOK (button 'mosaicBox'); a tile with
+// no photo shows the service's initials in ABOUT's thin capitals.
 
 import React, { useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
@@ -73,6 +74,20 @@ export function mosaicHours(hours: string): string {
 /** "Tuesday – Wednesday" → "Tue–Wed", in the same spirit. */
 export function mosaicDays(label: string): string {
   return label.split(/\s*[-–]\s*/).map(day => day.slice(0, 3)).join("–");
+}
+
+/** A service tile with no photo shows the service's initials: the first
+ *  letter of its first two words ("Classic Full Set" → "CF"), passing over
+ *  "&" and the like (owner, 2026-12-14: "for empty images it should have the
+ *  initials"). */
+export function mosaicInitials(serviceName: string): string {
+  return serviceName
+    .split(/\s+/)
+    .map(word => word.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word.charAt(0).toUpperCase())
+    .join("");
 }
 
 /** Which photo sits where: the top two side by side, and the one beside the
@@ -165,6 +180,9 @@ export function MosaicHero({
 }
 
 /** Thin geometric capitals, centred; a title of one word spaced right out. */
+/** The initials' look, for a service tile with no photo. */
+export const MOSAIC_INITIALS_STYLE = { fontFamily: "Jost-Light", fontSize: 54, lineHeight: 64, letterSpacing: 4, paddingLeft: 4 } as const;
+
 export function MosaicTitle({
   section,
   custom,
@@ -213,19 +231,16 @@ export function MosaicTable({
   ink,
   sub,
   rule,
-  ruleTop = true,
 }: {
   cells: readonly MosaicCell[];
   ink: string;
   sub: string;
   rule: string;
-  /** The fine rule over the table; off where it carries on from the one above. */
-  ruleTop?: boolean;
 }) {
   const rows: MosaicCell[][] = [];
   for (let i = 0; i < cells.length; i += 3) rows.push(cells.slice(i, i + 3));
   return (
-    <View style={[styles.table, ruleTop && { borderTopWidth: 1, borderTopColor: rule }]}>
+    <View style={[styles.table, { borderTopWidth: 1, borderTopColor: rule }]}>
       {rows.map((row, r) => (
         <View key={row.map(cell => cell.key).join("|") || String(r)} style={styles.tableRow}>
           {[0, 1, 2].map(c => {

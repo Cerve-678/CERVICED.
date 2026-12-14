@@ -5,7 +5,7 @@
 
 #generated
 
-**5338 functions** across **808 files**.
+**5339 functions** across **808 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -382,7 +382,7 @@
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · BlurCyclePhoto · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · **nextBlurPhoto** · onLayout
 - `BlushHero.tsx` — **blushColours** · **blushFilled** · **blushHasMoney** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · go · next · onLayout · onScroll · paper · **tornPaper**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
-- `BulletinHero.tsx` — **bulletinBoxBold** · **BulletinHero** · **bulletinHours** · **bulletinKicker** · **BulletinPills** · **BulletinReminders** · **bulletinStrip** · **BulletinThankYou** · **BulletinTitle** · open
+- `BulletinHero.tsx` — **bulletinBoxBold** · **BulletinFacts** · **BulletinHero** · **bulletinHours** · **bulletinKicker** · **BulletinPills** · **bulletinStrip** · **BulletinThankYou** · **BulletinTitle** · open
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
 - `CapsuleHero.tsx` — **CapsuleHero** · **capsuleInk** · **capsuleTones**
 - `ChromeHero.tsx` — channel · **chromeGlow** · **ChromeHero** · **glowShadow** · **neonHue** · px
@@ -408,7 +408,7 @@
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
-- `MosaicHero.tsx` — **mosaicAboutSize** · **mosaicDays** · **MosaicHero** · **mosaicHours** · **mosaicRule** · **MosaicTable** · **mosaicTiles** · **MosaicTitle** · **mosaicTopLine** · onSquare · photo
+- `MosaicHero.tsx` — **mosaicAboutSize** · **mosaicDays** · **MosaicHero** · **mosaicHours** · **mosaicInitials** · **mosaicRule** · **MosaicTable** · **mosaicTiles** · **MosaicTitle** · **mosaicTopLine** · onSquare · photo
 - `NameLineHero.tsx` — **NameLineHero**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle

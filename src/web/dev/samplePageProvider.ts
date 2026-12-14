@@ -42,7 +42,7 @@ export function samplePageProvider(pageStyle: PageStyleKey): ProviderProfileData
     profile_theme: encodeThemeKey('app', undefined, DEFAULT_HERO_FINISH, DEFAULT_CARD_SHAPE, pageStyle),
     instagram: 'halo.lash',
     years_experience: '10',
-    specialties: ['Classic sets', 'Wispy hybrids', 'Brow lamination'],
+    specialties: ['Classic sets', 'Wispy hybrids', 'Brow lamination'].map(specialty => ({ specialty })),
     preferred_payment_methods: ['card'],
     booking_policies: { cancelNotice: '48', depositRequired: true, depositType: 'fixed', depositAmount: '15' },
     services: [

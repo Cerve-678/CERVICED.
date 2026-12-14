@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } from '../constants/pageStyles';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, StyledPolicyList, type PageStylePalette } from '../features/providers/ProfilePageStyle';
-import { MosaicHero, MosaicTable, mosaicAboutSize, mosaicDays, mosaicHours, mosaicTiles, mosaicTopLine } from '../features/providers/heroes/MosaicHero';
+import { MosaicHero, MosaicTable, mosaicAboutSize, mosaicDays, mosaicHours, mosaicInitials, mosaicTiles, mosaicTopLine } from '../features/providers/heroes/MosaicHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
 const palette = (background: string): PageStylePalette => ({
@@ -94,5 +94,14 @@ describe('Mosaic opening hours', () => {
     expect(mosaicDays('Monday')).toBe('Mon');
     expect(mosaicHours('10:00am - 6:00pm')).toBe('10am–6pm');
     expect(mosaicHours('9:30am - 4:00pm')).toBe('9:30am–4pm');
+  });
+});
+
+describe('Mosaic service tiles with no photo', () => {
+  it("show the service's initials, passing over & and the like", () => {
+    expect(mosaicInitials('Classic full set')).toBe('CF');
+    expect(mosaicInitials('Tint & shape')).toBe('TS');
+    expect(mosaicInitials('Brows')).toBe('B');
+    expect(mosaicInitials('  ')).toBe('');
   });
 });

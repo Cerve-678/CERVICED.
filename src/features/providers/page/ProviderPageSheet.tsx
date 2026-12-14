@@ -902,13 +902,11 @@ function ProviderPageSheetInner({
                 onGetInTouch={onGetInTouch}
               />
             ) : pageStyle.mosaicPage ? (
-              // Mosaic: contact and hours as cells of its table, carrying the
-              // policy table on when they come straight after it.
+              // Mosaic: the hours and the ways in, each its own table under its own title.
               <ProviderMosaicHoursContact
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}
                 palette={orderedPalette}
-                continues={order[order.indexOf("hoursContact") - 1] === "policies" && hasProviderPolicyInfo(provider)}
                 onOpenLink={onContactLink}
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}

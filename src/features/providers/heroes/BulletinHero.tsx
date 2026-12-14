@@ -9,13 +9,14 @@
 // (their portrait when they have one), and their About slanted and centred.
 // Titles (heading 'bulletinLower') are the same heavy lowercase ("business
 // hours", "booking policies"), Policies' on the right. Hours and contact (the
-// flag `bulletinPage`) sit side by side, each line in a rounded outlined pill
-// with its day or kind in small capitals above it. Policies (policies
+// flag `bulletinPage`) sit side by side, their titles on one line and their
+// pills starting level under them, each line in a rounded outlined pill with
+// its day or kind in small capitals above it. Policies (policies
 // 'bulletinIcons') are thin icons four across; their own short lists are a
 // grid of square outlined boxes, bold and plain in turn (shortLineBoxes);
 // services (serviceLayout 'bulletinRows') are rounded outlined rows with an
-// ink Book pill; Additional Information is icons in solid circles split by
-// fine upright rules; and the page signs off with "THANK YOU" in tall serif
+// ink Book pill; Additional Information is the same outlined pills, two
+// across; and the page signs off with "THANK YOU" in tall serif
 // capitals with "for Booking" written through it in script.
 
 import React from "react";
@@ -38,7 +39,7 @@ export const BULLETIN_TITLES: Partial<Record<PageSectionKey, string>> = {
   contact: "contact info",
   policies: "booking policies",
   services: "services",
-  info: "good to know",
+  info: "additional info",
   reviews: "kind words",
   portfolio: "my work",
 };
@@ -190,7 +191,8 @@ export function BulletinPills({
   sub,
   page,
 }: {
-  title: React.ReactNode;
+  /** Left out where the titles sit in a row of their own over the columns. */
+  title?: React.ReactNode;
   lines: readonly BulletinPillLine[];
   ink: string;
   sub: string;
@@ -199,7 +201,7 @@ export function BulletinPills({
 }) {
   return (
     <View style={styles.pillColumn}>
-      {title}
+      {title ?? null}
       {lines.map(line => {
         const pill = (
           <View style={[styles.pill, { borderColor: ink, backgroundColor: page }]}>
@@ -221,10 +223,11 @@ export function BulletinPills({
   );
 }
 
-/** Additional Information: each group under a solid circle of the ink with
- *  its first letter, its name in small capitals, its chips under; fine
- *  upright rules between, four across. */
-export function BulletinReminders({
+/** Additional Information: each group's name in small capitals over its
+ *  words in an outlined pill, two across like the hours and contact, the
+ *  pills of a pair starting level. It replaced letters in solid circles
+ *  (owner, 2026-12-14: "i dont like the good to know section"). */
+export function BulletinFacts({
   groups,
   ink,
   sub,
@@ -235,23 +238,23 @@ export function BulletinReminders({
   sub: string;
   page: string;
 }) {
-  const rows: { label: string; chips: readonly string[] }[][] = [];
-  for (let at = 0; at < groups.length; at += 4) rows.push(groups.slice(at, at + 4));
+  const filled = groups.filter(group => group.chips.some(chip => chip.trim()));
+  const pairs: { label: string; chips: readonly string[] }[][] = [];
+  for (let at = 0; at < filled.length; at += 2) pairs.push(filled.slice(at, at + 2));
   return (
-    <View style={styles.reminders}>
-      {rows.map(row => (
-        <View key={row.map(group => group.label).join("|")} style={styles.reminderRow}>
-          {row.map((group, index) => (
-            <View key={group.label} style={[styles.reminder, index > 0 && [styles.reminderRule, { borderLeftColor: withAlpha(sub, 0.6) }]]}>
-              <View style={[styles.dot, { backgroundColor: ink }]}>
-                <Text style={[styles.dotText, { color: page }]}>{group.label.charAt(0).toUpperCase()}</Text>
+    <View style={styles.facts}>
+      {pairs.map(pair => (
+        <View key={pair.map(group => group.label).join("|")} style={styles.factRow}>
+          {pair.map(group => (
+            <View key={group.label} style={styles.fact}>
+              <Text style={[styles.over, { color: sub }]}>{group.label.toUpperCase()}</Text>
+              <View style={[styles.pill, { borderColor: ink, backgroundColor: page }]}>
+                <Text style={[styles.pillText, { color: ink }]}>{group.chips.filter(chip => chip.trim()).join(", ")}</Text>
               </View>
-              <Text style={[styles.reminderLabel, { color: sub }]}>{group.label.toUpperCase()}</Text>
-              <Text style={[styles.reminderText, { color: ink }]}>{group.chips.join(", ")}</Text>
             </View>
           ))}
-          {/* An unfilled row keeps its columns the width of a full one. */}
-          {Array.from({ length: 4 - row.length }, (_, gap) => <View key={`gap-${gap}`} style={styles.reminder} />)}
+          {/* A lone last group keeps the width of half a row. */}
+          {pair.length < 2 ? <View style={styles.fact} /> : null}
         </View>
       ))}
     </View>
@@ -300,14 +303,9 @@ const styles = StyleSheet.create({
   over: { marginTop: 9, marginBottom: 4, fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 12, letterSpacing: 0.8, textAlign: "center" },
   pill: { borderWidth: 1.4, borderRadius: 9, paddingVertical: 6, paddingHorizontal: 8, alignItems: "center" },
   pillText: { fontFamily: "Montserrat-Medium", fontSize: 11.5, lineHeight: 15, textAlign: "center" },
-  reminders: { gap: 16, marginTop: 4 },
-  reminderRow: { flexDirection: "row", alignItems: "flex-start" },
-  reminder: { flex: 1, alignItems: "center", gap: 5, paddingHorizontal: 4 },
-  reminderRule: { borderLeftWidth: 1.2 },
-  dot: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  dotText: { fontFamily: "Montserrat-ExtraBold", fontSize: 15, lineHeight: 19 },
-  reminderLabel: { fontFamily: "Montserrat-Medium", fontSize: 8.5, lineHeight: 11, letterSpacing: 0.4, textAlign: "center" },
-  reminderText: { fontFamily: "Montserrat-Medium", fontSize: 8.5, lineHeight: 12, textAlign: "center" },
+  facts: { gap: 4 },
+  factRow: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  fact: { flex: 1 },
   thanks: { alignItems: "center", paddingTop: 34, paddingBottom: 30 },
   thanksBig: { fontFamily: "BodoniModa-Regular", fontSize: 56, lineHeight: 62, letterSpacing: -1, textAlign: "center" },
   thanksScript: { fontFamily: "PinyonScript_400Regular", fontSize: 46, lineHeight: 64, marginTop: -26, textAlign: "center" },
