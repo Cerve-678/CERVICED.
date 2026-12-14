@@ -18,6 +18,7 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from '../../constants/pr
 import { signpostColours } from './heroes/SignpostHero';
 import { maisonColours } from './heroes/MaisonHero';
 import { tonalColours } from './heroes/TonalHero';
+import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
 import { capsuleTones } from './heroes/CapsuleHero';
@@ -199,6 +200,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   mosaic: { text: 'SERVICES' },
   cocoa: { text: 'Treatments' },
   bulletin: { text: 'services' },
+  blush: { text: 'SERVICES' },
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   spotlight: { lead: 'the', text: 'MENU' },
@@ -511,6 +513,20 @@ export const MiniProfile = React.memo(function MiniProfile({
             ))}
           </View>
         );
+      case 'blushBoxes': {
+        // Blush: boxes two across, filled and outlined in turn, a small pill in each.
+        const blush = blushColours(accent, sheet);
+        return (
+          <View style={mini.blushGrid}>
+            {[0, 1, 2, 3].map(i => (
+              <View key={i} style={[mini.blushBox, blushFilled(i) ? { backgroundColor: blush.card } : { borderWidth: 1.5, borderColor: blush.card }]}>
+                <View style={[mini.bar, { width: '60%', backgroundColor: blushFilled(i) ? blush.onCard : blush.title }]} />
+                <View style={[mini.blushPill, { backgroundColor: blushFilled(i) ? blush.onCard : blush.card }]} />
+              </View>
+            ))}
+          </View>
+        );
+      }
       case 'cocoaRounds':
         // Cocoa: on the cocoa band, round photos in cream rings swapping sides, a cream BOOK tab.
         return (
@@ -890,6 +906,11 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'blushCaps': {
+        // Blush: heavy capitals in their colour with a white glow.
+        const blush = blushColours(accent, sheet);
+        return <Text style={[mini.blushTitle, { color: blush.title, textShadowColor: blush.glow }]} numberOfLines={1}>{heading.text}</Text>;
+      }
       case 'bulletinLower':
         // Bulletin: heavy, tight lowercase on the left.
         return <Text style={[mini.bulletinTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1333,6 +1354,15 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
+          </View>
+        ) : style.hero === 'blushSlides' ? (
+          // Blush: a soft block of their colour, WELCOME big in white, dots.
+          <View style={[mini.blushHero, { backgroundColor: blushColours(accent, sheet).block }]}>
+            <Text style={mini.blushMark} numberOfLines={1}>NAME</Text>
+            <Text style={mini.blushWelcome} numberOfLines={1}>WELCOME</Text>
+            <View style={mini.blushDots}>
+              {[0, 1, 2].map(i => <View key={i} style={[mini.blushDot, i > 0 && { opacity: 0.45 }]} />)}
+            </View>
           </View>
         ) : style.hero === 'bulletinTop' ? (
           // Bulletin: the name in heavy lowercase, a photo beside a round one.
@@ -2110,6 +2140,15 @@ const mini = StyleSheet.create({
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
   mosaicRow: { flexDirection: 'row' },
   cocoaPhoto: { height: 30 },
+  blushHero: { alignSelf: 'stretch', alignItems: 'center', paddingVertical: 6, marginHorizontal: -8 },
+  blushMark: { fontFamily: 'Archivo-ExtraBold', fontSize: 8, lineHeight: 10, color: '#FFFFFF' },
+  blushWelcome: { fontFamily: 'Archivo-ExtraBold', fontSize: 17, lineHeight: 20, letterSpacing: -1, color: '#FFFFFF', marginTop: 2 },
+  blushDots: { flexDirection: 'row', gap: 3, marginTop: 3 },
+  blushDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#FFFFFF' },
+  blushTitle: { fontFamily: 'Archivo-ExtraBold', fontSize: 13, lineHeight: 16, letterSpacing: -0.7, textAlign: 'center', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 3 },
+  blushGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
+  blushBox: { width: '47%', borderRadius: 4, alignItems: 'center', gap: 3, paddingVertical: 5 },
+  blushPill: { width: 12, height: 5, borderRadius: 3 },
   bulletinHero: { alignSelf: 'stretch' },
   bulletinName: { fontFamily: 'Montserrat-ExtraBold', fontSize: 15, lineHeight: 15, letterSpacing: -0.8 },
   bulletinStrip: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },

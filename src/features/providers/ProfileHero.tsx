@@ -59,6 +59,7 @@ import { SignpostHero } from "./heroes/SignpostHero";
 import { MosaicHero } from "./heroes/MosaicHero";
 import { CocoaHero } from "./heroes/CocoaHero";
 import { BulletinHero } from "./heroes/BulletinHero";
+import { BlushHero } from "./heroes/BlushHero";
 import { MaisonHero } from "./heroes/MaisonHero";
 import { TonalHero } from "./heroes/TonalHero";
 import { LatteHero } from "./heroes/LatteHero";
@@ -1998,6 +1999,23 @@ function ProfileHeroLayoutBody({
           tick={tick}
           details={details}
           fontKey={pageStyle.titleFontKey}
+        />
+      );
+
+    case "blushSlides":
+      // Blush: a soft block of their colour with the name as a wordmark and
+      // slides they swipe: WELCOME, the name, each photo (heroes/BlushHero).
+      return (
+        <BlushHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          tick={tick}
+          details={details}
         />
       );
 
