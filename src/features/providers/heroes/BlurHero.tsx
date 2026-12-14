@@ -334,14 +334,23 @@ export function BlurHero({
 }
 
 /**
- * Their About split as the reference sets it: the first sentence in heavy
- * capitals, the rest light under it. One sentence is all heading.
+ * Their About split as the reference sets it: the first sentence big, the
+ * rest under it. A line break ends the first sentence too, so an About that
+ * opens "Welcome" on a line of its own leads with "Welcome" rather than
+ * running every paragraph together as the heading. One sentence is all
+ * heading. With `maxLead`, a first sentence longer than that isn't a heading
+ * at all: it all goes in the rest, which folds behind Read more (Tonal).
  */
-export function blurAboutParts(text: string | null | undefined): { lead: string; rest: string } {
+export function blurAboutParts(text: string | null | undefined, maxLead = Infinity): { lead: string; rest: string } {
   const whole = (text ?? "").trim();
-  const match = whole.match(/^(.+?[.!?])(\s+)([\s\S]+)$/);
-  if (!match) return { lead: whole, rest: "" };
-  return { lead: match[1]!.trim(), rest: match[3]!.trim() };
+  const sentence = whole.match(/^.+?[.!?](?=\s)/);
+  const lineBreak = whole.indexOf("\n");
+  const ends = [sentence ? sentence[0].length : -1, lineBreak].filter(at => at > 0);
+  const at = ends.length > 0 ? Math.min(...ends) : whole.length;
+  const lead = whole.slice(0, at).trim();
+  const rest = whole.slice(at).trim();
+  if (lead.length > maxLead) return { lead: "", rest: whole };
+  return { lead, rest };
 }
 
 /** Blur's About: a photo of them with a cross drawn on it, the words beside. */

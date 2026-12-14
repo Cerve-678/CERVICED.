@@ -27,6 +27,10 @@ interface ExpandableAboutTextProps {
    *  translates live when that feature is on. Previews of the provider's own
    *  draft (which may be placeholder copy) leave it off. */
   translate?: boolean;
+  /** The words on the link while closed and open: "More" and "Show Less"
+   *  unless the page style says otherwise (Tonal: "Read more", "Read less"). */
+  moreLabel?: string;
+  lessLabel?: string;
   /** Called after the text collapses, so the screen can bring the card it
    *  sits in back into view — collapsing a long bio from its bottom would
    *  otherwise leave the reader a screen or more below it. */
@@ -45,6 +49,8 @@ export function ExpandableAboutText({
   linkStyle,
   linkTextStyle,
   translate = false,
+  moreLabel = "More",
+  lessLabel = "Show Less",
   onCollapse,
 }: ExpandableAboutTextProps) {
   const [expanded, setExpanded] = useState(false);
@@ -71,13 +77,13 @@ export function ExpandableAboutText({
 
   return (
     <View>
-      {isLong && expanded && link("Show Less", styles.topLink)}
+      {isLong && expanded && link(lessLabel, styles.topLink)}
       {translate ? (
         <DynamicText style={textStyle} text={shown} />
       ) : (
         <Text style={textStyle}>{shown}</Text>
       )}
-      {isLong && link(expanded ? "Show Less" : "More")}
+      {isLong && link(expanded ? lessLabel : moreLabel)}
     </View>
   );
 }

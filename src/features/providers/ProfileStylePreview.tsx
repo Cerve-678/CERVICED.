@@ -90,7 +90,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
-import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
+import { TONAL_LABEL, TONAL_LEAD_MAX, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { blurAboutParts } from "./heroes/BlurHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
@@ -520,9 +520,9 @@ export function ProfileStylePreview({
                       // Tonal: their portrait, the first sentence big, Message.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
-                          <TonalAbout uri={portraitUri} name={name} lead={blurAboutParts(about).lead} colours={tonal} onMessage={noop}>
-                            {blurAboutParts(about).rest ? (
-                              <Text style={[styles.aboutText, styles.tonalAboutRest, { color: tonal.ink }]} numberOfLines={full ? undefined : 3}>{blurAboutParts(about).rest}</Text>
+                          <TonalAbout uri={portraitUri} name={name} lead={blurAboutParts(about, TONAL_LEAD_MAX).lead} colours={tonal} onMessage={noop}>
+                            {blurAboutParts(about, TONAL_LEAD_MAX).rest ? (
+                              <Text style={[styles.aboutText, styles.tonalAboutRest, { color: tonal.ink }]} numberOfLines={full ? undefined : 3}>{blurAboutParts(about, TONAL_LEAD_MAX).rest}</Text>
                             ) : about ? null : lines(tonal.faint, [100, 92, 64])}
                           </TonalAbout>
                         </View>

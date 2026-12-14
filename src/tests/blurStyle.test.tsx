@@ -130,6 +130,12 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     expect(blurAboutParts('A small lash studio. Classic and volume sets. Brows too.')).toEqual({ lead: 'A small lash studio.', rest: 'Classic and volume sets. Brows too.' });
     expect(blurAboutParts('Just one sentence')).toEqual({ lead: 'Just one sentence', rest: '' });
     expect(blurAboutParts(null)).toEqual({ lead: '', rest: '' });
+    // A line break ends the first sentence too (owner's Tonal About, 2026-12-14).
+    expect(blurAboutParts('Welcome \n\nBeauty meets precision. We tailor every treatment.')).toEqual({ lead: 'Welcome', rest: 'Beauty meets precision. We tailor every treatment.' });
+    // Too long to be a heading: all of it goes in the rest, behind Read more.
+    const long = `${'Soft natural lashes '.repeat(10)}from a calm home studio. Ten years in.`;
+    expect(blurAboutParts(long, 160)).toEqual({ lead: '', rest: long });
+    expect(blurAboutParts('Short. Rest here.', 160)).toEqual({ lead: 'Short.', rest: 'Rest here.' });
   });
 
   it('puts a short word from each caption on its tile, three at most', () => {
