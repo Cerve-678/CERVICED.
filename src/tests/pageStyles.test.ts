@@ -111,7 +111,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa',
     ]);
   });
 
@@ -384,7 +384,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1309,8 +1309,8 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
     }
   });
 
-  it('puts its sections on bands, like Latte, and nothing else does', () => {
-    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['latte', 'tornPaper']);
+  it("puts its sections on bands, like Latte, and only Cocoa's cocoa band besides", () => {
+    expect(PAGE_STYLES.filter(isBanded).map(s => s.key).sort()).toEqual(['cocoa', 'latte', 'tornPaper']);
   });
 
   it('takes turns between the page colour, near black and a tint of the accent', () => {

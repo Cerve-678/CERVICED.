@@ -46,6 +46,7 @@ import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
+import { COCOA_CREAM, COCOA_CREAM_INK, CocoaMoneyText, CocoaTitle, cocoaBand, cocoaGlow, glowStyle } from "./heroes/CocoaHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -123,26 +124,27 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
-  const shape = palette.pageStyle.cards === "torn" ? surfaceStyles.torn : surfaceStyles.pour;
+  const shape = palette.pageStyle.cards === "torn" || palette.pageStyle.cards === "cocoa" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
 }
 
 /** True for the styles whose sections each sit on a band of their own:
- *  Latte's pour and Torn Paper's torn bands. */
+ *  Latte's pour, Torn Paper's torn bands and Cocoa's cocoa band. */
 export function isBanded(style: PageStyle | undefined): boolean {
-  return style?.cards === "pour" || style?.cards === "torn";
+  return style?.cards === "pour" || style?.cards === "torn" || style?.cards === "cocoa";
 }
 
 /** A section's band on a banded style: Latte's shade of the pour, or Torn
  *  Paper's page colour, near black or accent tint. */
 export function sectionBand(style: PageStyle, accent: string, sheet: string, section: PageSectionKey): string {
+  if (style.cards === "cocoa") return cocoaBand(sheet, section);
   return style.cards === "torn" ? tornBand(accent, sheet, section) : latteBand(accent, sheet, section);
 }
 
 /** Torn Paper: the torn edge over the top of a band drawn by pourBandStyle
  *  (put it first inside the band); null on every other style. */
 export function bandEdge(palette: PageStylePalette): React.ReactElement | null {
-  return palette.pageStyle?.cards === "torn" ? <TornEdge colour={palette.background} /> : null;
+  return palette.pageStyle?.cards === "torn" || palette.pageStyle?.cards === "cocoa" ? <TornEdge colour={palette.background} /> : null;
 }
 
 /** Text and line colours for something drawn straight on the content area
@@ -182,7 +184,7 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
     // them is on the page (a Brown or Black page read dark-on-dark before).
     || style?.cards === "velvetTab"
     // Latte and Torn Paper: straight on their band.
-    || style?.cards === "pour" || style?.cards === "torn"
+    || style?.cards === "pour" || style?.cards === "torn" || style?.cards === "cocoa"
     // Riviera: content straight on its strip, with no box.
     || (style?.cards === "stripes" && !!style.openStrips);
 }
@@ -724,6 +726,11 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "cocoaGlow": {
+      // Cocoa: a big script glowing in their colour; Policies spaced over big thin capitals.
+      const ground = isSolidHex(palette.background) ? palette.background : "#3E2B23";
+      return <CocoaTitle section={section} custom={custom} title={title} ink={ink} sub={sheetInk(ground).sub} glow={cocoaGlow(palette.accent, ground)} />;
+    }
     case "mosaicCaps":
       // Mosaic: thin geometric capitals, centred; one word spaced right out.
       return <MosaicTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -1303,9 +1310,11 @@ function PageSectionSurface({
     );
   }
 
-  if (pageStyle.cards === "torn") {
+  if (pageStyle.cards === "torn" || pageStyle.cards === "cocoa") {
     // Torn Paper: the section on its band, its top torn like paper over the
     // band above, the heading and content straight on it in the band's ink.
+    // Cocoa: the same on its cocoa band (a tear only shows where the band
+    // above is another colour).
     const band = pourPalette(palette, section);
     return (
       <View style={[surfaceStyles.torn, { backgroundColor: band.background }, style]}>
@@ -1990,6 +1999,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "cocoaRounds") {
+    // Cocoa: each service straight on the band beside its round photo.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "mosaicTiles") {
     // Mosaic: each tile straight on the page, its photo square-cornered.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2112,6 +2125,9 @@ export function serviceCardSurface(
       const band = latteBand(colours.accent, colours.sheet, "services");
       return { backgroundColor: latteGlass(band), borderWidth: 0, borderRadius: 28, shadowOpacity: 0, elevation: 0 };
     }
+    case "cocoa":
+      // Cocoa: straight on the band (serviceCardSurface's cocoaRounds sets the rest).
+      return { backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, shadowOpacity: 0, elevation: 0 };
     case "torn": {
       // Torn Paper: each service on a see-through card on the services band.
       const band = tornBand(colours.accent, colours.sheet, "services");
@@ -2443,7 +2459,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2525,6 +2541,39 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "cocoaSteps") {
+    // Cocoa: three across, a cream circle with the icon over the name glowing
+    // and the words in small capitals, the money lit up, arrows between.
+    const ground = isSolidHex(palette.background) ? palette.background : "#3E2B23";
+    const glow = cocoaGlow(palette.accent, ground);
+    const lines: PolicyDisplayRow[][] = [];
+    for (let at = 0; at < rows.length; at += 3) lines.push(rows.slice(at, at + 3));
+    return (
+      <View style={policyStyles.cocoaRows}>
+        {lines.map(line => (
+          <View key={line.map(row => row.label).join("|")} style={policyStyles.cocoaRow}>
+            {line.map((row, index) => (
+              <React.Fragment key={row.label}>
+                {index > 0 ? <Ionicons name="chevron-forward" size={12} color={withAlpha(ink.sub, 0.6)} style={policyStyles.cocoaChevron} /> : null}
+                <View style={policyStyles.cocoaStep}>
+                  <View style={[policyStyles.cocoaCircle, { backgroundColor: COCOA_CREAM }]}>
+                    <Ionicons name={row.icon} size={22} color={COCOA_CREAM_INK} />
+                  </View>
+                  <Text style={[policyStyles.cocoaLabel, glowStyle(glow, 6)]}>{row.label.toUpperCase()}</Text>
+                  <CocoaMoneyText text={row.value.toUpperCase()} lit={glow} style={[policyStyles.cocoaValue, { color: ink.sub }]} />
+                  {row.notes?.map(note => (
+                    <CocoaMoneyText key={note} text={note.toUpperCase()} lit={glow} style={[policyStyles.cocoaValue, { color: ink.sub }]} />
+                  ))}
+                  {row.tag ? <Text style={[policyStyles.cocoaValue, policyStyles.cocoaTag, { color: glow }]}>{row.tag.toUpperCase()}</Text> : null}
+                </View>
+              </React.Fragment>
+            ))}
           </View>
         ))}
       </View>
@@ -3778,6 +3827,15 @@ const surfaceStyles = StyleSheet.create({
 });
 
 const policyStyles = StyleSheet.create({
+  // Cocoa: three across, cream icon circles joined by arrows.
+  cocoaRows: { gap: 18, marginTop: 4 },
+  cocoaRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center" },
+  cocoaStep: { flex: 1, maxWidth: "33%", alignItems: "center", gap: 7 },
+  cocoaCircle: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  cocoaChevron: { marginTop: 17, marginHorizontal: 1 },
+  cocoaLabel: { fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 13, letterSpacing: 0.6, textAlign: "center" },
+  cocoaValue: { fontFamily: "Montserrat-Medium", fontSize: 8.5, lineHeight: 13, letterSpacing: 0.5, textAlign: "center" },
+  cocoaTag: { fontFamily: "Montserrat-ExtraBold" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cell: { flexBasis: "46%", flexGrow: 1 },
   square: { borderRadius: 0 },

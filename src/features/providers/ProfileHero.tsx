@@ -57,6 +57,7 @@ import { ArcHero } from "./heroes/ArcHero";
 import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
 import { MosaicHero } from "./heroes/MosaicHero";
+import { CocoaHero } from "./heroes/CocoaHero";
 import { MaisonHero } from "./heroes/MaisonHero";
 import { TonalHero } from "./heroes/TonalHero";
 import { LatteHero } from "./heroes/LatteHero";
@@ -1996,6 +1997,25 @@ function ProfileHeroLayoutBody({
           tick={tick}
           details={details}
           fontKey={pageStyle.titleFontKey}
+        />
+      );
+
+    case "cocoaTorn":
+      // Cocoa: their photo with a torn foot, a cocoa pill, the name in wide
+      // capitals, "First time booking?" over their About (heroes/CocoaHero).
+      return (
+        <CocoaHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          heroColour={heroColour}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          about={about}
+          tick={tick}
+          details={details}
         />
       );
 
