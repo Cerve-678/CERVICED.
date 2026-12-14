@@ -379,6 +379,46 @@ export async function removePortfolioStorageObject(path: string): Promise<void> 
   if (error) throw error;
 }
 
+/**
+ * Put this phone's Expo push token on the signed-in user's row, or take it off
+ * (null, at sign-out), but only when it actually changed.
+ *
+ * The write goes through claim_push_token, which in one statement also clears
+ * the token from every other users row holding it: a token is one phone, and a
+ * phone that had been signed into another account (an account set up here and
+ * handed over, say) used to leave that account pointing at it, so its
+ * notifications came to this phone. RLS lets a client update only its own row,
+ * hence the RPC.
+ *
+ * `registerForPushNotifications` runs on every app foreground (see AuthContext)
+ * so the token can self-heal after an APNs-key rotation. Reading first keeps
+ * that to one cheap read when nothing changed (the RPC also leaves rows that
+ * are already right untouched).
+ *
+ * Returns true if a write actually happened.
+ */
+export async function setPushTokenIfChanged(
+  userId: string,
+  token: string | null,
+): Promise<boolean> {
+  const { data, error: readError } = await supabase
+    .from("users")
+    .select("push_token")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (readError) throw readError;
+  if (data?.push_token === token) return false;
+
+  const { data: changed, error: claimError } = await supabase.rpc(
+    "claim_push_token",
+    token === null ? {} : { p_token: token },
+  );
+
+  if (claimError) throw claimError;
+  return changed === true;
+}
+
 export async function getCurrentUserStoredPushToken(): Promise<string | null> {
   const { data: authData, error: authError } = await getSessionUser();
   if (authError) throw authError;

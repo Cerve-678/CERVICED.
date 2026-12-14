@@ -5944,6 +5944,7 @@ export type Database = {
         Args: { p_claim_token: string | null; p_provider_id: string | null }
         Returns: string
       }
+      claim_push_token: { Args: { p_token?: string }; Returns: boolean }
       clear_my_calendar_busy_blocks: {
         Args: Record<PropertyKey, never>
         Returns: string

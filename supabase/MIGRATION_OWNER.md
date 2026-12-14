@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  fix/push-token-one-account (20261214120000_push_token_one_account), taken 2026-12-14
 ```
+
+### Written 2026-12-14, NOT applied (a phone's push token on one account only)
+
+20261214120000_push_token_one_account.sql: adds `claim_push_token(p_token text DEFAULT NULL)` (SECURITY DEFINER, `search_path = ''`, EXECUTE for authenticated only) and the partial index `users_push_token_idx`. One UPDATE puts the token on the caller's row and clears it from every other row; null releases only the caller's own. Live max `20261213120000` when written; no open PR has a migration above it. Guard: refuses if `claim_push_token` already exists live. Does not clear the rows already sharing a token (the owner decides). `supabase/tests/database/push_token_one_account.sql` pins it in CI. Awaiting the owner's go-ahead to apply.
 
 ### Applied 2026-12-13 (chat cards, provider_messages read-only)
 

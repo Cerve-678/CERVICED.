@@ -50,6 +50,7 @@ export {
   listSavedCards,
   createSavedCardSetup,
   removeSavedCard,
+  setPushTokenIfChanged,
 } from "./database/account";
 export type {
   AuthSessionSummary,
@@ -619,7 +620,6 @@ export {
   recordBeccaMiss,
   deleteBeccaSession,
   clearBeccaSessions,
-  setPushTokenIfChanged,
 } from "./database/becca";
 export type {
   BeccaChatHat,

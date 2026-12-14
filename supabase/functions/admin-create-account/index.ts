@@ -388,7 +388,7 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
   // as a blank one (which open_blank would happily reset). If that update
   // fails, the row is restored and nothing has changed.
   const { data: before, error: readError } = await admin.from('users')
-    .select('email, name, phone, dob, seen_tours')
+    .select('email, name, phone, dob, seen_tours, push_token')
     .eq('id', user.id)
     .maybeSingle();
   if (readError || !before) {
@@ -399,8 +399,13 @@ async function addDetails(admin: Admin, callerId: string, body: Record<string, u
   // seen_tours goes back to empty: the walkthroughs recorded so far were
   // shown to whoever set the account up, not to the owner it now belongs to,
   // so the owner gets every one from the start.
+  // push_token goes too: it is the phone the account was set up on. The new
+  // password below ends that phone's session, so the app signs out without
+  // running its own sign-out and can't clear the token itself; left here, the
+  // account's notifications (client bookings included) kept going to the
+  // setter-up's phone. The owner's phone claims it when they sign in.
   const { error: rowError } = await admin.from('users')
-    .update({ email: input.email, name: input.name, phone: input.phone ?? '', dob: input.dob, seen_tours: {} })
+    .update({ email: input.email, name: input.name, phone: input.phone ?? '', dob: input.dob, seen_tours: {}, push_token: null })
     .eq('id', user.id);
   if (rowError) {
     if ((rowError as { code?: string }).code === '23505') return emailTakenResponse({ code: 'email_exists' })!;

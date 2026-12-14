@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **551 files**
 - … +521 more
 
 ## Notifications
-Curated: [[Notifications]] · **266 files**
+Curated: [[Notifications]] · **265 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -151,7 +151,7 @@ Curated: [[Notifications]] · **266 files**
 - `supabase/notification_recipient_role.sql` _(91)_
 - `src/screens/provider/ProviderPromotionsScreen.tsx` _(86)_
 - `supabase/provider_reminder_jobs.sql` _(86)_
-- `src/types/supabase.ts` _(73)_
+- `src/types/supabase.ts` _(74)_
 - `src/i18n/catalogs/en/shared.ts` _(62)_
 - `src/i18n/catalogs/es/shared.ts` _(61)_
 - `src/i18n/catalogs/fr/shared.ts` _(61)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **266 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +236 more
+- … +235 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **135 files**
@@ -280,7 +280,7 @@ Curated: [[Booking Flow]] · **328 files**
 ## Auth
 Curated: [[Contexts]] · **295 files**
 - `src/contexts/AuthContext.tsx` _(250)_
-- `src/services/database/account.ts` _(219)_
+- `src/services/database/account.ts` _(221)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
 - `src/screens/auth/LoginScreen.tsx` _(146)_
 - `src/services/biometricService.ts` _(105)_
@@ -298,9 +298,9 @@ Curated: [[Contexts]] · **295 files**
 - `src/services/database/services.ts` _(36)_
 - `supabase/phase1_schema.sql` _(32)_
 - `src/screens/auth/EmailVerificationScreen.tsx` _(31)_
-- `src/services/database/becca.ts` _(31)_
 - `src/services/database/providers.ts` _(31)_
 - `src/services/beccaStorageService.ts` _(30)_
+- `src/services/database/becca.ts` _(30)_
 - `src/screens/auth/WelcomeScreen.tsx` _(29)_
 - `src/services/appleSignInRevocation.ts` _(27)_
 - `src/web/WebAccountStep.tsx` _(24)_

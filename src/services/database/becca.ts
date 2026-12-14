@@ -143,36 +143,3 @@ export async function clearBeccaSessions(
     .eq("hat", hat);
   if (error) throw error;
 }
-
-/**
- * Write the current user's Expo push token, but only when it actually changed.
- *
- * `registerForPushNotifications` runs on every app foreground (see AuthContext)
- * so the token can self-heal after an APNs-key rotation. Writing unconditionally
- * meant ~3.2k UPDATEs against a handful of rows, all but a few of them no-ops
- * that still cost a row version, a WAL record and autovacuum work. Reading first
- * is cheaper than the write it avoids.
- *
- * Returns true if a write actually happened.
- */
-export async function setPushTokenIfChanged(
-  userId: string,
-  token: string | null,
-): Promise<boolean> {
-  const { data, error: readError } = await supabase
-    .from("users")
-    .select("push_token")
-    .eq("id", userId)
-    .maybeSingle();
-
-  if (readError) throw readError;
-  if (data?.push_token === token) return false;
-
-  const { error: writeError } = await supabase
-    .from("users")
-    .update({ push_token: token })
-    .eq("id", userId);
-
-  if (writeError) throw writeError;
-  return true;
-}
