@@ -402,9 +402,10 @@ export function TonalLooks({
 const PORTRAIT_HEIGHT = 300;
 
 /** Their About on a card: their portrait, the first sentence big, the rest under it, and Message. */
-/** The longest first sentence Tonal sets big over its About; a longer one
- *  folds behind Read more with the rest. */
-export const TONAL_LEAD_MAX = 160;
+/** Tonal's About lettering: the whole About, big, as rhode's statement
+ *  (owner, 2026-12-14: "keep typography in tonal still", after its Read more
+ *  had set only the first line big). */
+export const TONAL_ABOUT_TYPE = { fontSize: 24, lineHeight: 31 } as const;
 
 export function TonalAbout({
   uri,
@@ -416,7 +417,8 @@ export function TonalAbout({
 }: {
   uri: string | null | undefined;
   name: string;
-  /** Their About's first sentence. */
+  /** Words set big over the About; the page passes none and sets the whole
+   *  About big as the children, so it can fold behind Read more. */
   lead: string;
   colours: TonalColours;
   onMessage?: (() => void) | undefined;
@@ -619,7 +621,7 @@ const styles = StyleSheet.create({
   looksFoot: { alignItems: "center", marginTop: 22 },
   portrait: { height: PORTRAIT_HEIGHT },
   aboutFoot: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 22 },
-  aboutLead: { fontSize: 24, lineHeight: 31, marginBottom: 14 },
+  aboutLead: { ...TONAL_ABOUT_TYPE, marginBottom: 14 },
   aboutMessage: { marginTop: 16, alignItems: "flex-start" },
   foot: { paddingTop: 24 },
   footCols: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 18, rowGap: 20, columnGap: 14 },

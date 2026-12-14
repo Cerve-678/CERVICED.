@@ -90,8 +90,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
-import { TONAL_LABEL, TONAL_LEAD_MAX, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
-import { blurAboutParts } from "./heroes/BlurHero";
+import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
@@ -517,13 +516,13 @@ export function ProfileStylePreview({
       </BlurView>
     ) : (
       tonal ? (
-                      // Tonal: their portrait, the first sentence big, Message.
+                      // Tonal: their portrait, the About big, Message.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
-                          <TonalAbout uri={portraitUri} name={name} lead={blurAboutParts(about, TONAL_LEAD_MAX).lead} colours={tonal} onMessage={noop}>
-                            {blurAboutParts(about, TONAL_LEAD_MAX).rest ? (
-                              <Text style={[styles.aboutText, styles.tonalAboutRest, { color: tonal.ink }]} numberOfLines={full ? undefined : 3}>{blurAboutParts(about, TONAL_LEAD_MAX).rest}</Text>
-                            ) : about ? null : lines(tonal.faint, [100, 92, 64])}
+                          <TonalAbout uri={portraitUri} name={name} lead="" colours={tonal} onMessage={noop}>
+                            {about ? (
+                              <Text style={[TONAL_ABOUT_TYPE, { color: tonal.ink }]} numberOfLines={full ? undefined : 4}>{about}</Text>
+                            ) : lines(tonal.faint, [100, 92, 64])}
                           </TonalAbout>
                         </View>
                       ))
@@ -1098,7 +1097,6 @@ export function ProfileStylePreview({
 const styles = StyleSheet.create({
   // Tonal, as ProviderPageServices and ProviderPageSheet draw it.
   tonalBlock: { marginBottom: 22 },
-  tonalAboutRest: { fontSize: 14, lineHeight: 22 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   tonalRow: { marginHorizontal: -20 },
   tonalRowContent: { gap: 12, paddingHorizontal: 20 },
