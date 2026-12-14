@@ -59,6 +59,12 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['photos', 'services', 'about', 'policies'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
   }
+  if (style.blushPage) {
+    // Blush, as the page it's after: the policies straight under the top,
+    // then the services, then the rest.
+    const head: PageBlockKey[] = ['policies', 'services'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
   if (style.bulletinPage) {
     // Bulletin, as the page it's after: the hours and contact, the policies,
     // their own short lists, the services, then the facts to know.

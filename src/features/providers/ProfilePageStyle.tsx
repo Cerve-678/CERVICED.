@@ -48,6 +48,7 @@ import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
 import { COCOA_CREAM, COCOA_CREAM_INK, CocoaMoneyText, CocoaTitle, cocoaBand, cocoaGlow, glowStyle } from "./heroes/CocoaHero";
 import { BulletinTitle } from "./heroes/BulletinHero";
+import { BlushPaper, BlushTitle, blushColours, blushHasMoney } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -727,6 +728,13 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "blushCaps": {
+      // Blush: heavy capitals in their colour with a white glow. Policies has
+      // no title of its own: each policy carries one over its paper or box.
+      if (section === "policies" && !custom) return null;
+      const blush = blushColours(palette.accent, palette.background);
+      return <BlushTitle section={section} custom={custom} title={title} colour={blush.title} glow={blush.glow} />;
+    }
     case "bulletinLower":
       // Bulletin: heavy, tight lowercase; Policies' on the right.
       return <BulletinTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -2003,6 +2011,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "blushBoxes") {
+    // Blush: each box is filled or outlined in turn (blushServiceSurface, by index).
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 14, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "bulletinRows") {
     // Bulletin: a rounded row outlined in the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.4, borderColor: sheetInk(colours.sheet).text, borderRadius: 12, marginBottom: 8, elevation: 0 };
@@ -2467,7 +2479,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2549,6 +2561,55 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "blushPaper") {
+    // Blush: each policy under its own glowing title. The ones with money in
+    // them in rounded boxes two across, filled and outlined in turn; the rest
+    // on torn watercolour paper three across.
+    const blush = blushColours(palette.accent, palette.background);
+    const wordsOf = (row: PolicyDisplayRow): string[] => [row.value, ...(row.notes ?? []), ...(row.tag ? [row.tag] : [])].filter(Boolean);
+    const paper = rows.filter(row => !blushHasMoney(wordsOf(row)));
+    const money = rows.filter(row => blushHasMoney(wordsOf(row)));
+    const inThrees: PolicyDisplayRow[][] = [];
+    for (let i = 0; i < paper.length; i += 3) inThrees.push(paper.slice(i, i + 3));
+    const inTwos: PolicyDisplayRow[][] = [];
+    for (let i = 0; i < money.length; i += 2) inTwos.push(money.slice(i, i + 2));
+    return (
+      <View style={policyStyles.blushWrap}>
+        {inThrees.map(group => (
+          <View key={group[0]!.label} style={policyStyles.blushPaperRow}>
+            {group.map(row => (
+              <View key={row.label} style={policyStyles.blushPaperCell}>
+                <BlushTitle section="policies" custom={row.label} title={row.label} colour={blush.title} glow={blush.glow} size={15} />
+                <BlushPaper colour={blush.card}>
+                  {wordsOf(row).map(words => (
+                    <Text key={words} style={[policyStyles.blushPaperText, { color: blush.onCard }]}>{words.toUpperCase()}</Text>
+                  ))}
+                </BlushPaper>
+              </View>
+            ))}
+          </View>
+        ))}
+        {inTwos.map((group, groupIndex) => (
+          <View key={group[0]!.label} style={policyStyles.blushBoxRow}>
+            {group.map((row, index) => {
+              const filled = (groupIndex * 2 + index) % 2 === 0;
+              return (
+                <View key={row.label} style={policyStyles.blushBoxCell}>
+                  <BlushTitle section="policies" custom={row.label} title={row.label} colour={blush.title} glow={blush.glow} size={22} />
+                  <View style={[policyStyles.blushBox, filled ? { backgroundColor: blush.card } : { borderWidth: 3, borderColor: blush.card }]}>
+                    {wordsOf(row).map(words => (
+                      <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
           </View>
         ))}
       </View>
@@ -3854,6 +3915,16 @@ const surfaceStyles = StyleSheet.create({
 });
 
 const policyStyles = StyleSheet.create({
+  // Blush: watercolour paper three across, rounded boxes two across.
+  blushWrap: { gap: 22, marginTop: 4 },
+  blushPaperRow: { flexDirection: "row", justifyContent: "center", gap: 6, marginHorizontal: -8 },
+  blushBoxRow: { flexDirection: "row", justifyContent: "center", gap: 12 },
+  // Each keeps its share of the row, so one on its own sits centred at that size.
+  blushPaperCell: { width: "32%" },
+  blushBoxCell: { width: "47%" },
+  blushPaperText: { fontFamily: "BodoniModa-Regular", fontSize: 9, lineHeight: 13, textAlign: "center" },
+  blushBox: { minHeight: 120, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 9, alignItems: "center", justifyContent: "center", gap: 6 },
+  blushBoxText: { fontFamily: "BodoniModa-Regular", fontSize: 10, lineHeight: 15, textAlign: "center" },
   // Bulletin: thin icons four across.
   bulletinGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, marginTop: 4 },
   bulletinCell: { width: "25%", alignItems: "center", gap: 6, paddingHorizontal: 3 },
