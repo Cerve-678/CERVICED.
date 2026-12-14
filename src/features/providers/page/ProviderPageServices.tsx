@@ -36,6 +36,7 @@ import type { MyWaitlistPlace } from "../../../services/databaseService";
 import { placeInLineLabel } from "../../bookings/waitlist";
 import { capsuleTones } from "../heroes/CapsuleHero";
 import { blushServiceInk, blushServiceSurface } from "../heroes/BlushHero";
+import { MOSAIC_INITIALS_STYLE, mosaicInitials } from "../heroes/MosaicHero";
 import { boxesServices, capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
@@ -799,7 +800,7 @@ function ProviderPageServicesInner({
                           archFrame,
                           serviceBackdrop
                             ? [styles.backdropPlaceholder, { backgroundColor: withAlpha(serviceInk.text, 0.05), borderColor: serviceInk.border }]
-                            // Mosaic: a plain block of the ink, its number already over it.
+                            // Mosaic: a soft block of the ink with the service's initials.
                             : serviceMosaic
                             ? { backgroundColor: withAlpha(TV.text, 0.07), borderRadius: 0, borderWidth: 0 }
                             : { backgroundColor: adaptiveAccentColor + "1C" },
@@ -810,11 +811,13 @@ function ProviderPageServicesInner({
                             styles.serviceImagePlaceholderText,
                             { color: placeholderAccent },
                             serviceBackdrop && [styles.backdropPlaceholderText, { color: serviceInk.sub }],
+                            serviceMosaic && [MOSAIC_INITIALS_STYLE, { color: withAlpha(TV.text, 0.55) }],
                           ]}
+                          numberOfLines={1}
                         >
                           {/* Spa numbers its menu (01, 02…) */}
                           {serviceMosaic
-                            ? ""
+                            ? mosaicInitials(service.name)
                             : pageStyle.numberedServices
                             ? menuNumber(serviceIndex)
                             : service.name.charAt(0).toUpperCase()}

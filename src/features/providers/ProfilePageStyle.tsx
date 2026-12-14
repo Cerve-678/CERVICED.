@@ -2602,10 +2602,16 @@ function PolicyRowsLayout({
               return (
                 <View key={row.label} style={policyStyles.blushBoxCell}>
                   <BlushTitle section="policies" custom={row.label} title={row.label} colour={blush.title} glow={blush.glow} size={22} />
-                  <View style={[policyStyles.blushBox, filled ? { backgroundColor: blush.card } : { borderWidth: 3, borderColor: blush.card }]}>
-                    {wordsOf(row).map(words => (
-                      <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
-                    ))}
+                  {/* A fine ring of their colour round the box, a little way
+                      out, as the page it's after frames its deposit and late
+                      fee boxes (owner, 2026-12-14: the deposit boxes were
+                      "missing the design"). */}
+                  <View style={[policyStyles.blushFrame, { borderColor: withAlpha(blush.card, 0.45) }]}>
+                    <View style={[policyStyles.blushBox, filled ? { backgroundColor: blush.card } : { borderWidth: 3, borderColor: blush.card }]}>
+                      {wordsOf(row).map(words => (
+                        <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
+                      ))}
+                    </View>
                   </View>
                 </View>
               );
@@ -3923,8 +3929,9 @@ const policyStyles = StyleSheet.create({
   blushPaperCell: { width: "32%" },
   blushBoxCell: { width: "47%" },
   blushPaperText: { fontFamily: "BodoniModa-Regular", fontSize: 9, lineHeight: 13, textAlign: "center" },
-  blushBox: { minHeight: 120, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 9, alignItems: "center", justifyContent: "center", gap: 6 },
-  blushBoxText: { fontFamily: "BodoniModa-Regular", fontSize: 10, lineHeight: 15, textAlign: "center" },
+  blushFrame: { borderWidth: 1.5, borderRadius: 20, padding: 4 },
+  blushBox: { minHeight: 120, borderRadius: 15, paddingVertical: 16, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", gap: 8 },
+  blushBoxText: { fontFamily: "BodoniModa-Regular", fontSize: 12, lineHeight: 17, textAlign: "center" },
   // Bulletin: thin icons four across.
   bulletinGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, marginTop: 4 },
   bulletinCell: { width: "25%", alignItems: "center", gap: 6, paddingHorizontal: 3 },

@@ -55,7 +55,7 @@ import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./h
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
-import { BulletinPills, BulletinReminders, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
+import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
 import { PAGE_SECTION_TITLES } from "../../constants/pageStyles";
@@ -628,16 +628,16 @@ export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
 
 
 /**
- * Mosaic (from the stylezbyjordy page, owner 2026-12-14): Contact and Opening
- * hours as cells of Mosaic's table. Straight after the policies they carry the
- * table on with no title or rule of their own, as the page it's after has
- * them among its policies; anywhere else they take the title CONTACT.
+ * Mosaic (from the stylezbyjordy page, owner 2026-12-14): the hours and the
+ * ways in as two tables of their own, each under its own title. They used to
+ * carry the policy table on, which ran the deposit, the hours and Instagram
+ * together in one grid (owner, 2026-12-14: "mixes contact and hours and
+ * deposit, needs to be split up").
  */
 export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHoursContact({
   contact,
   openingHours,
   palette,
-  continues,
   onOpenLink,
   onOpenPublicLink,
   onGetInTouch,
@@ -645,8 +645,6 @@ export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHour
   contact: ContactDetails;
   openingHours: WeeklyOpeningHoursDay[] | null;
   palette: SectionPalette;
-  /** True straight after Mosaic's policy table, which this carries on. */
-  continues: boolean;
   onOpenLink: (url: string) => void;
   onOpenPublicLink: (url: string) => void;
   onGetInTouch: () => void;
@@ -654,26 +652,34 @@ export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHour
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const ink = sectionInk(palette);
+  const rule = mosaicRule(ink.text);
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
-  const ways: MosaicCell[] = contactRowsOf(contact).map(row => ({
-    key: row.kind,
-    label: row.label,
-    lines: [contactLineText(row)],
-    onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+  // A cell a run of days: the days over their hours.
+  const hours: MosaicCell[] = runs.map(run => ({
+    key: run.label,
+    label: mosaicDays(run.label),
+    lines: [run.isOpen && run.hours ? mosaicHours(run.hours) : tr('discover.profile.closed')],
   }));
-  const cells: MosaicCell[] = [
-    { key: "message", label: PAGE_SECTION_TITLES.contact, lines: [tr('discover.page.messageLabel')], onPress: onGetInTouch },
-    ...(runs.length > 0
-      ? [{ key: "hours", label: tr('discover.profile.openingHours'), lines: runs.map(run => `${mosaicDays(run.label)} ${run.isOpen && run.hours ? mosaicHours(run.hours) : tr('discover.profile.closed')}`) }]
-      : []),
-    ...ways,
+  const ways: MosaicCell[] = [
+    { key: "message", label: tr('discover.page.messageLabel'), lines: [tr('discover.page.hereInTheApp')], onPress: onGetInTouch },
+    ...contactRowsOf(contact).map(row => ({
+      key: row.kind,
+      label: row.label,
+      lines: [contactLineText(row)],
+      onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+    })),
   ];
-  const table = <MosaicTable cells={cells} ink={ink.text} sub={ink.sub} rule={mosaicRule(ink.text)} ruleTop={!continues} />;
-  if (continues) return <View style={styles.mosaicCarryOn}>{table}</View>;
   return (
-    <PageSection section="contact" palette={palette} bare>
-      {table}
-    </PageSection>
+    <>
+      {hours.length > 0 ? (
+        <PageSection section="hours" palette={palette} bare>
+          <MosaicTable cells={hours} ink={ink.text} sub={ink.sub} rule={rule} />
+        </PageSection>
+      ) : null}
+      <PageSection section="contact" palette={palette} bare>
+        <MosaicTable cells={ways} ink={ink.text} sub={ink.sub} rule={rule} />
+      </PageSection>
+    </>
   );
 });
 
@@ -745,7 +751,10 @@ export const ProviderCocoaHoursContact = React.memo(function ProviderCocoaHoursC
 /**
  * Bulletin (from the Lamin Label page, owner 2026-12-14): the hours and the
  * ways in side by side under heavy lowercase titles, each line in a rounded
- * outlined pill with its day or kind in small capitals over it.
+ * outlined pill with its day or kind in small capitals over it. The titles
+ * share a row of their own, bottom-aligned, so the two columns' pills start
+ * on the same line even when one title wraps and the other doesn't (owner,
+ * 2026-12-14: "business hours contact info don't start same line").
  */
 export const ProviderBulletinHoursContact = React.memo(function ProviderBulletinHoursContact({
   contact,
@@ -784,18 +793,19 @@ export const ProviderBulletinHoursContact = React.memo(function ProviderBulletin
   return (
     // Not a PageSection: each column brings its own title.
     <View style={styles.bulletinSection}>
-      <View style={styles.bulletinDuo}>
+      <View style={[styles.bulletinDuo, styles.bulletinTitles]}>
         {hours.length > 0 ? (
-          <BulletinPills
-            title={<BulletinTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} ink={ink.text} align="center" />}
-            lines={hours}
-            ink={ink.text}
-            sub={ink.sub}
-            page={page}
-          />
+          <View style={styles.bulletinTitleCell}>
+            <BulletinTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} ink={ink.text} align="center" />
+          </View>
         ) : null}
+        <View style={styles.bulletinTitleCell}>
+          <BulletinTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} ink={ink.text} align="center" />
+        </View>
+      </View>
+      <View style={styles.bulletinDuo}>
+        {hours.length > 0 ? <BulletinPills lines={hours} ink={ink.text} sub={ink.sub} page={page} /> : null}
         <BulletinPills
-          title={<BulletinTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} ink={ink.text} align="center" />}
           lines={ways}
           ink={ink.text}
           sub={ink.sub}
@@ -1017,8 +1027,8 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   return (
     <PageSection section="info" palette={palette}>
       {palette.pageStyle?.bulletinPage && groups.length > 0 ? (
-        // Bulletin: each group under a solid circle of the ink, fine rules between.
-        <BulletinReminders groups={groups} ink={ink.text} sub={ink.sub} page={isSolidHex(palette.background) ? palette.background : "#FFFFFF"} />
+        // Bulletin: each group over an outlined pill, two across.
+        <BulletinFacts groups={groups} ink={ink.text} sub={ink.sub} page={isSolidHex(palette.background) ? palette.background : "#FFFFFF"} />
       ) : groups.map((group, index) => (
         <View key={group.label} style={[styles.infoBlock, index === 0 && styles.infoBlockFirst]}>
           <Text style={[styles.infoLabel, { color: ink.sub }]}>{group.label}</Text>
@@ -1765,14 +1775,14 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
-  // Mosaic: the table carries on from the policies, with no gap of its own.
   bulletinSection: { marginBottom: 30 },
   bulletinDuo: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  bulletinTitles: { alignItems: "flex-end" },
+  bulletinTitleCell: { flex: 1 },
   bulletinBox: { width: "48.8%", minHeight: 56, borderWidth: 1.4, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   bulletinBoxText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 14, textAlign: "center" },
   bulletinBoxBold: { fontFamily: "Montserrat-ExtraBold" },
   cocoaDuo: { flexDirection: "row", alignItems: "stretch", gap: 12 },
-  mosaicCarryOn: { marginTop: -26, marginBottom: 26 },
   // Statement: each line beside an icon in a solid circle of the ink.
   statementDot: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   statementHours: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 16 },

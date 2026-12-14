@@ -52,6 +52,7 @@ import { useTranslation } from '../../../i18n';
 import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
+import { blushColours } from "../heroes/BlushHero";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -178,8 +179,21 @@ function ProviderPageHeroInner({
     [maisonTop, provider.categories, provider.location],
   );
 
+  const topPadding = heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom);
+  // Blush: its block of colour runs up to the top of the screen, under the
+  // status bar and the buttons, rather than floating as a box below a strip
+  // of page (owner, 2026-12-14: "the top section should extend so not be like
+  // rectangle situation"). Painted well past the top, so pulling the page
+  // down shows the colour, not a gap.
+  const blushBlock = pageStyle.hero === "blushSlides"
+    ? blushColours(adaptiveAccentColor, sheetColour ?? OP.card).block
+    : null;
+
   return (
-    <View style={{ paddingTop: heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom) }}>
+    <View style={{ paddingTop: topPadding }}>
+      {blushBlock ? (
+        <View pointerEvents="none" style={[styles.blushReach, { height: topPadding + BLUSH_REACH_PAST_TOP, backgroundColor: blushBlock }]} />
+      ) : null}
       {/* The page style decides where the logo, the name and the
           words round them sit (ProfileHero.ProfileHeroLayout, shared
           with Branding's preview). Classic is the profile as it was. */}
@@ -628,7 +642,11 @@ function ProviderPageHeroInner({
   );
 }
 
+/** How far past the top of the page Blush's colour is painted (see blushBlock). */
+const BLUSH_REACH_PAST_TOP = 1000;
+
 const styles = StyleSheet.create({
+  blushReach: { position: "absolute", top: -BLUSH_REACH_PAST_TOP, left: 0, right: 0 },
   // Inline Bell Button
   bellButtonInline: {
     padding: 4,
