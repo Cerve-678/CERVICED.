@@ -22,7 +22,7 @@ import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
-import { TONAL_LEAD_MAX, TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
+import { TONAL_ABOUT_TYPE, TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
@@ -262,9 +262,6 @@ function ProviderPageSheetInner({
   // card takes their name for its title and their Instagram for its pill.
   const tonalPage = !!pageStyle.tonalPage;
   const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg) : null;
-  // Tonal's About: the first sentence big, the rest behind Read more. A first
-  // sentence too long to be a heading goes behind Read more with the rest.
-  const tonalAbout = useMemo(() => blurAboutParts(provider.aboutText, TONAL_LEAD_MAX), [provider.aboutText]);
   const tonalLooks = useMemo(() => {
     if (!tonalPage) return undefined;
     const instagram = contactDetails.instagram;
@@ -603,26 +600,26 @@ function ProviderPageSheetInner({
                     ) : null}
                   </View>
                 ) : tonal ? (
-                  // Tonal: their About on a card, their portrait over it, the
-                  // first sentence big (rhode's statement), the rest under it
-                  // folded behind Read more (owner, 2026-12-14: "add read more
-                  // in tonal about me section").
+                  // Tonal: their About on a card, their portrait over it, all
+                  // of it big (rhode's statement), folded behind Read more
+                  // (owner, 2026-12-14: "add read more in tonal about me
+                  // section", "keep typography in tonal still").
                   <View ref={aboutCardRef} collapsable={false} style={styles.tonalAbout}>
                     <TonalAbout
                       uri={provider.portraitUrl}
                       name={provider.displayName}
-                      lead={tonalAbout.lead}
+                      lead=""
                       colours={tonal}
                       onMessage={onGetInTouch}
                     >
-                      {tonalAbout.rest ? (
+                      {provider.aboutText?.trim() ? (
                         <ExpandableAboutText
-                          text={tonalAbout.rest}
+                          text={provider.aboutText}
                           translate
                           moreLabel={tr('common.readMore')}
                           lessLabel={tr('common.showLess')}
-                          textStyle={[styles.aboutText, styles.tonalAboutText, { color: tonal.ink }]}
-                          linkStyle={styles.moreButton}
+                          textStyle={[TONAL_ABOUT_TYPE, { color: tonal.ink }]}
+                          linkStyle={[styles.moreButton, styles.tonalReadMore]}
                           linkTextStyle={[styles.moreButtonText, { color: tonal.ink }]}
                           onCollapse={onAboutCollapse}
                         />
@@ -1247,9 +1244,9 @@ const styles = StyleSheet.create({
   signpostAbout: { marginBottom: 30 },
   maisonFacts: { marginBottom: 26 },
   tonalAbout: { marginBottom: 22 },
+  tonalReadMore: { marginTop: 10 },
   // Tonal: the sign-off clear of the foot card above it (owner, 2026-12-11: lower it).
   tonalSignOff: { marginTop: 30 },
-  tonalAboutText: { fontSize: 14, lineHeight: 22 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
   signpostMore: { alignSelf: "center" },

@@ -338,10 +338,9 @@ export function BlurHero({
  * rest under it. A line break ends the first sentence too, so an About that
  * opens "Welcome" on a line of its own leads with "Welcome" rather than
  * running every paragraph together as the heading. One sentence is all
- * heading. With `maxLead`, a first sentence longer than that isn't a heading
- * at all: it all goes in the rest, which folds behind Read more (Tonal).
+ * heading.
  */
-export function blurAboutParts(text: string | null | undefined, maxLead = Infinity): { lead: string; rest: string } {
+export function blurAboutParts(text: string | null | undefined): { lead: string; rest: string } {
   const whole = (text ?? "").trim();
   const sentence = whole.match(/^.+?[.!?](?=\s)/);
   const lineBreak = whole.indexOf("\n");
@@ -349,7 +348,6 @@ export function blurAboutParts(text: string | null | undefined, maxLead = Infini
   const at = ends.length > 0 ? Math.min(...ends) : whole.length;
   const lead = whole.slice(0, at).trim();
   const rest = whole.slice(at).trim();
-  if (lead.length > maxLead) return { lead: "", rest: whole };
   return { lead, rest };
 }
 
