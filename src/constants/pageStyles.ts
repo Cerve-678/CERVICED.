@@ -553,6 +553,10 @@ export interface PageStyle {
    *  (Maison, owner 2026-12-11). Small labels and body text keep the
    *  style's own type. */
   titlesTakeNameFont?: boolean;
+  /** The colours the style opens in when a provider picks it in Branding
+   *  (Cocoa, owner 2026-12-14), laid on as their colour set by
+   *  `coloursOnStyleSwitch`. They can change them after, as on any style. */
+  ownColours?: StyleColours;
   /** That font's key once picked, laid on by `withTitleFont` from the
    *  saved brand_font. Left out keeps the style's own lettering. */
   titleFontKey?: string;
@@ -1464,6 +1468,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'cocoaTorn', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'cocoaRounds', buttonShape: 'cocoaTab', cocoaPage: true,
+    // The page it's after: a cream page, a cocoa band, a caramel glow.
+    ownColours: { backdrop: '#F6F1EC', card: '#FBF6F1', accent: '#F4C79B', sheet: '#F6F1EC' },
   },
   // 2026-12-14: round three, after the Lamin Label Acuity page (heroes/BulletinHero).
   {
@@ -1603,6 +1609,51 @@ export function brandFontOnStyleSwitch(from: PageStyle, to: PageStyle, font: str
   if (now && !was) return { font: DEFAULT_PROVIDER_FONT, kept: font };
   if (was && !now) return { font: font === DEFAULT_PROVIDER_FONT && kept ? kept : font, kept: null };
   return { font, kept };
+}
+
+/** A style's own colours: the top, the card, the accent and the page. */
+export interface StyleColours {
+  backdrop: string;
+  card: string;
+  accent: string;
+  sheet: string;
+}
+
+/** The colour picks Branding holds (ProviderThemePicker's ThemeSelection). */
+export interface StyleColourPick {
+  themeChoice: string;
+  customBackdrop: string;
+  customCard: string;
+  customAccent: string;
+  sheetColor: string;
+}
+
+function sameColours(pick: StyleColourPick, own: StyleColours): boolean {
+  return pick.themeChoice === 'custom'
+    && pick.customBackdrop.toLowerCase() === own.backdrop.toLowerCase()
+    && pick.customCard.toLowerCase() === own.card.toLowerCase()
+    && pick.customAccent.toLowerCase() === own.accent.toLowerCase()
+    && pick.sheetColor.toLowerCase() === own.sheet.toLowerCase();
+}
+
+/** The colours after a provider switches style in Branding. A style with
+ *  its own colours (Cocoa) opens in them (owner, 2026-12-14: "will those
+ *  automatically have a colour for them? like cocoa"), keeping the colours
+ *  they had in `kept`; leaving it again without changing them puts theirs
+ *  back. Same shape as `brandFontOnStyleSwitch`. */
+export function coloursOnStyleSwitch(from: PageStyle, to: PageStyle, pick: StyleColourPick, kept: StyleColourPick | null): { pick: StyleColourPick; kept: StyleColourPick | null } {
+  if (from.key === to.key) return { pick, kept };
+  if (to.ownColours) {
+    const own = to.ownColours;
+    return {
+      pick: { themeChoice: 'custom', customBackdrop: own.backdrop, customCard: own.card, customAccent: own.accent, sheetColor: own.sheet },
+      kept: from.ownColours && sameColours(pick, from.ownColours) ? kept : pick,
+    };
+  }
+  if (from.ownColours) {
+    return { pick: kept && sameColours(pick, from.ownColours) ? kept : pick, kept: null };
+  }
+  return { pick, kept };
 }
 
 export function getPageStyle(key: string | null | undefined, custom?: CustomChoices, monogram?: string, styleExtra = false, nameCase: NameCase | null = null, selfies = false): PageStyle {
