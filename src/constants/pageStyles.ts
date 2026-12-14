@@ -123,6 +123,7 @@ export type PageStyleKey =
   // 2026-12-11, after rhodeskin.com, from the owner's ask for a template inspired by it.
   | 'tonal'
   | 'mosaic'
+  | 'cocoa'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -191,6 +192,7 @@ export type PageHeading =
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
+  | 'cocoaGlow' // a big monoline script that glows in their colour, centred; Policies is "BOOKING" spaced and glowing over big thin "POLICIES" between two hearts (Cocoa)
   | 'mosaicCaps' // thin geometric capitals, centred; a one-word title spaced right out ("S E R V I C E S") (Mosaic)
   | 'maisonSerif' // a light Garamond title on the left ("The looks", "The menu"), like a shop's collection (Maison)
   | 'blurCaps' // small, very widely spaced heavy capitals in their colour (Blur)
@@ -228,6 +230,7 @@ export type PageCards =
   | 'grouped' // a solid card with round corners and no shadow, like a phone's grouped settings rows (Pure)
   | 'gridBox' // a square card in a fine ink outline, its heading inside (Grid)
   | 'lit'  // a rounded card outlined in the accent, glowing on a dark page (Neon)
+  | 'cocoa' // the page tears into a deep cocoa band that every section sits straight on; their own sections (Key Information, FAQs…) on a darker band at the foot (Cocoa)
   | 'torn' // each section on a full-width band taking turns between the page colour, near black and a tint of the accent, its top edge torn like paper (Torn Paper)
   | 'oval' // the whole content area is one tall oval of glass outlined in the accent with a soft glow, the sections straight on it (Artist)
   | 'capsule' // a soft card in their card colour with big round corners, no shadow; services as full pills taking turns in a tint of the accent and their card colour (Capsule)
@@ -276,6 +279,7 @@ export type PagePolicies =
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
+  | 'cocoaSteps' // three across, a cream circle with the policy's icon over its name glowing and its words in small capitals, the money parts in their colour, arrows between (Cocoa)
   | 'mosaicTable' // a table three across under a fine rule, upright rules between the columns: each policy's name in heavy capitals over its words in small capitals (Mosaic)
   | 'maisonRows' // ruled rows in spaced capitals that open and close, the first open (Maison)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
@@ -371,6 +375,7 @@ export type PageHero =
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
+  | 'cocoaTorn' // their photo across the page with a torn foot, what they do and where on a cocoa pill over the tear, the name in wide capitals, "First time booking?" in a big script with hearts, their About in a rounded box (Cocoa)
   | 'mosaicAbout' // the name and area in small capitals, then their photos tiled edge to edge with "ABOUT" huge and thin in one square, the name in italic and their About in small capitals under it (Mosaic)
   | 'maisonTop' // their photo the page's width, the name in capitals over it with a white square Book now, then a band running their services (Maison)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
@@ -527,6 +532,10 @@ export interface PageStyle {
    *  its first sentence big, the policies on a card, and a foot card of the
    *  hours, the ways in and the area with the name very big (Tonal). */
   tonalPage?: boolean;
+  /** Opening hours and Contact in two outlined boxes whose glowing script
+   *  titles break their top line, and "Tag me on instagram" with two of their
+   *  work photos as polaroids after the services (Cocoa). */
+  cocoaPage?: boolean;
   /** Contact and Opening hours as cells of Mosaic's table, carrying on from
    *  its policies (Mosaic). */
   mosaicPage?: boolean;
@@ -588,6 +597,7 @@ export type ServiceLayout =
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
+  | 'cocoaRounds' // a round photo in a cream ring, swapping sides: the name in spaced capitals, the price big with its length small, its words, a cream BOOK tab, a short rule (Cocoa)
   | 'mosaicTiles' // two across, numbered "01." over a tall square-cornered photo, the name in capitals, the price and length beside a small outlined BOOK (Mosaic)
   | 'maisonMenu' // a photo card per category, then no photos: the name in a light Garamond, its length and price under, a fine rule between (Maison)
   | 'blurRows' // no photos: the name in heavy capitals, its price on the right, its length under, a fine rule between rows (Blur)
@@ -644,6 +654,7 @@ export type ButtonShape =
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
+  | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
   | 'maisonBox' // a small square outline in the ink, BOOK in spaced capitals (Maison)
   | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
@@ -1435,6 +1446,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
     serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', mosaicPage: true,
   },
+  // 2026-12-14: round three, after bookdivineglow.as.me (heroes/CocoaHero).
+  {
+    key: 'cocoa', name: 'Cocoa', description: 'Your photo with a torn edge, "First time booking?" in a big script with hearts over your About, then a deep cocoa band where your hours, contact and policies glow in your colour and your services sit in round photos',
+    heading: 'cocoaGlow', cards: 'cocoa', policies: 'cocoaSteps', logo: 'circle',
+    hero: 'cocoaTorn', aboutInHero: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'cocoaRounds', buttonShape: 'cocoaTab', cocoaPage: true,
+  },
 
 ];
 
@@ -1480,6 +1499,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
+    case 'cocoaTorn': return 1; // Cocoa's photo across the top
     case 'mosaicAbout': return 3; // Mosaic's tiles: two across the top, one beside the About
     default: return 0;
   }
@@ -1519,6 +1539,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
+    case 'cocoaTorn': return 390 / 250; // Cocoa's photo across the top, torn at its foot
     case 'mosaicAbout': return index < 2 ? (count >= 2 ? 1.1 : 2.2) : 1; // Mosaic's tiles: the top two side by side, the one beside the About square
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows

@@ -197,6 +197,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   blur: { text: 'SERVICES' },
   signpost: { lead: 'THE', text: 'MENU' },
   mosaic: { text: 'SERVICES' },
+  cocoa: { text: 'Treatments' },
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   spotlight: { lead: 'the', text: 'MENU' },
@@ -497,6 +498,21 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       }
+      case 'cocoaRounds':
+        // Cocoa: on the cocoa band, round photos in cream rings swapping sides, a cream BOOK tab.
+        return (
+          <View style={mini.cocoaBand}>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.cocoaRow, i % 2 === 1 && { flexDirection: 'row-reverse' }]}>
+                <View style={[mini.cocoaRound, { backgroundColor: blend(accent, '#2A2420', 0.3 + i * 0.2) }]} />
+                <View style={{ flex: 1, gap: 2, alignItems: i % 2 === 1 ? 'flex-end' : 'flex-start' }}>
+                  <View style={[mini.bar, { width: '60%', backgroundColor: withAlpha('#F7EADF', 0.7) }]} />
+                  <View style={mini.cocoaTab} />
+                </View>
+              </View>
+            ))}
+          </View>
+        );
       case 'mosaicTiles':
         // Mosaic: two tall square-cornered photos, a caps name and a small outlined BOOK under each.
         return (
@@ -861,6 +877,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'cocoaGlow':
+        // Cocoa: a big script glowing in the accent.
+        return <Text style={[mini.cocoaTitle, { color: '#FFF6EC', textShadowColor: accent, textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={1}>{heading.text}</Text>;
       case 'mosaicCaps':
         // Mosaic: thin capitals, centred, the one word spaced right out.
         return <Text style={[mini.mosaicTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1151,6 +1170,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'print':
         // Moodboard: the services are hairline rows on the page.
         return <View key={key} style={[mini.card, mini.cardNone, { borderBottomColor: line }]}><View style={[mini.bar, { backgroundColor: line }]} /></View>;
+      case 'cocoa':
+        // Cocoa: every section on the deep cocoa band.
+        return <View key={key} style={[mini.card, mini.tornBand, { backgroundColor: '#3E2B23' }]}><View style={[mini.bar, { backgroundColor: withAlpha('#F7EADF', 0.3) }]} /></View>;
       case 'torn': {
         // Torn Paper: bands in black and a tint of the accent, a jagged top on each.
         const band = key % 2 ? blend(accent, sheet, 0.5) : '#141012';
@@ -1295,6 +1317,14 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
+          </View>
+        ) : style.hero === 'cocoaTorn' ? (
+          // Cocoa: a photo, a cocoa pill over its foot, the name in wide capitals, a script line.
+          <View style={mini.signpostHero}>
+            <View style={[mini.cocoaPhoto, { backgroundColor: blend(accent, '#2A2420', 0.45) }]} />
+            <View style={mini.cocoaPill} />
+            <Text style={[mini.cocoaName, { color: ink }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.cocoaAsk, { color: ink }]} numberOfLines={1}>First time?</Text>
           </View>
         ) : style.hero === 'mosaicAbout' ? (
           // Mosaic: photos tiled edge to edge, ABOUT big and thin in one square.
@@ -2054,6 +2084,15 @@ const mini = StyleSheet.create({
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
   mosaicRow: { flexDirection: 'row' },
+  cocoaPhoto: { height: 30 },
+  cocoaPill: { height: 6, marginHorizontal: 10, marginTop: -3, borderRadius: 3, backgroundColor: '#3E2B23' },
+  cocoaName: { fontFamily: 'Montserrat-Medium', fontSize: 9, lineHeight: 12, letterSpacing: 3, textAlign: 'center', marginTop: 3 },
+  cocoaAsk: { fontFamily: 'Sacramento_400Regular', fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  cocoaTitle: { fontFamily: 'Sacramento_400Regular', fontSize: 18, lineHeight: 26, textAlign: 'center' },
+  cocoaBand: { backgroundColor: '#3E2B23', marginHorizontal: -6, paddingHorizontal: 6, paddingVertical: 4, gap: 4 },
+  cocoaRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  cocoaRound: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#F7EADF' },
+  cocoaTab: { width: 14, height: 5, borderRadius: 1.5, backgroundColor: '#F7EADF' },
   mosaicPhoto: { flex: 1, height: 30 },
   mosaicSquare: { flex: 1, height: 30, paddingHorizontal: 4, paddingTop: 2 },
   mosaicAbout: { fontFamily: 'Jost-Light', fontSize: 13, lineHeight: 17 },

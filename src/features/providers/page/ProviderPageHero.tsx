@@ -577,6 +577,20 @@ function ProviderPageHeroInner({
                 />
               </View>
             ) : null
+          ) : pageStyle.hero === "cocoaTorn" ? (
+            // Cocoa: their About in small capitals in its rounded box.
+            provider.aboutText?.trim() ? (
+              <View ref={aboutCardRef} collapsable={false}>
+                <ExpandableAboutText
+                  text={provider.aboutText}
+                  translate
+                  textStyle={[styles.cocoaAboutText, { color: heroSub }]}
+                  linkStyle={[styles.moreButton, styles.cocoaMoreButton]}
+                  linkTextStyle={[styles.moreButtonText, styles.mosaicMore, { color: heroText }]}
+                  onCollapse={onAboutCollapse}
+                />
+              </View>
+            ) : null
           ) : pageStyle.aboutInHero ? (
             // Arch and Framed carry their About up here, so the page
             // doesn't repeat it as a section.
@@ -611,6 +625,9 @@ const styles = StyleSheet.create({
   // Mosaic: small capitals in the square under "ABOUT".
   mosaicAboutText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
   mosaicMore: { fontSize: 10, letterSpacing: 0.8 },
+  // Cocoa: small spaced capitals, centred, in the rounded box.
+  cocoaAboutText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 16, letterSpacing: 1.4, textTransform: "uppercase", textAlign: "center" },
+  cocoaMoreButton: { alignSelf: "center" },
   heroAboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",

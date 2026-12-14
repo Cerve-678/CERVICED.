@@ -28,6 +28,7 @@ import {
   PageSection,
   PageSectionHeading,
   pourBandStyle,
+  bandEdge,
   pourPalette,
   sectionAccent,
   sectionInk,
@@ -53,6 +54,7 @@ import { SpotlightRail } from "./heroes/SpotlightHero";
 import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
+import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
 import { PAGE_SECTION_TITLES } from "../../constants/pageStyles";
@@ -671,6 +673,71 @@ export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHour
     <PageSection section="contact" palette={palette} bare>
       {table}
     </PageSection>
+  );
+});
+
+/**
+ * Cocoa (from the bookdivineglow page, owner 2026-12-14): Opening hours and
+ * Contact side by side in two outlined boxes on the cocoa band, each box's
+ * glowing script title breaking its top line.
+ */
+export const ProviderCocoaHoursContact = React.memo(function ProviderCocoaHoursContact({
+  contact,
+  openingHours,
+  palette: rawPalette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const palette = usePourPalette(rawPalette, "contact");
+  const ink = sectionInk(palette);
+  const band = isSolidHex(palette.background) ? palette.background : "#3E2B23";
+  const glow = cocoaGlow(palette.accent, band);
+  const line = withAlpha(ink.sub, 0.7);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways = contactRowsOf(contact);
+  return (
+    // Its own band rather than a PageSection: the boxes' titles are its titles.
+    <View style={pourBandStyle(palette)}>
+      {bandEdge(palette)}
+      <View style={styles.cocoaDuo}>
+        {runs.length > 0 ? (
+          <CocoaFieldset title={tr('discover.page.tonalHours')} band={band} line={line} glow={glow}>
+            {runs.map(run => (
+              <CocoaFieldLine
+                key={run.label}
+                label={mosaicDays(run.label)}
+                value={run.isOpen && run.hours ? mosaicHours(run.hours) : tr('discover.profile.closed')}
+                ink={ink.text}
+                sub={ink.sub}
+              />
+            ))}
+          </CocoaFieldset>
+        ) : null}
+        <CocoaFieldset title={PAGE_SECTION_TITLES.contact} band={band} line={line} glow={glow}>
+          <CocoaFieldLine label={tr('discover.page.messageLabel')} value="" ink={ink.text} sub={ink.sub} onPress={onGetInTouch} />
+          {ways.map(row => (
+            <CocoaFieldLine
+              key={row.kind}
+              label={row.label}
+              value={contactLineText(row)}
+              ink={ink.text}
+              sub={ink.sub}
+              onPress={row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined}
+            />
+          ))}
+        </CocoaFieldset>
+      </View>
+    </View>
   );
 });
 
@@ -1619,6 +1686,7 @@ const styles = StyleSheet.create({
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
   // Mosaic: the table carries on from the policies, with no gap of its own.
+  cocoaDuo: { flexDirection: "row", alignItems: "stretch", gap: 12 },
   mosaicCarryOn: { marginTop: -26, marginBottom: 26 },
   // Statement: each line beside an icon in a solid circle of the ink.
   statementDot: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", flexShrink: 0 },

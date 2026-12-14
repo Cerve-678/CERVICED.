@@ -48,6 +48,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "signpostTop",      // Signpost: its photo runs out to the sides
   "tonalTop",         // Tonal: its name card runs nearly to the sides
   "mosaicAbout",      // Mosaic: its photos run out to the sides
+  "cocoaTorn",        // Cocoa: its photo runs out to the sides
 ]);
 
 /**

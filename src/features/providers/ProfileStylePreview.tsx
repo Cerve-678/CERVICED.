@@ -1025,7 +1025,7 @@ export function ProfileStylePreview({
             // Artist: the whole content inside one tall double-lined ring.
             pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
-        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
+        pageStyle.cards === "torn" || pageStyle.cards === "cocoa" ? TORN_SHEET_STYLE : null,
             pageStyle.pinnedBookBar && styles.sheetPinnedBar,
           ]}
         >

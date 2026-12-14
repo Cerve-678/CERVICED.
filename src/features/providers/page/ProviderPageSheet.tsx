@@ -24,7 +24,8 @@ import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
 import { TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
-import { SelfieSignOff } from "./SelfieSignOff";
+import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
+import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { RevealOnScroll } from "./motion/RevealOnScroll";
 import { ExpandableAboutText } from "../ExpandableAboutText";
@@ -66,6 +67,7 @@ import {
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
   ProviderMosaicHoursContact,
+  ProviderCocoaHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
@@ -817,6 +819,16 @@ function ProviderPageSheetInner({
         {renderServices()}
         </>
         )}
+        {pageStyle.cocoaPage && instagramHandle(provider.instagram ?? "") ? (
+          // Cocoa: "Tag me on instagram" and two of their work photos as polaroids.
+          <CocoaTagMe
+            handle={instagramHandle(provider.instagram ?? "")}
+            photos={selfiePhotos}
+            ink={sheetInk(servicesPalette.background).text}
+            glow={cocoaGlow(adaptiveAccentColor, servicesPalette.background)}
+            onOpenInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+          />
+        ) : null}
       </View>
     ),
     // Templates only: their policy pictures after the price list, in the
@@ -867,7 +879,17 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.mosaicPage ? (
+      pageStyle.cocoaPage ? (
+              // Cocoa: the hours and contact in two boxes, their glowing titles in the line.
+              <ProviderCocoaHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.mosaicPage ? (
               // Mosaic: contact and hours as cells of its table, carrying the
               // policy table on when they come straight after it.
               <ProviderMosaicHoursContact
@@ -1044,7 +1066,7 @@ function ProviderPageSheetInner({
         // Artist: the whole content inside one tall double-lined ring.
         pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
-        pageStyle.cards === "torn" ? TORN_SHEET_STYLE : null,
+        pageStyle.cards === "torn" || pageStyle.cards === "cocoa" ? TORN_SHEET_STYLE : null,
         // Riviera's pinned Book bar sits over the foot: keep the last section clear of it.
         pageStyle.pinnedBookBar ? styles.contentSheetPinnedBar : null,
       ]}
