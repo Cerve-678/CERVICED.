@@ -5,7 +5,7 @@ import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } fr
 import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, StyledPolicyList, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  BlushHero, blushColours, blushFilled, blushHasMoney, blushServiceInk, blushServiceSurface,
+  BlushHero, blushColours, blushFilled, blushServiceInk, blushServiceSurface,
   blushTagline, blushWordmark, tornPaper, BlushBox, blushBoxShape, wobblyRoundRect,
 } from '../features/providers/heroes/BlushHero';
 import { ProviderBlushHoursContact } from '../features/providers/ProviderProfileSections';
@@ -62,18 +62,15 @@ describe('Blush (owner, 2026-12-14, after the mercicosmetixs Square site)', () =
     expect(blushServiceInk('#E99AD6', '#F6F4F5', 1).pill).toBe(filled.backgroundColor);
   });
 
-  it('sends policies with money in them to the boxes and the rest to the paper', () => {
-    expect(blushHasMoney(['A £15 deposit holds your time.'])).toBe(true);
-    expect(blushHasMoney(['50% charged within 24 hours'])).toBe(true);
-    expect(blushHasMoney(['Please come on your own.'])).toBe(false);
+  it('puts every policy on the paper, the deposit the same as the rest, in their order', () => {
     const rows = [
-      { icon: 'home-outline' as const, label: 'House rules', value: 'Please come on your own.' },
       { icon: 'card-outline' as const, label: 'Deposit', value: 'A £15 deposit holds your time.' },
+      { icon: 'home-outline' as const, label: 'House rules', value: 'Please come on your own.' },
     ];
     const { getByText, getAllByRole } = render(<StyledPolicyList rows={rows} palette={palette('#F6F4F5')} ink={{ text: '#1F1A1C', sub: '#5A5156' }} />);
     expect(getByText('PLEASE COME ON YOUR OWN.')).toBeTruthy();
     expect(getByText('A £15 DEPOSIT HOLDS YOUR TIME.')).toBeTruthy();
-    expect(getAllByRole('header').map(h => h.props['accessibilityLabel'])).toEqual(['House rules', 'Deposit']);
+    expect(getAllByRole('header').map(h => h.props['accessibilityLabel'])).toEqual(['Deposit', 'House rules']);
   });
 
   it('gives Policies no title of its own, and every other section a glowing one', () => {

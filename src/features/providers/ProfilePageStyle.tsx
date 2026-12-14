@@ -48,7 +48,7 @@ import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
 import { COCOA_CREAM, COCOA_CREAM_INK, CocoaMoneyText, CocoaTitle, cocoaBand, cocoaGlow, glowStyle } from "./heroes/CocoaHero";
 import { BulletinTitle } from "./heroes/BulletinHero";
-import { BlushBox, BlushPaper, BlushTitle, blushColours, blushHasMoney } from "./heroes/BlushHero";
+import { BlushPaper, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -2568,17 +2568,14 @@ function PolicyRowsLayout({
   }
 
   if (layout === "blushPaper") {
-    // Blush: each policy under its own glowing title. The ones with money in
-    // them in rounded boxes two across, filled and outlined in turn; the rest
-    // on torn watercolour paper three across.
+    // Blush: each policy under its own glowing title on a card of torn
+    // watercolour paper, three across, the deposit and fees the same as the
+    // rest (owner, 2026-12-14: "all the deposit sections need to look the
+    // same, i don't like the ring in deposit, i like it like the rest").
     const blush = blushColours(palette.accent, palette.background);
     const wordsOf = (row: PolicyDisplayRow): string[] => [row.value, ...(row.notes ?? []), ...(row.tag ? [row.tag] : [])].filter(Boolean);
-    const paper = rows.filter(row => !blushHasMoney(wordsOf(row)));
-    const money = rows.filter(row => blushHasMoney(wordsOf(row)));
     const inThrees: PolicyDisplayRow[][] = [];
-    for (let i = 0; i < paper.length; i += 3) inThrees.push(paper.slice(i, i + 3));
-    const inTwos: PolicyDisplayRow[][] = [];
-    for (let i = 0; i < money.length; i += 2) inTwos.push(money.slice(i, i + 2));
+    for (let i = 0; i < rows.length; i += 3) inThrees.push(rows.slice(i, i + 3));
     return (
       <View style={policyStyles.blushWrap}>
         {inThrees.map(group => (
@@ -2593,25 +2590,6 @@ function PolicyRowsLayout({
                 </BlushPaper>
               </View>
             ))}
-          </View>
-        ))}
-        {inTwos.map((group, groupIndex) => (
-          <View key={group[0]!.label} style={policyStyles.blushBoxRow}>
-            {group.map((row, index) => {
-              const filled = (groupIndex * 2 + index) % 2 === 0;
-              return (
-                <View key={row.label} style={policyStyles.blushBoxCell}>
-                  <BlushTitle section="policies" custom={row.label} title={row.label} colour={blush.title} glow={blush.glow} size={22} />
-                  {/* A wobbly box with a wobbly ring round it, as the page
-                      it's after frames its deposit and late fee boxes. */}
-                  <BlushBox colour={blush.card} filled={filled}>
-                    {wordsOf(row).map(words => (
-                      <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
-                    ))}
-                  </BlushBox>
-                </View>
-              );
-            })}
           </View>
         ))}
       </View>
@@ -3920,12 +3898,10 @@ const policyStyles = StyleSheet.create({
   // Blush: watercolour paper three across, rounded boxes two across.
   blushWrap: { gap: 22, marginTop: 4 },
   blushPaperRow: { flexDirection: "row", justifyContent: "center", gap: 6, marginHorizontal: -8 },
-  blushBoxRow: { flexDirection: "row", justifyContent: "center", gap: 12 },
   // Each keeps its share of the row, so one on its own sits centred at that size.
   blushPaperCell: { width: "32%" },
-  blushBoxCell: { width: "47%" },
-  blushPaperText: { fontFamily: "BodoniModa-Regular", fontSize: 9, lineHeight: 13, textAlign: "center" },
-  blushBoxText: { fontFamily: "BodoniModa-Regular", fontSize: 12, lineHeight: 17, textAlign: "center" },
+  // Clean capitals, not a serif (owner, 2026-12-14: "i dont like the fonts for the boxes and deposit sections").
+  blushPaperText: { fontFamily: "Montserrat-Medium", fontSize: 9, lineHeight: 13, letterSpacing: 0.3, textAlign: "center" },
   // Bulletin: thin icons four across.
   bulletinGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, marginTop: 4 },
   bulletinCell: { width: "25%", alignItems: "center", gap: 6, paddingHorizontal: 3 },
