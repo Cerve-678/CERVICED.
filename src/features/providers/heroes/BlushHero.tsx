@@ -29,54 +29,12 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
-import { blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { atLightness, blend, contrastRatio, fromHsl, isDarkColor, stepLightness, toHsl, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 
 const HEX = /^#[0-9a-f]{6}$/i;
-
-function toHsl(hex: string): [number, number, number] {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h / 6, s, l];
-}
-
-function fromHsl(h: number, s: number, l: number): string {
-  const channel = (n: number) => {
-    const k = (n + h * 12) % 12;
-    const a = s * Math.min(l, 1 - l);
-    const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return Math.round(v * 255).toString(16).padStart(2, "0");
-  };
-  return `#${channel(0)}${channel(8)}${channel(4)}`.toUpperCase();
-}
-
-/** Their colour at another lightness, its hue and strength kept, so a pink
- *  deepens into a stronger pink rather than greying towards brown. */
-function atLightness(hex: string, l: number): string {
-  const [h, s] = toHsl(hex);
-  return fromHsl(h, s, Math.max(0, Math.min(1, l)));
-}
-
-/** Their colour moved lighter or darker, a step at a time, until `ok`. */
-function stepUntil(hex: string, direction: 1 | -1, ok: (colour: string) => boolean): string {
-  let l = toHsl(hex)[2];
-  let colour = hex;
-  for (let step = 0; step < 40 && !ok(colour); step++) {
-    l += direction * 0.02;
-    colour = atLightness(hex, l);
-  }
-  return colour;
-}
 
 /** Blush's colours, worked from their colour and the page:
  *  `card` fills the boxes and the paper (white reads on it), `block` is the
@@ -92,18 +50,18 @@ export function blushColours(accent: string, page: string): { block: string; car
   const ground = HEX.test(page) ? page : "#F6F4F5";
   const dark = isDarkColor(ground);
   // The card: their colour, deepened in its own hue until white reads on it.
-  const card = stepUntil(base, -1, colour => contrastRatio(colour, "#FFFFFF") >= 3);
+  const card = stepLightness(base, -1, colour => contrastRatio(colour, "#FFFFFF") >= 3);
   const onCard = contrastRatio(card, "#FFFFFF") >= 3 ? "#FFFFFF" : "#1F1A1C";
   // The block: a soft tint of it, as pale as it can go while the big white
   // WELCOME still reads (on a dark page, a deep shade of it).
   const cardL = toHsl(card)[2];
   const block = dark
     ? blend(card, ground, 0.5)
-    : stepUntil(atLightness(card, cardL + (1 - cardL) * 0.62), -1, colour => contrastRatio(colour, "#FFFFFF") >= 1.5);
+    : stepLightness(atLightness(card, cardL + (1 - cardL) * 0.62), -1, colour => contrastRatio(colour, "#FFFFFF") >= 1.5);
   // The titles: their colour as it reads on the page, lighter on a dark one.
   const title = dark
-    ? stepUntil(atLightness(card, cardL + (1 - cardL) * 0.45), 1, colour => contrastRatio(colour, ground) >= 3)
-    : stepUntil(card, -1, colour => contrastRatio(colour, ground) >= 3);
+    ? stepLightness(atLightness(card, cardL + (1 - cardL) * 0.45), 1, colour => contrastRatio(colour, ground) >= 3)
+    : stepLightness(card, -1, colour => contrastRatio(colour, ground) >= 3);
   const glow = dark ? withAlpha(title, 0.45) : "rgba(255,255,255,0.95)";
   return { block, card, onCard, title, glow };
 }
