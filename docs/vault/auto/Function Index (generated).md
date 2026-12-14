@@ -61,7 +61,7 @@
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
-- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **themeBrandingColours** · **themeDisplayName** · valid · **withAlpha**
+- `providerThemes.ts` — **accentOnHero** · **accentOnLightSurfaces** · **accentOnSheet** · **atLightness** · **blend** · **buildMonochromeTheme** · **buildThemeTokens** · channel · channelLuminance · **contrastRatio** · **decodeCustomTheme** · **encodeCustomTheme** · **encodeThemeKey** · **fromHsl** · **heroFinishAfterBackgroundChange** · hexChannels · isCardShape · **isDarkColor** · isHeroFinish · isHeroMotion · **parseThemeKey** · **readableProfileAccent** · relativeLuminance · **resolveProviderTheme** · **saturation** · **sheetDisplayName** · **stepLightness** · **themeBrandingColours** · **themeDisplayName** · **toHsl** · valid · **withAlpha**
 - `readableWidth.ts` — **readableAbsoluteSheet**
 - `reschedule.ts` — changes
 - `serviceTypes.ts` — **isServiceTypeKey** · **serviceTypeOptionsFor** · withEveryKind
@@ -380,7 +380,7 @@
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · BlurCyclePhoto · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · **nextBlurPhoto** · onLayout
-- `BlushHero.tsx` — atLightness · **blushColours** · **blushFilled** · **blushHasMoney** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · channel · colours · fromHsl · go · next · onLayout · onScroll · paper · stepUntil · toHsl · **tornPaper**
+- `BlushHero.tsx` — **blushColours** · **blushFilled** · **blushHasMoney** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · go · next · onLayout · onScroll · paper · **tornPaper**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `BulletinHero.tsx` — **bulletinBoxBold** · **BulletinHero** · **bulletinHours** · **bulletinKicker** · **BulletinPills** · **BulletinReminders** · **bulletinStrip** · **BulletinThankYou** · **BulletinTitle** · open
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**

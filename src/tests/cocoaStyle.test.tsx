@@ -4,7 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { isBanded, policiesBringOwnSurface, sectionBand, serviceCardSurface, StyledPolicyList, type PageStylePalette } from '../features/providers/ProfilePageStyle';
-import { CocoaHero, CocoaTagMe, CocoaTitle, cocoaBand, cocoaGlow, cocoaMoneyParts, cocoaPillLine } from '../features/providers/heroes/CocoaHero';
+import { COCOA_CREAM, CocoaHero, CocoaTagMe, CocoaTitle, cocoaBand, cocoaGlow, cocoaMoneyParts, cocoaPillLine } from '../features/providers/heroes/CocoaHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
 const palette = (background: string): PageStylePalette => ({
@@ -38,22 +38,29 @@ describe('Cocoa (owner, 2026-12-14, after bookdivineglow.as.me)', () => {
     expect(resolveBlockOrder(null, getPageStyle('cocoa')).slice(0, 4)).toEqual(['about', 'hoursContact', 'policies', 'services']);
   });
 
-  it('puts every section on the cocoa band, and their own sections on a darker one at the foot', () => {
+  it('puts every section on a band of their colour, and their own sections on a darker one at the foot', () => {
     const cocoa = getPageStyle('cocoa');
-    expect(sectionBand(cocoa, '#F4C79B', '#F6F1EC', 'services')).toBe('#3E2B23');
-    expect(sectionBand(cocoa, '#F4C79B', '#F6F1EC', 'policies')).toBe('#3E2B23');
-    expect(sectionBand(cocoa, '#F4C79B', '#F6F1EC', 'keyInfo')).toBe('#2E1F19');
-    // On a dark page the band is a step up from it, so it still reads as a band.
-    const dark = '#1D1512';
-    expect(cocoaBand(dark, 'services')).not.toBe(dark);
-    expect(contrastRatio(cocoaBand(dark, 'services'), dark)).toBeGreaterThan(1);
+    // Cocoa opens in cocoa brown, which already carries the cream.
+    expect(sectionBand(cocoa, '#3E2B23', '#F6F1EC', 'services')).toBe('#3E2B23');
+    expect(sectionBand(cocoa, '#3E2B23', '#F6F1EC', 'policies')).toBe('#3E2B23');
+    expect(contrastRatio(sectionBand(cocoa, '#3E2B23', '#F6F1EC', 'keyInfo'), '#3E2B23')).toBeGreaterThan(1.1);
+    // Any colour they pick becomes the band (owner, 2026-12-14: "it should just
+    // match the colour chosen"), deepened in its own hue only until the cream reads.
+    for (const accent of ['#E99AD6', '#2F6B4F', '#1B2740', '#F8ECF0', '#FFE14D', '#FFFFFF']) {
+      const band = cocoaBand(accent, 'services');
+      expect(contrastRatio(band, COCOA_CREAM)).toBeGreaterThanOrEqual(4.5);
+      expect(band).not.toBe('#3E2B23');
+    }
+    // A colour dark enough already is the band as it is.
+    expect(cocoaBand('#1B2740', 'services')).toBe('#1B2740');
   });
 
-  it('lifts their colour until it glows on the band', () => {
-    const band = '#3E2B23';
-    expect(contrastRatio(cocoaGlow('#5A3A2E', band), band)).toBeGreaterThanOrEqual(4);
-    expect(cocoaGlow('#F4C79B', band)).toBe('#F4C79B');
-    expect(cocoaGlow('rgba(1,2,3,0.5)', band)).toBe('#F4C79B');
+  it('glows a light tint of their colour on the band', () => {
+    for (const accent of ['#3E2B23', '#E99AD6', '#2F6B4F', '#FFFFFF']) {
+      const band = cocoaBand(accent, 'services');
+      expect(contrastRatio(cocoaGlow(accent, band), band)).toBeGreaterThanOrEqual(4);
+    }
+    expect(cocoaGlow('rgba(1,2,3,0.5)', '#3E2B23')).toBe('#F4C79B');
   });
 
   it('lights up the money in a policy, and says what they do and where on the pill', () => {
@@ -68,7 +75,7 @@ describe('Cocoa (owner, 2026-12-14, after bookdivineglow.as.me)', () => {
 
   it('asks "First time booking?" over their About, and leaves the box out with no About', () => {
     const withAbout = render(
-      <CocoaHero name="Halo" kicker="Lashes" location="Hackney" heroText="#4A372E" heroSub="#6E5A50" heroColour="#F6F1EC" photoUris={['a']} about={<Text>Hi, I'm Amara.</Text>} tick={null} details={null} />,
+      <CocoaHero name="Halo" kicker="Lashes" location="Hackney" heroText="#4A372E" heroSub="#6E5A50" heroColour="#F6F1EC" accent="#3E2B23" photoUris={['a']} about={<Text>Hi, I'm Amara.</Text>} tick={null} details={null} />,
     );
     expect(withAbout.getByText('First time booking?')).toBeTruthy();
     expect(withAbout.getByText("Hi, I'm Amara.")).toBeTruthy();

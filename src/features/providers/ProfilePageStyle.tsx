@@ -139,7 +139,7 @@ export function isBanded(style: PageStyle | undefined): boolean {
 /** A section's band on a banded style: Latte's shade of the pour, or Torn
  *  Paper's page colour, near black or accent tint. */
 export function sectionBand(style: PageStyle, accent: string, sheet: string, section: PageSectionKey): string {
-  if (style.cards === "cocoa") return cocoaBand(sheet, section);
+  if (style.cards === "cocoa") return cocoaBand(accent, section);
   return style.cards === "torn" ? tornBand(accent, sheet, section) : latteBand(accent, sheet, section);
 }
 

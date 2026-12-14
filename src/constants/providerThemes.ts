@@ -311,6 +311,50 @@ export function saturation(hex: string): number {
   return (max - min) / (1 - Math.abs(2 * light - 1));
 }
 
+/** A colour as hue, saturation and lightness, each 0–1. */
+export function toHsl(hex: string): [number, number, number] {
+  const r = parseInt(hex.slice(1, 3), 16) / 255;
+  const g = parseInt(hex.slice(3, 5), 16) / 255;
+  const b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+
+/** Hue, saturation and lightness (each 0–1) back to #RRGGBB. */
+export function fromHsl(h: number, s: number, l: number): string {
+  const channel = (n: number) => {
+    const k = (n + h * 12) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(v * 255).toString(16).padStart(2, "0");
+  };
+  return `#${channel(0)}${channel(8)}${channel(4)}`.toUpperCase();
+}
+
+/** Their colour at another lightness, its hue and strength kept, so a pink
+ *  deepens into a stronger pink rather than greying towards brown. */
+export function atLightness(hex: string, l: number): string {
+  const [h, s] = toHsl(hex);
+  return fromHsl(h, s, Math.max(0, Math.min(1, l)));
+}
+
+/** Their colour moved lighter or darker, a step at a time, until `ok`. */
+export function stepLightness(hex: string, direction: 1 | -1, ok: (colour: string) => boolean): string {
+  let l = toHsl(hex)[2];
+  let colour = hex;
+  for (let step = 0; step < 40 && !ok(colour); step++) {
+    l += direction * 0.02;
+    colour = atLightness(hex, l);
+  }
+  return colour;
+}
+
 /** Blend hex colour toward a target by t (0..1), returning a solid hex. */
 export function blend(hex: string, target: string, t: number): string {
   const a = hexChannels(hex);

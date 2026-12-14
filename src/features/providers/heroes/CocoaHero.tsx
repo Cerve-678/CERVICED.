@@ -24,7 +24,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type T
 import Svg, { Path } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
-import { blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { atLightness, blend, contrastRatio, fromHsl, stepLightness, toHsl, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
@@ -40,20 +40,23 @@ const GLOW_WHITE = "#FFF6EC";
 /** The provider's own sections, which sit on the darker band at the foot. */
 const FOOT_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["keyInfo", "faq", "aftercare", "custom", "disclaimer"]);
 
-/** A section's band: deep cocoa under a pale page, a step up from a dark one;
- *  the provider's own sections a shade darker at the foot. */
-export function cocoaBand(sheet: string, section: PageSectionKey): string {
-  const foot = FOOT_SECTIONS.has(section);
-  if (isDarkColor(sheet)) return foot ? blend(sheet, "#000000", 0.35) : blend(sheet, "#8A6A58", 0.12);
-  return foot ? "#2E1F19" : "#3E2B23";
+/** A section's band: their colour, deepened in its own hue only as far as
+ *  the cream written on it needs to read (owner, 2026-12-14: "it should just
+ *  match the colour chosen", not stay brown); the provider's own sections a
+ *  shade darker at the foot. Cocoa opens in cocoa brown (its ownColours). */
+export function cocoaBand(accent: string, section: PageSectionKey): string {
+  const base = /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#3E2B23";
+  const band = stepLightness(base, -1, colour => contrastRatio(colour, COCOA_CREAM) >= 4.5);
+  return FOOT_SECTIONS.has(section) ? blend(band, "#000000", 0.25) : band;
 }
 
-/** The glow: their colour, lifted until it shines on the band. */
+/** The glow: a light, warm tint of their colour, lifted until it shines on
+ *  the band (cocoa brown glows caramel, a pink band glows pale pink). */
 export function cocoaGlow(accent: string, band: string): string {
   if (!/^#[0-9a-f]{6}$/i.test(accent)) return "#F4C79B";
-  let glow = accent;
-  for (let step = 0; step < 6 && contrastRatio(glow, band) < 4; step++) glow = blend(glow, "#FFFFFF", 0.25);
-  return glow;
+  const [hue, strength] = toHsl(accent);
+  const tint = strength > 0.06 ? fromHsl(hue, Math.max(strength, 0.6), 0.78) : atLightness(accent, 0.85);
+  return /^#[0-9a-f]{6}$/i.test(band) ? stepLightness(tint, 1, colour => contrastRatio(colour, band) >= 4) : tint;
 }
 
 /** Text that glows: warm white with their colour round it. */
@@ -109,6 +112,7 @@ export function CocoaHero({
   heroText,
   heroSub,
   heroColour,
+  accent,
   photoUris,
   onOpenPhoto,
   about,
@@ -122,6 +126,8 @@ export function CocoaHero({
   heroSub: string;
   /** The top's own colour: the photo tears into it. */
   heroColour: string;
+  /** Their colour: the pill is the band's colour. */
+  accent: string;
   photoUris: readonly string[];
   onOpenPhoto?: ((index: number) => void) | undefined;
   /** Their About, for the rounded box; null when they haven't written one. */
@@ -135,7 +141,7 @@ export function CocoaHero({
   const pill = cocoaPillLine(kicker, location);
   const ground = /^#[0-9a-f]{6}$/i.test(heroColour) ? heroColour : "#F6F1EC";
   // The pill in cocoa; in cream where the top is already as deep as cocoa.
-  const cocoa = cocoaBand("#F6F1EC", "services");
+  const cocoa = cocoaBand(accent, "services");
   const pillCream = contrastRatio(cocoa, ground) < 1.6;
   return (
     // One solid colour under everything, so the photo's torn foot tears into

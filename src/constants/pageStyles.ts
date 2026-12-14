@@ -1477,8 +1477,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'cocoaTorn', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'cocoaRounds', buttonShape: 'cocoaTab', cocoaPage: true,
-    // The page it's after: a cream page, a cocoa band, a caramel glow.
-    ownColours: { backdrop: '#F6F1EC', card: '#FBF6F1', accent: '#F4C79B', sheet: '#F6F1EC' },
+    // The page it's after: a cream page and a cocoa band (the band is their
+    // colour, so it opens in cocoa brown), which glows caramel.
+    ownColours: { backdrop: '#F6F1EC', card: '#FBF6F1', accent: '#3E2B23', sheet: '#F6F1EC' },
   },
   // 2026-12-14: round three, after the Lamin Label Acuity page (heroes/BulletinHero).
   {

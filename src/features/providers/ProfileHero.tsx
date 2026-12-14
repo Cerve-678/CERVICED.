@@ -2049,6 +2049,7 @@ function ProfileHeroLayoutBody({
           heroText={heroText}
           heroSub={heroSub}
           heroColour={heroColour}
+          accent={accent}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           about={about}
