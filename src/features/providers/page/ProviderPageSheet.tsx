@@ -22,7 +22,7 @@ import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
-import { TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
+import { TONAL_LEAD_MAX, TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
@@ -262,6 +262,9 @@ function ProviderPageSheetInner({
   // card takes their name for its title and their Instagram for its pill.
   const tonalPage = !!pageStyle.tonalPage;
   const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  // Tonal's About: the first sentence big, the rest behind Read more. A first
+  // sentence too long to be a heading goes behind Read more with the rest.
+  const tonalAbout = useMemo(() => blurAboutParts(provider.aboutText, TONAL_LEAD_MAX), [provider.aboutText]);
   const tonalLooks = useMemo(() => {
     if (!tonalPage) return undefined;
     const instagram = contactDetails.instagram;
@@ -601,19 +604,23 @@ function ProviderPageSheetInner({
                   </View>
                 ) : tonal ? (
                   // Tonal: their About on a card, their portrait over it, the
-                  // first sentence big (rhode's statement), the rest under it.
+                  // first sentence big (rhode's statement), the rest under it
+                  // folded behind Read more (owner, 2026-12-14: "add read more
+                  // in tonal about me section").
                   <View ref={aboutCardRef} collapsable={false} style={styles.tonalAbout}>
                     <TonalAbout
                       uri={provider.portraitUrl}
                       name={provider.displayName}
-                      lead={blurAboutParts(provider.aboutText).lead}
+                      lead={tonalAbout.lead}
                       colours={tonal}
                       onMessage={onGetInTouch}
                     >
-                      {blurAboutParts(provider.aboutText).rest ? (
+                      {tonalAbout.rest ? (
                         <ExpandableAboutText
-                          text={blurAboutParts(provider.aboutText).rest}
+                          text={tonalAbout.rest}
                           translate
+                          moreLabel={tr('common.readMore')}
+                          lessLabel={tr('common.showLess')}
                           textStyle={[styles.aboutText, styles.tonalAboutText, { color: tonal.ink }]}
                           linkStyle={styles.moreButton}
                           linkTextStyle={[styles.moreButtonText, { color: tonal.ink }]}

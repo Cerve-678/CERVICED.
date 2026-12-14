@@ -402,6 +402,10 @@ export function TonalLooks({
 const PORTRAIT_HEIGHT = 300;
 
 /** Their About on a card: their portrait, the first sentence big, the rest under it, and Message. */
+/** The longest first sentence Tonal sets big over its About; a longer one
+ *  folds behind Read more with the rest. */
+export const TONAL_LEAD_MAX = 160;
+
 export function TonalAbout({
   uri,
   name,
