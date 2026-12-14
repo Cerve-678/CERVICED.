@@ -198,6 +198,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   signpost: { lead: 'THE', text: 'MENU' },
   mosaic: { text: 'SERVICES' },
   cocoa: { text: 'Treatments' },
+  bulletin: { text: 'services' },
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   spotlight: { lead: 'the', text: 'MENU' },
@@ -498,6 +499,18 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       }
+      case 'bulletinRows':
+        // Bulletin: rounded rows outlined in the ink, a heavy price beside an ink pill.
+        return (
+          <View style={{ gap: 3 }}>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.bulletinRow, { borderColor: ink }]}>
+                <View style={[mini.bar, { width: '45%', backgroundColor: ink }]} />
+                <View style={[mini.bulletinBook, { backgroundColor: ink }]} />
+              </View>
+            ))}
+          </View>
+        );
       case 'cocoaRounds':
         // Cocoa: on the cocoa band, round photos in cream rings swapping sides, a cream BOOK tab.
         return (
@@ -877,6 +890,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'bulletinLower':
+        // Bulletin: heavy, tight lowercase on the left.
+        return <Text style={[mini.bulletinTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'cocoaGlow':
         // Cocoa: a big script glowing in the accent.
         return <Text style={[mini.cocoaTitle, { color: '#FFF6EC', textShadowColor: accent, textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1317,6 +1333,15 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
+          </View>
+        ) : style.hero === 'bulletinTop' ? (
+          // Bulletin: the name in heavy lowercase, a photo beside a round one.
+          <View style={mini.bulletinHero}>
+            <Text style={[mini.bulletinName, { color: ink }]} numberOfLines={2}>name{'\n'}here</Text>
+            <View style={mini.bulletinStrip}>
+              <View style={[mini.bulletinPhoto, { backgroundColor: blend(accent, '#2A2420', 0.45) }]} />
+              <View style={[mini.bulletinRound, { backgroundColor: blend(accent, '#2A2420', 0.25) }]} />
+            </View>
           </View>
         ) : style.hero === 'cocoaTorn' ? (
           // Cocoa: a photo, a cocoa pill over its foot, the name in wide capitals, a script line.
@@ -2085,6 +2110,14 @@ const mini = StyleSheet.create({
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
   mosaicRow: { flexDirection: 'row' },
   cocoaPhoto: { height: 30 },
+  bulletinHero: { alignSelf: 'stretch' },
+  bulletinName: { fontFamily: 'Montserrat-ExtraBold', fontSize: 15, lineHeight: 15, letterSpacing: -0.8 },
+  bulletinStrip: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  bulletinPhoto: { flex: 1.3, height: 22 },
+  bulletinRound: { width: 22, height: 22, borderRadius: 11 },
+  bulletinTitle: { fontFamily: 'Montserrat-ExtraBold', fontSize: 13, lineHeight: 15, letterSpacing: -0.6 },
+  bulletinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 4, paddingHorizontal: 4, paddingVertical: 3 },
+  bulletinBook: { width: 12, height: 6, borderRadius: 3 },
   cocoaPill: { height: 6, marginHorizontal: 10, marginTop: -3, borderRadius: 3, backgroundColor: '#3E2B23' },
   cocoaName: { fontFamily: 'Montserrat-Medium', fontSize: 9, lineHeight: 12, letterSpacing: 3, textAlign: 'center', marginTop: 3 },
   cocoaAsk: { fontFamily: 'Sacramento_400Regular', fontSize: 14, lineHeight: 20, textAlign: 'center' },

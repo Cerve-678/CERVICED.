@@ -124,6 +124,7 @@ export type PageStyleKey =
   | 'tonal'
   | 'mosaic'
   | 'cocoa'
+  | 'bulletin'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -192,6 +193,7 @@ export type PageHeading =
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
+  | 'bulletinLower' // heavy, tight lowercase on the left ("business hours"); Policies' on the right (Bulletin)
   | 'cocoaGlow' // a big monoline script that glows in their colour, centred; Policies is "BOOKING" spaced and glowing over big thin "POLICIES" between two hearts (Cocoa)
   | 'mosaicCaps' // thin geometric capitals, centred; a one-word title spaced right out ("S E R V I C E S") (Mosaic)
   | 'maisonSerif' // a light Garamond title on the left ("The looks", "The menu"), like a shop's collection (Maison)
@@ -279,6 +281,7 @@ export type PagePolicies =
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
+  | 'bulletinIcons' // thin icons four across, each over its name in small capitals and its words small under (Bulletin)
   | 'cocoaSteps' // three across, a cream circle with the policy's icon over its name glowing and its words in small capitals, the money parts in their colour, arrows between (Cocoa)
   | 'mosaicTable' // a table three across under a fine rule, upright rules between the columns: each policy's name in heavy capitals over its words in small capitals (Mosaic)
   | 'maisonRows' // ruled rows in spaced capitals that open and close, the first open (Maison)
@@ -375,6 +378,7 @@ export type PageHero =
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
+  | 'bulletinTop' // the name in heavy, tight lowercase on the left, what they do and where slanted under it, a photo beside a round one, their About slanted and centred (Bulletin)
   | 'cocoaTorn' // their photo across the page with a torn foot, what they do and where on a cocoa pill over the tear, the name in wide capitals, "First time booking?" in a big script with hearts, their About in a rounded box (Cocoa)
   | 'mosaicAbout' // the name and area in small capitals, then their photos tiled edge to edge with "ABOUT" huge and thin in one square, the name in italic and their About in small capitals under it (Mosaic)
   | 'maisonTop' // their photo the page's width, the name in capitals over it with a white square Book now, then a band running their services (Maison)
@@ -536,6 +540,11 @@ export interface PageStyle {
    *  titles break their top line, and "Tag me on instagram" with two of their
    *  work photos as polaroids after the services (Cocoa). */
   cocoaPage?: boolean;
+  /** Hours and contact side by side, each line in a rounded outlined pill
+   *  under its day or kind in small capitals; Additional Information as icons
+   *  in solid circles split by fine rules; and "THANK YOU for Booking" at the
+   *  foot (Bulletin). */
+  bulletinPage?: boolean;
   /** Contact and Opening hours as cells of Mosaic's table, carrying on from
    *  its policies (Mosaic). */
   mosaicPage?: boolean;
@@ -597,6 +606,7 @@ export type ServiceLayout =
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
+  | 'bulletinRows' // no photos: each service a rounded row outlined in the ink, the name bold over its length, the price heavy beside an ink Book pill (Bulletin)
   | 'cocoaRounds' // a round photo in a cream ring, swapping sides: the name in spaced capitals, the price big with its length small, its words, a cream BOOK tab, a short rule (Cocoa)
   | 'mosaicTiles' // two across, numbered "01." over a tall square-cornered photo, the name in capitals, the price and length beside a small outlined BOOK (Mosaic)
   | 'maisonMenu' // a photo card per category, then no photos: the name in a light Garamond, its length and price under, a fine rule between (Maison)
@@ -651,6 +661,7 @@ export type ButtonShape =
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
   | 'block'    // a solid block in the page's ink, barely rounded, the word in condensed caps (Stepped)
   | 'inkPill'  // a full pill in the page's ink, the word as written in a semibold sans (Statement)
+  | 'bulletinPill' // the same full pill in the page's ink, beside a heavy price (Bulletin)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
@@ -1454,6 +1465,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'cocoaRounds', buttonShape: 'cocoaTab', cocoaPage: true,
   },
+  // 2026-12-14: round three, after the Lamin Label Acuity page (heroes/BulletinHero).
+  {
+    key: 'bulletin', name: 'Bulletin', description: 'A printed info sheet in black and white: every title in heavy lowercase, your hours and contact in outlined pills, your policies as thin icons, your services in rounded rows, and "THANK YOU for Booking" at the foot',
+    heading: 'bulletinLower', cards: 'open', policies: 'bulletinIcons', logo: 'circle',
+    hero: 'bulletinTop', aboutInHero: true, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'bulletinRows', buttonShape: 'bulletinPill', shortLineBoxes: true, bulletinPage: true,
+  },
 
 ];
 
@@ -1499,6 +1518,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
+    case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
     case 'cocoaTorn': return 1; // Cocoa's photo across the top
     case 'mosaicAbout': return 3; // Mosaic's tiles: two across the top, one beside the About
     default: return 0;
@@ -1539,6 +1559,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
+    case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one
     case 'cocoaTorn': return 390 / 250; // Cocoa's photo across the top, torn at its foot
     case 'mosaicAbout': return index < 2 ? (count >= 2 ? 1.1 : 2.2) : 1; // Mosaic's tiles: the top two side by side, the one beside the About square
     case 'backdropTop': // Backdrop's photo, the page's width

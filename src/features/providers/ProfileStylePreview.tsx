@@ -412,7 +412,7 @@ export function ProfileStylePreview({
   const glowBook = pageStyle.buttonShape === "glowPill";
   // Capsule: a full pill in the page's ink, the word in lowercase.
   const darkPillBook = pageStyle.buttonShape === "darkPill";
-  const inkPillBook = pageStyle.buttonShape === "inkPill";
+  const inkPillBook = pageStyle.buttonShape === "inkPill" || pageStyle.buttonShape === "bulletinPill";
   // Moodboard: a fine outline pill in the ink, thin spaced caps; services as
   // rows of a serif name and a light price.
   const captionBook = pageStyle.buttonShape === "captionPill";
