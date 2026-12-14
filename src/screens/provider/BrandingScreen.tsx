@@ -61,6 +61,8 @@ import {
   DEFAULT_PAGE_STYLE,
   DEFAULT_POLICY_PICTURE_LOOK,
   brandFontOnStyleSwitch,
+  coloursOnStyleSwitch,
+  type StyleColourPick,
   getPageStyle,
   cleanMonogramLetters,
   takesMonogramLetters,
@@ -509,16 +511,6 @@ export default function BrandingScreen({ navigation }: any) {
     return () => { active = false; };
   }, [providerId]);
 
-  // Picking a style. Maison opens in its own lettering rather than the font
-  // they'd picked for another style; leaving it before picking a new one
-  // puts their font back (brandFontOnStyleSwitch).
-  const keptFontRef = useRef<string | null>(null);
-  const pickStyle = useCallback((next: PageStyleKey) => {
-    const switched = brandFontOnStyleSwitch(getPageStyle(pageStyle, customChoices), getPageStyle(next, customChoices), brandFont, keptFontRef.current);
-    keptFontRef.current = switched.kept;
-    if (switched.font !== brandFont) setBrandFont(switched.font);
-    setPageStyle(next);
-  }, [pageStyle, customChoices, brandFont]);
 
   // The picked font only shows on styles whose hero draws the name in it.
   const fontShows = heroUsesBrandFont(getPageStyle(pageStyle, customChoices));
@@ -667,6 +659,24 @@ export default function BrandingScreen({ navigation }: any) {
     setGradient(resolvedGradient);
     setHeroFinish(current => heroFinishAfterBackgroundChange(current, limited, finishPickedRef.current));
   }, [limited]);
+
+  // Picking a style. Maison opens in its own lettering rather than the font
+  // they'd picked for another style, and Cocoa in its own colours; leaving
+  // either before changing them puts theirs back (brandFontOnStyleSwitch,
+  // coloursOnStyleSwitch).
+  const keptFontRef = useRef<string | null>(null);
+  const keptColoursRef = useRef<StyleColourPick | null>(null);
+  const pickStyle = useCallback((next: PageStyleKey) => {
+    const from = getPageStyle(pageStyle, customChoices);
+    const to = getPageStyle(next, customChoices);
+    const switched = brandFontOnStyleSwitch(from, to, brandFont, keptFontRef.current);
+    keptFontRef.current = switched.kept;
+    if (switched.font !== brandFont) setBrandFont(switched.font);
+    const colours = coloursOnStyleSwitch(from, to, { themeChoice, customBackdrop, customCard, customAccent, sheetColor }, keptColoursRef.current);
+    keptColoursRef.current = colours.kept;
+    if (from.ownColours || to.ownColours) handleThemeChange(colours.pick);
+    setPageStyle(next);
+  }, [pageStyle, customChoices, brandFont, themeChoice, customBackdrop, customCard, customAccent, sheetColor, handleThemeChange]);
 
   // The preview's words follow the backdrop's lead colour, so pale sets like
   // Oat Milk read in ink rather than shadowed white.
