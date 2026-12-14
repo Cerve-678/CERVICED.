@@ -8,11 +8,10 @@
 // through: "WELCOME" huge in heavy white capitals over what they do, then
 // their name and area, then each of their photos, with arrows and dots.
 // Titles (heading 'blushCaps') are heavy capitals in their colour with a
-// white glow. Policies (policies 'blushPaper'): the ones with money in them
-// in rounded boxes two across, filled and outlined in turn, each with a
-// wobbly edge and a wobbly ring round it (BlushBox), and the rest on cards of
+// white glow. Policies (policies 'blushPaper'): every one on a card of
 // watercolour paper with torn edges, three across. Contact and opening hours
-// (the flag `blushPage`) are the same boxes, side by side. Services
+// (the flag `blushPage`) are rounded boxes side by side, filled and outlined,
+// each with a wobbly edge and a wobbly ring round it (BlushBox). Services
 // (serviceLayout 'blushBoxes') carry the same pattern on, two across, filled
 // and outlined like a chequerboard, with a pill to book (button 'blushPill').
 
@@ -87,12 +86,6 @@ export function blushServiceInk(accent: string, page: string, index: number): { 
   return blushFilled(index)
     ? { text: onCard, sub: withAlpha(onCard, 0.85), pill: onCard, pillInk: card }
     : { text: title, sub: title, pill: card, pillInk: onCard };
-}
-
-/** True for a policy whose words carry money (a deposit, a late fee), which
- *  goes in a rounded box rather than on the paper. */
-export function blushHasMoney(texts: readonly string[]): boolean {
-  return texts.some(text => /£\s?\d|\d\s?%/.test(text));
 }
 
 /** What they do, as the line under WELCOME ("LASHES & BROWS"). */
@@ -296,10 +289,9 @@ const BLUSH_BOX_RADIUS = 16;
 
 /**
  * A rounded box with a wobbly, hand-cut edge and a fine ring round it that
- * wobbles too, filled in their colour or outlined in it: the deposit and fee
- * boxes, and the contact and opening hours (owner, 2026-12-14: "contact and
- * opening hours should be like the deposit section … and the rings and the
- * extra deposit section should have the wobbly edges").
+ * wobbles too, filled in their colour or outlined in it: the contact and the
+ * opening hours (owner, 2026-12-14). The deposit sat in one too, until the
+ * owner asked for it on the paper like the other policies.
  */
 export function BlushBox({
   colour,

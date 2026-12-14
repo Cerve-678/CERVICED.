@@ -1944,9 +1944,10 @@ const styles = StyleSheet.create({
   blushItem: { alignItems: "center", justifyContent: "center", minHeight: 96, paddingVertical: 14 },
   blushInfo: { alignItems: "center" },
   blushDescription: { textAlign: "center" },
-  serviceNameBlush: { fontFamily: "PlayfairDisplay_700Bold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.3, textAlign: "center" },
+  // Clean capitals, not a serif (owner, 2026-12-14: "i dont like the fonts for the boxes").
+  serviceNameBlush: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 16, letterSpacing: 0.3, textAlign: "center" },
   blushDetails: { flexDirection: "column", justifyContent: "center", rowGap: 2, marginTop: 4 },
-  blushLength: { fontFamily: "BodoniModa-Regular", fontSize: 10, lineHeight: 13, textAlign: "center" },
+  blushLength: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 13, letterSpacing: 0.3, textAlign: "center" },
   blushPrice: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 20, lineHeight: 24, letterSpacing: -0.8, textAlign: "center" },
   blushAction: { justifyContent: "center", alignSelf: "center" },
   blushPillButton: { borderRadius: 999, minHeight: 0, paddingVertical: 5, paddingHorizontal: 13, borderWidth: 0, shadowOpacity: 0, elevation: 0 },

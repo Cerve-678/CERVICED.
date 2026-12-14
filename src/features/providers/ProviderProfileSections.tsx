@@ -1861,7 +1861,7 @@ const styles = StyleSheet.create({
   blushPair: { flexDirection: "row", justifyContent: "center", alignItems: "stretch", gap: 12 },
   blushTitles: { alignItems: "flex-end" },
   blushCell: { width: "47%" },
-  blushLine: { fontFamily: "BodoniModa-Regular", fontSize: 12, lineHeight: 17, textAlign: "center" },
+  blushLine: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 17, letterSpacing: 0.4, textAlign: "center" },
   bulletinDuo: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   bulletinTitles: { alignItems: "flex-end" },
   bulletinTitleCell: { flex: 1 },
