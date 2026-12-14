@@ -26,6 +26,7 @@ import { TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
+import { BulletinThankYou } from "../heroes/BulletinHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { RevealOnScroll } from "./motion/RevealOnScroll";
 import { ExpandableAboutText } from "../ExpandableAboutText";
@@ -68,6 +69,7 @@ import {
   ProviderGlamHoursContact,
   ProviderMosaicHoursContact,
   ProviderCocoaHoursContact,
+  ProviderBulletinHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
@@ -879,7 +881,17 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.cocoaPage ? (
+      pageStyle.bulletinPage ? (
+              // Bulletin: the hours and the ways in side by side, each line in an outlined pill.
+              <ProviderBulletinHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.cocoaPage ? (
               // Cocoa: the hours and contact in two boxes, their glowing titles in the line.
               <ProviderCocoaHoursContact
                 contact={contactDetails}
@@ -1152,6 +1164,15 @@ function ProviderPageSheetInner({
 
       {/* Arc: their name huge and faint under everything, cut by the page's edges. */}
       {pageStyle.arcPage ? <ArcGhostName name={provider.displayName} ink={sheetInk(OP.bg).text} /> : null}
+
+      {/* Bulletin: "THANK YOU for Booking", pointing back up at the services. */}
+      {pageStyle.bulletinPage && !isLinkOnly ? (
+        <BulletinThankYou
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          onChooseService={() => onScrollToSection(servicesSectionRef.current)}
+        />
+      ) : null}
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (

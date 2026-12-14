@@ -55,6 +55,7 @@ import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./h
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
+import { BulletinPills, BulletinReminders, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
 import { PAGE_SECTION_TITLES } from "../../constants/pageStyles";
@@ -741,6 +742,70 @@ export const ProviderCocoaHoursContact = React.memo(function ProviderCocoaHoursC
   );
 });
 
+/**
+ * Bulletin (from the Lamin Label page, owner 2026-12-14): the hours and the
+ * ways in side by side under heavy lowercase titles, each line in a rounded
+ * outlined pill with its day or kind in small capitals over it.
+ */
+export const ProviderBulletinHoursContact = React.memo(function ProviderBulletinHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const page = isSolidHex(palette.background) ? palette.background : "#FFFFFF";
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const hours: BulletinPillLine[] = runs.map(run => ({
+    key: run.label,
+    over: run.label,
+    text: run.isOpen && run.hours ? bulletinHours(run.hours) : tr('discover.profile.closed'),
+  }));
+  const ways: BulletinPillLine[] = [
+    { key: "message", over: tr('discover.page.messageLabel'), text: tr('discover.page.hereInTheApp'), onPress: onGetInTouch },
+    ...contactRowsOf(contact).map(row => ({
+      key: row.kind,
+      over: row.label,
+      text: contactLineText(row),
+      onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+    })),
+  ];
+  return (
+    // Not a PageSection: each column brings its own title.
+    <View style={styles.bulletinSection}>
+      <View style={styles.bulletinDuo}>
+        {hours.length > 0 ? (
+          <BulletinPills
+            title={<BulletinTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} ink={ink.text} align="center" />}
+            lines={hours}
+            ink={ink.text}
+            sub={ink.sub}
+            page={page}
+          />
+        ) : null}
+        <BulletinPills
+          title={<BulletinTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} ink={ink.text} align="center" />}
+          lines={ways}
+          ink={ink.text}
+          sub={ink.sub}
+          page={page}
+        />
+      </View>
+    </View>
+  );
+});
+
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
   contact,
   openingHours,
@@ -951,7 +1016,10 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   if (groups.length === 0 && !qualifications && !goodToKnow && !howToGetThere && venueItems.length === 0) return null;
   return (
     <PageSection section="info" palette={palette}>
-      {groups.map((group, index) => (
+      {palette.pageStyle?.bulletinPage && groups.length > 0 ? (
+        // Bulletin: each group under a solid circle of the ink, fine rules between.
+        <BulletinReminders groups={groups} ink={ink.text} sub={ink.sub} page={isSolidHex(palette.background) ? palette.background : "#FFFFFF"} />
+      ) : groups.map((group, index) => (
         <View key={group.label} style={[styles.infoBlock, index === 0 && styles.infoBlockFirst]}>
           <Text style={[styles.infoLabel, { color: ink.sub }]}>{group.label}</Text>
           <View style={styles.chipRow}>
@@ -1017,6 +1085,18 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  if (palette.pageStyle?.bulletinPage) {
+    // Bulletin: square boxes outlined in the ink, bold and plain in turn.
+    return (
+      <View style={styles.shortBoxGrid}>
+        {items.map((item, index) => (
+          <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.bulletinBox, { borderColor: ink.text }]}>
+            <Text style={[styles.bulletinBoxText, bulletinBoxBold(index) ? [styles.bulletinBoxBold, { color: ink.text }] : { color: ink.sub }]} numberOfLines={3}>{item}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={styles.shortBoxGrid}>
       {items.map((item, index) => (
@@ -1686,6 +1766,11 @@ const styles = StyleSheet.create({
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
   // Mosaic: the table carries on from the policies, with no gap of its own.
+  bulletinSection: { marginBottom: 30 },
+  bulletinDuo: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  bulletinBox: { width: "48.8%", minHeight: 56, borderWidth: 1.4, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
+  bulletinBoxText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 14, textAlign: "center" },
+  bulletinBoxBold: { fontFamily: "Montserrat-ExtraBold" },
   cocoaDuo: { flexDirection: "row", alignItems: "stretch", gap: 12 },
   mosaicCarryOn: { marginTop: -26, marginBottom: 26 },
   // Statement: each line beside an icon in a solid circle of the ink.

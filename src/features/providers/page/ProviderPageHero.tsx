@@ -51,6 +51,7 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
+import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -577,6 +578,20 @@ function ProviderPageHeroInner({
                 />
               </View>
             ) : null
+          ) : pageStyle.hero === "bulletinTop" ? (
+            // Bulletin: their About slanted and centred under the photos.
+            provider.aboutText?.trim() ? (
+              <View ref={aboutCardRef} collapsable={false}>
+                <ExpandableAboutText
+                  text={provider.aboutText}
+                  translate
+                  textStyle={[styles.bulletinAboutText, BULLETIN_SLANT, { color: heroSub }]}
+                  linkStyle={[styles.moreButton, styles.cocoaMoreButton]}
+                  linkTextStyle={[styles.moreButtonText, { color: heroText }]}
+                  onCollapse={onAboutCollapse}
+                />
+              </View>
+            ) : null
           ) : pageStyle.hero === "cocoaTorn" ? (
             // Cocoa: their About in small capitals in its rounded box.
             provider.aboutText?.trim() ? (
@@ -628,6 +643,8 @@ const styles = StyleSheet.create({
   // Cocoa: small spaced capitals, centred, in the rounded box.
   cocoaAboutText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 16, letterSpacing: 1.4, textTransform: "uppercase", textAlign: "center" },
   cocoaMoreButton: { alignSelf: "center" },
+  // Bulletin: a slanted line of plain text, centred.
+  bulletinAboutText: { fontFamily: "Montserrat-Medium", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
   heroAboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",

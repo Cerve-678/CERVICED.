@@ -58,6 +58,7 @@ import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
 import { MosaicHero } from "./heroes/MosaicHero";
 import { CocoaHero } from "./heroes/CocoaHero";
+import { BulletinHero } from "./heroes/BulletinHero";
 import { MaisonHero } from "./heroes/MaisonHero";
 import { TonalHero } from "./heroes/TonalHero";
 import { LatteHero } from "./heroes/LatteHero";
@@ -1997,6 +1998,25 @@ function ProfileHeroLayoutBody({
           tick={tick}
           details={details}
           fontKey={pageStyle.titleFontKey}
+        />
+      );
+
+    case "bulletinTop":
+      // Bulletin: the name in heavy lowercase, a photo beside a round one,
+      // their About slanted under (heroes/BulletinHero).
+      return (
+        <BulletinHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUris={photoUris ?? []}
+          portraitUri={portraitUri}
+          onOpenPhoto={onOpenHeroPhoto}
+          about={about}
+          tick={tick}
+          details={details}
         />
       );
 

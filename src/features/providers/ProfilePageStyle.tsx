@@ -47,6 +47,7 @@ import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
 import { COCOA_CREAM, COCOA_CREAM_INK, CocoaMoneyText, CocoaTitle, cocoaBand, cocoaGlow, glowStyle } from "./heroes/CocoaHero";
+import { BulletinTitle } from "./heroes/BulletinHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -726,6 +727,9 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "bulletinLower":
+      // Bulletin: heavy, tight lowercase; Policies' on the right.
+      return <BulletinTitle section={section} custom={custom} title={title} ink={ink} />;
     case "cocoaGlow": {
       // Cocoa: a big script glowing in their colour; Policies spaced over big thin capitals.
       const ground = isSolidHex(palette.background) ? palette.background : "#3E2B23";
@@ -1999,6 +2003,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "bulletinRows") {
+    // Bulletin: a rounded row outlined in the page's ink.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 1.4, borderColor: sheetInk(colours.sheet).text, borderRadius: 12, marginBottom: 8, elevation: 0 };
+  }
   if (style.serviceLayout === "cocoaRounds") {
     // Cocoa: each service straight on the band beside its round photo.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2459,7 +2467,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2541,6 +2549,25 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: ink.sub }]}>{note}</Text>
               ))}
             </View>
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  if (layout === "bulletinIcons") {
+    // Bulletin: thin icons four across, the name in small capitals, the words small under.
+    return (
+      <View style={policyStyles.bulletinGrid}>
+        {rows.map(row => (
+          <View key={row.label} style={policyStyles.bulletinCell}>
+            <Ionicons name={row.icon} size={28} color={ink.text} />
+            <Text style={[policyStyles.bulletinLabel, { color: ink.text }]}>{row.label.toUpperCase()}</Text>
+            <Text style={[policyStyles.bulletinValue, { color: ink.sub }]}>{row.value}</Text>
+            {row.notes?.map(note => (
+              <Text key={note} style={[policyStyles.bulletinValue, { color: ink.sub }]}>{note}</Text>
+            ))}
+            {row.tag ? <Text style={[policyStyles.bulletinValue, policyStyles.bulletinTag, { color: accentText }]}>{row.tag}</Text> : null}
           </View>
         ))}
       </View>
@@ -3827,6 +3854,12 @@ const surfaceStyles = StyleSheet.create({
 });
 
 const policyStyles = StyleSheet.create({
+  // Bulletin: thin icons four across.
+  bulletinGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, marginTop: 4 },
+  bulletinCell: { width: "25%", alignItems: "center", gap: 6, paddingHorizontal: 3 },
+  bulletinLabel: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 13, letterSpacing: 0.2, textAlign: "center" },
+  bulletinValue: { fontFamily: "Montserrat-Medium", fontSize: 8.5, lineHeight: 12, textAlign: "center" },
+  bulletinTag: { fontFamily: "Montserrat-ExtraBold" },
   // Cocoa: three across, cream icon circles joined by arrows.
   cocoaRows: { gap: 18, marginTop: 4 },
   cocoaRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center" },
