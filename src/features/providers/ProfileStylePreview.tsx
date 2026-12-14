@@ -351,7 +351,8 @@ export function ProfileStylePreview({
   const arcPlans = pageStyle.serviceLayout === "arcPlans";
   // Bento: each service a rounded outlined tile, "1/" over the name in condensed capitals.
   const bentoMenu = pageStyle.serviceLayout === "bentoMenu";
-  const tiles = pageStyle.serviceLayout === "tiles" || arches || works || arcPlans;
+  // Mosaic: two across, a tall photo over each name.
+  const tiles = pageStyle.serviceLayout === "tiles" || pageStyle.serviceLayout === "mosaicTiles" || arches || works || arcPlans;
   // Lookbook draws Riviera's wide photo on top; Raw and Cover Story have no photos.
   const looks = pageStyle.serviceLayout === "lookTiles";
   // Custom's Card Deck: the top card drawn like Riviera's, two more tilted behind.
@@ -403,7 +404,8 @@ export function ProfileStylePreview({
   const capsNames = pageStyle.serviceLayout === "capsMenu";
   const menu = pageStyle.serviceLayout === "menu" || pills || capsNames;
   const textLink = pageStyle.buttonShape === "textLink";
-  const outlineBook = pageStyle.buttonShape === "outline" || pageStyle.buttonShape === "shopBox";
+  // Mosaic's small square BOOK is an outline in the ink too.
+  const outlineBook = pageStyle.buttonShape === "outline" || pageStyle.buttonShape === "shopBox" || pageStyle.buttonShape === "mosaicBox";
   const arrowBook = pageStyle.buttonShape === "arrowPill";
   const shopBook = pageStyle.buttonShape === "shopBox";
   // Neon: a round outline in the accent, spaced caps.

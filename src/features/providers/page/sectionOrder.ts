@@ -59,6 +59,12 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['photos', 'services', 'about', 'policies'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
   }
+  if (style.mosaicPage) {
+    // Mosaic, as the page it's after: the policies, then the contact and
+    // hours carrying their table on, then the services.
+    const head: PageBlockKey[] = ['about', 'policies', 'hoursContact', 'services'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
   if (style.portfolioFirst && !isClassicCombined(style)) {
     return ['photos', ...PAGE_BLOCK_KEYS.filter(key => key !== 'photos')];
   }

@@ -560,8 +560,24 @@ function ProviderPageHeroInner({
               </View>
           </>
         }
+        portraitUri={provider.portraitUrl}
         about={
-          pageStyle.aboutInHero ? (
+          pageStyle.hero === "mosaicAbout" ? (
+            // Mosaic: their About in small capitals in the square under
+            // "ABOUT"; its photo of them sits beside it, so no portrait here.
+            provider.aboutText?.trim() ? (
+              <View ref={aboutCardRef} collapsable={false}>
+                <ExpandableAboutText
+                  text={provider.aboutText}
+                  translate
+                  textStyle={[styles.mosaicAboutText, { color: heroText }]}
+                  linkStyle={styles.moreButton}
+                  linkTextStyle={[styles.moreButtonText, styles.mosaicMore, { color: heroText }]}
+                  onCollapse={onAboutCollapse}
+                />
+              </View>
+            ) : null
+          ) : pageStyle.aboutInHero ? (
             // Arch and Framed carry their About up here, so the page
             // doesn't repeat it as a section.
             <View ref={aboutCardRef} collapsable={false}>
@@ -592,6 +608,9 @@ const styles = StyleSheet.create({
   },
   // The years beside the pills on Duet's card: no gap under them there.
   detailsInline: { marginBottom: 0 },
+  // Mosaic: small capitals in the square under "ABOUT".
+  mosaicAboutText: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 15, letterSpacing: 0.5, textTransform: "uppercase" },
+  mosaicMore: { fontSize: 10, letterSpacing: 0.8 },
   heroAboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",

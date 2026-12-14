@@ -65,6 +65,7 @@ import {
   ProviderHoursContactPair,
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
+  ProviderMosaicHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
@@ -866,7 +867,19 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      tonalPage ? (
+      pageStyle.mosaicPage ? (
+              // Mosaic: contact and hours as cells of its table, carrying the
+              // policy table on when they come straight after it.
+              <ProviderMosaicHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                continues={order[order.indexOf("hoursContact") - 1] === "policies" && hasProviderPolicyInfo(provider)}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : tonalPage ? (
               // Tonal: the page's foot on a card, rhode's footer columns.
               <ProviderTonalFoot
                 name={provider.displayName}
