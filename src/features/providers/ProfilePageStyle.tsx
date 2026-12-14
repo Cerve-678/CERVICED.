@@ -48,7 +48,7 @@ import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
 import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
 import { COCOA_CREAM, COCOA_CREAM_INK, CocoaMoneyText, CocoaTitle, cocoaBand, cocoaGlow, glowStyle } from "./heroes/CocoaHero";
 import { BulletinTitle } from "./heroes/BulletinHero";
-import { BlushPaper, BlushTitle, blushColours, blushHasMoney } from "./heroes/BlushHero";
+import { BlushBox, BlushPaper, BlushTitle, blushColours, blushHasMoney } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -2602,17 +2602,13 @@ function PolicyRowsLayout({
               return (
                 <View key={row.label} style={policyStyles.blushBoxCell}>
                   <BlushTitle section="policies" custom={row.label} title={row.label} colour={blush.title} glow={blush.glow} size={22} />
-                  {/* A fine ring of their colour round the box, a little way
-                      out, as the page it's after frames its deposit and late
-                      fee boxes (owner, 2026-12-14: the deposit boxes were
-                      "missing the design"). */}
-                  <View style={[policyStyles.blushFrame, { borderColor: withAlpha(blush.card, 0.45) }]}>
-                    <View style={[policyStyles.blushBox, filled ? { backgroundColor: blush.card } : { borderWidth: 3, borderColor: blush.card }]}>
-                      {wordsOf(row).map(words => (
-                        <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
-                      ))}
-                    </View>
-                  </View>
+                  {/* A wobbly box with a wobbly ring round it, as the page
+                      it's after frames its deposit and late fee boxes. */}
+                  <BlushBox colour={blush.card} filled={filled}>
+                    {wordsOf(row).map(words => (
+                      <Text key={words} style={[policyStyles.blushBoxText, { color: filled ? blush.onCard : blush.title }]}>{words.toUpperCase()}</Text>
+                    ))}
+                  </BlushBox>
                 </View>
               );
             })}
@@ -3929,8 +3925,6 @@ const policyStyles = StyleSheet.create({
   blushPaperCell: { width: "32%" },
   blushBoxCell: { width: "47%" },
   blushPaperText: { fontFamily: "BodoniModa-Regular", fontSize: 9, lineHeight: 13, textAlign: "center" },
-  blushFrame: { borderWidth: 1.5, borderRadius: 20, padding: 4 },
-  blushBox: { minHeight: 120, borderRadius: 15, paddingVertical: 16, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", gap: 8 },
   blushBoxText: { fontFamily: "BodoniModa-Regular", fontSize: 12, lineHeight: 17, textAlign: "center" },
   // Bulletin: thin icons four across.
   bulletinGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 16, marginTop: 4 },
