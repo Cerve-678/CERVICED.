@@ -52,8 +52,10 @@ import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/Gla
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
+import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
+import { PAGE_SECTION_TITLES } from "../../constants/pageStyles";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
@@ -621,6 +623,56 @@ export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
   return <TonalFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} onMessage={onGetInTouch} />;
 });
 
+
+/**
+ * Mosaic (from the stylezbyjordy page, owner 2026-12-14): Contact and Opening
+ * hours as cells of Mosaic's table. Straight after the policies they carry the
+ * table on with no title or rule of their own, as the page it's after has
+ * them among its policies; anywhere else they take the title CONTACT.
+ */
+export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHoursContact({
+  contact,
+  openingHours,
+  palette,
+  continues,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  /** True straight after Mosaic's policy table, which this carries on. */
+  continues: boolean;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways: MosaicCell[] = contactRowsOf(contact).map(row => ({
+    key: row.kind,
+    label: row.label,
+    lines: [contactLineText(row)],
+    onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+  }));
+  const cells: MosaicCell[] = [
+    { key: "message", label: PAGE_SECTION_TITLES.contact, lines: [tr('discover.page.messageLabel')], onPress: onGetInTouch },
+    ...(runs.length > 0
+      ? [{ key: "hours", label: tr('discover.profile.openingHours'), lines: runs.map(run => `${mosaicDays(run.label)} ${run.isOpen && run.hours ? mosaicHours(run.hours) : tr('discover.profile.closed')}`) }]
+      : []),
+    ...ways,
+  ];
+  const table = <MosaicTable cells={cells} ink={ink.text} sub={ink.sub} rule={mosaicRule(ink.text)} ruleTop={!continues} />;
+  if (continues) return <View style={styles.mosaicCarryOn}>{table}</View>;
+  return (
+    <PageSection section="contact" palette={palette} bare>
+      {table}
+    </PageSection>
+  );
+});
 
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
   contact,
@@ -1566,6 +1618,8 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  // Mosaic: the table carries on from the policies, with no gap of its own.
+  mosaicCarryOn: { marginTop: -26, marginBottom: 26 },
   // Statement: each line beside an icon in a solid circle of the ink.
   statementDot: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   statementHours: { flexDirection: "row", alignItems: "flex-start", gap: 12, marginBottom: 16 },

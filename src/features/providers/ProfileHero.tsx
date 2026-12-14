@@ -56,6 +56,7 @@ import { BentoHero } from "./heroes/BentoHero";
 import { ArcHero } from "./heroes/ArcHero";
 import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
+import { MosaicHero } from "./heroes/MosaicHero";
 import { MaisonHero } from "./heroes/MaisonHero";
 import { TonalHero } from "./heroes/TonalHero";
 import { LatteHero } from "./heroes/LatteHero";
@@ -238,6 +239,8 @@ export interface ProfileHeroLayoutProps {
   details: React.ReactNode;
   /** Their About, for the layouts that carry it in the hero (Arch, Framed, Duet). */
   about: React.ReactNode;
+  /** "A photo of you", for the tops that set it among their photos (Mosaic). */
+  portraitUri?: string | null | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
   /** Up to two of their portfolio photos (Editorial's back card, Duet's film strip). */
@@ -328,6 +331,7 @@ function ProfileHeroLayoutBody({
   meta,
   details,
   about,
+  portraitUri,
   accent,
   photoUris,
   photoCaptions,
@@ -1992,6 +1996,25 @@ function ProfileHeroLayoutBody({
           tick={tick}
           details={details}
           fontKey={pageStyle.titleFontKey}
+        />
+      );
+
+    case "mosaicAbout":
+      // Mosaic: the name and area in small capitals, their photos tiled edge
+      // to edge, "ABOUT" huge in one square over their About (heroes/MosaicHero).
+      return (
+        <MosaicHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          photoUris={photoUris ?? []}
+          portraitUri={portraitUri}
+          onOpenPhoto={onOpenHeroPhoto}
+          about={about}
+          tick={tick}
+          details={details}
         />
       );
 

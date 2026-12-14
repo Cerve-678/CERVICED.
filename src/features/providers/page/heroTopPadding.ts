@@ -47,6 +47,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "blurTop",          // Blur: the sharp name at the left edge, the big word at the right
   "signpostTop",      // Signpost: its photo runs out to the sides
   "tonalTop",         // Tonal: its name card runs nearly to the sides
+  "mosaicAbout",      // Mosaic: its photos run out to the sides
 ]);
 
 /**

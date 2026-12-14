@@ -196,6 +196,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   arc: { text: 'SERVICES' },
   blur: { text: 'SERVICES' },
   signpost: { lead: 'THE', text: 'MENU' },
+  mosaic: { text: 'SERVICES' },
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   spotlight: { lead: 'the', text: 'MENU' },
@@ -496,6 +497,21 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       }
+      case 'mosaicTiles':
+        // Mosaic: two tall square-cornered photos, a caps name and a small outlined BOOK under each.
+        return (
+          <View style={mini.mosaicTiles}>
+            {[0, 1].map(i => (
+              <View key={i} style={{ flex: 1, gap: 2 }}>
+                <View style={[mini.mosaicTilePhoto, { backgroundColor: blend(accent, '#2A2420', 0.35 + i * 0.15) }]} />
+                <View style={mini.mosaicTileFoot}>
+                  <View style={[mini.bar, { width: '50%', backgroundColor: ink }]} />
+                  <View style={[mini.mosaicBook, { borderColor: ink }]} />
+                </View>
+              </View>
+            ))}
+          </View>
+        );
       case 'signposts':
         // Signpost: each service under a cream pill on a line, swapping sides.
         return (
@@ -845,6 +861,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'mosaicCaps':
+        // Mosaic: thin capitals, centred, the one word spaced right out.
+        return <Text style={[mini.mosaicTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'signpostPair':
         // Signpost: a heavy spaced word over big thin capitals, centred.
         return (
@@ -1276,6 +1295,22 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={mini.maisonBookNow} />
             </View>
             <View style={[mini.maisonBand, { backgroundColor: maisonColours(accent, sheet).button }]} />
+          </View>
+        ) : style.hero === 'mosaicAbout' ? (
+          // Mosaic: photos tiled edge to edge, ABOUT big and thin in one square.
+          <View style={mini.signpostHero}>
+            <View style={mini.mosaicRow}>
+              <View style={[mini.mosaicPhoto, { backgroundColor: blend(accent, '#2A2420', 0.45) }]} />
+              <View style={[mini.mosaicPhoto, { backgroundColor: blend(accent, '#2A2420', 0.25) }]} />
+            </View>
+            <View style={mini.mosaicRow}>
+              <View style={mini.mosaicSquare}>
+                <Text style={[mini.mosaicAbout, { color: ink }]} numberOfLines={1}>ABOUT</Text>
+                <View style={[mini.bar, { width: '80%', backgroundColor: withAlpha(ink, 0.35) }]} />
+                <View style={[mini.bar, { width: '65%', marginTop: 2, backgroundColor: withAlpha(ink, 0.35) }]} />
+              </View>
+              <View style={[mini.mosaicPhoto, { backgroundColor: blend(accent, '#2A2420', 0.6) }]} />
+            </View>
           </View>
         ) : style.hero === 'signpostTop' ? (
           // Signpost: a photo with the name in thin wide capitals, an area pill over its edge.
@@ -2018,6 +2053,15 @@ const mini = StyleSheet.create({
   spotScript: { fontFamily: 'Parisienne-Regular', fontSize: 14, lineHeight: 22, marginBottom: -7, marginLeft: 6, paddingHorizontal: 2 },
   spotCaps: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 16, lineHeight: 18 },
   signpostHero: { alignSelf: 'stretch', marginHorizontal: -8, marginTop: -6 },
+  mosaicRow: { flexDirection: 'row' },
+  mosaicPhoto: { flex: 1, height: 30 },
+  mosaicSquare: { flex: 1, height: 30, paddingHorizontal: 4, paddingTop: 2 },
+  mosaicAbout: { fontFamily: 'Jost-Light', fontSize: 13, lineHeight: 17 },
+  mosaicTitle: { fontFamily: 'Jost-Light', fontSize: 12, lineHeight: 16, letterSpacing: 3, textAlign: 'center' },
+  mosaicTiles: { flexDirection: 'row', gap: 5 },
+  mosaicTilePhoto: { height: 26 },
+  mosaicTileFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  mosaicBook: { width: 12, height: 6, borderWidth: 1 },
   maisonName: { fontFamily: 'TenorSans_400Regular', fontSize: 11, lineHeight: 14, letterSpacing: 0.6, color: '#FFFFFF', textAlign: 'center', marginBottom: 6 },
   maisonBookNow: { width: '78%', height: 7, backgroundColor: '#FFFFFF' },
   maisonBand: { height: 6 },

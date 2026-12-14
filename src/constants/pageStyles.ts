@@ -122,6 +122,7 @@ export type PageStyleKey =
   | 'maison'
   // 2026-12-11, after rhodeskin.com, from the owner's ask for a template inspired by it.
   | 'tonal'
+  | 'mosaic'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -190,6 +191,7 @@ export type PageHeading =
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
+  | 'mosaicCaps' // thin geometric capitals, centred; a one-word title spaced right out ("S E R V I C E S") (Mosaic)
   | 'maisonSerif' // a light Garamond title on the left ("The looks", "The menu"), like a shop's collection (Maison)
   | 'blurCaps' // small, very widely spaced heavy capitals in their colour (Blur)
   | 'arcCaps' // condensed capitals, centred; Policies' title moves beside its questions (Arc)
@@ -274,6 +276,7 @@ export type PagePolicies =
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
+  | 'mosaicTable' // a table three across under a fine rule, upright rules between the columns: each policy's name in heavy capitals over its words in small capitals (Mosaic)
   | 'maisonRows' // ruled rows in spaced capitals that open and close, the first open (Maison)
   | 'blurLines' // each policy's name in heavy capitals, its words light under it, a fine rule between (Blur)
   | 'arcQuestions' // the title big on the left, each policy a line in condensed capitals that opens to its words (Arc)
@@ -368,6 +371,7 @@ export type PageHero =
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
+  | 'mosaicAbout' // the name and area in small capitals, then their photos tiled edge to edge with "ABOUT" huge and thin in one square, the name in italic and their About in small capitals under it (Mosaic)
   | 'maisonTop' // their photo the page's width, the name in capitals over it with a white square Book now, then a band running their services (Maison)
   | 'blurTop' // the first word of the name huge and blurred in their colour, sharp and lowercase on top, small words round it, a row of links with "book" circled, their photo beside what they do (Blur)
   | 'arcTop' // the name small beside a pill of links, then huge in condensed capitals, a short line, and a row of photos (Arc)
@@ -523,6 +527,9 @@ export interface PageStyle {
    *  its first sentence big, the policies on a card, and a foot card of the
    *  hours, the ways in and the area with the name very big (Tonal). */
   tonalPage?: boolean;
+  /** Contact and Opening hours as cells of Mosaic's table, carrying on from
+   *  its policies (Mosaic). */
+  mosaicPage?: boolean;
   /** A Business Name Font picked in Branding → Name letters the style's
    *  titles and names in every section too, not only the business name
    *  (Maison, owner 2026-12-11). Small labels and body text keep the
@@ -581,6 +588,7 @@ export type ServiceLayout =
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
+  | 'mosaicTiles' // two across, numbered "01." over a tall square-cornered photo, the name in capitals, the price and length beside a small outlined BOOK (Mosaic)
   | 'maisonMenu' // a photo card per category, then no photos: the name in a light Garamond, its length and price under, a fine rule between (Maison)
   | 'blurRows' // no photos: the name in heavy capitals, its price on the right, its length under, a fine rule between rows (Blur)
   | 'arcPlans' // three across like price plans: the name in condensed capitals, its words, the price beside a small Book pill (Arc)
@@ -636,6 +644,7 @@ export type ButtonShape =
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
+  | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
   | 'maisonBox' // a small square outline in the ink, BOOK in spaced capitals (Maison)
   | 'blurCircle' // the word "book" circled by hand in their colour (Blur)
   | 'arcPill' // a small pill of their colour, the word in plain small type (Arc)
@@ -1418,6 +1427,14 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'tonalCards', buttonShape: 'tonalPill', tonalPage: true,
   },
+  // 2026-12-14: round three, after stylezbyjordy.as.me (heroes/MosaicHero).
+  {
+    key: 'mosaic', name: 'Mosaic', description: 'Three of your photos tiled across the top with ABOUT huge and thin in the fourth square, your policies, contact and hours in a ruled table, and your services numbered under spaced-out capitals',
+    heading: 'mosaicCaps', cards: 'open', policies: 'mosaicTable', logo: 'circle',
+    hero: 'mosaicAbout', aboutInHero: true, barePage: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
+    serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', mosaicPage: true,
+  },
 
 ];
 
@@ -1463,6 +1480,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
+    case 'mosaicAbout': return 3; // Mosaic's tiles: two across the top, one beside the About
     default: return 0;
   }
 }
@@ -1501,6 +1519,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
+    case 'mosaicAbout': return index < 2 ? (count >= 2 ? 1.1 : 2.2) : 1; // Mosaic's tiles: the top two side by side, the one beside the About square
     case 'backdropTop': // Backdrop's photo, the page's width
     case 'monogramBackdrop': return 378 / 400; // the same photo on Monogram Rows
     case 'estStrip': return count >= 3 ? (index === 1 ? 128 / 184 : 104 / 150) : count === 2 ? 170 / 170 : 340 / 190;

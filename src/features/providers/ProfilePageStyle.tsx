@@ -45,6 +45,7 @@ import { BentoGlow, BentoHeart, BentoTitle, bentoColours, bentoPolicyCells } fro
 import { ArcQuestions, ArcTitle, arcCardColour } from "./heroes/ArcHero";
 import { BlurPolicies, BlurTitle, blurRed, blurRule } from "./heroes/BlurHero";
 import { SignpostPolicies, SignpostTitle } from "./heroes/SignpostHero";
+import { MosaicTable, MosaicTitle, mosaicRule } from "./heroes/MosaicHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
@@ -723,6 +724,9 @@ export function PageSectionHeading({
     case "headlineCaps":
       // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
       return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
+    case "mosaicCaps":
+      // Mosaic: thin geometric capitals, centred; one word spaced right out.
+      return <MosaicTitle section={section} custom={custom} title={title} ink={ink} />;
     case "signpostPair":
       // Signpost: a heavy spaced word over big thin capitals, centred.
       return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -1986,6 +1990,10 @@ export function serviceCardSurface(
     // Letterhead: a square tile in a fine outline of the page's ink.
     return { ...flat, backgroundColor: "transparent", borderWidth: 1, borderColor: sheetInk(colours.sheet).border, borderRadius: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "mosaicTiles") {
+    // Mosaic: each tile straight on the page, its photo square-cornered.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "signposts") {
     // Signpost: each service straight on the page under its sign.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2435,7 +2443,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2520,6 +2528,18 @@ function PolicyRowsLayout({
           </View>
         ))}
       </View>
+    );
+  }
+
+  if (layout === "mosaicTable") {
+    // Mosaic: three across under a fine rule, upright rules between the columns.
+    return (
+      <MosaicTable
+        cells={rows.map(row => ({ key: row.label, label: row.label, lines: [row.value, ...(row.notes ?? [])].filter(Boolean) }))}
+        ink={ink.text}
+        sub={ink.sub}
+        rule={mosaicRule(ink.text)}
+      />
     );
   }
 
