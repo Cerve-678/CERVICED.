@@ -9,8 +9,10 @@
 // their name and area, then each of their photos, with arrows and dots.
 // Titles (heading 'blushCaps') are heavy capitals in their colour with a
 // white glow. Policies (policies 'blushPaper'): the ones with money in them
-// in rounded boxes two across, filled and outlined in turn, and the rest on
-// cards of watercolour paper with torn edges, three across. Services
+// in rounded boxes two across, filled and outlined in turn, each with a
+// wobbly edge and a wobbly ring round it (BlushBox), and the rest on cards of
+// watercolour paper with torn edges, three across. Contact and opening hours
+// (the flag `blushPage`) are the same boxes, side by side. Services
 // (serviceLayout 'blushBoxes') carry the same pattern on, two across, filled
 // and outlined like a chequerboard, with a pill to book (button 'blushPill').
 
@@ -288,6 +290,125 @@ export function BlushPaper({ colour, children }: { colour: string; children: Rea
   );
 }
 
+/** How far out the ring sits from a box, and the box's corner. */
+const BLUSH_RING_GAP = 5;
+const BLUSH_BOX_RADIUS = 16;
+
+/**
+ * A rounded box with a wobbly, hand-cut edge and a fine ring round it that
+ * wobbles too, filled in their colour or outlined in it: the deposit and fee
+ * boxes, and the contact and opening hours (owner, 2026-12-14: "contact and
+ * opening hours should be like the deposit section … and the rings and the
+ * extra deposit section should have the wobbly edges").
+ */
+export function BlushBox({
+  colour,
+  filled,
+  children,
+  onPress,
+  accessibilityLabel,
+}: {
+  colour: string;
+  filled: boolean;
+  children: React.ReactNode;
+  onPress?: (() => void) | undefined;
+  accessibilityLabel?: string | undefined;
+}) {
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (Math.round(width) !== size.w || Math.round(height) !== size.h) setSize({ w: Math.round(width), h: Math.round(height) });
+  };
+  const shape = useMemo(() => blushBoxShape(size.w, size.h), [size.w, size.h]);
+  const body = (
+    <>
+      {size.w > 0 ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Svg width={size.w} height={size.h}>
+            <Path d={shape.ring} fill="none" stroke={colour} strokeOpacity={0.45} strokeWidth={1.5} />
+            {filled
+              ? <Path d={shape.box} fill={colour} />
+              : <Path d={shape.box} fill="none" stroke={colour} strokeWidth={3} />}
+          </Svg>
+        </View>
+      ) : null}
+      {children}
+    </>
+  );
+  return onPress ? (
+    <TouchableOpacity style={styles.box} onLayout={onLayout} onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+      {body}
+    </TouchableOpacity>
+  ) : (
+    <View style={styles.box} onLayout={onLayout} accessible={!!accessibilityLabel} accessibilityLabel={accessibilityLabel}>
+      {body}
+    </View>
+  );
+}
+
+/** A box `w` × `h`: its wobbly ring at the edge, and the box inside it. */
+export function blushBoxShape(w: number, h: number): { ring: string; box: string } {
+  if (w <= 0 || h <= 0) return { ring: "", box: "" };
+  return {
+    ring: wobblyRoundRect(w, h, 1, BLUSH_BOX_RADIUS + BLUSH_RING_GAP, 1.4, 23),
+    box: wobblyRoundRect(w, h, 1 + BLUSH_RING_GAP, BLUSH_BOX_RADIUS, 1.6, 7),
+  };
+}
+
+/** A rounded rectangle `inset` in from a `w` × `h` box, its edge wobbling by
+ *  up to `wobble` either way: a smooth curve through points a few apart, so
+ *  it reads as cut by hand rather than torn. Seeded, so it's drawn the same
+ *  every time. */
+export function wobblyRoundRect(w: number, h: number, inset: number, radius: number, wobble: number, seed: number): string {
+  let state = seed;
+  const next = () => (state = (state * 9301 + 49297) % 233280) / 233280;
+  const left = inset;
+  const top = inset;
+  const right = w - inset;
+  const bottom = h - inset;
+  const r = Math.max(0, Math.min(radius, (right - left) / 2, (bottom - top) / 2));
+  // Walk the outline: each side, then a quarter circle round each corner.
+  const outline: { x: number; y: number }[] = [];
+  const side = (x1: number, y1: number, x2: number, y2: number) => {
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.round(length / 14));
+    for (let i = 0; i < steps; i++) outline.push({ x: x1 + ((x2 - x1) * i) / steps, y: y1 + ((y2 - y1) * i) / steps });
+  };
+  const corner = (cx: number, cy: number, from: number) => {
+    for (let i = 0; i < 3; i++) {
+      const angle = from + (Math.PI / 2) * (i / 3);
+      outline.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+    }
+  };
+  side(left + r, top, right - r, top);
+  corner(right - r, top + r, -Math.PI / 2);
+  side(right, top + r, right, bottom - r);
+  corner(right - r, bottom - r, 0);
+  side(right - r, bottom, left + r, bottom);
+  corner(left + r, bottom - r, Math.PI / 2);
+  side(left, bottom - r, left, top + r);
+  corner(left + r, top + r, Math.PI);
+  // Nudge each point in or out, then join the midpoints with curves.
+  const cx = w / 2;
+  const cy = h / 2;
+  const points = outline.map(point => {
+    const dx = point.x - cx;
+    const dy = point.y - cy;
+    const length = Math.hypot(dx, dy) || 1;
+    const push = (next() * 2 - 1) * wobble;
+    return { x: point.x + (dx / length) * push, y: point.y + (dy / length) * push };
+  });
+  const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const fmt = (n: number) => n.toFixed(1);
+  const start = mid(points[points.length - 1]!, points[0]!);
+  let d = `M${fmt(start.x)},${fmt(start.y)}`;
+  for (let i = 0; i < points.length; i++) {
+    const end = mid(points[i]!, points[(i + 1) % points.length]!);
+    d += `Q${fmt(points[i]!.x)},${fmt(points[i]!.y)} ${fmt(end.x)},${fmt(end.y)}`;
+  }
+  return `${d}Z`;
+}
+
 /** The paper's torn outline (a lighter wash just past it) and its speckle. */
 export function tornPaper(w: number, h: number): { outer: string; inner: string; specks: { x: number; y: number; r: number; o: number }[] } {
   let seed = 11;
@@ -334,5 +455,7 @@ const styles = StyleSheet.create({
   details: { marginTop: 14, alignItems: "center" },
   titleWrap: { alignSelf: "stretch", paddingBottom: 10 },
   title: { fontFamily: "Archivo-ExtraBold", letterSpacing: -1.2, textAlign: "center", textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 6 },
+  // The box's words sit inside its ring and its own edge.
+  box: { flexGrow: 1, minHeight: 120, paddingVertical: 16 + BLUSH_RING_GAP, paddingHorizontal: 10 + BLUSH_RING_GAP, alignItems: "center", justifyContent: "center", gap: 8 },
   paper: { flex: 1, minHeight: 132, paddingVertical: 18, paddingHorizontal: 9, alignItems: "center", justifyContent: "center", gap: 6 },
 });

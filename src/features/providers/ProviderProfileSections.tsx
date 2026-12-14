@@ -55,6 +55,7 @@ import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./h
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
+import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
@@ -680,6 +681,86 @@ export const ProviderMosaicHoursContact = React.memo(function ProviderMosaicHour
         <MosaicTable cells={ways} ink={ink.text} sub={ink.sub} rule={rule} />
       </PageSection>
     </>
+  );
+});
+
+/**
+ * Blush (from the mercicosmetixs page, owner 2026-12-14): Contact and Opening
+ * hours side by side in the same boxes as the deposit, wobbly edges and a
+ * wobbly ring round each, contact filled and hours outlined. The titles share
+ * a row so the two boxes start level.
+ */
+export const ProviderBlushHoursContact = React.memo(function ProviderBlushHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const blush = blushColours(palette.accent, palette.background);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways = contactRowsOf(contact);
+  const line = (filled: boolean) => [styles.blushLine, { color: filled ? blush.onCard : blush.title }];
+  return (
+    // Not a PageSection: each box brings its own title.
+    <View style={styles.blushSection}>
+      <View style={[styles.blushPair, styles.blushTitles]}>
+        <View style={styles.blushCell}>
+          <BlushTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} colour={blush.title} glow={blush.glow} size={22} />
+        </View>
+        {runs.length > 0 ? (
+          <View style={styles.blushCell}>
+            <BlushTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} colour={blush.title} glow={blush.glow} size={22} />
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.blushPair}>
+        <View style={styles.blushCell}>
+          <BlushBox colour={blush.card} filled>
+            <TouchableOpacity onPress={onGetInTouch} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr('discover.page.messageLabel')}>
+              <Text style={line(true)}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
+            </TouchableOpacity>
+            {ways.map(row => {
+              const text = <Text style={line(true)}>{contactLineText(row).toUpperCase()}</Text>;
+              return row.url ? (
+                <TouchableOpacity
+                  key={row.kind}
+                  onPress={() => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!))}
+                  activeOpacity={0.7}
+                  accessibilityRole="link"
+                  accessibilityLabel={`${row.label}: ${contactLineText(row)}`}
+                >
+                  {text}
+                </TouchableOpacity>
+              ) : (
+                <View key={row.kind} accessible accessibilityLabel={`${row.label}: ${contactLineText(row)}`}>{text}</View>
+              );
+            })}
+          </BlushBox>
+        </View>
+        {runs.length > 0 ? (
+          <View style={styles.blushCell}>
+            <BlushBox colour={blush.card} filled={false}>
+              {runs.map(run => (
+                <Text key={run.label} style={line(false)}>
+                  {`${mosaicDays(run.label)} ${run.isOpen && run.hours ? mosaicHours(run.hours) : tr('discover.profile.closed')}`.toUpperCase()}
+                </Text>
+              ))}
+            </BlushBox>
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 });
 
@@ -1776,6 +1857,11 @@ const styles = StyleSheet.create({
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
   bulletinSection: { marginBottom: 30 },
+  blushSection: { marginBottom: 30 },
+  blushPair: { flexDirection: "row", justifyContent: "center", alignItems: "stretch", gap: 12 },
+  blushTitles: { alignItems: "flex-end" },
+  blushCell: { width: "47%" },
+  blushLine: { fontFamily: "BodoniModa-Regular", fontSize: 12, lineHeight: 17, textAlign: "center" },
   bulletinDuo: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
   bulletinTitles: { alignItems: "flex-end" },
   bulletinTitleCell: { flex: 1 },

@@ -67,6 +67,7 @@ import {
   ProviderHoursContactPair,
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
+  ProviderBlushHoursContact,
   ProviderMosaicHoursContact,
   ProviderCocoaHoursContact,
   ProviderBulletinHoursContact,
@@ -894,6 +895,16 @@ function ProviderPageSheetInner({
             ) : pageStyle.cocoaPage ? (
               // Cocoa: the hours and contact in two boxes, their glowing titles in the line.
               <ProviderCocoaHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.blushPage ? (
+              // Blush: the contact and hours in the deposit's wobbly ringed boxes.
+              <ProviderBlushHoursContact
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}
                 palette={orderedPalette}

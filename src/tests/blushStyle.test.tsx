@@ -1,13 +1,14 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, StyledPolicyList, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
   BlushHero, blushColours, blushFilled, blushHasMoney, blushServiceInk, blushServiceSurface,
-  blushTagline, blushWordmark, tornPaper,
+  blushTagline, blushWordmark, tornPaper, BlushBox, blushBoxShape, wobblyRoundRect,
 } from '../features/providers/heroes/BlushHero';
+import { ProviderBlushHoursContact } from '../features/providers/ProviderProfileSections';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
 const palette = (background: string, accent = '#E99AD6'): PageStylePalette => ({
@@ -80,6 +81,45 @@ describe('Blush (owner, 2026-12-14, after the mercicosmetixs Square site)', () =
     expect(none.toJSON()).toBeNull();
     const services = render(<PageSectionHeading section="services" palette={palette('#F6F4F5')} />);
     expect(services.getByText('SERVICES')).toBeTruthy();
+  });
+
+  it('draws the same wobbly box and ring every time, closed and inside the box', () => {
+    expect(blushBoxShape(160, 120)).toEqual(blushBoxShape(160, 120));
+    expect(blushBoxShape(0, 0)).toEqual({ ring: '', box: '' });
+    const path = wobblyRoundRect(160, 120, 6, 16, 1.6, 7);
+    expect(path.startsWith('M')).toBe(true);
+    expect(path.endsWith('Z')).toBe(true);
+    const numbers = path.match(/-?\d+(\.\d+)?/g)!.map(Number);
+    for (let i = 0; i < numbers.length; i += 2) {
+      expect(numbers[i]).toBeGreaterThanOrEqual(0);
+      expect(numbers[i]).toBeLessThanOrEqual(160);
+      expect(numbers[i + 1]).toBeGreaterThanOrEqual(0);
+      expect(numbers[i + 1]).toBeLessThanOrEqual(120);
+    }
+    const box = render(<BlushBox colour="#C0569E" filled><Text>£30 REQUIRED</Text></BlushBox>);
+    expect(box.getByText('£30 REQUIRED')).toBeTruthy();
+  });
+
+  it('puts contact and opening hours in the same boxes as the deposit, and opens a way in', () => {
+    const onGetInTouch = jest.fn();
+    const onOpenPublicLink = jest.fn();
+    const page = render(
+      <ProviderBlushHoursContact
+        contact={{ location: 'Hackney, London', instagram: 'halo.lash' } as never}
+        openingHours={[
+          { dayOfWeek: 1, label: 'Monday', isOpen: false, hours: null },
+          { dayOfWeek: 2, label: 'Tuesday', isOpen: true, hours: '10:00am - 6:00pm' },
+        ] as never}
+        palette={palette('#F6F4F5')}
+        onOpenLink={jest.fn()}
+        onOpenPublicLink={onOpenPublicLink}
+        onGetInTouch={onGetInTouch}
+      />,
+    );
+    expect(page.getByText('MON CLOSED')).toBeTruthy();
+    expect(page.getByText('TUE 10AM–6PM')).toBeTruthy();
+    fireEvent.press(page.getByLabelText('Message'));
+    expect(onGetInTouch).toHaveBeenCalled();
   });
 
   it('draws the same torn paper every time', () => {
