@@ -283,7 +283,7 @@ export type PagePolicies =
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
-  | 'blushPaper' // each policy under its own glowing title: the ones with money in rounded boxes two across, filled and outlined in turn; the rest on torn watercolour paper three across (Blush)
+  | 'blushPaper' // each policy under its own glowing title on torn watercolour paper, three across (Blush)
   | 'bulletinIcons' // thin icons four across, each over its name in small capitals and its words small under (Bulletin)
   | 'cocoaSteps' // three across, a cream circle with the policy's icon over its name glowing and its words in small capitals, the money parts in their colour, arrows between (Cocoa)
   | 'mosaicTable' // a table three across under a fine rule, upright rules between the columns: each policy's name in heavy capitals over its words in small capitals (Mosaic)
@@ -1491,7 +1491,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // 2026-12-14: round three, after the mercicosmetixs Square site (heroes/BlushHero).
   {
-    key: 'blush', name: 'Blush', description: 'A soft block of your colour with slides to swipe, "WELCOME" huge in white, then heavy glowing titles, your policies on watercolour paper and in rounded boxes, and your services in boxes filled and outlined in turn',
+    key: 'blush', name: 'Blush', description: 'A soft block of your colour with slides to swipe, "WELCOME" huge in white, then heavy glowing titles, your policies on watercolour paper, and your services in boxes filled and outlined in turn',
     heading: 'blushCaps', cards: 'open', policies: 'blushPaper', logo: 'circle',
     hero: 'blushSlides', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

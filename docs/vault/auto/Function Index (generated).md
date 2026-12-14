@@ -5,7 +5,7 @@
 
 #generated
 
-**5348 functions** across **808 files**.
+**5347 functions** across **808 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -380,7 +380,7 @@
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · BlurCyclePhoto · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · **nextBlurPhoto** · onLayout
-- `BlushHero.tsx` — **BlushBox** · **blushBoxShape** · **blushColours** · **blushFilled** · **blushHasMoney** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · corner · fmt · go · mid · next · onLayout · onScroll · paper · shape · side · **tornPaper** · **wobblyRoundRect**
+- `BlushHero.tsx` — **BlushBox** · **blushBoxShape** · **blushColours** · **blushFilled** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · corner · fmt · go · mid · next · onLayout · onScroll · paper · shape · side · **tornPaper** · **wobblyRoundRect**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
 - `BulletinHero.tsx` — **bulletinBoxBold** · **BulletinFacts** · **BulletinHero** · **bulletinHours** · **bulletinKicker** · **BulletinPills** · **bulletinStrip** · **BulletinThankYou** · **BulletinTitle** · open
 - `CallingCardHero.tsx` — **BulldogClip** · **CallingCardHero** · **callingCardInk** · clipMetal · **SatinBackdrop**
