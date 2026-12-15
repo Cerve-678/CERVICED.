@@ -5,7 +5,7 @@
 
 #generated
 
-**5355 functions** across **810 files**.
+**5358 functions** across **811 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -239,11 +239,12 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/messaging/` (4)
+### `src/features/messaging/` (5)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
 - `ChatContextViews.tsx` — **bookingStatusLabel** · **ChatAnswerSheet** · **ChatBookingStrip** · **ChatCardBubble** · **ChatInfoRow** · FaqItem · FoldText · heading · isCharged · **ProviderInfoSheet** · whenLine
 - `composerGap.ts` — **composerBottomGap**
-- `useChatCards.ts` — actions · cardIdsKey · close · **isCardMessage** · open · share · **useChatCards** · **useChatShare**
+- `useAddressShare.ts` — close · open · select · send · **useAddressShare**
+- `useChatCards.ts` — actions · cardIdsKey · close · **isCardMessage** · open · setStep · share · **useChatCards** · **useChatShare**
 
 ### `src/features/notifications/` (3)
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
@@ -549,7 +550,7 @@
 - `PaymentMethodsScreen.tsx` — addCard · CardFan · FanCard · haptic · load · next · openCard · PaymentMethodsScreen · remove · SavedCardsSection · StripeNote
 - `PointsScreen.tsx` — load · PointsScreen
 - `ProfileInfoScreen.tsx` — handleDeleteAccount · handleSave · leave · ProfileInfoScreen
-- `ProviderChatScreen.tsx` — closeAddressModal · handleSendAddress · initConversation · measureKeyboardArea · nextBooking · onCardSent · onPromptPress · onShareError · openAddressModal · openBooking · openService · ownSections · policyRows · postMessage · ProviderChatScreen · renderMessage · selectAddressBooking · sendMessage · shareableServices
+- `ProviderChatScreen.tsx` — initConversation · measureKeyboardArea · nextBooking · onAddressSendFailed · onCardSent · onPromptPress · onShareError · openBooking · openService · ownSections · policyRows · postMessage · ProviderChatScreen · renderMessage · sendMessage · shareableServices
 - `ProviderProfileScreen.tsx` — additionalInfo · bookingSheetInitial · closeImageViewer · closeOffersPanel · closeWaitlistModal · closeWaitlistTicket · confirmAndPayFromTicket · contactDetails · contactOptions · continueToLinkOnlyBooking · formatDate · handleAboutCollapse · handleAddOnPickerDone · handleBook · handleBookingSheetSubmit · handleBookLook · handleBookmarkToggle · handleBookOffer · handleBookSelected · handleConfirmLeave · handleContactLink · handleCopyCode · handleDidYouBookSubmit · handleGetInTouch · handleJoinNudge · handleJoinWaitlist · handleLeaveWaitlist · handleMultiBookingSheetSubmit · handleNotificationToggle · handleOpenDatePicker · handleOpenReviews · handlePublicContactLink · handleQuickBook · handleScroll · handleShare · handleViewCart · heroBell · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · hideSuccessMessage · introPhotos · jumpTargets · jumpToServices · leaveFromTicket · loadWaitlistMap · notificationColors · notificationMessage · nudge · openAllServices · openBookingSheet · openCart · openFullLogo · openHeroPhoto · openImageViewer · openInstagram · openLink · openLinkOnlyBooking · openListingPageThenAsk · openOffersPanel · openPageThenAskDidYouBook · openPolicyImage · openSheets · openWaitlistJoin · openWaitlistTicket · passFromTicket · policyPages · pressPinnedBook · ProfileStatusBar · ProviderProfileScreen · ProviderProfileSkeleton · recordStat · refuseBookingAsProvider · renderImageViewerOverlay · renderSelectionBar · renderServiceCategoryBlock · savedPolicyEdges · saveWaitlistDates · scaleStyle · scrollToSection · selectedServicesFlat · selectedTotal · serviceBlockProps · serviceCountsByType · showAllFor · showRightNotification · showSuccessMessageWithAnimation · sidePanelWidth · slideStyle · ticketPlace · ticketService · toggleSelectMode · toggleServiceExpanded · toggleServiceSelected · tryOpenExternalBooking · UnclaimedProviderView
 - `RescheduleScreen.tsx` — booking · customPickerSeed · dateToTimeHHMM · formatDisplayDate · groupSiblings · handleCustomDateChange · handleCustomTimeChange · handleDateSelect · handleDecline · handleSubmit · handleTimeSelect · hoursUntilBooking · maxPickerDate · minPickerDate · monthLabel · openCustomDatePicker · probeWindowLabel · providerRespondedDates · RescheduleScreen · shownDateOptions · withDisplayDates
 - `SearchScreen.tsx` — activeFilterChips · add · clearFilter · description · filteredProviders · formatPriceRange · handleEndReached · handleFilterPress · handleProviderPress · handleRefresh · handleSearchChange · handleServicePress · handleServiceProviderPress · keyOf · listingMilesById · listingSpecialityMatchIds · listingTerms · loadListingCards · mapDbToCardData · mapListingToCardData · providerRatings · providersWithAvailability · providersWithDistance · providersWithPriceRange · providersWithSpecialties · queryMatchedServiceIds · renderHeader · resetFilters · resultRows · run · SearchScreen · serviceFacetById · serviceIdsKey · serviceMatchByProviderId · specialityMatchIds · specialityOptions · titleCaseSpeciality · updateCityFilter · updateFilter · updateSpecialtyFilter · visibleListings · visibleRows · visibleServices
