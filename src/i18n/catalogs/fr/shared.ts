@@ -337,10 +337,6 @@ export const shared: AreaCatalog<typeof en> = {
     "Rien n'a changé : vos préférences actuelles sont conservées.",
   'shared.newc.weLlLookAtItThe':
     "Nous allons l'examiner. L'auteur ne saura pas que vous l'avez signalé.",
-  'shared.newc.weLlLookAtItThey':
-    "Nous allons l'examiner. La personne ne saura pas que vous l'avez signalé.",
-  'shared.newc.weLlLookAtThisChat':
-    "Nous allons examiner cette discussion. La personne ne saura pas que vous l'avez signalée.",
   'shared.newc.whatSWaitingOnYouAnd': 'Ce qui vous attend, et ce que vous attendez',
   'shared.newc.youPassedOnItSoYou':
     "Vous l'avez laissé passer, vous avez donc quitté cette liste d'attente.",
@@ -361,6 +357,9 @@ export const shared: AreaCatalog<typeof en> = {
   'shared.newc2.unblockFailed': 'Impossible de débloquer {name}',
   'shared.newc2.blockQ': 'Bloquer {name} ?',
   'shared.newc2.reportQ': 'Signaler {name} ?',
+  'shared.chatReport.personBody': "La personne ne saura pas que vous l'avez signalée.",
+  'shared.chatReport.messageBody': "La personne ne saura pas que vous l'avez signalé.",
+  'shared.chatReport.notePlaceholder': "Que s'est-il passé ? (facultatif)",
   'shared.newc2.reportName': 'Signaler {name}',
   'shared.newc2.unblockName': 'Débloquer {name}',
   'shared.newc2.blockName': 'Bloquer {name}',

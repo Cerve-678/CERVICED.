@@ -20,62 +20,16 @@
 // subject; a caller cannot. So the escaping lives with that knowledge.
 //
 // ---------------------------------------------------------------------------
-// The design (2026-12-02): platinum and black, one shell, many shapes
+// Email design: black background, white type, and near-black content tiles.
+// The colours are inline so clients that ignore style blocks still show black.
 // ---------------------------------------------------------------------------
-// Chosen by the user over three rounds of mockups, against rhode-style
-// references: "chic and luxurious, minimal".
-//
-//   • One palette for every email on both hats: a soft platinum ground,
-//     grey tiles, black type and black pill buttons. No plum, no chocolate.
-//   • The word CERVICED in Bakbak at the top; the black CVD mark signing off
-//     the foot. No logo image at the top.
-//   • Headlines in Bakbak, in capitals; a small lowercase label above them
-//     says what kind of email it is.
-//   • The SHAPE of the content tells you what the email is before you read a
-//     word of it — and not everything is tiles: an email with several things
-//     to show (a booking, a reminder, a fee to pay) gets a bento grid of soft
-//     tiles with one darker tile holding what it's for; a notice reads as a
-//     short letter; a code or a refund leads with one big number; a booking's
-//     details sit in a list with thin lines.
-//   • Ovals for photos of real work only, at most one per email (the welcome's
-//     three are the exception). A provider's own logo, blown up, opens the
-//     emails about their business going up.
-//   • A preheader on every template, so the inbox preview line says something.
-//
-// Headline emoji were removed. They render inconsistently across clients and
-// carry no meaning the words don't already. Subject lines keep theirs — that is
-// an inbox/open-rate decision, not a design one.
-//
-// Light only, on purpose. Email clients' dark modes range from no support at
-// all to inverting the whole message unasked, so a template that tries to
-// follow the reader's theme reliably renders worse than one that commits to a
-// single ground. Colours are solid hex: Outlook drops rgba() outright.
-//
-// Gmail never loads a custom font, so the wordmark, headlines and big amounts
-// are pictures of the words in Bakbak, drawn by the email-type edge function.
-// Photos are plain images already cropped to shape by the storage transform.
 
 import { escapeHtml as esc } from './escapeHtml.ts';
 import { TYPE_CHARSET, TYPE_MAX_LENGTH } from './typeImage.ts';
 import { signTypeLink, typeLinkPayload, typeSecret, type TypeInk } from './typeSignature.ts';
 import type { MoneySummaryLine } from './payoutRetry.ts';
 
-// Light and dark (user, 2026-12-04: "in dark it should be black with white
-// text"), replacing light only (2026-10-19). Each mail app darkens its own way:
-// - Apple Mail and iOS Mail read the meta tags in letter() and then our own
-//   dark styles (darkModeCss), which give every palette colour its dark twin.
-// - Gmail's apps ignore all of that and invert the colours themselves, which
-//   already gives black with white text. What they never invert is a picture,
-//   so every picture of black words has a white twin (`.ink-w`), and in Gmail
-//   the white one shows with a "difference" blend: on a light ground that
-//   draws it black, on a dark ground white (GMAIL_INK_CSS).
-// - Outlook darkens and marks what it changed with data-ogsc, which swaps in
-//   the white pictures.
-// The <body> itself is transparent, and the platinum ground is the outer
-// table (and <html>, for apps that show the page past the end of the email).
-// Gmail's iPhone app lays its own grey behind an email whose body has a solid
-// colour (user saw it, 2026-12-04), instead of the black we want.
-const COLOR_SCHEME_CSS = ':root { color-scheme: light dark; supported-color-schemes: light dark; }';
+const COLOR_SCHEME_CSS = ':root { color-scheme: dark; supported-color-schemes: dark; }';
 
 interface EmailPalette {
   /** The page ground. */
@@ -104,22 +58,6 @@ interface EmailPalette {
  * and a provider email from CERVICED look like the same brand.
  */
 const PLATINUM: EmailPalette = {
-  bg:       '#F6F6F4',
-  surface:  '#ECEBE8',
-  tile2:    '#E3E2DF',
-  key:      '#D6D5D1',
-  card:     '#FFFFFF',
-  accent:   '#161616',
-  onAccent: '#F6F6F4',
-  text:     '#161616',
-  body:     '#3A3937',
-  sub:      '#8B8A87',
-  border:   '#DFDEDA',
-};
-
-/** PLATINUM in the dark: black ground, white words, tiles in near-blacks that
- *  still read apart, and the button turned white with black words. */
-const PLATINUM_DARK: EmailPalette = {
   bg:       '#000000',
   surface:  '#1A1A19',
   tile2:    '#222221',
@@ -133,49 +71,7 @@ const PLATINUM_DARK: EmailPalette = {
   border:   '#2C2C2A',
 };
 
-/** The small label on the key tile, a shade darker than `sub` so it holds on
- *  the deepest tile; and its dark twin. */
-const KEY_LABEL_INK = '#6E6D6A';
 const KEY_LABEL_INK_DARK = '#A3A29E';
-
-/**
- * Apple Mail's dark version, without a class on every element: every colour
- * in these emails comes from the palette and is written as `background:#…`,
- * `color:#…` or `solid #…` in a style attribute, so each light value is
- * matched there and given its dark twin. Pictures of words swap to their
- * white copies; a logo keeps its white plate (`.keep-white`, last, so it wins).
- */
-function darkModeCss(P: EmailPalette, D: EmailPalette): string {
-  const fills: Array<[string, string]> = [];
-  const inks: Array<[string, string]> = [];
-  const add = (list: Array<[string, string]>, light: string, dark: string) => {
-    if (!list.some(([l]) => l === light)) list.push([light, dark]);
-  };
-  for (const key of ['bg', 'surface', 'tile2', 'key', 'card', 'accent'] as const) add(fills, P[key], D[key]);
-  for (const key of ['text', 'accent', 'body', 'sub', 'onAccent'] as const) add(inks, P[key], D[key]);
-  add(inks, KEY_LABEL_INK, KEY_LABEL_INK_DARK);
-  const rules = [
-    `html, body, .body { background:${D.bg} !important; }`,
-    ...fills.map(([l, d]) => `[bgcolor="${l}"], [style*="background:${l}"] { background:${d} !important; }`),
-    ...inks.map(([l, d]) => `[style*="color:${l}"] { color:${d} !important; }`),
-    `[style*="solid ${P.border}"] { border-color:${D.border} !important; }`,
-    `[style*="solid ${P.text}"] { border-color:${D.text} !important; }`,
-    `a { color:${D.accent}; }`,
-    '.ink-b { display:none !important; }',
-    '.ink-w { display:block !important; }',
-    '.keep-white { background:#FFFFFF !important; }',
-  ];
-  return `@media (prefers-color-scheme: dark) {
-      ${rules.join('\n      ')}
-    }
-    [data-ogsc] .ink-b, .ink-b[data-ogsc] { display:none !important; }
-    [data-ogsc] .ink-w, .ink-w[data-ogsc] { display:block !important; }`;
-}
-
-/** Gmail only: `u + .body` matches nothing anywhere else. Its own <style>
- *  block, so nothing in the other one can make Gmail drop it. */
-const GMAIL_INK_CSS = `u + .body .ink-b { display:none !important; }
-    u + .body .ink-w { display:block !important; mix-blend-mode:difference; }`;
 
 // The app's two fonts (DESIGN_SYSTEM.md: uppercase/display → BakbakOne,
 // sentences → Jura), each with a real fallback stack. Apple Mail honours the
@@ -207,7 +103,6 @@ const BRAND_ASSETS =
 
 /** The CVD letters alone, black on transparent (assets/CVD.png with its pink
  *  ground cut away), 240×120. Signs off the foot of every email. */
-const BRAND_MARK_BLACK = `${BRAND_ASSETS}/cvd-black.png`;
 /** The same letters in white, for dark mode (assets/cvd-white.png). */
 const BRAND_MARK_WHITE = `${BRAND_ASSETS}/cvd-white.png`;
 
@@ -217,7 +112,7 @@ const BRAND_MARK_WHITE = `${BRAND_ASSETS}/cvd-white.png`;
  * computer) and the dark styles swap the two.
  */
 function inkPair(img: (ink: TypeInk, cls: string, hidden: string) => string): string {
-  return img('black', 'ink-b', '') + img('white', 'ink-w', 'display:none;mso-hide:all;');
+  return img('white', 'ink-w', '');
 }
 
 // ---------------------------------------------------------------------------
@@ -269,31 +164,29 @@ function letter(
             ? 'Sent automatically when money in CERVICED needs a person.'
             : esc(opts.footnote ?? 'Filed from Report a Problem in the CERVICED app. Reply to reach the reporter.')}</p>`
     : `
-          ${inkPair((ink, cls, hidden) => `<img class="${cls}" src="${ink === 'white' ? BRAND_MARK_WHITE : BRAND_MARK_BLACK}" alt="${ink === 'white' ? '' : 'CVD'}" width="54" height="27" style="display:block;${hidden}width:54px;height:27px;margin:0 auto;border:0;" />`)}
+          ${inkPair((_ink, cls, hidden) => `<img class="${cls}" src="${BRAND_MARK_WHITE}" alt="CVD" width="54" height="27" style="display:block;${hidden}width:54px;height:27px;margin:0 auto;border:0;" />`)}
           <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:600;line-height:1.7;padding-top:12px;"><a href="mailto:${SUPPORT_ADDRESS}" style="color:${P.sub};text-decoration:none;">${SUPPORT_ADDRESS}</a> &middot; cerviced.co</p>
           <p style="font-family:${BODY};color:${P.sub};font-size:11px;font-weight:600;line-height:1.7;">${opts.reason ?? "You're receiving this because you have a CERVICED account."}</p>`;
   return `<!DOCTYPE html>
-<html lang="en" style="color-scheme:light dark;">
+<html lang="en" style="color-scheme:dark;background:#000000;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="supported-color-schemes" content="light dark" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="supported-color-schemes" content="dark" />
   <link href="${FONT_LINK}" rel="stylesheet" />
   <style>
-    ${GMAIL_INK_CSS}
   </style>
   <style>
     @import url('${FONT_LINK}');
     * { margin: 0; padding: 0; box-sizing: border-box; }
     ${COLOR_SCHEME_CSS}
     html { background-color: ${P.bg}; }
-    body { background-color: transparent; font-family: ${BODY}; }
+    body { background-color: ${P.bg}; font-family: ${BODY}; }
     a { color: ${P.accent}; }
-    ${darkModeCss(P, PLATINUM_DARK)}
   </style>
 </head>
-<body class="body" style="background-color:transparent;margin:0;padding:0;font-family:${BODY};">${preheader(opts.preview)}
+<body class="body" bgcolor="${P.bg}" style="background:${P.bg};margin:0;padding:0;font-family:${BODY};">${preheader(opts.preview)}
   <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" bgcolor="${P.bg}" style="background:${P.bg};">
     <tr><td align="center" style="padding:34px 16px 40px;">
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width:440px;">
@@ -358,11 +251,9 @@ function bakbak(P: EmailPalette, html: string, opts: { size: number; width: numb
     const payload = typeLinkPayload(text, opts.size, opts.width, opts.spacing, ink);
     return `${TYPE_URL}?${payload}&sig=${signTypeLink(payload, secret)}`;
   };
-  // Alt in the words' own case, set in capitals by the style, so a screen
-  // reader reads a sentence rather than shouting it. The white twin has an
-  // empty alt, so the words are read once.
+  // Alt in the words' own case, so a screen reader reads a sentence.
   return inkPair((ink, cls, hidden) =>
-    `<img class="${cls}" src="${esc(src(ink))}" alt="${ink === 'white' ? '' : esc(words)}" width="${opts.width}" style="display:block;${hidden}margin:0 auto;width:${opts.width}px;max-width:100%;height:auto;border:0;font-family:${DISPLAY};font-size:${opts.size}px;line-height:1.1;letter-spacing:${opts.spacing}px;text-transform:uppercase;color:${P.text};text-align:center;" />`);
+    `<img class="${cls}" src="${esc(src(ink))}" alt="${esc(words)}" width="${opts.width}" style="display:block;${hidden}margin:0 auto;width:${opts.width}px;max-width:100%;height:auto;border:0;font-family:${DISPLAY};font-size:${opts.size}px;line-height:1.1;letter-spacing:${opts.spacing}px;text-transform:uppercase;color:${P.text};text-align:center;" />`);
 }
 
 /** Classifies the email, small and lowercase. Always above the headline. */
@@ -410,7 +301,7 @@ interface Tile { tone: TileTone; label: string; html: string }
 function tileCell(P: EmailPalette, t: Tile, width: string) {
   const fill = t.tone === 'key' ? P.key : t.tone === 'mid' ? P.tile2 : t.tone === 'white' ? P.card : P.surface;
   const edge = t.tone === 'white' ? `border:1px solid ${P.border};` : '';
-  const labelInk = t.tone === 'key' ? KEY_LABEL_INK : P.sub;
+  const labelInk = t.tone === 'key' ? KEY_LABEL_INK_DARK : P.sub;
   return `<td valign="top" width="${width}" bgcolor="${fill}" style="background:${fill};${edge}border-radius:20px;padding:14px 15px 15px;">
               <p style="font-family:${BODY};color:${labelInk};font-size:10.5px;font-weight:700;letter-spacing:2.2px;text-transform:lowercase;line-height:1.4;">${t.label}</p>${t.html}
             </td>`;
@@ -586,11 +477,17 @@ function croppedImage(url: string, width: number, height: number): string | null
  * cropped to size needs no object-fit, which Gmail ignores. (The first
  * version painted the photo as a cell background; Gmail showed those as
  * empty shapes.) Outlook on a computer squares the corners off.
+ *
+ * A photo that doesn't load must leave nothing behind (user, 2026-12-15: a
+ * booking email showed "the cover just there empty"). So a photo has no fill
+ * of its own, and no set height: the transform already crops it to the
+ * oval's shape, so a loaded photo is the right height anyway, while one that
+ * fails folds away instead of holding open an empty oval.
  */
-function ovalPhoto(P: EmailPalette, url: string, width: number, height: number, logo = false) {
+function ovalPhoto(url: string, width: number, height: number, logo = false) {
   const src = croppedImage(url, width, height);
   if (!src) return '';
-  return `<img${logo ? ' class="keep-white"' : ''} src="${esc(src)}" alt="" width="${width}" height="${height}" style="display:block;margin:0 auto;width:${width}px;height:${height}px;border-radius:50%;border:0;${logo ? WHITE_PLATE : `background:${P.surface};`}" />`;
+  return `<img${logo ? ' class="keep-white"' : ''} src="${esc(src)}" alt="" width="${width}" style="display:block;margin:0 auto;width:${width}px;height:auto;border-radius:50%;border:0;${logo ? WHITE_PLATE : ''}" />`;
 }
 
 /**
@@ -603,7 +500,7 @@ const WHITE_PLATE = 'background:#FFFFFF;background-image:linear-gradient(#FFFFFF
 /** One oval photo, centred above the headline. */
 function heroOval(P: EmailPalette, url: string) {
   return `
-      <div style="padding-top:22px;">${ovalPhoto(P, url, 210, 350)}</div>`;
+      <div style="padding-top:22px;">${ovalPhoto(url, 210, 350)}</div>`;
 }
 
 /** Three ovals, the middle one taller: the welcome emails' opening. Sized to
@@ -611,9 +508,9 @@ function heroOval(P: EmailPalette, url: string) {
 function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
   return `
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top:22px;"><tr>
-        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[0], 98, 164)}</td>
-        <td align="center" valign="bottom">${ovalPhoto(P, urls[1], 122, 204)}</td>
-        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(P, urls[2], 98, 164)}</td>
+        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(urls[0], 98, 164)}</td>
+        <td align="center" valign="bottom">${ovalPhoto(urls[1], 122, 204)}</td>
+        <td align="center" valign="bottom" style="padding-bottom:18px;">${ovalPhoto(urls[2], 98, 164)}</td>
       </tr></table>`;
 }
 
@@ -621,7 +518,7 @@ function ovalTrio(P: EmailPalette, urls: [string, string, string]) {
  *  (user, 2026-12-02: "just in a circle and then the boxes under"). Empty
  *  when the logo link isn't one an email may load, so the caller falls back. */
 function logoCircle(P: EmailPalette, url: string | null | undefined) {
-  const logo = url ? ovalPhoto(P, url, 140, 140, true) : '';
+  const logo = url ? ovalPhoto(url, 140, 140, true) : '';
   return logo ? `
       <div style="padding-top:24px;">${logo}</div>` : '';
 }
@@ -633,7 +530,7 @@ function logoCircle(P: EmailPalette, url: string | null | undefined) {
  * logo link isn't one an email may load, so the caller falls back.
  */
 function logoSplit(P: EmailPalette, url: string | null | undefined, right: [Tile, Tile]) {
-  const logo = url ? ovalPhoto(P, url, 116, 116, true) : '';
+  const logo = url ? ovalPhoto(url, 116, 116, true) : '';
   if (!logo) return '';
   return `
       <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="table-layout:fixed;margin-top:20px;"><tr>
@@ -675,7 +572,7 @@ export function clientWelcomeEmail(params: { name: string }) {
         tiles(P, [
           [
             { tone: 'soft', label: 'Explore', html: tileText(P, 'Save looks you love', true) + `
-              <div style="padding-top:10px;">${ovalPhoto(P, nails.url, 110, 146)}</div>` },
+              <div style="padding-top:10px;">${ovalPhoto(nails.url, 110, 146)}</div>` },
             [
               { tone: 'key', label: 'Book', html: tileText(P, 'More than one provider in one go', true) },
               { tone: 'mid', label: 'Becca', html: tileText(P, 'Ask anything about your beauty', true) },

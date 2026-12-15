@@ -108,13 +108,13 @@ Curated: [[Payments]] · **285 files**
 - … +255 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **551 files**
+Curated: [[Booking Flow]] · **552 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
 - `src/screens/client/CartScreen.tsx` _(574)_
 - `src/contexts/BookingContext.tsx` _(541)_
-- `src/screens/client/BookingDetailScreen.tsx` _(536)_
+- `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(303)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **551 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +521 more
+- … +522 more
 
 ## Notifications
 Curated: [[Notifications]] · **266 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **133 files**
 - … +103 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **328 files**
+Curated: [[Booking Flow]] · **329 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(370)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **328 files**
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
-- … +298 more
+- … +299 more
 
 ## Auth
 Curated: [[Contexts]] · **295 files**

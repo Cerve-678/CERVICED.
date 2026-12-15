@@ -5,7 +5,7 @@
 
 #generated
 
-**5348 functions** across **809 files**.
+**5356 functions** across **811 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -239,9 +239,10 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/messaging/` (4)
+### `src/features/messaging/` (5)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
 - `ChatContextViews.tsx` — **bookingStatusLabel** · **ChatAnswerSheet** · **ChatBookingStrip** · **ChatCardBubble** · **ChatInfoRow** · FaqItem · FoldText · heading · isCharged · **ProviderInfoSheet** · whenLine
+- `composerGap.ts` — **composerBottomGap**
 - `useChatCards.ts` — actions · cardIdsKey · close · **isCardMessage** · open · share · **useChatCards** · **useChatShare**
 - `useLatestMessageAboveKeyboard.ts` — **useLatestMessageAboveKeyboard**
 
@@ -449,9 +450,10 @@
 - `RevealOnScroll.tsx` — nextDealTilt · RevealingSection · **RevealOnScroll**
 - `usePageIntro.ts` — onClearing · onDone · **resetPlayedIntros** · **usePageIntro**
 
-### `src/features/safety/` (3)
+### `src/features/safety/` (4)
 - `reportContext.ts` — **reportDeviceContext**
-- `useChatSafety.ts` — chatMenu · closeChatMenu · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · sendReport · setBlocked · thenOpen · unblock · **useChatSafety**
+- `ReportSheet.tsx` — **ReportSheet** · ReportSheetBody
+- `useChatSafety.ts` — chatMenu · closeChatMenu · closeReport · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · openReport · reportSheet · sendReport · setBlocked · submitReport · thenOpen · unblock · **useChatSafety** · wait
 - `useReportReview.ts` — sendReport · **useReportReview**
 
 ### `src/features/social/` (12)

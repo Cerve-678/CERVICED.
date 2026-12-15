@@ -175,33 +175,22 @@ describe('email templates', () => {
     expect(mail.html).toContain('&lt;script&gt;');
   });
 
-  // Black with white words in dark mode (user, 2026-12-04), replacing the old
-  // light-only rule (2026-10-19).
-  it.each(every())('%s follows the reader into dark mode', (_name, mail) => {
-    expect(mail.html).toContain('<meta name="color-scheme" content="light dark" />');
-    expect(mail.html).toContain('color-scheme: light dark');
-    expect(mail.html).not.toContain('light only');
-    expect(mail.html).toMatch(/prefers-color-scheme:\s*dark/);
-    expect(mail.html).toContain('[style*="background:#F6F6F4"] { background:#000000 !important; }');
-    expect(mail.html).toContain('[style*="color:#161616"] { color:#FFFFFF !important; }');
-    // A solid body colour makes Gmail's iPhone app lay grey behind the email.
-    expect(mail.html).toContain('<body class="body" style="background-color:transparent;');
-    expect(mail.html).toContain('body { background-color: transparent;');
+  it.each(every())('%s has a black background and white text by default', (_name, mail) => {
+    expect(mail.html).toContain('<meta name="color-scheme" content="dark" />');
+    expect(mail.html).toContain('<body class="body" bgcolor="#000000" style="background:#000000;');
+    expect(mail.html).toContain('bgcolor="#000000" style="background:#000000;');
+    expect(mail.html).toContain('html { background-color: #000000; }');
+    expect(mail.html).toContain('color:#FFFFFF;');
+    expect(mail.html).not.toContain('#F6F6F4');
   });
 
-  // A black picture of words vanishes on a dark ground, and Gmail never
-  // inverts a picture: each one has a white twin, hidden until dark.
-  it.each(every())('%s gives every picture of words a hidden white twin', (_name, mail) => {
+  it.each(every())('%s uses white pictures of words on black', (_name, mail) => {
     const black = mail.html.match(/<img class="ink-b"[^>]*>/g) ?? [];
     const white = mail.html.match(/<img class="ink-w"[^>]*>/g) ?? [];
-    expect(white.length).toBe(black.length);
-    for (const img of white) {
-      expect(img).toContain('display:none;mso-hide:all;');
-      expect(img).toContain('alt=""');
-    }
+    expect(black).toHaveLength(0);
+    expect(white.length).toBeGreaterThan(0);
     const typeLinks = mail.html.match(/email-type\?[^"]*/g) ?? [];
-    expect(typeLinks.filter((l) => l.includes('&amp;k=w&amp;')).length).toBe(typeLinks.length / 2);
-    expect(mail.html).toContain('u + .body .ink-w { display:block !important; mix-blend-mode:difference; }');
+    expect(typeLinks.every((l) => l.includes('&amp;k=w&amp;'))).toBe(true);
   });
 
   it.each(every())('%s emits a subject and a body', (_name, mail) => {
@@ -727,6 +716,21 @@ describe('pictures in emails', () => {
     expect(bookingConfirmationEmail({ ...booking, photoUrl: ours }).html).toContain(
       'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/render/image/public/portfolio/p1/a.jpg?width=630&amp;height=1050&amp;resize=cover',
     );
+  });
+
+  it("leaves nothing behind when the photo in the oval doesn't load", () => {
+    const html = bookingConfirmationEmail({ ...booking, photoUrl: ours }).html;
+    const img = html.match(/<img[^>]*render\/image\/public\/portfolio\/p1\/a\.jpg[^>]*>/)?.[0] ?? '';
+    expect(img).toContain('border-radius:50%');
+    expect(img).not.toMatch(/background/);
+    // No set height, so a photo that fails to load folds away.
+    expect(img).not.toMatch(/height="/);
+    expect(img).toContain('height:auto');
+  });
+
+  it('leaves the oval out entirely when the provider has no photo', () => {
+    const html = bookingConfirmationEmail({ ...booking, photoUrl: null }).html;
+    expect(html).not.toContain('border-radius:50%');
   });
 
   it('never loads a picture from anyone else\'s server', () => {
