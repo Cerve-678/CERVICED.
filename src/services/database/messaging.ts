@@ -19,6 +19,10 @@ export interface DbProviderMessage {
    *  Optional so a row from before that migration still reads as text. */
   kind?: ChatMessageKind;
   ref_id?: string | null;
+  /** What was typed with a shared booking or service, sent with it as one
+   *  message (20261215120000). Also on the line after the card's in
+   *  `content`. Null on plain text and on a card sent with nothing typed. */
+  note?: string | null;
 }
 
 export type ChatMessageKind = "text" | "service" | "booking";
@@ -83,7 +87,7 @@ export async function getConversationMessages(
 ): Promise<DbProviderMessage[]> {
   const { data, error } = await supabase
     .from("provider_messages")
-    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at, kind, ref_id")
+    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at, kind, ref_id, note")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(Math.trunc(limit), 1), 200));
@@ -135,19 +139,23 @@ export async function sendProviderMessage(params: {
   return data as DbProviderMessage;
 }
 
-/** Share a booking or a service into a conversation as a card. The database
- *  checks it belongs to these two people and writes the message's text from
- *  the real row; a refusal arrives as a P0001 guard message. */
+/** Share a booking or a service into a conversation as a card, with what was
+ *  typed alongside it (`note`) as the same message. The database checks it
+ *  belongs to these two people and writes the message's text from the real
+ *  row; a refusal arrives as a P0001 guard message. */
 export async function sendConversationCard(params: {
   conversationId: string;
   kind: ChatCardKind;
   refId: string;
+  note?: string;
 }): Promise<DbProviderMessage> {
+  const note = params.note?.trim();
   const { data, error } = await supabase
     .rpc("send_provider_conversation_card", {
       p_conversation_id: params.conversationId,
       p_kind: params.kind,
       p_ref_id: params.refId,
+      ...(note ? { p_note: note } : {}),
     })
     .single();
   if (error) throw error;

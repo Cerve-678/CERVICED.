@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-15 (a shared booking or service carries a message)
+
+20261215120000_chat_card_note.sql: adds `provider_messages.note` (cards only, 1–1000 characters) and remakes `send_provider_conversation_card` with `p_note text DEFAULT NULL` (dropped and made again so three-argument calls from older builds stay unambiguous), behind an md5 guard on the live body (`ce5ba36c…`). The note also goes on the line after the card's in `content`, so the new-message notification, the blocked-language check and older builds see it; the conversation preview reads "card line · note". Live max `20261214120000` when written. `supabase/tests/database/chat_card_note.sql` pins it in CI. Rollback dry run passed, then applied 2026-12-15 with `supabase db query --linked -f` on the owner's go-ahead; verified live: version row, column + check, only the four-argument function, authenticated-only, SECURITY DEFINER, search_path public, pg_temp. The app always sends words with a card; the optional note is only for builds already on phones. Lock released.
+
 ### Applied 2026-12-13 (chat cards, provider_messages read-only)
 
 20261213120000_chat_cards.sql — applied 2026-12-13 on the owner's "apply and merge", via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row. Lock taken first (#1210). Live max `20261209100000` re-checked immediately before; the November locks on #415/#420 are stale (many migrations applied above them since). The CI Database job passed `supabase/tests/database/chat_cards.sql` on the branch, and a forced-rollback dry run of the exact file (md5 `11ddb109…`) returned DRYRUN_OK with live max unchanged. Verified live: version recorded (live max); `provider_messages.kind`/`ref_id` exist; its only policy is "Participants read conversation messages" (SELECT); `send_provider_conversation_card` and `get_conversation_cards` are SECURITY DEFINER, executable by authenticated, not anon; 4 triggers intact; still in the realtime publication; 48 existing messages, all `kind = 'text'`.

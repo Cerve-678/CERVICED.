@@ -457,6 +457,8 @@ export const shared = {
   "shared.chat.share.pickBooking": "Which booking?",
   "shared.chat.share.pickService": "Which service?",
   "shared.chat.share.failed": "That didn't send. Try again in a moment.",
+  "shared.chat.attach.placeholder": "Write a message to go with it",
+  "shared.chat.attach.remove": "Take it off",
 } as const;
 
 /** Keys in this area HELD IN ENGLISH in every language (legal, refund,
