@@ -42,18 +42,21 @@ describe('Send my address stays with the provider it was opened for', () => {
     mockNotify.mockResolvedValue(undefined);
   });
 
-  function render(postMessage: jest.Mock) {
-    return renderHook(
+  // Opens on a mobile provider's chat once its policy has loaded, as the
+  // button only shows then.
+  async function render(postMessage: jest.Mock) {
+    const hook = renderHook(
       ({ providerId }: { providerId: string }) =>
         useAddressShare({ providerId, postMessage, onSendFailed: jest.fn() }),
       { initialProps: { providerId: 'mobile-a' } },
     );
+    await waitFor(() => expect(hook.result.current.isMobileProvider).toBe(true));
+    return hook;
   }
 
   it('closes the sheet and offers no address when the chat switches to another provider', async () => {
     const postMessage = jest.fn(async () => {});
-    const hook = render(postMessage);
-    await waitFor(() => expect(hook.result.current.isMobileProvider).toBe(true));
+    const hook = await render(postMessage);
 
     await act(async () => { await hook.result.current.open(); });
     expect(hook.result.current.visible).toBe(true);
@@ -66,7 +69,7 @@ describe('Send my address stays with the provider it was opened for', () => {
 
   it('refuses to send once the chat belongs to another provider', async () => {
     const postMessage = jest.fn(async () => {});
-    const hook = render(postMessage);
+    const hook = await render(postMessage);
     await act(async () => { await hook.result.current.open(); });
 
     hook.rerender({ providerId: 'salon-b' });
@@ -79,22 +82,33 @@ describe('Send my address stays with the provider it was opened for', () => {
 
   it('drops a bookings load that lands after the chat moved on', async () => {
     let finish: ((rows: unknown[]) => void) | undefined;
-    mockGetBookings.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     const postMessage = jest.fn(async () => {});
-    const hook = render(postMessage);
+    const hook = await render(postMessage);
+    mockGetBookings.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
 
     let opening: Promise<void> | undefined;
     act(() => { opening = hook.result.current.open(); });
     hook.rerender({ providerId: 'salon-b' });
     await act(async () => { finish?.([bookingWithA]); await opening; });
 
+    expect(mockGetBookings).toHaveBeenCalledWith('mobile-a');
     expect(hook.result.current.bookings).toEqual([]);
     expect(hook.result.current.selected).toBeNull();
   });
 
+  it('does not open for a provider who doesn\'t travel to clients', async () => {
+    const hook = renderHook(() =>
+      useAddressShare({ providerId: 'salon-b', postMessage: jest.fn(), onSendFailed: jest.fn() }),
+    );
+    await waitFor(() => expect(mockGetPolicy).toHaveBeenCalledWith('salon-b'));
+    await act(async () => { await hook.result.current.open(); });
+    expect(hook.result.current.visible).toBe(false);
+    expect(mockGetBookings).not.toHaveBeenCalled();
+  });
+
   it('sends to the provider it was opened for', async () => {
     const postMessage = jest.fn(async () => {});
-    const hook = render(postMessage);
+    const hook = await render(postMessage);
     await act(async () => { await hook.result.current.open(); });
     await act(async () => { await hook.result.current.send(); });
 

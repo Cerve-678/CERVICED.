@@ -86,7 +86,14 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
 
   const [messages, setMessages] = useState<Message[]>([]);
-  const [conversationId, setConversationId] = useState<string | null>(null);
+  // The conversation is stored with the provider it was opened for, and only
+  // counts while that provider is the one on screen. When this screen is
+  // reused for another provider, a slow open for the previous one can't
+  // attach this chat (its messages, Send, Send my address, cards) to their
+  // conversation.
+  const [conversation, setConversation] = useState<{ providerId: string; id: string } | null>(null);
+  const conversationId =
+    conversation !== null && conversation.providerId === providerDbId ? conversation.id : null;
   // Set when the thread genuinely cannot be opened, so the screen says why
   // instead of showing an empty conversation that silently swallows sends.
   const [conversationError, setConversationError] = useState<string | null>(null);
@@ -203,16 +210,19 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   // Get or create conversation
   useEffect(() => {
     if (!userId || !providerDbId) return;
+    let cancelled = false;
 
     async function initConversation() {
       setLoading(true);
-      setConversationId(null);
+      setConversation(null);
       setConversationError(null);
       setMessages([]);
       try {
         const id = await getOrCreateConversation(providerDbId, userId!);
-        setConversationId(id);
+        if (cancelled) return;
+        setConversation({ providerId: providerDbId, id });
       } catch (err) {
+        if (cancelled) return;
         logger.error('[ProviderChat] failed to get/create conversation:', err);
         // The RPC raises self_conversation_not_allowed when a provider opens
         // a thread with their own profile. Never let a raw Postgres message
@@ -228,6 +238,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     }
 
     initConversation();
+    return () => { cancelled = true; };
   }, [userId, providerDbId]);
 
   // Mark conversation as read by the user on open (mirrors provider side)

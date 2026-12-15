@@ -68,7 +68,7 @@ export function useAddressShare({
   const visible = sheetFor !== null && sheetFor === providerId;
 
   const open = useCallback(async () => {
-    if (!providerId) return;
+    if (!providerId || !isMobileProvider) return;
     loadSeq.current += 1;
     const seq = loadSeq.current;
     setSheetFor(providerId);
@@ -90,7 +90,7 @@ export function useAddressShare({
     } finally {
       if (seq === loadSeq.current) setLoading(false);
     }
-  }, [providerId]);
+  }, [providerId, isMobileProvider]);
 
   const close = useCallback(() => setSheetFor(null), []);
 

@@ -15,7 +15,7 @@ Curated: [[Address Release]] · **185 files**
 - `src/types/supabase.ts` _(63)_
 - `src/screens/client/CartScreen.tsx` _(56)_
 - `src/components/AddressPicker.tsx` _(52)_
-- `src/screens/client/ProviderChatScreen.tsx` _(48)_
+- `src/screens/client/ProviderChatScreen.tsx` _(49)_
 - `supabase/consolidate_address_release_notification.sql` _(43)_
 - `supabase/fix_booking_address_snapshot_uses_real_address.sql` _(43)_
 - `src/types/database.ts` _(39)_
