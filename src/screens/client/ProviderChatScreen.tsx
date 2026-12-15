@@ -61,6 +61,8 @@ import { logger } from "../../utils/logger";
 import { toUserMessageAllowingDbGuard } from "../../utils/userFacingError";
 import { useAppDialog } from "../../components/AppDialog";
 import { FloatingActionSheet } from "../../components/FloatingSheet";
+import { ReportSheet } from "../../features/safety/ReportSheet";
+import { composerBottomGap } from "../../features/messaging/composerGap";
 import { useChatSafety } from "../../features/safety/useChatSafety";
 import { readableSheet } from '../../constants/readableWidth';
 import { useTranslation, tr } from "../../i18n";
@@ -101,7 +103,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const { showConfirm, showAlert, DialogHost } = useAppDialog();
-  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, unblock } = useChatSafety({
+  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, reportSheet, unblock } = useChatSafety({
     conversationId,
     otherName: providerName,
     activeMode: "client",
@@ -712,11 +714,12 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
               {
                 backgroundColor: OP.bg,
                 borderTopColor: OP.border,
-                paddingBottom: keyboardVisible
-                  ? 12
-                  : tabBarHidden
-                    ? Math.max(insets.bottom, 12)
-                    : FLOATING_TAB_BAR_CLEARANCE,
+                paddingBottom: composerBottomGap({
+                  bottomInset: insets.bottom,
+                  keyboardVisible,
+                  tabBarHidden,
+                  tabBarClearance: FLOATING_TAB_BAR_CLEARANCE,
+                }),
               },
             ]}
           >
@@ -900,6 +903,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
         </KeyboardDismissView>
       </View>
       <FloatingActionSheet {...chatMenu} />
+      <ReportSheet {...reportSheet} />
       <FloatingActionSheet {...share.sheet} />
       <ProviderInfoSheet
         visible={infoOpen}
