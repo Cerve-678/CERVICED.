@@ -53,12 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/loyalty-stamping-choice (20261215130000_loyalty_stamping_choice.sql), 2026-12-15
+OWNER:  (none)
 ```
 
-### WRITTEN 2026-12-15, NOT APPLIED (loyalty card: stamps by themselves or by you)
+### APPLIED 2026-12-15 (loyalty card: stamps by themselves or by you)
 
-20261215130000_loyalty_stamping_choice.sql: adds `loyalty_cards.stamping` (`auto` default, or `manual`, CHECK `loyalty_cards_stamping_check`), redefines `loyalty_stamp_on_booking_completed()` from the live body behind an md5 guard (`10c1a6a2…`) so only an `auto` card stamps itself, and adds `add_loyalty_stamp_for_booking(uuid)` and `get_booking_loyalty(uuid)` (SECURITY DEFINER, authenticated only). Live max `20261215120000` when written. `supabase/tests/database/loyalty_stamping_choice.sql` pins it in CI. The app reads the new column, so apply before merging.
+20261215130000_loyalty_stamping_choice.sql: adds `loyalty_cards.stamping` (`auto` default, or `manual`, CHECK `loyalty_cards_stamping_check`), redefines `loyalty_stamp_on_booking_completed()` from the live body behind an md5 guard (`10c1a6a2…`) so only an `auto` card stamps itself, and adds `add_loyalty_stamp_for_booking(uuid)` and `get_booking_loyalty(uuid)` (SECURITY DEFINER, authenticated only). Live max `20261215120000` when written. `supabase/tests/database/loyalty_stamping_choice.sql` pins it in CI (Database job green on #1238). Applied 2026-12-15 on the owner's go-ahead ("yh"), via `supabase db query --linked -f`, in one transaction with its ledger row; live max `20261215120000` and the md5 guard re-checked immediately before; file md5 `a8b22a0d…`. Security review: OK to apply. No live dry run. Verified live: version recorded (live max), both existing cards `auto`, check constraint present, trigger body carries `stamping = 'auto'` and the trigger is still attached, the two new functions execute for authenticated not anon, the trigger function not executable by authenticated, all three SECURITY DEFINER with search_path public, pg_temp. Lock released.
 
 ### APPLIED 2026-12-15 (a shared booking or service carries a message)
 
