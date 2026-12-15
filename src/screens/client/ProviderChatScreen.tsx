@@ -61,6 +61,7 @@ import {
   ProviderInfoSheet,
 } from "../../features/messaging/ChatContextViews";
 import { isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
+import { useLatestMessageAboveKeyboard } from "../../features/messaging/useLatestMessageAboveKeyboard";
 import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
 import { toUserMessageAllowingDbGuard } from "../../utils/userFacingError";
@@ -107,6 +108,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   });
   const userId = user?.id ?? null;
   const flatListRef = useRef<FlatList>(null);
+  useLatestMessageAboveKeyboard(flatListRef);
 
   // Address-sharing (mobile providers only — client sends the address they want visited)
   const [addressSettings, setAddressSettings] =

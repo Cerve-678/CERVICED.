@@ -41,6 +41,7 @@ import { nextChatBooking, servicePriceLine } from '../../features/messaging/chat
 import { resolveDepositMode } from '../../utils/depositPolicy';
 import { ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
 import { isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
+import { useLatestMessageAboveKeyboard } from '../../features/messaging/useLatestMessageAboveKeyboard';
 import { formatShortDate, formatTime12 } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
@@ -81,6 +82,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const providerUserId = user?.id ?? null;
   const [savedTemplates, setSavedTemplates] = useState<{ label: string; content: string }[]>([]);
   const flatListRef = useRef<FlatList>(null);
+  useLatestMessageAboveKeyboard(flatListRef);
   // The floating tab bar auto-hides while the keyboard is up (tabBarHideOnKeyboard),
   // so the input row only needs extra bottom clearance to clear the pill while
   // it's resting (keyboard down) — otherwise that clearance just becomes a dead

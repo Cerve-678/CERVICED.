@@ -5,7 +5,7 @@
 
 #generated
 
-**5347 functions** across **808 files**.
+**5348 functions** across **809 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -239,10 +239,11 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/messaging/` (3)
+### `src/features/messaging/` (4)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
 - `ChatContextViews.tsx` — **bookingStatusLabel** · **ChatAnswerSheet** · **ChatBookingStrip** · **ChatCardBubble** · **ChatInfoRow** · FaqItem · FoldText · heading · isCharged · **ProviderInfoSheet** · whenLine
 - `useChatCards.ts` — actions · cardIdsKey · close · **isCardMessage** · open · share · **useChatCards** · **useChatShare**
+- `useLatestMessageAboveKeyboard.ts` — **useLatestMessageAboveKeyboard**
 
 ### `src/features/notifications/` (3)
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
