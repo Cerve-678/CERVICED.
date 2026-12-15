@@ -1,8 +1,8 @@
 /**
  * Branding's full Preview: the provider's page as clients will see it, with
- * the page styles in a column down the right edge (owner, 2026-12-06; no bar
- * along the bottom, 2026-12-07). BrandingScreen supplies the page; nothing
- * here saves.
+ * the page styles as a strip of little page drawings along the bottom that
+ * folds down to one line (owner picked mockup A, 2026-12-15). BrandingScreen
+ * supplies the page; nothing here saves.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, FlatList, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
@@ -14,22 +14,26 @@ import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../../constants/
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';
 
-// The column of styles down the right edge is RAIL_WIDTH wide, and stops
-// RAIL_BOTTOM above the screen's foot, clear of Riviera's pinned Book bar.
-const RAIL_WIDTH = 80;
-const RAIL_BOTTOM = 112;
-const RAIL_THUMB = 62;
-// MiniProfile draws at 116 × 180; the column shows it scaled to RAIL_THUMB wide.
+// The strip: a header line (name, "n of 79", the fold arrow) over a row of
+// drawings. Folded, only the header line shows.
+const STRIP_HEADER = 50;
+const STRIP_SIDE = 16;
+// Each drawing is the top of a MiniProfile (drawn at 116 × 180), scaled to
+// THUMB_WIDTH wide and cut off at THUMB_HEIGHT: the top is where styles differ.
 const MINI_WIDTH = 116;
 const MINI_HEIGHT = 180;
-const RAIL_THUMB_HEIGHT = Math.round((RAIL_THUMB * MINI_HEIGHT) / MINI_WIDTH);
-// Each style in the column is a fixed height (gap above, drawing, name), so
-// the list can jump straight to any of them without measuring.
-const RAIL_GAP = 10;
-const RAIL_NAME_HEIGHT = 18;
-const RAIL_ITEM_HEIGHT = RAIL_GAP + RAIL_THUMB_HEIGHT + RAIL_NAME_HEIGHT;
+const THUMB_WIDTH = 64;
+const THUMB_HEIGHT = 80;
+const THUMB_GAP = 10;
+const THUMB_NAME_HEIGHT = 19;
+// Each style in the row is a fixed width, so the row can jump straight to any
+// of them without measuring. The row's own padding keeps the first drawing
+// STRIP_SIDE in from the edge.
+const ITEM_WIDTH = THUMB_WIDTH + THUMB_GAP;
+const ROW_PAD = STRIP_SIDE - THUMB_GAP / 2;
+const ROW_HEIGHT = THUMB_HEIGHT + THUMB_NAME_HEIGHT + 4;
 
-/** The Branding screen's own colours, for the column. */
+/** The Branding screen's own colours, for the strip. */
 export interface BrandingPreviewPalette {
   bg: string;
   surface: string;
@@ -40,7 +44,7 @@ export interface BrandingPreviewPalette {
 }
 
 /** The full preview: the page as clients will see it, with the page styles
- *  in a column down the side (owner, 2026-12-06). */
+ *  as a strip of drawings along the bottom (owner, 2026-12-15). */
 export function BrandingPreviewFrame({
   children,
   onClose,
@@ -52,9 +56,11 @@ export function BrandingPreviewFrame({
   palette: P,
   thumb,
 }: {
-  children: React.ReactNode;
+  /** The page. footRoom is how much of the screen's foot the strip covers,
+   *  so the page can scroll clear of it. */
+  children: (footRoom: number) => React.ReactNode;
   onClose: () => void;
-  /** Replaces the column (Custom's Tap Your Page panel). */
+  /** Replaces the strip (Custom's Tap Your Page panel). */
   renderBar?: ((bottomInset: number) => React.ReactNode) | undefined;
   pageStyle: PageStyleKey;
   onPickStyle: (key: PageStyleKey) => void;
@@ -67,37 +73,37 @@ export function BrandingPreviewFrame({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
-  const [railShown, setRailShown] = useState(true);
-  const [rail] = useState(() => new Animated.Value(1));
+  const { width: screenWidth } = useWindowDimensions();
+  const [stripOpen, setStripOpen] = useState(true);
+  const [open] = useState(() => new Animated.Value(1));
   useEffect(() => {
-    Animated.timing(rail, { toValue: railShown ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [railShown, rail]);
+    Animated.timing(open, { toValue: stripOpen ? 1 : 0, duration: 250, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [stripOpen, open]);
 
-  const railTop = insets.top + 64;
-  const railBottom = Math.max(RAIL_BOTTOM, insets.bottom + 12);
-  const railViewport = screenHeight - railTop - railBottom;
-  const railX = rail.interpolate({ inputRange: [0, 1], outputRange: [RAIL_WIDTH, 0] });
+  const footPad = Math.max(insets.bottom, 12);
+  const stripY = open.interpolate({ inputRange: [0, 1], outputRange: [ROW_HEIGHT, 0] });
+  const footRoom = renderBar ? 0 : STRIP_HEADER + footPad + (stripOpen ? ROW_HEIGHT : 0);
 
   const pickedIndex = PAGE_STYLES.findIndex(s => s.key === pageStyle);
+  const picked = pickedIndex >= 0 ? PAGE_STYLES[pickedIndex] : undefined;
 
-  // The column opens on the style they picked and a style tapped later slides
+  // The row opens on the style they picked and a style tapped later slides
   // to the middle. Only the styles near the screen are drawn.
-  const railRef = useRef<FlatList<PageStyle>>(null);
-  const railRows = Math.max(1, Math.floor(railViewport / RAIL_ITEM_HEIGHT));
+  const rowRef = useRef<FlatList<PageStyle>>(null);
+  const rowCount = Math.max(1, Math.floor((screenWidth - 2 * ROW_PAD) / ITEM_WIDTH));
   // The first pick is placed by initialScrollIndex; later ones slide in.
   const shownStyle = useRef(pageStyle);
   useEffect(() => {
     if (shownStyle.current === pageStyle) return;
     shownStyle.current = pageStyle;
-    if (pickedIndex >= 0) railRef.current?.scrollToIndex({ index: pickedIndex, viewPosition: 0.5, animated: true });
+    if (pickedIndex >= 0) rowRef.current?.scrollToIndex({ index: pickedIndex, viewPosition: 0.5, animated: true });
   }, [pageStyle, pickedIndex]);
   const renderThumb = useCallback(({ item }: { item: PageStyle }) => {
     const selected = item.key === pageStyle;
     const locked = isLocked(item.key);
     return (
       <TouchableOpacity
-        style={previewStyles.railItem}
+        style={previewStyles.item}
         onPress={() => {
           Haptics.selectionAsync().catch(() => {});
           if (locked) onLockedPress();
@@ -132,7 +138,7 @@ export function BrandingPreviewFrame({
 
   return (
     <View style={previewStyles.root}>
-      {children}
+      {children(footRoom)}
       <TouchableOpacity
         style={[previewStyles.close, { top: insets.top + 10 }]}
         onPress={() => {
@@ -150,51 +156,57 @@ export function BrandingPreviewFrame({
         <Text style={previewStyles.badgeText}>{tr('textSizing.section.preview')}</Text>
       </View>
       {renderBar ? renderBar(insets.bottom) : (
-        <>
-          {/* The page styles down the side: a tap swaps the style in place.
-              Picking one here is the same as picking it in Page Style; nothing
-              saves until Save. */}
-          <Animated.View
-            style={[
-              previewStyles.rail,
-              { top: railTop, bottom: railBottom, backgroundColor: withAlpha(P.card, 0.94), transform: [{ translateX: railX }] },
-            ]}
-            pointerEvents={railShown ? 'auto' : 'none'}
+        // The page styles along the bottom: a tap swaps the style in place.
+        // Picking one here is the same as picking it in Page Style; nothing
+        // saves until Save. Folded, the row slides down behind the foot and
+        // only the header line stays.
+        <Animated.View
+          style={[
+            previewStyles.strip,
+            { paddingBottom: footPad, backgroundColor: withAlpha(P.card, 0.94), transform: [{ translateY: stripY }] },
+          ]}
+        >
+          <TouchableOpacity
+            style={previewStyles.header}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              setStripOpen(shown => !shown);
+            }}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: stripOpen }}
+            accessibilityLabel={tr(stripOpen ? 'providerProfile.ui.previewHideStyles' : 'providerProfile.ui.previewShowStyles')}
           >
+            <View style={previewStyles.headerText}>
+              <Text style={[previewStyles.styleName, { color: P.text }]} numberOfLines={1}>{picked?.name ?? ''}</Text>
+              {picked ? (
+                <Text style={[previewStyles.position, { color: P.sub }]}>
+                  {tr('providerProfile.ui.previewStylePosition', { position: pickedIndex + 1, total: PAGE_STYLES.length })}
+                </Text>
+              ) : null}
+            </View>
+            <View style={[previewStyles.chevron, { backgroundColor: withAlpha(P.text, 0.1) }]}>
+              <Ionicons name={stripOpen ? 'chevron-down' : 'chevron-up'} size={16} color={P.text} />
+            </View>
+          </TouchableOpacity>
+          <Animated.View style={{ height: ROW_HEIGHT, opacity: open }} pointerEvents={stripOpen ? 'auto' : 'none'}>
             <FlatList
-              ref={railRef}
+              ref={rowRef}
+              horizontal
               data={PAGE_STYLES}
               keyExtractor={item => item.key}
               renderItem={renderThumb}
               extraData={pageStyle}
-              getItemLayout={(_, index) => ({ length: RAIL_ITEM_HEIGHT, offset: RAIL_ITEM_HEIGHT * index, index })}
-              // Opens with their pick about the middle of the column.
-              initialScrollIndex={Math.max(0, Math.min(pickedIndex - Math.floor(railRows / 2), PAGE_STYLES.length - railRows))}
-              initialNumToRender={railRows + 2}
+              getItemLayout={(_, index) => ({ length: ITEM_WIDTH, offset: ROW_PAD + ITEM_WIDTH * index, index })}
+              // Opens with their pick about the middle of the row.
+              initialScrollIndex={Math.max(0, Math.min(pickedIndex - Math.floor(rowCount / 2), PAGE_STYLES.length - rowCount))}
+              initialNumToRender={rowCount + 2}
               windowSize={5}
-              showsVerticalScrollIndicator={false}
-              ListFooterComponent={<View style={{ height: RAIL_GAP }} />}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={previewStyles.rowContent}
             />
           </Animated.View>
-          {/* Tucks the column away, to see the whole page. */}
-          <Animated.View
-            style={[previewStyles.railTab, { top: railTop + railViewport / 2 - 30, backgroundColor: withAlpha(P.card, 0.94), transform: [{ translateX: railX }] }]}
-          >
-            <TouchableOpacity
-              style={previewStyles.railTabButton}
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {});
-                setRailShown(shown => !shown);
-              }}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 12, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel={tr(railShown ? 'providerProfile.ui.previewHideStyles' : 'providerProfile.ui.previewShowStyles')}
-            >
-              <Ionicons name={railShown ? 'chevron-forward' : 'chevron-back'} size={16} color={P.text} />
-            </TouchableOpacity>
-          </Animated.View>
-        </>
+        </Animated.View>
       )}
     </View>
   );
@@ -221,22 +233,34 @@ const previewStyles = StyleSheet.create({
     backgroundColor: 'rgba(20,16,14,0.6)',
   },
   badgeText: { fontFamily: 'BakbakOne-Regular', fontSize: 10, letterSpacing: 1.2, color: '#FFFFFF' },
-  rail: {
+  strip: {
     position: 'absolute',
+    left: 0,
     right: 0,
-    width: RAIL_WIDTH,
-    borderTopLeftRadius: 20,
-    borderBottomLeftRadius: 20,
-    overflow: 'hidden',
+    bottom: 0,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     shadowColor: '#000',
     shadowOpacity: 0.18,
     shadowRadius: 14,
-    shadowOffset: { width: -4, height: 0 },
+    shadowOffset: { width: 0, height: -4 },
   },
-  railItem: { height: RAIL_ITEM_HEIGHT, paddingTop: RAIL_GAP, alignItems: 'center' },
+  header: {
+    height: STRIP_HEADER,
+    paddingHorizontal: STRIP_SIDE,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerText: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1, marginRight: 12 },
+  styleName: { fontFamily: 'BakbakOne-Regular', fontSize: 14, flexShrink: 1 },
+  position: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 11, marginLeft: 8 },
+  chevron: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  rowContent: { paddingHorizontal: ROW_PAD },
+  item: { width: ITEM_WIDTH, alignItems: 'center' },
   thumb: {
-    width: RAIL_THUMB,
-    height: RAIL_THUMB_HEIGHT,
+    width: THUMB_WIDTH,
+    height: THUMB_HEIGHT,
     borderRadius: 10,
     borderWidth: 1.5,
     overflow: 'hidden',
@@ -246,21 +270,12 @@ const previewStyles = StyleSheet.create({
   thumbScale: {
     width: MINI_WIDTH,
     height: MINI_HEIGHT,
-    transform: [{ scale: RAIL_THUMB / MINI_WIDTH }],
+    transform: [{ scale: THUMB_WIDTH / MINI_WIDTH }],
     transformOrigin: 'top left',
   },
   thumbLock: {
     position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9,
     backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center',
   },
-  thumbName: { fontFamily: 'BakbakOne-Regular', fontSize: 11, lineHeight: 14, marginTop: 4, maxWidth: RAIL_WIDTH - 8, textAlign: 'center' },
-  railTab: {
-    position: 'absolute',
-    right: RAIL_WIDTH,
-    width: 32,
-    height: 60,
-    borderTopLeftRadius: 12,
-    borderBottomLeftRadius: 12,
-  },
-  railTabButton: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  thumbName: { fontFamily: 'BakbakOne-Regular', fontSize: 10, lineHeight: 14, marginTop: 5, maxWidth: ITEM_WIDTH - 4, textAlign: 'center' },
 });
