@@ -180,10 +180,6 @@ export interface ProfileStylePreviewProps {
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
-  /** Room something along the screen's foot takes (Branding Preview's strip
-   *  of styles): the page scrolls clear of it and Riviera's Book bar sits
-   *  above it. */
-  footRoom?: number;
 }
 
 export interface PreviewService {
@@ -245,7 +241,6 @@ export function ProfileStylePreview({
   afterPortfolio,
   sectionOrder = null,
   editParts,
-  footRoom = 0,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -914,7 +909,7 @@ export function ProfileStylePreview({
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} /> : null}
       </View>
-    <ScrollView style={styles.scroll} contentContainerStyle={footRoom > 0 ? { paddingBottom: footRoom } : undefined} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
         {/* A page with no content area: the moving background over its colour. */}
         {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
@@ -1072,7 +1067,7 @@ export function ProfileStylePreview({
     </ScrollView>
       {/* Riviera: the Book bar pinned over the foot of the page. */}
       {pageStyle.pinnedBookBar ? (
-        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: 40 + footRoom, backgroundColor: OP.card, borderColor: OP.border }]}>
+        <View pointerEvents="none" style={[styles.pinnedBar, squareButtons && styles.pinnedBarSquare, { bottom: 40, backgroundColor: OP.card, borderColor: OP.border }]}>
           <View style={styles.pinnedText}>
             {pinnedLines.length > 0 ? (
               <PinnedBarServiceText
