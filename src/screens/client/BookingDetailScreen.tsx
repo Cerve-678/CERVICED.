@@ -1414,8 +1414,10 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
               client ticked "I agree" — frozen at booking time, so a provider
               editing their terms afterwards cannot change what this booking
               says was agreed. Absent on bookings made before 2026-08-26 and
-              on any where the provider had written no terms. */}
-          {agreedTerms && (
+              on any where the provider had written no terms. Hidden on past
+              bookings, like the policy above: the record stays on the
+              booking, it just isn't shown once nothing is left to act on. */}
+          {!isPast && agreedTerms && (
             <View style={st.section}>
               <Text style={[st.sectionTitle, { color: C.sub }]}>TERMS YOU AGREED TO</Text>
               <View style={[st.card, { backgroundColor: C.card, borderColor: C.border }]}>
