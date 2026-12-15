@@ -3430,6 +3430,7 @@ export type Database = {
           created_at: string | null
           id: string
           kind: string
+          note: string | null
           read_at: string | null
           ref_id: string | null
           sender_id: string
@@ -3442,6 +3443,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           kind?: string
+          note?: string | null
           read_at?: string | null
           ref_id?: string | null
           sender_id: string
@@ -3453,6 +3455,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           kind?: string
+          note?: string | null
           read_at?: string | null
           ref_id?: string | null
           sender_id?: string
@@ -7242,13 +7245,19 @@ export type Database = {
         Returns: number
       }
       send_provider_conversation_card: {
-        Args: { p_conversation_id: string; p_kind: string; p_ref_id: string }
+        Args: {
+          p_conversation_id: string
+          p_kind: string
+          p_note?: string
+          p_ref_id: string
+        }
         Returns: {
           content: string
           conversation_id: string
           created_at: string
           id: string
           kind: string
+          note: string
           read_at: string
           ref_id: string
           sender_id: string

@@ -50,11 +50,12 @@ import {
 import {
   ChatAnswerSheet,
   ChatBookingStrip,
+  AttachedCardChip,
   ChatCardBubble,
   ChatInfoRow,
   ProviderInfoSheet,
 } from "../../features/messaging/ChatContextViews";
-import { isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
+import { cardLineOf, isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
 import { useAddressShare } from "../../features/messaging/useAddressShare";
 import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
@@ -353,24 +354,6 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     [navigation, closeAddressShare],
   );
 
-  const sendMessage = useCallback(async () => {
-    const text = inputText.trim();
-    if (!text || !conversationId || !userId || sending) return;
-
-    setSending(true);
-    setInputText("");
-    Keyboard.dismiss();
-
-    try {
-      await postMessage(text);
-    } catch (err) {
-      logger.error('[ProviderChat] send message failed:', err);
-      // Message never reached the provider — put the text back so it isn't lost
-      setInputText(text);
-      Alert.alert(t('clientAccount.chat.messageNotSent'), toUserMessageAllowingDbGuard(err, "Check your connection and try again.", "ProviderChatScreen.sendMessage"));
-    }
-    setSending(false);
-  }, [inputText, conversationId, userId, sending, postMessage, t]);
 
   // Prompts go into the composer rather than sending immediately, so the
   // client can review or edit every message. Get In Touch opens with booking
@@ -496,18 +479,45 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     setMessages((prev) => (prev.find((m) => m.id === inserted.id) ? prev : [...prev, inserted]));
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
   }, []);
-  const onShareError = useCallback(
-    (message: string) => Alert.alert(t('clientAccount.chat.messageNotSent'), message),
-    [t],
-  );
   const share = useChatShare({
     conversationId,
     side: "client",
     bookings: chatBookings,
     services: shareableServices,
     onSent: onCardSent,
-    onError: onShareError,
   });
+  const attachedCard = share.attached;
+  const sendAttachedCard = share.sendAttached;
+
+  // A booking or service picked from "+" waits above the message box and goes
+  // with what's typed (or nothing) as one message.
+  const sendMessage = useCallback(async () => {
+    const text = inputText.trim();
+    if ((!text && !attachedCard) || !conversationId || !userId || sending) return;
+
+    setSending(true);
+    setInputText("");
+    Keyboard.dismiss();
+
+    try {
+      if (attachedCard) await sendAttachedCard(text);
+      else await postMessage(text);
+    } catch (err) {
+      logger.error('[ProviderChat] send message failed:', err);
+      // Never reached the provider: put the text back (the card stays
+      // attached) so nothing is lost.
+      setInputText(text);
+      Alert.alert(
+        t('clientAccount.chat.messageNotSent'),
+        toUserMessageAllowingDbGuard(
+          err,
+          attachedCard ? tr('shared.chat.share.failed') : "Check your connection and try again.",
+          "ProviderChatScreen.sendMessage",
+        ),
+      );
+    }
+    setSending(false);
+  }, [inputText, attachedCard, conversationId, userId, sending, sendAttachedCard, postMessage, t]);
 
   // A navigator can reuse this component for another provider. Never render a
   // stale thread while the next conversation is being resolved.
@@ -538,7 +548,8 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
             {isCardMessage(item) && item.ref_id ? (
               <ChatCardBubble
                 kind={item.kind === "service" ? "service" : "booking"}
-                fallbackText={item.content}
+                fallbackText={cardLineOf(item)}
+                note={item.note}
                 details={cards[item.id]}
                 mine={isUser}
                 side="client"
@@ -705,6 +716,15 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
             </ScrollView>
           </View>
 
+          {attachedCard ? (
+            <AttachedCardChip
+              kind={attachedCard.kind}
+              title={attachedCard.title}
+              line={attachedCard.line}
+              onRemove={share.detach}
+            />
+          ) : null}
+
           {/* Input bar */}
           <View
             style={[
@@ -741,7 +761,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
               ]}
               value={inputText}
               onChangeText={setInputText}
-              placeholder={t('clientAccount.chat.messagePlaceholder')}
+              placeholder={attachedCard ? tr('shared.chat.attach.placeholder') : t('clientAccount.chat.messagePlaceholder')}
               placeholderTextColor={OP.sub}
               multiline
               maxLength={1000}
@@ -752,11 +772,11 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                 styles.sendBtn,
                 {
                   backgroundColor: OP.accent,
-                  opacity: !inputText.trim() || sending ? 0.4 : 1,
+                  opacity: (!inputText.trim() && !attachedCard) || sending ? 0.4 : 1,
                 },
               ]}
               onPress={sendMessage}
-              disabled={!inputText.trim() || sending}
+              disabled={(!inputText.trim() && !attachedCard) || sending}
               activeOpacity={0.75}
             >
               {sending ? (

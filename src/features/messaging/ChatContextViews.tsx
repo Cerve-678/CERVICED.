@@ -279,11 +279,14 @@ export function ChatCardBubble({
   otherName,
   onPress,
   onLongPress,
+  note,
 }: {
   kind: ChatCardKind;
-  /** The message's own text, written by the database, shown until the
-   *  details load or if they can't. */
+  /** The card's own line as the database wrote it (cardLineOf), shown until
+   *  the details load or if they can't. */
   fallbackText: string;
+  /** What was typed with it, drawn under the card in the same bubble. */
+  note?: string | null | undefined;
   details: ChatCardDetails | undefined;
   mine: boolean;
   side: Side;
@@ -306,13 +309,62 @@ export function ChatCardBubble({
   }
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
-      disabled={!onPress && !onLongPress}
-      onPress={gone ? undefined : onPress}
+      activeOpacity={1}
+      disabled={!onLongPress}
       onLongPress={onLongPress}
       style={[styles.card, { backgroundColor: P.surface, borderColor: mine ? P.accent : P.border }]}
-      accessibilityRole={onPress && !gone ? 'button' : undefined}
     >
+      <TouchableOpacity
+        activeOpacity={0.8}
+        disabled={!onPress && !onLongPress}
+        onPress={gone ? undefined : onPress}
+        onLongPress={onLongPress}
+        style={styles.cardRow}
+        accessibilityRole={onPress && !gone ? 'button' : undefined}
+      >
+        <View style={[styles.cardIcon, { backgroundColor: P.accent + '22' }]}>
+          <Ionicons name={kind === 'service' ? 'sparkles-outline' : 'calendar-outline'} size={16} color={P.accentText} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.kicker, { color: P.sub }]}>
+            {kind === 'service' ? tr('shared.chat.card.service') : tr('shared.chat.card.booking')}
+          </Text>
+          <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={2}>{title}</Text>
+          {gone ? (
+            <Text style={[styles.stripLine, { color: P.sub }]}>{tr('shared.chat.card.gone')}</Text>
+          ) : line ? (
+            <Text style={[styles.stripLine, { color: P.sub }]} numberOfLines={1}>{line}</Text>
+          ) : null}
+        </View>
+        {onPress && !gone ? <Ionicons name="chevron-forward" size={14} color={P.sub} /> : null}
+      </TouchableOpacity>
+      {note ? (
+        <Text selectable style={[styles.cardNote, { color: P.text, borderTopColor: P.border }]}>{note}</Text>
+      ) : null}
+    </TouchableOpacity>
+  );
+}
+
+// ── A card waiting above the message box ────────────────────────────────────
+
+/** The booking or service picked from "+", waiting to go with the next
+ *  message. The ✕ takes it off without sending anything. */
+export function AttachedCardChip({
+  kind,
+  title,
+  line,
+  onRemove,
+}: {
+  kind: ChatCardKind;
+  title: string;
+  line: string;
+  onRemove: () => void;
+}) {
+  useTranslation();
+  const { palette: P } = useTheme();
+  return (
+    <View style={[styles.attached, { backgroundColor: P.bg, borderTopColor: P.border }]}>
+      <View style={[styles.attachedBar, { backgroundColor: P.accent }]} />
       <View style={[styles.cardIcon, { backgroundColor: P.accent + '22' }]}>
         <Ionicons name={kind === 'service' ? 'sparkles-outline' : 'calendar-outline'} size={16} color={P.accentText} />
       </View>
@@ -320,15 +372,19 @@ export function ChatCardBubble({
         <Text style={[styles.kicker, { color: P.sub }]}>
           {kind === 'service' ? tr('shared.chat.card.service') : tr('shared.chat.card.booking')}
         </Text>
-        <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={2}>{title}</Text>
-        {gone ? (
-          <Text style={[styles.stripLine, { color: P.sub }]}>{tr('shared.chat.card.gone')}</Text>
-        ) : line ? (
-          <Text style={[styles.stripLine, { color: P.sub }]} numberOfLines={1}>{line}</Text>
-        ) : null}
+        <Text style={[styles.cardTitle, { color: P.text }]} numberOfLines={1}>{title}</Text>
+        {line ? <Text style={[styles.stripLine, { color: P.sub }]} numberOfLines={1}>{line}</Text> : null}
       </View>
-      {onPress && !gone ? <Ionicons name="chevron-forward" size={14} color={P.sub} /> : null}
-    </TouchableOpacity>
+      <TouchableOpacity
+        onPress={onRemove}
+        activeOpacity={0.75}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={tr('shared.chat.attach.remove')}
+      >
+        <Ionicons name="close-circle" size={22} color={P.sub} />
+      </TouchableOpacity>
+    </View>
   );
 }
 
@@ -358,7 +414,11 @@ const styles = StyleSheet.create({
   answerActions: { flexDirection: 'row', gap: 10, marginTop: 16 },
   answerBtn: { flex: 1, borderWidth: 1, borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
   answerBtnText: { fontSize: 15, fontWeight: '600' },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: '80%', borderWidth: 1, borderRadius: 18, padding: 12 },
+  card: { maxWidth: '80%', borderWidth: 1, borderRadius: 18, padding: 12 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cardNote: { fontSize: 15, lineHeight: 21, marginTop: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  attached: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  attachedBar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
   cardIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '600' },
 });

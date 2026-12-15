@@ -129,7 +129,6 @@ describe('the "+" share sheet stays with its conversation', () => {
           bookings: [],
           services: [],
           onSent: jest.fn(),
-          onError: jest.fn(),
         }),
       { initialProps: { conversationId: 'conversation-a' } },
     );

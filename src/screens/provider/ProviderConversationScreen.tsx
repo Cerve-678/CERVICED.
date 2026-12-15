@@ -39,8 +39,8 @@ import {
 } from '../../services/databaseService';
 import { nextChatBooking, servicePriceLine } from '../../features/messaging/chatContext';
 import { resolveDepositMode } from '../../utils/depositPolicy';
-import { ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
-import { isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
+import { AttachedCardChip, ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
+import { cardLineOf, isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
 import { formatShortDate, formatTime12 } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
@@ -163,7 +163,6 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
     setMessages((prev) => (prev.find((m) => m.id === inserted.id) ? prev : [...prev, inserted]));
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
   }, []);
-  const onShareError = useCallback((message: string) => showToast(message, 'error'), [showToast]);
   const share = useChatShare({
     conversationId,
     side: 'provider',
@@ -172,8 +171,9 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
     // card that opens them here would lead nowhere.
     services: isLinkOnly ? [] : myServices,
     onSent: onCardSent,
-    onError: onShareError,
   });
+  const attachedCard = share.attached;
+  const sendAttachedCard = share.sendAttached;
 
   useEffect(() => {
     getMyProviderMessageTemplates()
@@ -226,13 +226,29 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   }, [conversationId]);
 
 
+  // A booking or service picked from "+" waits above the message box and goes
+  // with what's typed (or nothing) as one message.
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();
-    if (!text || !conversationId || !providerUserId || sending) return;
+    if ((!text && !attachedCard) || !conversationId || !providerUserId || sending) return;
 
     setSending(true);
     setInputText('');
     Keyboard.dismiss();
+
+    if (attachedCard) {
+      try {
+        await sendAttachedCard(text);
+      } catch (err) {
+        logger.error('[ProviderConversation] send card failed:', err);
+        // Never reached the client: put the text back (the card stays
+        // attached) so nothing is lost.
+        setInputText(text);
+        showToast(toUserMessageAllowingDbGuard(err, tr('shared.chat.share.failed'), 'ProviderConversationScreen.sendCard'), 'error');
+      }
+      setSending(false);
+      return;
+    }
 
     try {
       const inserted: DbProviderMessage = await sendProviderMessage({
@@ -262,7 +278,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
       showToast(toUserMessageAllowingDbGuard(err, 'Message not sent. Check your connection and try again.', 'ProviderConversationScreen.sendMessage'), 'error');
     }
     setSending(false);
-  }, [inputText, conversationId, providerUserId, sending, showToast]);
+  }, [inputText, attachedCard, conversationId, providerUserId, sending, sendAttachedCard, showToast]);
 
   // Prompts fill the composer instead of sending automatically, so providers
   // can edit every reply and client details are never copied into canned text.
@@ -318,7 +334,8 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
           {isCardMessage(item) && item.ref_id ? (
             <ChatCardBubble
               kind={item.kind === 'service' ? 'service' : 'booking'}
-              fallbackText={item.content}
+              fallbackText={cardLineOf(item)}
+              note={item.note}
               details={cards[item.id]}
               mine={isMine}
               side="provider"
@@ -456,6 +473,15 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
           </ScrollView>
         </View>
 
+        {attachedCard ? (
+          <AttachedCardChip
+            kind={attachedCard.kind}
+            title={attachedCard.title}
+            line={attachedCard.line}
+            onRemove={share.detach}
+          />
+        ) : null}
+
         {/* Input bar — clears the home indicator, and (while resting, keyboard
             down) the floating pill tab bar that overlays this screen */}
         <View style={[styles.inputRow, {
@@ -475,16 +501,16 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
             style={[styles.input, { backgroundColor: OP.surface, color: OP.text, borderColor: OP.border }]}
             value={inputText}
             onChangeText={setInputText}
-            placeholder={tr('providerBusiness.conversation.placeholder')}
+            placeholder={attachedCard ? tr('shared.chat.attach.placeholder') : tr('providerBusiness.conversation.placeholder')}
             placeholderTextColor={OP.sub}
             multiline
             maxLength={1000}
             returnKeyType="default"
           />
           <TouchableOpacity
-            style={[styles.sendBtn, { backgroundColor: OP.accent, opacity: (!inputText.trim() || sending) ? 0.4 : 1 }]}
+            style={[styles.sendBtn, { backgroundColor: OP.accent, opacity: ((!inputText.trim() && !attachedCard) || sending) ? 0.4 : 1 }]}
             onPress={sendMessage}
-            disabled={!inputText.trim() || sending}
+            disabled={(!inputText.trim() && !attachedCard) || sending}
             activeOpacity={0.75}
           >
             {sending ? (
