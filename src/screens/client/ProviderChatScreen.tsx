@@ -25,18 +25,12 @@ import { KeyboardDismissView } from "../../components/KeyboardDismissView";
 import { ThemedBackground } from "../../components/ThemedBackground";
 import { useAuth } from "../../contexts/AuthContext";
 import {
-  getProviderAddressPolicy,
-  getClientBookingsForAddressShare,
-  setBookingClientAddress,
-  insertProviderNotification,
   getOrCreateConversation,
   markConversationReadByUser,
   getConversationMessages,
   sendProviderMessage,
   updateConversationLastMessage,
   DbProviderMessage,
-  ProviderAddressPolicy,
-  ClientBookingSummary,
   subscribeToConversationMessages,
   getProviderBySlug,
   getMyBookingsWithProvider,
@@ -61,6 +55,7 @@ import {
   ProviderInfoSheet,
 } from "../../features/messaging/ChatContextViews";
 import { isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
+import { useAddressShare } from "../../features/messaging/useAddressShare";
 import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
 import { toUserMessageAllowingDbGuard } from "../../utils/userFacingError";
@@ -108,18 +103,6 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   const userId = user?.id ?? null;
   const flatListRef = useRef<FlatList>(null);
 
-  // Address-sharing (mobile providers only — client sends the address they want visited)
-  const [addressSettings, setAddressSettings] =
-    useState<ProviderAddressPolicy | null>(null);
-  const [showAddressModal, setShowAddressModal] = useState(false);
-  const [addressBookings, setAddressBookings] = useState<
-    ClientBookingSummary[]
-  >([]);
-  const [loadingAddressBookings, setLoadingAddressBookings] = useState(false);
-  const [selectedBooking, setSelectedBooking] =
-    useState<ClientBookingSummary | null>(null);
-  const [addressText, setAddressText] = useState("");
-  const [sendingAddress, setSendingAddress] = useState(false);
   // The floating tab bar auto-hides while the keyboard is up (tabBarHideOnKeyboard),
   // so the input row only needs extra bottom clearance to clear the pill while
   // it's resting (keyboard down) — otherwise that clearance just becomes a dead
@@ -163,14 +146,6 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     [navigation, measureKeyboardArea],
   );
 
-  useEffect(() => {
-    if (!providerDbId) return;
-    // Policy only — this is a CLIENT screen and only needs business_type to
-    // show the mobile address-share affordance.
-    getProviderAddressPolicy(providerDbId)
-      .then(setAddressSettings)
-      .catch((err) => logger.error('[ProviderChat] address policy load failed:', err));
-  }, [providerDbId]);
 
   // What the chat already knows: the provider's own words (FAQs, Key
   // Information, Aftercare, Custom sections, policy) from the same cached
@@ -347,6 +322,26 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     [conversationId, userId],
   );
 
+  // "Send my address" for a mobile provider. Tied to the provider it was
+  // opened for, so it never follows into another provider's chat when this
+  // screen is reused for them.
+  const onAddressSendFailed = useCallback(
+    () => Alert.alert(t('clientAccount.chat.addressNotSent'), t('clientAccount.chat.checkConnection')),
+    [t],
+  );
+  const addressShare = useAddressShare({
+    providerId: providerDbId,
+    postMessage,
+    onSendFailed: onAddressSendFailed,
+  });
+  const closeAddressShare = addressShare.close;
+  // A screen pushed on top doesn't hide a native Modal: close the sheet when
+  // this chat stops being the one on screen.
+  useEffect(
+    () => navigation.addListener("blur", closeAddressShare),
+    [navigation, closeAddressShare],
+  );
+
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();
     if (!text || !conversationId || !userId || sending) return;
@@ -371,7 +366,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   // queries; an existing conversation opens with the everyday messages a
   // client actually needs around an appointment. Address details never appear
   // in a template; they use the booking-scoped address flow instead.
-  const isMobileProvider = addressSettings?.business_type === "mobile";
+  const isMobileProvider = addressShare.isMobileProvider;
 
   const enquiryPrompts: Prompt[] = [
     {
@@ -509,62 +504,6 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
     (message) => message.conversation_id === conversationId,
   );
 
-  const openAddressModal = useCallback(async () => {
-    if (!providerDbId) return;
-    setShowAddressModal(true);
-    setLoadingAddressBookings(true);
-    setSelectedBooking(null);
-    setAddressText("");
-    try {
-      const bookings = await getClientBookingsForAddressShare(providerDbId);
-      setAddressBookings(bookings);
-      const [only] = bookings;
-      if (bookings.length === 1 && only) {
-        setSelectedBooking(only);
-        setAddressText(only.client_address ?? "");
-      }
-    } catch (err) {
-      logger.error('[ProviderChat] address bookings load failed:', err);
-    } finally {
-      setLoadingAddressBookings(false);
-    }
-  }, [providerDbId]);
-
-  const closeAddressModal = useCallback(() => {
-    setShowAddressModal(false);
-  }, []);
-
-  const selectAddressBooking = useCallback((b: ClientBookingSummary) => {
-    setSelectedBooking(b);
-    setAddressText(b.client_address ?? "");
-  }, []);
-
-  const handleSendAddress = useCallback(async () => {
-    const address = addressText.trim();
-    if (!address || !selectedBooking || sendingAddress) return;
-
-    setSendingAddress(true);
-    try {
-      await setBookingClientAddress(selectedBooking.id, address);
-      await postMessage(
-        `📍 Sent my address for ${selectedBooking.service_name_snapshot}: ${address}`,
-      );
-      insertProviderNotification({
-        provider_id: providerDbId,
-        type: "new_message",
-        title: tr('clientAccount.chat.addressReceived'),
-        message: tr('clientAccount.chat.addressReceivedBody', { service: selectedBooking.service_name_snapshot }),
-        priority: "medium",
-        is_actionable: false,
-        booking_id: selectedBooking.id,
-      }).catch((err) => logger.error('[ProviderChat] address notification failed:', err));
-      setShowAddressModal(false);
-    } catch (err) {
-      logger.error('[ProviderChat] send address failed:', err);
-      Alert.alert(t('clientAccount.chat.addressNotSent'), t('clientAccount.chat.checkConnection'));
-    }
-    setSendingAddress(false);
-  }, [addressText, selectedBooking, sendingAddress, postMessage, providerDbId, t]);
 
   const renderMessage = useCallback(
     ({ item, index }: { item: Message; index: number }) => {
@@ -709,13 +648,13 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
             </View>
           ) : (
           <>
-          {addressSettings?.business_type === "mobile" && (
+          {isMobileProvider && (
             <TouchableOpacity
               style={[
                 styles.addressBtn,
                 { backgroundColor: OP.surface, borderColor: OP.border },
               ]}
-              onPress={openAddressModal}
+              onPress={() => { void addressShare.open(); }}
               activeOpacity={0.75}
             >
               <Ionicons name="location-outline" size={14} color={OP.accentText} />
@@ -820,10 +759,10 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
           )}
 
           <Modal
-            visible={showAddressModal}
+            visible={addressShare.visible}
             transparent statusBarTranslucent navigationBarTranslucent
             animationType="fade"
-            onRequestClose={closeAddressModal}
+            onRequestClose={addressShare.close}
           >
             <KeyboardDismissView style={styles.modalOverlay}>
               <View style={[styles.modalCard, { backgroundColor: OP.card }]}>
@@ -831,20 +770,20 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                   {t('clientAccount.chat.sendYourAddress')}
                 </Text>
 
-                {loadingAddressBookings ? (
+                {addressShare.loading ? (
                   <ActivityIndicator
                     color={OP.accent}
                     style={{ marginVertical: 20 }}
                   />
-                ) : addressBookings.length === 0 ? (
+                ) : addressShare.bookings.length === 0 ? (
                   <Text style={[styles.modalEmpty, { color: OP.sub }]}>
                     {tr('clientAccount.chat.noUpcoming', { name: providerName })}
                   </Text>
                 ) : (
                   <>
-                    {addressBookings.length > 1 && (
+                    {addressShare.bookings.length > 1 && (
                       <FlatList
-                        data={addressBookings}
+                        data={addressShare.bookings}
                         keyExtractor={(b) => b.id}
                         style={styles.bookingList}
                         renderItem={({ item }) => (
@@ -853,12 +792,12 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                               styles.bookingOption,
                               {
                                 borderColor:
-                                  selectedBooking?.id === item.id
+                                  addressShare.selected?.id === item.id
                                     ? OP.accent
                                     : OP.border,
                               },
                             ]}
-                            onPress={() => selectAddressBooking(item)}
+                            onPress={() => addressShare.select(item)}
                             activeOpacity={0.75}
                           >
                             <Text
@@ -892,18 +831,18 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                           borderColor: OP.border,
                         },
                       ]}
-                      value={addressText}
-                      onChangeText={setAddressText}
+                      value={addressShare.text}
+                      onChangeText={addressShare.setText}
                       placeholder={t('clientAccount.chat.addressPlaceholder')}
                       placeholderTextColor={OP.sub}
                       multiline
-                      editable={!!selectedBooking}
+                      editable={!!addressShare.selected}
                     />
 
                     <View style={styles.modalActions}>
                       <TouchableOpacity
                         style={[styles.modalBtn, { backgroundColor: OP.surface }]}
-                        onPress={closeAddressModal}
+                        onPress={addressShare.close}
                         activeOpacity={0.75}
                       >
                         <Text style={[styles.modalBtnText, { color: OP.text }]}>
@@ -916,22 +855,22 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
                           {
                             backgroundColor: OP.accent,
                             opacity:
-                              !addressText.trim() ||
-                              !selectedBooking ||
-                              sendingAddress
+                              !addressShare.text.trim() ||
+                              !addressShare.selected ||
+                              addressShare.sending
                                 ? 0.5
                                 : 1,
                           },
                         ]}
-                        onPress={handleSendAddress}
+                        onPress={() => { void addressShare.send(); }}
                         disabled={
-                          !addressText.trim() ||
-                          !selectedBooking ||
-                          sendingAddress
+                          !addressShare.text.trim() ||
+                          !addressShare.selected ||
+                          addressShare.sending
                         }
                         activeOpacity={0.75}
                       >
-                        {sendingAddress ? (
+                        {addressShare.sending ? (
                           <ActivityIndicator size="small" color={OP.onAccent} />
                         ) : (
                           <Text

@@ -92,11 +92,19 @@ export function useChatShare({
   onSent: (message: DbProviderMessage) => void;
   onError: (message: string) => void;
 }) {
-  const [step, setStep] = useState<Step>(null);
+  // The sheet belongs to the conversation it was opened in. The chat screens
+  // can be reused for another conversation (opened in place from a
+  // notification or Becca), and an open sheet must not follow into it.
+  const [openIn, setOpenIn] = useState<{ conversationId: string | null; step: Step } | null>(null);
+  const step: Step = openIn !== null && openIn.conversationId === conversationId ? openIn.step : null;
+  const setStep = useCallback(
+    (next: Step) => setOpenIn(next === null ? null : { conversationId, step: next }),
+    [conversationId],
+  );
   const [sending, setSending] = useState(false);
 
-  const close = useCallback(() => setStep(null), []);
-  const open = useCallback(() => setStep('menu'), []);
+  const close = useCallback(() => setStep(null), [setStep]);
+  const open = useCallback(() => setStep('menu'), [setStep]);
 
   const share = useCallback(async (kind: ChatCardKind, refId: string) => {
     if (!conversationId || sending) return;
@@ -112,7 +120,7 @@ export function useChatShare({
     } finally {
       setSending(false);
     }
-  }, [conversationId, sending, onSent, onError]);
+  }, [conversationId, sending, setStep, onSent, onError]);
 
   const actions = useMemo((): FloatingSheetAction[] => {
     if (step === 'menu') {
@@ -154,7 +162,7 @@ export function useChatShare({
       }));
     }
     return [];
-  }, [step, bookings, services, side, share]);
+  }, [step, setStep, bookings, services, side, share]);
 
   const title = step === 'booking'
     ? tr('shared.chat.share.pickBooking')
