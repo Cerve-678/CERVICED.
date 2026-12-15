@@ -66,7 +66,7 @@ BEGIN
   ALTER TABLE public.bookings ENABLE TRIGGER before_booking_enforce_bookability;
   v_later := tests.paid_booking(v_other, v_provider, tests.day(3));
   UPDATE public.bookings SET status = 'confirmed' WHERE id = v_later;
-  v_pending := tests.paid_booking(v_other, v_provider, tests.day(9));
+  v_pending := tests.paid_booking(v_other, v_provider, tests.day(9) || '{"booking_time": "15:00"}');
   SET CONSTRAINTS ALL IMMEDIATE;
   ALTER TABLE public.bookings DISABLE TRIGGER before_booking_enforce_bookability;
   UPDATE public.bookings SET booking_date = current_date - 1 WHERE id = v_pending;
