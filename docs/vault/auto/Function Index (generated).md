@@ -5,7 +5,7 @@
 
 #generated
 
-**5366 functions** across **813 files**.
+**5368 functions** across **813 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -653,7 +653,7 @@
 
 ### `src/services/becca/capabilities/` (3)
 - `client.ts` — addToCartAndSay · availabilityThinking · bookedElsewhere · bookingChoiceMessage · bookingChoices · bookingTicket · card · categoryWords · clientRescheduleTimes · count · listingCardRow · listingsOnlyReply · nobodyOnCerviced · paymentsTopic · placedDetail · placeWork · providerRow · rankedInPlace · readListings · soleUpcoming · sortUpcoming · ticketStamp
-- `provider.ts` — accountTopic · bookingChip · bookingMinutes · cutoff · inRange · **providerBookingAct** · startHasPassed · suggestRescheduleTimes · toMinutes
+- `provider.ts` — accountTopic · bookingChip · bookingMinutes · cutoff · inRange · plural · **providerBookingAct** · startHasPassed · suggestRescheduleTimes · toMinutes · weeklyAnalytics
 - `shared.ts` — **askChip** · **chip** · **dayLabel** · **money** · **navChip** · **oneOf** · **possessive** · **providerFromDb** · **providerWords** · **resolveProviderDbId** · **serviceWords** · **sortByProximity**
 
 ### `src/services/database/` (30)
