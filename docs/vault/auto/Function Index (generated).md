@@ -5,7 +5,7 @@
 
 #generated
 
-**5361 functions** across **812 files**.
+**5366 functions** across **813 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -217,9 +217,10 @@
 - `formTemplates.ts` — **declaredCategories** · **detectTemplate** · **getRelevantTemplates** · mentions · scoreAgainst · **templateLabel** · **templateSubtitle**
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
 
-### `src/features/loyalty/` (5)
+### `src/features/loyalty/` (6)
 - `ClientLoyaltySection.tsx` — addStamp · **ClientLoyaltySection** · formatDay · markGiven · refresh
 - `loyaltyCardForm.ts` — money · **validateLoyaltyCardForm**
+- `LoyaltyCardHowItWorks.tsx` — **LoyaltyCardHowItWorks** · pop · renderStage · stampTimes · tag
 - `LoyaltyCardView.tsx` — LoyaltyCardViewImpl
 - `loyaltyCheckout.ts` — **loyaltyDiscountsForCart** · **loyaltyPriceChangeReason** · **loyaltyRewardSaving** · roundPounds
 - `loyaltyPresentation.ts` — **loyaltyCardColours** · **loyaltyMarkInitial** · **loyaltyOfferLine** · **loyaltyProgressLine** · **loyaltyRewardPhrase** · money · readableText · worst
