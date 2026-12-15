@@ -55,19 +55,22 @@ BEGIN
   PERFORM tests.is(tests.stamps(v_client, v_provider), 0, 'on a By you card a completed booking adds no stamp');
 
   -- Booked a week out (prepare_checkout won't take the past), then moved to
-  -- yesterday with triggers off for that one update (the bookability check
-  -- refuses a past date; ALTER TABLE can't run with events pending):
+  -- yesterday with the bookability check off for that one update, as
+  -- check_in_loyalty_line.sql does. SET CONSTRAINTS ALL IMMEDIATE first fires
+  -- the deferred checks still queued, which ALTER TABLE won't run past:
   -- a visit that has happened.
   v_today := tests.paid_booking(v_client, v_provider, tests.day(8));
-  PERFORM set_config('session_replication_role', 'replica', true);
+  SET CONSTRAINTS ALL IMMEDIATE;
+  ALTER TABLE public.bookings DISABLE TRIGGER before_booking_enforce_bookability;
   UPDATE public.bookings SET status = 'confirmed', booking_date = current_date - 1 WHERE id = v_today;
-  PERFORM set_config('session_replication_role', 'origin', true);
+  ALTER TABLE public.bookings ENABLE TRIGGER before_booking_enforce_bookability;
   v_later := tests.paid_booking(v_other, v_provider, tests.day(3));
   UPDATE public.bookings SET status = 'confirmed' WHERE id = v_later;
   v_pending := tests.paid_booking(v_other, v_provider, tests.day(9));
-  PERFORM set_config('session_replication_role', 'replica', true);
+  SET CONSTRAINTS ALL IMMEDIATE;
+  ALTER TABLE public.bookings DISABLE TRIGGER before_booking_enforce_bookability;
   UPDATE public.bookings SET booking_date = current_date - 1 WHERE id = v_pending;
-  PERFORM set_config('session_replication_role', 'origin', true);
+  ALTER TABLE public.bookings ENABLE TRIGGER before_booking_enforce_bookability;
 
   PERFORM tests.sign_in(tests.provider_user(v_provider));
   SELECT * INTO v_row FROM public.get_booking_loyalty(v_today);
@@ -111,9 +114,10 @@ DECLARE
   v_b uuid;
 BEGIN
   v_b := tests.paid_booking(v_client, v_provider);
-  PERFORM set_config('session_replication_role', 'replica', true);
+  SET CONSTRAINTS ALL IMMEDIATE;
+  ALTER TABLE public.bookings DISABLE TRIGGER before_booking_enforce_bookability;
   UPDATE public.bookings SET status = 'confirmed', booking_date = current_date - 1 WHERE id = v_b;
-  PERFORM set_config('session_replication_role', 'origin', true);
+  ALTER TABLE public.bookings ENABLE TRIGGER before_booking_enforce_bookability;
   -- A card that counts only some other service.
   INSERT INTO public.loyalty_cards (provider_id, visits_required, reward_type, reward_value, stamping, service_ids)
   VALUES (v_provider, 4, 'amount', 10, 'manual', ARRAY[gen_random_uuid()]);
