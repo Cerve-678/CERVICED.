@@ -1175,6 +1175,92 @@ const services: Capability = {
   },
 };
 
+/** Weeks the weekly view looks back over. Inside getProviderBookings(90)'s window. */
+const WEEKS_BACK = 8;
+
+/**
+ * pv.analytics asked by the week. Rolling 7-day weeks ending yesterday, the
+ * same edge the 30-day figure uses, so "the past 7 days" is always a whole
+ * week and never a Monday-morning near-zero. Counts bookings only: the money
+ * boundary on pv.analytics applies here unchanged.
+ */
+function weeklyAnalytics(
+  rows: { booking_date: string }[],
+  todayYmd: string,
+  cutoff: (days: number) => string,
+): CapabilityResult {
+  const weeks = Array.from({ length: WEEKS_BACK }, (_, i) => {
+    const from = cutoff(7 * (i + 1));
+    const to = i === 0 ? todayYmd : cutoff(7 * i);
+    const count = rows.filter((b) => b.booking_date >= from && b.booking_date < to).length;
+    return { from, count };
+  }).reverse(); // oldest first, so the card reads as a trend
+
+  const thisWeek = weeks[weeks.length - 1]!.count;
+  const lastWeek = weeks[weeks.length - 2]!.count;
+  const suggestions = [
+    navChip("analytics", "Open Analytics", "analytics"),
+    askChip("month", "And this month?", "How many bookings this month?"),
+    askChip("week", "What's coming up?", "How busy am I this week?"),
+  ];
+
+  // A provider newer than eight weeks shouldn't have their average dragged
+  // down by weeks before they started: only count weeks since the first booking.
+  const firstBooking = rows.reduce<string | null>(
+    (min, b) => (min == null || b.booking_date < min ? b.booking_date : min),
+    null,
+  );
+  const weeksSoFar = weeks.filter((w, i) =>
+    firstBooking != null && (i === weeks.length - 1 || weeks[i + 1]!.from > firstBooking),
+  );
+  const total = weeksSoFar.reduce((sum, w) => sum + w.count, 0);
+
+  if (total === 0) {
+    return {
+      text:
+        `No bookings in the past ${WEEKS_BACK} weeks, so there's no weekly pattern to read yet. ` +
+        "Analytics has the full picture as it builds up.",
+      suggestions,
+    };
+  }
+
+  const trend =
+    lastWeek === 0
+      ? undefined
+      : thisWeek > lastWeek
+        ? `up from **${lastWeek}** the week before`
+        : thisWeek < lastWeek
+          ? `down from **${lastWeek}** the week before`
+          : "level with the week before";
+  const average = Math.round((total / weeksSoFar.length) * 10) / 10;
+  const best = [...weeks].sort((a, b) => b.count - a.count)[0]!;
+  const plural = (n: number) => `booking${n !== 1 ? "s" : ""}`;
+
+  return {
+    text:
+      `**${thisWeek}** ${plural(thisWeek)} in the past 7 days${trend ? `, ${trend}` : ""}.` +
+      (weeksSoFar.length > 1
+        ? ` You average about **${average}** a week over the last ${weeksSoFar.length} weeks.`
+        : "") +
+      "\n\nEarnings and payment breakdowns are in Analytics — I only count bookings here.",
+    headline: { value: String(thisWeek), label: `${plural(thisWeek)} in the past 7 days` },
+    // One bar per week on a shared scale, so the shape of the last two months shows.
+    card: {
+      title: `LAST ${WEEKS_BACK} WEEKS`,
+      meta: `About ${average} a week`,
+      rows: weeks.map((w, i) => ({
+        title: i === weeks.length - 1 ? "Past 7 days" : `From ${dayLabel(w.from)}`,
+        tag: String(w.count),
+        range: { min: 0, max: w.count },
+        ...(w.from === best.from ? { highlight: true } : {}),
+      })),
+      scale: { min: 0, max: Math.max(1, best.count), labels: ["0", String(Math.max(1, best.count))] },
+    },
+    work: [`Counted your bookings week by week for the last ${WEEKS_BACK} weeks`],
+    suggestions,
+  };
+}
+
 const analytics: Capability = {
   id: "pv.analytics",
   hat: "provider",
@@ -1191,9 +1277,22 @@ const analytics: Capability = {
     "my busiest", "how many appointments",
     // Money, the same question "earnings" above already routes here.
     "how much did i make", "how much have i made", "made this month", "takings",
-    "how much have i earned", "earned",
+    "how much have i earned", "earned", "how much do i make",
+    // The same question in the other ways people put it. Each of these got
+    // "I didn't catch that": the list had "how am i doing" and nothing with a
+    // word in the middle ("how WELL am i doing").
+    "how well am i doing", "am i doing well", "how am i getting on",
+    "how am i performing", "how's my business", "hows my business",
+    "my business doing", "business going", "is business good",
+    "how did i do", "how was my month", "how was this month",
+    // Looking BACK at a week is this question, not the diary ahead (pv.week):
+    // "how was my week" used to read the next 7 days.
+    "how was my week", "how was this week", "how was last week",
+    "how did last week go", "the week been", "last week",
+    "weekly", "per week", "a week", "each week", "every week",
+    "weekly bookings", "weekly stats", "weekly numbers",
   ],
-  async run({ now }): Promise<CapabilityResult> {
+  async run({ now, rawMessage }): Promise<CapabilityResult> {
     // MONEY BOUNDARY: this answers booking VOLUME and patterns only, and
     // never totals prices into an earnings figure. The app can only see what
     // its own processor handled — anything settled directly with the provider
@@ -1218,6 +1317,13 @@ const analytics: Capability = {
     const ymd = dateToYMD(now);
     const dayMs = 86_400_000;
     const cutoff = (days: number) => dateToYMD(new Date(now.getTime() - days * dayMs));
+
+    // "How well am I doing weekly", "how was last week": the same question
+    // asked by the week, so answer it by the week, from the rows already here.
+    if (/\bweek(?:ly|s)?\b/i.test(rawMessage)) {
+      return weeklyAnalytics(rows, ymd, cutoff);
+    }
+
     const last30 = cutoff(30);
     const prev30 = cutoff(60);
 
