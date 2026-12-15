@@ -108,10 +108,10 @@ Curated: [[Payments]] · **285 files**
 - … +255 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **554 files**
+Curated: [[Booking Flow]] · **556 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(591)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(608)_
 - `src/screens/client/CartScreen.tsx` _(574)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
@@ -139,10 +139,10 @@ Curated: [[Booking Flow]] · **554 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +524 more
+- … +526 more
 
 ## Notifications
-Curated: [[Notifications]] · **267 files**
+Curated: [[Notifications]] · **268 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **267 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +237 more
+- … +238 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **135 files**

@@ -40,6 +40,7 @@ import { useHideTabBar } from '../../navigation/useHideTabBar';
 import { mapDbBookingToConfirmed } from '../../services/bookingService';
 import { ModernBeautyCalendar } from '../../features/bookings/ModernBeautyCalendar';
 import { useAppDialog } from '../../components/AppDialog';
+import { BookingLoyaltyCard } from '../../features/loyalty/BookingLoyaltyCard';
 import { getRescheduleBlock, getStaleRequestBlock, PROVIDER_STARTED_BLOCK } from '../../utils/rescheduleBlockedReason';
 import { AvailabilityService, BackToBackSlot } from '../../services/AvailabilityService';
 import {
@@ -2278,6 +2279,22 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
             // Just the charge button here; refunds and disputes are on the
             // booking's payment in Payments & payouts.
             bookingPage
+          />
+        )}
+
+        {/* Where this client is on her loyalty card, and on a "By you" card
+            a stamp for this visit once it has happened. */}
+        {!!(booking.id || bookingId) && (
+          <BookingLoyaltyCard
+            bookingId={booking.id || bookingId}
+            refreshKey={String(booking.status)}
+            visitHappened={
+              (booking.status === BookingStatus.UPCOMING ||
+                booking.status === BookingStatus.IN_PROGRESS ||
+                booking.status === BookingStatus.COMPLETED) &&
+              booking.bookingDate <= dateToYMD(new Date())
+            }
+            colors={{ card: P.card, text: P.text, sub: P.sub, border: P.border, accent: P.accent, onAccent: P.onAccent }}
           />
         )}
 

@@ -79,12 +79,12 @@ describe('artist entry to the loyalty card', () => {
 describe('loyalty card set-up checks', () => {
   const base: LoyaltyCardForm = {
     look: 'stamps', visitsRequired: 6, rewardType: 'percent', rewardValue: '50', rewardCap: '',
-    serviceIds: [], isActive: true,
+    serviceIds: [], stamping: 'auto', isActive: true,
   };
 
   it('accepts a sensible card', () => {
     const r = validateLoyaltyCardForm({ ...base, rewardCap: '£30' });
-    expect(r).toEqual({ ok: true, value: { look: 'stamps', visitsRequired: 6, rewardType: 'percent', rewardValue: 50, rewardCap: 30, serviceIds: [], isActive: true } });
+    expect(r).toEqual({ ok: true, value: { look: 'stamps', visitsRequired: 6, rewardType: 'percent', rewardValue: 50, rewardCap: 30, serviceIds: [], stamping: 'auto', isActive: true } });
   });
 
   it('refuses what the database would refuse, in words', () => {

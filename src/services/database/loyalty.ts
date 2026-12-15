@@ -5,10 +5,12 @@
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/supabase";
 import type {
+  BookingLoyalty,
   LoyaltyCardLook,
   LoyaltyCardProgress,
   LoyaltyCardSettings,
   LoyaltyRewardType,
+  LoyaltyStamping,
 } from "../../types/loyalty";
 import { getSessionUser } from "./account";
 
@@ -16,9 +18,9 @@ type CardRow = Database["public"]["Tables"]["loyalty_cards"]["Row"];
 type ProgressRow = Database["public"]["Functions"]["get_loyalty_cards"]["Returns"][number];
 
 const CARD_COLUMNS =
-  "provider_id, look, visits_required, reward_type, reward_value, reward_cap, service_ids, is_active";
+  "provider_id, look, visits_required, reward_type, reward_value, reward_cap, service_ids, stamping, is_active";
 
-function toSettings(row: Pick<CardRow, "provider_id" | "look" | "visits_required" | "reward_type" | "reward_value" | "reward_cap" | "service_ids" | "is_active">): LoyaltyCardSettings {
+function toSettings(row: Pick<CardRow, "provider_id" | "look" | "visits_required" | "reward_type" | "reward_value" | "reward_cap" | "service_ids" | "stamping" | "is_active">): LoyaltyCardSettings {
   return {
     providerId: row.provider_id,
     look: row.look as LoyaltyCardLook,
@@ -27,6 +29,7 @@ function toSettings(row: Pick<CardRow, "provider_id" | "look" | "visits_required
     rewardValue: Number(row.reward_value),
     rewardCap: row.reward_cap === null ? null : Number(row.reward_cap),
     serviceIds: row.service_ids ?? [],
+    stamping: row.stamping as LoyaltyStamping,
     isActive: row.is_active,
   };
 }
@@ -105,6 +108,7 @@ export interface SaveLoyaltyCardInput {
   rewardValue: number;
   rewardCap: number | null;
   serviceIds: string[];
+  stamping: LoyaltyStamping;
   isActive: boolean;
 }
 
@@ -124,6 +128,7 @@ export async function saveMyLoyaltyCard(input: SaveLoyaltyCardInput): Promise<Lo
         reward_value: input.rewardValue,
         reward_cap: input.rewardType === "percent" ? input.rewardCap : null,
         service_ids: input.serviceIds,
+        stamping: input.stamping,
         is_active: input.isActive,
       },
       { onConflict: "provider_id" },
@@ -148,6 +153,31 @@ export async function getClientLoyaltyCard(clientId: string): Promise<LoyaltyCar
 export async function addLoyaltyStampByHand(clientId: string): Promise<void> {
   const { error } = await supabase.rpc("add_loyalty_stamp_by_hand", { p_client_id: clientId });
   if (error) throw error;
+}
+
+/** Stamp one visit from its booking, dated to the visit. Refused (with a
+ *  message safe to show) before the visit's day, for a service that doesn't
+ *  count, or if the visit already has a stamp. */
+export async function addLoyaltyStampForBooking(bookingId: string): Promise<void> {
+  const { error } = await supabase.rpc("add_loyalty_stamp_for_booking", { p_booking_id: bookingId });
+  if (error) throw error;
+}
+
+/** Where this booking's client is on the signed-in artist's card, or null
+ *  when her card is off or the booking isn't one of hers. */
+export async function getBookingLoyalty(bookingId: string): Promise<BookingLoyalty | null> {
+  const { data, error } = await supabase.rpc("get_booking_loyalty", { p_booking_id: bookingId });
+  if (error) throw error;
+  const row = (data ?? [])[0];
+  return row
+    ? {
+        stamping: row.stamping as LoyaltyStamping,
+        stamps: row.stamps,
+        visitsRequired: row.visits_required,
+        stamped: row.stamped,
+        serviceCounts: row.service_counts,
+      }
+    : null;
 }
 
 /** The artist gave a full card's reward in person; the client's next round starts. */

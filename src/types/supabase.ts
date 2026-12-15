@@ -2030,6 +2030,7 @@ export type Database = {
           reward_type: string
           reward_value: number
           service_ids: string[]
+          stamping: string
           updated_at: string
           visits_required: number
         }
@@ -2043,6 +2044,7 @@ export type Database = {
           reward_type: string
           reward_value: number
           service_ids?: string[]
+          stamping?: string
           updated_at?: string
           visits_required: number
         }
@@ -2055,6 +2057,7 @@ export type Database = {
           reward_type?: string
           reward_value?: number
           service_ids?: string[]
+          stamping?: string
           updated_at?: string
           visits_required?: number
         }
@@ -5716,6 +5719,10 @@ export type Database = {
         Args: { p_client_id: string }
         Returns: undefined
       }
+      add_loyalty_stamp_for_booking: {
+        Args: { p_booking_id: string }
+        Returns: undefined
+      }
       admin_add_directory_listing_portfolio: {
         Args: {
           p_aspect_ratio: number | null
@@ -6090,6 +6097,16 @@ export type Database = {
       generate_booking_ref: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      get_booking_loyalty: {
+        Args: { p_booking_id: string }
+        Returns: {
+          service_counts: boolean
+          stamped: boolean
+          stamping: string
+          stamps: number
+          visits_required: number
+        }[]
       }
       get_booked_client_contact: {
         Args: { p_booking_id: string | null }

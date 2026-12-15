@@ -3,7 +3,8 @@
 //
 // One 17.5 story-second timeline (played by HowItWorksSheet), drawn with the
 // artist's own card: it fills stamp by stamp. The paid visits stamp
-// themselves, one is added by hand, the card fills, its reward comes off the
+// themselves (or, on a "By you" card, she stamps each from its booking), one
+// is added by hand, the card fills, its reward comes off the
 // next booking, and for an off-app visit she marks it given. The card is
 // stacked once per stamp count and each copy fades in over the last, since
 // LoyaltyCardView itself doesn't animate.
@@ -11,17 +12,23 @@ import React from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HowItWorksSheet, type HowItWorksPalette, type StoryAt, type StoryStep } from '../../components/HowItWorksSheet';
-import type { LoyaltyCardLook, LoyaltyRewardType } from '../../types/loyalty';
+import type { LoyaltyCardLook, LoyaltyRewardType, LoyaltyStamping } from '../../types/loyalty';
 import { LoyaltyCardView } from './LoyaltyCardView';
 import { loyaltyRewardPhrase } from './loyaltyPresentation';
 
-const STEPS: readonly StoryStep[] = [
-  { start: 0, end: 3.5, caption: 'Pick a look, how many visits fill it, and what they get.' },
-  { start: 3.5, end: 7, caption: 'A visit they book and pay for in the app stamps itself once the appointment’s done.' },
+const FIRST_STEP: StoryStep = { start: 0, end: 3.5, caption: 'Pick a look, how many visits fill it, and what they get.' };
+// Step 2 follows how stamps go on (owner, 2026-12-15).
+const AUTO_STEP: StoryStep = { start: 3.5, end: 7, caption: 'A visit they book and pay for in the app stamps itself once the appointment’s done.' };
+const MANUAL_STEP: StoryStep = { start: 3.5, end: 7, caption: 'You add each stamp yourself, from their booking or in Clientele.' };
+const LATER_STEPS: readonly StoryStep[] = [
   { start: 7, end: 10, caption: 'Seen them outside the app? Open them in Clientele and tap Add a stamp for today.' },
   { start: 10, end: 14, caption: 'When the card’s full, the reward comes off their next booking with you. You pay for it, like a promo code.' },
   { start: 14, end: 17.5, caption: 'If that next visit is outside the app, give it to them in person and tap Mark reward given.' },
 ];
+const STEPS: Record<LoyaltyStamping, readonly StoryStep[]> = {
+  auto: [FIRST_STEP, AUTO_STEP, ...LATER_STEPS],
+  manual: [FIRST_STEP, MANUAL_STEP, ...LATER_STEPS],
+};
 
 // When each stamp lands, for a card of `visits` stamps: the paid visits spread
 // across step 2, the one before the last two is added by hand in step 3, and
@@ -44,6 +51,7 @@ export interface LoyaltyCardHowItWorksCard {
   rewardType: LoyaltyRewardType;
   rewardValue: number;
   rewardCap: number | null;
+  stamping: LoyaltyStamping;
 }
 
 export function LoyaltyCardHowItWorks({
@@ -101,8 +109,8 @@ export function LoyaltyCardHowItWorks({
         {/* What happened, under the card: one line per step. */}
         <View style={st.tags}>
           <Animated.View style={[st.tag, { backgroundColor: P.card, borderColor: P.border }, tag(3.8, 7)]}>
-            <Ionicons name="card-outline" size={12} color={P.text} />
-            <Text style={[st.tagText, { color: P.text }]}>Paid in the app</Text>
+            <Ionicons name={card.stamping === 'manual' ? 'calendar-outline' : 'card-outline'} size={12} color={P.text} />
+            <Text style={[st.tagText, { color: P.text }]}>{card.stamping === 'manual' ? 'Add a stamp for this visit' : 'Paid in the app'}</Text>
           </Animated.View>
           <Animated.View style={[st.tag, { backgroundColor: P.card, borderColor: P.border }, tag(7.6, 10)]}>
             <Ionicons name="hand-left-outline" size={12} color={P.text} />
@@ -129,7 +137,7 @@ export function LoyaltyCardHowItWorks({
       visible={visible}
       P={P}
       heading="How your loyalty card works"
-      steps={STEPS}
+      steps={STEPS[card.stamping]}
       primaryLabel="Got it"
       onPrimary={onClose}
       onClose={onClose}

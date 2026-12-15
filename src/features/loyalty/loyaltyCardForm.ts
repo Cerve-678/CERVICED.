@@ -1,7 +1,7 @@
 // Checking the artist's loyalty card set-up before it's saved. The database
 // has the same limits as CHECK constraints (20261208230000_loyalty_cards.sql);
 // this says what's wrong in words first.
-import type { LoyaltyCardLook, LoyaltyRewardType } from '../../types/loyalty';
+import type { LoyaltyCardLook, LoyaltyRewardType, LoyaltyStamping } from '../../types/loyalty';
 import type { SaveLoyaltyCardInput } from '../../services/databaseService';
 
 export interface LoyaltyCardForm {
@@ -13,6 +13,7 @@ export interface LoyaltyCardForm {
   /** As typed; empty = no cap. Only for a percentage reward. */
   rewardCap: string;
   serviceIds: string[];
+  stamping: LoyaltyStamping;
   isActive: boolean;
 }
 
@@ -51,6 +52,7 @@ export function validateLoyaltyCardForm(form: LoyaltyCardForm): LoyaltyCardFormR
       rewardValue: value,
       rewardCap: cap,
       serviceIds: form.serviceIds,
+      stamping: form.stamping,
       isActive: form.isActive,
     },
   };

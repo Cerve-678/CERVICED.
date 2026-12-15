@@ -1,5 +1,6 @@
 // Promotions → Loyalty card. The artist sets up her own stamp card: which of
-// two looks, how many visits fill it, the reward, and which services count.
+// two looks, how many visits fill it, the reward, which services count, and
+// whether stamps go on by themselves or only when she adds them.
 // The card at the top is the one her clients will see, in her own colours.
 import React, { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import {
@@ -26,7 +27,7 @@ import {
   saveMyLoyaltyCard,
 } from '../../services/databaseService';
 import type { DbProvider, DbService } from '../../types/database';
-import type { LoyaltyCardLook, LoyaltyCardSettings, LoyaltyRewardType } from '../../types/loyalty';
+import type { LoyaltyCardLook, LoyaltyCardSettings, LoyaltyRewardType, LoyaltyStamping } from '../../types/loyalty';
 import { LoyaltyCardView } from '../../features/loyalty/LoyaltyCardView';
 import { LoyaltyCardHowItWorks } from '../../features/loyalty/LoyaltyCardHowItWorks';
 import { useHowItWorks } from '../../components/HowItWorksSheet';
@@ -42,6 +43,7 @@ const EMPTY_FORM: LoyaltyCardForm = {
   rewardValue: '50',
   rewardCap: '',
   serviceIds: [],
+  stamping: 'auto',
   isActive: true,
 };
 
@@ -53,6 +55,7 @@ function formFrom(card: LoyaltyCardSettings): LoyaltyCardForm {
     rewardValue: String(card.rewardValue),
     rewardCap: card.rewardCap === null ? '' : String(card.rewardCap),
     serviceIds: card.serviceIds,
+    stamping: card.stamping,
     isActive: card.isActive,
   };
 }
@@ -165,21 +168,23 @@ export default function ProviderLoyaltyCardScreen() {
     </TouchableOpacity>
   );
 
-  const lookTile = (look: LoyaltyCardLook, label: string, hint: string) => {
-    const on = form.look === look;
-    return (
-      <TouchableOpacity
-        onPress={() => set('look', look)}
-        activeOpacity={0.7}
-        accessibilityRole="button"
-        accessibilityState={{ selected: on }}
-        style={[st.lookTile, { borderColor: on ? P.accent : P.border, backgroundColor: P.card }]}
-      >
-        <Text style={[st.lookName, { color: P.text }]}>{label}</Text>
-        <Text style={[st.hint, { color: P.sub }]}>{hint}</Text>
-      </TouchableOpacity>
-    );
-  };
+  const tile = (on: boolean, onPress: () => void, label: string, hint: string) => (
+    <TouchableOpacity
+      key={label}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={[st.lookTile, { borderColor: on ? P.accent : P.border, backgroundColor: P.card }]}
+    >
+      <Text style={[st.lookName, { color: P.text }]}>{label}</Text>
+      <Text style={[st.hint, { color: P.sub }]}>{hint}</Text>
+    </TouchableOpacity>
+  );
+  const lookTile = (look: LoyaltyCardLook, label: string, hint: string) =>
+    tile(form.look === look, () => set('look', look), label, hint);
+  const stampingTile = (stamping: LoyaltyStamping, label: string, hint: string) =>
+    tile(form.stamping === stamping, () => set('stamping', stamping), label, hint);
 
   const allServices = form.serviceIds.length === 0;
 
@@ -284,6 +289,12 @@ export default function ProviderLoyaltyCardScreen() {
               })}
             </View>
 
+            <Text style={[st.label, { color: P.sub }]}>HOW STAMPS GO ON</Text>
+            <View style={st.looks}>
+              {stampingTile('auto', 'By themselves', 'A visit they book and pay for in the app stamps itself once the appointment’s done.')}
+              {stampingTile('manual', 'By you', 'Nothing stamps itself. Add each one from their booking or from Clientele.')}
+            </View>
+
             {existing && (
               <View style={[st.block, st.activeRow, { backgroundColor: P.card }]}>
                 <View style={{ flex: 1 }}>
@@ -328,6 +339,7 @@ export default function ProviderLoyaltyCardScreen() {
           rewardType: form.rewardType,
           rewardValue: previewValue,
           rewardCap: previewCap,
+          stamping: form.stamping,
         }}
         onClose={howItWorks.hide}
       />
