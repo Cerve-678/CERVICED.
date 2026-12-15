@@ -1,4 +1,4 @@
-jest.mock('../utils/logger', () => ({ reportError: jest.fn(), logger: { error: jest.fn() } }));
+jest.mock('../utils/logger', () => ({ reportError: jest.fn(), logger: { error: jest.fn(), warn: jest.fn() } }));
 
 import {
   BLOCKED_LANGUAGE_MESSAGE,

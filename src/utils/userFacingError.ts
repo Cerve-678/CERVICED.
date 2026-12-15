@@ -11,7 +11,7 @@
  * Developers lose nothing: the original error is still logged in full via
  * `logger`/`reportError` at the throw site and by `toUserMessage` itself.
  */
-import { reportError } from './logger';
+import { logger, reportError } from './logger';
 import { tr } from '../i18n/translate';
 
 /**
@@ -134,9 +134,19 @@ export function toUserMessageAllowingDbGuard(
   const code = (error as { code?: unknown } | null)?.code;
   const raw = (error as { message?: unknown } | null)?.message;
   if (code === 'P0001' && typeof raw === 'string' && raw.trim()) {
-    reportError(error, context);
     const translated = GUARD_TRANSLATIONS.find(g => g.test.test(raw));
-    return translated ? translated.message : raw;
+    if (translated) {
+      // Worded for a developer, so it points at something worth looking at:
+      // usually a screen acting on a booking that moved on elsewhere.
+      reportError(error, context);
+      return translated.message;
+    }
+    // Our own guard saying no on purpose ("They already have a stamp for
+    // today", an email already on CERVICED), with the reason shown to the
+    // person. That is the app working, so it is a warning in the log, not a
+    // red error box in development or an event in Sentry.
+    logger.warn(`[${context ?? 'app'}] refused:`, raw);
+    return raw;
   }
   return toUserMessage(error, fallback, context);
 }
