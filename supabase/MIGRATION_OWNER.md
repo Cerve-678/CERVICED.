@@ -53,12 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/chat-card-with-note (20261215120000_chat_card_note), taken 2026-12-15
+OWNER:  (none)
 ```
 
-### Written 2026-12-15, NOT applied (a shared booking or service carries a message)
+### APPLIED 2026-12-15 (a shared booking or service carries a message)
 
-20261215120000_chat_card_note.sql: adds `provider_messages.note` (cards only, 1–1000 characters) and remakes `send_provider_conversation_card` with `p_note text DEFAULT NULL` (dropped and made again so three-argument calls from older builds stay unambiguous), behind an md5 guard on the live body (`ce5ba36c…`). The note also goes on the line after the card's in `content`, so the new-message notification, the blocked-language check and older builds see it; the conversation preview reads "card line · note". Live max `20261214120000` when written. On feat/chat-card-with-note, stacked on fix/chat-address-sheet-follows-provider. `supabase/tests/database/chat_card_note.sql` pins it in CI. Awaiting the owner's go-ahead to apply.
+20261215120000_chat_card_note.sql: adds `provider_messages.note` (cards only, 1–1000 characters) and remakes `send_provider_conversation_card` with `p_note text DEFAULT NULL` (dropped and made again so three-argument calls from older builds stay unambiguous), behind an md5 guard on the live body (`ce5ba36c…`). The note also goes on the line after the card's in `content`, so the new-message notification, the blocked-language check and older builds see it; the conversation preview reads "card line · note". Live max `20261214120000` when written. `supabase/tests/database/chat_card_note.sql` pins it in CI. Rollback dry run passed, then applied 2026-12-15 with `supabase db query --linked -f` on the owner's go-ahead; verified live: version row, column + check, only the four-argument function, authenticated-only, SECURITY DEFINER, search_path public, pg_temp. The app always sends words with a card; the optional note is only for builds already on phones. Lock released.
 
 ### Applied 2026-12-13 (chat cards, provider_messages read-only)
 
