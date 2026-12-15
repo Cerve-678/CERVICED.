@@ -8,6 +8,7 @@
 import { velvetNameStops } from "./heroes/VelvetHero";
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { LayoutChangeEvent, ScrollViewInstance } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -70,11 +71,28 @@ export default function PageStylePicker({
   borderColor,
   backgroundImage = null,
 }: Props) {
+  // The row opens at their own style, not at Classic with 78 to swipe past.
+  // Once only: after that the row stays where they've scrolled it.
+  const rowRef = React.useRef<ScrollViewInstance>(null);
+  const opened = React.useRef(false);
+  const openAtPicked = (e: LayoutChangeEvent) => {
+    if (opened.current) return;
+    opened.current = true;
+    const index = PAGE_STYLES.findIndex(s => s.key === value);
+    if (index <= 0) return;
+    const viewport = e.nativeEvent.layout.width;
+    const content = PAGE_STYLES.length * OPTION_WIDTH + (PAGE_STYLES.length - 1) * OPTION_GAP + RAIL_END;
+    const centred = index * (OPTION_WIDTH + OPTION_GAP) - (viewport - OPTION_WIDTH) / 2;
+    const x = Math.max(0, Math.min(centred, content - viewport));
+    rowRef.current?.scrollTo({ x, animated: false });
+  };
   return (
     <ScrollView
+      ref={rowRef}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.rail}
+      onLayout={openAtPicked}
     >
       {PAGE_STYLES.map(style => {
         const selected = value === style.key;
@@ -2070,9 +2088,13 @@ export const MiniProfile = React.memo(function MiniProfile({
   );
 });
 
+const OPTION_WIDTH = 116;
+const OPTION_GAP = 12;
+const RAIL_END = 4;
+
 const styles = StyleSheet.create({
-  rail: { gap: 12, paddingVertical: 4, paddingRight: 4 },
-  option: { width: 116 },
+  rail: { gap: OPTION_GAP, paddingVertical: 4, paddingRight: RAIL_END },
+  option: { width: OPTION_WIDTH },
   locked: { opacity: 0.6 },
   frame: { borderWidth: 1.5, borderRadius: 16, overflow: 'hidden' },
   frameOn: { borderWidth: 2.5 },
