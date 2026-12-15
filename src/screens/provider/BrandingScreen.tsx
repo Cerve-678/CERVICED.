@@ -1058,36 +1058,33 @@ export default function BrandingScreen({ navigation }: any) {
               />
             ) : undefined}
           >
-            {footRoom => (
-              <ProfileStylePreview
-                footRoom={footRoom}
-                themeKey={liveThemeKey}
-                gradient={gradient}
-                accent={accentColor}
-                backgroundImage={backgroundImage}
-                brandFont={brandFont}
-                name={profileName}
-                logoUri={logoUrl}
-                logoFraming={logoFraming}
-                portraitUri={portraitUrl}
-                metaLabels={metaLabels}
-                pillLabels={pillLabels}
-                kicker={heroKicker}
-                location={heroLocation}
-                photoUris={previewPhotoUris}
-                photoFrames={previewPhotoFrames}
-                portfolio={portfolioItems}
-                content={previewContent}
-                policyPages={previewPolicyPages}
-                policyEdges={previewPolicyEdges}
-                rating={previewRating}
-                sectionOrder={sectionOrder}
-                editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
-              >
-                {/* Room for the taller Tap Your Page panel. */}
-                {tapPart ? <View style={{ height: 150 }} /> : null}
-              </ProfileStylePreview>
-            )}
+            <ProfileStylePreview
+              themeKey={liveThemeKey}
+              gradient={gradient}
+              accent={accentColor}
+              backgroundImage={backgroundImage}
+              brandFont={brandFont}
+              name={profileName}
+              logoUri={logoUrl}
+              logoFraming={logoFraming}
+              portraitUri={portraitUrl}
+              metaLabels={metaLabels}
+              pillLabels={pillLabels}
+              kicker={heroKicker}
+              location={heroLocation}
+              photoUris={previewPhotoUris}
+              photoFrames={previewPhotoFrames}
+              portfolio={portfolioItems}
+              content={previewContent}
+              policyPages={previewPolicyPages}
+              policyEdges={previewPolicyEdges}
+              rating={previewRating}
+              sectionOrder={sectionOrder}
+              editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
+            >
+              {/* Room for the taller Tap Your Page panel. */}
+              {tapPart ? <View style={{ height: 150 }} /> : null}
+            </ProfileStylePreview>
           </BrandingPreviewFrame>
           {/* Page Intro's "Watch it": the intro plays over the full preview. */}
           {introPlaying && pageIntro !== 'none' ? (
