@@ -5,7 +5,7 @@
 
 #generated
 
-**5352 functions** across **809 files**.
+**5361 functions** across **812 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -239,11 +239,13 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/messaging/` (4)
+### `src/features/messaging/` (6)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
 - `ChatContextViews.tsx` — **AttachedCardChip** · **bookingStatusLabel** · **ChatAnswerSheet** · **ChatBookingStrip** · **ChatCardBubble** · **ChatInfoRow** · FaqItem · FoldText · heading · isCharged · **ProviderInfoSheet** · whenLine
+- `composerGap.ts` — **composerBottomGap**
 - `useAddressShare.ts` — close · open · select · send · **useAddressShare**
 - `useChatCards.ts` — actions · attach · cardIdsKey · **cardLineOf** · close · detach · **isCardMessage** · open · sendAttached · setStep · **useChatCards** · **useChatShare**
+- `useLatestMessageAboveKeyboard.ts` — **useLatestMessageAboveKeyboard**
 
 ### `src/features/notifications/` (3)
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
@@ -449,9 +451,10 @@
 - `RevealOnScroll.tsx` — nextDealTilt · RevealingSection · **RevealOnScroll**
 - `usePageIntro.ts` — onClearing · onDone · **resetPlayedIntros** · **usePageIntro**
 
-### `src/features/safety/` (3)
+### `src/features/safety/` (4)
 - `reportContext.ts` — **reportDeviceContext**
-- `useChatSafety.ts` — chatMenu · closeChatMenu · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · sendReport · setBlocked · thenOpen · unblock · **useChatSafety**
+- `ReportSheet.tsx` — **ReportSheet** · ReportSheetBody
+- `useChatSafety.ts` — chatMenu · closeChatMenu · closeReport · confirmBlock · confirmReportMessage · confirmReportPerson · openChatMenu · openReport · reportSheet · sendReport · setBlocked · submitReport · thenOpen · unblock · **useChatSafety** · wait
 - `useReportReview.ts` — sendReport · **useReportReview**
 
 ### `src/features/social/` (12)

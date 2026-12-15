@@ -22,6 +22,8 @@ import { useStackHidesTabBar } from '../../navigation/tabBarVisibility';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { useAppDialog } from '../../components/AppDialog';
 import { FloatingActionSheet } from '../../components/FloatingSheet';
+import { ReportSheet } from '../../features/safety/ReportSheet';
+import { composerBottomGap } from '../../features/messaging/composerGap';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   markConversationReadByProvider,
@@ -41,6 +43,7 @@ import { nextChatBooking, servicePriceLine } from '../../features/messaging/chat
 import { resolveDepositMode } from '../../utils/depositPolicy';
 import { AttachedCardChip, ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
 import { cardLineOf, isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
+import { useLatestMessageAboveKeyboard } from '../../features/messaging/useLatestMessageAboveKeyboard';
 import { formatShortDate, formatTime12 } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
@@ -63,7 +66,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const { palette: OP } = useTheme();
   const { user } = useAuth();
   const { showToast, showConfirm, showAlert, DialogHost } = useAppDialog();
-  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, unblock } = useChatSafety({
+  const { blockedByMe, openChatMenu, chatMenu, confirmReportMessage, reportSheet, unblock } = useChatSafety({
     conversationId,
     otherName: clientName,
     activeMode: 'provider',
@@ -81,6 +84,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const providerUserId = user?.id ?? null;
   const [savedTemplates, setSavedTemplates] = useState<{ label: string; content: string }[]>([]);
   const flatListRef = useRef<FlatList>(null);
+  useLatestMessageAboveKeyboard(flatListRef);
   // The floating tab bar auto-hides while the keyboard is up (tabBarHideOnKeyboard),
   // so the input row only needs extra bottom clearance to clear the pill while
   // it's resting (keyboard down) — otherwise that clearance just becomes a dead
@@ -487,7 +491,12 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         <View style={[styles.inputRow, {
           backgroundColor: OP.bg,
           borderTopColor: OP.border,
-          paddingBottom: keyboardVisible ? 10 : tabBarHidden ? Math.max(insets.bottom, 10) : FLOATING_TAB_BAR_CLEARANCE,
+          paddingBottom: composerBottomGap({
+            bottomInset: insets.bottom,
+            keyboardVisible,
+            tabBarHidden,
+            tabBarClearance: FLOATING_TAB_BAR_CLEARANCE,
+          }),
         }]}>
           <TouchableOpacity
             style={[styles.shareBtn, { borderColor: OP.border }]}
@@ -524,6 +533,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         )}
       </KeyboardDismissView>
       <FloatingActionSheet {...chatMenu} />
+      <ReportSheet {...reportSheet} />
       <FloatingActionSheet {...share.sheet} />
       <DialogHost />
     </View>

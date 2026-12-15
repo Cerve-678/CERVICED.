@@ -334,8 +334,6 @@ export const shared: AreaCatalog<typeof en> = {
   'shared.newc.weHavenTChangedAnythingYour':
     'No hemos cambiado nada: tus preferencias siguen igual.',
   'shared.newc.weLlLookAtItThe': 'Lo revisaremos. Quien la escribió no sabrá que la denunciaste.',
-  'shared.newc.weLlLookAtItThey': 'Lo revisaremos. No sabrá que lo denunciaste.',
-  'shared.newc.weLlLookAtThisChat': 'Revisaremos este chat. No sabrá que lo denunciaste.',
   'shared.newc.whatSWaitingOnYouAnd': 'Lo que espera de ti y lo que esperas tú',
   'shared.newc.youPassedOnItSoYou': 'Lo rechazaste, así que has salido de esta lista de espera.',
   'shared.newc.youReAllCaughtUp': 'Lo tienes todo al día',
@@ -355,6 +353,9 @@ export const shared: AreaCatalog<typeof en> = {
   'shared.newc2.unblockFailed': 'No se ha podido desbloquear a {name}',
   'shared.newc2.blockQ': '¿Bloquear a {name}?',
   'shared.newc2.reportQ': '¿Denunciar a {name}?',
+  'shared.chatReport.personBody': 'No sabrá que lo denunciaste.',
+  'shared.chatReport.messageBody': 'No sabrá que lo denunciaste.',
+  'shared.chatReport.notePlaceholder': '¿Qué ha pasado? (opcional)',
   'shared.newc2.reportName': 'Denunciar a {name}',
   'shared.newc2.unblockName': 'Desbloquear a {name}',
   'shared.newc2.blockName': 'Bloquear a {name}',

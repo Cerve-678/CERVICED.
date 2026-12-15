@@ -337,10 +337,6 @@ export const shared: AreaCatalog<typeof en> = {
     'Wir haben nichts geändert – deine Einstellungen gelten weiter.',
   'shared.newc.weLlLookAtItThe':
     'Wir sehen es uns an. Die Person, die es geschrieben hat, erfährt nicht, dass du es gemeldet hast.',
-  'shared.newc.weLlLookAtItThey':
-    'Wir sehen es uns an. Die Person erfährt nicht, dass du es gemeldet hast.',
-  'shared.newc.weLlLookAtThisChat':
-    'Wir sehen uns diesen Chat an. Die Person erfährt nicht, dass du sie gemeldet hast.',
   'shared.newc.whatSWaitingOnYouAnd': 'Was auf dich wartet und worauf du wartest',
   'shared.newc.youPassedOnItSoYou':
     'Du hast verzichtet, also bist du nicht mehr auf dieser Warteliste.',
@@ -361,6 +357,9 @@ export const shared: AreaCatalog<typeof en> = {
   'shared.newc2.unblockFailed': '{name} konnte nicht entsperrt werden',
   'shared.newc2.blockQ': '{name} blockieren?',
   'shared.newc2.reportQ': '{name} melden?',
+  'shared.chatReport.personBody': 'Die Person erfährt nicht, dass du sie gemeldet hast.',
+  'shared.chatReport.messageBody': 'Die Person erfährt nicht, dass du es gemeldet hast.',
+  'shared.chatReport.notePlaceholder': 'Was ist passiert? (optional)',
   'shared.newc2.reportName': '{name} melden',
   'shared.newc2.unblockName': '{name} entsperren',
   'shared.newc2.blockName': '{name} blockieren',

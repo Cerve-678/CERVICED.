@@ -344,8 +344,6 @@ export const shared = {
     "We haven't changed anything — your existing preferences are still in place.",
   'shared.newc.weLlLookAtItThe':
     "We'll look at it. The person who wrote it won't know you reported it.",
-  'shared.newc.weLlLookAtItThey': "We'll look at it. They won't know you reported it.",
-  'shared.newc.weLlLookAtThisChat': "We'll look at this chat. They won't know you reported them.",
   'shared.newc.whatSWaitingOnYouAnd': "What's waiting on you, and what you're waiting on",
   'shared.newc.youPassedOnItSoYou': "You passed on it, so you've come off this waitlist.",
   'shared.newc.youReAllCaughtUp': "You're all caught up",
@@ -365,6 +363,9 @@ export const shared = {
   'shared.newc2.unblockFailed': "Couldn't unblock {name}",
   'shared.newc2.blockQ': 'Block {name}?',
   'shared.newc2.reportQ': 'Report {name}?',
+  'shared.chatReport.personBody': "They won't know you reported them.",
+  'shared.chatReport.messageBody': "They won't know you reported it.",
+  'shared.chatReport.notePlaceholder': 'What happened? (optional)',
   'shared.newc2.reportName': 'Report {name}',
   'shared.newc2.unblockName': 'Unblock {name}',
   'shared.newc2.blockName': 'Block {name}',
