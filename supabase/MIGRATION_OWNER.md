@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/loyalty-stamping-choice (20261215130000_loyalty_stamping_choice.sql), 2026-12-15
 ```
+
+### WRITTEN 2026-12-15, NOT APPLIED (loyalty card: stamps by themselves or by you)
+
+20261215130000_loyalty_stamping_choice.sql: adds `loyalty_cards.stamping` (`auto` default, or `manual`, CHECK `loyalty_cards_stamping_check`), redefines `loyalty_stamp_on_booking_completed()` from the live body behind an md5 guard (`10c1a6a2…`) so only an `auto` card stamps itself, and adds `add_loyalty_stamp_for_booking(uuid)` and `get_booking_loyalty(uuid)` (SECURITY DEFINER, authenticated only). Live max `20261215120000` when written. `supabase/tests/database/loyalty_stamping_choice.sql` pins it in CI. The app reads the new column, so apply before merging.
 
 ### APPLIED 2026-12-15 (a shared booking or service carries a message)
 

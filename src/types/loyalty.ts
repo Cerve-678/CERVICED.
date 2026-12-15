@@ -5,6 +5,10 @@
  *  (or logo) pressed in like ink. The artist picks one. */
 export type LoyaltyCardLook = 'stamps' | 'mark';
 
+/** How stamps go on: by themselves when a booking with her is completed
+ *  ('auto'), or only when she adds them ('manual'). The artist picks one. */
+export type LoyaltyStamping = 'auto' | 'manual';
+
 /** Percentage off, or pounds off. */
 export type LoyaltyRewardType = 'percent' | 'amount';
 
@@ -29,7 +33,21 @@ export interface LoyaltyCardSettings {
   rewardCap: number | null;
   /** Services whose visits count. Empty = all of them. */
   serviceIds: string[];
+  stamping: LoyaltyStamping;
   isActive: boolean;
+}
+
+/** Where one client is on the artist's card, seen from one of their
+ *  bookings with her. */
+export interface BookingLoyalty {
+  stamping: LoyaltyStamping;
+  /** Stamps in the round in progress. 0 for a client with none yet. */
+  stamps: number;
+  visitsRequired: number;
+  /** This visit has a stamp. */
+  stamped: boolean;
+  /** The booking's service counts on the card. */
+  serviceCounts: boolean;
 }
 
 /** One client's card with one artist: the round in progress, on the terms

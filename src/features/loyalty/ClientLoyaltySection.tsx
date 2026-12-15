@@ -109,7 +109,9 @@ export function ClientLoyaltySection({ clientId, clientFirstName, artist, colour
     ? `Their ${phrase} reward is ready. It comes off their next booking with you in the app.`
     : progress
       ? `${progress.stamps} of ${progress.visitsRequired}.${progress.lastStampedOn ? ` Last stamp ${formatDay(progress.lastStampedOn)}${progress.lastStampSource === 'manual' ? ', added by you' : ', from a booking'}.` : ''}`
-      : 'No stamps yet. Visits booked through CERVICED stamp themselves.';
+      : artist.card.stamping === 'manual'
+        ? 'No stamps yet.'
+        : 'No stamps yet. Visits booked through CERVICED stamp themselves.';
 
   return (
     <View style={[st.block, { backgroundColor: C.card }]}>
@@ -164,7 +166,9 @@ export function ClientLoyaltySection({ clientId, clientFirstName, artist, colour
         </TouchableOpacity>
       )}
       <Text style={[st.small, { color: C.sub }]}>
-        For a visit the app didn’t see. One stamp a day, and each one shows who added it.
+        {artist.card.stamping === 'manual'
+          ? 'One stamp a day, and each one shows who added it.'
+          : 'For a visit the app didn’t see. One stamp a day, and each one shows who added it.'}
       </Text>
       {!!message && <Text style={[st.status, { color: C.text }]}>{message}</Text>}
     </View>

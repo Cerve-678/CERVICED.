@@ -152,6 +152,8 @@ export {
   saveMyLoyaltyCard,
   getClientLoyaltyCard,
   addLoyaltyStampByHand,
+  addLoyaltyStampForBooking,
+  getBookingLoyalty,
   markLoyaltyRewardGiven,
   getMyLoyaltyCards,
 } from "./database/loyalty";
