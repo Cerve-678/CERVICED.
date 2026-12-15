@@ -55,6 +55,7 @@ import {
   ProviderInfoSheet,
 } from "../../features/messaging/ChatContextViews";
 import { isCardMessage, useChatCards, useChatShare, type ShareableService } from "../../features/messaging/useChatCards";
+import { useLatestMessageAboveKeyboard } from "../../features/messaging/useLatestMessageAboveKeyboard";
 import { useAddressShare } from "../../features/messaging/useAddressShare";
 import { formatShortDate, formatTime12 } from "../../utils/dateUtils";
 import { logger } from "../../utils/logger";
@@ -111,6 +112,7 @@ export default function ProviderChatScreen({ navigation, route }: Props) {
   });
   const userId = user?.id ?? null;
   const flatListRef = useRef<FlatList>(null);
+  useLatestMessageAboveKeyboard(flatListRef);
 
   // The floating tab bar auto-hides while the keyboard is up (tabBarHideOnKeyboard),
   // so the input row only needs extra bottom clearance to clear the pill while
