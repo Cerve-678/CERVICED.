@@ -86,30 +86,74 @@ describe('report and block in a chat', () => {
     expect(hook.result.current.blockedByMe).toBe(false);
   });
 
-  it('reports one message by its id and gives the reference', async () => {
-    const { hook, press, alerts } = setup();
+  it('opens the report sheet for one message, and sends it by its id with the note', async () => {
+    const { hook, alerts } = setup();
     act(() => hook.result.current.confirmReportMessage('msg-9'));
-    await act(async () => { press('Report this message?', 'Report'); });
+    expect(hook.result.current.reportSheet.visible).toBe(true);
+    expect(hook.result.current.reportSheet.target).toMatchObject({
+      title: 'Report this message?',
+      message: "They won't know you reported it.",
+    });
 
-    expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({ kind: 'message', id: 'msg-9', activeMode: 'client' }));
-    expect(alerts).toContain('Thanks for telling us');
+    act(() => hook.result.current.reportSheet.onSend('She was rude about my skin'));
+    expect(hook.result.current.reportSheet.visible).toBe(false);
+
+    expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'message', id: 'msg-9', activeMode: 'client', note: 'She was rude about my skin',
+    }));
+    await waitFor(() => expect(alerts).toContain('Thanks for telling us'));
+  });
+
+  it('still sends a report with the box left empty', async () => {
+    const { hook, alerts } = setup();
+    act(() => hook.result.current.confirmReportMessage('msg-9'));
+    act(() => hook.result.current.reportSheet.onSend(''));
+
+    expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({ kind: 'message', id: 'msg-9', note: '' }));
+    await waitFor(() => expect(alerts).toContain('Thanks for telling us'));
   });
 
   it('reports the person in the chat from the menu', async () => {
-    const { hook, press, pick } = setup();
+    const { hook, pick } = setup();
     act(() => hook.result.current.openChatMenu());
     act(() => pick('Report Ruby'));
-    await waitFor(() => press('Report Ruby?', 'Report'));
+    await waitFor(() => expect(hook.result.current.reportSheet.visible).toBe(true));
+    expect(hook.result.current.reportSheet.target).toMatchObject({
+      title: 'Report Ruby?',
+      message: "They won't know you reported them.",
+    });
 
-    await waitFor(() => expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({ kind: 'conversation', id: 'conv-1' })));
+    act(() => hook.result.current.reportSheet.onSend('Kept messaging after I said no'));
+    expect(mockReport).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'conversation', id: 'conv-1', note: 'Kept messaging after I said no',
+    }));
+  });
+
+  it('sends nothing when the sheet is cancelled', () => {
+    const { hook } = setup();
+    act(() => hook.result.current.confirmReportMessage('msg-9'));
+    act(() => hook.result.current.reportSheet.onCancel());
+
+    expect(hook.result.current.reportSheet.visible).toBe(false);
+    expect(mockReport).not.toHaveBeenCalled();
+  });
+
+  it('gives each new report a fresh sheet, so an old note is never carried over', () => {
+    const { hook } = setup();
+    act(() => hook.result.current.confirmReportMessage('msg-9'));
+    const first = hook.result.current.reportSheet.target?.nonce;
+    act(() => hook.result.current.reportSheet.onCancel());
+    act(() => hook.result.current.confirmReportMessage('msg-10'));
+
+    expect(hook.result.current.reportSheet.target?.nonce).not.toBe(first);
   });
 
   it('says so when a report could not be sent', async () => {
     mockReport.mockRejectedValue(new Error('network'));
-    const { hook, press, alerts } = setup();
+    const { hook, alerts } = setup();
     act(() => hook.result.current.confirmReportMessage('msg-9'));
-    await act(async () => { press('Report this message?', 'Report'); });
+    act(() => hook.result.current.reportSheet.onSend(''));
 
-    expect(alerts).toContain("Couldn't send your report");
+    await waitFor(() => expect(alerts).toContain("Couldn't send your report"));
   });
 });
