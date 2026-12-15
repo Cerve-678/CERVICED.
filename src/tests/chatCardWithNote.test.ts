@@ -1,5 +1,5 @@
 // Picking a booking or service from "+" doesn't send it: it waits above the
-// message box and goes with what's typed (or nothing) as one message
+// message box and goes with what's typed as one message, never on its own
 // (20261215120000_chat_card_note).
 import { act, renderHook } from '@testing-library/react-native';
 
@@ -60,6 +60,17 @@ describe('a picked card waits above the message box', () => {
     });
     expect(onSent).toHaveBeenCalledWith(sent);
     expect(hook.result.current.attached).toBeNull();
+  });
+
+  it('sends nothing while no words are typed, keeping the card', async () => {
+    const hook = render();
+    pickService(hook);
+
+    await act(async () => { await hook.result.current.sendAttached(''); });
+    await act(async () => { await hook.result.current.sendAttached('  \n '); });
+
+    expect(mockSendCard).not.toHaveBeenCalled();
+    expect(hook.result.current.attached?.refId).toBe('service-1');
   });
 
   it('keeps the card attached when sending fails', async () => {

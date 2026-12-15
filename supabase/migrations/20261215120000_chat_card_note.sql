@@ -2,8 +2,10 @@
 --
 -- In the chat, picking a booking or service from "+" no longer sends it on
 -- the spot: it waits above the message box, like a reply in iMessage, and
--- goes with whatever is typed (or nothing) when Send is tapped. One message,
--- so one notification, not a card and a text a moment apart.
+-- goes with what is typed when Send is tapped. One message, so one
+-- notification, not a card and a text a moment apart. The app always sends
+-- words with a card; p_note stays optional here only because builds already
+-- on phones send cards with three arguments and no note.
 --
 -- provider_messages.note holds what was typed, so the app can draw it under
 -- the card. The message's text (content, still written here from the real

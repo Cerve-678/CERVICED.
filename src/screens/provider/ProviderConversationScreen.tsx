@@ -231,10 +231,11 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
 
 
   // A booking or service picked from "+" waits above the message box and goes
-  // with what's typed (or nothing) as one message.
+  // with what's typed as one message. It never goes alone: it's there to say
+  // what the message is about, so Send needs words either way.
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();
-    if ((!text && !attachedCard) || !conversationId || !providerUserId || sending) return;
+    if (!text || !conversationId || !providerUserId || sending) return;
 
     setSending(true);
     setInputText('');
@@ -517,9 +518,9 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
             returnKeyType="default"
           />
           <TouchableOpacity
-            style={[styles.sendBtn, { backgroundColor: OP.accent, opacity: ((!inputText.trim() && !attachedCard) || sending) ? 0.4 : 1 }]}
+            style={[styles.sendBtn, { backgroundColor: OP.accent, opacity: (!inputText.trim() || sending) ? 0.4 : 1 }]}
             onPress={sendMessage}
-            disabled={(!inputText.trim() && !attachedCard) || sending}
+            disabled={!inputText.trim() || sending}
             activeOpacity={0.75}
           >
             {sending ? (

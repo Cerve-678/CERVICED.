@@ -96,7 +96,7 @@ export function cardLineOf(message: Pick<DbProviderMessage, 'content' | 'note'>)
 /**
  * The "+" beside the message box. Picking a booking or a service doesn't send
  * it: it waits above the message box, like a reply in iMessage, and goes with
- * whatever is typed (or nothing) as one message when Send is tapped.
+ * what is typed as one message when Send is tapped. Never on its own.
  */
 export function useChatShare({
   conversationId,
@@ -133,10 +133,12 @@ export function useChatShare({
   }, [conversationId, setStep]);
   const detach = useCallback(() => setAttachedIn(null), []);
 
-  /** Sends the attached card with `note` as one message. Throws on failure,
-   *  leaving the card attached so nothing is lost; the caller says why. */
+  /** Sends the attached card with `note` as one message. A card says what
+   *  the message is about, so it never goes without one: nothing is sent when
+   *  `note` is blank. Throws on failure, leaving the card attached so nothing
+   *  is lost; the caller says why. */
   const sendAttached = useCallback(async (note: string): Promise<void> => {
-    if (!conversationId || !attached) return;
+    if (!conversationId || !attached || !note.trim()) return;
     const message = await sendConversationCard({
       conversationId,
       kind: attached.kind,

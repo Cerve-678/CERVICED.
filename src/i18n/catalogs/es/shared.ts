@@ -449,6 +449,6 @@ export const shared: AreaCatalog<typeof en> = {
   "shared.chat.share.pickBooking": "¿Qué reserva?",
   "shared.chat.share.pickService": "¿Qué servicio?",
   "shared.chat.share.failed": "No se ha enviado. Inténtalo de nuevo en un momento.",
-  "shared.chat.attach.placeholder": "Añade un mensaje o envíalo tal cual",
+  "shared.chat.attach.placeholder": "Escribe un mensaje para acompañarlo",
   "shared.chat.attach.remove": "Quitar",
 };
