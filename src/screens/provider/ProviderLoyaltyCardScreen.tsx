@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
@@ -27,6 +28,8 @@ import {
 import type { DbProvider, DbService } from '../../types/database';
 import type { LoyaltyCardLook, LoyaltyCardSettings, LoyaltyRewardType } from '../../types/loyalty';
 import { LoyaltyCardView } from '../../features/loyalty/LoyaltyCardView';
+import { LoyaltyCardHowItWorks } from '../../features/loyalty/LoyaltyCardHowItWorks';
+import { useHowItWorks } from '../../components/HowItWorksSheet';
 import { validateLoyaltyCardForm, type LoyaltyCardForm } from '../../features/loyalty/loyaltyCardForm';
 import { toUserMessage, toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 
@@ -58,10 +61,28 @@ export default function ProviderLoyaltyCardScreen() {
   const { palette: P, theme } = useTheme();
   const { showToast, DialogHost } = useAppDialog();
   const navigation = useNavigation();
-  // Native header (back chevron + swipe): its title and chevron in this hat's ink.
+  const howItWorks = useHowItWorks();
+  const showHowItWorks = howItWorks.show;
+  // Native header (back chevron + swipe): its title and chevron in this hat's
+  // ink, and the ⓘ at the top right that explains how the card works.
   useLayoutEffect(() => {
-    navigation.setOptions({ headerTintColor: P.text, headerTitleStyle: { color: P.text } });
-  }, [navigation, P.text]);
+    navigation.setOptions({
+      headerTintColor: P.text,
+      headerTitleStyle: { color: P.text },
+      headerRight: () => (
+        <TouchableOpacity
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); showHowItWorks(); }}
+          hitSlop={10}
+          activeOpacity={0.7}
+          style={[st.infoBtn, { backgroundColor: P.iconBg }]}
+          accessibilityRole="button"
+          accessibilityLabel="How your loyalty card works"
+        >
+          <Ionicons name="information" size={15} color={P.text} />
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, P.text, P.iconBg, showHowItWorks]);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -294,12 +315,29 @@ export default function ProviderLoyaltyCardScreen() {
           </>
         )}
       </ScrollView>
+      <LoyaltyCardHowItWorks
+        visible={howItWorks.open}
+        P={P}
+        card={{
+          look: form.look,
+          providerName: profile?.display_name ?? 'Your name',
+          providerLogoUrl: profile?.logo_url ?? null,
+          profileTheme: profile?.profile_theme ?? null,
+          accentColor: profile?.accent_color ?? null,
+          visitsRequired: form.visitsRequired,
+          rewardType: form.rewardType,
+          rewardValue: previewValue,
+          rewardCap: previewCap,
+        }}
+        onClose={howItWorks.hide}
+      />
       <DialogHost />
     </ThemedBackground>
   );
 }
 
 const st = StyleSheet.create({
+  infoBtn: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   scroll: { paddingHorizontal: 20, paddingBottom: 48, paddingTop: 8 },
   intro: { fontSize: 14, lineHeight: 20, marginBottom: 16 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginTop: 24, marginBottom: 10 },
