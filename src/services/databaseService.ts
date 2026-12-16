@@ -600,6 +600,7 @@ export {
   setConversationBlock,
   getConversationMessages,
   subscribeToConversationMessages,
+  setMessageHeart,
   sendProviderMessage,
   updateConversationLastMessage,
   sendConversationQuickReply,

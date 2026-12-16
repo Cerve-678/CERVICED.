@@ -5,7 +5,7 @@
 
 #generated
 
-**5377 functions** across **814 files**.
+**5378 functions** across **814 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -674,7 +674,7 @@
 - `json.ts` — **fromJson** · **toJson**
 - `loyalty.ts` — **addLoyaltyStampByHand** · **addLoyaltyStampForBooking** · **getBookingLoyalty** · **getClientLoyaltyCard** · **getMyLoyaltyCard** · **getMyLoyaltyCards** · **markLoyaltyRewardGiven** · myProviderId · **saveMyLoyaltyCard** · toProgress · toSettings
 - `maintenance.ts` — addDaysYMD · **addMaintenanceItems** · **deleteMaintenanceItem** · **getMaintenanceBookingContext** · **getMaintenanceItems** · **getMaintenanceRebookTarget** · **getMaintenanceSettings** · **getUpcomingMaintenanceCoverage** · mapMaintenanceItem · requireSessionUserId · **saveMaintenanceSettings** · **updateMaintenanceItem** · **upsertUserAfterVerification**
-- `messaging.ts` — **getConversationBlockState** · **getConversationCards** · **getConversationMessages** · **getOrCreateConversation** · **markConversationReadByProvider** · **markConversationReadByUser** · **sendConversationCard** · **sendConversationQuickReply** · **sendProviderMessage** · **setConversationBlock** · **subscribeToConversationMessages** · **updateConversationLastMessage**
+- `messaging.ts` — **getConversationBlockState** · **getConversationCards** · **getConversationMessages** · **getOrCreateConversation** · **markConversationReadByProvider** · **markConversationReadByUser** · **sendConversationCard** · **sendConversationQuickReply** · **sendProviderMessage** · **setConversationBlock** · **setMessageHeart** · **subscribeToConversationMessages** · **updateConversationLastMessage**
 - `notifications.ts` — **countProviderBookingsOnDate** · **deleteNotification** · **getLiveServiceDescriptions** · **getMyNotifications** · **getMyProviderAchievements** · **getMyServiceBookingRows** · **getMyUnseenFullyBooked** · **getNotificationPreferences** · **getProviderBookingCapSettings** · **getProviderNotificationPreferences** · **getSpecialityUses** · **getUnreadNotificationCount** · **insertProviderNotification** · **markAllNotificationsRead** · **markFullyBookedSeen** · **markNotificationRead** · mergeNotificationPreferences · only · pickPreferences · readStoredNotificationPreferences · **saveNotificationPreferences** · **saveProviderNotificationPreferences** · **setMaintenanceRemindersOptIn** · **subscribeToNotificationChanges** · **updateProviderMaxBookingsPerDay**
 - `portfolio.ts` — **addItemToCollection** · **addPortfolioItem** · **countProviderWorkPortfolioItems** · **createCollection** · **deleteCollection** · **deletePortfolioItem** · **discoverServiceSelect** · **getDiscoverFeedTotal** · **getDiscoverServices** · **getExplorePortfolioItems** · **getMyCollections** · **getPortfolioItems** · **getProviderIdsByServiceAudience** · **getProviderPortfolio** · **getSavedPortfolioDetails** · **getSavedPortfolioIds** · mapCollectionRow · **removeItemFromCollection** · **savePortfolioItemToDb** · **searchPortfolio** · **setHeroPhotoFrames** · **setHeroPortfolioPhotos** · toCollectionColor · toPortfolioItem · toPortfolioItems · **unsavePortfolioItemFromDb** · **updateCollection**
 - `promotions.ts` — **deletePromotion** · **getActivePromotions** · **getMyPromotions** · **getMyProviderServices** · **getProviderActivePromotions** · **getProviderIdsWithActivePromotions** · **patchPromotion** · **togglePromotion** · **upsertPromotion** · **validatePromoCode**
