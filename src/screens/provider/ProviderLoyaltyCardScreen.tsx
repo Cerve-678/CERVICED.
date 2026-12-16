@@ -43,7 +43,10 @@ const EMPTY_FORM: LoyaltyCardForm = {
   rewardValue: '50',
   rewardCap: '',
   serviceIds: [],
-  stamping: 'auto',
+  // A new card starts on "By you" (owner, 2026-12-16). Cards saved before
+  // the choice existed stay on 'auto', the database default, which older
+  // builds without the choice also get.
+  stamping: 'manual',
   isActive: true,
 };
 
@@ -291,8 +294,8 @@ export default function ProviderLoyaltyCardScreen() {
 
             <Text style={[st.label, { color: P.sub }]}>HOW STAMPS GO ON</Text>
             <View style={st.looks}>
-              {stampingTile('auto', 'By themselves', 'A visit they book and pay for in the app stamps itself once the appointment’s done.')}
               {stampingTile('manual', 'By you', 'Nothing stamps itself. Add each one from their booking or from Clientele.')}
+              {stampingTile('auto', 'By themselves', 'A visit they book and pay for in the app stamps itself once the appointment’s done.')}
             </View>
 
             {existing && (
@@ -300,7 +303,7 @@ export default function ProviderLoyaltyCardScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[st.serviceName, { color: P.text }]}>Card is on</Text>
                   <Text style={[st.hint, { color: P.sub }]}>
-                    Off stops new stamps and hides it from your page. Rewards already earned still count.
+                    Off stops new stamps and hides it from your page.
                   </Text>
                 </View>
                 <Switch
