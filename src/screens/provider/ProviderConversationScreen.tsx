@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '76%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },
   bubbleUser: { borderBottomRightRadius: 4 },
   bubbleProvider: { borderBottomLeftRadius: 4, borderWidth: StyleSheet.hairlineWidth },
-  bubbleText: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 14, lineHeight: 20 },
+  bubbleText: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 15, lineHeight: 21 },
   quickPromptRow: { paddingTop: 16, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth },
   quickPromptScrollContent: { flexDirection: 'row', gap: 10, paddingHorizontal: 14 },
   quickPrompt: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 },

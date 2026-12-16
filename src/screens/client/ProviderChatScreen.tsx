@@ -1025,8 +1025,8 @@ const styles = StyleSheet.create({
   },
   bubbleText: {
     fontFamily: "Jura-VariableFont_wght",
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
   },
   inputRow: {
     flexDirection: "row",
