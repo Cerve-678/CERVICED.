@@ -61,6 +61,21 @@ describe("provider Home tab", () => {
   });
 });
 
+describe("the provider's chat with a client", () => {
+  it("hides the bar when Message on a booking's details opens it, in every tab", () => {
+    expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "BookingDetail", "ProviderConversation"])).toBe(true);
+    expect(stackHidesTabBar("Becca", ["BeccaMain", "BookingDetail", "ProviderConversation"])).toBe(true);
+    expect(stackHidesTabBar(SETTINGS_TAB, ["ProviderAccountMain", "BookingDetail", "ProviderConversation"])).toBe(true);
+  });
+
+  it("hides it however else the chat opens, and on a booking opened from the chat", () => {
+    expect(stackHidesTabBar(PROVIDER_HOME_TAB, ["ProviderHomeMain", "ProviderConversation"])).toBe(true);
+    expect(stackHidesTabBar("MyServices", ["ProviderServicesMain", "Clientele", "ProviderConversation"])).toBe(true);
+    expect(stackHidesTabBar("Becca", ["BeccaMain", "ProviderInbox", "ProviderConversation", "BookingDetail"])).toBe(true);
+    expect(stackHidesTabBar("LinkOnlyMessages", ["ProviderInbox", "ProviderConversation"])).toBe(true);
+  });
+});
+
 describe("screens that never show the bar", () => {
   it("hides it on Search from both client entry tabs, then restores it on a result profile", () => {
     for (const tab of ["Home", "Explore"]) {
