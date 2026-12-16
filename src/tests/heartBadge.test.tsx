@@ -23,3 +23,16 @@ it('sits on the corner facing the middle: right of their bubble, left of mine', 
   expect(mine.left).toBeDefined();
   expect(mine.right).toBeUndefined();
 });
+
+import { ChatCardBubble } from '../features/messaging/ChatContextViews';
+
+it('offers the screen reader\'s Heart action on the card itself, which is what VoiceOver focuses', () => {
+  const onHeart = jest.fn();
+  const tree = render(
+    <ChatCardBubble kind="service" fallbackText="Service: Box braids" details={undefined}
+      mine={false} side="client" otherName="Ama" onHeart={onHeart} onTap={jest.fn()} onLongPress={jest.fn()} />,
+  ).toJSON() as { props: { accessibilityActions?: { name: string }[]; onAccessibilityAction?: (e: unknown) => void } };
+  expect(tree.props.accessibilityActions?.map((a) => a.name)).toEqual(['heart']);
+  tree.props.onAccessibilityAction?.({ nativeEvent: { actionName: 'heart' } });
+  expect(onHeart).toHaveBeenCalledTimes(1);
+});

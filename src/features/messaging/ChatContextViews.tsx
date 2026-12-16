@@ -324,6 +324,10 @@ export function ChatCardBubble({
       disabled={!onLongPress && !onTap}
       onPress={onTap}
       onLongPress={onLongPress}
+      // On the card itself: VoiceOver focuses this outer, accessible element
+      // and doesn't reach actions on the row inside it.
+      accessibilityActions={onHeart ? [{ name: 'heart', label: tr('shared.chat.heart.a11y') }] : undefined}
+      onAccessibilityAction={onHeart ? (e) => { if (e.nativeEvent.actionName === 'heart') onHeart(); } : undefined}
       style={[styles.card, { backgroundColor: P.surface, borderColor: mine ? P.accent : P.border }]}
     >
       <TouchableOpacity
@@ -333,8 +337,6 @@ export function ChatCardBubble({
         onLongPress={onLongPress}
         style={styles.cardRow}
         accessibilityRole={onPress && !gone ? 'button' : undefined}
-        accessibilityActions={onHeart ? [{ name: 'heart', label: tr('shared.chat.heart.a11y') }] : undefined}
-        onAccessibilityAction={onHeart ? (e) => { if (e.nativeEvent.actionName === 'heart') onHeart(); } : undefined}
       >
         <View style={[styles.cardIcon, { backgroundColor: P.accent + '22' }]}>
           <Ionicons name={kind === 'service' ? 'sparkles-outline' : 'calendar-outline'} size={16} color={P.accentText} />

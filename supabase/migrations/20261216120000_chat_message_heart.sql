@@ -52,7 +52,7 @@ BEGIN
     RAISE EXCEPTION 'You can''t heart your own message.';
   END IF;
   IF public.social_blocked_either_way(v_client, v_provider_user) THEN
-    RAISE EXCEPTION 'You can''t react in this conversation.';
+    RAISE EXCEPTION 'You can''t send messages in this conversation.';
   END IF;
 
   UPDATE public.provider_messages m

@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import * as Haptics from 'expo-haptics';
 import { setMessageHeart } from '../../services/databaseService';
-import { logger } from '../../utils/logger';
+import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { tr } from '../../i18n';
 
 /** How close two taps must be to count as a double-tap. */
@@ -53,9 +53,10 @@ export function useMessageHeart<M extends HeartableMessage>(
     setMessageHeart(message.id, hearted)
       .then((saved) => setHearted(message.id, saved))
       .catch((err: unknown) => {
-        logger.error('[chat] heart failed:', err);
         setHearted(message.id, before);
-        onError(tr('shared.chat.heart.failed'));
+        // A refusal from the database (they've blocked each other) is shown as
+        // it is and logged as a warning; anything else is "try again".
+        onError(toUserMessageAllowingDbGuard(err, tr('shared.chat.heart.failed'), 'chat.heart'));
       });
   }, [setHearted, onError]);
 

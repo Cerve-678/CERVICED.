@@ -70,7 +70,7 @@ BEGIN
   INSERT INTO public.client_blocks (blocker_id, blocked_id) VALUES (v_client, v_provider_user);
   PERFORM tests.sign_in(v_provider_user);
   PERFORM tests.refuses(format('SELECT public.set_provider_message_heart(%L, true)', v_message),
-    'can''t react', 'no hearts once either has blocked the other');
+    'can''t send messages', 'no hearts once either has blocked the other');
   PERFORM tests.sign_out();
 END $$;
 

@@ -11,7 +11,11 @@ jest.mock('../services/databaseService', () => ({
   setMessageHeart: (...args: unknown[]) => mockSetHeart(...args),
 }));
 jest.mock('expo-haptics', () => ({ selectionAsync: () => mockHaptic() }));
-jest.mock('../utils/logger', () => ({ logger: { log: jest.fn(), warn: jest.fn(), error: (...a: unknown[]) => mockLogError(...a) } }));
+const mockLogWarn = jest.fn();
+jest.mock('../utils/logger', () => ({
+  logger: { log: jest.fn(), warn: (...a: unknown[]) => mockLogWarn(...a), error: (...a: unknown[]) => mockLogError(...a) },
+  reportError: (...a: unknown[]) => mockLogError(...a),
+}));
 jest.mock('../i18n', () => ({ tr: (key: string) => key }));
 
 import { DOUBLE_TAP_MS, mergeMessageUpdate, useMessageHeart } from '../features/messaging/useMessageHeart';
@@ -130,7 +134,7 @@ it('a tap on one message then another is not a double-tap', () => {
 });
 
 it('rolls back on failure', async () => {
-  mockSetHeart.mockRejectedValue(new Error('network down'));
+  mockSetHeart.mockRejectedValue(new Error('something odd happened'));
   const { hook, press, onError } = setup([{ id: 'm1', hearted_at: null }]);
 
   press('m1');
@@ -173,4 +177,18 @@ it('keeps the same handlers across renders, so the message list doesn\'t redraw'
   const first = hook.result.current;
   hook.rerender({});
   expect(hook.result.current).toBe(first);
+});
+
+it('shows the database\'s own reason when it refuses, as a warning not an error', async () => {
+  mockSetHeart.mockRejectedValue({ code: 'P0001', message: "You can't send messages in this conversation." });
+  const { hook, press, onError } = setup([{ id: 'm1', hearted_at: null }]);
+
+  press('m1');
+  press('m1');
+  await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+  expect(hook.result.current.messages[0]?.hearted_at).toBeNull();
+  expect(onError).toHaveBeenCalledWith("You can't send messages in this conversation.");
+  expect(mockLogWarn).toHaveBeenCalled();
+  expect(mockLogError).not.toHaveBeenCalled();
 });
