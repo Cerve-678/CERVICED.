@@ -16,8 +16,8 @@ it('says it is hearted to a screen reader', () => {
 });
 
 it('sits on the corner facing the middle: right of their bubble, left of mine', () => {
-  const theirs = StyleSheet.flatten(render(<HeartBadge mine={false} />).getByLabelText('shared.chat.heart.label').props.style);
-  const mine = StyleSheet.flatten(render(<HeartBadge mine />).getByLabelText('shared.chat.heart.label').props.style);
+  const theirs = StyleSheet.flatten(render(<HeartBadge mine={false} />).getByLabelText('shared.chat.heart.label').props['style']);
+  const mine = StyleSheet.flatten(render(<HeartBadge mine />).getByLabelText('shared.chat.heart.label').props['style']);
   expect(theirs.right).toBeDefined();
   expect(theirs.left).toBeUndefined();
   expect(mine.left).toBeDefined();

@@ -45,12 +45,12 @@ it('hearts the other person\'s message on a double-tap, at once', async () => {
   press('m1');
   press('m1');
 
-  expect(hook.result.current.messages[0].hearted_at).toBeTruthy();
+  expect(hook.result.current.messages[0]?.hearted_at).toBeTruthy();
   expect(mockSetHeart).toHaveBeenCalledTimes(1);
   expect(mockSetHeart).toHaveBeenCalledWith('m1', true);
   expect(mockHaptic).toHaveBeenCalledTimes(1);
   await act(async () => { await Promise.resolve(); });
-  expect(hook.result.current.messages[0].hearted_at).toBe('2026-12-16T10:00:00Z');
+  expect(hook.result.current.messages[0]?.hearted_at).toBe('2026-12-16T10:00:00Z');
 });
 
 it('takes the heart off on another double-tap', async () => {
@@ -60,7 +60,7 @@ it('takes the heart off on another double-tap', async () => {
   press('m1');
   press('m1');
 
-  expect(hook.result.current.messages[0].hearted_at).toBeNull();
+  expect(hook.result.current.messages[0]?.hearted_at).toBeNull();
   expect(mockSetHeart).toHaveBeenCalledWith('m1', false);
 });
 
@@ -72,14 +72,14 @@ it('ignores own messages', () => {
   press('m1', true, single);
 
   expect(mockSetHeart).not.toHaveBeenCalled();
-  expect(hook.result.current.messages[0].hearted_at).toBeNull();
+  expect(hook.result.current.messages[0]?.hearted_at).toBeNull();
   // An own card still opens on a tap, straight away.
   expect(single).toHaveBeenCalledTimes(2);
 });
 
 it('gives an own plain message no tap at all', () => {
   const { hook } = setup([{ id: 'm1' }]);
-  const { onPress } = hook.result.current.heart.pressHandlers(hook.result.current.messages[0], true);
+  const { onPress } = hook.result.current.heart.pressHandlers(hook.result.current.messages[0]!, true);
   expect(onPress).toBeUndefined();
 });
 
@@ -135,23 +135,23 @@ it('rolls back on failure', async () => {
 
   press('m1');
   press('m1');
-  expect(hook.result.current.messages[0].hearted_at).toBeTruthy();
+  expect(hook.result.current.messages[0]?.hearted_at).toBeTruthy();
   await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
-  expect(hook.result.current.messages[0].hearted_at).toBeNull();
+  expect(hook.result.current.messages[0]?.hearted_at).toBeNull();
   expect(onError).toHaveBeenCalledWith('shared.chat.heart.failed');
   expect(mockLogError).toHaveBeenCalled();
 });
 
 describe('mergeMessageUpdate', () => {
   it('replaces the changed message by id', () => {
-    const prev = [{ id: 'm1', hearted_at: null }, { id: 'm2', hearted_at: null }];
+    const prev: Msg[] = [{ id: 'm1', hearted_at: null }, { id: 'm2', hearted_at: null }];
     const next = mergeMessageUpdate(prev, { id: 'm2', hearted_at: '2026-12-16T10:00:00Z' });
     expect(next).toEqual([{ id: 'm1', hearted_at: null }, { id: 'm2', hearted_at: '2026-12-16T10:00:00Z' }]);
   });
 
   it('ignores a message that isn\'t loaded', () => {
-    const prev = [{ id: 'm1', hearted_at: null }];
+    const prev: Msg[] = [{ id: 'm1', hearted_at: null }];
     expect(mergeMessageUpdate(prev, { id: 'old', hearted_at: '2026-12-16T10:00:00Z' })).toBe(prev);
   });
 });
