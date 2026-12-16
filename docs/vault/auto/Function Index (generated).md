@@ -5,7 +5,7 @@
 
 #generated
 
-**5378 functions** across **814 files**.
+**5384 functions** across **816 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -241,13 +241,15 @@
 - `useMaintenance.ts` — addItems · deleteItem · reload · saveSettings · setRemindersOn · updateItem · **useMaintenance**
 - `useMaintenanceDueCount.ts` — **useMaintenanceDueCount**
 
-### `src/features/messaging/` (6)
+### `src/features/messaging/` (8)
 - `chatContext.ts` — **chatAnswersFor** · **hasChatInfo** · mentions · **nextChatBooking** · policyText · **pounds** · **servicePriceLine** · startsAt
 - `ChatContextViews.tsx` — **AttachedCardChip** · **bookingStatusLabel** · **ChatAnswerSheet** · **ChatBookingStrip** · **ChatCardBubble** · **ChatInfoRow** · FaqItem · FoldText · heading · isCharged · **ProviderInfoSheet** · whenLine
 - `composerGap.ts` — **composerBottomGap**
+- `HeartBadge.tsx` — **HeartBadge**
 - `useAddressShare.ts` — close · open · select · send · **useAddressShare**
 - `useChatCards.ts` — actions · attach · cardIdsKey · **cardLineOf** · close · detach · **isCardMessage** · open · sendAttached · setStep · **useChatCards** · **useChatShare**
 - `useLatestMessageAboveKeyboard.ts` — **useLatestMessageAboveKeyboard**
+- `useMessageHeart.ts` — **mergeMessageUpdate** · pressHandlers · setHearted · toggle · **useMessageHeart**
 
 ### `src/features/notifications/` (3)
 - `NotificationPreferencesView.tsx` — BuildingRow · load · NotificationPreferencesView · persist · retrySave · StaticRow · toggle · ToggleRow
