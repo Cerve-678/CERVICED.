@@ -17,6 +17,7 @@ import { formatShortDate, formatTime12Safe } from '../../utils/dateUtils';
 import { tr, useTranslation } from '../../i18n';
 import type { OwnSections } from '../providers/ownSections';
 import { pounds, servicePriceLine, type ChatAnswer } from './chatContext';
+import { HeartBadge } from './HeartBadge';
 
 type Side = 'client' | 'provider';
 
@@ -278,6 +279,9 @@ export function ChatCardBubble({
   side,
   otherName,
   onPress,
+  onTap,
+  onHeart,
+  hearted = false,
   onLongPress,
   note,
 }: {
@@ -291,7 +295,14 @@ export function ChatCardBubble({
   mine: boolean;
   side: Side;
   otherName: string;
+  /** Opens the booking or service; also what shows the chevron. */
   onPress?: (() => void) | undefined;
+  /** What a tap does when it isn't only opening: the other person's card
+   *  waits out a double-tap first, so a double-tap hearts it (useMessageHeart). */
+  onTap?: (() => void) | undefined;
+  /** The screen reader's Heart action, on the other person's card. */
+  onHeart?: (() => void) | undefined;
+  hearted?: boolean;
   onLongPress?: (() => void) | undefined;
 }) {
   useTranslation();
@@ -310,14 +321,19 @@ export function ChatCardBubble({
   return (
     <TouchableOpacity
       activeOpacity={1}
-      disabled={!onLongPress}
+      disabled={!onLongPress && !onTap}
+      onPress={onTap}
       onLongPress={onLongPress}
+      // On the card itself: VoiceOver focuses this outer, accessible element
+      // and doesn't reach actions on the row inside it.
+      accessibilityActions={onHeart ? [{ name: 'heart', label: tr('shared.chat.heart.a11y') }] : undefined}
+      onAccessibilityAction={onHeart ? (e) => { if (e.nativeEvent.actionName === 'heart') onHeart(); } : undefined}
       style={[styles.card, { backgroundColor: P.surface, borderColor: mine ? P.accent : P.border }]}
     >
       <TouchableOpacity
         activeOpacity={0.8}
-        disabled={!onPress && !onLongPress}
-        onPress={gone ? undefined : onPress}
+        disabled={!onTap && !onPress && !onLongPress}
+        onPress={onTap ?? (gone ? undefined : onPress)}
         onLongPress={onLongPress}
         style={styles.cardRow}
         accessibilityRole={onPress && !gone ? 'button' : undefined}
@@ -341,6 +357,7 @@ export function ChatCardBubble({
       {note ? (
         <Text selectable style={[styles.cardNote, { color: P.text, borderTopColor: P.border }]}>{note}</Text>
       ) : null}
+      {hearted ? <HeartBadge mine={mine} /> : null}
     </TouchableOpacity>
   );
 }

@@ -3431,6 +3431,7 @@ export type Database = {
           content: string
           conversation_id: string
           created_at: string | null
+          hearted_at: string | null
           id: string
           kind: string
           note: string | null
@@ -3444,6 +3445,7 @@ export type Database = {
           content: string
           conversation_id: string
           created_at?: string | null
+          hearted_at?: string | null
           id?: string
           kind?: string
           note?: string | null
@@ -3456,6 +3458,7 @@ export type Database = {
           content?: string
           conversation_id?: string
           created_at?: string | null
+          hearted_at?: string | null
           id?: string
           kind?: string
           note?: string | null
@@ -7312,6 +7315,10 @@ export type Database = {
       set_provider_hidden: {
         Args: { p_hidden: boolean | null; p_provider: string | null }
         Returns: undefined
+      }
+      set_provider_message_heart: {
+        Args: { p_hearted: boolean; p_message_id: string }
+        Returns: string
       }
       set_provider_recommendation: {
         Args: { p_on: boolean | null; p_provider: string | null }

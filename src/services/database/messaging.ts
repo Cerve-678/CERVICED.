@@ -23,6 +23,9 @@ export interface DbProviderMessage {
    *  message (20261215120000). Also on the line after the card's in
    *  `content`. Null on plain text and on a card sent with nothing typed. */
   note?: string | null;
+  /** When the person who received this message hearted it, or null
+   *  (20261216120000). Only set_provider_message_heart writes it. */
+  hearted_at?: string | null;
 }
 
 export type ChatMessageKind = "text" | "service" | "booking";
@@ -87,7 +90,7 @@ export async function getConversationMessages(
 ): Promise<DbProviderMessage[]> {
   const { data, error } = await supabase
     .from("provider_messages")
-    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at, kind, ref_id, note")
+    .select("id, conversation_id, sender_id, sender_type, content, created_at, read_at, kind, ref_id, note, hearted_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(Math.trunc(limit), 1), 200));
@@ -95,27 +98,34 @@ export async function getConversationMessages(
   return ((data ?? []) as DbProviderMessage[]).reverse();
 }
 
-/** Realtime inserts for one conversation; caller owns cleanup. */
+/** Realtime inserts for one conversation, and with `onUpdate` changes to its
+ *  messages too (a heart put on or taken off); caller owns cleanup. */
 export function subscribeToConversationMessages(
   conversationId: string,
   onInsert: (message: DbProviderMessage) => void,
+  onUpdate?: (message: DbProviderMessage) => void,
 ): () => void {
-  const channel = supabase
+  let channel = supabase
     .channel(`conversation-messages-${conversationId}`)
     .on(
       "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "provider_messages",
-        filter: `conversation_id=eq.${conversationId}`,
-      },
+      { event: "INSERT", schema: "public", table: "provider_messages", filter: `conversation_id=eq.${conversationId}` },
       (payload) => {
         clearCachedReads();
         onInsert(payload.new as DbProviderMessage);
       },
-    )
-    .subscribe();
+    );
+  if (onUpdate) {
+    channel = channel.on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "provider_messages", filter: `conversation_id=eq.${conversationId}` },
+      (payload) => {
+        clearCachedReads();
+        onUpdate(payload.new as DbProviderMessage);
+      },
+    );
+  }
+  channel.subscribe();
   return () => {
     void supabase.removeChannel(channel);
   };
@@ -137,6 +147,18 @@ export async function sendProviderMessage(params: {
     .single();
   if (error) throw error;
   return data as DbProviderMessage;
+}
+
+/** Heart the other person's message, or take the heart off. Returns when it
+ *  was hearted, or null once it isn't. The database refuses your own message,
+ *  a chat you aren't in, and a chat where either has blocked the other. */
+export async function setMessageHeart(messageId: string, hearted: boolean): Promise<string | null> {
+  const { data, error } = await supabase.rpc("set_provider_message_heart", {
+    p_message_id: messageId,
+    p_hearted: hearted,
+  });
+  if (error) throw error;
+  return (data as string | null) ?? null;
 }
 
 /** Share a booking or a service into a conversation as a card, with what was
