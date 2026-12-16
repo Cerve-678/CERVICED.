@@ -42,10 +42,15 @@ export const QUICK_ACCESS_ROUTES: readonly string[] = [
  * Deposits & rules (Policies), Analytics, Schedule (Scheduling) and
  * Availability (ProviderSchedule), opened from My Profile and elsewhere
  * (owner, 2026-12-10: no bottom nav on these).
+ * The provider's chat with a client too, however it opens: Message on a
+ * booking's details, a booking on the Home calendar, Clientele, Becca or the
+ * Messages tab (owner, 2026-12-16: hide the bottom nav in messages opened from
+ * booking details). Booking details hides the bar itself, but leaving it for
+ * the chat put the bar back; its message box sits at the foot of the screen.
  */
 export const ROUTES_WITHOUT_TAB_BAR: readonly string[] = [
   'Branding', 'Payments', 'ProviderChat', 'SetupChecklist', 'LoyaltyCard',
-  'Policies', 'Analytics', 'Scheduling', 'ProviderSchedule',
+  'Policies', 'Analytics', 'Scheduling', 'ProviderSchedule', 'ProviderConversation',
 ];
 
 /**
