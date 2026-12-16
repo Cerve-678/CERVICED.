@@ -437,7 +437,7 @@ export const shared: AreaCatalog<typeof en> = {
   "shared.chat.card.service": "Servicio",
   "shared.chat.card.booking": "Reserva",
   "shared.chat.card.gone": "Ya no está disponible",
-  "shared.chat.heart.a11y": "Toca dos veces para dar un corazón",
+  "shared.chat.heart.a11y": "Corazón",
   "shared.chat.heart.label": "Con corazón",
   "shared.chat.heart.failed": "Ese corazón no se envió. Inténtalo de nuevo.",
   "shared.chat.share.a11y": "Compartir una reserva o un servicio",

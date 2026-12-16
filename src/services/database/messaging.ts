@@ -105,12 +105,11 @@ export function subscribeToConversationMessages(
   onInsert: (message: DbProviderMessage) => void,
   onUpdate?: (message: DbProviderMessage) => void,
 ): () => void {
-  const filter = `conversation_id=eq.${conversationId}`;
   let channel = supabase
     .channel(`conversation-messages-${conversationId}`)
     .on(
       "postgres_changes",
-      { event: "INSERT", schema: "public", table: "provider_messages", filter },
+      { event: "INSERT", schema: "public", table: "provider_messages", filter: `conversation_id=eq.${conversationId}` },
       (payload) => {
         clearCachedReads();
         onInsert(payload.new as DbProviderMessage);
@@ -119,7 +118,7 @@ export function subscribeToConversationMessages(
   if (onUpdate) {
     channel = channel.on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "provider_messages", filter },
+      { event: "UPDATE", schema: "public", table: "provider_messages", filter: `conversation_id=eq.${conversationId}` },
       (payload) => {
         clearCachedReads();
         onUpdate(payload.new as DbProviderMessage);

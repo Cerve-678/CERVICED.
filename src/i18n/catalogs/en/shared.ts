@@ -445,7 +445,7 @@ export const shared = {
   "shared.chat.card.service": "Service",
   "shared.chat.card.booking": "Booking",
   "shared.chat.card.gone": "No longer available",
-  "shared.chat.heart.a11y": "Double-tap to heart",
+  "shared.chat.heart.a11y": "Heart",
   "shared.chat.heart.label": "Hearted",
   "shared.chat.heart.failed": "That heart didn't go through. Try again.",
   "shared.chat.share.a11y": "Share a booking or a service",

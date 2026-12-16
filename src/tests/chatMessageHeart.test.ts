@@ -78,3 +78,30 @@ describe('live changes in a chat', () => {
     expect(events).toEqual(['INSERT']);
   });
 });
+
+describe('both chats let you heart a message', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('fs') as typeof import('fs');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const path = require('path') as typeof import('path');
+  const screens = [
+    'src/screens/client/ProviderChatScreen.tsx',
+    'src/screens/provider/ProviderConversationScreen.tsx',
+  ];
+
+  it.each(screens)('%s double-taps through useMessageHeart', (file) => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+    expect(source).toMatch(/useMessageHeart</);
+    expect(source).toMatch(/pressHandlers\(item, isUser|pressHandlers\(item, isMine/);
+  });
+
+  it.each(screens)('%s draws the heart on a hearted message', (file) => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+    expect(source).toMatch(/item\.hearted_at \? <HeartBadge/);
+  });
+
+  it.each(screens)('%s hears a heart from the other person live', (file) => {
+    const source = fs.readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
+    expect(source).toMatch(/mergeMessageUpdate\(prev, row/);
+  });
+});

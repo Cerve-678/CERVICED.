@@ -44,6 +44,8 @@ import { resolveDepositMode } from '../../utils/depositPolicy';
 import { AttachedCardChip, ChatBookingStrip, ChatCardBubble } from '../../features/messaging/ChatContextViews';
 import { cardLineOf, isCardMessage, useChatCards, useChatShare, type ShareableService } from '../../features/messaging/useChatCards';
 import { useLatestMessageAboveKeyboard } from '../../features/messaging/useLatestMessageAboveKeyboard';
+import { mergeMessageUpdate, useMessageHeart } from '../../features/messaging/useMessageHeart';
+import { HEART_BADGE_CLEARANCE, HeartBadge } from '../../features/messaging/HeartBadge';
 import { formatShortDate, formatTime12 } from '../../utils/dateUtils';
 import { logger } from '../../utils/logger';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
@@ -78,6 +80,8 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const tabBarHidden = useStackHidesTabBar();
 
   const [messages, setMessages] = useState<Message[]>([]);
+  const heartFailed = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const heart = useMessageHeart<Message>(setMessages, heartFailed);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -226,6 +230,8 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
           }
           setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 80);
       },
+      // A heart put on or taken off by the client.
+      (row) => setMessages(prev => mergeMessageUpdate(prev, row as Message)),
     );
   }, [conversationId]);
 
@@ -335,25 +341,35 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
             {formatShortDate(item.created_at)}, {formatTime12(new Date(item.created_at))}
           </Text>
         )}
-        <View style={[styles.row, isMine ? styles.rowRight : styles.rowLeft]}>
-          {isCardMessage(item) && item.ref_id ? (
-            <ChatCardBubble
-              kind={item.kind === 'service' ? 'service' : 'booking'}
-              fallbackText={cardLineOf(item)}
-              note={item.note}
-              details={cards[item.id]}
-              mine={isMine}
-              side="provider"
-              otherName={clientName}
-              onPress={item.kind === 'booking' && canOpenBooking ? () => openBooking(item.ref_id!) : undefined}
-              onLongPress={isMine ? undefined : () => confirmReportMessage(item.id)}
-            />
-          ) : (
+        <View style={[styles.row, isMine ? styles.rowRight : styles.rowLeft, item.hearted_at ? styles.rowHearted : null]}>
+          {isCardMessage(item) && item.ref_id ? (() => {
+            const open = item.kind === 'booking' && canOpenBooking ? () => openBooking(item.ref_id!) : undefined;
+            const gone = cards[item.id]?.available === false;
+            return (
+              <ChatCardBubble
+                kind={item.kind === 'service' ? 'service' : 'booking'}
+                fallbackText={cardLineOf(item)}
+                note={item.note}
+                details={cards[item.id]}
+                mine={isMine}
+                side="provider"
+                otherName={clientName}
+                onPress={open}
+                onTap={isMine ? undefined : heart.pressHandlers(item, isMine, gone ? undefined : open).onPress}
+                onHeart={isMine ? undefined : () => heart.toggle(item)}
+                hearted={!!item.hearted_at}
+                onLongPress={isMine ? undefined : () => confirmReportMessage(item.id)}
+              />
+            );
+          })() : (
           <TouchableOpacity
             activeOpacity={0.8}
             disabled={isMine}
+            onPress={heart.pressHandlers(item, isMine).onPress}
             onLongPress={() => confirmReportMessage(item.id)}
             accessibilityHint={isMine ? undefined : tr('providerBusiness.ui2.pressAndHoldToReportThis')}
+            accessibilityActions={isMine ? undefined : [{ name: 'heart', label: tr('shared.chat.heart.a11y') }]}
+            onAccessibilityAction={isMine ? undefined : (e) => { if (e.nativeEvent.actionName === 'heart') heart.toggle(item); }}
             style={[
               styles.bubble,
               isMine
@@ -364,12 +380,13 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
             <Text style={[styles.bubbleText, { color: isMine ? OP.onAccent : OP.text }]}>
               {item.content}
             </Text>
+            {item.hearted_at ? <HeartBadge mine={isMine} /> : null}
           </TouchableOpacity>
           )}
         </View>
       </View>
     );
-  }, [messages, OP, confirmReportMessage, cards, clientName, canOpenBooking, openBooking]);
+  }, [messages, OP, confirmReportMessage, cards, clientName, canOpenBooking, openBooking, heart]);
 
   // The custom header is inside this root; its height is already in the
   // avoiding view's measured y position. Adding it again doubles the gap.
@@ -616,6 +633,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   row: { flexDirection: 'row', marginBottom: 6 },
+  rowHearted: { marginBottom: 6 + HEART_BADGE_CLEARANCE },
   rowRight: { justifyContent: 'flex-end' },
   rowLeft: { justifyContent: 'flex-start' },
   bubble: { maxWidth: '76%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },

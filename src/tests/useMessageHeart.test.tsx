@@ -155,3 +155,22 @@ describe('mergeMessageUpdate', () => {
     expect(mergeMessageUpdate(prev, { id: 'old', hearted_at: '2026-12-16T10:00:00Z' })).toBe(prev);
   });
 });
+
+it('hearts from the screen reader\'s Heart action, without a double-tap', () => {
+  mockSetHeart.mockResolvedValue('2026-12-16T10:00:00Z');
+  const { hook } = setup([{ id: 'm1', hearted_at: null }]);
+
+  act(() => hook.result.current.heart.toggle(hook.result.current.messages[0]!));
+
+  expect(mockSetHeart).toHaveBeenCalledWith('m1', true);
+  expect(hook.result.current.messages[0]?.hearted_at).toBeTruthy();
+});
+
+it('keeps the same handlers across renders, so the message list doesn\'t redraw', () => {
+  const onError = jest.fn();
+  const setMessages = jest.fn();
+  const hook = renderHook(() => useMessageHeart<Msg>(setMessages, onError));
+  const first = hook.result.current;
+  hook.rerender({});
+  expect(hook.result.current).toBe(first);
+});

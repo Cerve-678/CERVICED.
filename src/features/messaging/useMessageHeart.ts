@@ -7,7 +7,7 @@
 // service) waits out the double-tap window before opening, so a double-tap
 // hearts it without opening it. Your own messages can't be hearted: they keep
 // whatever tap they had, straight away.
-import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import * as Haptics from 'expo-haptics';
 import { setMessageHeart } from '../../services/databaseService';
 import { logger } from '../../utils/logger';
@@ -31,7 +31,11 @@ export function mergeMessageUpdate<M extends { id: string }>(prev: M[], row: M):
 export function useMessageHeart<M extends HeartableMessage>(
   setMessages: Dispatch<SetStateAction<M[]>>,
   onError: (message: string) => void,
-): { pressHandlers: (message: M, mine: boolean, onSingle?: () => void) => { onPress: (() => void) | undefined } } {
+): {
+  pressHandlers: (message: M, mine: boolean, onSingle?: () => void) => { onPress: (() => void) | undefined };
+  /** Heart or un-heart straight away: the screen reader's Heart action. */
+  toggle: (message: M) => void;
+} {
   const pending = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   useEffect(() => () => {
     if (pending.current) clearTimeout(pending.current.timer);
@@ -76,5 +80,5 @@ export function useMessageHeart<M extends HeartableMessage>(
     };
   }, [toggle]);
 
-  return { pressHandlers };
+  return useMemo(() => ({ pressHandlers, toggle }), [pressHandlers, toggle]);
 }
