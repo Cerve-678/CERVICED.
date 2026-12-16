@@ -55,7 +55,7 @@ import { NAME_CASES, type NameCase } from '../../constants/nameCase';
 import ProviderThemePicker, { type ThemeSelection } from '../../features/providers/ProviderThemePicker';
 import ProfileHeroBackdrop, { motionShowsOnStyle } from '../../features/providers/ProfileHeroBackdrop';
 import ProviderFontPicker from '../../features/providers/ProviderFontPicker';
-import PageStylePicker, { MiniProfile } from '../../features/providers/PageStylePicker';
+import PageStylePicker from '../../features/providers/PageStylePicker';
 import { BrandingPreviewFrame } from '../../features/providers/BrandingPreviewFrame';
 import {
   DEFAULT_PAGE_STYLE,
@@ -258,7 +258,6 @@ export default function BrandingScreen({ navigation }: any) {
   const [heroFrames, setHeroFrames]             = useState<Record<string, HeroPhotoFrame | null>>({});
   const savedHeroFrames = useRef<Record<string, HeroPhotoFrame | null>>({});
   const [part, setPart]                       = useState<BrandingPart>('colours');
-  const [pageCardWidth, setPageCardWidth]     = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -846,7 +845,7 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
   );
   // Opens the full preview: the top of the profile as clients will see it
-  // with these choices, saved or not. Sits on both kinds of top card.
+  // with these choices, saved or not.
   const previewButton = (
     <TouchableOpacity
       style={styles.previewButton}
@@ -1123,59 +1122,33 @@ export default function BrandingScreen({ navigation }: any) {
             {tr('providerProfile.branding.subtitle')}
           </Text>
 
-          {/* Live preview. On Layout it draws their page in the style
-              they've picked and changes as they tap; on the other tabs it
-              shows their colours, moving background and font. */}
-          {part === 'layout' ? (
-            <View
-              style={[styles.previewWrapper, styles.pageCard, { backgroundColor: liveStyle.barePage ? gradient[0] ?? sheetColor : sheetColor }]}
-              onLayout={e => { const w = e.nativeEvent.layout.width; setPageCardWidth(prev => (prev === w ? prev : w)); }}
-            >
-              {pageCardWidth > 0 ? (
-                <View pointerEvents="none" style={[styles.pageCardDrawing, { transform: [{ scale: pageCardWidth / PAGE_DRAWING_WIDTH }] }]}>
-                  <MiniProfile
-                    style={liveStyle}
-                    gradient={gradient}
-                    accent={accentColor}
-                    sheet={sheetColor}
-                    cardColour={resolveProviderTheme(liveThemeKey).card}
-                    backgroundImage={backgroundImage}
-                  />
-                </View>
-              ) : null}
-              {previewButton}
-              <View style={styles.pageCardCaption}>
-                <Text style={styles.pageCardCaptionText} numberOfLines={1}>{liveStyle.name}</Text>
+          {/* Live preview: their colours, moving background and font. */}
+          <View style={styles.previewWrapper}>
+            {backgroundImage ? (
+              <>
+                <Image source={{ uri: backgroundImage }} style={styles.previewBg} resizeMode="cover" fadeDuration={0} />
+                <LinearGradient
+                  colors={['rgba(0,0,0,0.18)', 'transparent', 'rgba(0,0,0,0.35)']}
+                  locations={[0, 0.5, 1]}
+                  style={StyleSheet.absoluteFill}
+                />
+              </>
+            ) : (
+              <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} cartoonsLeft={previewWordsRight} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
+            )}
+            {previewButton}
+            <View style={styles.previewContent}>
+              {/* Measured so the cartoon moving backgrounds play to the right
+                  of these words, not behind them. */}
+              <View style={styles.previewWords} onLayout={e => { const { x, width } = e.nativeEvent.layout; const right = Math.ceil(x + width); setPreviewWordsRight(prev => (prev === right ? prev : right)); }}>
+              <View style={[styles.previewAccentChip, { backgroundColor: accentColor }]}>
+                <Text style={withScriptRoom([styles.previewAccentLabel, { color: accentInk }])}>{tr('providerProfile.themePicker.accent')}</Text>
+              </View>
+              <Text style={[styles.previewName, { fontFamily: resolveProviderFontFamily(brandFont), fontSize: 20 * resolveProviderFontScale(brandFont), color: previewInk }, !previewOnLight && styles.previewShadow]}>{tr('providerProfile.branding.previewName')}</Text>
+              <Text style={[styles.previewSub, { color: previewInk, opacity: 0.75 }]}>{tr('providerProfile.branding.previewSub')}</Text>
               </View>
             </View>
-          ) : (
-            <View style={styles.previewWrapper}>
-              {backgroundImage ? (
-                <>
-                  <Image source={{ uri: backgroundImage }} style={styles.previewBg} resizeMode="cover" fadeDuration={0} />
-                  <LinearGradient
-                    colors={['rgba(0,0,0,0.18)', 'transparent', 'rgba(0,0,0,0.35)']}
-                    locations={[0, 0.5, 1]}
-                    style={StyleSheet.absoluteFill}
-                  />
-                </>
-              ) : (
-                <ProfileHeroBackdrop colors={gradient} finish={heroFinish} motion={heroMotion} cartoonsLeft={previewWordsRight} contentArea={sheetColor} style={StyleSheet.absoluteFill} />
-              )}
-              {previewButton}
-              <View style={styles.previewContent}>
-                {/* Measured so the cartoon moving backgrounds play to the right
-                    of these words, not behind them. */}
-                <View style={styles.previewWords} onLayout={e => { const { x, width } = e.nativeEvent.layout; const right = Math.ceil(x + width); setPreviewWordsRight(prev => (prev === right ? prev : right)); }}>
-                <View style={[styles.previewAccentChip, { backgroundColor: accentColor }]}>
-                  <Text style={withScriptRoom([styles.previewAccentLabel, { color: accentInk }])}>{tr('providerProfile.themePicker.accent')}</Text>
-                </View>
-                <Text style={[styles.previewName, { fontFamily: resolveProviderFontFamily(brandFont), fontSize: 20 * resolveProviderFontScale(brandFont), color: previewInk }, !previewOnLight && styles.previewShadow]}>{tr('providerProfile.branding.previewName')}</Text>
-                <Text style={[styles.previewSub, { color: previewInk, opacity: 0.75 }]}>{tr('providerProfile.branding.previewSub')}</Text>
-                </View>
-              </View>
-            </View>
-          )}
+          </View>
 
           {/* Layout / Colours / Name: one group of related settings at a time. */}
           <View style={[styles.partSwitch, { backgroundColor: P.surface }]}>
@@ -1652,9 +1625,6 @@ const BRAND_FONT_STYLE_NAMES = (() => {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
 })();
 
-/** The width MiniProfile draws a page at (PageStylePicker's row). */
-const PAGE_DRAWING_WIDTH = 116;
-
 const styles = StyleSheet.create({
   // Business Name Font on a style that letters the name itself.
   fontOff: { opacity: 0.4 },
@@ -1674,22 +1644,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     justifyContent: 'flex-end',
   },
-  pageCard: { height: 200 },
-  // The style's page drawing, scaled up from the row's 116pt to the card's
-  // width and cropped to its top.
-  pageCardDrawing: { position: 'absolute', left: 0, top: 0, width: PAGE_DRAWING_WIDTH, transformOrigin: 'top left' },
-  pageCardCaption: {
-    position: 'absolute',
-    left: 12,
-    bottom: 12,
-    maxWidth: '60%',
-    paddingHorizontal: 12,
-    minHeight: 30,
-    justifyContent: 'center',
-    borderRadius: 100,
-    backgroundColor: 'rgba(20,16,15,0.72)',
-  },
-  pageCardCaptionText: { fontFamily: 'BakbakOne-Regular', fontSize: 12, color: '#FFFFFF' },
   previewBg: {
     ...StyleSheet.absoluteFill,
   },
