@@ -300,7 +300,7 @@ export default function ProviderLoyaltyCardScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[st.serviceName, { color: P.text }]}>Card is on</Text>
                   <Text style={[st.hint, { color: P.sub }]}>
-                    Off stops new stamps and hides it from your page. Rewards already earned still count.
+                    Off stops new stamps and hides it from your page.
                   </Text>
                 </View>
                 <Switch
