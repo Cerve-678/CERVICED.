@@ -529,7 +529,7 @@ export function ProfileStylePreview({
                       // Glaze: their About on the blush card beside their portrait.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
-                          <GlazeAbout portraitUri={portraitUri ?? portfolio?.[0]?.image_url} name={name} colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
+                          <GlazeAbout colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
                             {about ? (
                               <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
                             ) : lines(glaze.faint, [100, 92, 64])}
