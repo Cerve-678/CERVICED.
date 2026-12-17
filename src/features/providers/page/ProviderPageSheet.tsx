@@ -646,13 +646,13 @@ function ProviderPageSheetInner({
                   // the card that goes through their categories.
                   <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
                     {provider.aboutText?.trim() ? (
-                      <GlazeAbout portraitUri={provider.portraitUrl ?? glazePhotos[0]} name={provider.displayName} colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
-                        <GlazeAboutText text={provider.aboutText} chipUri={provider.portraitUrl ? glazePhotos[0] : glazePhotos[1]} colours={glaze} onCollapse={onAboutCollapse} />
+                      <GlazeAbout colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
+                        <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
                       </GlazeAbout>
                     ) : null}
                     <GlazeMenuCard
                       categories={glazeCategories}
-                      photoUri={glazePhotos[2]}
+                      photoUris={glazePhotos.slice(1)}
                       onSelect={(category) => {
                         onPickCategory?.(category);
                         onScrollToSection(servicesSectionRef.current);

@@ -524,16 +524,12 @@ export function GlazeAboutText({
   );
 }
 
-/** Their About on the blush card: the title, the words, their portrait beside. */
+/** Their About on the blush card: the title and the words, no picture beside them. */
 export function GlazeAbout({
-  portraitUri,
-  name,
   colours,
   title = null,
   children,
 }: {
-  portraitUri: string | null | undefined;
-  name: string;
   colours: GlazeColours;
   /** Their own name for the section (Branding → Layout), or null for "About me". */
   title?: string | null;
@@ -541,15 +537,8 @@ export function GlazeAbout({
 }) {
   return (
     <GlazeCard colour={colours.tile} style={styles.about}>
-      <View style={styles.aboutWords}>
-        <GlazeTitle section="about" custom={title} title={title ?? PAGE_SECTION_TITLES.about} ink={colours.ink} />
-        {children}
-      </View>
-      {portraitUri ? (
-        <View style={[styles.portrait, { backgroundColor: colours.card }]}>
-          <Image source={{ uri: portraitUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} accessibilityLabel={name} />
-        </View>
-      ) : null}
+      <GlazeTitle section="about" custom={title} title={title ?? PAGE_SECTION_TITLES.about} ink={colours.ink} />
+      {children}
     </GlazeCard>
   );
 }
@@ -577,15 +566,29 @@ export interface GlazeCategory {
   uri: string | null;
 }
 
+/** A phone standing beside the menu card, one of their photos on its screen. */
+export function GlazePhone({ uri, colours }: { uri: string; colours: Pick<GlazeColours, "tile"> }) {
+  return (
+    <View style={styles.phone} accessible={false} importantForAccessibility="no-hide-descendants">
+      <View style={[styles.phoneScreen, { backgroundColor: colours.tile }]}>
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} recyclingKey={uri} />
+        <View style={styles.phoneIsland} />
+        <View style={styles.phoneHome} />
+      </View>
+    </View>
+  );
+}
+
 /** "The menu": a card that flicks through their categories, beside a tall photo of theirs. */
 export function GlazeMenuCard({
   categories,
-  photoUri,
+  photoUris,
   onSelect,
   colours,
 }: {
   categories: readonly GlazeCategory[];
-  photoUri: string | undefined;
+  /** Their work photos for the phone beside the card; it shows the next as the card moves on. */
+  photoUris: readonly string[];
   /** Picks the category in the menu above and goes to it. */
   onSelect?: ((category: string) => void) | undefined;
   colours: GlazeColours;
@@ -600,7 +603,7 @@ export function GlazeMenuCard({
   };
   return (
     <View style={styles.menuRow}>
-      {photoUri ? <PhotoTile uri={photoUri} colour={colours.tile} style={styles.menuPhoto} /> : null}
+      {photoUris.length > 0 ? <GlazePhone uri={photoUris[index % photoUris.length]!} colours={colours} /> : null}
       <View style={[styles.menuCard, { backgroundColor: colours.card }]}>
         <View style={styles.menuHead}>
           <Text style={[styles.menuLabel, { color: colours.ink }]}>{tr("discover.page.glazeTheMenu")}</Text>
@@ -1090,17 +1093,18 @@ const styles = StyleSheet.create({
   dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16, marginBottom: 18 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   dotOn: { width: 16 },
-  about: { flexDirection: "row", gap: 12, paddingHorizontal: 18, paddingVertical: 22 },
-  aboutWords: { flex: 1 },
+  about: { paddingHorizontal: 18, paddingVertical: 22 },
   aboutText: { fontFamily: GLAZE_LIGHT, fontSize: 14.5, lineHeight: 22.5 },
   aboutMore: { alignSelf: "flex-start", marginTop: 10 },
   aboutMoreText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
   chip: { width: 30, height: 18, borderRadius: 6, overflow: "hidden", transform: [{ translateY: 3 }] },
-  portrait: { width: 104, height: 150, borderRadius: 16, overflow: "hidden", alignSelf: "flex-end" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tilePhoto: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, overflow: "hidden" },
   menuRow: { flexDirection: "row", gap: 6 },
-  menuPhoto: { flexBasis: 128, flexGrow: 0, height: 300 },
+  phone: { width: 128, height: 300, borderRadius: 30, padding: 5, backgroundColor: "#1E0F16", shadowColor: "#501428", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.18, shadowRadius: 14, elevation: 5 },
+  phoneScreen: { flex: 1, borderRadius: 25, overflow: "hidden", alignItems: "center", justifyContent: "space-between", paddingTop: 8, paddingBottom: 6 },
+  phoneIsland: { width: 40, height: 11, borderRadius: 6, backgroundColor: "#0B0508" },
+  phoneHome: { width: 44, height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.8)" },
   menuCard: { flex: 1, height: 300, borderRadius: 18, padding: 16 },
   menuHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   menuLabel: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 22 },
