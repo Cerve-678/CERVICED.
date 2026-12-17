@@ -4,6 +4,7 @@ import type { ProviderProfileData, ProviderProfileService } from './profileTypes
 import { toReleaseTime } from '../../utils/bookingHorizon';
 import { normalizeOwnSections } from './ownSections';
 import { normalizeSectionOrder } from './page/sectionOrder';
+import { normalizeSectionTitles } from './page/sectionTitles';
 
 /** Converts the database provider model into the client profile view model. */
 export function mapProviderProfileData(provider: ProviderWithServices): ProviderProfileData {
@@ -107,6 +108,7 @@ export function mapProviderProfileData(provider: ProviderWithServices): Provider
     backgroundImage: provider.background_image_url ?? null,
     profileTheme: provider.profile_theme ?? 'app',
     sectionOrder: normalizeSectionOrder(provider.section_order),
+    sectionTitles: normalizeSectionTitles(provider.section_titles),
     brandFont: provider.brand_font ?? null,
     categories,
     categoryDescriptions,

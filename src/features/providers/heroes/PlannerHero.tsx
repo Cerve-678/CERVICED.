@@ -9,9 +9,11 @@
 
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
-import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import type { PageSectionKey } from "../../../constants/pageStyles";
+import { sectionLabel, type SectionTitles } from "../page/sectionTitles";
 import { blend } from "../../../constants/providerThemes";
 import { onAccentInk } from "../ProfilePageStyle";
+import { tr } from "../../../i18n";
 
 /** The tabs Branding's preview shows, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
@@ -37,6 +39,7 @@ export function PlannerHero({
   details,
   tick,
   tabs,
+  sectionTitles,
 }: {
   name: string;
   /** What they do ("LASHES · BROWS"). */
@@ -54,6 +57,8 @@ export function PlannerHero({
   tick: React.ReactNode;
   /** Each tab's section and its jump; left out in the preview. */
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
+  /** The provider's own section names, for the links. */
+  sectionTitles?: SectionTitles | null | undefined;
 }) {
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   return (
@@ -72,7 +77,7 @@ export function PlannerHero({
         </View>
         <View style={styles.tabs}>
           {shown.map(({ key, onPress }, index) => {
-            const label = PAGE_SECTION_TITLES[key].toUpperCase();
+            const label = sectionLabel(sectionTitles, key).toUpperCase();
             const length = tabLength(label);
             const colour = blend(accent, "#FFFFFF", TAB_LIGHTEN[Math.min(index, TAB_LIGHTEN.length - 1)]!);
             return (
@@ -82,7 +87,7 @@ export function PlannerHero({
                 onPress={onPress}
                 activeOpacity={0.75}
                 accessibilityRole="button"
-                accessibilityLabel={`Go to ${PAGE_SECTION_TITLES[key]}`}
+                accessibilityLabel={tr("discover.page.goToA11y", { name: sectionLabel(sectionTitles, key) })}
                 accessibilityElementsHidden={!onPress}
                 importantForAccessibility={onPress ? "auto" : "no-hide-descendants"}
                 hitSlop={{ top: 2, bottom: 2, left: 10, right: 6 }}

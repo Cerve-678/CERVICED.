@@ -11,7 +11,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
-import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import type { PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
@@ -28,6 +28,7 @@ import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
 import { BulletinThankYou } from "../heroes/BulletinHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
+import { ownSectionTitle, sectionLabel } from "./sectionTitles";
 import { RevealOnScroll } from "./motion/RevealOnScroll";
 import { ExpandableAboutText } from "../ExpandableAboutText";
 import {
@@ -359,7 +360,7 @@ function ProviderPageSheetInner({
                         { color: infoTab === "about" ? OP.text : OP.sub },
                       ]}
                     >
-                      {tr('discover.profile.tab.about')}
+                      {ownSectionTitle(provider.sectionTitles, "about") ?? tr('discover.profile.tab.about')}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -379,7 +380,7 @@ function ProviderPageSheetInner({
                         { color: infoTab === "policy" ? OP.text : OP.sub },
                       ]}
                     >
-                      {tr('discover.profile.tab.policy')}
+                      {ownSectionTitle(provider.sectionTitles, "policies") ?? tr('discover.profile.tab.policy')}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1109,6 +1110,7 @@ function ProviderPageSheetInner({
       {pageStyle.jumpBar && pageStyle.jumpBarRuled ? (
         <RuledJumpBar
           sections={jumpTargets.map(({ key }) => key)}
+          titles={provider.sectionTitles}
           sheet={sheetColour}
           onJump={(section) => {
             Haptics.selectionAsync().catch(() => {});
@@ -1133,7 +1135,7 @@ function ProviderPageSheetInner({
               }}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel={tr('discover.page.goToA11y', { name: PAGE_SECTION_TITLES[key] })}
+              accessibilityLabel={tr('discover.page.goToA11y', { name: sectionLabel(provider.sectionTitles, key) })}
             >
               <Text
                 style={[styles.jumpBarText, { color: onAccentInk(adaptiveAccentColor).text }]}
@@ -1144,7 +1146,7 @@ function ProviderPageSheetInner({
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
               >
-                {PAGE_SECTION_TITLES[key].toUpperCase()}
+                {sectionLabel(provider.sectionTitles, key).toUpperCase()}
               </Text>
             </TouchableOpacity>
           ))}

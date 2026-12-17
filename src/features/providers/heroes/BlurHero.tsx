@@ -23,7 +23,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-
 import Svg, { Defs, FeGaussianBlur, Filter, Path, Text as SvgText } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
 import { HERO_PHOTO_LIMIT } from "../heroPhotos";
-import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import type { PageSectionKey } from "../../../constants/pageStyles";
+import { sectionLabel, type SectionTitles } from "../page/sectionTitles";
 import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
@@ -196,6 +197,7 @@ export function BlurHero({
   photoUris,
   onOpenPhoto,
   tabs,
+  sectionTitles,
   onBookNow,
   tick,
   details,
@@ -211,6 +213,8 @@ export function BlurHero({
   /** Opens the photo showing, by its place in `photoUris`. */
   onOpenPhoto?: ((index: number) => void) | undefined;
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
+  /** The provider's own section names, for the links. */
+  sectionTitles?: SectionTitles | null | undefined;
   /** Jumps to Services; left out on a link-only page, and then there's no "book". */
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
@@ -246,9 +250,9 @@ export function BlurHero({
       onPress={onPress}
       hitSlop={{ top: 8, bottom: 8 }}
       accessibilityRole="link"
-      accessibilityLabel={tr("discover.page.goToA11y", { name: PAGE_SECTION_TITLES[key] })}
+      accessibilityLabel={tr("discover.page.goToA11y", { name: sectionLabel(sectionTitles, key) })}
     >
-      <Text style={[styles.navText, { color: heroText }]}>{PAGE_SECTION_TITLES[key].toLowerCase()}</Text>
+      <Text style={[styles.navText, { color: heroText }]}>{sectionLabel(sectionTitles, key).toLowerCase()}</Text>
     </TouchableOpacity>
   );
   return (

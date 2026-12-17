@@ -41,6 +41,7 @@ import {
 import { collapseDuplicateSavedServices } from '../features/provider-registration/serviceDraft';
 import { serviceDescriptionsMatch, type ExpectedServiceDescription } from '../features/provider-registration/serviceDescriptionVerification';
 import { normalizeSectionOrder, type PageBlockKey } from '../features/providers/page/sectionOrder';
+import { normalizeSectionTitles, type SectionTitles } from '../features/providers/page/sectionTitles';
 import type { DbProvider, BusinessType, LogoFraming, ProviderBookingMode } from '../types/database';
 import {
   reconcileAddressReleasePolicy,
@@ -127,6 +128,8 @@ export interface ProviderRegistrationData {
   profileTheme: string; // encoded colour-theme key (see src/constants/providerThemes.ts)
   /** Branding → Layout: the provider's own section order; null follows the page style. */
   sectionOrder?: PageBlockKey[] | null;
+  /** Branding → Layout: the provider's own section names; null keeps the style's headings. */
+  sectionTitles?: SectionTitles | null;
   /** Branding → Business Name Font (providers.brand_font), read only so
    *  previews letter the name as the profile does. Branding saves it. */
   brandFont?: string | null;
@@ -1110,6 +1113,7 @@ export function providerRowToRegistrationData(
     accentColor: provider.accent_color || themeBrandingColours(provider.profile_theme).accentColor,
     profileTheme: provider.profile_theme || 'app',
     sectionOrder: normalizeSectionOrder(provider.section_order),
+    sectionTitles: normalizeSectionTitles(provider.section_titles),
     logo: provider.logo_url || null,
     logoFraming: provider.logo_framing ?? null,
     categories: catalogue.categories,
@@ -1369,6 +1373,7 @@ export async function patchCachedProviderBranding(
     backgroundImage: string | null;
     profileTheme: string;
     sectionOrder: PageBlockKey[] | null;
+    sectionTitles: SectionTitles | null;
   },
 ): Promise<void> {
   try {
@@ -1386,6 +1391,7 @@ export async function patchCachedProviderBranding(
       backgroundImage: branding.backgroundImage,
       profileTheme: branding.profileTheme,
       sectionOrder: branding.sectionOrder,
+      sectionTitles: branding.sectionTitles,
     };
     await AsyncStorage.setItem(`@provider_reg_data_${userId}`, JSON.stringify(updated));
   } catch (e) {

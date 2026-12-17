@@ -3,9 +3,11 @@
 // Branding → Layout: "Order of your page". The provider holds and drags the
 // sections of their page into their own order (owner, 2026-12-07). Sections a
 // style keeps in its top stay put, greyed, with a word on why. The order itself
-// is worked out in page/sectionOrder.ts.
+// is worked out in page/sectionOrder.ts. The ✎ on a row names its sections in
+// the provider's own words (owner, 2026-12-11; page/sectionTitles.ts), pinned
+// rows included: they can't move, but they can be renamed.
 
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -21,6 +23,8 @@ import {
   type PolicyPicturePlacement,
   type SectionRowKey,
 } from './page/sectionOrder';
+import { rowSections, type SectionTitles } from './page/sectionTitles';
+import { SectionNameSheet } from './SectionNameSheet';
 
 export interface SectionOrderColours {
   text: string;
@@ -88,6 +92,8 @@ export function SectionOrderCard({
   onChange,
   onReset,
   onDraggingChange,
+  titles = null,
+  onChangeTitles,
 }: {
   /** The resolved order, for display. */
   order: readonly PageBlockKey[];
@@ -102,6 +108,10 @@ export function SectionOrderCard({
   onReset: () => void;
   /** So the screen can stop scrolling while a row is carried. */
   onDraggingChange?: (dragging: boolean) => void;
+  /** The provider's own section names; null keeps the style's headings. */
+  titles?: SectionTitles | null;
+  /** Left out, the rows have no ✎. */
+  onChangeTitles?: (next: SectionTitles | null) => void;
 }): React.ReactElement {
   useTranslation();
   const pinned = useMemo(() => {
@@ -121,6 +131,29 @@ export function SectionOrderCard({
   useEffect(() => {
     onDraggingChange?.(dragging);
   }, [dragging, onDraggingChange]);
+  // The row whose sections are being named.
+  const [naming, setNaming] = useState<SectionRowKey | null>(null);
+  const namingSections = useMemo(() => (naming ? rowSections(naming) : []), [naming]);
+
+  /** The row's own names, under its name; null when it has none. */
+  const ownNames = (row: SectionRowKey): string | null => {
+    const names = rowSections(row).map(section => titles?.[section]).filter((name): name is string => !!name);
+    return names.length > 0 ? names.join(' · ') : null;
+  };
+  /** The ✎ for a row that has a section to name. */
+  const pencil = (row: SectionRowKey) => (onChangeTitles && rowSections(row).length > 0 ? (
+    <TouchableOpacity
+      testID={`section-rename-${row}`}
+      onPress={() => setNaming(row)}
+      activeOpacity={0.7}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={tr('providerProfile.sectionTitles.editA11y', { name: rowLabel(row, isLinkOnly) })}
+      style={styles.pencil}
+    >
+      <Ionicons name="pencil-outline" size={17} color={colours.accent} />
+    </TouchableOpacity>
+  ) : null);
 
   return (
     <View style={[styles.card, { backgroundColor: colours.card, borderColor: colours.border }]}>
@@ -128,14 +161,16 @@ export function SectionOrderCard({
       <Text style={[styles.help, { color: colours.sub }]}>{tr('providerProfile.sectionOrder.help')}</Text>
 
       {pinned.map(row => (
-        <View key={row} testID={`section-row-${row}`} style={[styles.row, styles.pinnedRow, { borderColor: colours.border }]}>
-          <View style={styles.rowText}>
+        <View key={row} testID={`section-row-${row}`} style={[styles.row, { borderColor: colours.border }]}>
+          <View style={[styles.rowText, styles.pinned]}>
             <Text style={[styles.rowName, { color: colours.text }]}>{rowLabel(row, isLinkOnly)}</Text>
+            {ownNames(row) ? <Text style={[styles.rowTag, { color: colours.sub }]} numberOfLines={1}>{ownNames(row)}</Text> : null}
             <Text style={[styles.rowTag, { color: colours.sub }]}>
               {row === 'policyPictures' ? tr('providerProfile.sectionOrder.pinnedStory') : tr('providerProfile.sectionOrder.pinnedTop')}
             </Text>
           </View>
-          <Ionicons name="lock-closed-outline" size={16} color={colours.sub} />
+          {pencil(row)}
+          <Ionicons name="lock-closed-outline" size={16} color={colours.sub} style={styles.pinned} />
         </View>
       ))}
 
@@ -156,7 +191,11 @@ export function SectionOrderCard({
               drag.getItemStyle(row),
             ]}
           >
-            <Text style={[styles.rowName, { color: colours.text }]}>{rowLabel(row, isLinkOnly)}</Text>
+            <View style={styles.rowText}>
+              <Text style={[styles.rowName, { color: colours.text }]}>{rowLabel(row, isLinkOnly)}</Text>
+              {ownNames(row) ? <Text style={[styles.rowTag, { color: colours.sub }]} numberOfLines={1}>{ownNames(row)}</Text> : null}
+            </View>
+            {pencil(row)}
             <Ionicons name="reorder-three-outline" size={22} color={colours.sub} />
           </Animated.View>
         );
@@ -169,6 +208,19 @@ export function SectionOrderCard({
             {tr('providerProfile.sectionOrder.reset', { style: styleName })}
           </Text>
         </TouchableOpacity>
+      ) : null}
+
+      {onChangeTitles && naming ? (
+        <SectionNameSheet
+          visible
+          sections={namingSections}
+          titles={titles}
+          onClose={() => setNaming(null)}
+          onSave={next => {
+            onChangeTitles(next);
+            setNaming(null);
+          }}
+        />
       ) : null}
     </View>
   );
@@ -194,7 +246,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     marginBottom: 8,
   },
-  pinnedRow: { opacity: 0.6 },
+  pinned: { opacity: 0.6 },
+  pencil: { paddingHorizontal: 10, paddingVertical: 4 },
   carriedRow: {
     zIndex: 2,
     shadowColor: '#000000',

@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from "./ProfileHeroBackdrop";
 import { useSheetTop } from "./page/useSheetTop";
 import type { CustomPartKey } from "../../constants/customPageStyle";
-import { getPageStyle, PAGE_SECTION_TITLES, policyPicturePlacement, withTitleFont, type PageSectionKey } from "../../constants/pageStyles";
+import { getPageStyle, policyPicturePlacement, withTitleFont, type PageSectionKey } from "../../constants/pageStyles";
 import { letterName } from "../../constants/nameCase";
 import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
@@ -86,6 +86,7 @@ import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
 import { AboutWithPortrait } from "./page/AboutPortrait";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./page/sectionOrder";
+import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
@@ -177,6 +178,9 @@ export interface ProfileStylePreviewProps {
   /** Branding → Layout: the provider's order of their sections as they drag
    *  it. Null (the default) follows the page style. */
   sectionOrder?: readonly PageBlockKey[] | null;
+  /** Branding → Layout: the provider's own section names as they type them.
+   *  Null (the default) keeps the style's headings. */
+  sectionTitles?: SectionTitles | null;
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
@@ -240,6 +244,7 @@ export function ProfileStylePreview({
   children,
   afterPortfolio,
   sectionOrder = null,
+  sectionTitles = null,
   editParts,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -314,7 +319,8 @@ export function ProfileStylePreview({
     highlightColors: highlight,
     squareCards,
     pageStyle,
-  }), [OP.text, OP.sub, OP.border, OP.sep, OP.bg, cardBg, accent, blurTint, blurIntensity, highlight[0], squareCards, pageStyle]); // eslint-disable-line react-hooks/exhaustive-deps
+    sectionTitles,
+  }), [OP.text, OP.sub, OP.border, OP.sep, OP.bg, cardBg, accent, blurTint, blurIntensity, highlight[0], squareCards, pageStyle, sectionTitles]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const page = sheetInk(OP.bg);
   const sheetAccent = accentOnSheet(accent, OP.bg);
@@ -506,10 +512,10 @@ export function ProfileStylePreview({
         <LinearGradient colors={highlight} style={StyleSheet.absoluteFill} />
         <View style={[styles.tabs, { borderBottomColor: OP.border }]}>
           <View style={[styles.tab, { borderBottomColor: accent, borderBottomWidth: 2 }]}>
-            <Text style={[styles.tabText, { color: OP.text }]}>{tr('discover.profile.tab.about')}</Text>
+            <Text style={[styles.tabText, { color: OP.text }]}>{ownSectionTitle(sectionTitles, 'about') ?? tr('discover.profile.tab.about')}</Text>
           </View>
           <View style={styles.tab}>
-            <Text style={[styles.tabText, { color: OP.sub }]}>{tr('discover.profile.tab.policy')}</Text>
+            <Text style={[styles.tabText, { color: OP.sub }]}>{ownSectionTitle(sectionTitles, 'policies') ?? tr('discover.profile.tab.policy')}</Text>
           </View>
         </View>
         {aboutBody(OP.text, OP.sep)}
@@ -916,6 +922,7 @@ export function ProfileStylePreview({
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
+            sectionTitles={sectionTitles}
             pickedNameFont={pickedNameFont(pageStyle, brandFont)}
             name={name}
             kicker={kicker}
@@ -1036,13 +1043,13 @@ export function ProfileStylePreview({
             <PagePattern pattern={pageStyle.pagePattern} accent={accent} onDark={isDarkColor(OP.bg)} style={styles.sheetPattern} />
           ) : null}
           {pageStyle.jumpBar && pageStyle.jumpBarRuled ? (
-            <RuledJumpBar sections={jumpKeys} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} />
+            <RuledJumpBar sections={jumpKeys} titles={sectionTitles} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} />
           ) : pageStyle.jumpBar ? (
             <View style={[styles.jumpBar, { backgroundColor: accent }, squareCards && styles.square]}>
               {jumpKeys.map(key => (
                 <View key={key} style={styles.jumpItem}>
                   <Text style={[styles.jumpText, { color: onAccentInk(accent).text }]} numberOfLines={1}>
-                    {PAGE_SECTION_TITLES[key].toUpperCase()}
+                    {sectionLabel(sectionTitles, key).toUpperCase()}
                   </Text>
                 </View>
               ))}

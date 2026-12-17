@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { ComponentProps } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -14,32 +14,42 @@ import { SlideUpOnMount } from './SlideUpOnMount';
  * in. The chat's "⋯" menu (both hats) and the People you follow sheet use the
  * same card, so they look like the booking detail's menu.
  *
- * Tapping the backdrop, or the Android back button, calls `onClose`.
+ * Tapping the backdrop, or the Android back button, calls `onClose`. With
+ * `avoidKeyboard`, a card that holds a text box rises above the keyboard.
  */
 export function FloatingSheet({
   visible,
   onClose,
   children,
+  avoidKeyboard = false,
 }: {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  avoidKeyboard?: boolean;
 }) {
   const { palette: P, isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
+  const backdrop = (
+    <Pressable style={styles.backdrop} onPress={onClose}>
+      <SlideUpOnMount>
+        <Pressable
+          style={[styles.card, { backgroundColor: P.surfaceRaised, marginBottom: Math.max(insets.bottom, 10) }]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={[styles.handle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)' }]} />
+          {children}
+        </Pressable>
+      </SlideUpOnMount>
+    </Pressable>
+  );
   return (
     <Modal visible={visible} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <SlideUpOnMount>
-          <Pressable
-            style={[styles.card, { backgroundColor: P.surfaceRaised, marginBottom: Math.max(insets.bottom, 10) }]}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <View style={[styles.handle, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)' }]} />
-            {children}
-          </Pressable>
-        </SlideUpOnMount>
-      </Pressable>
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          {backdrop}
+        </KeyboardAvoidingView>
+      ) : backdrop}
     </Modal>
   );
 }
@@ -106,6 +116,7 @@ export function FloatingActionSheet({
 const styles = StyleSheet.create({
   // The 10pt side gap is the backdrop's padding, so on an iPad the card can
   // centre at the column's width instead of pinning to the left margin.
+  fill: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end', paddingHorizontal: 10 },
   card: { ...readableSheet, borderRadius: 28, padding: 18 },
   handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },

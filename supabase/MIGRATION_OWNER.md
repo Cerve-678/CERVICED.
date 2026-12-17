@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-17 (own section names)
+
+20261217130000_providers_section_titles.sql: adds `providers.section_titles jsonb` (NULL = the style's headings) and `provider_section_titles_valid(jsonb)` (IMMUTABLE, search_path public, pg_temp, not SECURITY DEFINER) behind `providers_section_titles_check`: the nine renamable sections only, one line of 1–30 characters, no controls or direction marks. Applied on the owner's "merge" via `supabase db query --linked -f` from the main folder after a forced-rollback dry run; live max was 20261217120000. Verified: ledger at 20261217130000, check validated, grants table-wide as `section_order`, 3,499 providers with no names. Lock released.
+
 ### APPLIED 2026-12-16 (heart a chat message)
 
 20261216120000_chat_message_heart.sql: adds `provider_messages.hearted_at` (NULL = not hearted) and `set_provider_message_heart(uuid, boolean)` (SECURITY DEFINER, search_path public, pg_temp, authenticated only), which refuses a signed-out caller, anyone outside the chat, the message's own sender, and a chat where either has blocked the other ("You can't send messages in this conversation."). No trigger fires on it, so a heart sends no notification and leaves the chat list and unread counts alone. The table stays SELECT-only. Live max `20261215130000` when written and re-checked immediately before applying; no lock held. A forced-rollback dry run on live returned DRYRUN_OK (hearted, re-heart keeps first time, un-heart, own/outsider/signed-out refused, no notification, chat row unchanged, grants right). Applied 2026-12-16 on the owner's "apply nd merge", via the Supabase MCP in one transaction with its ledger row; file md5 `2f15bcab…`. Verified live: version recorded (live max), column present, function SECURITY DEFINER with search_path public, pg_temp, executable by authenticated not anon, still one (SELECT) policy, 0 hearted rows. `supabase/tests/database/chat_message_heart.sql` pins it in CI. Lock released.

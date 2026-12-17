@@ -26,6 +26,7 @@ import { ProviderPageSheet } from '../../features/providers/page/ProviderPageShe
 import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { buildProviderPagePalette } from '../../features/providers/page/providerPagePalette';
 import { normalizeSectionOrder } from '../../features/providers/page/sectionOrder';
+import { normalizeSectionTitles } from '../../features/providers/page/sectionTitles';
 import { SAMPLE_OPENING_HOURS, SAMPLE_REVIEWS, samplePageProvider } from './samplePageProvider';
 
 /** The page is drawn at phone width, as the app draws it. */
@@ -46,12 +47,17 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const customParam = params?.get('custom') ?? null;
   // ?motion=cat: a moving background, drawn in the layers the client profile draws it in.
   const motionParam = params?.get('motion') ?? null;
+  // ?titles=services:The Menu|reviews:Kind Words: the provider's own section names.
+  const titlesParam = params?.get('titles') ?? null;
   const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
     const sample = samplePageProvider(pageStyleKey);
     return {
       ...sample,
       sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null),
+      sectionTitles: normalizeSectionTitles(titlesParam
+        ? Object.fromEntries(titlesParam.split('|').map(pair => [pair.slice(0, pair.indexOf(':')), pair.slice(pair.indexOf(':') + 1)]))
+        : null),
       ...(fontParam ? { brandFont: fontParam } : {}),
       // ?top=object on style=custom: Custom with that top.
       ...(pageStyleKey === 'custom' && (customParam || topParam)
@@ -59,7 +65,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
         : {}),
       ...(nameParam ? { displayName: nameParam } : {}),
     };
-  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam]);
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam]);
   const motion = motionKey ?? parseThemeKey(provider.profileTheme).motion;
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const heroColours = provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg];
