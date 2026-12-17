@@ -45,6 +45,8 @@ describe('section names: keeping what was typed', () => {
     // An emoji is one character, not two.
     expect(Array.from(cleanSectionTitle('💅'.repeat(31)))).toHaveLength(30);
     expect(cleanSectionTitle(42)).toBe('');
+    // No controls or invisible direction marks, which the database refuses too.
+    expect(cleanSectionTitle('The\u0000 Menu\u202E')).toBe('The Menu');
   });
 
   it('reads only sections that can be renamed, and no names as null', () => {

@@ -8,8 +8,8 @@
 -- grants are table-wide, so the column takes them as section_order did.
 --
 -- The check keeps it to what the app writes: an object whose keys are the
--- sections that can be renamed and whose values are text of 1 to 30
--- characters.
+-- sections that can be renamed and whose values are one line of 1 to 30
+-- characters, with no control characters or direction marks.
 
 BEGIN;
 
@@ -27,6 +27,8 @@ AS $$
       WHERE e.key NOT IN ('about', 'policies', 'services', 'reviews', 'hours', 'contact', 'portfolio', 'info', 'policyPages')
          OR jsonb_typeof(e.value) <> 'string'
          OR char_length(btrim(e.value #>> '{}')) NOT BETWEEN 1 AND 30
+         -- Controls (a new line, a tab) and the marks that flip text direction.
+         OR (e.value #>> '{}') ~ '[[:cntrl:]\u202A-\u202E\u2066-\u2069]'
     )
   );
 $$;

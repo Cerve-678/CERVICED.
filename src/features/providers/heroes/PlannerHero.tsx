@@ -13,6 +13,7 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { sectionLabel, type SectionTitles } from "../page/sectionTitles";
 import { blend } from "../../../constants/providerThemes";
 import { onAccentInk } from "../ProfilePageStyle";
+import { tr } from "../../../i18n";
 
 /** The tabs Branding's preview shows, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
@@ -86,7 +87,7 @@ export function PlannerHero({
                 onPress={onPress}
                 activeOpacity={0.75}
                 accessibilityRole="button"
-                accessibilityLabel={`Go to ${sectionLabel(sectionTitles, key)}`}
+                accessibilityLabel={tr("discover.page.goToA11y", { name: sectionLabel(sectionTitles, key) })}
                 accessibilityElementsHidden={!onPress}
                 importantForAccessibility={onPress ? "auto" : "no-hide-descendants"}
                 hitSlop={{ top: 2, bottom: 2, left: 10, right: 6 }}

@@ -34,11 +34,15 @@ export function isRenamableSection(value: unknown): value is RenamableSection {
 /** Each renamed section's name. A section left out keeps the style's heading. */
 export type SectionTitles = Partial<Record<RenamableSection, string>>;
 
+/** Characters that would garble a heading: controls, and the invisible marks
+ *  that flip text direction. The database refuses them too. */
+const UNSAFE_CHARACTERS = /[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu;
+
 /** A typed name made safe to keep: one line, no spaces at either end, at most
  *  30 characters (counted as the eye sees them, so an emoji is one). */
 export function cleanSectionTitle(raw: unknown): string {
   if (typeof raw !== 'string') return '';
-  const oneLine = raw.replace(/\s+/g, ' ').trim();
+  const oneLine = raw.replace(/\s+/g, ' ').replace(UNSAFE_CHARACTERS, '').trim();
   return Array.from(oneLine).slice(0, SECTION_TITLE_MAX_LENGTH).join('').trim();
 }
 
