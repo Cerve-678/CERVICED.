@@ -658,7 +658,7 @@ function ProviderPageSheetInner({
                   // the card that goes through their categories.
                   <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
                     {provider.aboutText?.trim() ? (
-                      <GlazeAbout portraitUri={provider.portraitUrl} name={provider.displayName} colours={glaze}>
+                      <GlazeAbout portraitUri={provider.portraitUrl} name={provider.displayName} colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
                         <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
                       </GlazeAbout>
                     ) : null}
@@ -881,7 +881,7 @@ function ProviderPageSheetInner({
           </SectionFrame>
         ) : glaze ? (
           // Glaze: the menu in its outlined panel, the tabs as its title.
-          <GlazePanel colours={glaze}>
+          <GlazePanel colours={glaze} label={sectionLabel(provider.sectionTitles, "services")}>
             {!takingBookings && closureReason ? (
               <Text style={[styles.glazeClosed, { color: glaze.soft }]}>
                 {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
@@ -985,7 +985,7 @@ function ProviderPageSheetInner({
       // then the band booking the next free time.
       <View ref={reviewsSectionRef} collapsable={false} style={styles.glazeReviews}>
         {isLinkOnly ? null : (
-          <GlazeReviews reviews={reviews} loading={reviewsLoading} colours={glaze} onSeeAll={onOpenReviews} />
+          <GlazeReviews reviews={reviews} loading={reviewsLoading} colours={glaze} onSeeAll={onOpenReviews} title={ownSectionTitle(provider.sectionTitles, "reviews")} />
         )}
         {instagramHandle(provider.instagram ?? "") ? (
           <GlazeTagMe

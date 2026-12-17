@@ -529,7 +529,7 @@ export function ProfileStylePreview({
                       // Glaze: their About on the blush card beside their portrait.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
-                          <GlazeAbout portraitUri={portraitUri} name={name} colours={glaze}>
+                          <GlazeAbout portraitUri={portraitUri} name={name} colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
                             {about ? (
                               <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
                             ) : lines(glaze.faint, [100, 92, 64])}
@@ -902,7 +902,7 @@ export function ProfileStylePreview({
       if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
       if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
       // Glaze: the menu in its outlined panel, as on the profile.
-      if (glaze) return <GlazePanel colours={glaze}>{list}</GlazePanel>;
+      if (glaze) return <GlazePanel colours={glaze} label={sectionLabel(sectionTitles, "services")}>{list}</GlazePanel>;
       return list;
       })()}
       </View>
@@ -926,7 +926,7 @@ export function ProfileStylePreview({
         {glaze ? (
           // Glaze: the reviews on their pale card, the title inside it.
           <GlazeCard colour={glaze.card} style={styles.glazeReviews}>
-            <GlazeTitle section="reviews" custom={null} title="Reviews" ink={glaze.ink} />
+            <GlazeTitle section="reviews" custom={ownSectionTitle(sectionTitles, "reviews")} title={sectionLabel(sectionTitles, "reviews")} ink={glaze.ink} />
             <View style={styles.glazeReviewRow}>
               {[0, 1].map(index => (
                 <View key={index} style={[styles.glazeReview, { backgroundColor: glaze.white }]}>
@@ -953,7 +953,7 @@ export function ProfileStylePreview({
     ...(glaze ? {
       hoursContact: zone("surface", "Sections", (
         <View style={styles.tonalBlock}>
-          <GlazeFoot name={name} location={location} links={[]} hours={[]} colours={glaze} onMessage={noop} />
+          <GlazeFoot name={name} location={location} links={[]} hours={[]} colours={glaze} onMessage={noop} contactTitle={ownSectionTitle(sectionTitles, "contact")} hoursTitle={ownSectionTitle(sectionTitles, "hours")} />
         </View>
       )),
     } : {}),

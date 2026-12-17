@@ -682,7 +682,18 @@ export const ProviderGlazeFoot = React.memo(function ProviderGlazeFoot({
       },
     }));
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
-  return <GlazeFoot name={name} location={contact.location} links={links} hours={runs} colours={glazeColoursOf(palette)} onMessage={onGetInTouch} />;
+  return (
+    <GlazeFoot
+      name={name}
+      location={contact.location}
+      links={links}
+      hours={runs}
+      colours={glazeColoursOf(palette)}
+      onMessage={onGetInTouch}
+      contactTitle={ownSectionTitle(palette.sectionTitles, "contact")}
+      hoursTitle={ownSectionTitle(palette.sectionTitles, "hours")}
+    />
+  );
 });
 
 /**
@@ -1508,6 +1519,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         <View>
           <GlazeBoard
             name={glaze?.name ?? ""}
+            title={ownSectionTitle(palette.sectionTitles, "portfolio")}
             looks={items.map(item => {
               const serviceName = item.service_id ? bookLook?.names[item.service_id] : undefined;
               const serviceId = item.service_id;

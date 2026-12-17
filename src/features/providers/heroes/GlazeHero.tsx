@@ -420,11 +420,11 @@ export function GlazeCard({ colour, style, children }: { colour: string; style?:
 }
 
 /** The menu's panel: the pale card with a fine outline, as the reference's shop shelf. */
-export function GlazePanel({ colours, style, children }: { colours: GlazeColours; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+export function GlazePanel({ colours, style, label, children }: { colours: GlazeColours; style?: StyleProp<ViewStyle>; label?: string; children: React.ReactNode }) {
   return (
     <View style={[styles.panel, { backgroundColor: colours.card, borderColor: colours.line }, style]}>
       {/* Its tabs stand in for a title, so screen readers hear the section's name here. */}
-      <View accessible accessibilityRole="header" accessibilityLabel={PAGE_SECTION_TITLES.services} style={styles.panelTitle} />
+      <View accessible accessibilityRole="header" accessibilityLabel={label ?? PAGE_SECTION_TITLES.services} style={styles.panelTitle} />
       {children}
     </View>
   );
@@ -537,17 +537,20 @@ export function GlazeAbout({
   portraitUri,
   name,
   colours,
+  title = null,
   children,
 }: {
   portraitUri: string | null | undefined;
   name: string;
   colours: GlazeColours;
+  /** Their own name for the section (Branding → Layout), or null for "About me". */
+  title?: string | null;
   children: React.ReactNode;
 }) {
   return (
     <GlazeCard colour={colours.tile} style={styles.about}>
       <View style={styles.aboutWords}>
-        <GlazeTitle section="about" custom={null} title={PAGE_SECTION_TITLES.about} ink={colours.ink} />
+        <GlazeTitle section="about" custom={title} title={title ?? PAGE_SECTION_TITLES.about} ink={colours.ink} />
         {children}
       </View>
       {portraitUri ? (
@@ -752,8 +755,11 @@ export function GlazeBoard({
   colours,
   onOpen,
   bookable,
+  title = null,
 }: {
   name: string;
+  /** Their own name for the section, or null for "the moodboard". */
+  title?: string | null;
   looks: readonly GlazeLook[];
   colours: GlazeColours;
   onOpen?: ((index: number) => void) | undefined;
@@ -770,7 +776,7 @@ export function GlazeBoard({
   return (
     <GlazeCard colour={colours.tile} style={styles.board}>
       <View style={styles.boardHead}>
-        <Text accessibilityRole="header" style={[styles.boardTitle, { color: colours.ink }]}>{tr("discover.page.glazeMoodboard")}</Text>
+        <Text accessibilityRole="header" accessibilityLabel={title ?? PAGE_SECTION_TITLES.portfolio} style={[styles.boardTitle, { color: colours.ink }]}>{title ?? tr("discover.page.glazeMoodboard")}</Text>
         {first ? (
           <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1}>
             {tr("discover.page.glazeLooksBy")} <Text style={styles.titleItalic}>{first}</Text>
@@ -854,11 +860,14 @@ export function GlazeReviews({
   loading,
   colours,
   onSeeAll,
+  title = null,
 }: {
   reviews: readonly GlazeReview[];
   loading: boolean;
   colours: GlazeColours;
   onSeeAll: () => void;
+  /** Their own name for the section, or null for "what they said". */
+  title?: string | null;
 }) {
   const list = useRef<FlatList<GlazeReview>>(null);
   const [at, setAt] = useState(0);
@@ -871,7 +880,7 @@ export function GlazeReviews({
   return (
     <GlazeCard colour={colours.card} style={styles.reviews}>
       <View style={styles.reviewsHead}>
-        <GlazeTitle section="reviews" custom={null} title={PAGE_SECTION_TITLES.reviews} ink={colours.ink} />
+        <GlazeTitle section="reviews" custom={title} title={title ?? PAGE_SECTION_TITLES.reviews} ink={colours.ink} />
         {shown.length > 1 ? (
           <View style={styles.reviewsArrows}>
             <TouchableOpacity onPress={() => go(-1)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr("common.back")} hitSlop={6} style={[styles.round, { borderColor: colours.line }]}>
@@ -1014,6 +1023,8 @@ export function GlazeFoot({
   hours,
   colours,
   onMessage,
+  contactTitle = null,
+  hoursTitle = null,
 }: {
   name: string;
   location: string;
@@ -1021,6 +1032,9 @@ export function GlazeFoot({
   hours: readonly OpeningHoursRun[];
   colours: GlazeColours;
   onMessage: () => void;
+  /** Their own names for Contact and Hours, or null for the style's. */
+  contactTitle?: string | null;
+  hoursTitle?: string | null;
 }) {
   const nameCase = useHeroNameCase();
   const [width, setWidth] = useState(0);
@@ -1029,7 +1043,7 @@ export function GlazeFoot({
   const word = letterName(name.trim(), "lower", nameCase);
   return (
     <GlazeCard colour={colours.card} style={styles.foot}>
-      <GlazeTitle section="contact" custom={null} title={tr("discover.page.tonalContact")} ink={colours.ink} />
+      <GlazeTitle section="contact" custom={contactTitle} title={contactTitle ?? tr("discover.page.tonalContact")} ink={colours.ink} />
       <View style={styles.footCols}>
         {links.length > 0 ? (
           <View style={styles.footCol}>
@@ -1042,7 +1056,7 @@ export function GlazeFoot({
         ) : null}
         {hours.length > 0 ? (
           <View style={styles.footCol}>
-            <Text style={[styles.footHead, { color: colours.ink }]}>{tr("discover.page.tonalHours")}</Text>
+            <Text style={[styles.footHead, { color: colours.ink }]}>{hoursTitle ?? tr("discover.page.tonalHours")}</Text>
             {hours.map(run => (
               <Text key={run.label} style={[styles.footLine, { color: colours.ink }]}>
                 {`${run.label}\n${run.isOpen ? run.hours : tr("discover.profile.closed")}`}

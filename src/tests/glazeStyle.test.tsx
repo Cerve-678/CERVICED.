@@ -14,7 +14,9 @@ import {
   GLAZE_NAME,
   GLAZE_REGULAR,
   GLAZE_TITLES,
+  GlazeAbout,
   GlazeBoard,
+  GlazeFoot,
   GlazeHero,
   GlazeMenuCard,
   GlazeTiles,
@@ -137,6 +139,16 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.getByText('they said')).toBeTruthy();
     render(<GlazeTitle section="reviews" custom="Kind words" title="Kind words" ink="#6E1F3F" />);
     expect(screen.getByText('Kind words')).toBeTruthy();
+  });
+
+  it('uses their own names for sections (Branding → Layout) in place of its own', () => {
+    const colours = glazeColours('#6E1F3F', '#F6DDE3');
+    render(<GlazeAbout portraitUri={null} name="Saffi" colours={colours} title="Hi, I'm Saffi">{null}</GlazeAbout>);
+    expect(screen.getByText("Hi, I'm Saffi")).toBeTruthy();
+    expect(screen.queryByText('About me')).toBeNull();
+    render(<GlazeFoot name="Saffi" location="Leeds" links={[]} hours={[{ label: 'Monday', isOpen: true, hours: '9am - 5pm' } as never]} colours={colours} onMessage={jest.fn()} contactTitle="Say hi" hoursTitle="When I'm in" />);
+    expect(screen.getByText('Say hi')).toBeTruthy();
+    expect(screen.getByText("When I'm in")).toBeTruthy();
   });
 
   it('puts forward the first service on the menu, and reads its photo', () => {
