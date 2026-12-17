@@ -5,6 +5,7 @@ import {
   listingMatchScore,
   listingQueryTerms,
   filtersAllowDirectoryListings,
+  listingMenuPhrases,
   listingCategoryLabel,
   listingInitial,
   listingInstagramUrl,
@@ -47,12 +48,45 @@ describe('filtersAllowDirectoryListings', () => {
     expect(filtersAllowDirectoryListings(perCard)).toBe(true);
   });
 
+  it('keeps them under a price band, which their menus answer', () => {
+    expect(filtersAllowDirectoryListings({ priceRange: { min: 0, max: 30 } })).toBe(true);
+  });
+
   it.each([
     ['rating', { rating: 4 }],
     ['availability', { availableOnly: true }],
-    ['price', { priceRange: { min: 0, max: 30 } }],
+    ['rating with a price band', { rating: 4, priceRange: { min: 0, max: 30 } }],
   ])('drops them once a %s filter is on', (_label, filters) => {
     expect(filtersAllowDirectoryListings(filters)).toBe(false);
+  });
+});
+
+describe('listingMenuPhrases', () => {
+  it('turns each chip into the words a menu service has to start', () => {
+    expect(listingMenuPhrases(['Knotless braids'])).toEqual([['knotless', 'braid']]);
+    expect(listingMenuPhrases(['Russian volume lashes'])).toEqual([['russian', 'volume', 'lash']]);
+  });
+
+  it('splits a compound chip into alternatives', () => {
+    expect(listingMenuPhrases(['Silk press / blowout'])).toEqual([['silk', 'press'], ['blowout']]);
+  });
+
+  it('adds the shop wording a chip does not use, once each', () => {
+    expect(listingMenuPhrases(['Acrylic sets', 'Acrylic sets'])).toEqual([['acrylic', 'set'], ['acrylic']]);
+    expect(listingMenuPhrases(['Gel manicure'])).toEqual([
+      ['gel', 'manicure'], ['gel', 'polish'], ['shellac'], ['gel', 'nail'],
+    ]);
+  });
+
+  it('never asks the database for more than it reads', () => {
+    const chips = Array.from({ length: 30 }, (_, i) => `chip${i} one two three four five six seven ${'x'.repeat(60)}`);
+    const phrases = listingMenuPhrases(chips);
+    expect(phrases).toHaveLength(20);
+    expect(phrases.every(words => words.length <= 6 && words.every(w => w.length <= 40))).toBe(true);
+  });
+
+  it('asks nothing when no chip is chosen', () => {
+    expect(listingMenuPhrases([])).toEqual([]);
   });
 });
 

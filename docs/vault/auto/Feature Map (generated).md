@@ -12,7 +12,7 @@ Curated: [[Address Release]] · **185 files**
 - `src/services/database/addressRelease.ts` _(94)_
 - `src/screens/provider/InfoRegScreen.tsx` _(88)_
 - `src/services/providerRegistrationService.ts` _(71)_
-- `src/types/supabase.ts` _(63)_
+- `src/types/supabase.ts` _(64)_
 - `src/screens/client/CartScreen.tsx` _(56)_
 - `src/components/AddressPicker.tsx` _(52)_
 - `src/screens/client/ProviderChatScreen.tsx` _(49)_
@@ -78,7 +78,7 @@ Curated: [[Payments]] · **285 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
-- `src/types/supabase.ts` _(172)_
+- `src/types/supabase.ts` _(175)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
 - `src/features/bookings/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
@@ -116,7 +116,7 @@ Curated: [[Booking Flow]] · **557 files**
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
-- `src/types/supabase.ts` _(303)_
+- `src/types/supabase.ts` _(311)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/database/bookings.ts` _(234)_
@@ -151,7 +151,7 @@ Curated: [[Notifications]] · **268 files**
 - `supabase/notification_recipient_role.sql` _(91)_
 - `src/screens/provider/ProviderPromotionsScreen.tsx` _(86)_
 - `supabase/provider_reminder_jobs.sql` _(86)_
-- `src/types/supabase.ts` _(73)_
+- `src/types/supabase.ts` _(74)_
 - `src/i18n/catalogs/en/shared.ts` _(62)_
 - `src/i18n/catalogs/es/shared.ts` _(61)_
 - `src/i18n/catalogs/fr/shared.ts` _(61)_
@@ -260,7 +260,7 @@ Curated: [[Booking Flow]] · **329 files**
 - `src/i18n/catalogs/de/clientBooking.ts` _(105)_
 - `src/i18n/catalogs/fr/clientBooking.ts` _(105)_
 - `src/services/database/edgeFunctions.ts` _(97)_
-- `src/types/supabase.ts` _(94)_
+- `src/types/supabase.ts` _(97)_
 - `src/screens/provider/PoliciesScreen.tsx` _(90)_
 - `supabase/fix_reschedule_requests_orphaned_on_cancellation.sql` _(81)_
 - `supabase/fix_group_reschedule_notification_dedup.sql` _(72)_

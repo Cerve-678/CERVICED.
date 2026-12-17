@@ -4,7 +4,7 @@ import { filtersAllowLinkOnly, type LinkOnlyFilterInput } from './linkOnlySearch
 import { ALL_SERVICE_TYPE_OPTS } from '../business-details/options';
 import { tr } from '../../i18n/translate';
 import { parseSearchQuery } from '../../utils/searchQuery';
-import { tokenize, tokensSimilar } from '../../utils/fuzzyMatch';
+import { specialityWordLists, tokenize, tokensSimilar } from '../../utils/fuzzyMatch';
 
 /**
  * Directory listings: businesses imported from public directories that
@@ -12,7 +12,9 @@ import { tokenize, tokensSimilar } from '../../utils/fuzzyMatch';
  * in Search as "Not on CERVICED yet" cards, after every bookable provider,
  * and each opens a read-only listing page whose buttons go to the business's
  * own page and Instagram. Nothing about them is bookable in the app, so they
- * carry no logo, rating, prices or availability.
+ * carry no logo, rating or availability. Many have the service menu read
+ * from their own booking page (listing_menus / listing_services), which the
+ * Speciality and Price filters use; see listingMenuPhrases.
  */
 
 /** The letter on a listing's grey placeholder logo: the first letter or
@@ -24,14 +26,17 @@ export function listingInitial(name: string): string {
 }
 
 /**
- * Whether listings can show under the current Search filters: the same ones
- * a link-only provider can (category, speciality, area). Speciality, city
- * and distance are then judged card by card, against each listing's parsed
- * specialities (listingSpecialities), area text and map point, so a listing
- * with no point drops out of a Distance filter like a provider would.
+ * Whether listings can show under the current Search filters: the ones a
+ * link-only provider can (category, speciality, area), plus Price, which a
+ * listing's menu answers. Speciality, price, city and distance are then
+ * judged card by card: speciality against its parsed specialities
+ * (listingSpecialities) or its menu, price against its menu (a listing with
+ * no menu drops out, like a provider with no prices), area against its text
+ * and map point.
  */
 export function filtersAllowDirectoryListings(filters: LinkOnlyFilterInput): boolean {
-  return filtersAllowLinkOnly(filters);
+  const { priceRange: _priceRange, ...rest } = filters;
+  return filtersAllowLinkOnly(rest);
 }
 
 /** Import words that name a trade or a kind of shop, not something done. */
@@ -120,6 +125,40 @@ const LISTING_WORDING_ALIASES: [RegExp, string][] = [
   [/\bacrylics?\b/i, 'Acrylic sets'],
   [/^(?:gel nails|gel polish|shellac(?: manicure| nails)?)$/i, 'Gel manicure'],
 ];
+
+/** Shop wording a chip doesn't use, for matching listings' menus: a menu
+ *  says "Acrylic full set" or "Acrylic nails", the chip "Acrylic sets". */
+const MENU_WORDING_ALIASES: Record<string, string[]> = {
+  'acrylic sets': ['acrylic'],
+  'gel manicure': ['gel polish', 'shellac', 'gel nails'],
+};
+
+/**
+ * The chosen Speciality chips as the word lists listing_ids_matching_menu
+ * looks for in listings' service menus: any list whose words all start words
+ * in one service's name or section is a match.
+ */
+export function listingMenuPhrases(chips: string[]): string[][] {
+  const out: string[][] = [];
+  const seen = new Set<string>();
+  for (const chip of chips) {
+    const labels = [chip, ...(MENU_WORDING_ALIASES[chip.trim().toLowerCase()] ?? [])];
+    for (const all of labels.flatMap(specialityWordLists)) {
+      // The database reads at most 20 phrases of 6 words (40 letters each).
+      const words = all.slice(0, MENU_PHRASE_MAX_WORDS).map(word => word.slice(0, MENU_WORD_MAX_LETTERS));
+      const key = words.join(' ');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(words);
+      if (out.length === MENU_MAX_PHRASES) return out;
+    }
+  }
+  return out;
+}
+
+const MENU_MAX_PHRASES = 20;
+const MENU_PHRASE_MAX_WORDS = 6;
+const MENU_WORD_MAX_LETTERS = 40;
 
 /** What Search's Speciality filter matches a listing against: its
  *  specialities, plus the app's own name for any the import words
