@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Keyboard,
 } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import { SafeAreaView } from '../../components/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -89,6 +90,20 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
   const [savedTemplates, setSavedTemplates] = useState<{ label: string; content: string }[]>([]);
   const flatListRef = useRef<FlatList>(null);
   useLatestMessageAboveKeyboard(flatListRef);
+  // The custom header sits above the keyboard-aware area. Keyboard events use
+  // window coordinates, so measure that area's top instead of assuming the
+  // keyboard starts relative to this screen's content.
+  const keyboardAreaRef = useRef<ViewInstance>(null);
+  const [keyboardAreaTop, setKeyboardAreaTop] = useState(0);
+  const measureKeyboardArea = useCallback(() => {
+    keyboardAreaRef.current?.measureInWindow((_x, y) => {
+      if (Number.isFinite(y)) setKeyboardAreaTop(Math.max(0, Math.round(y)));
+    });
+  }, []);
+  useEffect(
+    () => navigation.addListener('transitionEnd', measureKeyboardArea),
+    [navigation, measureKeyboardArea],
+  );
   // The floating tab bar auto-hides while the keyboard is up (tabBarHideOnKeyboard),
   // so the input row only needs extra bottom clearance to clear the pill while
   // it's resting (keyboard down) — otherwise that clearance just becomes a dead
@@ -430,9 +445,8 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         </View>
       </SafeAreaView>
 
-      <KeyboardDismissView
-        style={{ flex: 1 }}
-      >
+      <View ref={keyboardAreaRef} style={{ flex: 1 }} onLayout={measureKeyboardArea}>
+      <KeyboardDismissView style={{ flex: 1 }} extraOffset={keyboardAreaTop}>
         {nextBooking ? (
           <ChatBookingStrip
             booking={nextBooking}
@@ -550,6 +564,7 @@ export default function ProviderConversationScreen({ navigation, route }: Props)
         </>
         )}
       </KeyboardDismissView>
+      </View>
       <FloatingActionSheet {...chatMenu} />
       <ReportSheet {...reportSheet} />
       <FloatingActionSheet {...share.sheet} />
