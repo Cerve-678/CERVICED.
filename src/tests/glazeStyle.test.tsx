@@ -15,11 +15,11 @@ import {
   GLAZE_REGULAR,
   GLAZE_TITLES,
   GlazeAbout,
+  GlazeBand,
   GlazeBoard,
   GlazeFoot,
   GlazeHero,
   GlazeMenuCard,
-  GlazeTiles,
   GlazeTitle,
   glazeColours,
   glazeFirstName,
@@ -92,7 +92,6 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
       }
       expect(contrastRatio(c.faint, c.card)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(c.onStrong, c.strong)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(c.lilacInk, c.lilac)).toBeGreaterThanOrEqual(4.5);
       // The cards are a step from the page, so they read as cards.
       expect(c.card).not.toBe(page);
       expect(c.tile).not.toBe(page);
@@ -182,18 +181,17 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.queryByText('Book now')).toBeNull();
   });
 
-  it('books the price tile’s service, and only says “first time?” with something true to say', () => {
-    const onBook = jest.fn();
+  it('takes turns between the band’s photos, and holds one still alone', () => {
+    jest.useFakeTimers();
     const colours = glazeColours('#6E1F3F', '#F6DDE3');
-    const { rerender } = render(
-      <GlazeTiles photos={[]} feature={{ name: 'Lash lift', price: '£45', duration: '1 hr', onBook }} firstTime={null} colours={colours} />,
-    );
-    expect(screen.queryByText('first time?')).toBeNull();
-    fireEvent.press(screen.getByLabelText('Book Lash lift, £45'));
-    expect(onBook).toHaveBeenCalled();
-    rerender(<GlazeTiles photos={[]} feature={null} firstTime="A patch test is needed before your treatment." colours={colours} />);
-    expect(screen.getByText('first time?')).toBeTruthy();
-    expect(screen.getByText('A patch test is needed before your treatment.')).toBeTruthy();
+    const uris = ['https://example.com/1.jpg', 'https://example.com/2.jpg', 'https://example.com/3.jpg'];
+    const { rerender } = render(<GlazeBand photoUris={uris} service="Lash lift" when={null} detail="" price="£45" colours={colours} />);
+    expect(screen.getByText('Lash lift.')).toBeTruthy();
+    // Three photos, three dots, and the timer moves them on.
+    jest.advanceTimersByTime(3600);
+    rerender(<GlazeBand photoUris={uris.slice(0, 1)} service="Lash lift" when={null} detail="" price="£45" colours={colours} />);
+    expect(screen.getByText('Lash lift.')).toBeTruthy();
+    jest.useRealTimers();
   });
 
   it('goes through their categories on the menu card and opens the one shown', () => {

@@ -23,7 +23,7 @@ import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
 import { TONAL_ABOUT_TYPE, TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
-import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazePanel, GlazeReviews, GlazeTagMe, GlazeTiles, glazeColours, type GlazeCategory, type GlazeFeature } from "../heroes/GlazeHero";
+import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazePanel, GlazeReviews, GlazeTagMe, glazeColours, type GlazeCategory } from "../heroes/GlazeHero";
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
@@ -295,32 +295,20 @@ function ProviderPageSheetInner({
       ? policies?.depositType === "percent" ? `${depositAmount}%` : `£${depositAmount}`
       : null;
   }, [provider.bookingPolicies, provider.takesOnlinePayment, isLinkOnly]);
-  // Glaze: the service it puts forward (the price tile and the band), its
-  // next free time, its work photos, the lilac tile's words and the menu card.
+  // Glaze: the service it puts forward (the band), its next free time, its
+  // work photos, the band's photos and the menu card.
   const glazeService = useMemo(() => (glazePage && !isLinkOnly ? glazeFeatured(provider.categories) : null), [glazePage, isLinkOnly, provider.categories]);
   const glazeSlot = useGlazeNextFree(provider.id, glazeService, glazePage && !isLinkOnly && takingBookings && provider.takesOnlinePayment);
   const glazePhotos = useMemo(
     () => (glazePage ? workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri) : []),
     [glazePage, workPortfolio],
   );
-  const glazeFeature = useMemo<GlazeFeature | null>(() => (glazeService
-    ? {
-        name: glazeService.name,
-        price: `£${glazeService.price}`,
-        duration: glazeService.duration,
-        onBook: onBookLook ? () => onBookLook(glazeService.dbId) : undefined,
-      }
-    : null), [glazeService, onBookLook]);
-  const glazeFirstTime = useMemo(() => {
-    if (!glazePage) return null;
-    const services = Object.values(provider.categories).flat();
-    const patch = services.filter(service => service.patchTestRequired).length;
-    const lines = [
-      patch > 0 ? tr(patch === services.length ? "discover.page.glazePatchAll" : "discover.page.glazePatchSome") : null,
-      checkoutDeposit ? tr("discover.page.glazeDeposit", { amount: checkoutDeposit }) : null,
-    ].filter((line): line is string => !!line);
-    return lines.length > 0 ? lines.join(" ") : null;
-  }, [glazePage, provider.categories, checkoutDeposit]);
+  // The band's photos, taking turns: the service's own, then their work.
+  const glazeBandPhotos = useMemo(() => {
+    if (!glazeService) return [];
+    const own = [...(glazeService.images ?? []), glazeService.image].map(glazeImageUri).filter((uri): uri is string => !!uri);
+    return [...new Set([...own, ...glazePhotos])].slice(0, 5);
+  }, [glazeService, glazePhotos]);
   const glazeCategories = useMemo<GlazeCategory[]>(() => {
     if (!glazePage || isLinkOnly) return [];
     return Object.entries(provider.categories)
@@ -332,7 +320,7 @@ function ProviderPageSheetInner({
         uri: services.map(service => glazeImageUri(service.image)).find((uri): uri is string => !!uri) ?? null,
       }))
       // A category with no photo of its own shows one of their work photos.
-      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category : { ...category, uri: glazePhotos[index % glazePhotos.length] ?? null }));
+      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
   }, [glazePage, isLinkOnly, provider.categories, glazePhotos]);
   const facts = useMemo(() => {
     if (!maison) return [];
@@ -658,21 +646,13 @@ function ProviderPageSheetInner({
                   // the card that goes through their categories.
                   <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
                     {provider.aboutText?.trim() ? (
-                      <GlazeAbout portraitUri={provider.portraitUrl} name={provider.displayName} colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
-                        <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
+                      <GlazeAbout portraitUri={provider.portraitUrl ?? glazePhotos[0]} name={provider.displayName} colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
+                        <GlazeAboutText text={provider.aboutText} chipUri={provider.portraitUrl ? glazePhotos[0] : glazePhotos[1]} colours={glaze} onCollapse={onAboutCollapse} />
                       </GlazeAbout>
                     ) : null}
-                    <GlazeTiles
-                      photos={glazePhotos.slice(1, 5)}
-                      feature={glazeFeature}
-                      firstTime={glazeFirstTime}
-                      onPolicies={hasProviderPolicyInfo(provider) ? () => onScrollToSection(policiesSectionRef.current) : undefined}
-                      onOpenPhoto={(index) => onOpenImage(glazePhotos.map(uri => ({ uri })), index + 1)}
-                      colours={glaze}
-                    />
                     <GlazeMenuCard
                       categories={glazeCategories}
-                      photoUri={glazePhotos[5]}
+                      photoUri={glazePhotos[2]}
                       onSelect={(category) => {
                         onPickCategory?.(category);
                         onScrollToSection(servicesSectionRef.current);
@@ -995,9 +975,9 @@ function ProviderPageSheetInner({
             onOpen={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
           />
         ) : null}
-        {glazeService && (glazeImageUri(glazeService.image) ?? glazePhotos[2]) ? (
+        {glazeService && glazeBandPhotos.length > 0 ? (
           <GlazeBand
-            photoUri={(glazeImageUri(glazeService.image) ?? glazePhotos[2])!}
+            photoUris={glazeBandPhotos}
             service={glazeService.name}
             when={glazeSlot ? glazeWhen(glazeSlot) : null}
             detail={tr("discover.page.glazeWith", { duration: glazeService.duration, name: provider.displayName }) + (provider.location?.trim() ? ` · ${provider.location.trim()}` : "")}

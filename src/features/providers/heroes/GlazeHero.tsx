@@ -15,15 +15,13 @@
 // (serviceLayout 'glazeRail') sits in an outlined panel: thin category tabs
 // with ° marks, a row of small white cards that swipes, each with a round +,
 // and "The full menu" pill. Their About is a blush card with a photo set into
-// its words; under it a tile of one service's price, a lilac "first time?"
-// tile and two of their photos, then a card that flicks through their
-// categories. Their work (photoLayout 'glazeBoard') is a moodboard of taped
+// its words, then a card that flicks through their categories. Their work (photoLayout 'glazeBoard') is a moodboard of taped
 // polaroids; reviews swipe as white cards; "Tag me" and a band with the next
 // free time; the policies (policies 'glazeRows') as label and value rows; and
 // the page ends on a card of ways in, hours and area, a Message box and the
 // name very big in the ink (the flag `glazePage`).
 
-import React, { useCallback, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   FlatList,
   StyleSheet,
@@ -36,6 +34,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText, TSpan } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
@@ -62,9 +61,6 @@ export const GLAZE_MEDIUM = "Jost-Medium";
 /** The reference's soft corners. */
 export const GLAZE_RADIUS = 22;
 
-/** The fixed second colour: the reference's lilac, with its own deep ink. */
-const LILAC = "#CDB8F0";
-const LILAC_INK = "#3A2350";
 /** The cream that sits on the deep tile. */
 const CREAM = "#FFF3F6";
 
@@ -87,8 +83,6 @@ export interface GlazeColours {
   /** The deep tile with one service's price, and the words on it. */
   strong: string;
   onStrong: string;
-  lilac: string;
-  lilacInk: string;
   /** The wordmark's gradient, top to foot. */
   wordTop: string;
   wordFoot: string;
@@ -136,8 +130,6 @@ export function glazeColours(accent: string, page: string): GlazeColours {
     line: blend(ink, card, 0.7),
     strong,
     onStrong: CREAM,
-    lilac: LILAC,
-    lilacInk: LILAC_INK,
     wordTop: dark ? blend(accent, "#FFFFFF", 0.8) : blend(page, accent, 0.22),
     wordFoot: dark ? blend(accent, "#FFFFFF", 0.42) : blend(accent, "#F2B5C6", 0.3),
   };
@@ -577,83 +569,6 @@ function PhotoTile({ uri, colour, style, onPress }: { uri: string | undefined; c
   );
 }
 
-export interface GlazeFeature {
-  name: string;
-  /** "£65". */
-  price: string;
-  /** "2 hrs". */
-  duration: string;
-  /** Opens its booking; left out where it can't be booked. */
-  onBook?: (() => void) | undefined;
-}
-
-/**
- * The bento under About: one of their photos, the deep tile with a service's
- * price big, the lilac "first time?" tile (their patch test and deposit, when
- * they have them), and another photo.
- */
-export function GlazeTiles({
-  photos,
-  feature,
-  firstTime,
-  onPolicies,
-  onOpenPhoto,
-  colours,
-}: {
-  photos: readonly string[];
-  feature: GlazeFeature | null;
-  /** The lilac tile's words; with none, a photo takes its place. */
-  firstTime: string | null;
-  onPolicies?: (() => void) | undefined;
-  onOpenPhoto?: ((index: number) => void) | undefined;
-  colours: GlazeColours;
-}) {
-  if (!feature && !firstTime && photos.length === 0) return null;
-  const photo = (at: number) => (
-    <PhotoTile uri={photos[at]} colour={colours.tile} onPress={onOpenPhoto && photos[at] ? () => onOpenPhoto(at) : undefined} />
-  );
-  return (
-    <View style={styles.grid}>
-      {photo(0)}
-      {feature ? (
-        <View style={[styles.tile, { backgroundColor: colours.strong }]}>
-          <Text style={[styles.tilePrice, { color: colours.onStrong }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{feature.price}</Text>
-          <Text style={[styles.tileName, { color: colours.onStrong }]} numberOfLines={2}>
-            {tr("discover.page.glazeExplore")} <Text style={styles.tileNameItalic}>{feature.name}</Text>
-          </Text>
-          {feature.duration ? <Text style={[styles.tileSmall, { color: colours.onStrong }]} numberOfLines={1}>{feature.duration}</Text> : null}
-          {feature.onBook ? (
-            <TouchableOpacity
-              onPress={feature.onBook}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={`${tr("discover.page.book")} ${feature.name}, ${feature.price}`}
-              style={[styles.tileBook, { backgroundColor: colours.onStrong }]}
-            >
-              <Text style={[styles.tileBookText, { color: colours.strong }]} numberOfLines={1}>
-                {`${tr("discover.page.book")}  |  ${feature.price} →`}
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      ) : photo(2)}
-      {firstTime ? (
-        <View style={[styles.tile, { backgroundColor: colours.lilac }]}>
-          <Ionicons name="time-outline" size={24} color={colours.lilacInk} style={styles.tileIcon} />
-          <Text style={[styles.tileAsk, { color: colours.lilacInk }]}>{tr("discover.page.glazeFirstTime")}</Text>
-          <Text style={[styles.tileWords, { color: colours.lilacInk }]} numberOfLines={4}>{firstTime}</Text>
-          {onPolicies ? (
-            <TouchableOpacity onPress={onPolicies} activeOpacity={0.8} accessibilityRole="button" style={[styles.tileBook, { backgroundColor: colours.lilacInk }]}>
-              <Text style={[styles.tileBookText, { color: "#F1E9FF" }]} numberOfLines={1}>{tr("discover.page.glazeReadPolicies")}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      ) : photo(3)}
-      {photo(1)}
-    </View>
-  );
-}
-
 export interface GlazeCategory {
   name: string;
   /** "from £45". */
@@ -961,9 +876,27 @@ export function GlazeTagMe({
   );
 }
 
-/** The full-bleed band: a photo with a service and its next free time big over it, and Book. */
+/** How long each of the band's photos shows before the next fades in, and the fade. */
+export const GLAZE_BAND_HOLD_MS = 3500;
+const GLAZE_BAND_FADE_MS = 700;
+/** The most photos the band takes turns between. */
+export const GLAZE_BAND_LIMIT = 5;
+
+/** One of the band's photos, faded in while it's the one showing. */
+function BandPhoto({ uri, showing, still }: { uri: string; showing: boolean; still: boolean }) {
+  const look = useAnimatedStyle(() => ({
+    opacity: still ? (showing ? 1 : 0) : withTiming(showing ? 1 : 0, { duration: GLAZE_BAND_FADE_MS }),
+  }), [showing, still]);
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, look]} pointerEvents="none">
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={uri} />
+    </Animated.View>
+  );
+}
+
+/** The full-bleed band: their photos taking turns, a service and its next free time big over them, and Book. */
 export function GlazeBand({
-  photoUri,
+  photoUris,
   service,
   when,
   detail,
@@ -971,19 +904,32 @@ export function GlazeBand({
   onBook,
   colours,
 }: {
-  photoUri: string;
+  /** The service's photos, then theirs; more than one and they take turns. */
+  photoUris: readonly string[];
   service: string;
   /** "Tomorrow, 2:30pm"; with none, the service alone. */
   when: string | null;
-  /** "2 hrs with Saffi in Peckham." */
+  /** "2 hrs with Saffi · Peckham" */
   detail: string;
   price: string;
   onBook?: (() => void) | undefined;
   colours: GlazeColours;
 }) {
+  const still = useReducedMotion();
+  const photos = photoUris.slice(0, GLAZE_BAND_LIMIT);
+  const count = photos.length;
+  const [showing, setShowing] = useState(0);
+  useEffect(() => {
+    if (still || count < 2) { setShowing(0); return; }
+    const timer = setInterval(() => setShowing(index => (index + 1) % count), GLAZE_BAND_HOLD_MS);
+    return () => clearInterval(timer);
+  }, [still, count]);
+  const current = showing < count ? showing : 0;
   return (
     <View style={[styles.band, { backgroundColor: colours.tile }]}>
-      <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+      {photos.map((uri, index) => (
+        <BandPhoto key={`${index}-${uri}`} uri={uri} showing={index === current} still={!!still} />
+      ))}
       <View style={styles.bandShade} pointerEvents="none" />
       <View style={styles.bandWords}>
         <Text style={styles.bandService} numberOfLines={2}>{`${service}.`}</Text>
@@ -999,6 +945,13 @@ export function GlazeBand({
           >
             <Text style={[styles.bandBookText, { color: colours.strong }]} numberOfLines={1}>{`${tr("discover.page.book")}  |  ${price} →`}</Text>
           </TouchableOpacity>
+        ) : null}
+        {count > 1 ? (
+          <View style={styles.bandDots} pointerEvents="none">
+            {photos.map((uri, index) => (
+              <View key={`dot-${index}-${uri}`} style={[styles.bandDot, index === current && styles.bandDotOn]} />
+            ))}
+          </View>
         ) : null}
       </View>
     </View>
@@ -1105,13 +1058,13 @@ const styles = StyleSheet.create({
   },
   nextThumb: { width: 44, height: 44, borderRadius: 22, overflow: "hidden" },
   nextWords: { flex: 1 },
-  nextLabel: { fontFamily: GLAZE_ITALIC, fontSize: 11.5, lineHeight: 14 },
-  nextWhen: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 16 },
-  nextService: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 15 },
+  nextLabel: { fontFamily: GLAZE_ITALIC, fontSize: 11.5, lineHeight: 17 },
+  nextWhen: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 19 },
+  nextService: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 18 },
   side: { position: "absolute", right: 16, bottom: 30, width: 150, alignItems: "flex-end" },
   sideAlone: { left: 16, width: undefined, alignItems: "center" },
   tick: { marginBottom: 6 },
-  tagline: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 20, textAlign: "right", marginBottom: 0 },
+  tagline: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 22, textAlign: "right", marginBottom: 0 },
   taglineChip: { alignSelf: "flex-end", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 12 },
   taglineChipAlone: { alignSelf: "center" },
   taglineAlone: { textAlign: "center" },
@@ -1121,19 +1074,19 @@ const styles = StyleSheet.create({
   dripArrow: { left: 20 },
   pill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 12, minHeight: 36, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 999 },
   pillArrow: { paddingVertical: 6, paddingLeft: 18, paddingRight: 6 },
-  pillText: { fontFamily: GLAZE_MEDIUM, fontSize: 13.5, lineHeight: 17 },
-  pillSub: { fontFamily: GLAZE_LIGHT, fontSize: 11.5, lineHeight: 14, opacity: 0.85 },
+  pillText: { fontFamily: GLAZE_MEDIUM, fontSize: 13.5, lineHeight: 20 },
+  pillSub: { fontFamily: GLAZE_LIGHT, fontSize: 11.5, lineHeight: 17, opacity: 0.85 },
   pillRound: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   titleWrap: { alignSelf: "stretch", paddingBottom: 12 },
-  title: { fontFamily: GLAZE_LIGHT, fontSize: 26, lineHeight: 32 },
+  title: { fontFamily: GLAZE_LIGHT, fontSize: 26, lineHeight: 38 },
   titleItalic: { fontFamily: GLAZE_ITALIC },
   card: { borderRadius: GLAZE_RADIUS, overflow: "hidden" },
   panelTitle: { position: "absolute", width: 1, height: 1, opacity: 0 },
   panel: { borderRadius: 26, borderWidth: 1, paddingTop: 22, paddingBottom: 26, overflow: "hidden" },
   tabs: { paddingHorizontal: 18, gap: 16 },
   tab: { flexDirection: "row", alignItems: "flex-start", minHeight: 44 },
-  tabText: { fontFamily: GLAZE_LIGHT, fontSize: 27, lineHeight: 34 },
-  tabDegree: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 16, marginLeft: 1, marginTop: 2 },
+  tabText: { fontFamily: GLAZE_LIGHT, fontSize: 27, lineHeight: 40 },
+  tabDegree: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginLeft: 1, marginTop: 2 },
   dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16, marginBottom: 18 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   dotOn: { width: 16 },
@@ -1146,74 +1099,67 @@ const styles = StyleSheet.create({
   portrait: { width: 104, height: 150, borderRadius: 16, overflow: "hidden", alignSelf: "flex-end" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tilePhoto: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, overflow: "hidden" },
-  tile: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, padding: 16, justifyContent: "flex-end", overflow: "hidden" },
-  tilePrice: { fontFamily: GLAZE_LIGHT, fontSize: 50, lineHeight: 56, letterSpacing: -1 },
-  tileName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 18, marginTop: 4 },
-  tileNameItalic: { fontFamily: GLAZE_ITALIC },
-  tileSmall: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 16, opacity: 0.85, marginTop: 4 },
-  tileBook: { alignSelf: "flex-start", marginTop: 12, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, minHeight: 30, justifyContent: "center" },
-  tileBookText: { fontFamily: GLAZE_MEDIUM, fontSize: 12, lineHeight: 15 },
-  tileIcon: { position: "absolute", left: 16, top: 16 },
-  tileAsk: { fontFamily: GLAZE_ITALIC, fontSize: 24, lineHeight: 28 },
-  tileWords: { fontFamily: GLAZE_REGULAR, fontSize: 13, lineHeight: 17.5, marginTop: 6 },
   menuRow: { flexDirection: "row", gap: 6 },
   menuPhoto: { flexBasis: 128, flexGrow: 0, height: 300 },
   menuCard: { flex: 1, height: 300, borderRadius: 18, padding: 16 },
   menuHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  menuLabel: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 20 },
-  menuCount: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 16 },
+  menuLabel: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 22 },
+  menuCount: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 19 },
   menuBody: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
   menuArt: { width: 92, height: 120, borderTopLeftRadius: 46, borderTopRightRadius: 46, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden" },
-  menuWord: { fontFamily: GLAZE_LIGHT, fontSize: 46, lineHeight: 54, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
-  menuFrom: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 17, marginTop: 2 },
+  menuWord: { fontFamily: GLAZE_LIGHT, fontSize: 46, lineHeight: 67, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  menuFrom: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginTop: 2 },
   menuArrow: { position: "absolute", top: 132, width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   menuArrowLeft: { left: 10 },
   menuArrowRight: { right: 10 },
   board: { paddingTop: 22 },
   boardHead: { paddingHorizontal: 18 },
-  boardTitle: { fontFamily: GLAZE_ITALIC, fontSize: 28, lineHeight: 34 },
-  boardSub: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 28 },
+  boardTitle: { fontFamily: GLAZE_ITALIC, fontSize: 28, lineHeight: 41 },
+  boardSub: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 32 },
   boardArea: { marginHorizontal: 10, minHeight: 160 },
   note: { position: "absolute", alignItems: "center", justifyContent: "center", paddingHorizontal: 8, shadowColor: "#3C141E", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.14, shadowRadius: 10, elevation: 3 },
-  noteText: { fontFamily: GLAZE_REGULAR, fontSize: 17, lineHeight: 20, textAlign: "center" },
+  noteText: { fontFamily: GLAZE_REGULAR, fontSize: 17, lineHeight: 25, textAlign: "center" },
   noteName: { fontFamily: GLAZE_NAME, fontSize: 18, lineHeight: 24, marginTop: 6, letterSpacing: -0.6 },
   tape: { position: "absolute", top: -9, alignSelf: "center", width: 46, height: 16, backgroundColor: "rgba(255,255,255,0.6)", transform: [{ rotate: "-4deg" }], zIndex: 2 },
   polaroid: { position: "absolute", paddingTop: 7, paddingHorizontal: 7, paddingBottom: 24, shadowColor: "#3C141E", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 4 },
   polaroidPhoto: { flex: 1, overflow: "hidden" },
-  polaroidLabel: { position: "absolute", left: 9, right: 9, bottom: 5, fontFamily: GLAZE_ITALIC, fontSize: 13, lineHeight: 16 },
+  polaroidLabel: { position: "absolute", left: 9, right: 9, bottom: 5, fontFamily: GLAZE_ITALIC, fontSize: 13, lineHeight: 19 },
   reviews: { paddingTop: 22, paddingBottom: 18 },
   reviewsHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingHorizontal: 18 },
   reviewsArrows: { flexDirection: "row", gap: 6, paddingTop: 2 },
   round: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  reviewsEmpty: { fontFamily: GLAZE_LIGHT, fontSize: 14, lineHeight: 20, paddingHorizontal: 18 },
+  reviewsEmpty: { fontFamily: GLAZE_LIGHT, fontSize: 14, lineHeight: 21, paddingHorizontal: 18 },
   reviewsRow: { paddingHorizontal: 14, gap: REVIEW_GAP },
   review: { width: REVIEW_WIDTH, borderRadius: 16, padding: 12, minHeight: 150 },
   reviewTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 6 },
-  reviewName: { flex: 1, fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 17 },
+  reviewName: { flex: 1, fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 19 },
   reviewStars: { fontSize: 11, letterSpacing: 1 },
-  reviewText: { fontFamily: GLAZE_LIGHT, fontSize: 13.5, lineHeight: 19, marginTop: 6 },
-  reviewDate: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 15, marginTop: "auto", paddingTop: 8 },
+  reviewText: { fontFamily: GLAZE_LIGHT, fontSize: 13.5, lineHeight: 20, marginTop: 6 },
+  reviewDate: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 18, marginTop: "auto", paddingTop: 8 },
   reviewsAll: { alignSelf: "flex-start", marginTop: 14, marginLeft: 18, paddingVertical: 4 },
   reviewsAllText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
   tagTile: { flexBasis: "48%", flexGrow: 1, height: 250, borderRadius: 18, padding: 16 },
-  tagTitle: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 27 },
-  tagHandle: { fontFamily: GLAZE_ITALIC, fontSize: 22, lineHeight: 27 },
-  tagWords: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 17, marginTop: "auto" },
+  tagTitle: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 32 },
+  tagHandle: { fontFamily: GLAZE_ITALIC, fontSize: 22, lineHeight: 32 },
+  tagWords: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 19, marginTop: "auto" },
   tagPhoto: { height: 250 },
   band: { height: 380, borderRadius: GLAZE_RADIUS, overflow: "hidden", justifyContent: "flex-end" },
   bandShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(70,15,35,0.28)" },
   bandWords: { paddingHorizontal: 18, paddingBottom: 22 },
-  bandService: { fontFamily: GLAZE_LIGHT, fontSize: 38, lineHeight: 42, color: "#FFFFFF" },
+  bandService: { fontFamily: GLAZE_LIGHT, fontSize: 38, lineHeight: 56, color: "#FFFFFF" },
   bandWhen: { fontFamily: GLAZE_ITALIC },
-  bandDetail: { fontFamily: GLAZE_REGULAR, fontSize: 13.5, lineHeight: 18, color: "#FFFFFF", marginTop: 10 },
+  bandDetail: { fontFamily: GLAZE_REGULAR, fontSize: 13.5, lineHeight: 20, color: "#FFFFFF", marginTop: 10 },
   bandBook: { alignSelf: "flex-start", marginTop: 14, backgroundColor: "#FFFFFF", borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, minHeight: 36, justifyContent: "center" },
-  bandBookText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 16 },
+  bandBookText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 19 },
+  bandDots: { flexDirection: "row", gap: 5, marginTop: 16 },
+  bandDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.5)" },
+  bandDotOn: { width: 16, backgroundColor: "#FFFFFF" },
   foot: { paddingTop: 22, paddingHorizontal: 18 },
   footCols: { flexDirection: "row", flexWrap: "wrap", rowGap: 14, columnGap: 10 },
   footCol: { flexBasis: "30%", flexGrow: 1 },
-  footHead: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 17, marginBottom: 2 },
-  footLine: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 17, marginBottom: 4 },
-  askLabel: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 17, marginTop: 22, marginBottom: 8 },
+  footHead: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 19, marginBottom: 2 },
+  footLine: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 19, marginBottom: 4 },
+  askLabel: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginTop: 22, marginBottom: 8 },
   askRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   askBox: { flex: 1, height: 42, borderRadius: 999, borderWidth: 1, justifyContent: "center", paddingHorizontal: 16 },
   askHint: { fontFamily: GLAZE_LIGHT, fontSize: 15 },

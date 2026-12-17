@@ -529,7 +529,7 @@ export function ProfileStylePreview({
                       // Glaze: their About on the blush card beside their portrait.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
-                          <GlazeAbout portraitUri={portraitUri} name={name} colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
+                          <GlazeAbout portraitUri={portraitUri ?? portfolio?.[0]?.image_url} name={name} colours={glaze} title={ownSectionTitle(sectionTitles, "about")}>
                             {about ? (
                               <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
                             ) : lines(glaze.faint, [100, 92, 64])}
@@ -1184,12 +1184,12 @@ const styles = StyleSheet.create({
   tonalBlock: { marginBottom: 22 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   tonalRow: { marginHorizontal: -20 },
-  glazeAbout: { fontFamily: GLAZE_LIGHT, fontSize: 16, lineHeight: 22 },
+  glazeAbout: { fontFamily: GLAZE_LIGHT, fontSize: 16, lineHeight: 24 },
   glazeRowContent: { gap: 8, paddingHorizontal: 20 },
   glazeCard: { width: 150, borderRadius: 18, padding: 8, paddingBottom: 10 },
   glazePhoto: { height: 122, borderRadius: 12, overflow: "hidden", marginBottom: 9 },
-  glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 14, marginHorizontal: 2 },
-  glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 18, marginHorizontal: 2 },
+  glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 16, marginHorizontal: 2 },
+  glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21, marginHorizontal: 2 },
   glazeFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   glazePlus: { width: 32, height: 32, borderRadius: 16 },
   glazeReviews: { padding: 16, marginBottom: 22 },
