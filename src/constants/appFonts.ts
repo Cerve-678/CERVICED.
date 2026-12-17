@@ -64,6 +64,11 @@ export const APP_FONTS: Record<string, FontSource> = {
   // Sheer (page style, round 4, 2026-11-15).
   'Bellefair-Regular': require('../../assets/fonts/Bellefair-Regular.ttf'),
   'Jost-Light': require('../../assets/fonts/Jost-Light.ttf'),
+  // Glaze (2026-12-17): the soft heavy Fraunces wordmark and Jost's other cuts.
+  'Fraunces-SoftBlack': require('../../assets/fonts/Fraunces-SoftBlack.ttf'),
+  'Jost-Regular': require('../../assets/fonts/Jost-Regular.ttf'),
+  'Jost-Medium': require('../../assets/fonts/Jost-Medium.ttf'),
+  'Jost-LightItalic': require('../../assets/fonts/Jost-LightItalic.ttf'),
   // Embossed (round 4, 2026-11-15).
   'LibreCaslonDisplay-Regular': require('../../assets/fonts/LibreCaslonDisplay-Regular.ttf'),
   'Italianno-Regular': require('../../assets/fonts/Italianno-Regular.ttf'),

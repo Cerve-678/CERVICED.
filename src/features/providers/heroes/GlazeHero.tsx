@@ -1,0 +1,1222 @@
+// src/features/providers/heroes/GlazeHero.tsx
+//
+// The Glaze page style, after a glossy pink haircare shop page the owner sent
+// on 2026-12-17 ("let me get a desig inspired by tjis"; mockup on the design
+// canvas "Page style: Glaze", copy in .claude/handoffs/glaze/, picked whole:
+// "build enure accuracy"). A plain page (barePage) in a blush of the
+// provider's colour, where their colour is the one ink (a deep wine when it
+// opens in its own colours) and every part sits on a soft rounded card.
+//
+// The top (hero 'glazeTop'): their name as a giant soft wordmark tinted from
+// their colour, their photo in an arch in front of it, a floating white pill
+// with their next free time (the reference's "just landed" product), what
+// they do and where, and a Book now pill that drips. Titles (heading
+// 'glazeTitle') are thin and sentence case, a word in italic. The menu
+// (serviceLayout 'glazeRail') sits in an outlined panel: thin category tabs
+// with ° marks, a row of small white cards that swipes, each with a round +,
+// and "The full menu" pill. Their About is a blush card with a photo set into
+// its words; under it a tile of one service's price, a lilac "first time?"
+// tile and two of their photos, then a card that flicks through their
+// categories. Their work (photoLayout 'glazeBoard') is a moodboard of taped
+// polaroids; reviews swipe as white cards; "Tag me" and a band with the next
+// free time; the policies (policies 'glazeRows') as label and value rows; and
+// the page ends on a card of ways in, hours and area, a Message box and the
+// name very big in the ink (the flag `glazePage`).
+
+import React, { useCallback, useId, useMemo, useRef, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { Image } from "expo-image";
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText, TSpan } from "react-native-svg";
+import { HeroPhoto } from "../HeroPhoto";
+import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import { accentOnSheet, blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
+import { letterName } from "../../../constants/nameCase";
+import type { OpeningHoursRun } from "../page/groupOpeningHours";
+import { aboutPreview } from "../aboutPreview";
+import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
+import { tr } from "../../../i18n";
+import { useHeroNameCase } from "./heroNameCase";
+import { blurAboutParts } from "./BlurHero";
+import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+
+/** The faces: Fraunces Soft Black for the name (the reference's soft heavy
+ *  serif), Jost for everything else, mostly Light with an italic for the
+ *  words it leans on. */
+export const GLAZE_NAME = "Fraunces-SoftBlack";
+export const GLAZE_LIGHT = "Jost-Light";
+export const GLAZE_ITALIC = "Jost-LightItalic";
+export const GLAZE_REGULAR = "Jost-Regular";
+export const GLAZE_MEDIUM = "Jost-Medium";
+
+/** The reference's soft corners. */
+export const GLAZE_RADIUS = 22;
+
+/** The fixed second colour: the reference's lilac, with its own deep ink. */
+const LILAC = "#CDB8F0";
+const LILAC_INK = "#3A2350";
+/** The cream that sits on the deep tile. */
+const CREAM = "#FFF3F6";
+
+export interface GlazeColours {
+  page: string;
+  /** The pale panels: the menu's, the reviews', the policies', the foot's. */
+  card: string;
+  /** The deeper blush: About, the moodboard, Tag me. */
+  tile: string;
+  /** The white of the service cards, polaroids, pills and the review cards. */
+  white: string;
+  /** Every word, the pills, the name at the foot. */
+  ink: string;
+  /** Smaller words under the ink: lengths, labels. */
+  soft: string;
+  /** The category tabs that aren't picked: large, so 3:1. */
+  faint: string;
+  /** Outlines and rules. */
+  line: string;
+  /** The deep tile with one service's price, and the words on it. */
+  strong: string;
+  onStrong: string;
+  lilac: string;
+  lilacInk: string;
+  /** The wordmark's gradient, top to foot. */
+  wordTop: string;
+  wordFoot: string;
+}
+
+/**
+ * Glaze's colours from the provider's accent and page colour. The reference
+ * is a blush page with a deep wine ink and white cards; here the provider's
+ * colour is the ink, moved until it reads at 4.5:1 on the cards, and the
+ * panels are steps of the page towards white (or, on a dark page, towards
+ * the accent).
+ */
+export function glazeColours(accent: string, page: string): GlazeColours {
+  const dark = isDarkColor(page);
+  // What the cards are tinted from: their colour, or, when it's the page's
+  // own (black on black, white on white), the far end, so they still show.
+  const tint = contrastRatio(accent, page) < 1.3 ? (dark ? "#FFFFFF" : "#000000") : accent;
+  // On a light page the cards step up towards white; a page already white
+  // steps the other way, a breath of the tint.
+  const card = dark
+    ? blend(page, tint, 0.14)
+    : contrastRatio(page, "#FFFFFF") < 1.08 ? blend(page, tint, 0.05) : blend(page, "#FFFFFF", 0.62);
+  const tile = dark ? blend(page, tint, 0.28) : blend(page, tint, 0.1);
+  const white = dark ? blend(page, "#FFFFFF", 0.1) : "#FFFFFF";
+  // Their colour moved until it reads at 4.5:1 on every surface it sits on.
+  let ink = accentOnSheet(accent, tile, 4.5);
+  for (let pass = 0; pass < 3; pass += 1) {
+    const short = [tile, card, white].find(ground => contrastRatio(ink, ground) < 4.5);
+    if (!short) break;
+    ink = accentOnSheet(ink, short, 4.6);
+  }
+  const softTry = blend(ink, card, 0.22);
+  const soft = [card, tile, white].every(ground => contrastRatio(softTry, ground) >= 4.5) ? softTry : ink;
+  const faintTry = blend(ink, card, 0.5);
+  const faint = contrastRatio(faintTry, card) >= 3 ? faintTry : soft;
+  const strong = accentOnSheet(dark ? blend(accent, "#E07A9C", 0.2) : accent, CREAM, 4.5);
+  return {
+    page,
+    card,
+    tile,
+    white,
+    ink,
+    soft,
+    faint,
+    line: blend(ink, card, 0.7),
+    strong,
+    onStrong: CREAM,
+    lilac: LILAC,
+    lilacInk: LILAC_INK,
+    wordTop: dark ? blend(accent, "#FFFFFF", 0.8) : blend(page, accent, 0.22),
+    wordFoot: dark ? blend(accent, "#FFFFFF", 0.42) : blend(accent, "#F2B5C6", 0.3),
+  };
+}
+
+/** "LASHES · BROWS" and "Peckham" → "Lashes & brows, Peckham." */
+export function glazeTagline(kicker: string, location: string): string {
+  const parts = kicker.split("·").map(part => part.trim().toLowerCase()).filter(Boolean);
+  const what = parts.length < 2 ? parts[0] ?? "" : `${parts.slice(0, -1).join(", ")} & ${parts[parts.length - 1]}`;
+  const said = what ? what.charAt(0).toUpperCase() + what.slice(1) : "";
+  const place = location.trim();
+  const line = said && place ? `${said}, ${place}` : said || place;
+  return line ? `${line}.` : "";
+}
+
+/** "Saffi Lash Studio" → "Saffi". */
+export function glazeFirstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? "";
+}
+
+/** The name as a giant soft wordmark, tinted top to foot. */
+export function GlazeWordmark({
+  text,
+  width,
+  max,
+  top,
+  foot,
+  solid,
+}: {
+  text: string;
+  width: number;
+  /** The biggest it may be set. */
+  max: number;
+  /** The gradient's colours, top to foot; or one solid colour. */
+  top?: string;
+  foot?: string;
+  solid?: string;
+}) {
+  const id = `glaze-word-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const { lines, size } = glazeWordType(text, width, max);
+  if (lines.length === 0 || size <= 0) return null;
+  const height = glazeWordHeight(size, lines.length, text);
+  return (
+    <Svg width={width} height={height} pointerEvents="none">
+      {solid ? null : (
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0.3" y2="1">
+            <Stop offset="0" stopColor={top ?? "#000"} />
+            <Stop offset="1" stopColor={foot ?? top ?? "#000"} />
+          </LinearGradient>
+        </Defs>
+      )}
+      <SvgText
+        x={width / 2}
+        y={Math.round(size * glazeWordAscent(text))}
+        textAnchor="middle"
+        fontFamily={GLAZE_NAME}
+        fontSize={size}
+        letterSpacing={GLAZE_WORD_TRACKING * size}
+        fill={solid ?? `url(#${id})`}
+      >
+        {lines.map((line, index) => (
+          <TSpan key={`${index}-${line}`} x={width / 2} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
+            {line}
+          </TSpan>
+        ))}
+      </SvgText>
+    </Svg>
+  );
+}
+
+/** Honey drips hanging off a pill's foot, in the pill's colour. */
+export function GlazeDrip({ colour, width = 34, style }: { colour: string; width?: number; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View pointerEvents="none" style={[styles.drip, style]}>
+      <Svg width={width} height={(width * 12) / 34} viewBox="0 0 34 12">
+        <Path
+          d="M0 0H34C29 0 28 2 28 4.5C28 7 26.5 9 24.5 9C22.5 9 21 7 21 4.5C21 2 19.5 0 16 0H11C9 0 8.5 1.5 8.5 3C8.5 4.5 7.5 5.5 6.5 5.5C5.5 5.5 4.5 4.5 4.5 3C4.5 1.5 3.5 0 2 0Z"
+          fill={colour}
+        />
+      </Svg>
+    </View>
+  );
+}
+
+/** A filled pill in the ink with drips off its foot: the reference's only button. */
+export function GlazePill({
+  label,
+  sub,
+  colours,
+  onPress,
+  a11y,
+  arrow = false,
+}: {
+  label: string;
+  /** A smaller second line ("14 treatments"). */
+  sub?: string;
+  colours: Pick<GlazeColours, "ink" | "page">;
+  onPress?: (() => void) | undefined;
+  a11y?: string;
+  /** A round arrow at its end. */
+  arrow?: boolean;
+}) {
+  const on = isDarkColor(colours.ink) ? CREAM : "#2A0E1A";
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={!onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={a11y ?? (sub ? `${label}, ${sub}` : label)}
+      style={[styles.pill, arrow && styles.pillArrow, { backgroundColor: colours.ink }]}
+    >
+      <View>
+        <Text style={[styles.pillText, { color: on }]} numberOfLines={1}>{label}</Text>
+        {sub ? <Text style={[styles.pillSub, { color: on }]} numberOfLines={1}>{sub}</Text> : null}
+      </View>
+      {arrow ? (
+        <View style={[styles.pillRound, { backgroundColor: on }]}>
+          <Ionicons name="arrow-forward" size={14} color={colours.ink} />
+        </View>
+      ) : null}
+      <GlazeDrip colour={colours.ink} style={arrow ? styles.dripArrow : undefined} />
+    </TouchableOpacity>
+  );
+}
+
+/** The top's floating pill: their next free time, as the reference's "just landed" product. */
+export interface GlazeNext {
+  /** "Tomorrow, 2:30pm". */
+  when: string;
+  /** "Lash lift · £45". */
+  service: string;
+  /** The service's photo, else one of theirs. */
+  uri: string | null;
+  onPress?: (() => void) | undefined;
+}
+
+/** How tall the top stands for its width: the reference's 390 × 470. */
+const HERO_SHARE = 470 / 390;
+/** The wordmark's biggest size, as a share of the width (168 on 390). */
+const WORD_MAX_SHARE = 168 / 390;
+
+export function GlazeHero({
+  name,
+  kicker,
+  location,
+  accent,
+  page,
+  photoUri,
+  onOpenPhoto,
+  onBookNow,
+  next,
+  tick,
+  details,
+}: {
+  name: string;
+  /** What they do, its parts split by "·". */
+  kicker: string;
+  location: string;
+  accent: string;
+  /** The page colour the top sits on. */
+  page: string;
+  photoUri: string | null | undefined;
+  onOpenPhoto?: (() => void) | undefined;
+  /** Book now: jumps to the menu. Left out for a link-only provider. */
+  onBookNow?: (() => void) | undefined;
+  next: GlazeNext | null;
+  tick: React.ReactNode;
+  details: React.ReactNode;
+}) {
+  const nameCase = useHeroNameCase();
+  const colours = glazeColours(accent, page);
+  const tagline = glazeTagline(kicker, location);
+  const [width, setWidth] = useState(0);
+  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
+  const word = letterName(name.trim(), "lower", nameCase);
+  const type = width > 0 ? glazeWordType(word, width - 12, width * WORD_MAX_SHARE) : null;
+  const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
+  const height = photoUri ? Math.round(width * HERO_SHARE) : wordHeight + 190;
+  // The arch's top sits a little over half way down the name, so the name
+  // shows above and beside it and the photo stands in front of its middle.
+  const archTop = Math.round(18 + wordHeight * 0.52);
+  return (
+    <View style={styles.wrap}>
+      <View style={[styles.stage, width > 0 && { height }]} onLayout={onLayout}>
+        <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
+          {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
+        </View>
+        {photoUri && width > 0 ? (
+          <TouchableOpacity
+            activeOpacity={0.95}
+            disabled={!onOpenPhoto}
+            onPress={onOpenPhoto}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={tr("discover.page.featuredWork", { name })}
+            style={[styles.arch, { top: archTop, left: width * 0.18, right: width * 0.18, borderTopLeftRadius: width * 0.32, borderTopRightRadius: width * 0.32, backgroundColor: colours.tile }]}
+          >
+            <HeroPhoto uri={photoUri} />
+          </TouchableOpacity>
+        ) : null}
+        {next ? (
+          <TouchableOpacity
+            onPress={next.onPress}
+            disabled={!next.onPress}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`${tr("discover.page.glazeNextFree")}: ${next.when}. ${next.service}`}
+            style={[styles.next, { backgroundColor: colours.white }]}
+          >
+            <View style={[styles.nextThumb, { backgroundColor: colours.tile }]}>
+              {next.uri ? <Image source={{ uri: next.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
+            </View>
+            <View style={styles.nextWords}>
+              <Text style={[styles.nextLabel, { color: colours.soft }]} numberOfLines={1}>{tr("discover.page.glazeNextFree")}</Text>
+              <Text style={[styles.nextWhen, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{next.when}</Text>
+              <Text style={[styles.nextService, { color: colours.soft }]} numberOfLines={1}>{next.service}</Text>
+            </View>
+          </TouchableOpacity>
+        ) : null}
+        <View style={[styles.side, !photoUri && styles.sideAlone]}>
+          {tick ? <View style={styles.tick}>{tick}</View> : null}
+          {tagline ? (
+            // On a soft chip, as the reference's floating labels, so it reads where it crosses the photo.
+            <View style={[styles.taglineChip, { backgroundColor: colours.card }, !photoUri && styles.taglineChipAlone]}>
+              <Text style={[styles.tagline, { color: colours.ink }, !photoUri && styles.taglineAlone]}>{tagline}</Text>
+            </View>
+          ) : null}
+          {onBookNow ? (
+            <View style={styles.sideBook}>
+              <GlazePill label={tr("discover.page.glazeBookNow")} a11y={tr("discover.page.bookNowGoToServices")} colours={colours} onPress={onBookNow} />
+            </View>
+          ) : null}
+        </View>
+      </View>
+      <View style={styles.details}>{details}</View>
+    </View>
+  );
+}
+
+/** A title's words: plain, then a part in italic (either may be empty). */
+type TitleWords = readonly [string, string];
+
+/** Glaze's titles, sentence case, a word in italic where the mockup leant on one. */
+export const GLAZE_TITLES: Record<PageSectionKey, TitleWords> = {
+  about: ["About me", ""],
+  policies: ["Before you book", ""],
+  services: ["The menu", ""],
+  reviews: ["what", "they said"],
+  hours: ["Hours", ""],
+  contact: ["Contact", ""],
+  info: ["Good to", "know"],
+  portfolio: ["", "the moodboard"],
+  specialities: ["Specialities", ""],
+  policyPages: ["The full", "policy"],
+  keyInfo: ["Key information", ""],
+  faq: ["Questions", ""],
+  aftercare: ["Aftercare", ""],
+  custom: ["More", ""],
+  disclaimer: ["The small", "print"],
+};
+
+/** A section's title as Glaze sets it: thin, on the left, a word leaning in italic. */
+export function GlazeTitle({ section, custom, title, ink }: { section: PageSectionKey; custom: string | null; title: string; ink: string }) {
+  const words: TitleWords = custom ? [custom, ""] : GLAZE_TITLES[section] ?? [title, ""];
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
+      <Text style={[styles.title, { color: ink }]} numberOfLines={2}>
+        {words[0]}
+        {words[0] && words[1] ? " " : ""}
+        {words[1] ? <Text style={styles.titleItalic}>{words[1]}</Text> : null}
+      </Text>
+    </View>
+  );
+}
+
+/** A soft card in one of Glaze's colours. */
+export function GlazeCard({ colour, style, children }: { colour: string; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  return <View style={[styles.card, { backgroundColor: colour }, style]}>{children}</View>;
+}
+
+/** The menu's panel: the pale card with a fine outline, as the reference's shop shelf. */
+export function GlazePanel({ colours, style, label, children }: { colours: GlazeColours; style?: StyleProp<ViewStyle>; label?: string; children: React.ReactNode }) {
+  return (
+    <View style={[styles.panel, { backgroundColor: colours.card, borderColor: colours.line }, style]}>
+      {/* Its tabs stand in for a title, so screen readers hear the section's name here. */}
+      <View accessible accessibilityRole="header" accessibilityLabel={label ?? PAGE_SECTION_TITLES.services} style={styles.panelTitle} />
+      {children}
+    </View>
+  );
+}
+
+/** The category tabs: thin words with a ° mark, the picked one in the ink. */
+export function GlazeTabs({
+  categories,
+  selected,
+  onSelect,
+  colours,
+}: {
+  categories: readonly string[];
+  selected: string;
+  onSelect: (category: string) => void;
+  colours: GlazeColours;
+}) {
+  return (
+    <FlatList
+      data={categories}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      nestedScrollEnabled
+      keyExtractor={category => `tab-${category}`}
+      contentContainerStyle={styles.tabs}
+      renderItem={({ item }) => {
+        const on = item === selected;
+        return (
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onSelect(item);
+            }}
+            activeOpacity={0.7}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={item}
+            style={styles.tab}
+          >
+            <Text style={[styles.tabText, { color: on ? colours.ink : colours.faint }]} numberOfLines={1}>{item}</Text>
+            <Text style={[styles.tabDegree, { color: on ? colours.ink : colours.faint }]}>°</Text>
+          </TouchableOpacity>
+        );
+      }}
+    />
+  );
+}
+
+/** The dots under the menu's row, the one it rests on long. */
+export function GlazeDots({ count, index, colours }: { count: number; index: number; colours: Pick<GlazeColours, "ink" | "faint"> }) {
+  if (count < 2) return null;
+  return (
+    <View style={styles.dots} accessible accessibilityLabel={`${index + 1} / ${count}`}>
+      {Array.from({ length: Math.min(count, 8) }, (_, i) => (
+        <View key={i} style={[styles.dot, i === Math.min(index, 7) ? [styles.dotOn, { backgroundColor: colours.ink }] : { backgroundColor: colours.faint }]} />
+      ))}
+    </View>
+  );
+}
+
+/** The About's words with one of their photos set in after the first
+ *  sentence, folding behind Read more when long, translated when that's on. */
+export function GlazeAboutText({
+  text,
+  chipUri,
+  colours,
+  onCollapse,
+}: {
+  text: string;
+  chipUri: string | null | undefined;
+  colours: GlazeColours;
+  onCollapse?: (() => void) | undefined;
+}) {
+  const translated = useDynamicTranslation(text.trim());
+  const [open, setOpen] = useState(false);
+  const { isLong, collapsed } = aboutPreview(translated);
+  const shown = isLong && open ? translated : collapsed;
+  const { lead, rest } = blurAboutParts(shown);
+  const toggle = () => {
+    Haptics.selectionAsync().catch(() => {});
+    if (open) onCollapse?.();
+    setOpen(!open);
+  };
+  return (
+    <View>
+      <Text style={[styles.aboutText, { color: colours.ink }]}>
+        {lead}
+        {chipUri && rest ? (
+          <>
+            {" "}
+            <View style={[styles.chip, { backgroundColor: colours.white }]}>
+              <Image source={{ uri: chipUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+            </View>
+            {" "}
+          </>
+        ) : rest ? " " : null}
+        {rest}
+      </Text>
+      {isLong ? (
+        <TouchableOpacity onPress={toggle} activeOpacity={0.6} accessibilityRole="button" hitSlop={8} style={styles.aboutMore}>
+          <Text style={[styles.aboutMoreText, { color: colours.ink }]}>{open ? tr("common.showLess") : tr("common.readMore")}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+/** Their About on the blush card: the title, the words, their portrait beside. */
+export function GlazeAbout({
+  portraitUri,
+  name,
+  colours,
+  title = null,
+  children,
+}: {
+  portraitUri: string | null | undefined;
+  name: string;
+  colours: GlazeColours;
+  /** Their own name for the section (Branding → Layout), or null for "About me". */
+  title?: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <GlazeCard colour={colours.tile} style={styles.about}>
+      <View style={styles.aboutWords}>
+        <GlazeTitle section="about" custom={title} title={title ?? PAGE_SECTION_TITLES.about} ink={colours.ink} />
+        {children}
+      </View>
+      {portraitUri ? (
+        <View style={[styles.portrait, { backgroundColor: colours.card }]}>
+          <Image source={{ uri: portraitUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} accessibilityLabel={name} />
+        </View>
+      ) : null}
+    </GlazeCard>
+  );
+}
+
+/** A photo tile, filled when there's a photo and a soft blush when there isn't. */
+function PhotoTile({ uri, colour, style, onPress }: { uri: string | undefined; colour: string; style?: StyleProp<ViewStyle>; onPress?: (() => void) | undefined }) {
+  return (
+    <TouchableOpacity
+      activeOpacity={0.9}
+      disabled={!onPress || !uri}
+      onPress={onPress}
+      accessibilityRole={uri ? "imagebutton" : undefined}
+      style={[styles.tilePhoto, { backgroundColor: colour }, style]}
+    >
+      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
+    </TouchableOpacity>
+  );
+}
+
+export interface GlazeFeature {
+  name: string;
+  /** "£65". */
+  price: string;
+  /** "2 hrs". */
+  duration: string;
+  /** Opens its booking; left out where it can't be booked. */
+  onBook?: (() => void) | undefined;
+}
+
+/**
+ * The bento under About: one of their photos, the deep tile with a service's
+ * price big, the lilac "first time?" tile (their patch test and deposit, when
+ * they have them), and another photo.
+ */
+export function GlazeTiles({
+  photos,
+  feature,
+  firstTime,
+  onPolicies,
+  onOpenPhoto,
+  colours,
+}: {
+  photos: readonly string[];
+  feature: GlazeFeature | null;
+  /** The lilac tile's words; with none, a photo takes its place. */
+  firstTime: string | null;
+  onPolicies?: (() => void) | undefined;
+  onOpenPhoto?: ((index: number) => void) | undefined;
+  colours: GlazeColours;
+}) {
+  if (!feature && !firstTime && photos.length === 0) return null;
+  const photo = (at: number) => (
+    <PhotoTile uri={photos[at]} colour={colours.tile} onPress={onOpenPhoto && photos[at] ? () => onOpenPhoto(at) : undefined} />
+  );
+  return (
+    <View style={styles.grid}>
+      {photo(0)}
+      {feature ? (
+        <View style={[styles.tile, { backgroundColor: colours.strong }]}>
+          <Text style={[styles.tilePrice, { color: colours.onStrong }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{feature.price}</Text>
+          <Text style={[styles.tileName, { color: colours.onStrong }]} numberOfLines={2}>
+            {tr("discover.page.glazeExplore")} <Text style={styles.tileNameItalic}>{feature.name}</Text>
+          </Text>
+          {feature.duration ? <Text style={[styles.tileSmall, { color: colours.onStrong }]} numberOfLines={1}>{feature.duration}</Text> : null}
+          {feature.onBook ? (
+            <TouchableOpacity
+              onPress={feature.onBook}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`${tr("discover.page.book")} ${feature.name}, ${feature.price}`}
+              style={[styles.tileBook, { backgroundColor: colours.onStrong }]}
+            >
+              <Text style={[styles.tileBookText, { color: colours.strong }]} numberOfLines={1}>
+                {`${tr("discover.page.book")}  |  ${feature.price} →`}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : photo(2)}
+      {firstTime ? (
+        <View style={[styles.tile, { backgroundColor: colours.lilac }]}>
+          <Ionicons name="time-outline" size={24} color={colours.lilacInk} style={styles.tileIcon} />
+          <Text style={[styles.tileAsk, { color: colours.lilacInk }]}>{tr("discover.page.glazeFirstTime")}</Text>
+          <Text style={[styles.tileWords, { color: colours.lilacInk }]} numberOfLines={4}>{firstTime}</Text>
+          {onPolicies ? (
+            <TouchableOpacity onPress={onPolicies} activeOpacity={0.8} accessibilityRole="button" style={[styles.tileBook, { backgroundColor: colours.lilacInk }]}>
+              <Text style={[styles.tileBookText, { color: "#F1E9FF" }]} numberOfLines={1}>{tr("discover.page.glazeReadPolicies")}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : photo(3)}
+      {photo(1)}
+    </View>
+  );
+}
+
+export interface GlazeCategory {
+  name: string;
+  /** "from £45". */
+  from: string;
+  count: number;
+  uri: string | null;
+}
+
+/** "The menu": a card that flicks through their categories, beside a tall photo of theirs. */
+export function GlazeMenuCard({
+  categories,
+  photoUri,
+  onSelect,
+  colours,
+}: {
+  categories: readonly GlazeCategory[];
+  photoUri: string | undefined;
+  /** Picks the category in the menu above and goes to it. */
+  onSelect?: ((category: string) => void) | undefined;
+  colours: GlazeColours;
+}) {
+  const [at, setAt] = useState(0);
+  if (categories.length === 0) return null;
+  const index = Math.min(at, categories.length - 1);
+  const category = categories[index]!;
+  const go = (step: number) => {
+    Haptics.selectionAsync().catch(() => {});
+    setAt((index + step + categories.length) % categories.length);
+  };
+  return (
+    <View style={styles.menuRow}>
+      {photoUri ? <PhotoTile uri={photoUri} colour={colours.tile} style={styles.menuPhoto} /> : null}
+      <View style={[styles.menuCard, { backgroundColor: colours.card }]}>
+        <View style={styles.menuHead}>
+          <Text style={[styles.menuLabel, { color: colours.ink }]}>{tr("discover.page.glazeTheMenu")}</Text>
+          {categories.length > 1 ? <Text style={[styles.menuCount, { color: colours.soft }]}>{`${index + 1} / ${categories.length}`}</Text> : null}
+        </View>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          disabled={!onSelect}
+          onPress={onSelect ? () => onSelect(category.name) : undefined}
+          accessibilityRole="button"
+          accessibilityLabel={`${category.name}, ${category.from}`}
+          style={styles.menuBody}
+        >
+          <View style={[styles.menuArt, { backgroundColor: colours.tile }]}>
+            {category.uri ? <Image source={{ uri: category.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
+          </View>
+          <Text style={[styles.menuWord, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{category.name}</Text>
+          <Text style={[styles.menuFrom, { color: colours.soft }]} numberOfLines={1}>
+            {`${category.from} · ${tr(category.count === 1 ? "discover.page.glazeTreatmentOne" : "discover.page.glazeTreatments", { count: category.count })}`}
+          </Text>
+        </TouchableOpacity>
+        {categories.length > 1 ? (
+          <>
+            <TouchableOpacity onPress={() => go(-1)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr("common.back")} hitSlop={6} style={[styles.menuArrow, styles.menuArrowLeft, { borderColor: colours.line }]}>
+              <Ionicons name="chevron-back" size={15} color={colours.ink} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => go(1)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr("common.next")} hitSlop={6} style={[styles.menuArrow, styles.menuArrowRight, { backgroundColor: colours.ink, borderColor: colours.ink }]}>
+              <Ionicons name="chevron-forward" size={15} color={colours.page} />
+            </TouchableOpacity>
+          </>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export interface GlazeLook {
+  id: string;
+  uri: string;
+  /** The treatment it was tagged with, else its caption, else nothing. */
+  label: string;
+  /** Books its treatment, when it's tagged with one that can be booked. */
+  onBook?: (() => void) | undefined;
+}
+
+/** The most looks the board pins up; See all opens the rest. */
+export const GLAZE_BOARD_LIMIT = 7;
+
+/** Where each polaroid sits on the board, as shares of its width (the
+ *  mockup's board was 370 wide): left, top, width, height, turn. */
+const BOARD_SLOTS: readonly (readonly [number, number, number, number, number])[] = [
+  [0.04, 0.0, 0.335, 0.405, -6],
+  [0.36, -0.03, 0.25, 0.3, 5],
+  [0.62, 0.0, 0.32, 0.455, 4],
+  [0.06, 0.47, 0.3, 0.37, 3],
+  [0.66, 0.5, 0.29, 0.355, -5],
+  [0.19, 0.88, 0.355, 0.3, -3],
+  [0.58, 0.9, 0.325, 0.28, 6],
+];
+/** The note in the middle of the board. */
+const BOARD_NOTE = [0.36, 0.44, 0.34, 0.34, -2] as const;
+
+/** Their work as the reference's moodboard: taped polaroids around a note. */
+export function GlazeBoard({
+  name,
+  looks,
+  colours,
+  onOpen,
+  bookable,
+  title = null,
+}: {
+  name: string;
+  /** Their own name for the section, or null for "the moodboard". */
+  title?: string | null;
+  looks: readonly GlazeLook[];
+  colours: GlazeColours;
+  onOpen?: ((index: number) => void) | undefined;
+  /** "Tap a look to book it" when some of the looks can be booked. */
+  bookable: boolean;
+}) {
+  const nameCase = useHeroNameCase();
+  const [width, setWidth] = useState(0);
+  const shown = looks.slice(0, Math.min(GLAZE_BOARD_LIMIT, BOARD_SLOTS.length));
+  const slots = BOARD_SLOTS.slice(0, shown.length);
+  const foot = slots.reduce((low, [, top, , h]) => Math.max(low, top + h), BOARD_NOTE[1] + BOARD_NOTE[3]);
+  const height = Math.round(width * (foot + 0.06)) + 20;
+  const first = glazeFirstName(name);
+  return (
+    <GlazeCard colour={colours.tile} style={styles.board}>
+      <View style={styles.boardHead}>
+        <Text accessibilityRole="header" accessibilityLabel={title ?? PAGE_SECTION_TITLES.portfolio} style={[styles.boardTitle, { color: colours.ink }]}>{title ?? tr("discover.page.glazeMoodboard")}</Text>
+        {first ? (
+          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1}>
+            {tr("discover.page.glazeLooksBy")} <Text style={styles.titleItalic}>{first}</Text>
+          </Text>
+        ) : null}
+      </View>
+      <View testID="glaze-board" style={[styles.boardArea, width > 0 && { height }]} onLayout={e => setWidth(Math.round(e.nativeEvent.layout.width))}>
+        {width > 0 ? (
+          <>
+            <View
+              style={[
+                styles.note,
+                {
+                  left: width * BOARD_NOTE[0],
+                  top: 20 + width * BOARD_NOTE[1],
+                  width: width * BOARD_NOTE[2],
+                  height: width * BOARD_NOTE[3],
+                  transform: [{ rotate: `${BOARD_NOTE[4]}deg` }],
+                  backgroundColor: colours.white,
+                },
+              ]}
+            >
+              <View style={styles.tape} />
+              {bookable ? <Text style={[styles.noteText, { color: colours.ink }]}>{tr("discover.page.glazeTapToBook")}</Text> : null}
+              <Text style={[styles.noteName, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                {letterName(first || name, "lower", nameCase)}
+              </Text>
+            </View>
+            {shown.map((look, index) => {
+              const [left, top, w, h, turn] = slots[index]!;
+              const press = look.onBook ?? (onOpen ? () => onOpen(index) : undefined);
+              return (
+                <TouchableOpacity
+                  key={look.id}
+                  activeOpacity={0.9}
+                  disabled={!press}
+                  onPress={press}
+                  accessibilityRole={look.onBook ? "button" : "imagebutton"}
+                  accessibilityLabel={look.onBook ? `${tr("discover.page.maisonBookThisLook")}: ${look.label}` : look.label || `Portfolio photo ${index + 1} of ${shown.length}`}
+                  style={[
+                    styles.polaroid,
+                    {
+                      left: width * left,
+                      top: 20 + width * top,
+                      width: width * w,
+                      height: width * h,
+                      transform: [{ rotate: `${turn}deg` }],
+                      backgroundColor: colours.white,
+                    },
+                  ]}
+                >
+                  {index % 2 === 0 ? <View style={styles.tape} /> : null}
+                  <View style={[styles.polaroidPhoto, { backgroundColor: colours.card }]}>
+                    <Image source={{ uri: look.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={look.id} />
+                  </View>
+                  <Text style={[styles.polaroidLabel, { color: colours.ink }]} numberOfLines={1}>{look.label.toLowerCase()}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </>
+        ) : null}
+      </View>
+    </GlazeCard>
+  );
+}
+
+export interface GlazeReview {
+  id: string | number;
+  name: string;
+  rating: number;
+  comment: string;
+  date: string;
+}
+
+const REVIEW_WIDTH = 168;
+const REVIEW_GAP = 8;
+
+/** Their reviews as white cards that swipe, with two round arrows. */
+export function GlazeReviews({
+  reviews,
+  loading,
+  colours,
+  onSeeAll,
+  title = null,
+}: {
+  reviews: readonly GlazeReview[];
+  loading: boolean;
+  colours: GlazeColours;
+  onSeeAll: () => void;
+  /** Their own name for the section, or null for "what they said". */
+  title?: string | null;
+}) {
+  const list = useRef<FlatList<GlazeReview>>(null);
+  const [at, setAt] = useState(0);
+  const shown = useMemo(() => reviews.slice(0, 8), [reviews]);
+  const go = (step: number) => {
+    const next = Math.max(0, Math.min(shown.length - 1, at + step));
+    setAt(next);
+    list.current?.scrollToOffset({ offset: next * (REVIEW_WIDTH + REVIEW_GAP), animated: true });
+  };
+  return (
+    <GlazeCard colour={colours.card} style={styles.reviews}>
+      <View style={styles.reviewsHead}>
+        <GlazeTitle section="reviews" custom={title} title={title ?? PAGE_SECTION_TITLES.reviews} ink={colours.ink} />
+        {shown.length > 1 ? (
+          <View style={styles.reviewsArrows}>
+            <TouchableOpacity onPress={() => go(-1)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr("common.back")} hitSlop={6} style={[styles.round, { borderColor: colours.line }]}>
+              <Ionicons name="chevron-back" size={14} color={colours.ink} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => go(1)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={tr("common.next")} hitSlop={6} style={[styles.round, { backgroundColor: colours.ink, borderColor: colours.ink }]}>
+              <Ionicons name="chevron-forward" size={14} color={colours.page} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+      {shown.length === 0 ? (
+        <Text style={[styles.reviewsEmpty, { color: colours.soft }]}>
+          {loading ? tr("discover.profile.loadingReviews") : tr("discover.profile.noReviews")}
+        </Text>
+      ) : (
+        <FlatList
+          ref={list}
+          data={shown}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          nestedScrollEnabled
+          keyExtractor={review => String(review.id)}
+          contentContainerStyle={styles.reviewsRow}
+          snapToInterval={REVIEW_WIDTH + REVIEW_GAP}
+          decelerationRate="fast"
+          onMomentumScrollEnd={e => setAt(Math.max(0, Math.round(e.nativeEvent.contentOffset.x / (REVIEW_WIDTH + REVIEW_GAP))))}
+          renderItem={({ item }) => (
+            <View style={[styles.review, { backgroundColor: colours.white }]}>
+              <View style={styles.reviewTop}>
+                <Text style={[styles.reviewName, { color: colours.ink }]} numberOfLines={1}>{item.name}</Text>
+                <Text style={[styles.reviewStars, { color: colours.ink }]} accessibilityLabel={`${item.rating} / 5`}>
+                  {"★".repeat(Math.max(0, Math.min(5, Math.round(item.rating))))}
+                </Text>
+              </View>
+              {item.comment ? <Text style={[styles.reviewText, { color: colours.ink }]} numberOfLines={6}>{item.comment}</Text> : null}
+              <Text style={[styles.reviewDate, { color: colours.soft }]} numberOfLines={1}>{item.date}</Text>
+            </View>
+          )}
+        />
+      )}
+      {shown.length > 0 ? (
+        <TouchableOpacity onPress={onSeeAll} activeOpacity={0.6} accessibilityRole="button" style={styles.reviewsAll}>
+          <Text style={[styles.reviewsAllText, { color: colours.ink }]}>{tr("discover.profile.seeAllReviews")}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </GlazeCard>
+  );
+}
+
+/** "Tag me." and their Instagram beside a photo of their work. */
+export function GlazeTagMe({
+  handle,
+  photoUri,
+  colours,
+  onOpen,
+}: {
+  handle: string;
+  photoUri: string | undefined;
+  colours: GlazeColours;
+  onOpen: () => void;
+}) {
+  return (
+    <View style={styles.grid}>
+      <TouchableOpacity
+        onPress={onOpen}
+        activeOpacity={0.85}
+        accessibilityRole="link"
+        accessibilityLabel={`${tr("discover.page.glazeTagMe")} @${handle}`}
+        style={[styles.tagTile, { backgroundColor: colours.tile }]}
+      >
+        <Text style={[styles.tagTitle, { color: colours.ink }]}>{tr("discover.page.glazeTagMe")}</Text>
+        <Text style={[styles.tagHandle, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{`@${handle}`}</Text>
+        <Text style={[styles.tagWords, { color: colours.soft }]}>{tr("discover.page.glazeTagMeWords")}</Text>
+      </TouchableOpacity>
+      <PhotoTile uri={photoUri} colour={colours.tile} style={styles.tagPhoto} />
+    </View>
+  );
+}
+
+/** The full-bleed band: a photo with a service and its next free time big over it, and Book. */
+export function GlazeBand({
+  photoUri,
+  service,
+  when,
+  detail,
+  price,
+  onBook,
+  colours,
+}: {
+  photoUri: string;
+  service: string;
+  /** "Tomorrow, 2:30pm"; with none, the service alone. */
+  when: string | null;
+  /** "2 hrs with Saffi in Peckham." */
+  detail: string;
+  price: string;
+  onBook?: (() => void) | undefined;
+  colours: GlazeColours;
+}) {
+  return (
+    <View style={[styles.band, { backgroundColor: colours.tile }]}>
+      <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+      <View style={styles.bandShade} pointerEvents="none" />
+      <View style={styles.bandWords}>
+        <Text style={styles.bandService} numberOfLines={2}>{`${service}.`}</Text>
+        {when ? <Text style={[styles.bandService, styles.bandWhen]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{`${when}.`}</Text> : null}
+        {detail ? <Text style={styles.bandDetail}>{detail}</Text> : null}
+        {onBook ? (
+          <TouchableOpacity
+            onPress={onBook}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={`${tr("discover.page.book")} ${service}, ${price}`}
+            style={styles.bandBook}
+          >
+            <Text style={[styles.bandBookText, { color: colours.strong }]} numberOfLines={1}>{`${tr("discover.page.book")}  |  ${price} →`}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export interface GlazeFootLink {
+  key: string;
+  label: string;
+  a11y: string;
+  onPress: () => void;
+}
+
+/** How big the foot's name may be, as a share of the card's width (172 on 354). */
+const FOOT_WORD_SHARE = 172 / 354;
+
+/** The page's foot on a card: the ways in, hours and area in columns, a Message box, and the name very big. */
+export function GlazeFoot({
+  name,
+  location,
+  links,
+  hours,
+  colours,
+  onMessage,
+  contactTitle = null,
+  hoursTitle = null,
+}: {
+  name: string;
+  location: string;
+  links: readonly GlazeFootLink[];
+  hours: readonly OpeningHoursRun[];
+  colours: GlazeColours;
+  onMessage: () => void;
+  /** Their own names for Contact and Hours, or null for the style's. */
+  contactTitle?: string | null;
+  hoursTitle?: string | null;
+}) {
+  const nameCase = useHeroNameCase();
+  const [width, setWidth] = useState(0);
+  const place = location.trim();
+  const first = glazeFirstName(name);
+  const word = letterName(name.trim(), "lower", nameCase);
+  return (
+    <GlazeCard colour={colours.card} style={styles.foot}>
+      <GlazeTitle section="contact" custom={contactTitle} title={contactTitle ?? tr("discover.page.tonalContact")} ink={colours.ink} />
+      <View style={styles.footCols}>
+        {links.length > 0 ? (
+          <View style={styles.footCol}>
+            {links.map(link => (
+              <TouchableOpacity key={link.key} onPress={link.onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={link.a11y} hitSlop={4}>
+                <Text style={[styles.footLine, { color: colours.ink }]}>{link.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        ) : null}
+        {hours.length > 0 ? (
+          <View style={styles.footCol}>
+            <Text style={[styles.footHead, { color: colours.ink }]}>{hoursTitle ?? tr("discover.page.tonalHours")}</Text>
+            {hours.map(run => (
+              <Text key={run.label} style={[styles.footLine, { color: colours.ink }]}>
+                {`${run.label}\n${run.isOpen ? run.hours : tr("discover.profile.closed")}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        {place ? (
+          <View style={styles.footCol}>
+            <Text style={[styles.footHead, { color: colours.ink }]}>{tr("discover.page.maisonBasedIn")}</Text>
+            <Text style={[styles.footLine, { color: colours.ink }]}>{place}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={[styles.askLabel, { color: colours.soft }]}>
+        {first ? tr("discover.page.tonalAskAnything", { name: first }) : tr("discover.page.messageLabel")}
+      </Text>
+      <View style={styles.askRow}>
+        <TouchableOpacity
+          onPress={onMessage}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={tr("discover.page.messageLabel")}
+          style={[styles.askBox, { backgroundColor: colours.white, borderColor: colours.line }]}
+        >
+          <Text style={[styles.askHint, { color: colours.soft }]} numberOfLines={1}>{tr("discover.page.glazeYourMessage")}</Text>
+        </TouchableOpacity>
+        <GlazePill label={tr("discover.page.glazeSend")} colours={colours} onPress={onMessage} a11y={tr("discover.page.messageLabel")} />
+      </View>
+      <View style={styles.footWord} onLayout={e => setWidth(Math.round(e.nativeEvent.layout.width))} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {width > 0 ? <GlazeWordmark text={word} width={width} max={width * FOOT_WORD_SHARE} solid={colours.ink} /> : null}
+      </View>
+    </GlazeCard>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { width: "100%" },
+  stage: { width: "100%", minHeight: 240 },
+  word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
+  arch: { position: "absolute", bottom: 0, overflow: "hidden" },
+  next: {
+    position: "absolute", left: 14, bottom: 26, width: 186, flexDirection: "row", alignItems: "center", gap: 9,
+    paddingVertical: 7, paddingLeft: 7, paddingRight: 12, borderRadius: 999,
+    shadowColor: "#501428", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 4,
+  },
+  nextThumb: { width: 44, height: 44, borderRadius: 22, overflow: "hidden" },
+  nextWords: { flex: 1 },
+  nextLabel: { fontFamily: GLAZE_ITALIC, fontSize: 11.5, lineHeight: 14 },
+  nextWhen: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 16 },
+  nextService: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 15 },
+  side: { position: "absolute", right: 16, bottom: 30, width: 150, alignItems: "flex-end" },
+  sideAlone: { left: 16, width: undefined, alignItems: "center" },
+  tick: { marginBottom: 6 },
+  tagline: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 20, textAlign: "right", marginBottom: 0 },
+  taglineChip: { alignSelf: "flex-end", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 12 },
+  taglineChipAlone: { alignSelf: "center" },
+  taglineAlone: { textAlign: "center" },
+  sideBook: { paddingBottom: 10 },
+  details: { paddingHorizontal: 18, paddingTop: 16, alignItems: "center" },
+  drip: { position: "absolute", left: 14, top: "100%", marginTop: -1 },
+  dripArrow: { left: 20 },
+  pill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 12, minHeight: 36, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 999 },
+  pillArrow: { paddingVertical: 6, paddingLeft: 18, paddingRight: 6 },
+  pillText: { fontFamily: GLAZE_MEDIUM, fontSize: 13.5, lineHeight: 17 },
+  pillSub: { fontFamily: GLAZE_LIGHT, fontSize: 11.5, lineHeight: 14, opacity: 0.85 },
+  pillRound: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+  titleWrap: { alignSelf: "stretch", paddingBottom: 12 },
+  title: { fontFamily: GLAZE_LIGHT, fontSize: 26, lineHeight: 32 },
+  titleItalic: { fontFamily: GLAZE_ITALIC },
+  card: { borderRadius: GLAZE_RADIUS, overflow: "hidden" },
+  panelTitle: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  panel: { borderRadius: 26, borderWidth: 1, paddingTop: 22, paddingBottom: 26, overflow: "hidden" },
+  tabs: { paddingHorizontal: 18, gap: 16 },
+  tab: { flexDirection: "row", alignItems: "flex-start", minHeight: 44 },
+  tabText: { fontFamily: GLAZE_LIGHT, fontSize: 27, lineHeight: 34 },
+  tabDegree: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 16, marginLeft: 1, marginTop: 2 },
+  dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16, marginBottom: 18 },
+  dot: { width: 5, height: 5, borderRadius: 2.5 },
+  dotOn: { width: 16 },
+  about: { flexDirection: "row", gap: 12, paddingHorizontal: 18, paddingVertical: 22 },
+  aboutWords: { flex: 1 },
+  aboutText: { fontFamily: GLAZE_LIGHT, fontSize: 14.5, lineHeight: 22.5 },
+  aboutMore: { alignSelf: "flex-start", marginTop: 10 },
+  aboutMoreText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
+  chip: { width: 30, height: 18, borderRadius: 6, overflow: "hidden", transform: [{ translateY: 3 }] },
+  portrait: { width: 104, height: 150, borderRadius: 16, overflow: "hidden", alignSelf: "flex-end" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  tilePhoto: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, overflow: "hidden" },
+  tile: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, padding: 16, justifyContent: "flex-end", overflow: "hidden" },
+  tilePrice: { fontFamily: GLAZE_LIGHT, fontSize: 50, lineHeight: 56, letterSpacing: -1 },
+  tileName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 18, marginTop: 4 },
+  tileNameItalic: { fontFamily: GLAZE_ITALIC },
+  tileSmall: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 16, opacity: 0.85, marginTop: 4 },
+  tileBook: { alignSelf: "flex-start", marginTop: 12, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 999, minHeight: 30, justifyContent: "center" },
+  tileBookText: { fontFamily: GLAZE_MEDIUM, fontSize: 12, lineHeight: 15 },
+  tileIcon: { position: "absolute", left: 16, top: 16 },
+  tileAsk: { fontFamily: GLAZE_ITALIC, fontSize: 24, lineHeight: 28 },
+  tileWords: { fontFamily: GLAZE_REGULAR, fontSize: 13, lineHeight: 17.5, marginTop: 6 },
+  menuRow: { flexDirection: "row", gap: 6 },
+  menuPhoto: { flexBasis: 128, flexGrow: 0, height: 300 },
+  menuCard: { flex: 1, height: 300, borderRadius: 18, padding: 16 },
+  menuHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  menuLabel: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 20 },
+  menuCount: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 16 },
+  menuBody: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
+  menuArt: { width: 92, height: 120, borderTopLeftRadius: 46, borderTopRightRadius: 46, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden" },
+  menuWord: { fontFamily: GLAZE_LIGHT, fontSize: 46, lineHeight: 54, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  menuFrom: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 17, marginTop: 2 },
+  menuArrow: { position: "absolute", top: 132, width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  menuArrowLeft: { left: 10 },
+  menuArrowRight: { right: 10 },
+  board: { paddingTop: 22 },
+  boardHead: { paddingHorizontal: 18 },
+  boardTitle: { fontFamily: GLAZE_ITALIC, fontSize: 28, lineHeight: 34 },
+  boardSub: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 28 },
+  boardArea: { marginHorizontal: 10, minHeight: 160 },
+  note: { position: "absolute", alignItems: "center", justifyContent: "center", paddingHorizontal: 8, shadowColor: "#3C141E", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.14, shadowRadius: 10, elevation: 3 },
+  noteText: { fontFamily: GLAZE_REGULAR, fontSize: 17, lineHeight: 20, textAlign: "center" },
+  noteName: { fontFamily: GLAZE_NAME, fontSize: 18, lineHeight: 24, marginTop: 6, letterSpacing: -0.6 },
+  tape: { position: "absolute", top: -9, alignSelf: "center", width: 46, height: 16, backgroundColor: "rgba(255,255,255,0.6)", transform: [{ rotate: "-4deg" }], zIndex: 2 },
+  polaroid: { position: "absolute", paddingTop: 7, paddingHorizontal: 7, paddingBottom: 24, shadowColor: "#3C141E", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.18, shadowRadius: 10, elevation: 4 },
+  polaroidPhoto: { flex: 1, overflow: "hidden" },
+  polaroidLabel: { position: "absolute", left: 9, right: 9, bottom: 5, fontFamily: GLAZE_ITALIC, fontSize: 13, lineHeight: 16 },
+  reviews: { paddingTop: 22, paddingBottom: 18 },
+  reviewsHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingHorizontal: 18 },
+  reviewsArrows: { flexDirection: "row", gap: 6, paddingTop: 2 },
+  round: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  reviewsEmpty: { fontFamily: GLAZE_LIGHT, fontSize: 14, lineHeight: 20, paddingHorizontal: 18 },
+  reviewsRow: { paddingHorizontal: 14, gap: REVIEW_GAP },
+  review: { width: REVIEW_WIDTH, borderRadius: 16, padding: 12, minHeight: 150 },
+  reviewTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 6 },
+  reviewName: { flex: 1, fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 17 },
+  reviewStars: { fontSize: 11, letterSpacing: 1 },
+  reviewText: { fontFamily: GLAZE_LIGHT, fontSize: 13.5, lineHeight: 19, marginTop: 6 },
+  reviewDate: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 15, marginTop: "auto", paddingTop: 8 },
+  reviewsAll: { alignSelf: "flex-start", marginTop: 14, marginLeft: 18, paddingVertical: 4 },
+  reviewsAllText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
+  tagTile: { flexBasis: "48%", flexGrow: 1, height: 250, borderRadius: 18, padding: 16 },
+  tagTitle: { fontFamily: GLAZE_REGULAR, fontSize: 22, lineHeight: 27 },
+  tagHandle: { fontFamily: GLAZE_ITALIC, fontSize: 22, lineHeight: 27 },
+  tagWords: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 17, marginTop: "auto" },
+  tagPhoto: { height: 250 },
+  band: { height: 380, borderRadius: GLAZE_RADIUS, overflow: "hidden", justifyContent: "flex-end" },
+  bandShade: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(70,15,35,0.28)" },
+  bandWords: { paddingHorizontal: 18, paddingBottom: 22 },
+  bandService: { fontFamily: GLAZE_LIGHT, fontSize: 38, lineHeight: 42, color: "#FFFFFF" },
+  bandWhen: { fontFamily: GLAZE_ITALIC },
+  bandDetail: { fontFamily: GLAZE_REGULAR, fontSize: 13.5, lineHeight: 18, color: "#FFFFFF", marginTop: 10 },
+  bandBook: { alignSelf: "flex-start", marginTop: 14, backgroundColor: "#FFFFFF", borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, minHeight: 36, justifyContent: "center" },
+  bandBookText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, lineHeight: 16 },
+  foot: { paddingTop: 22, paddingHorizontal: 18 },
+  footCols: { flexDirection: "row", flexWrap: "wrap", rowGap: 14, columnGap: 10 },
+  footCol: { flexBasis: "30%", flexGrow: 1 },
+  footHead: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 17, marginBottom: 2 },
+  footLine: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 17, marginBottom: 4 },
+  askLabel: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 17, marginTop: 22, marginBottom: 8 },
+  askRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  askBox: { flex: 1, height: 42, borderRadius: 999, borderWidth: 1, justifyContent: "center", paddingHorizontal: 16 },
+  askHint: { fontFamily: GLAZE_LIGHT, fontSize: 15 },
+  footWord: { marginTop: 30, marginBottom: 18 },
+});
+

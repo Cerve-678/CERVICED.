@@ -63,6 +63,7 @@ import { BulletinHero } from "./heroes/BulletinHero";
 import { BlushHero } from "./heroes/BlushHero";
 import { MaisonHero } from "./heroes/MaisonHero";
 import { TonalHero } from "./heroes/TonalHero";
+import { GlazeHero, type GlazeNext } from "./heroes/GlazeHero";
 import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
@@ -285,6 +286,9 @@ export interface ProfileHeroLayoutProps {
   photoFrames?: HeroPhotoFrames;
   /** Maison's running band: their service names, then their area. */
   bandWords?: readonly string[];
+  /** Glaze's white pill: the next free time for the first service on the
+   *  menu, or null (loading, nothing open, or a page that can't be booked). */
+  glazeNext?: GlazeNext | null;
 }
 
 /** "LASHES · BROWS" → "Lashes & brows" (Gallery's line under the name, Apothecary's label). */
@@ -354,6 +358,7 @@ function ProfileHeroLayoutBody({
   onOpenHeroPhoto,
   pickedNameFont = null,
   bandWords = [],
+  glazeNext = null,
 }: ProfileHeroLayoutProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1981,6 +1986,26 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "glazeTop":
+      // Glaze: the name huge as a soft glossy wordmark, their photo as an
+      // arch in front of it, the next free time on a white pill and a
+      // dripping Book now (heroes/GlazeHero).
+      return (
+        <GlazeHero
+          name={name}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          onBookNow={onBookNow}
+          next={glazeNext}
           tick={tick}
           details={details}
         />

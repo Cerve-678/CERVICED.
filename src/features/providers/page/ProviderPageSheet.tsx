@@ -23,6 +23,8 @@ import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
 import { TONAL_ABOUT_TYPE, TonalAbout, TonalCard, tonalColours } from "../heroes/TonalHero";
+import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazePanel, GlazeReviews, GlazeTagMe, GlazeTiles, glazeColours, type GlazeCategory, type GlazeFeature } from "../heroes/GlazeHero";
+import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
@@ -75,6 +77,7 @@ import {
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
+  ProviderGlazeFoot,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -140,6 +143,8 @@ export interface ProviderPageSheetProps {
   /** Maison's Book this look: books one of their services by id. Left out
    *  where nothing can be booked (Branding's preview). */
   onBookLook?: ((serviceId: string) => void) | undefined;
+  /** Picks a category in the menu (Glaze's menu card goes to it). */
+  onPickCategory?: ((category: string) => void) | undefined;
   /** Where the sheet's top edge sits in the page, for the cartoon moving
    *  backgrounds that stand on it. */
   onTopMeasured?: ((y: number) => void) | undefined;
@@ -189,6 +194,7 @@ function ProviderPageSheetInner({
   onGetInTouch,
   onOpenImage,
   onBookLook,
+  onPickCategory,
   onTopMeasured,
 }: ProviderPageSheetProps) {
   // Re-render when the language changes (the text below uses tr()).
@@ -271,21 +277,66 @@ function ProviderPageSheetInner({
       onInstagram: instagram ? () => onPublicContactLink(`https://instagram.com/${instagram}`) : undefined,
     };
   }, [tonalPage, contactDetails.instagram, provider.displayName, onPublicContactLink]);
+  // Glaze: every part on a soft card in a blush of their colour (heroes/GlazeHero).
+  const glazePage = !!pageStyle.glazePage;
+  const glaze = glazePage ? glazeColours(adaptiveAccentColor, OP.bg) : null;
   const bookLook = useMemo(() => {
-    if (!maison || !onBookLook || isLinkOnly) return undefined;
+    if (!(maison || glazePage) || !onBookLook || isLinkOnly) return undefined;
     const names: Record<string, string> = {};
     for (const service of Object.values(provider.categories).flat()) names[service.dbId] = service.name;
     return { names, onBook: onBookLook };
-  }, [maison, onBookLook, isLinkOnly, provider.categories]);
-  const facts = useMemo(() => {
-    if (!maison) return [];
+  }, [maison, glazePage, onBookLook, isLinkOnly, provider.categories]);
+  // Only a deposit the checkout actually takes: required, on a provider
+  // who's paid through the app (a link-only provider's isn't applied here).
+  const checkoutDeposit = useMemo(() => {
     const policies = provider.bookingPolicies;
     const depositAmount = policies?.depositAmount?.trim();
-    // Only a deposit the checkout actually takes: required, on a provider
-    // who's paid through the app (a link-only provider's isn't applied here).
-    const deposit = !isLinkOnly && provider.takesOnlinePayment && depositAmount && resolveDepositMode(policies) === "deposit_required"
+    return !isLinkOnly && provider.takesOnlinePayment && depositAmount && resolveDepositMode(policies) === "deposit_required"
       ? policies?.depositType === "percent" ? `${depositAmount}%` : `£${depositAmount}`
       : null;
+  }, [provider.bookingPolicies, provider.takesOnlinePayment, isLinkOnly]);
+  // Glaze: the service it puts forward (the price tile and the band), its
+  // next free time, its work photos, the lilac tile's words and the menu card.
+  const glazeService = useMemo(() => (glazePage && !isLinkOnly ? glazeFeatured(provider.categories) : null), [glazePage, isLinkOnly, provider.categories]);
+  const glazeSlot = useGlazeNextFree(provider.id, glazeService, glazePage && !isLinkOnly && takingBookings && provider.takesOnlinePayment);
+  const glazePhotos = useMemo(
+    () => (glazePage ? workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri) : []),
+    [glazePage, workPortfolio],
+  );
+  const glazeFeature = useMemo<GlazeFeature | null>(() => (glazeService
+    ? {
+        name: glazeService.name,
+        price: `£${glazeService.price}`,
+        duration: glazeService.duration,
+        onBook: onBookLook ? () => onBookLook(glazeService.dbId) : undefined,
+      }
+    : null), [glazeService, onBookLook]);
+  const glazeFirstTime = useMemo(() => {
+    if (!glazePage) return null;
+    const services = Object.values(provider.categories).flat();
+    const patch = services.filter(service => service.patchTestRequired).length;
+    const lines = [
+      patch > 0 ? tr(patch === services.length ? "discover.page.glazePatchAll" : "discover.page.glazePatchSome") : null,
+      checkoutDeposit ? tr("discover.page.glazeDeposit", { amount: checkoutDeposit }) : null,
+    ].filter((line): line is string => !!line);
+    return lines.length > 0 ? lines.join(" ") : null;
+  }, [glazePage, provider.categories, checkoutDeposit]);
+  const glazeCategories = useMemo<GlazeCategory[]>(() => {
+    if (!glazePage || isLinkOnly) return [];
+    return Object.entries(provider.categories)
+      .filter(([, services]) => services.length > 0)
+      .map(([name, services]) => ({
+        name,
+        from: tr("discover.page.glazeFrom", { price: Math.min(...services.map(service => service.price)) }),
+        count: services.length,
+        uri: services.map(service => glazeImageUri(service.image)).find((uri): uri is string => !!uri) ?? null,
+      }))
+      // A category with no photo of its own shows one of their work photos.
+      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category : { ...category, uri: glazePhotos[index % glazePhotos.length] ?? null }));
+  }, [glazePage, isLinkOnly, provider.categories, glazePhotos]);
+  const facts = useMemo(() => {
+    if (!maison) return [];
+    const deposit = checkoutDeposit;
     const services = Object.values(provider.categories).flat();
     return maisonFacts({
       location: provider.location,
@@ -293,7 +344,7 @@ function ProviderPageSheetInner({
       deposit,
       patchTests: { needed: services.filter(service => service.patchTestRequired).length, of: services.length },
     });
-  }, [maison, provider.bookingPolicies, provider.takesOnlinePayment, provider.categories, provider.location, isLinkOnly, openingHours, openingHoursLoading]);
+  }, [maison, checkoutDeposit, provider.categories, provider.location, openingHours, openingHoursLoading]);
   const portfolio = (
     <ProviderPortfolioSection
       items={workPortfolio}
@@ -304,6 +355,7 @@ function ProviderPageSheetInner({
       onOpenImage={onOpenImage}
       bookLook={bookLook}
       tonal={tonalLooks}
+      glaze={glazePage ? { name: provider.displayName } : undefined}
     />
   );
 
@@ -600,6 +652,37 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : glaze ? (
+                  // Glaze: their About on the blush card with their portrait
+                  // and a photo set into its words, then the four tiles and
+                  // the card that goes through their categories.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
+                    {provider.aboutText?.trim() ? (
+                      <GlazeAbout portraitUri={provider.portraitUrl} name={provider.displayName} colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
+                        <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
+                      </GlazeAbout>
+                    ) : null}
+                    <GlazeTiles
+                      photos={glazePhotos.slice(1, 5)}
+                      feature={glazeFeature}
+                      firstTime={glazeFirstTime}
+                      onPolicies={hasProviderPolicyInfo(provider) ? () => onScrollToSection(policiesSectionRef.current) : undefined}
+                      onOpenPhoto={(index) => onOpenImage(glazePhotos.map(uri => ({ uri })), index + 1)}
+                      colours={glaze}
+                    />
+                    <GlazeMenuCard
+                      categories={glazeCategories}
+                      photoUri={glazePhotos[5]}
+                      onSelect={(category) => {
+                        onPickCategory?.(category);
+                        onScrollToSection(servicesSectionRef.current);
+                      }}
+                      colours={glaze}
+                    />
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : tonal ? (
                   // Tonal: their About on a card, their portrait over it, all
                   // of it big (rhode's statement), folded behind Read more
@@ -719,6 +802,17 @@ function ProviderPageSheetInner({
                           </AccentBandSection>
                         );
                       }
+                      if (glaze) {
+                        // Glaze: the rows on the pale card, the title inside it.
+                        return (
+                          <GlazeCard colour={glaze.card} style={styles.glazePolicies}>
+                            <PageSection section="policies" palette={policiesPalette} bare>
+                              <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
+                              {footer({ text: glaze.ink, sub: glaze.soft })}
+                            </PageSection>
+                          </GlazeCard>
+                        );
+                      }
                       if (tonal) {
                         // Tonal: the rows on their own soft card, as rhode's.
                         return (
@@ -785,6 +879,16 @@ function ProviderPageSheetInner({
             ) : null}
             {renderServices()}
           </SectionFrame>
+        ) : glaze ? (
+          // Glaze: the menu in its outlined panel, the tabs as its title.
+          <GlazePanel colours={glaze} label={sectionLabel(provider.sectionTitles, "services")}>
+            {!takingBookings && closureReason ? (
+              <Text style={[styles.glazeClosed, { color: glaze.soft }]}>
+                {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
+              </Text>
+            ) : null}
+            {renderServices()}
+          </GlazePanel>
         ) : boxesServices(pageStyle) ? (
           // Velvet: the price list in the same outlined box as the policies.
           <PageSection section="services" palette={servicesPalette}>
@@ -876,7 +980,34 @@ function ProviderPageSheetInner({
               </View>
             ) : null
     ),
-    reviews: isLinkOnly ? null : (
+    reviews: glaze ? (
+      // Glaze: the reviews on white cards, then Tag me with their Instagram,
+      // then the band booking the next free time.
+      <View ref={reviewsSectionRef} collapsable={false} style={styles.glazeReviews}>
+        {isLinkOnly ? null : (
+          <GlazeReviews reviews={reviews} loading={reviewsLoading} colours={glaze} onSeeAll={onOpenReviews} title={ownSectionTitle(provider.sectionTitles, "reviews")} />
+        )}
+        {instagramHandle(provider.instagram ?? "") ? (
+          <GlazeTagMe
+            handle={instagramHandle(provider.instagram ?? "")}
+            photoUri={glazePhotos[6] ?? glazePhotos[0]}
+            colours={glaze}
+            onOpen={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+          />
+        ) : null}
+        {glazeService && (glazeImageUri(glazeService.image) ?? glazePhotos[2]) ? (
+          <GlazeBand
+            photoUri={(glazeImageUri(glazeService.image) ?? glazePhotos[2])!}
+            service={glazeService.name}
+            when={glazeSlot ? glazeWhen(glazeSlot) : null}
+            detail={tr("discover.page.glazeWith", { duration: glazeService.duration, name: provider.displayName }) + (provider.location?.trim() ? ` · ${provider.location.trim()}` : "")}
+            price={`£${glazeService.price}`}
+            onBook={onBookLook ? () => onBookLook(glazeService.dbId) : undefined}
+            colours={glaze}
+          />
+        ) : null}
+      </View>
+    ) : isLinkOnly ? null : (
       <View ref={reviewsSectionRef} collapsable={false}>
         <ProviderReviewPreviewSection
           reviews={reviews}
@@ -920,6 +1051,17 @@ function ProviderPageSheetInner({
             ) : pageStyle.mosaicPage ? (
               // Mosaic: the hours and the ways in, each its own table under its own title.
               <ProviderMosaicHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : glazePage ? (
+              // Glaze: the page's foot on a card, the name very big at its foot.
+              <ProviderGlazeFoot
+                name={provider.displayName}
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}
                 palette={orderedPalette}
@@ -1246,6 +1388,10 @@ const styles = StyleSheet.create({
   signpostAbout: { marginBottom: 30 },
   maisonFacts: { marginBottom: 26 },
   tonalAbout: { marginBottom: 22 },
+  glazeAbout: { gap: 10, marginBottom: 22 },
+  glazePolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12, marginBottom: 22 },
+  glazeReviews: { gap: 10, marginBottom: 22 },
+  glazeClosed: { fontSize: 13, marginBottom: 10, paddingHorizontal: 4 },
   tonalReadMore: { marginTop: 10 },
   // Tonal: the sign-off clear of the foot card above it (owner, 2026-12-11: lower it).
   tonalSignOff: { marginTop: 30 },

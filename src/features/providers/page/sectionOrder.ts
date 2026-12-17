@@ -53,6 +53,13 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['services', 'photos', 'about', 'policies'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
   }
+  if (style.glazePage) {
+    // Glaze, as its mockup: the menu rail, About with its tiles, the
+    // moodboard, the reviews with Tag me and the band, the policies, and the
+    // Contact foot with the name huge last.
+    const head: PageBlockKey[] = ['services', 'about', 'photos', 'reviews', 'policies'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
+  }
   if (style.maisonPage) {
     // Maison, as its mockup: the looks, the facts and the menu, About, the
     // policies, and the dark foot of ways in and hours last.

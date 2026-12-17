@@ -51,6 +51,7 @@ import { BulletinTitle } from "./heroes/BulletinHero";
 import { BlushPaper, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
+import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -761,6 +762,9 @@ export function PageSectionHeading({
     case "tonalLower":
       // Tonal: bold lowercase, centred, in the one ink every word uses.
       return <TonalTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background).ink : ink} />;
+    case "glazeTitle":
+      // Glaze: light geometric type on the left, a word or two leaning in italic.
+      return <GlazeTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? glazeColours(palette.accent, palette.background).ink : ink} />;
     case "maisonSerif":
       // Maison: a light Garamond title on the left, like a shop's collection.
       return <MaisonTitle section={section} custom={custom} title={title} ink={ink} fontKey={palette.pageStyle?.titleFontKey} />;
@@ -2047,6 +2051,11 @@ export function serviceCardSurface(
     const card = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? tonalColours(colours.accent, colours.sheet).card : colours.card;
     return { ...flat, backgroundColor: card, borderRadius: TONAL_RADIUS, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "glazeRail") {
+    // Glaze: each service a small white product card, no outline.
+    const white = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? glazeColours(colours.accent, colours.sheet).white : "#FFFFFF";
+    return { ...flat, backgroundColor: white, borderRadius: 18, borderWidth: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "maisonMenu") {
     // Maison: each service a row on the page over a fine rule.
     const rule = isSolidHex(colours.accent) && isSolidHex(colours.sheet) ? maisonColours(colours.accent, colours.sheet).rule : sheetInk(colours.sheet).border;
@@ -2493,7 +2502,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -3234,6 +3243,33 @@ function PolicyRowsLayout({
       return <AccordionPolicies rows={rows} ink={{ text: tone.ink, sub: tone.ink }} closedInk={tone.soft} separator={tone.rule} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;
     }
     return <AccordionPolicies rows={rows} ink={ink} separator={page.separator} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;
+  }
+
+  if (layout === "glazeRows") {
+    // Glaze: the policy on the left and its words on the right over fine
+    // rules; a long one (their own words) goes under its name the full width.
+    const line = withAlpha(ink.text, 0.16);
+    return (
+      <View>
+        {rows.map((row, index) => {
+          const long = !!row.ownWords || row.value.length > 34;
+          return (
+            <View key={row.label} style={[policyStyles.glazeRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line }, long && policyStyles.glazeRowLong]}>
+              <Text style={[policyStyles.glazeLabel, { color: ink.text }, !long && policyStyles.glazeLabelSide]}>
+                {row.label}
+                {row.tag ? <Text style={[policyStyles.glazeTag, { color: ink.sub }]}>{`  ${row.tag}`}</Text> : null}
+              </Text>
+              <View style={long ? undefined : policyStyles.glazeValueSide}>
+                <Text style={[policyStyles.glazeValue, { color: ink.text }, !long && policyStyles.alignRight]}>{row.value}</Text>
+                {row.notes?.map(note => (
+                  <Text key={note} style={[policyStyles.glazeNote, { color: ink.sub }, !long && policyStyles.alignRight]}>{note}</Text>
+                ))}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    );
   }
 
   if (layout === "maisonRows") {
@@ -4098,6 +4134,14 @@ const policyStyles = StyleSheet.create({
   accordionRow: { borderTopWidth: StyleSheet.hairlineWidth },
   accordionHead: { minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   accordionLabel: { fontFamily: "Manrope-Bold", fontSize: 13, letterSpacing: 0.8, flexShrink: 1 },
+  glazeRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 14, paddingVertical: 12 },
+  glazeRowLong: { flexDirection: "column", gap: 4 },
+  glazeLabel: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 20 },
+  glazeLabelSide: { flexShrink: 1, maxWidth: "48%" },
+  glazeTag: { fontFamily: GLAZE_LIGHT, fontSize: 11, letterSpacing: 0.6 },
+  glazeValueSide: { flex: 1, alignItems: "flex-end" },
+  glazeValue: { fontFamily: GLAZE_LIGHT, fontSize: 15, lineHeight: 21 },
+  glazeNote: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 18, marginTop: 3 },
   tonalLabel: { fontFamily: TONAL_TITLE, fontSize: 19, lineHeight: 24, letterSpacing: 0 },
   maisonLabel: { fontFamily: MAISON_SANS, fontWeight: "400", letterSpacing: 1.8 },
   accordionBody: { paddingBottom: 14 },

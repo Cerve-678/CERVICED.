@@ -53,6 +53,8 @@ import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 import { blushColours } from "../heroes/BlushHero";
+import type { GlazeNext } from "../heroes/GlazeHero";
+import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 
 const SERIF = "Prata-Regular";
 const NAME_SIZE = HERO_NAME_SIZE;
@@ -68,6 +70,9 @@ export interface ProviderPageHeroProps {
   /** How the provider framed each of those photos, by URL. Memoized by the caller. */
   heroPhotoFrames: HeroPhotoFrames;
   isLinkOnly: boolean;
+  /** False while they've closed their books: Glaze's top then shows no
+   *  next free time. Left out where it isn't known (the developer preview). */
+  takingBookings?: boolean;
   /** Where the app's back, bookmark and share buttons end, from the top of
    *  the screen, so a top that reaches them starts under them. Left out
    *  where nothing sits over the page (the website, the owner's preview). */
@@ -111,6 +116,7 @@ function ProviderPageHeroInner({
   heroPhotoCaptions,
   heroPhotoFrames,
   isLinkOnly,
+  takingBookings = true,
   headerBottom,
   recommendHeart,
   bell,
@@ -179,6 +185,21 @@ function ProviderPageHeroInner({
     [maisonTop, provider.categories, provider.location],
   );
 
+  // Glaze: its white pill with the next free time for the first service on
+  // the menu, only where the page can be booked from (the booking sheet
+  // finds the same time; nothing is shown while it loads or when none is open).
+  const glazeTop = pageStyle.hero === "glazeTop";
+  const glazeService = React.useMemo(() => (glazeTop ? glazeFeatured(provider.categories) : null), [glazeTop, provider.categories]);
+  const glazeSlot = useGlazeNextFree(provider.id, glazeService, glazeTop && !isLinkOnly && takingBookings && provider.takesOnlinePayment);
+  const glazeNext = React.useMemo<GlazeNext | null>(() => (glazeService && glazeSlot
+    ? {
+        when: glazeWhen(glazeSlot),
+        service: `${glazeService.name} · £${glazeService.price}`,
+        uri: glazeImageUri(glazeService.image) ?? heroPhotoUris[0] ?? null,
+        onPress: onBookNow,
+      }
+    : null), [glazeService, glazeSlot, heroPhotoUris, onBookNow]);
+
   const topPadding = heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom);
   // Blush: its block of colour runs up to the top of the screen, under the
   // status bar and the buttons, rather than floating as a box below a strip
@@ -214,6 +235,7 @@ function ProviderPageHeroInner({
         photoFrames={heroPhotoFrames}
         sheetColour={sheetColour}
         bandWords={bandWords}
+        glazeNext={glazeNext}
         onOpenHeroPhoto={onOpenHeroPhoto}
         rating={showRating && !isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
         ratingHidden={!showRating}

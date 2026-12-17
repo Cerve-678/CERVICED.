@@ -126,6 +126,8 @@ export type PageStyleKey =
   | 'cocoa'
   | 'bulletin'
   | 'blush'
+  // 2026-12-17, from the pink haircare shop page the owner sent.
+  | 'glaze'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -193,6 +195,7 @@ export type PageHeading =
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
+  | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
   | 'blushCaps' // heavy capitals in their colour with a soft white glow, centred; Policies has none, each policy carrying its own (Blush)
   | 'bulletinLower' // heavy, tight lowercase on the left ("business hours"); Policies' on the right (Bulletin)
@@ -282,6 +285,7 @@ export type PagePolicies =
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
+  | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
   | 'blushPaper' // each policy under its own glowing title on torn watercolour paper, three across (Blush)
   | 'bulletinIcons' // thin icons four across, each over its name in small capitals and its words small under (Bulletin)
@@ -380,6 +384,7 @@ export type PageHero =
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
+  | 'glazeTop' // the name huge as a soft glossy wordmark, their photo as an arch standing in front of it, a white "Next free" pill and a dripping Book now (Glaze)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
   | 'blushSlides' // a soft block of their colour with the name as a wordmark, and slides they swipe: WELCOME huge in white over what they do, the name and area, each photo (Blush)
   | 'bulletinTop' // the name in heavy, tight lowercase on the left, what they do and where slanted under it, a photo beside a round one, their About slanted and centred (Bulletin)
@@ -540,6 +545,12 @@ export interface PageStyle {
    *  its first sentence big, the policies on a card, and a foot card of the
    *  hours, the ways in and the area with the name very big (Tonal). */
   tonalPage?: boolean;
+  /** Their About on a tinted card with their portrait, four tiles (photo,
+   *  the first treatment and its price, "first time?", photo), a card that
+   *  goes through their categories, their work pinned up as a moodboard,
+   *  reviews on white cards, Tag me, a band booking the next free time, and
+   *  a Contact foot with the name huge at the bottom (Glaze). */
+  glazePage?: boolean;
   /** Opening hours and Contact in two outlined boxes whose glowing script
    *  titles break their top line, and "Tag me on instagram" with two of their
    *  work photos as polaroids after the services (Cocoa). */
@@ -616,6 +627,7 @@ export type ServiceLayout =
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
+  | 'glazeRail' // on a pale card under category tabs with degree marks: white product cards that swipe, the photo, the name, the price and length beside a round + (Glaze)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
   | 'blushBoxes' // no photos, two across: rounded boxes filled and outlined in their colour like a chequerboard, the name in a serif's capitals, the price heavy, a pill to book (Blush)
   | 'bulletinRows' // no photos: each service a rounded row outlined in the ink, the name bold over its length, the price heavy beside an ink Book pill (Bulletin)
@@ -648,6 +660,7 @@ export type PhotoLayout =
   | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
+  | 'glazeBoard' // pinned up as a moodboard: polaroids at angles round a note, the ones tagged with a service booking it (Glaze)
   | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
   | 'maisonLooks'; // one row of tall photos, the next peeking; a photo tagged with a service carries its name and Book this look (Maison)
 
@@ -677,6 +690,7 @@ export type ButtonShape =
   | 'bulletinPill' // the same full pill in the page's ink, beside a heavy price (Bulletin)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
+  | 'glazePlus' // a round + in their ink beside the price (Glaze)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
@@ -1497,6 +1511,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'blushBoxes', buttonShape: 'blushPill', blushPage: true,
   },
+  // 2026-12-17: from the pink haircare shop page the owner sent; the mockup
+  // picked whole ("build") (heroes/GlazeHero).
+  {
+    key: 'glaze', name: 'Glaze', description: 'Your name huge in a soft glossy type with your photo standing in front of it, your services as product cards that swipe, your work pinned up as a moodboard, and a pink shop look all the way down',
+    heading: 'glazeTitle', cards: 'open', policies: 'glazeRows', logo: 'circle',
+    hero: 'glazeTop', aboutInHero: false, barePage: true, photoLayout: 'glazeBoard',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'glazeRail', buttonShape: 'glazePlus', glazePage: true,
+    // The page it's after: a soft pink page with a deep berry ink.
+    ownColours: { backdrop: '#F6DDE3', card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' },
+  },
 
 ];
 
@@ -1541,6 +1566,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
+    case 'glazeTop': return 1; // Glaze's arch in front of the name
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
@@ -1583,6 +1609,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'blurTop': return 146 / 84; // Blur's photo beside what they do
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
+    case 'glazeTop': return 0.64 / 0.68; // Glaze's arch, the middle of the page
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'blushSlides': return 1; // Blush's square photos
     case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one
