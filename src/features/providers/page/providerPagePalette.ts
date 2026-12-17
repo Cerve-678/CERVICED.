@@ -133,6 +133,8 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     highlightColors: cardHighlightColors,
     squareCards,
     pageStyle,
+    // The provider's own section names (Branding → Layout), for every heading.
+    sectionTitles: provider?.sectionTitles ?? null,
   };
 
   // A style that draws sections straight on the page (Cover, Spa, Framed)

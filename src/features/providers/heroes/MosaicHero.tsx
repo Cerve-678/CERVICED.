@@ -108,6 +108,7 @@ export function MosaicHero({
   portraitUri,
   onOpenPhoto,
   about,
+  aboutTitle,
   tick,
   details,
 }: {
@@ -123,6 +124,8 @@ export function MosaicHero({
   onOpenPhoto?: ((index: number) => void) | undefined;
   /** Their About, set in small capitals; null when they haven't written one. */
   about: React.ReactNode;
+  /** The provider's own name for About (Branding → Layout); the square says ABOUT without one. */
+  aboutTitle?: string | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
@@ -160,8 +163,8 @@ export function MosaicHero({
       ) : null}
       <View style={styles.row}>
         <View style={[styles.square, !side && styles.squareWide]} onLayout={onSquare}>
-          <Text style={[styles.about, { color: heroText, fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.16) }]} numberOfLines={1}>
-            {PAGE_SECTION_TITLES.about.toUpperCase()}
+          <Text style={[styles.about, { color: heroText, fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.16) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>
+            {(aboutTitle ?? PAGE_SECTION_TITLES.about).toUpperCase()}
           </Text>
           <Text style={[styles.sig, { color: heroText }]} numberOfLines={1}>{name}</Text>
           {about ?? (what ? <Text style={[styles.what, { color: heroSub }]}>{what.toUpperCase()}</Text> : null)}

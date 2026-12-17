@@ -78,6 +78,7 @@ import { DEFAULT_PROVIDER_FONT, LINK_ONLY_FONTS, resolveProviderFontFamily, reso
 import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
 import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
+import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
 import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
 import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
@@ -210,6 +211,8 @@ export default function BrandingScreen({ navigation }: any) {
   // Branding → Layout: the provider's own order of their page sections. Null
   // follows the page style; it's kept when they change style.
   const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
+  // Branding → Layout: the provider's own names for their sections (✎ on each row).
+  const [ownSectionNames, setOwnSectionNames] = useState<SectionTitles | null>(null);
   // While a section row is carried, the screen holds still under the finger.
   const [sectionDragging, setSectionDragging] = useState(false);
   // A link-only page has no Reviews and shows Specialities for its prices.
@@ -300,6 +303,7 @@ export default function BrandingScreen({ navigation }: any) {
         setPageIntro(cachedIntro);
         setPageReveal(cachedReveal);
         setSectionOrder(cached.sectionOrder ?? null);
+        setOwnSectionNames(cached.sectionTitles ?? null);
         setIsLinkOnly(cached.bookingMode === 'external' && !!cached.externalBookingUrl?.trim());
         setSheetColor(sheet);
         setHeroFinish(finish);
@@ -342,6 +346,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPageIntro(savedIntro);
           setPageReveal(savedReveal);
           setSectionOrder(normalizeSectionOrder(data.section_order));
+          setOwnSectionNames(normalizeSectionTitles(data.section_titles));
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -573,6 +578,7 @@ export default function BrandingScreen({ navigation }: any) {
         portrait_url: portraitUrl,
         profile_theme: resolvedProfileTheme,
         section_order: sectionOrder,
+        section_titles: ownSectionNames,
         brand_font: brandFont,
       });
       // The picked photos live on the portfolio rows, so they save on their own.
@@ -603,6 +609,7 @@ export default function BrandingScreen({ navigation }: any) {
           backgroundImage,
           profileTheme: resolvedProfileTheme,
           sectionOrder,
+          sectionTitles: ownSectionNames,
         });
       }
 
@@ -613,7 +620,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -1079,6 +1086,7 @@ export default function BrandingScreen({ navigation }: any) {
               policyEdges={previewPolicyEdges}
               rating={previewRating}
               sectionOrder={sectionOrder}
+              sectionTitles={ownSectionNames}
               editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
             >
               {/* Room for the taller Tap Your Page panel. */}
@@ -1219,6 +1227,8 @@ export default function BrandingScreen({ navigation }: any) {
                 colours={P}
                 onChange={setSectionOrder}
                 onReset={() => setSectionOrder(null)}
+                titles={ownSectionNames}
+                onChangeTitles={setOwnSectionNames}
                 onDraggingChange={setSectionDragging}
               />
 

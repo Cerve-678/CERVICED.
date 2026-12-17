@@ -221,6 +221,7 @@ function ProviderPageHeroInner({
         // Link-only providers have no Services section to jump to.
         onBookNow={isLinkOnly ? undefined : onBookNow}
         // Planner: its diary tabs jump to the sections, all but the About it carries on the cover.
+        sectionTitles={provider.sectionTitles}
         sectionTabs={jumpTargets && onScrollToSection
           ? jumpTargets.filter(({ key }) => key !== "about").map(({ key, ref }) => ({
               key,

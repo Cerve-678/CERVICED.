@@ -968,6 +968,7 @@ const PROVIDER_PROFILE_PUBLIC_FIELDS = `
   background_image_url,
   profile_theme,
   section_order,
+  section_titles,
   brand_font,
   phone,
   email,
@@ -1559,6 +1560,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
   background_image_url: string | null;
   profile_theme: string | null;
   section_order: string[] | null;
+  section_titles: Record<string, string> | null;
   brand_font: string | null;
   logo_url: string | null;
   portrait_url: string | null;
@@ -1568,7 +1570,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
   // colours from the logo.
   const { data, error } = await supabase
     .from("providers")
-    .select("id, gradient, accent_color, background_image_url, profile_theme, section_order, brand_font, logo_url, portrait_url")
+    .select("id, gradient, accent_color, background_image_url, profile_theme, section_order, section_titles, brand_font, logo_url, portrait_url")
     .eq("user_id", userId)
     .order("is_active", { ascending: false })
     .order("created_at", { ascending: true })
@@ -1582,6 +1584,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
     background_image_url: string | null;
     profile_theme: string | null;
     section_order: string[] | null;
+    section_titles: Record<string, string> | null;
     brand_font: string | null;
     logo_url: string | null;
     portrait_url: string | null;

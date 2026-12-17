@@ -19,7 +19,8 @@ import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Defs, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
-import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import type { PageSectionKey } from "../../../constants/pageStyles";
+import { sectionLabel, type SectionTitles } from "../page/sectionTitles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
@@ -101,6 +102,7 @@ export function BentoHero({
   photoUri,
   onOpenPhoto,
   tabs,
+  sectionTitles,
   onBookNow,
   tick,
   details,
@@ -117,6 +119,8 @@ export function BentoHero({
   onOpenPhoto?: (() => void) | undefined;
   /** The pill's links: each section and its jump; left out in the preview. */
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
+  /** The provider's own section names, for the links. */
+  sectionTitles?: SectionTitles | null | undefined;
   /** Jumps to Services; left out on a link-only page, and then there's no Book. */
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
@@ -145,9 +149,9 @@ export function BentoHero({
               onPress={onPress}
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               accessibilityRole="link"
-              accessibilityLabel={tr("discover.page.goToA11y", { name: PAGE_SECTION_TITLES[key] })}
+              accessibilityLabel={tr("discover.page.goToA11y", { name: sectionLabel(sectionTitles, key) })}
             >
-              <Text style={[styles.barLink, { color: heroText }]}>{PAGE_SECTION_TITLES[key].toLowerCase()}</Text>
+              <Text style={[styles.barLink, { color: heroText }]}>{sectionLabel(sectionTitles, key).toLowerCase()}</Text>
             </TouchableOpacity>
           ))}
         </View>

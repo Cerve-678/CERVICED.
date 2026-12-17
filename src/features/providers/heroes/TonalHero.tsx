@@ -508,6 +508,8 @@ export function TonalFoot({
   hours,
   colours,
   onMessage,
+  hoursTitle,
+  contactTitle,
 }: {
   name: string;
   location: string;
@@ -515,6 +517,9 @@ export function TonalFoot({
   hours: readonly OpeningHoursRun[];
   colours: TonalColours;
   onMessage: () => void;
+  /** The provider's own names for Opening Hours and Contact (Branding → Layout). */
+  hoursTitle?: string | null | undefined;
+  contactTitle?: string | null | undefined;
 }) {
   const nameCase = useHeroNameCase();
   const place = location.trim();
@@ -530,7 +535,7 @@ export function TonalFoot({
       <View style={styles.footCols}>
         {hours.length > 0 ? (
           <View style={styles.footCol}>
-            <Text style={[styles.footHead, { color: colours.ink }]}>{tr("discover.page.tonalHours").toUpperCase()}</Text>
+            <Text style={[styles.footHead, { color: colours.ink }]}>{(hoursTitle ?? tr("discover.page.tonalHours")).toUpperCase()}</Text>
             {hours.map(run => (
               <Text key={run.label} style={[styles.footLine, { color: colours.ink }]}>
                 {`${run.label} ${run.isOpen ? run.hours : tr("discover.profile.closed")}`}
@@ -540,7 +545,7 @@ export function TonalFoot({
         ) : null}
         {links.length > 0 ? (
           <View style={styles.footCol}>
-            <Text style={[styles.footHead, { color: colours.ink }]}>{tr("discover.page.tonalContact").toUpperCase()}</Text>
+            <Text style={[styles.footHead, { color: colours.ink }]}>{(contactTitle ?? tr("discover.page.tonalContact")).toUpperCase()}</Text>
             {links.map(link => (
               <TouchableOpacity key={link.key} onPress={link.onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={link.a11y} hitSlop={4}>
                 <Text style={[styles.footLine, { color: colours.ink }]}>{link.label}</Text>

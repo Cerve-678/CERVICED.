@@ -19,7 +19,8 @@ import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from
 import { Image } from "expo-image";
 import { HeroPhoto } from "../HeroPhoto";
 import { PagePattern } from "../pageParts";
-import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
+import type { PageSectionKey } from "../../../constants/pageStyles";
+import { sectionLabel, type SectionTitles } from "../page/sectionTitles";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
@@ -77,6 +78,7 @@ export function ArcHero({
   photoUris,
   onOpenPhoto,
   tabs,
+  sectionTitles,
   tick,
   details,
 }: {
@@ -91,6 +93,8 @@ export function ArcHero({
   photoUris: readonly string[];
   onOpenPhoto?: ((index: number) => void) | undefined;
   tabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
+  /** The provider's own section names, for the links. */
+  sectionTitles?: SectionTitles | null | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
 }) {
@@ -133,10 +137,10 @@ export function ArcHero({
               onPress={onPress}
               hitSlop={{ top: 8, bottom: 8 }}
               accessibilityRole="link"
-              accessibilityLabel={tr("discover.page.goToA11y", { name: PAGE_SECTION_TITLES[key] })}
+              accessibilityLabel={tr("discover.page.goToA11y", { name: sectionLabel(sectionTitles, key) })}
               style={[styles.navItem, index === 0 && { backgroundColor: accent }]}
             >
-              <Text style={[styles.navText, { color: index === 0 ? arcOnAccent(accent) : heroText }]}>{PAGE_SECTION_TITLES[key]}</Text>
+              <Text style={[styles.navText, { color: index === 0 ? arcOnAccent(accent) : heroText }]}>{sectionLabel(sectionTitles, key)}</Text>
             </TouchableOpacity>
           ))}
         </View>

@@ -63,6 +63,7 @@ import { FlourishSwash } from "./heroes/FlourishHero";
 import { StepRail } from "./heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK, OsWindow, desktopWindowTitle } from "./heroes/DesktopHero";
 import { tr } from '../../i18n';
+import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { useTranslation } from '../../i18n';
 
 export interface PageStylePalette {
@@ -88,6 +89,9 @@ export interface PageStylePalette {
    *  mapped to the section whose place it holds, so a style whose colours
    *  step down the page colours it by its place. Missing: the style's order. */
   sectionSlots?: Partial<Record<PageSectionKey, PageSectionKey>>;
+  /** The provider's own names for their sections (page/sectionTitles.ts).
+   *  Missing: the style's own headings. */
+  sectionTitles?: SectionTitles | null;
 }
 
 /** The section whose place on the page this one holds (itself, in the style's own order). */
@@ -429,7 +433,12 @@ export function PageSectionHeading({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const style = palette.pageStyle;
-  const custom = ownTitle?.trim() || null;
+  // A Custom section's name, or the provider's own name for this section
+  // (Branding → Layout): either is drawn in the style's lettering in place
+  // of its wording. Only a Custom section changes what a style draws around
+  // the title (Blush's and Arc's Policies, Glam's Services band).
+  const ownSection = Boolean(ownTitle?.trim());
+  const custom = ownTitle?.trim() || ownSectionTitle(palette.sectionTitles, section);
   const title = custom ?? PAGE_SECTION_TITLES[section];
   // Two-part headings: a lead-in, then the name. A one-word Custom name has
   // no lead-in, so each style below draws the lead only when there is one.
@@ -731,7 +740,7 @@ export function PageSectionHeading({
     case "blushCaps": {
       // Blush: heavy capitals in their colour with a white glow. Policies has
       // no title of its own: each policy carries one over its paper or box.
-      if (section === "policies" && !custom) return null;
+      if (section === "policies" && !ownSection) return null;
       const blush = blushColours(palette.accent, palette.background);
       return <BlushTitle section={section} custom={custom} title={title} colour={blush.title} glow={blush.glow} />;
     }
@@ -761,7 +770,7 @@ export function PageSectionHeading({
     case "arcCaps":
       // Arc: condensed capitals, centred. Policies' title sits beside its
       // questions instead (arcQuestions), so here it's only what readers hear.
-      if (section === "policies" && !custom) return <View {...a11y} accessible style={headingStyles.arcHidden} />;
+      if (section === "policies" && !ownSection) return <View {...a11y} accessible style={headingStyles.arcHidden} />;
       return <ArcTitle title={title} ink={ink} />;
     case "bentoCaps":
       // Bento: big condensed capitals in their colour, on the left.
@@ -777,7 +786,7 @@ export function PageSectionHeading({
           words={!custom && section === "policies" ? tr("discover.page.glamReadPolicies") : undefined}
           ink={ink}
           accent={isSolidHex(palette.accent) && isSolidHex(palette.background) ? glamColour(palette.accent, palette.background) : accent}
-          band={section === "services" && !custom}
+          band={section === "services" && !ownSection}
         />
       );
     case "statementPair":
@@ -1304,7 +1313,7 @@ function PageSectionSurface({
         <LinearGradient colors={palette.highlightColors} style={StyleSheet.absoluteFill} />
         <HeadingLine headingRight={headingRight}>
           <Text accessibilityRole="header" style={[headingStyles.plain, { color: palette.text }]}>
-            {title?.trim() || PAGE_SECTION_TITLES[section]}
+            {title?.trim() || sectionLabel(palette.sectionTitles, section)}
           </Text>
         </HeadingLine>
         {children}
@@ -1696,10 +1705,12 @@ export function SectionFrame({
   children: React.ReactNode;
 }) {
   useTranslation();
+  // A Custom section's name, or the provider's own name for this one.
+  const own = title?.trim() || ownSectionTitle(palette.sectionTitles, section) || undefined;
   if (palette.pageStyle?.cards === "window") {
     return (
       <View style={[surfaceStyles.window, style]}>
-        <OsWindow title={desktopWindowTitle(section, title)} label={title?.trim() || PAGE_SECTION_TITLES[section]} card={palette.cardBackground}>
+        <OsWindow title={desktopWindowTitle(section, own)} label={own ?? PAGE_SECTION_TITLES[section]} card={palette.cardBackground}>
           {headingRight ? <View style={surfaceStyles.windowRight}>{headingRight}</View> : null}
           {children}
         </OsWindow>
@@ -1709,7 +1720,7 @@ export function SectionFrame({
   const ink = sheetInk(palette.background).text;
   return (
     <View style={style}>
-      <StepRail label={title?.trim() || PAGE_SECTION_TITLES[section]} ink={ink} sheet={palette.background} headingRight={headingRight}>
+      <StepRail label={own ?? PAGE_SECTION_TITLES[section]} ink={ink} sheet={palette.background} headingRight={headingRight}>
         {children}
       </StepRail>
     </View>
@@ -2357,9 +2368,12 @@ export function RuledJumpBar({
   sections,
   sheet,
   onJump,
+  titles,
 }: {
   sections: readonly PageSectionKey[];
   sheet: string;
+  /** The provider's own section names (Branding → Layout). */
+  titles?: SectionTitles | null | undefined;
   onJump?: ((section: PageSectionKey) => void) | undefined;
 }) {
   // Re-render when the language changes (the text below uses tr()).
@@ -2371,7 +2385,7 @@ export function RuledJumpBar({
       {sections.map((section, index) => {
         const label = (
           <Text style={[ruledBarStyles.text, { color: ink.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-            {PAGE_SECTION_TITLES[section].toUpperCase()}
+            {sectionLabel(titles, section).toUpperCase()}
           </Text>
         );
         return (
@@ -2383,7 +2397,7 @@ export function RuledJumpBar({
                 onPress={() => onJump(section)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={tr('discover.page.goToA11y', { name: PAGE_SECTION_TITLES[section] })}
+                accessibilityLabel={tr('discover.page.goToA11y', { name: sectionLabel(titles, section) })}
               >
                 {label}
               </TouchableOpacity>
@@ -2674,7 +2688,7 @@ function PolicyRowsLayout({
     // Arc: the title big on the left, each policy a line that opens.
     // Arc's own titles hide Policies' so it can sit here beside the questions;
     // under any other titles (a Custom page) the section already has one.
-    const title = palette.pageStyle?.heading === "arcCaps" ? PAGE_SECTION_TITLES.policies : null;
+    const title = palette.pageStyle?.heading === "arcCaps" ? sectionLabel(palette.sectionTitles, "policies") : null;
     return <ArcQuestions title={title} rows={rows} ink={ink.text} sub={ink.sub} />;
   }
 

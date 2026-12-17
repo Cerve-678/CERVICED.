@@ -5,7 +5,7 @@
 
 #generated
 
-**5386 functions** across **816 files**.
+**5397 functions** across **818 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -297,7 +297,7 @@
 - `signupAnswers.ts` — **fillProfileFromSignup** · **signupPricing**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (81)
+### `src/features/providers/` (82)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
@@ -365,7 +365,8 @@
 - `scheduleClosure.ts` — **canCloseSchedule** · **closureReasonForClient** · **unansweredBookingCount**
 - `SearchGuideSheet.tsx` — GuideRow · GuideSection · SearchGuideSheet
 - `searchResultsLayout.ts` — **highlightSearchTerms** · isWordChar · pushServices · **scatterServicesBetweenProviders**
-- `SectionOrderCard.tsx` — **draggableRows** · hiddenRows · movable · onReorder · **orderAfterDrag** · pinned · pinnedRows · rowLabel · **SectionOrderCard**
+- `SectionNameSheet.tsx` — save · **SectionNameSheet**
+- `SectionOrderCard.tsx` — **draggableRows** · hiddenRows · movable · namingSections · onReorder · **orderAfterDrag** · pencil · pinned · pinnedRows · rowLabel · **SectionOrderCard**
 - `ServiceBookingCharts.tsx` — MostBookedCard · onLayout · ServiceBookingCharts · ticks · TrendCard · xFor · yFor
 - `serviceBookingSummary.ts` — busiestFirst · **chartTicks** · **summariseServiceBookings**
 - `ServiceEditorSheet.tsx` — addOwnTags · descriptionHint · **editorDurationMinutes** · findabilityProblem · handleSave · latestStartChoices · push · readyDraft · saveAndOpen · ServiceEditorSheet · **splitDuration** · suggestion · tags · toDraft · **toEditorValue** · toggleChip · validateServiceValue
@@ -432,7 +433,7 @@
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 
-### `src/features/providers/page/` (16)
+### `src/features/providers/page/` (17)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -445,6 +446,7 @@
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · tableHeading · ZigzagColumn
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · facts · footer · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
+- `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `ServiceDeck.tsx` — DeckCard · fromArrow · gone · launch · press · **ServiceDeck** · thrown · turn
 - `shortLineItems.ts` — **shortLineItems**

@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import type { BusinessType, ServiceCategory } from "../../types/database";
 import type { AddressReleasePolicy } from "../../features/business-details/options";
 import type { PageBlockKey } from "../../features/providers/page/sectionOrder";
+import type { SectionTitles } from "../../features/providers/page/sectionTitles";
 import { invalidateOwnProviderIds, sanitizeIlikeTerm } from "./account";
 
 // ─────────────────────────────────────────────────────────
@@ -21,6 +22,8 @@ export async function updateProviderBranding(
     profile_theme: string;
     /** Branding → Layout: the provider's own section order; null follows the page style. */
     section_order: PageBlockKey[] | null;
+    /** Branding → Layout: the provider's own section names; null keeps the style's headings. */
+    section_titles: SectionTitles | null;
     brand_font: string | null;
     /** Branding → A photo of you; null removes it. */
     portrait_url: string | null;

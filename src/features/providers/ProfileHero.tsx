@@ -57,6 +57,7 @@ import { ArcHero } from "./heroes/ArcHero";
 import { BlurHero } from "./heroes/BlurHero";
 import { SignpostHero } from "./heroes/SignpostHero";
 import { MosaicHero } from "./heroes/MosaicHero";
+import { sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { CocoaHero } from "./heroes/CocoaHero";
 import { BulletinHero } from "./heroes/BulletinHero";
 import { BlushHero } from "./heroes/BlushHero";
@@ -265,6 +266,9 @@ export interface ProfileHeroLayoutProps {
   /** Planner's diary tabs: each section's link. Left out in the preview,
    *  where the tabs show the usual sections and do nothing. */
   sectionTabs?: readonly { key: PageSectionKey; onPress: () => void }[] | undefined;
+  /** The provider's own section names (Branding → Layout), for the links in
+   *  a top's menu and Mosaic's About square. */
+  sectionTitles?: SectionTitles | null | undefined;
   /** Jumps to Services: Studio's Book now. Left out when there are
    *  no services on the page (a link-only provider), and then there's no button. */
   onBookNow?: (() => void) | undefined;
@@ -345,6 +349,7 @@ function ProfileHeroLayoutBody({
   cardColour,
   onBookNow,
   sectionTabs,
+  sectionTitles,
   sheetColour,
   onOpenHeroPhoto,
   pickedNameFont = null,
@@ -2072,6 +2077,7 @@ function ProfileHeroLayoutBody({
           portraitUri={portraitUri}
           onOpenPhoto={onOpenHeroPhoto}
           about={about}
+          aboutTitle={sectionLabel(sectionTitles, "about")}
           tick={tick}
           details={details}
         />
@@ -2108,6 +2114,7 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
+          sectionTitles={sectionTitles}
           onBookNow={onBookNow}
           tick={tick}
           details={details}
@@ -2128,6 +2135,7 @@ function ProfileHeroLayoutBody({
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
           tabs={sectionTabs}
+          sectionTitles={sectionTitles}
           tick={tick}
           details={details}
         />
@@ -2146,6 +2154,7 @@ function ProfileHeroLayoutBody({
           photoUri={photoUris?.[0]}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           tabs={sectionTabs}
+          sectionTitles={sectionTitles}
           onBookNow={onBookNow}
           tick={tick}
           details={details}
@@ -2234,6 +2243,7 @@ function ProfileHeroLayoutBody({
           details={details}
           tick={tick}
           tabs={sectionTabs}
+          sectionTitles={sectionTitles}
         />
       );
 

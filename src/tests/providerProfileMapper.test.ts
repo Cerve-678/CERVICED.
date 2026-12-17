@@ -77,4 +77,13 @@ describe('mapProviderProfileData', () => {
     expect(mapProviderProfileData({ ...base, section_order: ['junk'] } as any).sectionOrder).toBeNull();
     expect(mapProviderProfileData(base as any).sectionOrder).toBeNull();
   });
+
+  it('reads the provider\'s own section names, and drops anything that isn\'t one', () => {
+    const base = { slug: 'studio-c', display_name: 'Studio C', service_category: 'Hair', services: [] };
+    expect(mapProviderProfileData({ ...base, section_titles: { services: ' The Menu ', faq: 'Questions', reviews: '' } } as any).sectionTitles)
+      .toEqual({ services: 'The Menu' });
+    expect(mapProviderProfileData({ ...base, section_titles: null } as any).sectionTitles).toBeNull();
+    expect(mapProviderProfileData({ ...base, section_titles: ['The Menu'] } as any).sectionTitles).toBeNull();
+    expect(mapProviderProfileData(base as any).sectionTitles).toBeNull();
+  });
 });

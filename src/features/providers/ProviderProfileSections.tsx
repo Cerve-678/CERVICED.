@@ -59,7 +59,7 @@ import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
-import { PAGE_SECTION_TITLES } from "../../constants/pageStyles";
+import { ownSectionTitle, sectionLabel } from "./page/sectionTitles";
 import { tr, useTranslation } from '../../i18n';
 import { accentOnSheet, withAlpha } from '../../constants/providerThemes';
 
@@ -624,7 +624,18 @@ export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
   const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
     ? tonalColours(palette.accent, palette.background)
     : tonalColours("#67645E", "#FFFFFF");
-  return <TonalFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} onMessage={onGetInTouch} />;
+  return (
+    <TonalFoot
+      name={name}
+      location={contact.location}
+      links={links}
+      hours={runs}
+      colours={colours}
+      onMessage={onGetInTouch}
+      hoursTitle={ownSectionTitle(palette.sectionTitles, "hours")}
+      contactTitle={ownSectionTitle(palette.sectionTitles, "contact")}
+    />
+  );
 });
 
 
@@ -716,11 +727,11 @@ export const ProviderBlushHoursContact = React.memo(function ProviderBlushHoursC
     <View style={styles.blushSection}>
       <View style={[styles.blushPair, styles.blushTitles]}>
         <View style={styles.blushCell}>
-          <BlushTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} colour={blush.title} glow={blush.glow} size={22} />
+          <BlushTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colour={blush.title} glow={blush.glow} size={22} />
         </View>
         {runs.length > 0 ? (
           <View style={styles.blushCell}>
-            <BlushTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} colour={blush.title} glow={blush.glow} size={22} />
+            <BlushTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colour={blush.title} glow={blush.glow} size={22} />
           </View>
         ) : null}
       </View>
@@ -799,7 +810,7 @@ export const ProviderCocoaHoursContact = React.memo(function ProviderCocoaHoursC
       {bandEdge(palette)}
       <View style={styles.cocoaDuo}>
         {runs.length > 0 ? (
-          <CocoaFieldset title={tr('discover.page.tonalHours')} band={band} line={line} glow={glow}>
+          <CocoaFieldset title={ownSectionTitle(palette.sectionTitles, "hours") ?? tr('discover.page.tonalHours')} band={band} line={line} glow={glow}>
             {runs.map(run => (
               <CocoaFieldLine
                 key={run.label}
@@ -811,7 +822,7 @@ export const ProviderCocoaHoursContact = React.memo(function ProviderCocoaHoursC
             ))}
           </CocoaFieldset>
         ) : null}
-        <CocoaFieldset title={PAGE_SECTION_TITLES.contact} band={band} line={line} glow={glow}>
+        <CocoaFieldset title={sectionLabel(palette.sectionTitles, "contact")} band={band} line={line} glow={glow}>
           <CocoaFieldLine label={tr('discover.page.messageLabel')} value="" ink={ink.text} sub={ink.sub} onPress={onGetInTouch} />
           {ways.map(row => (
             <CocoaFieldLine
@@ -877,11 +888,11 @@ export const ProviderBulletinHoursContact = React.memo(function ProviderBulletin
       <View style={[styles.bulletinDuo, styles.bulletinTitles]}>
         {hours.length > 0 ? (
           <View style={styles.bulletinTitleCell}>
-            <BulletinTitle section="hours" custom={null} title={PAGE_SECTION_TITLES.hours} ink={ink.text} align="center" />
+            <BulletinTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} ink={ink.text} align="center" />
           </View>
         ) : null}
         <View style={styles.bulletinTitleCell}>
-          <BulletinTitle section="contact" custom={null} title={PAGE_SECTION_TITLES.contact} ink={ink.text} align="center" />
+          <BulletinTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} ink={ink.text} align="center" />
         </View>
       </View>
       <View style={styles.bulletinDuo}>
