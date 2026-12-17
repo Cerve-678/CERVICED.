@@ -35,7 +35,7 @@ import TabIcon from '../../components/TabIcon';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
-import { forgetCachedReads, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
+import { forgetCachedReads, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
 import type { DirectoryListingRow, FacetService, ProviderAvailabilityStatus, ServiceSearchResult } from '../../services/databaseService';
 import { formatDurationMinutes } from '../../utils/dateUtils';
 import type { PublicProviderSummary, BusinessType } from '../../types/database';
@@ -48,7 +48,7 @@ import { CityMultiSelect } from '../../components/CityMultiSelect';
 import { SpecialityMultiSelect } from '../../components/SpecialityMultiSelect';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
-import { filtersAllowDirectoryListings, listingMatchScore, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
+import { filtersAllowDirectoryListings, listingMatchScore, listingMenuPhrases, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
@@ -323,8 +323,9 @@ type Props = NativeStackScreenProps<ExploreStackParamList, 'Search'>;
 
 
 // ── Directory listings — businesses not on CERVICED yet. They have no
-// rating, prices or availability, so those fields stay empty and the filters
-// that need them drop listings (filtersAllowDirectoryListings). Specialities
+// rating or availability, so those fields stay empty and the filters that
+// need them drop listings (filtersAllowDirectoryListings); Speciality and
+// Price also read their menus (getListingIdsMatchingMenu). Specialities
 // come from the imported service type; a map point only where the area was
 // precise (see supabase/listing_area_points.sql).
 function mapListingToCardData(l: DirectoryListingRow): ProviderCardData {
@@ -932,6 +933,34 @@ export default function SearchScreen({ navigation, route }: Props) {
     return ids;
   }, [listingData, activeFilters.specialty]);
 
+  // Listings whose service menu (read from their own booking page) has one
+  // service fitting the Speciality chips and the Price band together. The
+  // database answers it, keyed so a late answer for an older choice is ignored.
+  const listingMenuPhraseList = useMemo(() => listingMenuPhrases(activeFilters.specialty ?? []), [activeFilters.specialty]);
+  const listingPriceBand = activeFilters.priceRange ?? null;
+  const listingMenuKey = listingMenuPhraseList.length || listingPriceBand
+    ? JSON.stringify([listingMenuPhraseList, listingPriceBand])
+    : null;
+  const [listingMenuMatch, setListingMenuMatch] = useState<{ key: string; ids: Set<string> | null } | null>(null);
+  useEffect(() => {
+    if (!listingMenuKey) return;
+    // Read back from the key, so the effect runs once per actual choice.
+    const [phrases, band] = JSON.parse(listingMenuKey) as [string[][], { min: number; max: number } | null];
+    let cancelled = false;
+    getListingIdsMatchingMenu(phrases, band)
+      .then(ids => { if (!cancelled) setListingMenuMatch({ key: listingMenuKey, ids }); })
+      .catch((error: unknown) => {
+        // Without it a price band shows no listings and a speciality falls
+        // back to each listing's one-line summary.
+        logger.error('[Search] listing menu filter failed:', error);
+        if (!cancelled) setListingMenuMatch({ key: listingMenuKey, ids: null });
+      });
+    return () => { cancelled = true; };
+  }, [listingMenuKey]);
+  // While a new choice loads, the last answer stands in, so listings don't
+  // blink out and back; a failed answer counts as none.
+  const listingMenuMatchIds = listingMenuKey && listingMenuMatch ? listingMenuMatch.ids : null;
+
   const listingTerms = useMemo(() => listingQueryTerms(searchQuery), [searchQuery]);
 
   const visibleListings = useMemo(() => {
@@ -942,7 +971,13 @@ export default function SearchScreen({ navigation, route }: Props) {
     const named: ProviderCardData[] = [];
     for (const l of listingData) {
       if (cities.length && !matchesCityFilter(cities, l.cityKeys)) continue;
-      if (listingSpecialityMatchIds && !listingSpecialityMatchIds.has(l.id)) continue;
+      if (listingPriceBand) {
+        // A price can only come from the menu, and the menu answer already
+        // holds any chosen speciality on the same service.
+        if (!listingMenuMatchIds?.has(l.id)) continue;
+      } else if (listingSpecialityMatchIds && !listingSpecialityMatchIds.has(l.id) && !listingMenuMatchIds?.has(l.id)) {
+        continue;
+      }
       // No point (an area like "London" on its own) is no match, as for a provider.
       if (maxMiles != null && !((listingMilesById.get(l.id) ?? Infinity) <= maxMiles)) continue;
       // On a tab, the tab's own listings first; ones whose service type also names it after.
@@ -959,7 +994,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       out.sort((a, b) => score.get(b.id)! - score.get(a.id)!);
     }
     return out;
-  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
+  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingMenuMatchIds, listingPriceBand, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
 
   // Real availability status per provider slug, AND (when the hair-type
   // filter is active) whether each provider matches it, resolved via ONE

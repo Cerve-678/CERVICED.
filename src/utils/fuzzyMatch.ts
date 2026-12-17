@@ -207,6 +207,26 @@ export function matchesSpeciality(haystack: string[], needle: string): boolean {
   return splitAlternatives(needle).some(phrase => matchesPhrase(haystack, phrase));
 }
 
+/** A word's singular start: "lashes" → lash, "boxes" → box, "sets" → set;
+ *  "press" and "knotless" stay whole. */
+function singularStart(word: string): string {
+  if (word.endsWith('ss') || word.length <= 3) return word;
+  if (/(?:sh|ch|x)es$/.test(word)) return word.slice(0, -2);
+  return word.endsWith('s') ? word.slice(0, -1) : word;
+}
+
+/**
+ * A speciality label as the word lists the database matches against
+ * (listing_ids_matching_menu): one list per alternative of a compound label,
+ * each word trimmed of a plural ending so it still starts the singular
+ * ("Knotless braids / box braids" → [knotless, braid], [box, braid]).
+ */
+export function specialityWordLists(needle: string): string[][] {
+  return splitAlternatives(needle)
+    .map(phrase => tokenize(phrase).map(singularStart))
+    .filter(words => words.length > 0);
+}
+
 /** True if the haystack matches ANY of the needles — the OR semantics of a
  *  multi-select filter (a provider offering any chosen speciality matches). */
 export function matchesAnySpeciality(haystack: string[], needles: string[]): boolean {
