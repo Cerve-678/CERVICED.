@@ -92,6 +92,7 @@ import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
+import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeFoot, GlazePanel, GlazeTabs, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
@@ -478,6 +479,8 @@ export function ProfileStylePreview({
     : full ? [] : PLACEHOLDER_PORTFOLIO;
   // Tonal: every part on a soft card in a wash of their colour, as on the profile.
   const tonal = pageStyle.tonalPage && isSolidHex(accent) && isSolidHex(OP.bg) ? tonalColours(accent, OP.bg) : null;
+  // Glaze: every part on a soft card in a blush of their colour, as on the profile.
+  const glaze = pageStyle.glazePage && isSolidHex(accent) && isSolidHex(OP.bg) ? glazeColours(accent, OP.bg) : null;
   const portfolioSection = (
     <ProviderPortfolioSection
       items={portfolioItems}
@@ -485,6 +488,7 @@ export function ProfileStylePreview({
       onOpenImage={noop}
       interactiveImages={false}
       tonal={pageStyle.photoLayout === "tonalLooks" ? { name, onInstagram: noop } : undefined}
+      glaze={pageStyle.photoLayout === "glazeBoard" ? { name } : undefined}
     />
   );
   // Riviera's pinned Book bar: their cheapest service, as on the profile.
@@ -521,7 +525,18 @@ export function ProfileStylePreview({
         {aboutBody(OP.text, OP.sep)}
       </BlurView>
     ) : (
-      tonal ? (
+      glaze ? (
+                      // Glaze: their About on the blush card beside their portrait.
+                      zone("surface", "Sections", (
+                        <View style={styles.tonalBlock}>
+                          <GlazeAbout portraitUri={portraitUri} name={name} colours={glaze}>
+                            {about ? (
+                              <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
+                            ) : lines(glaze.faint, [100, 92, 64])}
+                          </GlazeAbout>
+                        </View>
+                      ))
+                    ) : tonal ? (
                       // Tonal: their portrait, the About big, Message.
                       zone("surface", "Sections", (
                         <View style={styles.tonalBlock}>
@@ -545,7 +560,14 @@ export function ProfileStylePreview({
                     ) : null
     ),
     policies: classicCombined ? null : (
-      tonal ? zone("policies", "Policies", (
+      glaze ? zone("policies", "Policies", (
+                      // Glaze: the rows on the pale card, the title inside it.
+                      <GlazeCard colour={glaze.card} style={styles.tonalPolicies}>
+                        <PageSection section="policies" palette={policiesPalette} bare>
+                          <StyledPolicyList rows={PREVIEW_POLICY_ROWS} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
+                        </PageSection>
+                      </GlazeCard>
+                    )) : tonal ? zone("policies", "Policies", (
                       // Tonal: the rows on their own soft card.
                       <TonalCard colour={tonal.card} style={styles.tonalPolicies}>
                         <PageSection section="policies" palette={policiesPalette} bare>
@@ -570,7 +592,7 @@ export function ProfileStylePreview({
     services: (
       <View style={pourBandStyle(servicesPalette)}>
         {bandEdge(servicesPalette)}
-      {framesOwnSections(pageStyle) || boxesServices(pageStyle) ? null : pageStyle.heading === "plain" ? (
+      {framesOwnSections(pageStyle) || boxesServices(pageStyle) || glaze ? null : pageStyle.heading === "plain" ? (
         <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
       ) : zone("headingStyle", "Headings", (
         <View>
@@ -589,7 +611,10 @@ export function ProfileStylePreview({
       ))}
       {(() => {
       const list = (<>
-      {categories.length > 0 ? (
+      {glaze ? (
+        // Glaze: thin words with a degree mark, as on the profile.
+        <GlazeTabs categories={categories.length > 0 ? categories : [kicker.split("·")[0]?.trim() || "Menu"]} selected={selectedCategory || categories[0] || kicker.split("·")[0]?.trim() || "Menu"} onSelect={setSelectedCategory} colours={glaze} />
+      ) : categories.length > 0 ? (
         // The profile's own pills: frosted, springing on press, and the
         // row scrolls rather than cutting names off.
         <ScrollView
@@ -635,7 +660,36 @@ export function ProfileStylePreview({
       {categoryDescription ? (
         <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
       ) : null}
-      {tonal && pageStyle.serviceLayout === "tonalCards" ? zone("services", "Services", (
+      {glaze && pageStyle.serviceLayout === "glazeRail" ? zone("services", "Services", (
+        // Glaze: small white product cards in a row that swipes, as on the profile.
+        <View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.glazeRowContent}>
+            {(services.length > 0 ? services : [null, null, null]).map((service, index) => (
+              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.glazeCard, { backgroundColor: glaze.white }]}>
+                <View style={[styles.glazePhoto, { backgroundColor: glaze.tile }]}>
+                  {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
+                </View>
+                {service ? (
+                  <>
+                    <Text style={[styles.glazeMaker, { color: glaze.soft }]} numberOfLines={1}>{name}</Text>
+                    <Text style={[styles.glazeName, { color: glaze.ink }]} numberOfLines={2}>{service.name}</Text>
+                  </>
+                ) : (
+                  <View style={styles.tonalBlank}>
+                    <View style={[styles.line, { width: "70%", backgroundColor: glaze.faint }]} />
+                    <View style={[styles.line, { width: "40%", backgroundColor: glaze.faint }]} />
+                  </View>
+                )}
+                <View style={styles.glazeFoot}>
+                  <Text style={[styles.glazeName, { color: glaze.ink }]} numberOfLines={1}>{service ? previewPrice(service.price) : ""}</Text>
+                  <View style={[styles.glazePlus, { backgroundColor: glaze.ink }]} />
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+          <GlazeDots count={Math.max(services.length, 3)} index={0} colours={glaze} />
+        </View>
+      )) : tonal && pageStyle.serviceLayout === "tonalCards" ? zone("services", "Services", (
         // Tonal: a card per service in a row that swipes, as on the profile.
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.tonalRowContent}>
@@ -847,6 +901,8 @@ export function ProfileStylePreview({
       // outlined box, as the policies have.
       if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
       if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
+      // Glaze: the menu in its outlined panel, as on the profile.
+      if (glaze) return <GlazePanel colours={glaze}>{list}</GlazePanel>;
       return list;
       })()}
       </View>
@@ -867,9 +923,23 @@ export function ProfileStylePreview({
     ),
     reviews: (
       <>
-        <PageSection section="reviews" palette={reviewsPalette} style={styles.reviews}>
-          {lines(sectionInk(reviewsPalette).separator, [100, 76])}
-        </PageSection>
+        {glaze ? (
+          // Glaze: the reviews on their pale card, the title inside it.
+          <GlazeCard colour={glaze.card} style={styles.glazeReviews}>
+            <GlazeTitle section="reviews" custom={null} title="Reviews" ink={glaze.ink} />
+            <View style={styles.glazeReviewRow}>
+              {[0, 1].map(index => (
+                <View key={index} style={[styles.glazeReview, { backgroundColor: glaze.white }]}>
+                  {lines(glaze.faint, [80, 100, 56])}
+                </View>
+              ))}
+            </View>
+          </GlazeCard>
+        ) : (
+          <PageSection section="reviews" palette={reviewsPalette} style={styles.reviews}>
+            {lines(sectionInk(reviewsPalette).separator, [100, 76])}
+          </PageSection>
+        )}
         {children}
       </>
     ),
@@ -879,6 +949,14 @@ export function ProfileStylePreview({
         {afterPortfolio}
       </>
     ),
+    // Glaze ends on its foot card with the name very big, as on the profile.
+    ...(glaze ? {
+      hoursContact: zone("surface", "Sections", (
+        <View style={styles.tonalBlock}>
+          <GlazeFoot name={name} location={location} links={[]} hours={[]} colours={glaze} onMessage={noop} />
+        </View>
+      )),
+    } : {}),
     // Tonal ends on its foot card, as on the profile.
     ...(tonal ? {
       hoursContact: zone("surface", "Sections", (
@@ -1106,6 +1184,17 @@ const styles = StyleSheet.create({
   tonalBlock: { marginBottom: 22 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   tonalRow: { marginHorizontal: -20 },
+  glazeAbout: { fontFamily: GLAZE_LIGHT, fontSize: 16, lineHeight: 22 },
+  glazeRowContent: { gap: 8, paddingHorizontal: 20 },
+  glazeCard: { width: 150, borderRadius: 18, padding: 8, paddingBottom: 10 },
+  glazePhoto: { height: 122, borderRadius: 12, overflow: "hidden", marginBottom: 9 },
+  glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 14, marginHorizontal: 2 },
+  glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 18, marginHorizontal: 2 },
+  glazeFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
+  glazePlus: { width: 32, height: 32, borderRadius: 16 },
+  glazeReviews: { padding: 16, marginBottom: 22 },
+  glazeReviewRow: { flexDirection: "row", gap: 8 },
+  glazeReview: { flex: 1, borderRadius: 16, padding: 12 },
   tonalRowContent: { gap: 12, paddingHorizontal: 20 },
   tonalCard: { width: 292, borderRadius: TONAL_RADIUS, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 14 },
   tonalWord: { fontFamily: TONAL_WORD, fontSize: 40, lineHeight: 48, letterSpacing: -1.6, marginHorizontal: 2, marginBottom: 10 },

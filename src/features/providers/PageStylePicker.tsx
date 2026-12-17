@@ -19,6 +19,7 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from '../../constants/pr
 import { signpostColours } from './heroes/SignpostHero';
 import { maisonColours } from './heroes/MaisonHero';
 import { tonalColours } from './heroes/TonalHero';
+import { glazeColours } from './heroes/GlazeHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
@@ -221,6 +222,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   blush: { text: 'SERVICES' },
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
+  glaze: { text: 'The menu' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -516,6 +518,29 @@ export const MiniProfile = React.memo(function MiniProfile({
                 <View style={[mini.tonalPill, { borderColor: tone.ink }]} />
               </View>
             ))}
+          </View>
+        );
+      }
+      case 'glazeRail': {
+        // Glaze: tabs with degree marks over small white product cards, each with a round +.
+        const glaze = glazeColours(accent, sheet);
+        return (
+          <View style={[mini.glazePanel, { backgroundColor: glaze.card, borderColor: glaze.line }]}>
+            <View style={mini.glazeTabs}>
+              <View style={[mini.bar, { width: '30%', backgroundColor: glaze.ink }]} />
+              <View style={[mini.bar, { width: '24%', backgroundColor: withAlpha(glaze.ink, 0.35) }]} />
+            </View>
+            <View style={mini.glazeCards}>
+              {[0, 1, 2].map(i => (
+                <View key={i} style={[mini.glazeCard, { backgroundColor: glaze.white }]}>
+                  <View style={[mini.glazePhoto, { backgroundColor: glaze.tile }]} />
+                  <View style={mini.glazeFoot}>
+                    <View style={[mini.bar, { width: '45%', backgroundColor: withAlpha(glaze.ink, 0.6) }]} />
+                    <View style={[mini.glazePlus, { backgroundColor: glaze.ink }]} />
+                  </View>
+                </View>
+              ))}
+            </View>
           </View>
         );
       }
@@ -921,6 +946,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'tonalLower':
         // Tonal: bold lowercase, centred.
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'glazeTitle':
+        // Glaze: light geometric type on the left.
+        return <Text style={[mini.glazeTitle, { color: glazeColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'maisonSerif':
         // Maison: a light Garamond title on the left.
         return <Text style={[mini.maisonTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1363,6 +1391,13 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={[mini.tonalHeroPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
               <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
             </View>
+          </View>
+        ) : style.hero === 'glazeTop' ? (
+          // Glaze: the name huge and soft, an arch of their photo standing in front of it, a dark pill.
+          <View style={mini.glazeHero}>
+            <Text style={[mini.glazeName, { color: glazeColours(accent, sheet).wordFoot }]} numberOfLines={1}>name</Text>
+            <View style={[mini.glazeArch, { backgroundColor: blend(accent, '#FFFFFF', 0.45) }]} />
+            <View style={[mini.glazeBook, { backgroundColor: glazeColours(accent, sheet).strong }]} />
           </View>
         ) : style.hero === 'maisonTop' ? (
           // Maison: the photo with the name and a white square Book now, a band of the accent.
@@ -2200,6 +2235,18 @@ const mini = StyleSheet.create({
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  glazePanel: { borderRadius: 6, borderWidth: 1, padding: 4, gap: 4 },
+  glazeTabs: { flexDirection: 'row', gap: 4 },
+  glazeCards: { flexDirection: 'row', gap: 3 },
+  glazeCard: { flex: 1, borderRadius: 3, padding: 2, gap: 2 },
+  glazePhoto: { height: 14, borderRadius: 2 },
+  glazeFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  glazePlus: { width: 5, height: 5, borderRadius: 2.5 },
+  glazeTitle: { fontFamily: 'Jost-Light', fontSize: 15, lineHeight: 19 },
+  glazeHero: { alignSelf: 'stretch', alignItems: 'center', height: 58 },
+  glazeName: { fontFamily: 'Fraunces-SoftBlack', fontSize: 30, lineHeight: 34, letterSpacing: -1.2 },
+  glazeArch: { position: 'absolute', top: 18, width: '42%', height: 40, borderTopLeftRadius: 22, borderTopRightRadius: 22 },
+  glazeBook: { position: 'absolute', right: 2, bottom: 6, width: 22, height: 7, borderRadius: 4 },
   tonalCards: { flexDirection: 'row', gap: 4 },
   tonalCard: { flex: 1, borderRadius: 4, padding: 4, gap: 3 },
   tonalWord: { width: '55%', height: 5 },

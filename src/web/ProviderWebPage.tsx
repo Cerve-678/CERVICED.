@@ -520,6 +520,7 @@ function ProviderWebPageContent({
               heroPhotoCaptions={heroPhotoCaptions}
               heroPhotoFrames={heroPhotoFrames}
               isLinkOnly={isLinkOnly}
+              takingBookings={data.takingBookings}
               recommendHeart={null}
               bell={{ enabled: false, loading: false, canSave: false }}
               // The website shows no stars, and following a provider for
@@ -588,6 +589,11 @@ function ProviderWebPageContent({
               onGetInTouch={openContact}
               onOpenImage={openImages}
               onBookLook={canBook && data.takingBookings ? bookLook : undefined}
+              onPickCategory={(category) => {
+                const owner = Object.keys(provider.categoriesByType).find(type => provider.categoriesByType[type]?.[category]);
+                if (owner) setSelectedServiceType(owner);
+                setSelectedCategory(category);
+              }}
             />
           </ScrollView>
         </View>

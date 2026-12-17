@@ -53,6 +53,7 @@ import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/Gla
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
+import { GLAZE_BOARD_LIMIT, GlazeBoard, GlazeFoot, glazeColours, type GlazeColours, type GlazeFootLink } from "./heroes/GlazeHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
@@ -638,6 +639,51 @@ export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
   );
 });
 
+/** Glaze's colours worked from a section's palette, or its own pinks when
+ *  the page isn't one solid colour. */
+export function glazeColoursOf(palette: SectionPalette): GlazeColours {
+  return isSolidHex(palette.accent) && isSolidHex(palette.background)
+    ? glazeColours(palette.accent, palette.background)
+    : glazeColours("#6E1F3F", "#F6DDE3");
+}
+
+/**
+ * Glaze (after the pink haircare shop page, owner 2026-12-17): the page's
+ * foot on a card, the ways in, hours and area in columns, a Message box with
+ * a Send pill as the reference's sign-up, and the name very big in the ink.
+ */
+export const ProviderGlazeFoot = React.memo(function ProviderGlazeFoot({
+  name,
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  name: string;
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const links: GlazeFootLink[] = contactRowsOf(contact)
+    .filter(row => row.kind !== "location")
+    .map(row => ({
+      key: row.kind,
+      label: row.label,
+      a11y: `${row.label}: ${contactLineText(row)}`,
+      onPress: () => {
+        if (row.url) (row.publicLink ? onOpenPublicLink : onOpenLink)(row.url);
+      },
+    }));
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  return <GlazeFoot name={name} location={contact.location} links={links} hours={runs} colours={glazeColoursOf(palette)} onMessage={onGetInTouch} />;
+});
 
 /**
  * Mosaic (from the stylezbyjordy page, owner 2026-12-14): the hours and the
@@ -1287,6 +1333,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   interactiveImages = true,
   bookLook,
   tonal,
+  glaze,
 }: {
   items: DbPortfolioItem[];
   loading?: boolean;
@@ -1301,6 +1348,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   /** Tonal's looks card: their name for its title, and their Instagram for
    *  its pill (left out when they haven't added one). */
   tonal?: { name: string; onInstagram?: (() => void) | undefined } | undefined;
+  /** Glaze's moodboard: their name for its note. */
+  glaze?: { name: string } | undefined;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -1401,6 +1450,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const maisonLooks = palette.pageStyle?.photoLayout === "maisonLooks";
   // Tonal: the looks on their own card, its title inside it.
   const tonalLooks = palette.pageStyle?.photoLayout === "tonalLooks";
+  // Glaze: the looks pinned up as a moodboard on its own card, its title inside it.
+  const glazeBoard = palette.pageStyle?.photoLayout === "glazeBoard";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -1417,7 +1468,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
-  const inlineLimit = portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
+  const inlineLimit = glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
   const seeAll = !swipe && !spotlightRail && !maisonLooks && !tonalLooks && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
@@ -1432,7 +1483,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   return (
     <View style={[styles.portfolioSection, pourBandStyle(palette)]}>
       {divider ? <SectionDivider divider={divider} accent={palette.accent} /> : null}
-      {framed || arcPhotos || tonalLooks ? null : (
+      {framed || arcPhotos || tonalLooks || glazeBoard ? null : (
       <View style={styles.portfolioHeading}>
         {/* Classic's Portfolio title has always sat on the page in Bakbak, not
             inside a card, so it keeps its own Text; a page style draws its
@@ -1453,7 +1504,27 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = tonalLooks ? (
+      const body = glazeBoard ? (
+        <View>
+          <GlazeBoard
+            name={glaze?.name ?? ""}
+            looks={items.map(item => {
+              const serviceName = item.service_id ? bookLook?.names[item.service_id] : undefined;
+              const serviceId = item.service_id;
+              return {
+                id: item.id,
+                uri: item.image_url,
+                label: serviceName ?? item.caption ?? "",
+                onBook: serviceName && serviceId && bookLook ? () => bookLook.onBook(serviceId) : undefined,
+              };
+            })}
+            colours={glazeColoursOf(palette)}
+            onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+            bookable={!!bookLook && items.slice(0, GLAZE_BOARD_LIMIT).some(item => !!item.service_id && !!bookLook.names[item.service_id])}
+          />
+          {seeAll ? <View style={styles.glazeSeeAll}>{seeAll}</View> : null}
+        </View>
+      ) : tonalLooks ? (
         <TonalLooks
           name={tonal?.name ?? ""}
           looks={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption ?? "" }))}
@@ -1892,6 +1963,7 @@ const styles = StyleSheet.create({
   blurContactLines: { flexShrink: 1, gap: 6 },
   blurContactLine: { fontFamily: "Montserrat-ExtraBold", fontSize: 16, lineHeight: 22 },
   blurContactScribble: { marginRight: 8, marginBottom: 2 },
+  glazeSeeAll: { alignSelf: "flex-end", marginTop: 10, marginRight: 4 },
   arcSeeAll: { alignSelf: "center", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, marginTop: -2 },
   arcSeeAllText: { fontFamily: "Montserrat-Medium", fontSize: 11, letterSpacing: 0.4 },
   hazeDot: { width: 24, height: 24, borderRadius: 12 },

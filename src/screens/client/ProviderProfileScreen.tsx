@@ -3074,6 +3074,15 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   }, [tryOpenExternalBooking, isOwnProvider, showAlert, refuseBookingAsProvider, takingBookings, closureReason, holdForDetails]);
 
   // Maison's Book this look: the photo's tagged service, through handleBook.
+  // Glaze's menu card: picks a category, moving to the service type that holds
+  // it first, so the menu never lands on a name its type doesn't have.
+  const handlePickCategory = useCallback((category: string) => {
+    if (!provider) return;
+    const owner = Object.keys(provider.categoriesByType).find(type => provider.categoriesByType[type]?.[category]);
+    if (owner) setSelectedServiceType(owner);
+    setSelectedCategory(category);
+  }, [provider]);
+
   const handleBookLook = useCallback((serviceId: string) => {
     if (!provider) return;
     const match = Object.values(provider.categories).flat().find((s) => s.dbId === serviceId);
@@ -4761,6 +4770,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               heroPhotoCaptions={heroPhotoCaptions}
               heroPhotoFrames={heroPhotoFrames}
               isLinkOnly={isLinkOnly}
+              takingBookings={takingBookings}
               headerBottom={headerBottom}
               recommendHeart={recommendHeart}
               bell={heroBell}
@@ -4827,6 +4837,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               onGetInTouch={handleGetInTouch}
               onOpenImage={openImageViewer}
               onBookLook={handleBookLook}
+              onPickCategory={handlePickCategory}
               onTopMeasured={provider.backgroundImage ? undefined : handleSheetTop}
             />
           </ScrollView>
