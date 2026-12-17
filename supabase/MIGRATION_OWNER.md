@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/own-section-names session (applying 20261217130000_providers_section_titles, 2026-12-17)
 ```
 
 ### APPLIED 2026-12-16 (heart a chat message)
