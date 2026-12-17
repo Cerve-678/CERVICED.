@@ -900,6 +900,27 @@ export async function getDirectoryListings(
 }
 
 /**
+ * Which directory listings have one service on their menu (read from their
+ * own booking page) that fits the Speciality chips and the Price band
+ * together, as listing ids. `phrases` comes from listingMenuPhrases; an empty
+ * list means no speciality was asked, a null band no price. The database
+ * judges it (listing_ids_matching_menu), so Search never downloads the
+ * menus themselves.
+ */
+export async function getListingIdsMatchingMenu(
+  phrases: string[][],
+  priceBand: { min: number; max: number } | null,
+): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("listing_ids_matching_menu", {
+    p_phrases: phrases.length ? phrases : null,
+    p_price_min: priceBand?.min ?? null,
+    p_price_max: priceBand?.max ?? null,
+  });
+  if (error) throw error;
+  return new Set<string>(data ?? []);
+}
+
+/**
  * Log a search event to Supabase for analytics.
  * Fire-and-forget — never blocks the UI. Zero-result searches are the most
  * valuable signal: they show what clients want that no provider offers yet.

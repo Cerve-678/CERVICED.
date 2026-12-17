@@ -2,7 +2,9 @@ import json, re, sys, time, html, urllib.request, urllib.parse, importlib.util, 
 spec = importlib.util.spec_from_file_location('scrape', './scrape.py')
 scrape = importlib.util.module_from_spec(spec); spec.loader.exec_module(scrape)
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-ANON = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc0MTM1OTM2MCwiZXhwIjo0ODk3MDMyOTYwLCJyb2xlIjoiYW5vbiJ9._wYcCzvpbdhc25z4p5lBSEwiCUmhlho7PXX6ZJWF47s'
+# The booking site's own public browser key (it ships in their page);
+# set LISTING_TAIL_API_KEY from their page before running. Never committed.
+ANON = __import__('os').environ.get('LISTING_TAIL_API_KEY', '')
 
 def get(url, headers=None):
     req = urllib.request.Request(url, headers={'User-Agent': UA, **(headers or {})})

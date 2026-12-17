@@ -915,6 +915,7 @@ export type Database = {
       bookings: {
         Row: {
           add_ons_total: number | null
+          added_by_provider: boolean
           address_released_at: string | null
           amount_paid: number
           base_price: number
@@ -999,6 +1000,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           add_ons_total?: number | null
+          added_by_provider?: boolean
           address_released_at?: string | null
           amount_paid: number
           base_price: number
@@ -1082,6 +1084,7 @@ export type Database = {
         }
         Update: {
           add_ons_total?: number | null
+          added_by_provider?: boolean
           address_released_at?: string | null
           amount_paid?: number
           base_price?: number
@@ -1164,6 +1167,13 @@ export type Database = {
           waitlist_entry_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "bookings_loyalty_reward_id_fkey"
+            columns: ["loyalty_reward_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_rewards"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "bookings_promotion_id_fkey"
             columns: ["promotion_id"]
@@ -2020,6 +2030,108 @@ export type Database = {
           },
         ]
       }
+      listing_menus: {
+        Row: {
+          about: string | null
+          add_ons: NonNullable<Json>
+          currency: string
+          opening_hours: string[]
+          price_max: number | null
+          price_min: number | null
+          provider_id: string
+          read_at: string
+          service_count: number
+          source_system: string
+          source_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          add_ons?: NonNullable<Json>
+          currency?: string
+          opening_hours?: string[]
+          price_max?: number | null
+          price_min?: number | null
+          provider_id: string
+          read_at: string
+          service_count: number
+          source_system: string
+          source_url: string
+        }
+        Update: {
+          about?: string | null
+          add_ons?: NonNullable<Json>
+          currency?: string
+          opening_hours?: string[]
+          price_max?: number | null
+          price_min?: number | null
+          provider_id?: string
+          read_at?: string
+          service_count?: number
+          source_system?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_menus_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_services: {
+        Row: {
+          deposit: number | null
+          description: string | null
+          duration_min: number | null
+          id: number
+          name: string
+          position: number
+          price: number | null
+          price_from: boolean
+          price_text: string | null
+          provider_id: string
+          section: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          deposit?: number | null
+          description?: string | null
+          duration_min?: number | null
+          id?: never
+          name: string
+          position: number
+          price?: number | null
+          price_from?: boolean
+          price_text?: string | null
+          provider_id: string
+          section?: string | null
+        }
+        Update: {
+          deposit?: number | null
+          description?: string | null
+          duration_min?: number | null
+          id?: never
+          name?: string
+          position?: number
+          price?: number | null
+          price_from?: boolean
+          price_text?: string | null
+          provider_id?: string
+          section?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_services_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "listing_menus"
+            referencedColumns: ["provider_id"]
+          },
+        ]
+      }
       loyalty_cards: {
         Row: {
           created_at: string
@@ -2067,6 +2179,203 @@ export type Database = {
             columns: ["provider_id"]
             isOneToOne: true
             referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_memberships: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          provider_id: string
+          reward_cap: number | null
+          reward_type: string
+          reward_value: number
+          service_ids: string[]
+          updated_at: string
+          visits_required: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          provider_id: string
+          reward_cap?: number | null
+          reward_type: string
+          reward_value: number
+          service_ids?: string[]
+          updated_at?: string
+          visits_required: number
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          provider_id?: string
+          reward_cap?: number | null
+          reward_type?: string
+          reward_value?: number
+          service_ids?: string[]
+          updated_at?: string
+          visits_required?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_memberships_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_memberships_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_rewards: {
+        Row: {
+          client_id: string
+          earned_at: string
+          given_by: string | null
+          given_in_person_at: string | null
+          id: string
+          membership_id: string
+          provider_id: string
+          reward_cap: number | null
+          reward_type: string
+          reward_value: number
+          service_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          earned_at?: string
+          given_by?: string | null
+          given_in_person_at?: string | null
+          id?: string
+          membership_id: string
+          provider_id: string
+          reward_cap?: number | null
+          reward_type: string
+          reward_value: number
+          service_ids?: string[]
+        }
+        Update: {
+          client_id?: string
+          earned_at?: string
+          given_by?: string | null
+          given_in_person_at?: string | null
+          id?: string
+          membership_id?: string
+          provider_id?: string
+          reward_cap?: number | null
+          reward_type?: string
+          reward_value?: number
+          service_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_rewards_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_rewards_given_by_fkey"
+            columns: ["given_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_rewards_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_rewards_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_stamps: {
+        Row: {
+          added_by: string | null
+          booking_id: string | null
+          created_at: string
+          id: string
+          membership_id: string
+          reward_id: string | null
+          source: string
+          stamped_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          membership_id: string
+          reward_id?: string | null
+          source: string
+          stamped_on: string
+        }
+        Update: {
+          added_by?: string | null
+          booking_id?: string | null
+          created_at?: string
+          id?: string
+          membership_id?: string
+          reward_id?: string | null
+          source?: string
+          stamped_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_stamps_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_stamps_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_stamps_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "client_bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_stamps_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_stamps_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_rewards"
             referencedColumns: ["id"]
           },
         ]
@@ -4132,7 +4441,6 @@ export type Database = {
           products_used: string | null
           profile_sections: NonNullable<Json>
           profile_theme: string | null
-          section_order: string[] | null
           public_directions: string | null
           qualifications: string | null
           rating: number | null
@@ -4143,6 +4451,7 @@ export type Database = {
           scraped_at: string | null
           scraped_fields: string[]
           search_vector: unknown
+          section_order: string[] | null
           service_categories: string[]
           service_category: string
           service_category_changed_at: string | null
@@ -4241,7 +4550,6 @@ export type Database = {
           products_used?: string | null
           profile_sections?: NonNullable<Json>
           profile_theme?: string | null
-          section_order?: string[] | null
           public_directions?: string | null
           qualifications?: string | null
           rating?: number | null
@@ -4252,6 +4560,7 @@ export type Database = {
           scraped_at?: string | null
           scraped_fields?: string[]
           search_vector?: unknown
+          section_order?: string[] | null
           service_categories?: string[]
           service_category: string
           service_category_changed_at?: string | null
@@ -4349,7 +4658,6 @@ export type Database = {
           products_used?: string | null
           profile_sections?: NonNullable<Json>
           profile_theme?: string | null
-          section_order?: string[] | null
           public_directions?: string | null
           qualifications?: string | null
           rating?: number | null
@@ -4360,6 +4668,7 @@ export type Database = {
           scraped_at?: string | null
           scraped_fields?: string[]
           search_vector?: unknown
+          section_order?: string[] | null
           service_categories?: string[]
           service_category?: string
           service_category_changed_at?: string | null
@@ -5231,6 +5540,8 @@ export type Database = {
           accessibility_notes: string | null
           allergies: string[] | null
           avatar_url: string | null
+          beauty_era: string | null
+          beauty_meaning: string[]
           birth_year: number | null
           blush_style: string[] | null
           brow_condition: string[] | null
@@ -5274,6 +5585,7 @@ export type Database = {
           makeup_finish: string[] | null
           makeup_lips: string[] | null
           medical_notes: string | null
+          music_taste: string[]
           nail_colours: string[] | null
           nail_condition: string[] | null
           nail_length: string[] | null
@@ -5283,6 +5595,7 @@ export type Database = {
           name: string
           notification_preferences: NonNullable<Json>
           pending_warning_enabled: boolean
+          personality_type: string | null
           phone: string | null
           photography_consent: boolean | null
           preferred_contact_methods: string[] | null
@@ -5308,10 +5621,6 @@ export type Database = {
           style_aesthetics: string[] | null
           style_occasions: string[] | null
           style_routine: string | null
-          personality_type: string | null
-          beauty_era: string | null
-          beauty_meaning: string[]
-          music_taste: string[]
           style_vibe: string[] | null
           team_size: string | null
           tiktok: string | null
@@ -5325,6 +5634,8 @@ export type Database = {
           accessibility_notes?: string | null
           allergies?: string[] | null
           avatar_url?: string | null
+          beauty_era?: string | null
+          beauty_meaning?: string[]
           birth_year?: number | null
           blush_style?: string[] | null
           brow_condition?: string[] | null
@@ -5368,6 +5679,7 @@ export type Database = {
           makeup_finish?: string[] | null
           makeup_lips?: string[] | null
           medical_notes?: string | null
+          music_taste?: string[]
           nail_colours?: string[] | null
           nail_condition?: string[] | null
           nail_length?: string[] | null
@@ -5377,6 +5689,7 @@ export type Database = {
           name: string
           notification_preferences?: NonNullable<Json>
           pending_warning_enabled?: boolean
+          personality_type?: string | null
           phone?: string | null
           photography_consent?: boolean | null
           preferred_contact_methods?: string[] | null
@@ -5402,10 +5715,6 @@ export type Database = {
           style_aesthetics?: string[] | null
           style_occasions?: string[] | null
           style_routine?: string | null
-          personality_type?: string | null
-          beauty_era?: string | null
-          beauty_meaning?: string[]
-          music_taste?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null
@@ -5418,6 +5727,8 @@ export type Database = {
           accessibility_notes?: string | null
           allergies?: string[] | null
           avatar_url?: string | null
+          beauty_era?: string | null
+          beauty_meaning?: string[]
           birth_year?: number | null
           blush_style?: string[] | null
           brow_condition?: string[] | null
@@ -5461,6 +5772,7 @@ export type Database = {
           makeup_finish?: string[] | null
           makeup_lips?: string[] | null
           medical_notes?: string | null
+          music_taste?: string[]
           nail_colours?: string[] | null
           nail_condition?: string[] | null
           nail_length?: string[] | null
@@ -5470,6 +5782,7 @@ export type Database = {
           name?: string
           notification_preferences?: NonNullable<Json>
           pending_warning_enabled?: boolean
+          personality_type?: string | null
           phone?: string | null
           photography_consent?: boolean | null
           preferred_contact_methods?: string[] | null
@@ -5495,10 +5808,6 @@ export type Database = {
           style_aesthetics?: string[] | null
           style_occasions?: string[] | null
           style_routine?: string | null
-          personality_type?: string | null
-          beauty_era?: string | null
-          beauty_meaning?: string[]
-          music_taste?: string[]
           style_vibe?: string[] | null
           team_size?: string | null
           tiktok?: string | null
@@ -5719,11 +6028,11 @@ export type Database = {
         Returns: Json
       }
       add_loyalty_stamp_by_hand: {
-        Args: { p_client_id: string }
+        Args: { p_client_id: string | null }
         Returns: undefined
       }
       add_loyalty_stamp_for_booking: {
-        Args: { p_booking_id: string }
+        Args: { p_booking_id: string | null }
         Returns: undefined
       }
       admin_add_directory_listing_portfolio: {
@@ -5957,6 +6266,7 @@ export type Database = {
         Args: { p_claim_token: string | null; p_provider_id: string | null }
         Returns: string
       }
+      claim_push_token: { Args: { p_token?: string | null }; Returns: boolean }
       clear_my_calendar_busy_blocks: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -6004,6 +6314,16 @@ export type Database = {
           booking_id: string
         }[]
       }
+      confirm_reschedule_as_client: {
+        Args: {
+          p_booking_id: string | null
+          p_new_date: string | null
+          p_new_end_time: string | null
+          p_new_time: string | null
+          p_user_id: string | null
+        }
+        Returns: undefined
+      }
       confirm_reschedule_own_booking: {
         Args: {
           p_booking_id: string | null
@@ -6035,6 +6355,10 @@ export type Database = {
       }
       decline_reschedule_offer: {
         Args: { p_booking_id: string | null }
+        Returns: undefined
+      }
+      decline_reschedule_offer_as_client: {
+        Args: { p_booking_id: string | null; p_user_id: string | null }
         Returns: undefined
       }
       decline_waitlist_hold: {
@@ -6101,16 +6425,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
-      get_booking_loyalty: {
-        Args: { p_booking_id: string }
-        Returns: {
-          service_counts: boolean
-          stamped: boolean
-          stamping: string
-          stamps: number
-          visits_required: number
-        }[]
-      }
       get_booked_client_contact: {
         Args: { p_booking_id: string | null }
         Returns: {
@@ -6118,6 +6432,16 @@ export type Database = {
           phone: string
           preferred_contact_methods: string[]
           whatsapp_number: string
+        }[]
+      }
+      get_booking_loyalty: {
+        Args: { p_booking_id: string | null }
+        Returns: {
+          service_counts: boolean
+          stamped: boolean
+          stamping: string
+          stamps: number
+          visits_required: number
         }[]
       }
       get_checkout_fees: {
@@ -6248,8 +6572,12 @@ export type Database = {
           reason: string
         }[]
       }
+      get_conversation_block_state: {
+        Args: { p_conversation_id: string | null }
+        Returns: boolean
+      }
       get_conversation_cards: {
-        Args: { p_conversation_id: string; p_message_ids: string[] }
+        Args: { p_conversation_id: string | null; p_message_ids: string[] | null }
         Returns: {
           available: boolean
           booking_date: string
@@ -6264,9 +6592,32 @@ export type Database = {
           title: string
         }[]
       }
-      get_conversation_block_state: {
-        Args: { p_conversation_id: string | null }
-        Returns: boolean
+      get_loyalty_cards: {
+        Args: { p_client_id?: string | null; p_provider_id?: string | null }
+        Returns: {
+          accent_color: string
+          card_active: boolean
+          last_stamp_source: string
+          last_stamped_on: string
+          look: string
+          membership_id: string
+          next_reward_cap: number
+          next_reward_service_ids: string[]
+          next_reward_type: string
+          next_reward_value: number
+          profile_theme: string
+          provider_id: string
+          provider_logo_url: string
+          provider_name: string
+          provider_slug: string
+          ready_reward_ids: string[]
+          reward_cap: number
+          reward_type: string
+          reward_value: number
+          service_ids: string[]
+          stamps: number
+          visits_required: number
+        }[]
       }
       get_my_announcement_followers: {
         Args: Record<PropertyKey, never>
@@ -6289,33 +6640,6 @@ export type Database = {
         Returns: {
           note: string
           updated_at: string
-        }[]
-      }
-      get_loyalty_cards: {
-        Args: { p_client_id?: string; p_provider_id?: string }
-        Returns: {
-          accent_color: string | null
-          card_active: boolean
-          last_stamp_source: string | null
-          last_stamped_on: string | null
-          look: string
-          membership_id: string
-          profile_theme: string | null
-          provider_id: string
-          provider_logo_url: string | null
-          provider_name: string
-          provider_slug: string | null
-          ready_reward_ids: string[]
-          next_reward_cap: number | null
-          next_reward_service_ids: string[] | null
-          next_reward_type: string | null
-          next_reward_value: number | null
-          reward_cap: number | null
-          reward_type: string
-          reward_value: number
-          service_ids: string[]
-          stamps: number
-          visits_required: number
         }[]
       }
       get_my_link_only_dashboard_extras: {
@@ -6590,15 +6914,37 @@ export type Database = {
         Args: { p_charge_id: string | null; p_response: string | null }
         Returns: undefined
       }
-      keep_loyalty_card: {
-        Args: { p_provider_id: string }
-        Returns: undefined
-      }
+      keep_loyalty_card: { Args: { p_provider_id: string | null }; Returns: undefined }
       late_reschedule_rule_starts_at: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      listing_ids_matching_menu: {
+        Args: { p_phrases?: Json | null; p_price_max?: number | null; p_price_min?: number | null }
+        Returns: string[]
+      }
       listing_nudge_count: { Args: { p_provider_id: string | null }; Returns: number }
+      loyalty_add_stamp: {
+        Args: {
+          p_added_by: string | null
+          p_booking_id: string | null
+          p_client_id: string | null
+          p_on: string | null
+          p_provider_id: string | null
+          p_source: string | null
+        }
+        Returns: boolean
+      }
+      loyalty_check_in_line: {
+        Args: { p_client_id: string | null; p_name: string | null; p_provider_id: string | null }
+        Returns: string
+      }
+      loyalty_money: { Args: { p_value: number | null }; Returns: string }
+      loyalty_reward_in_use: { Args: { p_reward_id: string | null }; Returns: boolean }
+      loyalty_reward_phrase: {
+        Args: { p_cap: number | null; p_type: string | null; p_value: number | null }
+        Returns: string
+      }
       maintenance_learned_gap: {
         Args: { p_type: string | null; p_user: string | null }
         Returns: {
@@ -6634,7 +6980,7 @@ export type Database = {
         Returns: undefined
       }
       mark_loyalty_reward_given: {
-        Args: { p_reward_id: string }
+        Args: { p_reward_id: string | null }
         Returns: undefined
       }
       mark_notification_read: {
@@ -7134,6 +7480,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      request_reschedule_as_client: {
+        Args: {
+          p_booking_id: string | null
+          p_preferred_dates: string[] | null
+          p_user_id: string | null
+        }
+        Returns: undefined
+      }
       request_reschedule_own_booking: {
         Args: { p_booking_id: string | null; p_preferred_dates: string[] | null }
         Returns: undefined
@@ -7266,10 +7620,10 @@ export type Database = {
       }
       send_provider_conversation_card: {
         Args: {
-          p_conversation_id: string
-          p_kind: string
-          p_note?: string
-          p_ref_id: string
+          p_conversation_id: string | null
+          p_kind: string | null
+          p_note?: string | null
+          p_ref_id: string | null
         }
         Returns: {
           content: string
@@ -7317,7 +7671,7 @@ export type Database = {
         Returns: undefined
       }
       set_provider_message_heart: {
-        Args: { p_hearted: boolean; p_message_id: string }
+        Args: { p_hearted: boolean | null; p_message_id: string | null }
         Returns: string
       }
       set_provider_recommendation: {
