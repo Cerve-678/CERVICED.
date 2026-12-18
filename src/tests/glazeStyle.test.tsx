@@ -19,6 +19,7 @@ import {
   GlazeBoard,
   GlazeFoot,
   GlazeHero,
+  GLAZE_WEB_TOP_WIDTH,
   GlazeMenuCard,
   GlazeTitle,
   glazeColours,
@@ -289,5 +290,26 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(foldedDescription('Includes \n\n13x4\n13x6')).toBe('Includes\n13x4\n13x6');
     expect(foldedDescription('Includes\n \n\nClosure Re installs \nFrontal Re Installs')).toBe('Includes\nClosure Re installs \nFrontal Re Installs');
     expect(foldedDescription('One line')).toBe('One line');
+  });
+
+  it('draws the top at a phone\'s width on the web, so the name is the size it is in the app (owner, 2026-12-18)', () => {
+    const { Platform } = jest.requireActual('react-native');
+    const props = { name: 'Glo Installs', kicker: 'HAIR', location: 'Leytonstone', accent: '#6E1F3F', page: '#F6DDE3', tick: null, details: null, next: null };
+    const flat = (style: unknown) => Object.assign({}, ...[style].flat(3).filter(Boolean));
+    const stageOf = (tree: ReturnType<typeof render>) => tree.UNSAFE_root.findAll((node: { props: { onLayout?: unknown; style?: unknown } }) => typeof node.props.onLayout === 'function' && flat(node.props.style).minHeight === 240)[0]!;
+    const app = render(<GlazeHero {...props} />);
+    expect(flat(stageOf(app).props['style']).maxWidth).toBeUndefined();
+    app.unmount();
+    const os = Platform.OS;
+    Platform.OS = 'web';
+    try {
+      const web = render(<GlazeHero {...props} />);
+      expect(flat(stageOf(web).props['style'])).toMatchObject({ maxWidth: GLAZE_WEB_TOP_WIDTH, alignSelf: 'center' });
+    } finally {
+      Platform.OS = os;
+    }
+    // A standard iPhone, not the web page's 480.
+    expect(GLAZE_WEB_TOP_WIDTH).toBeGreaterThanOrEqual(375);
+    expect(GLAZE_WEB_TOP_WIDTH).toBeLessThanOrEqual(430);
   });
 });

@@ -25,6 +25,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -288,6 +289,12 @@ const GLAZE_CUTOUT_FIRST_SHAPE = 0.85;
 const NEXT_WIDTH = 186;
 const NEXT_ROW = 74;
 
+/** On the web the page is 480 wide, wider than a phone, and everything in
+ *  the top is sized from its width, so the name stood a fifth bigger than in
+ *  the app (owner, 2026-12-18: "too big in web… doesn't look the same"). The
+ *  web draws the top at a standard iPhone's width, centred, as the app does. */
+export const GLAZE_WEB_TOP_WIDTH = 393;
+
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
 
@@ -352,7 +359,7 @@ export function GlazeHero({
   const stageHeight = cutout ? cutoutTop + cutoutHeight : height;
   return (
     <View style={styles.wrap}>
-      <View style={[styles.stage, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
+      <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
           {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
@@ -1094,6 +1101,7 @@ export function GlazeFoot({
 const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { width: "100%", minHeight: 240 },
+  stageWeb: { maxWidth: GLAZE_WEB_TOP_WIDTH, alignSelf: "center" },
   word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
   cutout: { position: "absolute", bottom: 0 },
   next: {
