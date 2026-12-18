@@ -1,8 +1,9 @@
 // src/features/providers/heroes/HeadlineHero.tsx
 //
-// The Headline page style (pageStyles hero 'headlineTop', heading
-// 'headlineCaps', serviceLayout 'headlineTable'), from the "POV: I designed
-// your booking site" videos the owner sent on 2026-12-04 ("Stacy's NAILS.").
+// Custom's Headline top (pageStyles hero 'headlineTop'). It began as the top
+// of the Headline page style, from the "POV: I designed your booking site"
+// videos the owner sent on 2026-12-04 ("Stacy's NAILS."); the style itself
+// was removed on 2026-12-18 and the top kept for Custom.
 // The top reads like a magazine headline: the last word of the name enormous
 // in Anton capitals with a full stop, the rest of the name written across it
 // in a pen script in the accent, a small line of what they do "by
@@ -35,7 +36,6 @@ import { accentOnSheet, contrastRatio, isDarkColor } from "../../../constants/pr
 import { neonHue } from "./ChromeHero";
 
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
-import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
@@ -264,12 +264,6 @@ export function HeadlineHero({
   );
 }
 
-/** A section's title as Headline sets it: in capitals with a full stop.
- *  A Custom section's own name stands in. */
-export function headlineTitle(title: string): string {
-  return `${title.trim().replace(/[.!]+$/, "").toUpperCase()}.`;
-}
-
 /** The pen line's colour: the accent where it reads on the ground; over a
  *  dark ground, where the capitals are white and a pale accent would melt
  *  into them, the accent's own hue made vivid, like the red pen in the video. */
@@ -277,74 +271,6 @@ export function headlineScriptColour(accent: string, ground: string): string {
   if (!SOLID_HEX.test(accent) || !SOLID_HEX.test(ground)) return accent;
   if (contrastRatio(accent, ground) >= 3) return accent;
   return isDarkColor(ground) ? neonHue(accent, 0.62) : accentOnSheet(accent, ground, 3);
-}
-
-/** The pen colour for a section title: the name's pen colour, unless it's
- *  too close to the capitals' ink it crosses (a black accent on black caps
- *  vanished), then the accent's own hue at a middle lightness. */
-export function headlinePenColour(accent: string, ground: string, ink: string): string {
-  const pen = headlineScriptColour(accent, ground);
-  if (!SOLID_HEX.test(pen) || !SOLID_HEX.test(ink) || contrastRatio(pen, ink) >= 2.5) return pen;
-  return neonHue(accent, isDarkColor(ground) ? 0.62 : 0.45);
-}
-
-/** The word written across each section's capitals, as the name has one
- *  (user, 12-04). A Custom section has none: its own name is the title. */
-export const HEADLINE_SCRIPT_WORDS: Record<PageSectionKey, string> = {
-  about: "meet me",
-  services: "the menu",
-  policies: "the rules",
-  reviews: "loved",
-  hours: "open",
-  contact: "say hi",
-  info: "good to know",
-  portfolio: "the work",
-  specialities: "my loves",
-  policyPages: "in full",
-  keyInfo: "the details",
-  faq: "you asked",
-  aftercare: "after",
-  custom: "",
-  disclaimer: "please note",
-};
-
-/** Headline's section title: an accent dash, the title in Anton capitals with
- *  a full stop, and a word in the pen script written across them. */
-export function HeadlineTitle({
-  section,
-  custom,
-  title,
-  ink,
-  accent,
-  ground,
-}: {
-  section: PageSectionKey;
-  custom: string | null;
-  /** The plain title ("Services"), which screen readers hear. */
-  title: string;
-  ink: string;
-  accent: string;
-  /** The page's colour, which the pen line has to read on. */
-  ground: string;
-}) {
-  const word = custom ? "" : HEADLINE_SCRIPT_WORDS[section];
-  return (
-    <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleRow}>
-      <View style={[styles.titleDash, { backgroundColor: accent }]} />
-      <View style={styles.titleWords}>
-        <Text style={[styles.titleCaps, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
-          {headlineTitle(title)}
-        </Text>
-        {word ? (
-          // A halo in the page colour lifts the thin pen line off the black
-          // capitals it crosses (user, 12-04: "can't really see it").
-          <Text style={[styles.titleScript, { color: headlinePenColour(accent, ground, ink), textShadowColor: ground }]}>
-            {word}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
 }
 
 const styles = StyleSheet.create({
@@ -370,29 +296,6 @@ const styles = StyleSheet.create({
     transform: [{ rotate: "-7deg" }],
   },
   tick: { alignItems: "center", marginTop: 6 },
-  // Section titles: room above for the pen line's swashes.
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14, paddingTop: 22 },
-  titleDash: { width: 18, height: 3 },
-  titleWords: { flexShrink: 1 },
-  // Tall, thin condensed capitals (user, 2026-12-09: "longer and thinner"
-  // than the heavy Anton they started in).
-  titleCaps: { fontFamily: "LeagueGothic-Regular", fontSize: 58, lineHeight: 66, marginTop: -6, marginBottom: -8, letterSpacing: 0.6, includeFontPadding: false },
-  titleScript: {
-    position: "absolute",
-    left: 18,
-    // Half over the capitals, half above them, so the pen line reads.
-    top: -42,
-    // Its own width, and no line limit: the capitals' box cut "the menu" off at "the m…".
-    width: 320,
-    fontFamily: "MrsSaintDelafield-Regular",
-    fontSize: 60,
-    lineHeight: 96,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 5,
-    paddingHorizontal: 10,
-    includeFontPadding: false,
-    transform: [{ rotate: "-7deg" }],
-  },
   about: { paddingHorizontal: 34, marginTop: 14, alignItems: "center" },
   details: { alignItems: "center", marginTop: 12, paddingHorizontal: 18 },
   // The squares stand on the foot of the top.

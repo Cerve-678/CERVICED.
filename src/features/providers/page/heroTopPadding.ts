@@ -35,11 +35,10 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "monogramBackdrop", // Monogram Rows: the same photo
   "rawGrid",          // Raw: what they do, at the left edge
   "plannerCover",     // Planner: what they do, at the left edge
-  "mercuryTop",       // Mercury: its mark at the right edge
   "objectTop",        // Object: its mark at the left edge
   "crossoverTop",     // Crossover: its thank-you line at the left edge
   "nameLine",         // Typeset and Serenade: the logo at the left edge
-  "headlineTop",      // Headline: the logo at the left edge
+  "headlineTop",      // Custom's Headline top: the logo at the left edge
   "letterhead",       // Letterhead: the initial at the left edge
   "statementTop",     // Statement: the name at the left edge, very big
   "bentoTop",         // Bento: its photo and pill of links run out to the sides

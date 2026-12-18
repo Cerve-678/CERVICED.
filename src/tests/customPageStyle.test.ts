@@ -373,7 +373,13 @@ describe('more of the page styles\' parts in Custom (owner, 2026-12-10)', () => 
     expect(new Set(saved).size).toBe(headings.length);
   });
 
-  it.each([['blur', 'blur'], ['arc', 'arc'], ['letterhead', 'letterhead'], ['headline', 'headline']] as const)(
+  it("keeps Headline's top after the Headline style was removed (owner, 2026-12-18), and saves it", () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'headline');
+    expect(customPageStyle(choices).hero).toBe('headlineTop');
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it.each([['blur', 'blur'], ['arc', 'arc'], ['letterhead', 'letterhead']] as const)(
     'the %s top is that style\'s own top, with the page it sits on, and saves',
     (top, styleKey) => {
       const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', top);

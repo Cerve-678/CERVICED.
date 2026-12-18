@@ -2287,6 +2287,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         {!!(booking.id || bookingId) && (
           <BookingLoyaltyCard
             bookingId={booking.id || bookingId}
+            clientId={clientUserId}
             refreshKey={String(booking.status)}
             visitHappened={
               (booking.status === BookingStatus.UPCOMING ||

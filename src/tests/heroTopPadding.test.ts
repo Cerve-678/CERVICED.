@@ -19,7 +19,7 @@ describe('heroTopPadding', () => {
     for (const key of [
       'snapshot', 'posy', 'riviera', 'storefront', 'stripes', 'portfolio', 'hibiscus', 'moodboard', 'hush',
       'capsule', 'poster', 'lookbook', 'collage', 'spotlight', 'backdrop', 'monogramRows',
-      'raw', 'planner', 'mercury', 'object', 'crossover', 'typeset', 'serenade', 'headline', 'letterhead', 'statement', 'bentoBox', 'arc', 'blur', 'signpost', 'mosaic', 'cocoa', 'bulletin', 'blush', 'reel', 'afterDark', 'zebra',
+      'raw', 'planner', 'object', 'crossover', 'typeset', 'serenade', 'letterhead', 'statement', 'bentoBox', 'arc', 'blur', 'signpost', 'mosaic', 'cocoa', 'bulletin', 'blush', 'reel', 'afterDark', 'zebra',
     ]) {
       expect(heroTopPadding(heroOf(key), false, ISLAND_HEADER)).toBe(ISLAND_HEADER + HERO_GAP_UNDER_BUTTONS);
     }
@@ -32,6 +32,10 @@ describe('heroTopPadding', () => {
     ]) {
       expect(heroTopPadding(heroOf(key), true, ISLAND_HEADER)).toBe(HERO_TOP_PADDING);
     }
+  });
+
+  it("starts Custom's Headline top a gap under the buttons", () => {
+    expect(heroTopPadding('headlineTop', false, ISLAND_HEADER)).toBe(ISLAND_HEADER + HERO_GAP_UNDER_BUTTONS);
   });
 
   it('moves Pinboard only when it opens on its pins', () => {

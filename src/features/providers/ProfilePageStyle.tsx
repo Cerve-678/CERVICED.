@@ -37,7 +37,6 @@ import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
-import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
@@ -697,17 +696,6 @@ export function PageSectionHeading({
           />
         </View>
       );
-    case "mercuryTitle":
-      // Mercury: the title in lowercase liquid chrome, swelling a little, on the left.
-      return (
-        <View {...a11y} style={headingStyles.mercuryTitle}>
-          <ChromeText text={words.toLowerCase()} fontFamily="LilitaOne-Regular" fontSize={38} advance={0.5} align="left" metal="mercury" depth={1}
-            // A fine dark outline on a pale card, or the pale bands melt into it:
-            // that's the card the title sits in as well as the page (a pale card
-            // on the Brown page read washed out without it).
-            outline={isDarkColor(palette.background) && isDarkColor(sectionGround(palette)) ? null : "#1C1E22"} />
-        </View>
-      );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
       // between two lit neon tubes in the accent (owner, 12-01: "the lines
@@ -739,9 +727,6 @@ export function PageSectionHeading({
     case "spotlightScript":
       // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
       return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;
-    case "headlineCaps":
-      // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
-      return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
     case "blushCaps": {
       // Blush: heavy capitals in their colour with a white glow. Policies has
       // no title of its own: each policy carries one over its paper or box.
@@ -3846,7 +3831,6 @@ const headingStyles = StyleSheet.create({
   objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },
   objectNumber: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 11, letterSpacing: 1.6, opacity: 0.7 },
   dollTitle: { alignSelf: "stretch", marginBottom: 6 },
-  mercuryTitle: { alignSelf: "stretch", marginLeft: -4, marginBottom: 8 },
   stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
   stickerUnderline: { textDecorationLine: "underline" },
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },
