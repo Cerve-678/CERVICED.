@@ -144,6 +144,28 @@
       "expo-status-bar",
       "expo-web-browser",
       [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "UpcomingBooking",
+              "displayName": "Upcoming booking",
+              "description": "Your next CERVICED appointment",
+              "ios": { "supportedFamilies": ["systemMedium"], "initialLayout": "src/widgets/UpcomingBooking.ios.tsx" },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2, "initialLayout": "src/widgets/UpcomingBooking.android.tsx" }
+            },
+            {
+              "name": "BeautyReminders",
+              "displayName": "Beauty reminders",
+              "description": "What is due next in your Beauty Profile",
+              "ios": { "supportedFamilies": ["systemMedium"], "initialLayout": "src/widgets/BeautyReminders.ios.tsx" },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2, "initialLayout": "src/widgets/BeautyReminders.android.tsx" }
+            }
+          ]
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "ios": {

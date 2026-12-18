@@ -113,11 +113,14 @@ export default function RootNavigation() {
   const [isNavReady, setIsNavReady] = useState(false);
   const [connectReturn, setConnectReturn] = useState<StripeConnectReturn | null>(null);
   const [providerProfileLink, setProviderProfileLink] = useState<{ providerKey: string; receivedAt: number } | null>(null);
+  const [widgetLink, setWidgetLink] = useState<'upcoming' | 'reminders' | null>(null);
   const handledConnectReturn = useRef<StripeConnectReturn | null>(null);
   const handledProviderProfileLink = useRef<{ providerKey: string; receivedAt: number } | null>(null);
   useEffect(() => {
     let live = true;
     const receive = (url: string) => {
+      if (url === 'cerviced://widget/upcoming') { setWidgetLink('upcoming'); return; }
+      if (url === 'cerviced://widget/reminders') { setWidgetLink('reminders'); return; }
       const providerKey = parseProviderProfileDeepLink(url);
       if (live && providerKey) {
         setProviderProfileLink({ providerKey, receivedAt: Date.now() });
@@ -130,6 +133,19 @@ export default function RootNavigation() {
     const subscription = Linking.addEventListener('url', ({ url }) => receive(url));
     return () => { live = false; subscription.remove(); };
   }, []);
+  useEffect(() => {
+    if (!widgetLink || !isNavReady || !isLoggedIn || isLoading || pendingReactivation || !navigationRef.isReady()) return;
+    if (activeMode !== 'client') {
+      void requestMode('client');
+      return;
+    }
+    if (widgetLink === 'upcoming') {
+      navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'Bookings' } });
+    } else {
+      navigationRef.navigate('MainTabs', { screen: 'Profile', params: { screen: 'BeautyProfile', params: { openMaintenance: true } } });
+    }
+    queueMicrotask(() => setWidgetLink(null));
+  }, [widgetLink, isNavReady, isLoggedIn, isLoading, pendingReactivation, activeMode]);
   useEffect(() => {
     if (!isNavReady || !isLoggedIn || isLoading || pendingReactivation || !providerProfileLink ||
         handledProviderProfileLink.current === providerProfileLink) return;

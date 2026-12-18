@@ -29,6 +29,7 @@ import type {
 } from '../../types/maintenance';
 import { logger } from '../../utils/logger';
 import type { UpcomingCoverage } from './presentation';
+import { syncHomeWidgets } from '../../widgets/widgetSync';
 
 const EMPTY_CONTEXT: MaintenanceBookingContext = {
   prep: [],
@@ -103,16 +104,19 @@ export function useMaintenance(userId: string | null): MaintenanceState {
   const addItems = useCallback(async (next: NewMaintenanceItem[]) => {
     const added = await addMaintenanceItems(next);
     setItems(prev => [...prev, ...added]);
+    void syncHomeWidgets();
   }, []);
 
   const updateItem = useCallback(async (id: string, patch: MaintenanceItemPatch) => {
     const updated = await updateMaintenanceItem(id, patch);
     setItems(prev => prev.map(i => (i.id === id ? updated : i)));
+    void syncHomeWidgets();
   }, []);
 
   const deleteItem = useCallback(async (id: string) => {
     await deleteMaintenanceItem(id);
     setItems(prev => prev.filter(i => i.id !== id));
+    void syncHomeWidgets();
   }, []);
 
   const saveSettings = useCallback(async (next: MaintenanceSettings) => {
