@@ -90,7 +90,6 @@ export type PageStyleKey =
   | 'chrome'
   | 'tornPaper'
   // 2026-12-01, the owner's picks from the chrome mockups (Pinterest-led).
-  | 'mercury'
   | 'chromeDoll'
   | 'object'
   | 'stepped'
@@ -105,7 +104,6 @@ export type PageStyleKey =
   | 'typeset'
   | 'serenade'
   // 2026-12-04, from the "POV: I designed your booking site" videos the owner sent.
-  | 'headline'
   | 'spotlight'
   | 'backdrop'
   // 2026-12-09, from the wispylashlondon booking page the owner sent.
@@ -128,6 +126,11 @@ export type PageStyleKey =
   | 'blush'
   // 2026-12-17, from the pink haircare shop page the owner sent.
   | 'glaze'
+  | 'plush'
+  // 2026-12-18, round four (Noir was taken).
+  | 'afterDark'
+  // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
+  | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
 
 /** How a section's title is drawn. */
@@ -180,7 +183,6 @@ export type PageHeading =
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
-  | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
   | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in your accent (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
@@ -191,11 +193,13 @@ export type PageHeading =
   | 'spotlightScript' // a script word in the accent over serif capitals ("the" over MENU); the Work's a serif line ending in italic in the accent (Spotlight)
   | 'galleryBand' // the title in spaced serif capitals on a tinted band the width of the section, its number on the right (Letterhead)
   | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
-  | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
+  | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
+  | 'afterDarkPair' // a light serif word beside a glowing script one ("BOOKING Policy"), centred (After Dark)
+  | 'plushPair' // light spaced capitals, the last word in their colour ("BOOKING POLICIES") (Plush)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
   | 'blushCaps' // heavy capitals in their colour with a soft white glow, centred; Policies has none, each policy carrying its own (Blush)
   | 'bulletinLower' // heavy, tight lowercase on the left ("business hours"); Policies' on the right (Bulletin)
@@ -285,7 +289,10 @@ export type PagePolicies =
   | 'glamCapsules' // tall capsules outlined in the accent, glowing, each with its icon in a ringed badge on its top edge, the policy in small capitals (Glam)
   | 'glamBoxes'    // each policy in a square box outlined in the ink, the same box as Glam's services (Custom)
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
+  | 'reelCross' // two across, an icon over the name in small capitals and the words under it, split by lines of their colour (Reel)
   | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
+  | 'afterDarkGrid' // two across, split by fine rules, each icon in a fine circle over its name and its words in small capitals, over one of their photos faded into the page (After Dark)
+  | 'plushCells' // boxed cells three across, each with its icon in a small square of their colour (Plush)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
   | 'blushPaper' // each policy under its own glowing title on torn watercolour paper, three across (Blush)
   | 'bulletinIcons' // thin icons four across, each over its name in small capitals and its words small under (Bulletin)
@@ -367,7 +374,6 @@ export type PageHero =
   | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in silver bubble chrome, a lilac starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
   | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
   | 'dollTop' // long spiky stars round the whole name in a big script of the same chrome as the titles, what they do in silver chrome italic caps (Chrome Doll)
-  | 'mercuryTop' // drops of mercury round the name swelling in lowercase liquid chrome, what they do and where in spaced caps (Mercury)
   | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
@@ -379,12 +385,15 @@ export type PageHero =
   | 'letterhead' // a small monogram beside the name in tall serif capitals on two lines, a fine rule, what they do on the left and where on the right (Letterhead)
   | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
   | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
-  | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
+  | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Custom's Headline top)
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
-  | 'glazeTop' // the name huge as a soft glossy wordmark, their photo as an arch standing in front of it, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
+  | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
+  | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
   | 'blushSlides' // a soft block of their colour with the name as a wordmark, and slides they swipe: WELCOME huge in white over what they do, the name and area, each photo (Blush)
   | 'bulletinTop' // the name in heavy, tight lowercase on the left, what they do and where slanted under it, a photo beside a round one, their About slanted and centred (Bulletin)
@@ -551,6 +560,22 @@ export interface PageStyle {
    *  reviews on white cards, Tag me, a band booking the next free time, and
    *  a Contact foot with the name huge at the bottom (Glaze). */
   glazePage?: boolean;
+  /** About beside their portrait in a fur ring, signed in a hand; hours and
+   *  contact as two columns split by a fine rule; reviews as cards two across;
+   *  their own short lists as numbered pills; and "Tag me" with a fur heart at
+   *  the foot (Plush). */
+  plushPage?: boolean;
+  /** About as "INTRODUCING YOUR" and what they do in a glowing script beside
+   *  two of their photos as taped prints; hours and contact as two columns
+   *  split by a fine rule; the policies over one of their photos faded into
+   *  the page; Storefront's arches as fine outlines; and a taped photo beside
+   *  a glowing "Tag me" at the foot (After Dark). */
+  afterDarkPage?: boolean;
+  /** Their About beside a round portrait ringed in their colour under
+   *  their name in script; hours and contact in two boxes outlined in their
+   *  colour; their own short lists as outlined pills; and "Thank you for
+   *  booking with me" with "Tag me in your SELFIES" at the foot (Reel). */
+  reelPage?: boolean;
   /** Opening hours and Contact in two outlined boxes whose glowing script
    *  titles break their top line, and "Tag me on instagram" with two of their
    *  work photos as polaroids after the services (Cocoa). */
@@ -611,6 +636,7 @@ export type ServiceLayout =
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
+  | 'afterDarkArches' // Storefront's arches drawn as fine outlines in the ink, the name in serif capitals over its length and price (After Dark)
   | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
   | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
@@ -623,11 +649,12 @@ export type ServiceLayout =
   | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'satinMenu' // no photos: the name in a serif, its length under, the price in italic in the accent, a square Book, a fine rule between rows (Spotlight)
   | 'backdropRows' // one labelled row per group of the chosen type, each a sideways row of tall cards: the photo, the name, length, price and Book (Backdrop)
-  | 'headlineTable' // no photos: SERVICE. TIME. PRICE. once in tall thin capitals, then each service a line in those columns: the name in Anton capitals, the length in spaced caps, the price in Anton in their colour, a fine rule between (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
+  | 'reelRows' // no photos: the name in heavy capitals over its length and price, a fine rule under each row, an outlined BOOK pill in their colour (Reel)
   | 'glazeRail' // on a pale card under category tabs with degree marks: white product cards that swipe, the photo, the name, the price and length beside a round + (Glaze)
+  | 'plushPills' // rounded pills two across, filled in their colour and outlined in turn, the name in spaced capitals over its length and price (Plush)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
   | 'blushBoxes' // no photos, two across: rounded boxes filled and outlined in their colour like a chequerboard, the name in a serif's capitals, the price heavy, a pill to book (Blush)
   | 'bulletinRows' // no photos: each service a rounded row outlined in the ink, the name bold over its length, the price heavy beside an ink Book pill (Bulletin)
@@ -660,6 +687,7 @@ export type PhotoLayout =
   | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
+  | 'reelStrip' // a strip of film in their colour across the page, tilted a touch, the photos in its frames, swiping (Reel)
   | 'glazeBoard' // pinned up as a moodboard: polaroids at angles round a note, the ones tagged with a service booking it (Glaze)
   | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
   | 'maisonLooks'; // one row of tall photos, the next peeking; a photo tagged with a service carries its name and Book this look (Maison)
@@ -680,7 +708,6 @@ export type ButtonShape =
   | 'glowPill'  // a round outline in the accent, the word in spaced capitals, glowing on a dark page (Neon)
   | 'darkPill' // a full pill in the page's ink (dark on a pale page, pale on a dark one), the word in lowercase (Capsule)
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
-  | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Custom's The Works)
   | 'metalPill' // a pill of brushed metal from the accent, the word in spaced caps (Velvet)
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
@@ -690,7 +717,10 @@ export type ButtonShape =
   | 'bulletinPill' // the same full pill in the page's ink, beside a heavy price (Bulletin)
   | 'softBox'  // a filled box in the accent with softly rounded corners, the word as written (Glam)
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
+  | 'reelPill' // an outlined pill in their colour, BOOK in heavy spaced capitals (Reel)
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
+  | 'afterDarkLine' // BOOK in small spaced capitals over a fine line in the ink (After Dark)
+  | 'plushLink' // a small BOOK in spaced capitals, underlined (Plush)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
@@ -1244,14 +1274,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-12-01, the owner's picks from the chrome mockups, built from Pinterest
-  // research into chrome type ("NOIR", "SMONE", inflated "Chrome").
-  {
-    key: 'mercury', name: 'Mercury', description: 'Liquid metal: your name swelling in chrome like a drop of mercury, chrome titles and chrome Book buttons',
-    heading: 'mercuryTitle', cards: 'soft', policies: 'softTiles', logo: 'circle',
-    hero: 'mercuryTop', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    roundedPhotos: true, buttonShape: 'chrome',
-  },
+  // research into chrome type ("NOIR", "SMONE", inflated "Chrome"). Mercury
+  // was removed on 2026-12-18 at the owner's request.
   {
     key: 'chromeDoll', name: 'Chrome Doll', description: 'Y2K pop: your name and titles in a script of pale chrome tinted with your colour, spiky stars, chrome Book buttons',
     heading: 'dollScript', cards: 'outlineRound', policies: 'bubbles', logo: 'circle',
@@ -1337,19 +1361,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, nameFontPickable: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
-  // Owner, 2026-12-04: "let me get both", from the "POV: I designed your
-  // booking site" videos (Stacy's NAILS.), with the top's photos moving and
-  // the portfolio left still (heroes/HeadlineHero).
-  {
-    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in squares, bold capital titles',
-    heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
-    hero: 'headlineTop', aboutInHero: true,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    // Owner, 2026-12-13: "a different look for headline with the table for
-    // services", picked as H3 on the New service layouts canvas, without its
-    // "worth every minute" line.
-    serviceLayout: 'headlineTable', buttonShape: 'outline',
-  },
+  // The Headline style from the same videos was removed on 2026-12-18 at the
+  // owner's request; its top stays as one of Custom's tops (heroes/HeadlineHero).
   // Owner, 2026-12-04: "let me get the other design", from the same videos
   // (Stella's DESIGNS and its portfolio shot): satin down the whole page, no
   // content area, the Work as a counted rail of big frames (heroes/SpotlightHero).
@@ -1522,6 +1535,38 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: a soft pink page with a deep berry ink.
     ownColours: { backdrop: '#F6DDE3', card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' },
   },
+  // After Dark (owner 2026-12-17, round four, after the dark "LASHED by …"
+  // Acuity page with a glowing script name): built from its Noir mockup
+  // (heroes/AfterDarkHero). Noir was taken, so After Dark.
+  {
+    key: 'afterDark', name: 'After Dark', description: 'Your photo across the top fading to black, your name in a glowing script, your About beside two taped prints, and your services in fine arches',
+    heading: 'afterDarkPair', cards: 'open', policies: 'afterDarkGrid', logo: 'circle',
+    hero: 'afterDarkTop', aboutInHero: false, barePage: true, photoLayout: 'taped',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine', afterDarkPage: true,
+    // The page it's after: near-black with a warm white glow.
+    ownColours: { backdrop: '#0A0909', card: '#0A0909', accent: '#FFF4E8', sheet: '#0A0909' },
+  },
+  // Plush (owner 2026-12-17, round four, after the "LASHED by …" Acuity page
+  // in fur lettering on black): built from its mockup (heroes/PlushHero).
+  {
+    key: 'plush', name: 'Plush', description: 'The first word of your name huge in soft pink fur on black, your portrait in a fur ring, your services as pills two across, and a fur heart beside "Tag me" at the foot',
+    heading: 'plushPair', cards: 'open', policies: 'plushCells', logo: 'circle',
+    hero: 'plushTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'plushPills', buttonShape: 'plushLink', shortLineBoxes: true, plushPage: true,
+    // The page it's after: near-black with a soft pink.
+    ownColours: { backdrop: '#0E0B0C', card: '#0E0B0C', accent: '#F2A7C3', sheet: '#0E0B0C' },
+  },
+  // 2026-12-17: from the pink "Hair by …" Acuity template the owner sent
+  // (round four, "build all"); Filmstrip was taken, so Reel (heroes/ReelHero).
+  {
+    key: 'reel', name: 'Reel', description: 'The first word of your name huge in script beside a strip of film holding two of your photos, titles in script over heavy capitals, and your work on a second strip of film',
+    heading: 'reelPair', cards: 'open', policies: 'reelCross', logo: 'circle',
+    hero: 'reelTop', aboutInHero: false, barePage: true, photoLayout: 'reelStrip',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'reelRows', buttonShape: 'reelPill', shortLineBoxes: true, reelPage: true,
+  },
 
 ];
 
@@ -1566,7 +1611,8 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
-    case 'glazeTop': return 1; // Glaze's arch in front of the name
+    case 'reelTop': return 2; // Reel's two frames of film
+    case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
@@ -1609,7 +1655,8 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'blurTop': return 146 / 84; // Blur's photo beside what they do
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
-    case 'glazeTop': return 0.64 / 0.68; // Glaze's arch, the middle of the page
+    case 'reelTop': return 92 / 148; // Reel's frames of film
+    case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'blushSlides': return 1; // Blush's square photos
     case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one

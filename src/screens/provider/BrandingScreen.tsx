@@ -466,7 +466,12 @@ export default function BrandingScreen({ navigation }: any) {
       Alert.alert(tr('providerProfile.portfolio.permissionTitle'), tr('providerProfile.ui.allowAccessToYourPhotoLibrary'));
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    // Glaze stands them in front of their name, so the photo is a cut-out:
+    // picked whole, since cropping here would flatten its see-through parts.
+    const cutout = pageStyle === 'glaze';
+    const result = await ImagePicker.launchImageLibraryAsync(cutout
+      ? { mediaTypes: ['images'], allowsEditing: false, quality: 1, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current }
+      : { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
     if (result.canceled || !result.assets[0]) return;
     const previous = portraitUrl;
     const localUri = result.assets[0].uri;
@@ -474,14 +479,14 @@ export default function BrandingScreen({ navigation }: any) {
     setUploadingPortrait(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     try {
-      setPortraitUrl(await uploadToStorage('provider-logos', `${userId}/portrait-${Date.now()}.jpg`, localUri));
+      setPortraitUrl(await uploadToStorage('provider-logos', `${userId}/portrait-${Date.now()}.jpg`, localUri, cutout ? 'cutout' : 'photo'));
     } catch (e: any) {
       setPortraitUrl(previous);
       Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not upload that photo. Please try again.', 'BrandingScreen.portrait'));
     } finally {
       setUploadingPortrait(false);
     }
-  }, [userId, portraitUrl]);
+  }, [userId, portraitUrl, pageStyle]);
 
   const removePortrait = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -694,9 +699,11 @@ export default function BrandingScreen({ navigation }: any) {
   // The Layout tab's settings.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-      <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>{pageStyle === 'glaze' ? 'A cut-out of you' : 'A photo of you'}</Text>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
-        Optional. Clients see it in a circle beside your About, so they know who they're booking with.
+        {pageStyle === 'glaze'
+          ? "Glaze stands you in front of your name. On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. Without one, your top photo fades into the page instead."
+          : "Optional. Clients see it in a circle beside your About, so they know who they're booking with."}
       </Text>
       <View style={styles.portraitRow}>
         <TouchableOpacity onPress={choosePortrait} activeOpacity={0.8} disabled={uploadingPortrait} accessibilityRole="button" accessibilityLabel={portraitUrl ? 'Change your photo' : 'Add a photo of you'}>

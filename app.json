@@ -144,6 +144,36 @@
       "expo-status-bar",
       "expo-web-browser",
       [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "groupIdentifier": "group.com.cerviced.app",
+          "widgets": [
+            {
+              "name": "UpcomingBooking",
+              "displayName": "Next appointment",
+              "description": "Your next CERVICED appointment",
+              "ios": { "supportedFamilies": ["systemMedium"], "initialLayout": "src/widgets/UpcomingBooking.ios.tsx" },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2, "initialLayout": "src/widgets/UpcomingBooking.android.tsx" }
+            },
+            {
+              "name": "BeautyReminders",
+              "displayName": "You're due",
+              "description": "What's due next in your Beauty Profile",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"], "initialLayout": "src/widgets/BeautyReminders.ios.tsx" },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2, "initialLayout": "src/widgets/BeautyReminders.android.tsx" }
+            },
+            {
+              "name": "ProviderToday",
+              "displayName": "Your day",
+              "description": "Who's next and who's booked today",
+              "ios": { "supportedFamilies": ["systemMedium", "systemLarge", "accessoryRectangular"], "initialLayout": "src/widgets/ProviderToday.ios.tsx" },
+              "android": { "targetCellWidth": 4, "targetCellHeight": 2, "initialLayout": "src/widgets/ProviderToday.android.tsx" }
+            }
+          ]
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "ios": {

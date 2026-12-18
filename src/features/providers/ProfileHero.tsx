@@ -30,7 +30,6 @@ import { SpotlightHero } from "./heroes/SpotlightHero";
 import { BackdropHero } from "./heroes/BackdropHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
-import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
@@ -50,6 +49,9 @@ import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
+import { PlushHero } from "./heroes/PlushHero";
+import { AfterDarkHero } from "./heroes/AfterDarkHero";
+import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
 import { BentoHero } from "./heroes/BentoHero";
@@ -244,7 +246,8 @@ export interface ProfileHeroLayoutProps {
   details: React.ReactNode;
   /** Their About, for the layouts that carry it in the hero (Arch, Framed, Duet). */
   about: React.ReactNode;
-  /** "A photo of you", for the tops that set it among their photos (Mosaic). */
+  /** "A photo of you", for the tops that set it among their photos (Mosaic),
+   *  and Glaze's cut-out in front of the name when it's a see-through PNG. */
   portraitUri?: string | null | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
@@ -1819,20 +1822,6 @@ function ProfileHeroLayoutBody({
         />
       );
 
-    case "mercuryTop":
-      // Mercury: the first word of the name in swelling liquid chrome, drops of mercury round it (heroes/MercuryHero).
-      return (
-        <MercuryHero
-          name={name}
-          kicker={kicker}
-          location={location}
-          heroText={heroText}
-          renderLogo={renderLogo}
-          details={details}
-          tick={tick}
-        />
-      );
-
     case "chromeFrames":
       // Chrome: two tilted polaroids, the name in glowing caps and script (heroes/ChromeHero).
       return (
@@ -1942,7 +1931,7 @@ function ProfileHeroLayoutBody({
       );
 
     case "headlineTop":
-      // Headline: the last word of the name huge with a full stop, the rest in
+      // Custom's Headline top: the last word of the name huge with a full stop, the rest in
       // script across it, the chosen photos drifting past in squares (heroes/HeadlineHero).
       return (
         <HeadlineHero
@@ -1992,8 +1981,8 @@ function ProfileHeroLayoutBody({
       );
 
     case "glazeTop":
-      // Glaze: the name huge as a soft glossy wordmark, their photo as an
-      // arch in front of it, the next free time on a white pill and a
+      // Glaze: the name huge as a soft glossy wordmark, their cut-out (when
+      // they have one) at its foot, the next free time on a white pill and a
       // dripping Book now (heroes/GlazeHero).
       return (
         <GlazeHero
@@ -2002,10 +1991,9 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           page={sheetColour ?? cardColour}
-          photoUri={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           next={glazeNext}
+          cutoutUri={portraitUri}
           tick={tick}
           details={details}
         />
@@ -2046,6 +2034,60 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "afterDarkTop":
+      // After Dark: their photo across the top fading into the page, the
+      // name up to "by" in serif capitals, the rest in a glowing script
+      // (heroes/AfterDarkHero).
+      return (
+        <AfterDarkHero
+          name={name}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(80)}
+        />
+      );
+
+    case "plushTop":
+      // Plush: the first word of the name huge in fluffy fur in their
+      // colour, the rest in light spaced capitals (heroes/PlushHero).
+      return (
+        <PlushHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(92)}
+        />
+      );
+
+    case "reelTop":
+      // Reel: the first word huge in script with a paper plane, the rest in
+      // heavy caps, a strip of film with two photos down the right edge
+      // (heroes/ReelHero).
+      return (
+        <ReelHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(96)}
         />
       );
 

@@ -15,6 +15,9 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
+import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
+import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
+import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
 import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/BlurHero";
@@ -63,6 +66,7 @@ import {
   SectionFrame,
   framesOwnSections,
   boxesServices,
+  isSolidHex,
 } from "../ProfilePageStyle";
 import {
   ProviderAdditionalInfoSection,
@@ -74,6 +78,9 @@ import {
   ProviderMosaicHoursContact,
   ProviderCocoaHoursContact,
   ProviderBulletinHoursContact,
+  ProviderPlushHoursContact,
+  ProviderAfterDarkHoursContact,
+  ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
@@ -720,6 +727,70 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.afterDarkPage ? (
+                  // After Dark: "INTRODUCING YOUR" and what they do in a glowing
+                  // script over their words, beside two of their photos taped
+                  // on, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <AfterDarkAbout
+                      kicker={palette.heroKicker}
+                      photos={selfiePhotos}
+                      colours={afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.afterDarkAboutText, { color: afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).soft }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </AfterDarkAbout>
+                  </View>
+                ) : pageStyle.plushPage ? (
+                  // Plush: their portrait in a fur ring beside "MEET <name>",
+                  // signed "Yours, <name>", with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <PlushAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      ink={sectionInk(aboutPalette).text}
+                      colours={plushColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.plushAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </PlushAbout>
+                  </View>
+                ) : pageStyle.reelPage ? (
+                  // Reel: their portrait in a ring of their colour beside their
+                  // name in script over "YOUR HAIR ARTIST", with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <ReelAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      kicker={palette.heroKicker}
+                      ink={sectionInk(aboutPalette).text}
+                      colours={reelColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.statementAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </ReelAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : pageStyle.hero === "statementTop" ? (
                   // Statement: their About beside a tall photo of them, under
                   // "YOUR LASH ARTIST" and their name in script, with no title above.
@@ -791,6 +862,18 @@ function ProviderPageSheetInner({
                               {footer({ text: glaze.ink, sub: glaze.soft })}
                             </PageSection>
                           </GlazeCard>
+                        );
+                      }
+                      if (pageStyle.afterDarkPage) {
+                        // After Dark: the grid over one of their photos faded into the page.
+                        const colours = afterDarkColours(adaptiveAccentColor, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg);
+                        return (
+                          <AfterDarkBackdrop uri={selfiePhotos[1] ?? selfiePhotos[0]} colours={colours}>
+                            <PageSection section="policies" palette={policiesPalette} bare>
+                              <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: colours.ink, sub: colours.soft }} />
+                              {footer({ text: colours.ink, sub: colours.soft })}
+                            </PageSection>
+                          </AfterDarkBackdrop>
                         );
                       }
                       if (tonal) {
@@ -987,6 +1070,20 @@ function ProviderPageSheetInner({
           />
         ) : null}
       </View>
+    ) : pageStyle.plushPage && !isLinkOnly ? (
+      // Plush: the newest reviews as cards two across.
+      <View ref={reviewsSectionRef} collapsable={false} style={styles.plushReviews}>
+        <PlushReviews
+          reviews={reviews}
+          loading={reviewsLoading}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={plushColours(adaptiveAccentColor, OP.bg)}
+          onSeeAll={onOpenReviews}
+          title={sectionLabel(provider.sectionTitles, "reviews")}
+          custom={ownSectionTitle(provider.sectionTitles, "reviews")}
+        />
+      </View>
     ) : isLinkOnly ? null : (
       <View ref={reviewsSectionRef} collapsable={false}>
         <ProviderReviewPreviewSection
@@ -998,7 +1095,37 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.bulletinPage ? (
+      pageStyle.reelPage ? (
+              // Reel: the hours and the ways in, each in a box outlined in their colour.
+              <ProviderReelHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.afterDarkPage ? (
+              // After Dark: "Working hours" and "Find me" as two columns split by a fine rule.
+              <ProviderAfterDarkHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.plushPage ? (
+              // Plush: the hours and the ways in as two columns between fine rules.
+              <ProviderPlushHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.bulletinPage ? (
               // Bulletin: the hours and the ways in side by side, each line in an outlined pill.
               <ProviderBulletinHoursContact
                 contact={contactDetails}
@@ -1311,9 +1438,44 @@ function ProviderPageSheetInner({
         />
       ) : null}
 
+      {/* After Dark: one of their photos taped on beside a glowing "Tag me". */}
+      {pageStyle.afterDarkPage && instagramHandle(provider.instagram ?? "") ? (
+        <AfterDarkTagMe
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={afterDarkColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Plush: "Tag me" beside one of their photos, tilted, and a fur heart. */}
+      {pageStyle.plushPage && instagramHandle(provider.instagram ?? "") ? (
+        <PlushTagMe
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={plushColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Reel: a little strip of two of their photos, "Thank you for booking
+          with me", and with their Instagram "Tag me in your SELFIES". */}
+      {pageStyle.reelPage && !isLinkOnly ? (
+        <ReelThankYou
+          photos={selfiePhotos}
+          handle={instagramHandle(provider.instagram ?? "")}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={reelColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={instagramHandle(provider.instagram ?? "") ? () => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`) : undefined}
+        />
+      ) : null}
+
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
-        <View style={[pourBandStyle(signOffPalette), tonalPage && styles.tonalSignOff]}>
+        <View style={[pourBandStyle(signOffPalette), tonalPage && styles.tonalSignOff, glazePage && styles.glazeSignOff]}>
           {bandEdge(signOffPalette)}
           <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={signOffPalette} />
         </View>
@@ -1375,6 +1537,8 @@ const styles = StyleSheet.create({
   tonalReadMore: { marginTop: 10 },
   // Tonal: the sign-off clear of the foot card above it (owner, 2026-12-11: lower it).
   tonalSignOff: { marginTop: 30 },
+  // Glaze: "Tag me to be featured" well clear of the Contact card above it (owner, 2026-12-17).
+  glazeSignOff: { marginTop: 44 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
   signpostMore: { alignSelf: "center" },
@@ -1383,6 +1547,9 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
+  plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
+  plushReviews: { marginBottom: 34 },
   // Crossover: bbukks's About, widely spaced in the accent.
   spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {

@@ -37,7 +37,6 @@ import { capsuleTones } from "./heroes/CapsuleHero";
 import { LATTE_OVERLAP, latteBand, latteGlass, latteInk, latteShade } from "./heroes/LatteHero";
 import { TornEdge, tornBand } from "./heroes/TornHero";
 import { CrossoverScript, CrossoverTitle } from "./heroes/CrossoverHero";
-import { HeadlineTitle } from "./heroes/HeadlineHero";
 import { StatementTitle } from "./heroes/StatementHero";
 import { GlamTitle, glamColour, glamLine } from "./heroes/GlamHero";
 import { HazeTitle, hazeRule } from "./heroes/HazeHero";
@@ -52,6 +51,9 @@ import { BlushPaper, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
+import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
+import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
+import { ReelCross, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -693,17 +695,6 @@ export function PageSectionHeading({
           />
         </View>
       );
-    case "mercuryTitle":
-      // Mercury: the title in lowercase liquid chrome, swelling a little, on the left.
-      return (
-        <View {...a11y} style={headingStyles.mercuryTitle}>
-          <ChromeText text={words.toLowerCase()} fontFamily="LilitaOne-Regular" fontSize={38} advance={0.5} align="left" metal="mercury" depth={1}
-            // A fine dark outline on a pale card, or the pale bands melt into it:
-            // that's the card the title sits in as well as the page (a pale card
-            // on the Brown page read washed out without it).
-            outline={isDarkColor(palette.background) && isDarkColor(sectionGround(palette)) ? null : "#1C1E22"} />
-        </View>
-      );
     case "chromeRule": {
       // Chrome: the words in a lowercase italic serif with a full stop,
       // between two lit neon tubes in the accent (owner, 12-01: "the lines
@@ -735,9 +726,6 @@ export function PageSectionHeading({
     case "spotlightScript":
       // Spotlight: a script word in the accent over serif capitals; the Work's own serif line.
       return <SpotlightTitle section={section} custom={custom} ink={ink} sub={sheetInk(palette.background).sub} accent={accent} label={title} />;
-    case "headlineCaps":
-      // Headline: an accent dash, the title in tall thin capitals with a full stop, a pen word across it.
-      return <HeadlineTitle section={section} custom={custom} title={title} ink={ink} accent={accent} ground={palette.background} />;
     case "blushCaps": {
       // Blush: heavy capitals in their colour with a white glow. Policies has
       // no title of its own: each policy carries one over its paper or box.
@@ -793,6 +781,15 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "afterDarkPair":
+      // After Dark: a serif word beside a glowing script one.
+      return <AfterDarkTitle section={section} custom={custom} title={title} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
+    case "plushPair":
+      // Plush: light spaced capitals, the last word in their colour.
+      return <PlushTitle section={section} custom={custom} title={title} ink={ink} accent={isSolidHex(palette.accent) && isSolidHex(palette.background) ? plushColours(palette.accent, palette.background).text : accent} />;
+    case "reelPair":
+      // Reel: a big script word in their colour over heavy capitals, or the capitals over it.
+      return <ReelTitle section={section} custom={custom} title={title} ink={ink} script={accent} />;
     case "statementPair":
       // Statement: a heavy capital word with a big script word over its foot.
       return <StatementTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -2118,6 +2115,18 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "afterDarkArches") {
+    // After Dark: the arch is the frame, so the card is the bare page.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
+  if (style.serviceLayout === "plushPills") {
+    // Plush: a rounded pill, filled in their colour or outlined in turn (plushServiceSurface, by index).
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 28, marginBottom: 0, elevation: 0 };
+  }
+  if (style.serviceLayout === "reelRows") {
+    // Reel: each service a row on the page over a fine rule.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: sheetInk(colours.sheet).border, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "statementRows") {
     // Statement: each service a row on the page under a thick rule in the ink.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 2, borderTopColor: sheetInk(colours.sheet).text, marginBottom: 0, elevation: 0 };
@@ -2502,7 +2511,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2617,6 +2626,21 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "afterDarkGrid") {
+    // After Dark: two across, split by fine rules, each icon in a fine circle.
+    return <AfterDarkGrid rows={rows} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
+  }
+
+  if (layout === "plushCells") {
+    // Plush: boxed cells three across, each icon in a small square of their colour.
+    return <PlushCells rows={rows} ink={ink.text} sub={ink.sub} colours={plushColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0E0B0C")} />;
+  }
+
+  if (layout === "reelCross") {
+    // Reel: two across, split by lines of their colour.
+    return <ReelCross rows={rows} ink={ink.text} sub={ink.sub} colours={reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF")} />;
   }
 
   if (layout === "bulletinIcons") {
@@ -3793,7 +3817,6 @@ const headingStyles = StyleSheet.create({
   objectMark: { flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 6 },
   objectNumber: { fontFamily: "Jura-VariableFont_wght", fontWeight: "600", fontSize: 11, letterSpacing: 1.6, opacity: 0.7 },
   dollTitle: { alignSelf: "stretch", marginBottom: 6 },
-  mercuryTitle: { alignSelf: "stretch", marginLeft: -4, marginBottom: 8 },
   stickerCaps: { fontFamily: "BricolageGrotesque-ExtraBold", fontSize: 19, lineHeight: 26, letterSpacing: 0.4, marginBottom: 14 },
   stickerUnderline: { textDecorationLine: "underline" },
   chromeRow: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 12, marginBottom: 14 },

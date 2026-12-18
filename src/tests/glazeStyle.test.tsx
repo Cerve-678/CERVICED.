@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } from '../constants/pageStyles';
+import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { APP_FONTS } from '../constants/appFonts';
 import { policiesBringOwnSurface, serviceCardSurface } from '../features/providers/ProfilePageStyle';
@@ -22,6 +22,7 @@ import {
   GlazeMenuCard,
   GlazeTitle,
   glazeColours,
+  glazeCutout,
   glazeFirstName,
   glazeTagline,
 } from '../features/providers/heroes/GlazeHero';
@@ -55,8 +56,8 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     }
     expect(glaze.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.glazePage).map(s => s.key)).toEqual(['glaze']);
-    expect(heroPhotoPickLimit(glaze)).toBe(1);
-    expect(heroPhotoSlotAspect('glazeTop', 0, 1)).toBeCloseTo(0.64 / 0.68);
+    // No photo goes over the name: the top takes their cut-out, not a picked photo.
+    expect(heroPhotoPickLimit(glaze)).toBe(0);
     expect(policiesBringOwnSurface(glaze)).toBe(true);
     expect(serviceCardSurface(glaze, { card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' })).toMatchObject({ backgroundColor: '#FFFFFF', borderRadius: 18 });
   });
@@ -165,7 +166,7 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
   });
 
   it('shows the next free time on the top only when there is one', () => {
-    const props = { name: 'Saffi Lashes', kicker: 'LASHES', location: 'Peckham', accent: '#6E1F3F', page: '#F6DDE3', photoUri: null, tick: null, details: null };
+    const props = { name: 'Saffi Lashes', kicker: 'LASHES', location: 'Peckham', accent: '#6E1F3F', page: '#F6DDE3', tick: null, details: null };
     const onPress = jest.fn();
     const { rerender } = render(<GlazeHero {...props} next={null} onBookNow={jest.fn()} />);
     expect(screen.queryByText('Next free')).toBeNull();
@@ -176,8 +177,23 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  it('stands a cut-out in front of the name, and only takes a PNG as one', () => {
+    expect(glazeCutout('https://x.supabase.co/storage/v1/object/public/provider-logos/u/portrait-1.png')).toMatch(/\.png$/);
+    expect(glazeCutout('https://x/portrait-1.png?v=2')).toBe('https://x/portrait-1.png?v=2');
+    expect(glazeCutout('https://x/portrait-1.jpg')).toBeNull();
+    expect(glazeCutout(null)).toBeNull();
+    const props = { name: 'Saffi Lashes', kicker: 'LASHES', location: 'Peckham', accent: '#6E1F3F', page: '#F6DDE3', tick: null, details: null, next: null };
+    const { rerender } = render(<GlazeHero {...props} cutoutUri="https://x/me.png" />);
+    fireEvent(screen.getByLabelText('Saffi Lashes').parent!, 'layout', { nativeEvent: { layout: { width: 390, height: 0, x: 0, y: 0 } } });
+    // The cut-out stands at the foot of the name, named for them.
+    expect(screen.getAllByLabelText('Saffi Lashes')).toHaveLength(2);
+    // A photo that isn't a cut-out is never drawn over the name: the name alone.
+    rerender(<GlazeHero {...props} cutoutUri="https://x/me.jpg" />);
+    expect(screen.getAllByLabelText('Saffi Lashes')).toHaveLength(1);
+  });
+
   it('leaves Book now off a page that can’t be booked', () => {
-    render(<GlazeHero name="Saffi" kicker="" location="" accent="#6E1F3F" page="#F6DDE3" photoUri={null} next={null} tick={null} details={null} />);
+    render(<GlazeHero name="Saffi" kicker="" location="" accent="#6E1F3F" page="#F6DDE3" next={null} tick={null} details={null} />);
     expect(screen.queryByText('Book now')).toBeNull();
   });
 

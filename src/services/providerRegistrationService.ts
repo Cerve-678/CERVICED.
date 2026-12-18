@@ -335,8 +335,20 @@ const OVER_LIMIT_JPEG_QUALITIES = [0.8, 0.6] as const;
  *  sharp. It is read top to bottom at full screen width, and can be
  *  pinch-zoomed, so its width is what has to stay sharp: capping a long sheet
  *  by its height left a 1,179 x 6,000 screenshot about 400 px wide, which
- *  reads blurry at full width. */
-export type UploadImageShape = 'photo' | 'logo' | 'document';
+ *  reads blurry at full width.
+ *  A 'cutout' (a photo of someone with the background taken away, as
+ *  iPhone's press-and-hold makes) fits the photo edge and keeps a PNG only
+ *  when it has see-through parts; any other picture uploads as a photo. */
+export type UploadImageShape = 'photo' | 'logo' | 'document' | 'cutout';
+
+/** Whether PNG bytes carry an alpha channel: the IHDR colour type at byte 25
+ *  is 4 (grey + alpha) or 6 (colour + alpha). A cut-out saved from iPhone's
+ *  press-and-hold is colour + alpha; a screenshot or an ordinary photo isn't. */
+export function pngHasAlpha(bytes: Uint8Array): boolean {
+  const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const colourType = bytes[25];
+  return png && (colourType === 4 || colourType === 6);
+}
 
 async function readLocalFileBytes(localUri: string): Promise<Uint8Array> {
   // Use expo-file-system to read the local file reliably on both iOS and Android.
@@ -371,8 +383,12 @@ async function readLocalFileBytes(localUri: string): Promise<Uint8Array> {
 async function shrinkImageForUpload(
   localUri: string,
   sniffedMime: string | undefined,
-  shape: UploadImageShape,
+  requested: UploadImageShape,
+  seeThrough = false,
 ): Promise<string | null> {
+  // A cut-out with see-through parts keeps its PNG like a logo; anything
+  // else picked as one is an ordinary photo.
+  const shape: UploadImageShape = requested === 'cutout' ? (seeThrough ? 'logo' : 'photo') : requested;
   try {
     // Rendered once to read the upright (EXIF-applied) size, then reused as
     // the resize source so the file is only decoded once.
@@ -437,7 +453,7 @@ export async function uploadToStorage(
 
   // Oversized photos are shrunk before upload, so every screen that shows
   // them later downloads a few hundred KB rather than several MB.
-  const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape);
+  const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape, pngHasAlpha(bytes));
   if (shrunkUri) bytes = await readLocalFileBytes(shrunkUri);
 
   // Still over the buckets' limit (a huge logo or document PNG): send a JPEG

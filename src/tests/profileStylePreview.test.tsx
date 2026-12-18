@@ -129,6 +129,30 @@ describe('Branding preview', () => {
     expect(screen.queryByText('2h · £65')).toBeNull();
   });
 
+  it('shows Glaze’s moodboard and About under the names the provider gave them in Branding → Layout', () => {
+    render(
+      <ProfileStylePreview
+        themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', 'glaze')}
+        gradient={['#F6DDE3', '#FCF1F3']}
+        accent="#6E1F3F"
+        backgroundImage={null}
+        brandFont="default"
+        name="Amara Lashes"
+        logoUri={null}
+        logoFraming={null}
+        metaLabels={['LASHES']}
+        pillLabels={['LASHES']}
+        kicker="LASHES"
+        location="Peckham"
+        rating="5.0"
+        sectionTitles={{ portfolio: 'Portfolio', about: 'Hello' }}
+      />,
+    );
+    expect(screen.getByText('Portfolio')).toBeTruthy();
+    expect(screen.queryByText('the moodboard')).toBeNull();
+    expect(screen.getByText('Hello')).toBeTruthy();
+  });
+
   it.each(PAGE_STYLES.map(style => style.key))('draws the %s profile with the name and every key heading', key => {
     renderPreview(key);
     // Some heroes set the name in two voices; screen readers still hear it whole.

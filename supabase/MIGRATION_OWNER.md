@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-18 (collection folder materials)
+
+20261218120000_explore_collections_materials.sql: widens `explore_collections_color_check` from pink/blue/green to also accept `dalmatian`, `cow`, `zebra` and `croc` (the folder materials, #1255). Nothing else changes: the column keeps its `'pink'` default and the `GRANT UPDATE (name, color)`. Live max `20261217130000` when written and re-checked immediately before; no open PR holds a migration above it. A forced-rollback dry run on live first (check rebuilt and validated, live unchanged), and the CI Database job passed `supabase/tests/database/explore_collections_materials.sql` on the branch. Applied on the owner's "merge when done" via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; file md5 `6fb43087…`. Verified live: ledger at 20261218120000 (live max), check lists the seven and is validated, the 12 existing folders all pastels, authenticated can still update `color`. Lock released.
+
 ### APPLIED 2026-12-17 (own section names)
 
 20261217130000_providers_section_titles.sql: adds `providers.section_titles jsonb` (NULL = the style's headings) and `provider_section_titles_valid(jsonb)` (IMMUTABLE, search_path public, pg_temp, not SECURITY DEFINER) behind `providers_section_titles_check`: the nine renamable sections only, one line of 1–30 characters, no controls or direction marks. Applied on the owner's "merge" via `supabase db query --linked -f` from the main folder after a forced-rollback dry run; live max was 20261217120000. Verified: ledger at 20261217130000, check validated, grants table-wide as `section_order`, 3,499 providers with no names. Lock released.

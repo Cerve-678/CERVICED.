@@ -78,6 +78,26 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'ownSections', 'services', 'additionalInfo'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
   }
+  if (style.afterDarkPage) {
+    // After Dark, as its mockup: About, the hours and contact, the policies
+    // over their photo, the services, then the rest.
+    const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'services'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
+  if (style.plushPage) {
+    // Plush, as its mockup: About, the hours and contact, the services, the
+    // policies, their own short lists ("Before your appointment"), the
+    // reviews, then the rest.
+    const head: PageBlockKey[] = ['about', 'hoursContact', 'services', 'policies', 'ownSections', 'reviews'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
+  if (style.reelPage) {
+    // Reel, as its mockup: About, the hours and contact boxes, the
+    // policies, the services, the work on its strip of film, then their own
+    // short lists ("Before your appointment").
+    const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'services', 'photos', 'ownSections'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
   if (style.cocoaPage) {
     // Cocoa, as the page it's after: the hours and contact boxes, the
     // policies, then the treatments, on the cocoa band.
