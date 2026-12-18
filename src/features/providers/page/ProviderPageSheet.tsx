@@ -654,7 +654,7 @@ function ProviderPageSheetInner({
                   <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
                     {provider.aboutText?.trim() ? (
                       <GlazeAbout colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
-                        <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
+                        <GlazeAboutText text={provider.aboutText} colours={glaze} onCollapse={onAboutCollapse} />
                       </GlazeAbout>
                     ) : null}
                     <GlazeMenuCard

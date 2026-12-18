@@ -14,8 +14,9 @@
 // 'glazeTitle') are thin and sentence case, a word in italic. The menu
 // (serviceLayout 'glazeRail') sits in an outlined panel: thin category tabs
 // with ° marks, a row of small white cards that swipes, each with a round +,
-// and "The full menu" pill. Their About is a blush card with a photo set into
-// its words, then a card that flicks through their categories. Their work (photoLayout 'glazeBoard') is a moodboard of taped
+// and "The full menu" pill. Their About is a blush card of words only, then
+// a card that flicks through their categories. Their work (photoLayout
+// 'glazeBoard') is a moodboard of taped
 // polaroids; reviews swipe as white cards; "Tag me" and a band with the next
 // free time; the policies (policies 'glazeRows') as label and value rows; and
 // the page ends on a card of ways in, hours and area, a Message box and the
@@ -45,7 +46,6 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { blurAboutParts } from "./BlurHero";
 import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
@@ -493,12 +493,10 @@ export function GlazeDots({ count, index, colours }: { count: number; index: num
  *  sentence, folding behind Read more when long, translated when that's on. */
 export function GlazeAboutText({
   text,
-  chipUri,
   colours,
   onCollapse,
 }: {
   text: string;
-  chipUri: string | null | undefined;
   colours: GlazeColours;
   onCollapse?: (() => void) | undefined;
 }) {
@@ -506,7 +504,6 @@ export function GlazeAboutText({
   const [open, setOpen] = useState(false);
   const { isLong, collapsed } = aboutPreview(translated);
   const shown = isLong && open ? translated : collapsed;
-  const { lead, rest } = blurAboutParts(shown);
   const toggle = () => {
     Haptics.selectionAsync().catch(() => {});
     if (open) onCollapse?.();
@@ -514,19 +511,7 @@ export function GlazeAboutText({
   };
   return (
     <View>
-      <Text style={[styles.aboutText, { color: colours.ink }]}>
-        {lead}
-        {chipUri && rest ? (
-          <>
-            {" "}
-            <View style={[styles.chip, { backgroundColor: colours.white }]}>
-              <Image source={{ uri: chipUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
-            </View>
-            {" "}
-          </>
-        ) : rest ? " " : null}
-        {rest}
-      </Text>
+      <Text style={[styles.aboutText, { color: colours.ink }]}>{shown}</Text>
       {isLong ? (
         <TouchableOpacity onPress={toggle} activeOpacity={0.6} accessibilityRole="button" hitSlop={8} style={styles.aboutMore}>
           <Text style={[styles.aboutMoreText, { color: colours.ink }]}>{open ? tr("common.showLess") : tr("common.readMore")}</Text>
@@ -1109,7 +1094,6 @@ const styles = StyleSheet.create({
   aboutText: { fontFamily: GLAZE_LIGHT, fontSize: 14.5, lineHeight: 22.5 },
   aboutMore: { alignSelf: "flex-start", marginTop: 10 },
   aboutMoreText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
-  chip: { width: 30, height: 18, borderRadius: 6, overflow: "hidden", transform: [{ translateY: 3 }] },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tilePhoto: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, overflow: "hidden" },
   menuRow: { flexDirection: "row", gap: 6 },
