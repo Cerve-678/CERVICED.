@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useCollectionsStore, useFolderPhotos, type CollectionHost } from '../../../stores/useCollectionsStore';
 import { useBookmarkStore } from '../../../stores/useBookmarkStore';
-import { COLLECTION_COLORS, type CollectionColor, type ExploreCollection } from '../../../types/collections';
+import { suggestedCollectionColor, type CollectionColor, type ExploreCollection } from '../../../types/collections';
 import { toUserMessageAllowingDbGuard } from '../../../utils/userFacingError';
 import { CollectionFolder } from './CollectionFolder';
 import { CollectionForm } from './CollectionForm';
@@ -48,7 +48,7 @@ export function AddToCollectionSheet({ host }: AddToCollectionSheetProps) {
     const count = useCollectionsStore.getState().collections.length;
     setCreating(count === 0);
     setName('');
-    setColor(COLLECTION_COLORS[count % COLLECTION_COLORS.length] ?? 'pink');
+    setColor(suggestedCollectionColor(count));
     setError(null);
     setBusyId(null);
   }, [visible, itemId]);

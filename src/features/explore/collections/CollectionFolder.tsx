@@ -11,8 +11,9 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 
 /**
- * A pastel "jelly" folder for an Explore collection (design chosen
- * 2026-11-09: Jelly finish, Fanned photos). The newest saved photos stick out
+ * A folder for an Explore collection: a pastel "jelly" one (design chosen
+ * 2026-11-09: Jelly finish, Fanned photos), or one in a real material
+ * (dalmatian, cow, zebra or croc, 2026-12-18) drawn from two pictures. The newest saved photos stick out
  * of the top, fanned like papers dropped in; each photo added after the
  * folder is on screen springs up into place.
  *
@@ -35,6 +36,10 @@ const FAN = [
   { left: 48, top: 4, rotate: 5 },
 ] as const;
 const PAPER_W = 72;
+// A material's pictures reach this far past the folder on every side.
+const TEXTURE_MARGIN = 5;
+const TAG_INK = '#3B2A2C';
+const TAG_SUB = '#5E4A4C';
 const PAPER_H = 92;
 
 /** Where one sticking-out look sits on screen, for the open animation. */
@@ -148,6 +153,7 @@ export const CollectionFolder = memo(function CollectionFolder({
   useTranslation();
   const scale = width / DESIGN_W;
   const palette = COLLECTION_PALETTES[color];
+  const texture = palette.texture;
   const gid = useId().replace(/[^a-zA-Z0-9]/g, '');
 
   // Photos already in the folder when it first draws sit still; only ones
@@ -208,55 +214,77 @@ export const CollectionFolder = memo(function CollectionFolder({
         transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] }) }],
       }}
     >
-      {/* Two shadows: a tight one where it touches the ground, a soft one around it. */}
-      <View
-        style={[
-          styles.contact,
-          {
-            left: 16 * scale,
-            right: 16 * scale,
-            height: 12 * scale,
-            borderRadius: 6 * scale,
-            backgroundColor: palette.back,
-            shadowOffset: { width: 0, height: 3 * scale },
-            shadowRadius: 4 * scale,
-          },
-        ]}
-      />
-      <View
-        style={[
-          styles.back,
-          {
-            top: 10 * scale,
-            borderRadius: 18 * scale,
-            backgroundColor: palette.back,
-            shadowColor: palette.deep,
-            shadowOffset: { width: 0, height: 10 * scale },
-            shadowRadius: 14 * scale,
-          },
-        ]}
-      >
-        {/* Darker toward where the looks go in. */}
-        <FadeGradient
-          pointerEvents="none"
-          colors={[palette.back, palette.backShade, palette.backShade]}
-          locations={[0, 0.38, 1]}
-          style={[StyleSheet.absoluteFill, { borderRadius: 18 * scale }]}
+      {texture ? (
+        // The material's back panel and tab, with its own hair and shadow
+        // in a 5-unit margin all round.
+        <Image
+          source={texture.back}
+          style={[
+            styles.texture,
+            {
+              left: -TEXTURE_MARGIN * scale,
+              top: -TEXTURE_MARGIN * scale,
+              width: (DESIGN_W + 2 * TEXTURE_MARGIN) * scale,
+              height: (DESIGN_H + 2 * TEXTURE_MARGIN) * scale,
+            },
+          ]}
+          contentFit="fill"
+          transition={0}
+          accessible={false}
         />
-      </View>
-      <View
-        style={[
-          styles.tab,
-          {
-            top: 1 * scale,
-            width: 60 * scale,
-            height: 26 * scale,
-            borderTopLeftRadius: 13 * scale,
-            borderTopRightRadius: 13 * scale,
-            backgroundColor: palette.back,
-          },
-        ]}
-      />
+      ) : (
+        <>
+          {/* Two shadows: a tight one where it touches the ground, a soft one around it. */}
+          <View
+            style={[
+              styles.contact,
+              {
+                left: 16 * scale,
+                right: 16 * scale,
+                height: 12 * scale,
+                borderRadius: 6 * scale,
+                backgroundColor: palette.back,
+                shadowOffset: { width: 0, height: 3 * scale },
+                shadowRadius: 4 * scale,
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.back,
+              {
+                top: 10 * scale,
+                borderRadius: 18 * scale,
+                backgroundColor: palette.back,
+                shadowColor: palette.deep,
+                shadowOffset: { width: 0, height: 10 * scale },
+                shadowRadius: 14 * scale,
+              },
+            ]}
+          >
+            {/* Darker toward where the looks go in. */}
+            <FadeGradient
+              pointerEvents="none"
+              colors={[palette.back, palette.backShade, palette.backShade]}
+              locations={[0, 0.38, 1]}
+              style={[StyleSheet.absoluteFill, { borderRadius: 18 * scale }]}
+            />
+          </View>
+          <View
+            style={[
+              styles.tab,
+              {
+                top: 1 * scale,
+                width: 60 * scale,
+                height: 26 * scale,
+                borderTopLeftRadius: 13 * scale,
+                borderTopRightRadius: 13 * scale,
+                backgroundColor: palette.back,
+              },
+            ]}
+          />
+        </>
+      )}
       {shown.map((photo, slot) => (
         <Paper
           key={photo.id}
@@ -267,47 +295,90 @@ export const CollectionFolder = memo(function CollectionFolder({
           lift={lift}
         />
       ))}
-      <Svg
-        width={width}
-        height={FRONT_H * scale}
-        viewBox={`0 0 ${DESIGN_W} ${FRONT_H}`}
-        style={styles.front}
-      >
-        <Defs>
-          <LinearGradient id={`b${gid}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={palette.front} stopOpacity={0.92} />
-            <Stop offset="1" stopColor={palette.front} stopOpacity={0.8} />
-          </LinearGradient>
-          <RadialGradient id={`g${gid}`} cx="22%" cy="0%" rx="95%" ry="75%" fx="22%" fy="0%">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.62} />
-            <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity={0} />
-          </RadialGradient>
-          <LinearGradient id={`s${gid}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0.5" stopColor="#3C001E" stopOpacity={0} />
-            <Stop offset="1" stopColor="#3C001E" stopOpacity={0.16} />
-          </LinearGradient>
-          <LinearGradient id={`h${gid}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.4} />
-            <Stop offset="0.2" stopColor="#FFFFFF" stopOpacity={0} />
-          </LinearGradient>
-          <ClipPath id={`c${gid}`}>
-            <Path d={FRONT_PATH} />
-          </ClipPath>
-        </Defs>
-        <Path d={FRONT_PATH} fill={`url(#b${gid})`} />
-        <Path d={FRONT_PATH} fill={`url(#s${gid})`} />
-        <Path d={FRONT_PATH} fill={`url(#h${gid})`} />
-        <Path d={FRONT_PATH} fill={`url(#g${gid})`} />
-        <Path
-          d={FRONT_PATH}
-          fill="none"
-          stroke="#FFFFFF"
-          strokeOpacity={0.75}
-          strokeWidth={2.5}
-          clipPath={`url(#c${gid})`}
+      {texture ? (
+        <Image
+          source={texture.front}
+          style={[
+            styles.texture,
+            {
+              left: -TEXTURE_MARGIN * scale,
+              top: (DESIGN_H - FRONT_H - TEXTURE_MARGIN) * scale,
+              width: (DESIGN_W + 2 * TEXTURE_MARGIN) * scale,
+              height: (FRONT_H + 2 * TEXTURE_MARGIN) * scale,
+            },
+          ]}
+          contentFit="fill"
+          transition={0}
+          accessible={false}
         />
-      </Svg>
-      {!hideLabel && (
+      ) : (
+        <Svg
+          width={width}
+          height={FRONT_H * scale}
+          viewBox={`0 0 ${DESIGN_W} ${FRONT_H}`}
+          style={styles.front}
+        >
+          <Defs>
+            <LinearGradient id={`b${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={palette.front} stopOpacity={0.92} />
+              <Stop offset="1" stopColor={palette.front} stopOpacity={0.8} />
+            </LinearGradient>
+            <RadialGradient id={`g${gid}`} cx="22%" cy="0%" rx="95%" ry="75%" fx="22%" fy="0%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.62} />
+              <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity={0} />
+            </RadialGradient>
+            <LinearGradient id={`s${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0.5" stopColor="#3C001E" stopOpacity={0} />
+              <Stop offset="1" stopColor="#3C001E" stopOpacity={0.16} />
+            </LinearGradient>
+            <LinearGradient id={`h${gid}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.4} />
+              <Stop offset="0.2" stopColor="#FFFFFF" stopOpacity={0} />
+            </LinearGradient>
+            <ClipPath id={`c${gid}`}>
+              <Path d={FRONT_PATH} />
+            </ClipPath>
+          </Defs>
+          <Path d={FRONT_PATH} fill={`url(#b${gid})`} />
+          <Path d={FRONT_PATH} fill={`url(#s${gid})`} />
+          <Path d={FRONT_PATH} fill={`url(#h${gid})`} />
+          <Path d={FRONT_PATH} fill={`url(#g${gid})`} />
+          <Path
+            d={FRONT_PATH}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeOpacity={0.75}
+            strokeWidth={2.5}
+            clipPath={`url(#c${gid})`}
+          />
+        </Svg>
+      )}
+      {!hideLabel && texture && (
+        // A soft cream tag, so the name reads on a busy print.
+        <View
+          pointerEvents="none"
+          style={[
+            styles.tag,
+            {
+              left: 10 * scale,
+              bottom: 9 * scale,
+              maxWidth: 110 * scale,
+              paddingTop: 3 * scale,
+              paddingBottom: 4 * scale,
+              paddingHorizontal: 8 * scale,
+              borderRadius: 9 * scale,
+            },
+          ]}
+        >
+          <Text numberOfLines={1} style={[styles.name, { color: TAG_INK, fontSize: 14 * scale, lineHeight: 17 * scale }]}>
+            {name}
+          </Text>
+          <Text style={[styles.count, { color: TAG_SUB, opacity: 1, fontSize: 10 * scale, lineHeight: 13 * scale }]}>
+            {countLabel}
+          </Text>
+        </View>
+      )}
+      {!hideLabel && !texture && (
         <View
           pointerEvents="none"
           style={[styles.label, { left: 14 * scale, right: 10 * scale, bottom: 11 * scale }]}
@@ -381,6 +452,17 @@ const styles = StyleSheet.create({
   },
   label: {
     position: 'absolute',
+  },
+  texture: {
+    position: 'absolute',
+  },
+  tag: {
+    position: 'absolute',
+    backgroundColor: 'rgba(255,250,247,0.92)',
+    shadowColor: '#28141E',
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
   },
   name: {
     fontFamily: 'Jura-VariableFont_wght',
