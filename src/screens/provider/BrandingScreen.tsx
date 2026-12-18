@@ -104,6 +104,7 @@ import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { withScriptRoom } from '../../features/providers/heroes/scriptRoom';
+import { glazeCutout } from '../../features/providers/heroes/GlazeHero';
 
 const LIGHT = {
   bg: '#F5F1EC', surface: '#EDE8E2', card: '#FFFFFF',
@@ -234,6 +235,9 @@ export default function BrandingScreen({ navigation }: any) {
   // Branding → A photo of you (providers.portrait_url), beside their About.
   const [portraitUrl, setPortraitUrl]         = useState<string | null>(null);
   const [uploadingPortrait, setUploadingPortrait] = useState(false);
+  // Branding → A cut-out of you (providers.cutout_url), Glaze's top.
+  const [cutoutUrl, setCutoutUrl]             = useState<string | null>(null);
+  const [uploadingCutout, setUploadingCutout] = useState(false);
   const [brandFont, setBrandFont]             = useState<string>(DEFAULT_PROVIDER_FONT);
   const [lockedOpen, setLockedOpen]           = useState(false);
   const [imageToCrop, setImageToCrop]         = useState<string | null>(null);
@@ -333,6 +337,7 @@ export default function BrandingScreen({ navigation }: any) {
           if (data.background_image_url) setBackgroundImage(data.background_image_url);
           if (data.logo_url) setLogoUrl(data.logo_url);
           setPortraitUrl(data.portrait_url ?? null);
+          setCutoutUrl(data.cutout_url ?? null);
           if (data.brand_font) setBrandFont(data.brand_font);
           const { base, sheet, finish, shape, pageStyle: savedPageStyle, policyLook: savedPolicyLook, custom: savedCustom, monogram: savedMonogram, styleExtra: savedStyleExtra, motion: savedMotion, nameCase: savedNameCase, selfies: savedSelfies, intro: savedIntro, reveal: savedReveal } = parseThemeKey(data.profile_theme);
           setCardShape(shape);
@@ -466,12 +471,7 @@ export default function BrandingScreen({ navigation }: any) {
       Alert.alert(tr('providerProfile.portfolio.permissionTitle'), tr('providerProfile.ui.allowAccessToYourPhotoLibrary'));
       return;
     }
-    // Glaze stands them in front of their name, so the photo is a cut-out:
-    // picked whole, since cropping here would flatten its see-through parts.
-    const cutout = pageStyle === 'glaze';
-    const result = await ImagePicker.launchImageLibraryAsync(cutout
-      ? { mediaTypes: ['images'], allowsEditing: false, quality: 1, preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current }
-      : { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.8 });
     if (result.canceled || !result.assets[0]) return;
     const previous = portraitUrl;
     const localUri = result.assets[0].uri;
@@ -479,18 +479,62 @@ export default function BrandingScreen({ navigation }: any) {
     setUploadingPortrait(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     try {
-      setPortraitUrl(await uploadToStorage('provider-logos', `${userId}/portrait-${Date.now()}.jpg`, localUri, cutout ? 'cutout' : 'photo'));
+      setPortraitUrl(await uploadToStorage('provider-logos', `${userId}/portrait-${Date.now()}.jpg`, localUri));
     } catch (e: any) {
       setPortraitUrl(previous);
       Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not upload that photo. Please try again.', 'BrandingScreen.portrait'));
     } finally {
       setUploadingPortrait(false);
     }
-  }, [userId, portraitUrl, pageStyle]);
+  }, [userId, portraitUrl]);
 
   const removePortrait = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setPortraitUrl(null);
+  }, []);
+
+  // A cut-out of you (Glaze): picked whole and in its own format, since
+  // cropping or converting here would flatten its see-through parts, then
+  // uploaded keeping its PNG.
+  const chooseCutout = useCallback(async () => {
+    if (!userId) return;
+    let permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    if (!permission.granted) permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(tr('providerProfile.portfolio.permissionTitle'), tr('providerProfile.ui.allowAccessToYourPhotoLibrary'));
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: false,
+      quality: 1,
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current,
+    });
+    if (result.canceled || !result.assets[0]) return;
+    const previous = cutoutUrl;
+    setUploadingCutout(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    try {
+      const uploaded = await uploadToStorage('provider-logos', `${userId}/cutout-${Date.now()}.png`, result.assets[0].uri, 'cutout');
+      if (!glazeCutout(uploaded)) {
+        // No see-through parts, so it uploaded as an ordinary photo: say so
+        // rather than standing a rectangle in front of their name.
+        setCutoutUrl(previous);
+        Alert.alert('That photo isn\'t a cut-out', 'It still has its background. In Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that one.');
+        return;
+      }
+      setCutoutUrl(uploaded);
+    } catch (e: any) {
+      setCutoutUrl(previous);
+      Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not upload that photo. Please try again.', 'BrandingScreen.cutout'));
+    } finally {
+      setUploadingCutout(false);
+    }
+  }, [userId, cutoutUrl]);
+
+  const removeCutout = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setCutoutUrl(null);
   }, []);
 
   const removeImage = useCallback(() => {
@@ -581,6 +625,7 @@ export default function BrandingScreen({ navigation }: any) {
         accent_color: resolvedAccent,
         background_image_url: backgroundImage,
         portrait_url: portraitUrl,
+        cutout_url: cutoutUrl,
         profile_theme: resolvedProfileTheme,
         section_order: sectionOrder,
         section_titles: ownSectionNames,
@@ -625,7 +670,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, brandFont, heroPicked, heroFrames, portraitUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, brandFont, heroPicked, heroFrames, portraitUrl, cutoutUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -699,11 +744,9 @@ export default function BrandingScreen({ navigation }: any) {
   // The Layout tab's settings.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
-      <Text style={[styles.sectionTitle, { color: P.text }]}>{pageStyle === 'glaze' ? 'A cut-out of you' : 'A photo of you'}</Text>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
-        {pageStyle === 'glaze'
-          ? "Glaze stands you in front of your name. On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. Without one, your top photo fades into the page instead."
-          : "Optional. Clients see it in a circle beside your About, so they know who they're booking with."}
+        Optional. Clients see it in a circle beside your About, so they know who they're booking with.
       </Text>
       <View style={styles.portraitRow}>
         <TouchableOpacity onPress={choosePortrait} activeOpacity={0.8} disabled={uploadingPortrait} accessibilityRole="button" accessibilityLabel={portraitUrl ? 'Change your photo' : 'Add a photo of you'}>
@@ -729,6 +772,37 @@ export default function BrandingScreen({ navigation }: any) {
       </View>
     </View>
   );
+  // Glaze only: the cut-out that stands in front of their name at the top.
+  const cutoutSection = pageStyle === 'glaze' ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>A cut-out of you</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        Glaze stands you in front of your name. On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. Without one, your name stands on its own.
+      </Text>
+      <View style={styles.portraitRow}>
+        <TouchableOpacity onPress={chooseCutout} activeOpacity={0.8} disabled={uploadingCutout} accessibilityRole="button" accessibilityLabel={cutoutUrl ? 'Change your cut-out' : 'Add a cut-out of you'}>
+          {cutoutUrl ? (
+            <Image source={{ uri: cutoutUrl }} style={[styles.portrait, styles.cutoutThumb, { borderColor: P.border, backgroundColor: P.surface }]} resizeMode="contain" fadeDuration={0} />
+          ) : (
+            <View style={[styles.portrait, styles.portraitEmpty, { borderColor: P.border, backgroundColor: P.surface }]}>
+              <Text style={[styles.portraitPlus, { color: P.sub }]}>+</Text>
+            </View>
+          )}
+          {uploadingCutout ? <ActivityIndicator style={StyleSheet.absoluteFill} color={P.text} /> : null}
+        </TouchableOpacity>
+        <View style={styles.portraitActions}>
+          <TouchableOpacity onPress={chooseCutout} activeOpacity={0.7} disabled={uploadingCutout} accessibilityRole="button">
+            <Text style={[styles.portraitAction, { color: P.text }]}>{cutoutUrl ? 'Change cut-out' : 'Add a cut-out'}</Text>
+          </TouchableOpacity>
+          {cutoutUrl ? (
+            <TouchableOpacity onPress={removeCutout} activeOpacity={0.7} disabled={uploadingCutout} accessibilityRole="button">
+              <Text style={[styles.portraitAction, { color: P.sub }]}>Remove</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  ) : null;
   // Your Photos (Editorial, Bow, Snapshot, Hush…): the photos their hero opens on.
   const heroPhotosSection = picksHeroPhotos ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
@@ -1081,6 +1155,7 @@ export default function BrandingScreen({ navigation }: any) {
               logoUri={logoUrl}
               logoFraming={logoFraming}
               portraitUri={portraitUrl}
+              cutoutUri={cutoutUrl}
               metaLabels={metaLabels}
               pillLabels={pillLabels}
               kicker={heroKicker}
@@ -1240,6 +1315,7 @@ export default function BrandingScreen({ navigation }: any) {
               />
 
               {portraitSection}
+              {cutoutSection}
               {policyPicturesSection}
               {cardShapeSection}
             </>
@@ -1752,6 +1828,8 @@ const styles = StyleSheet.create({
   portraitRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   portrait: { width: 84, height: 84, borderRadius: 42, borderWidth: 1.5 },
   portraitEmpty: { alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed' },
+  // A cut-out is tall and see-through: shown whole on a soft square, not cropped to a circle.
+  cutoutThumb: { borderRadius: 16 },
   portraitPlus: { fontSize: 30, lineHeight: 34 },
   portraitActions: { gap: 12 },
   portraitAction: { fontFamily: 'BakbakOne-Regular', fontSize: 14 },

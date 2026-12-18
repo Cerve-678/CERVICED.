@@ -92,6 +92,7 @@ export function mapProviderProfileData(provider: ProviderWithServices): Provider
     providerLogo: provider.logo_url ? { uri: provider.logo_url } : null,
     providerLogoFraming: provider.logo_framing ?? null,
     portraitUrl: provider.portrait_url ?? null,
+    cutoutUrl: provider.cutout_url ?? null,
     location: provider.location_text ?? '',
     publicDirections: provider.public_directions?.trim() ?? '',
     ownSections: normalizeOwnSections(provider.profile_sections),

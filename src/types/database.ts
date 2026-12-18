@@ -308,6 +308,8 @@ export interface DbProvider {
   logo_framing: LogoFraming | null;
   /** Branding → A photo of you: an optional photo of the provider themselves. */
   portrait_url?: string | null;
+  /** Branding → A cut-out of you (Glaze): a see-through PNG of the provider. */
+  cutout_url?: string | null;
   gradient: string[] | null;
   accent_color: string | null;
   background_image_url: string | null;
@@ -1088,6 +1090,7 @@ export type ProviderWithServices = Pick<
   | "logo_url"
   | "logo_framing"
   | "portrait_url"
+  | "cutout_url"
   | "gradient"
   | "accent_color"
   | "background_image_url"
