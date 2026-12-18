@@ -24,4 +24,8 @@ ALTER TABLE public.providers
 COMMENT ON COLUMN public.providers.cutout_url IS
   'Public URL of an optional see-through PNG of the provider (Branding → A cut-out of you), standing in front of their name on the Glaze page style. Null when they have not added one.';
 
+INSERT INTO supabase_migrations.schema_migrations (version, name)
+VALUES ('20261218130000', 'providers_cutout_url')
+ON CONFLICT (version) DO NOTHING;
+
 COMMIT;

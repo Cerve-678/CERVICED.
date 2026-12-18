@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  Glaze session (feat/glaze-separate-cutout), applying 20261218130000_providers_cutout_url.sql, 2026-12-18
 ```
 
 ### APPLIED 2026-12-18 (collection folder materials)
