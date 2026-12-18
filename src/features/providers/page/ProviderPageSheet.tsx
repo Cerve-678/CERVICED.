@@ -15,6 +15,7 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
+import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -76,6 +77,7 @@ import {
   ProviderMosaicHoursContact,
   ProviderCocoaHoursContact,
   ProviderBulletinHoursContact,
+  ProviderPlushHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -723,6 +725,26 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.plushPage ? (
+                  // Plush: their portrait in a fur ring beside "MEET <name>",
+                  // signed "Yours, <name>", with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <PlushAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      ink={sectionInk(aboutPalette).text}
+                      colours={plushColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.plushAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </PlushAbout>
+                  </View>
                 ) : pageStyle.reelPage ? (
                   // Reel: their portrait in a ring of their colour beside their
                   // name in script over "YOUR HAIR ARTIST", with no title above.
@@ -1014,6 +1036,20 @@ function ProviderPageSheetInner({
           />
         ) : null}
       </View>
+    ) : pageStyle.plushPage && !isLinkOnly ? (
+      // Plush: the newest reviews as cards two across.
+      <View ref={reviewsSectionRef} collapsable={false} style={styles.plushReviews}>
+        <PlushReviews
+          reviews={reviews}
+          loading={reviewsLoading}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={plushColours(adaptiveAccentColor, OP.bg)}
+          onSeeAll={onOpenReviews}
+          title={sectionLabel(provider.sectionTitles, "reviews")}
+          custom={ownSectionTitle(provider.sectionTitles, "reviews")}
+        />
+      </View>
     ) : isLinkOnly ? null : (
       <View ref={reviewsSectionRef} collapsable={false}>
         <ProviderReviewPreviewSection
@@ -1028,6 +1064,16 @@ function ProviderPageSheetInner({
       pageStyle.reelPage ? (
               // Reel: the hours and the ways in, each in a box outlined in their colour.
               <ProviderReelHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.plushPage ? (
+              // Plush: the hours and the ways in as two columns between fine rules.
+              <ProviderPlushHoursContact
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}
                 palette={orderedPalette}
@@ -1348,6 +1394,18 @@ function ProviderPageSheetInner({
         />
       ) : null}
 
+      {/* Plush: "Tag me" beside one of their photos, tilted, and a fur heart. */}
+      {pageStyle.plushPage && instagramHandle(provider.instagram ?? "") ? (
+        <PlushTagMe
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={plushColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
       {/* Reel: a little strip of two of their photos, "Thank you for booking
           with me", and with their Instagram "Tag me in your SELFIES". */}
       {pageStyle.reelPage && !isLinkOnly ? (
@@ -1435,6 +1493,8 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
+  plushReviews: { marginBottom: 34 },
   // Crossover: bbukks's About, widely spaced in the accent.
   spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {

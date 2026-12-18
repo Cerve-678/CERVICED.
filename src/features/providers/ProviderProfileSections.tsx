@@ -57,6 +57,7 @@ import { GLAZE_BOARD_LIMIT, GlazeBoard, GlazeFoot, glazeColours, type GlazeColou
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
+import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -967,6 +968,77 @@ export const ProviderBulletinHoursContact = React.memo(function ProviderBulletin
 });
 
 /**
+ * Plush (from the "LASHED by …" Acuity page, owner 2026-12-17): the hours
+ * and the ways in as two columns between fine rules of their colour, split
+ * by one more. Titles and times in their colour, the days in small spaced
+ * capitals, each way in beside its icon in a fine circle.
+ */
+export const ProviderPlushHoursContact = React.memo(function ProviderPlushHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const colours = plushColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0E0B0C");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways = contactRowsOf(contact);
+  const way = (key: string, icon: React.ComponentProps<typeof Ionicons>["name"], text: string, label: string, onPress?: () => void) => {
+    const body = (
+      <View style={styles.plushWay}>
+        <View style={[styles.plushWayIcon, { borderColor: ink.text }]}>
+          <Ionicons name={icon} size={9} color={ink.text} />
+        </View>
+        <Text style={[styles.plushWayText, { color: ink.text }]} numberOfLines={2}>{text}</Text>
+      </View>
+    );
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    // Not a PageSection: each column brings its own title.
+    <View style={[styles.plushDuo, { borderColor: colours.rule }]}>
+      {runs.length > 0 ? (
+        <View style={[styles.plushHours, { borderRightColor: colours.rule }]}>
+          <Text accessibilityRole="header" style={[styles.plushColumnTitle, { color: colours.text }]}>{sectionLabel(palette.sectionTitles, "hours").toUpperCase()}</Text>
+          {runs.map(run => (
+            <View key={run.label} style={styles.plushRun}>
+              <Text style={[styles.plushTime, { color: colours.text }]}>{run.isOpen && run.hours ? run.hours : tr('discover.profile.closed').toUpperCase()}</Text>
+              <Text style={[styles.plushDays, { color: ink.text }]}>{run.label.toUpperCase()}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={styles.plushContact}>
+        <Text accessibilityRole="header" style={[styles.plushColumnTitle, { color: colours.text }]}>{sectionLabel(palette.sectionTitles, "contact").toUpperCase()}</Text>
+        <View style={styles.plushWays}>
+          {way("message", "chatbubble-outline", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+          {ways.map(row => way(
+            row.kind,
+            STATEMENT_CONTACT_ICONS[row.kind],
+            contactLineText(row),
+            row.label,
+            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+});
+
+/**
  * Reel (from the "Hair by Melody" Acuity page, owner 2026-12-17): the hours
  * and the ways in side by side, each in a box outlined in their colour with
  * its title inside its top: "OPENING" over "Hours" in script, "GET IN" over
@@ -1309,6 +1381,10 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  if (palette.pageStyle?.plushPage) {
+    // Plush: numbered pills, one under another.
+    return <PlushSteps items={items} ink={ink.text} colours={plushColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0E0B0C")} />;
+  }
   if (palette.pageStyle?.reelPage) {
     // Reel: rounded boxes outlined in their colour, two across, the words centred.
     const line = reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF").script;
@@ -2038,6 +2114,17 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  plushDuo: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 20, marginBottom: 34 },
+  plushHours: { flex: 1, paddingRight: 14, borderRightWidth: 1, alignItems: "center" },
+  plushContact: { flex: 1, paddingLeft: 16 },
+  plushColumnTitle: { fontFamily: "Jost-Regular", fontSize: 15, lineHeight: 20, letterSpacing: 0.6, marginBottom: 12, textAlign: "center" },
+  plushRun: { alignItems: "center", marginBottom: 10 },
+  plushTime: { fontFamily: "Jost-Regular", fontSize: 12.5, lineHeight: 16, textAlign: "center" },
+  plushDays: { marginTop: 3, fontFamily: "Jost-Regular", fontSize: 9, lineHeight: 12, letterSpacing: 1.2, textAlign: "center" },
+  plushWays: { gap: 10 },
+  plushWay: { flexDirection: "row", alignItems: "center", gap: 8 },
+  plushWayIcon: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  plushWayText: { flexShrink: 1, fontFamily: "Jost-Regular", fontSize: 11, lineHeight: 15 },
   reelDuo: { flexDirection: "row", gap: 10, marginBottom: 34 },
   reelHoursRun: { alignItems: "center", marginTop: 8 },
   reelHoursDays: { fontFamily: "Montserrat-ExtraBold", fontSize: 9.5, letterSpacing: 0.9, textAlign: "center" },

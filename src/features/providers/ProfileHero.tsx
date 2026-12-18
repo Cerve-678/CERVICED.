@@ -50,6 +50,7 @@ import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
+import { PlushHero } from "./heroes/PlushHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -2047,6 +2048,23 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "plushTop":
+      // Plush: the first word of the name huge in fluffy fur in their
+      // colour, the rest in light spaced capitals (heroes/PlushHero).
+      return (
+        <PlushHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(92)}
         />
       );
 

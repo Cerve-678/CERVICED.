@@ -128,6 +128,7 @@ export type PageStyleKey =
   | 'blush'
   // 2026-12-17, from the pink haircare shop page the owner sent.
   | 'glaze'
+  | 'plush'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -199,6 +200,7 @@ export type PageHeading =
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
+  | 'plushPair' // light spaced capitals, the last word in their colour ("BOOKING POLICIES") (Plush)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
   | 'blushCaps' // heavy capitals in their colour with a soft white glow, centred; Policies has none, each policy carrying its own (Blush)
   | 'bulletinLower' // heavy, tight lowercase on the left ("business hours"); Policies' on the right (Bulletin)
@@ -290,6 +292,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'reelCross' // two across, an icon over the name in small capitals and the words under it, split by lines of their colour (Reel)
   | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
+  | 'plushCells' // boxed cells three across, each with its icon in a small square of their colour (Plush)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
   | 'blushPaper' // each policy under its own glowing title on torn watercolour paper, three across (Blush)
   | 'bulletinIcons' // thin icons four across, each over its name in small capitals and its words small under (Bulletin)
@@ -390,6 +393,7 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their photo as an arch standing in front of it, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
   | 'blushSlides' // a soft block of their colour with the name as a wordmark, and slides they swipe: WELCOME huge in white over what they do, the name and area, each photo (Blush)
   | 'bulletinTop' // the name in heavy, tight lowercase on the left, what they do and where slanted under it, a photo beside a round one, their About slanted and centred (Bulletin)
@@ -556,6 +560,11 @@ export interface PageStyle {
    *  reviews on white cards, Tag me, a band booking the next free time, and
    *  a Contact foot with the name huge at the bottom (Glaze). */
   glazePage?: boolean;
+  /** About beside their portrait in a fur ring, signed in a hand; hours and
+   *  contact as two columns split by a fine rule; reviews as cards two across;
+   *  their own short lists as numbered pills; and "Tag me" with a fur heart at
+   *  the foot (Plush). */
+  plushPage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
    *  colour; their own short lists as outlined pills; and "Thank you for
@@ -639,6 +648,7 @@ export type ServiceLayout =
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
   | 'reelRows' // no photos: the name in heavy capitals over its length and price, a fine rule under each row, an outlined BOOK pill in their colour (Reel)
   | 'glazeRail' // on a pale card under category tabs with degree marks: white product cards that swipe, the photo, the name, the price and length beside a round + (Glaze)
+  | 'plushPills' // rounded pills two across, filled in their colour and outlined in turn, the name in spaced capitals over its length and price (Plush)
   | 'tonalCards' // one card per service, swiped across: the category as a big lowercase word, the photo, the name in capitals with the price, a full-width pill that books it (Tonal)
   | 'blushBoxes' // no photos, two across: rounded boxes filled and outlined in their colour like a chequerboard, the name in a serif's capitals, the price heavy, a pill to book (Blush)
   | 'bulletinRows' // no photos: each service a rounded row outlined in the ink, the name bold over its length, the price heavy beside an ink Book pill (Bulletin)
@@ -704,6 +714,7 @@ export type ButtonShape =
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'reelPill' // an outlined pill in their colour, BOOK in heavy spaced capitals (Reel)
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
+  | 'plushLink' // a small BOOK in spaced capitals, underlined (Plush)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
   | 'mosaicBox' // a small square outline in the ink, BOOK in heavy spaced capitals (Mosaic)
@@ -1534,6 +1545,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'glazeRail', buttonShape: 'glazePlus', glazePage: true,
     // The page it's after: a soft pink page with a deep berry ink.
     ownColours: { backdrop: '#F6DDE3', card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' },
+  },
+  // Plush (owner 2026-12-17, round four, after the "LASHED by …" Acuity page
+  // in fur lettering on black): built from its mockup (heroes/PlushHero).
+  {
+    key: 'plush', name: 'Plush', description: 'The first word of your name huge in soft pink fur on black, your portrait in a fur ring, your services as pills two across, and a fur heart beside "Tag me" at the foot',
+    heading: 'plushPair', cards: 'open', policies: 'plushCells', logo: 'circle',
+    hero: 'plushTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'plushPills', buttonShape: 'plushLink', shortLineBoxes: true, plushPage: true,
+    // The page it's after: near-black with a soft pink.
+    ownColours: { backdrop: '#0E0B0C', card: '#0E0B0C', accent: '#F2A7C3', sheet: '#0E0B0C' },
   },
   // 2026-12-17: from the pink "Hair by …" Acuity template the owner sent
   // (round four, "build all"); Filmstrip was taken, so Reel (heroes/ReelHero).
