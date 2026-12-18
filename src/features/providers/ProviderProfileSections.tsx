@@ -57,6 +57,7 @@ import { GLAZE_BOARD_LIMIT, GlazeBoard, GlazeFoot, glazeColours, type GlazeColou
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
+import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
 import { shortLineItems } from "./page/shortLineItems";
@@ -965,6 +966,70 @@ export const ProviderBulletinHoursContact = React.memo(function ProviderBulletin
   );
 });
 
+/**
+ * Reel (from the "Hair by Melody" Acuity page, owner 2026-12-17): the hours
+ * and the ways in side by side, each in a box outlined in their colour with
+ * its title inside its top: "OPENING" over "Hours" in script, "GET IN" over
+ * "Touch". Each way in has its icon in a small circle of their colour.
+ */
+export const ProviderReelHoursContact = React.memo(function ProviderReelHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ink = sectionInk(palette);
+  const colours = reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways = contactRowsOf(contact);
+  return (
+    // Not a PageSection: each box brings its own title.
+    <View style={styles.reelDuo}>
+      {runs.length > 0 ? (
+        <ReelBox line={colours.script}>
+          <ReelTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} ink={ink.text} script={colours.script} size="box" />
+          {runs.map(run => (
+            <View key={run.label} style={styles.reelHoursRun}>
+              <Text style={[styles.reelHoursDays, { color: ink.text }]}>{run.label.toUpperCase()}</Text>
+              <Text style={[styles.reelHoursTime, { color: ink.sub }]}>
+                {run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}
+              </Text>
+            </View>
+          ))}
+        </ReelBox>
+      ) : null}
+      <ReelBox line={colours.script}>
+        <ReelTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} ink={ink.text} script={colours.script} size="box" />
+        <View style={styles.reelWays}>
+          <ReelContactLine icon="chatbubble-outline" text={tr('discover.page.hereInTheApp')} label={tr('discover.page.messageLabel')} ink={ink.text} colours={colours} onPress={onGetInTouch} />
+          {ways.map(row => (
+            <ReelContactLine
+              key={row.kind}
+              icon={STATEMENT_CONTACT_ICONS[row.kind]}
+              text={contactLineText(row)}
+              label={row.label}
+              ink={ink.text}
+              colours={colours}
+              onPress={row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined}
+            />
+          ))}
+        </View>
+      </ReelBox>
+    </View>
+  );
+});
+
 export const ProviderGlamHoursContact = React.memo(function ProviderGlamHoursContact({
   contact,
   openingHours,
@@ -1244,6 +1309,19 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  if (palette.pageStyle?.reelPage) {
+    // Reel: rounded boxes outlined in their colour, two across, the words centred.
+    const line = reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF").script;
+    return (
+      <View style={styles.shortBoxGrid}>
+        {items.map((item, index) => (
+          <View key={`${item}-${items.slice(0, index).filter(other => other === item).length}`} testID="short-line-box" style={[styles.reelPrepBox, { borderColor: line }]}>
+            <Text style={[styles.reelPrepText, { color: ink.sub }]} numberOfLines={3}>{item}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
   if (palette.pageStyle?.bulletinPage) {
     // Bulletin: square boxes outlined in the ink, bold and plain in turn.
     return (
@@ -1463,6 +1541,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const tonalLooks = palette.pageStyle?.photoLayout === "tonalLooks";
   // Glaze: the looks pinned up as a moodboard on its own card, its title inside it.
   const glazeBoard = palette.pageStyle?.photoLayout === "glazeBoard";
+  // Reel: every photo on a strip of film across the page that swipes.
+  const reelStrip = palette.pageStyle?.photoLayout === "reelStrip";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -1480,7 +1560,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
   const inlineLimit = glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  const seeAll = !swipe && !spotlightRail && !maisonLooks && !tonalLooks && items.length > inlineLimit ? (
+  const seeAll = !swipe && !spotlightRail && !maisonLooks && !tonalLooks && !reelStrip && items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
@@ -1504,7 +1584,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             testID="portfolio-styled-heading"
             // Outline's boxed title takes the row and centres in it, so it's
             // never squeezed beside "See all".
-            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading]}
+            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, palette.pageStyle.heading === "reelPair" && styles.portfolioReelHeading]}
           >
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
@@ -1515,7 +1595,13 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
       </View>
       )}
       {(() => {
-      const body = glazeBoard ? (
+      const body = reelStrip ? (
+        <ReelStrip
+          photos={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption }))}
+          colours={reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF")}
+          onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+        />
+      ) : glazeBoard ? (
         <View>
           <GlazeBoard
             name={glaze?.name ?? ""}
@@ -1913,6 +1999,8 @@ const styles = StyleSheet.create({
   // Outline: a short list as small outlined boxes, two across.
   shortBoxGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
   shortBox: { width: "48.5%", borderWidth: 1, paddingVertical: 6, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  reelPrepBox: { width: "48.5%", borderWidth: 1.5, borderRadius: 8, paddingVertical: 11, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
+  reelPrepText: { fontFamily: "Montserrat-Medium", fontSize: 11, lineHeight: 16, textAlign: "center" },
   shortBoxText: { fontFamily: "Jost-Light", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", textAlign: "center" },
   plainSection: { marginTop: 20, marginBottom: 20 },
   plainTitle: { fontFamily: "BakbakOne-Regular", fontSize: 20, marginBottom: 15 },
@@ -1950,6 +2038,11 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  reelDuo: { flexDirection: "row", gap: 10, marginBottom: 34 },
+  reelHoursRun: { alignItems: "center", marginTop: 8 },
+  reelHoursDays: { fontFamily: "Montserrat-ExtraBold", fontSize: 9.5, letterSpacing: 0.9, textAlign: "center" },
+  reelHoursTime: { fontFamily: "Montserrat-Medium", fontSize: 11, marginTop: 3, textAlign: "center" },
+  reelWays: { gap: 9, marginTop: 4 },
   bulletinSection: { marginBottom: 30 },
   blushSection: { marginBottom: 30 },
   blushPair: { flexDirection: "row", justifyContent: "center", alignItems: "stretch", gap: 12 },
@@ -2050,6 +2143,8 @@ const styles = StyleSheet.create({
   portfolioStyledHeading: { flexShrink: 1, paddingTop: 16 },
   // Outline: a small gap between the boxed title and the photos (owner, 2026-12-08).
   portfolioTabHeading: { flexGrow: 1, marginBottom: 12 },
+  // Reel: centred like its other titles; the strip of film swipes, so no See all beside it.
+  portfolioReelHeading: { flexGrow: 1 },
   portfolioSeeAll: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12 },
   portfolioLoadError: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, marginTop: 10, marginBottom: 8 },
   columns: { flexDirection: "row", gap: COLUMN_GAP },
