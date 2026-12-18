@@ -25,3 +25,27 @@ describe('a cut-out keeps its see-through parts only when it has them', () => {
     expect(pngHasAlpha(jpeg)).toBe(false);
   });
 });
+
+describe('the cut-out is its own picture, apart from "A photo of you"', () => {
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  const read = (file: string) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+  it('is read by the public page and by Branding', () => {
+    const providers = read('services/database/providers.ts');
+    expect(providers).toMatch(/portrait_url,\s*cutout_url,/);
+    expect(providers).toContain('portrait_url, cutout_url")');
+  });
+
+  it('has its own section in Branding, saved as cutout_url', () => {
+    const branding = read('screens/provider/BrandingScreen.tsx');
+    expect(branding).toContain('A cut-out of you');
+    expect(branding).toContain('A photo of you');
+    expect(branding).toContain('cutout_url: cutoutUrl');
+  });
+
+  it('comes with its migration', () => {
+    const sql = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261218130000_providers_cutout_url.sql'), 'utf8');
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS cutout_url text/);
+  });
+});

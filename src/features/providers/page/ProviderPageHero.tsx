@@ -599,6 +599,7 @@ function ProviderPageHeroInner({
           </>
         }
         portraitUri={provider.portraitUrl}
+        cutoutUri={provider.cutoutUrl}
         about={
           pageStyle.hero === "mosaicAbout" ? (
             // Mosaic: their About in small capitals in the square under

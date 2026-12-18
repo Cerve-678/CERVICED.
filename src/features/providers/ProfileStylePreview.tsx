@@ -143,6 +143,8 @@ export interface ProfileStylePreviewProps {
   logoFraming: LogoFraming | null;
   /** Branding → A photo of you, beside the About; null without one. */
   portraitUri?: string | null;
+  /** Branding → A cut-out of you: Glaze stands it in front of the name. */
+  cutoutUri?: string | null;
   /** What they do and where: the small-caps line under the name. */
   metaLabels: readonly string[];
   /** The same plus how they work, for Cover's pills. */
@@ -231,6 +233,7 @@ export function ProfileStylePreview({
   logoUri,
   logoFraming,
   portraitUri = null,
+  cutoutUri = null,
   metaLabels,
   pillLabels,
   kicker,
@@ -1006,6 +1009,7 @@ export function ProfileStylePreview({
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
             portraitUri={portraitUri}
+            cutoutUri={cutoutUri}
             sectionTitles={sectionTitles}
             pickedNameFont={pickedNameFont(pageStyle, brandFont)}
             name={name}

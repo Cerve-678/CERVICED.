@@ -4434,6 +4434,7 @@ export type Database = {
           patch_test_policy: string | null
           phone: string | null
           portrait_url: string | null
+          cutout_url: string | null
           preferred_contact_methods: string[] | null
           preferred_payment_methods: string[] | null
           price_bands: string[]
@@ -4544,6 +4545,7 @@ export type Database = {
           patch_test_policy?: string | null
           phone?: string | null
           portrait_url?: string | null
+          cutout_url?: string | null
           preferred_contact_methods?: string[] | null
           preferred_payment_methods?: string[] | null
           price_bands?: string[]
@@ -4653,6 +4655,7 @@ export type Database = {
           patch_test_policy?: string | null
           phone?: string | null
           portrait_url?: string | null
+          cutout_url?: string | null
           preferred_contact_methods?: string[] | null
           preferred_payment_methods?: string[] | null
           price_bands?: string[]

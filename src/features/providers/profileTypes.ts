@@ -40,6 +40,9 @@ export interface ProviderProfileData {
   providerLogoFraming: LogoFraming | null;
   /** Branding → A photo of you, shown beside their About; null without one. */
   portraitUrl: string | null;
+  /** Branding → A cut-out of you: a see-through PNG of them, standing in
+   *  front of their name on Glaze; null without one. */
+  cutoutUrl: string | null;
   location: string;
   /** Public "How to get there", shown in Additional Information. */
   publicDirections: string;
