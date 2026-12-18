@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useCollectionsStore } from '../../../stores/useCollectionsStore';
-import { COLLECTION_COLORS, type CollectionColor, type ExploreCollection } from '../../../types/collections';
+import { suggestedCollectionColor, type CollectionColor, type ExploreCollection } from '../../../types/collections';
 import { toUserMessageAllowingDbGuard } from '../../../utils/userFacingError';
 import { CollectionForm } from './CollectionForm';
 import { CollectionSheetFrame } from './CollectionSheetFrame';
@@ -38,7 +38,7 @@ export function CollectionEditorSheet({ visible, collection, onClose, onDeleted 
     if (!visible) return;
     const count = useCollectionsStore.getState().collections.length;
     setName(collection?.name ?? '');
-    setColor(collection?.color ?? COLLECTION_COLORS[count % COLLECTION_COLORS.length] ?? 'pink');
+    setColor(collection?.color ?? suggestedCollectionColor(count));
     setConfirmingDelete(false);
     setBusy(false);
     setError(null);

@@ -53,7 +53,7 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  feat/collection-folder-materials (20261218120000_explore_collections_materials), 2026-12-18
 ```
 
 ### APPLIED 2026-12-17 (own section names)
