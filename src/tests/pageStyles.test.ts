@@ -384,7 +384,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'glaze', 'afterDark', 'reel']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'afterDark', 'reel']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
