@@ -140,16 +140,12 @@ import { shouldShowBookingCta } from "../../features/providers/bookingCtaVisibil
 import { openExternalBookingPage, waitUntilBackFromBrowser } from "../../features/providers/externalBookingLink";
 import {
   listingAsksDidYouBook,
-  listingCategoryLabel,
   listingDidYouBookServices,
-  listingInstagramUrl,
-  listingLink,
-  listingNotice,
-  listingServiceKind,
   listingViewerCanSave,
 } from "../../features/providers/directoryListings";
-import { ListingInitialBadge } from "../../components/ListingInitialBadge";
-import { JoinNudgeBar, JoinNudgeSideToast } from "../../features/providers/JoinNudgeBar";
+import { ListingPageView } from "../../features/providers/listing-page/ListingPageView";
+import { listingPageDesign } from "../../features/providers/listing-page/listingPage";
+import { JoinNudgeBar } from "../../features/providers/JoinNudgeBar";
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from "../../features/providers/additionalInfo";
 import { WAITLIST_HOLD_MINUTES } from "../../constants/waitlist";
 import { WaitlistTicket } from "../../features/bookings/WaitlistTicket";
@@ -850,352 +846,6 @@ const offersStyles = StyleSheet.create({
     fontSize: 13,
     color: "#fff",
     letterSpacing: 0.5,
-  },
-});
-
-// ── Unclaimed Provider View ──────────────────────────────────────────────────
-// Read-only page for an imported-but-unclaimed listing (is_claimed = false):
-// a business that hasn't joined CERVICED, which clients reach from Search
-// (see directoryListings.ts). Deliberately has no services/availability/
-// booking UI at all — those don't exist for a row nobody has onboarded yet.
-// Its job is to show enough to recognise the business, send the client to
-// the business's own page or Instagram, let them nudge it to join (the same
-// join nudge a link-only provider's page has), and offer the owner a way to
-// claim it.
-//
-// It's CERVICED's page, not the business's, so it follows the viewer's own
-// colours and dark mode rather than a provider theme. The band behind the top
-// is a fixed CERVICED colour, never the business's.
-const LISTING_HERO = {
-  light: ["#3F1E36", "#7A4A6C"] as const,
-  dark: ["#2E3A4E", "#1E1B21"] as const,
-};
-
-function UnclaimedProviderView({
-  provider,
-  currentUserId,
-  canAskDidYouBook,
-  onOpenPageThenAsk,
-  onClaim,
-}: {
-  provider: DirectoryListingDetail;
-  currentUserId: string | null | undefined;
-  /** The viewer can save a "Did you book?" note (signed in, client hat). */
-  canAskDidYouBook: boolean;
-  /** Opens the page in the in-app browser and asks "Did you book?" once the
-   *  client is back — the same flow as a link-only provider's Book. */
-  onOpenPageThenAsk: (url: string) => void;
-  onClaim: () => void;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  const insets = useSafeAreaInsets();
-  const { palette: P, isDarkMode } = useTheme();
-  const link = listingLink(provider.website);
-  const instagramUrl = listingInstagramUrl(provider.instagram);
-  const kind = listingServiceKind(provider.customServiceType, provider.serviceCategory);
-  const longName = provider.displayName.length > 20;
-
-  const [nudgePending, setNudgePending] = useState(false);
-  const [nudgeSent, setNudgeSent] = useState(false);
-  const [footerHeight, setFooterHeight] = useState(0);
-
-  const openLink = () => {
-    if (!link) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-    if (listingAsksDidYouBook(link, canAskDidYouBook)) {
-      onOpenPageThenAsk(link.url);
-      return;
-    }
-    const opening = link.opensInApp ? openExternalBookingPage(link.url) : Linking.openURL(link.url);
-    opening.catch((error: unknown) => {
-      logger.error("[ProviderProfile] listing link failed to open", error);
-      Alert.alert(tr('discover.profile.pageOpenFailed'), tr('discover.profile.tryAgainMoment'));
-    });
-  };
-
-  const openInstagram = () => {
-    if (!instagramUrl) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    Linking.openURL(instagramUrl).catch((error: unknown) => {
-      logger.error("[ProviderProfile] listing Instagram failed to open", error);
-      Alert.alert(tr('discover.profile.instagramFailed'), tr('discover.profile.tryAgainMoment'));
-    });
-  };
-
-  // Same record as a link-only provider's nudge: record_provider_stat
-  // 'join_nudge', at most one per client per business per day. The team
-  // messages the most-nudged listings (Admin → Nudged businesses).
-  const nudge = async () => {
-    if (nudgePending || nudgeSent) return;
-    if (!currentUserId) {
-      Alert.alert(tr('discover.profile.nudgeSignInTitle'), tr('discover.profile.nudgeSignIn'));
-      return;
-    }
-    setNudgePending(true);
-    try {
-      await recordProviderStat([provider.id], "join_nudge");
-      setNudgeSent(true);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    } catch (error) {
-      logger.warn("[ProviderProfile] could not record listing nudge", error);
-      Alert.alert(tr('discover.profile.nudgeFailed'), tr('discover.profile.tryAgainMoment'));
-    } finally {
-      setNudgePending(false);
-    }
-  };
-
-  const nudgeBottom = footerHeight + 12;
-
-  return (
-    <ThemedBackground>
-      <FocusAwareStatusBar barStyle="light-content" />
-      <LinearGradient
-        colors={isDarkMode ? LISTING_HERO.dark : LISTING_HERO.light}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.6, y: 1 }}
-        style={[unclaimedStyles.hero, { height: insets.top + 194 }]}
-      />
-
-      {/* Back is the screen's native header (white, set in the header
-          effect), so the page draws no back button of its own. */}
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={[unclaimedStyles.scroll, { paddingTop: insets.top + 76 }]}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Below the header row so the back arrow never covers it. */}
-        <View style={unclaimedStyles.pillRow}>
-          <View style={unclaimedStyles.pill}>
-            <Text style={unclaimedStyles.pillText}>{tr('discover.notOnCerviced')}</Text>
-          </View>
-        </View>
-        <View
-          style={[
-            unclaimedStyles.sheet,
-            { backgroundColor: P.bg, paddingBottom: 58 + 32 },
-          ]}
-        >
-          <View style={[unclaimedStyles.logoRing, { backgroundColor: P.bg }]}>
-            {provider.logoUrl ? (
-              <Image
-                source={{ uri: provider.logoUrl }}
-                style={[unclaimedStyles.logo, { backgroundColor: P.surface }]}
-                contentFit="cover"
-                transition={0}
-              />
-            ) : (
-              <ListingInitialBadge
-                name={provider.displayName}
-                dark={isDarkMode}
-                fontSize={34}
-                style={unclaimedStyles.logo}
-              />
-            )}
-          </View>
-
-          <Text
-            style={[unclaimedStyles.name, { color: P.text, fontSize: longName ? 18 : 22 }]}
-            numberOfLines={2}
-          >
-            {provider.displayName}
-          </Text>
-
-          <View style={unclaimedStyles.chips}>
-            <View style={[unclaimedStyles.chip, { backgroundColor: P.accentDim }]}>
-              <Text style={[unclaimedStyles.chipText, { color: P.accentText }]}>
-                {listingCategoryLabel(provider.serviceCategory)}
-              </Text>
-            </View>
-            {kind && (
-              <View style={[unclaimedStyles.chip, { backgroundColor: P.accentDim }]}>
-                <Text style={[unclaimedStyles.chipText, { color: P.accentText }]}>{kind}</Text>
-              </View>
-            )}
-            {provider.locationText && (
-              <View style={[unclaimedStyles.chip, { backgroundColor: P.surface }]}>
-                <Text style={[unclaimedStyles.chipText, { color: P.sub }]}>{provider.locationText}</Text>
-              </View>
-            )}
-          </View>
-
-          {(link || instagramUrl) && (
-            <View style={unclaimedStyles.actions}>
-              {link ? (
-                <TouchableOpacity
-                  style={[unclaimedStyles.primaryButton, { backgroundColor: P.accent }]}
-                  onPress={openLink}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                >
-                  <Text style={[unclaimedStyles.primaryButtonText, { color: P.onAccent }]}>{link.label}</Text>
-                  <Ionicons name="open-outline" size={15} color={P.onAccent} />
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[unclaimedStyles.primaryButton, { backgroundColor: P.accent }]}
-                  onPress={openInstagram}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel={tr('discover.profile.openInstagramA11y', { handle: provider.instagram ?? '' })}
-                >
-                  <Ionicons name="logo-instagram" size={16} color={P.onAccent} />
-                  <Text style={[unclaimedStyles.primaryButtonText, { color: P.onAccent }]}>{tr('discover.profile.openTheirInstagram')}</Text>
-                </TouchableOpacity>
-              )}
-              {link && instagramUrl && (
-                <TouchableOpacity
-                  style={[unclaimedStyles.roundButton, { backgroundColor: P.card, borderColor: P.border }]}
-                  onPress={openInstagram}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                  accessibilityLabel={tr('discover.profile.openInstagramA11y', { handle: provider.instagram ?? '' })}
-                >
-                  <Ionicons name="logo-instagram" size={20} color={P.text} />
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
-
-          {provider.aboutText && (
-            <Text style={[unclaimedStyles.about, { color: P.sub }]}>{provider.aboutText}</Text>
-          )}
-
-          <View style={[unclaimedStyles.noticeCard, { backgroundColor: P.surface, borderColor: P.border }]}>
-            <Text style={[unclaimedStyles.noticeText, { color: P.sub }]}>
-              {listingNotice(!!link)}
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
-
-      <View
-        style={[unclaimedStyles.footer, { backgroundColor: P.bg, paddingBottom: insets.bottom + 16, borderTopColor: P.sep }]}
-        onLayout={e => setFooterHeight(e.nativeEvent.layout.height)}
-      >
-        <TouchableOpacity
-          style={[unclaimedStyles.claimButton, { borderColor: P.border }]}
-          onPress={onClaim}
-          activeOpacity={0.85}
-        >
-          <Text style={[unclaimedStyles.claimButtonText, { color: P.text }]}>
-            {tr('discover.profile.claimIt')}
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {footerHeight > 0 && (
-        <JoinNudgeSideToast
-          bottom={nudgeBottom}
-          businessName={provider.displayName}
-          sent={nudgeSent}
-          pending={nudgePending}
-          sentLabel={tr('discover.profile.nudged')}
-          onNudge={() => { void nudge(); }}
-        />
-      )}
-    </ThemedBackground>
-  );
-}
-
-const unclaimedStyles = StyleSheet.create({
-  hero: { position: "absolute", top: 0, left: 0, right: 0 },
-  pillRow: {
-    height: 44,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  pill: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.18)",
-  },
-  pillText: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  scroll: { flexGrow: 1 },
-  sheet: { ...readableSheet,
-    flexGrow: 1,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 20,
-  },
-  logoRing: {
-    width: 96,
-    height: 96,
-    borderRadius: 30,
-    padding: 5,
-    marginTop: -48,
-  },
-  logo: { width: 86, height: 86, borderRadius: 26 },
-  name: {
-    fontFamily: "BakbakOne-Regular",
-    marginTop: 12,
-  },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
-  chip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  chipText: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontSize: 12,
-    fontWeight: "700",
-  },
-  actions: { flexDirection: "row", gap: 8, marginTop: 20 },
-  primaryButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 16,
-    minHeight: 50,
-    paddingHorizontal: 14,
-  },
-  primaryButtonText: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 14,
-    flexShrink: 1,
-  },
-  roundButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  about: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 16,
-  },
-  noticeCard: {
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 14,
-    marginTop: 18,
-  },
-  noticeText: {
-    fontFamily: "Jura-VariableFont_wght",
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  claimButton: {
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  claimButtonText: {
-    fontFamily: "BakbakOne-Regular",
-    fontSize: 13,
   },
 });
 
@@ -2563,13 +2213,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       return;
     }
     // A "Not on CERVICED yet" listing: the native back only, white over the
-    // listing's dark band. Bookmark and Share need a real provider, so a
+    // tabs design's dark band, the app's own text colour on the other design,
+    // which has no band. Bookmark and Share need a real provider, so a
     // listing shows neither rather than two buttons that do nothing.
     if (!provider && unclaimedProvider) {
       navigation.setOptions({
         headerShown: true,
         headerTransparent: true,
-        headerTintColor: "#FFFFFF",
+        headerTintColor: listingPageDesign(unclaimedProvider.id) === "tabs" ? "#FFFFFF" : appPalette.text,
         headerBackButtonDisplayMode: 'minimal',
         headerTitle: "",
         headerRight: () => null,
@@ -2673,6 +2324,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     provider?.brandFont,
     asOwnPreview,
     unclaimedProvider,
+    appPalette.text,
   ]);
   const handleScroll = useCallback(
     (event: any) => {
@@ -3643,7 +3295,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     if (!loading && unclaimedProvider) {
       return (
         <>
-        <UnclaimedProviderView
+        <ListingPageView
           provider={unclaimedProvider}
           currentUserId={listingViewerId}
           canAskDidYouBook={listingCanSave}
