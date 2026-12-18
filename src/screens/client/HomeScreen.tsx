@@ -56,6 +56,8 @@ import { withTimeout } from '../../utils/withTimeout';
 import { CoachMarkTour, CoachMarkStep } from '../../components/CoachMarkTour';
 import { useCircleMoment } from '../../features/social/useCircleMoment';
 import { RecommendHomeCard } from '../../features/social/RecommendHomeCard';
+import { ComingUpRail } from '../../features/home/ComingUpRail';
+import { bookingsCountBadge, comingUpCards } from '../../features/home/comingUp';
 import { WhereIGoIntroSheet } from '../../features/social/WhereIGoIntroSheet';
 import { semanticColors } from '../../features/maintenance/ui';
 import { tabBarSpotlightRect } from '../../components/IslandPillTabBar';
@@ -234,7 +236,7 @@ export default function HomeScreen() {
   // spotlights the floating tab bar by absolute coordinates, so a stale screen
   // size puts the highlight in the wrong place.
   const { width: screenW, height: screenH } = useWindowDimensions();
-  const { bookings } = useBooking();
+  const { bookings, upcomingBookings } = useBooking();
   const { user } = useAuth();
   const { bookmarkedIds, loadBookmarks } = useBookmarkStore();
   const insets = useSafeAreaInsets();
@@ -1161,6 +1163,16 @@ export default function HomeScreen() {
     navigation.navigate('Bookings');
   }, [navigation]);
 
+  // "Coming up" row + the count on the Bookings button: both from the same
+  // upcomingBookings the Bookings tab lists, so they always agree.
+  const comingUp = useMemo(() => comingUpCards(upcomingBookings, new Date()), [upcomingBookings]);
+  const upcomingCount = upcomingBookings.length;
+  const bookingsCount = bookingsCountBadge(upcomingCount);
+  const openComingUpBooking = useCallback((bookingId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigation.navigate('Bookings', { openBookingId: bookingId });
+  }, [navigation]);
+
   // In HomeScreen.tsx
   const navigateToBookmarks = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1416,8 +1428,17 @@ export default function HomeScreen() {
               style={[styles.bookingsChip, { backgroundColor: P.accent }]}
               onPress={navigateToBookings}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={bookingsCount ? trp('discover.home.bookingsA11y', upcomingCount) : tr('discover.home.bookings')}
             >
               <Text style={[styles.bookingsChipText, { color: P.onAccent }]}>{tr('discover.home.bookings')}</Text>
+              {bookingsCount && (
+                // Blue-grey on the plum chip in light mode; in dark mode the
+                // chip itself is blue-grey, so the bubble flips to navy.
+                <View style={[styles.bookingsCountBadge, { backgroundColor: isDarkMode ? P.onAccent : P.secondary, borderColor: P.bg }]}>
+                  <Text style={[styles.bookingsCountText, { color: P.accent }]}>{bookingsCount}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -1436,6 +1457,19 @@ export default function HomeScreen() {
             P={P}
             errorColour={semanticColors(isDarkMode).bad}
           />
+        )}
+
+        {/* Coming up: the client's next bookings, soonest first (features/home/comingUp.ts). */}
+        {!selectedService && comingUp.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.comingUp')}</Text>
+              <TouchableOpacity onPress={navigateToBookings} activeOpacity={0.7}>
+                <Text style={[styles.viewAll, { color: P.sub }]}>{tr('discover.home.viewAll')}</Text>
+              </TouchableOpacity>
+            </View>
+            <ComingUpRail cards={comingUp} onCardPress={openComingUpBooking} P={P} />
+          </View>
         )}
 
         {/* § config-driven — see src/config/homeSections.ts (id: 'your-providers') */}
@@ -2299,6 +2333,22 @@ const styles = StyleSheet.create({
   bookingsChipText: {
     fontSize: 13,
     fontWeight: '600',
+  },
+  bookingsCountBadge: {
+    position: 'absolute',
+    top: -8,
+    right: -6,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bookingsCountText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
   notificationBadge: {
     position: 'absolute',
