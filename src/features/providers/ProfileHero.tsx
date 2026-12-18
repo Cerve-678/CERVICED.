@@ -1981,8 +1981,8 @@ function ProfileHeroLayoutBody({
       );
 
     case "glazeTop":
-      // Glaze: the name huge as a soft glossy wordmark, their photo as an
-      // arch in front of it, the next free time on a white pill and a
+      // Glaze: the name huge as a soft glossy wordmark, their cut-out (when
+      // they have one) at its foot, the next free time on a white pill and a
       // dripping Book now (heroes/GlazeHero).
       return (
         <GlazeHero
@@ -1991,8 +1991,6 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           page={sheetColour ?? cardColour}
-          photoUri={photoUris?.[0]}
-          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           next={glazeNext}
           cutoutUri={portraitUri}

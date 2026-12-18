@@ -8,7 +8,7 @@
 // opens in its own colours) and every part sits on a soft rounded card.
 //
 // The top (hero 'glazeTop'): their name as a giant soft wordmark tinted from
-// their colour, their photo in an arch in front of it, a floating white pill
+// their colour, their cut-out (when they've added one) standing at its foot, a floating white pill
 // with their next free time (the reference's "just landed" product), what
 // they do and where, and a Book now pill that drips. Titles (heading
 // 'glazeTitle') are thin and sentence case, a word in italic. The menu
@@ -33,14 +33,12 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
-import { LinearGradient as Fade } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText, TSpan } from "react-native-svg";
-import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
-import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { aboutPreview } from "../aboutPreview";
@@ -275,6 +273,10 @@ export interface GlazeNext {
   onPress?: (() => void) | undefined;
 }
 
+/** The next free pill's width, and the row it takes when there's no cut-out. */
+const NEXT_WIDTH = 186;
+const NEXT_ROW = 74;
+
 /** How tall the top stands for its width: the reference's 390 × 470. */
 const HERO_SHARE = 470 / 390;
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
@@ -286,9 +288,7 @@ export function GlazeHero({
   location,
   accent,
   page,
-  photoUri,
   cutoutUri = null,
-  onOpenPhoto,
   onBookNow,
   next,
   tick,
@@ -301,12 +301,10 @@ export function GlazeHero({
   accent: string;
   /** The page colour the top sits on. */
   page: string;
-  /** Their top photo, melting into the page when there's no cut-out. */
-  photoUri: string | null | undefined;
   /** Their cut-out (a see-through PNG of them, from Branding → A cut-out of
-   *  you), standing in front of the name with nothing round it. */
+   *  you), standing in front of the foot of the name with nothing round it.
+   *  Without one the top is the name alone: no photo goes over it. */
   cutoutUri?: string | null | undefined;
-  onOpenPhoto?: (() => void) | undefined;
   /** Book now: jumps to the menu. Left out for a link-only provider. */
   onBookNow?: (() => void) | undefined;
   next: GlazeNext | null;
@@ -322,15 +320,12 @@ export function GlazeHero({
   const type = width > 0 ? glazeWordType(word, width - 12, width * WORD_MAX_SHARE) : null;
   const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
   const cutout = glazeCutout(cutoutUri);
-  const picture = !!(cutout || photoUri);
-  const height = picture ? Math.round(width * HERO_SHARE) : wordHeight + 190;
-  // A cut-out's head rises into the name, as the reference's model's does; a
-  // photo starts lower, its top melting into the name's middle.
-  const cutoutTop = Math.round(18 + wordHeight * 0.12);
-  // On a name over two lines it starts lower, so its second line still shows.
-  const photoTop = Math.round(18 + wordHeight * ((type?.lines.length ?? 1) > 1 ? 0.58 : 0.4));
-  const clear = withAlpha(page, 0);
-  const ease = (alpha: number) => withAlpha(page, alpha);
+  // With no cut-out the next free time gets its own row under the name, so it
+  // never sits on what they do and Book now.
+  const height = cutout ? Math.round(width * HERO_SHARE) : wordHeight + 190 + (next ? NEXT_ROW : 0);
+  // The cut-out's head comes up to the foot of the name, as the reference's
+  // model does, so the name always reads above and beside it.
+  const cutoutTop = Math.round(18 + wordHeight * 0.62);
   return (
     <View style={styles.wrap}>
       <View style={[styles.stage, width > 0 && { height }]} onLayout={onLayout}>
@@ -338,44 +333,15 @@ export function GlazeHero({
           {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
         {cutout && width > 0 ? (
-          <TouchableOpacity
-            activeOpacity={0.95}
-            disabled={!onOpenPhoto}
-            onPress={onOpenPhoto}
-            accessibilityRole="imagebutton"
+          <View
+            accessible
+            accessibilityRole="image"
             accessibilityLabel={name}
-            style={[styles.cutout, { top: cutoutTop, left: width * 0.04, right: width * 0.04 }]}
+            pointerEvents="none"
+            style={[styles.cutout, { top: cutoutTop, left: width * 0.14, right: width * 0.14 }]}
           >
             <Image source={{ uri: cutout }} style={StyleSheet.absoluteFill} contentFit="contain" contentPosition="bottom" transition={0} recyclingKey={cutout} />
-          </TouchableOpacity>
-        ) : photoUri && width > 0 ? (
-          <TouchableOpacity
-            activeOpacity={0.95}
-            disabled={!onOpenPhoto}
-            onPress={onOpenPhoto}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={tr("discover.page.featuredWork", { name })}
-            style={[styles.melt, { top: photoTop, left: width * 0.1, right: width * 0.1 }]}
-          >
-            <HeroPhoto uri={photoUri} />
-            {/* Melting into the page at its sides and top, and a little at its foot. */}
-            <Fade
-              colors={[page, ease(0.6), ease(0.15), clear, clear, ease(0.15), ease(0.6), page]}
-              locations={[0, 0.07, 0.16, 0.24, 0.76, 0.84, 0.93, 1]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-            <Fade
-              colors={[page, ease(0.55), ease(0.12), clear, clear, ease(0.35), page]}
-              locations={[0, 0.1, 0.22, 0.32, 0.86, 0.95, 1]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-          </TouchableOpacity>
+          </View>
         ) : null}
         {next ? (
           <TouchableOpacity
@@ -384,7 +350,7 @@ export function GlazeHero({
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={`${tr("discover.page.glazeNextFree")}: ${next.when}. ${next.service}`}
-            style={[styles.next, { backgroundColor: colours.white }]}
+            style={[styles.next, !cutout && width > 0 && { top: Math.round(18 + wordHeight + 16), bottom: undefined, left: Math.round((width - NEXT_WIDTH) / 2) }, { backgroundColor: colours.white }]}
           >
             <View style={[styles.nextThumb, { backgroundColor: colours.tile }]}>
               {next.uri ? <Image source={{ uri: next.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
@@ -396,12 +362,12 @@ export function GlazeHero({
             </View>
           </TouchableOpacity>
         ) : null}
-        <View style={[styles.side, !picture && styles.sideAlone]}>
+        <View style={[styles.side, !cutout && styles.sideAlone]}>
           {tick ? <View style={styles.tick}>{tick}</View> : null}
           {tagline ? (
             // On a soft chip, as the reference's floating labels, so it reads where it crosses the photo.
-            <View style={[styles.taglineChip, { backgroundColor: colours.card }, !picture && styles.taglineChipAlone]}>
-              <Text style={[styles.tagline, { color: colours.ink }, !picture && styles.taglineAlone]}>{tagline}</Text>
+            <View style={[styles.taglineChip, { backgroundColor: colours.card }, !cutout && styles.taglineChipAlone]}>
+              <Text style={[styles.tagline, { color: colours.ink }, !cutout && styles.taglineAlone]}>{tagline}</Text>
             </View>
           ) : null}
           {onBookNow ? (
@@ -1100,9 +1066,8 @@ const styles = StyleSheet.create({
   stage: { width: "100%", minHeight: 240 },
   word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
   cutout: { position: "absolute", bottom: 0 },
-  melt: { position: "absolute", bottom: 0, overflow: "hidden" },
   next: {
-    position: "absolute", left: 14, bottom: 26, width: 186, flexDirection: "row", alignItems: "center", gap: 9,
+    position: "absolute", left: 14, bottom: 26, width: NEXT_WIDTH, flexDirection: "row", alignItems: "center", gap: 9,
     paddingVertical: 7, paddingLeft: 7, paddingRight: 12, borderRadius: 999,
     shadowColor: "#501428", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.16, shadowRadius: 12, elevation: 4,
   },
@@ -1112,7 +1077,7 @@ const styles = StyleSheet.create({
   nextWhen: { fontFamily: GLAZE_MEDIUM, fontSize: 12.5, lineHeight: 19 },
   nextService: { fontFamily: GLAZE_LIGHT, fontSize: 12, lineHeight: 18 },
   side: { position: "absolute", right: 16, bottom: 30, width: 150, alignItems: "flex-end" },
-  sideAlone: { left: 16, width: undefined, alignItems: "center" },
+  sideAlone: { left: 16, width: "auto", alignItems: "center" },
   tick: { marginBottom: 6 },
   tagline: { fontFamily: GLAZE_REGULAR, fontSize: 15, lineHeight: 22, textAlign: "right", marginBottom: 0 },
   taglineChip: { alignSelf: "flex-end", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 12 },
