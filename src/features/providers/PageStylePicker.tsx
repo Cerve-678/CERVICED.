@@ -21,6 +21,7 @@ import { maisonColours } from './heroes/MaisonHero';
 import { tonalColours } from './heroes/TonalHero';
 import { glazeColours } from './heroes/GlazeHero';
 import { plushColours } from './heroes/PlushHero';
+import { afterDarkColours } from './heroes/AfterDarkHero';
 import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
@@ -226,6 +227,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   tonal: { text: 'the menu' },
   glaze: { text: 'The menu' },
   plush: { lead: 'Booking', text: 'policies' },
+  afterDark: { lead: 'Booking', text: 'Policy' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -467,6 +469,16 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <>
             <View style={[mini.archFrame, { backgroundColor: withAlpha(accent, 0.18) }]}>
+              <View style={[mini.archFramePhoto, { backgroundColor: photoFill }]} />
+            </View>
+            <View style={[mini.bar, { backgroundColor: line }]} />
+          </>
+        );
+      case 'afterDarkArches':
+        // After Dark: the same arches as fine outlines in the ink.
+        return (
+          <>
+            <View style={[mini.archFrame, { backgroundColor: 'transparent', borderWidth: 1, borderColor: withAlpha(ink, 0.35) }]}>
               <View style={[mini.archFramePhoto, { backgroundColor: photoFill }]} />
             </View>
             <View style={[mini.bar, { backgroundColor: line }]} />
@@ -980,6 +992,16 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'tonalLower':
         // Tonal: bold lowercase, centred.
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'afterDarkPair': {
+        // After Dark: a serif word beside a glowing script one.
+        const dark = afterDarkColours(accent, sheet);
+        return (
+          <View style={mini.afterDarkTitle}>
+            <Text style={[mini.afterDarkSerif, { color: ink }]} numberOfLines={1}>{(heading.lead ?? '').toUpperCase()}</Text>
+            <Text style={[mini.afterDarkScript, { color: dark.script, textShadowColor: dark.glow }]} numberOfLines={1}>{heading.text}</Text>
+          </View>
+        );
+      }
       case 'plushPair':
         // Plush: light spaced capitals, the last word in their colour.
         return (
@@ -1341,7 +1363,7 @@ export const MiniProfile = React.memo(function MiniProfile({
     const el = card(key);
     if (!serviceInside || !React.isValidElement<{ style?: unknown; children?: React.ReactNode }>(el)) return el;
     return React.cloneElement(el, {
-      style: [el.props.style, mini.layoutCard, (style.serviceLayout === 'tiles' || style.serviceLayout === 'archTiles') && mini.tileCard],
+      style: [el.props.style, mini.layoutCard, (style.serviceLayout === 'tiles' || style.serviceLayout === 'archTiles' || style.serviceLayout === 'afterDarkArches') && mini.tileCard],
       children: serviceInside,
     });
   };
@@ -1441,6 +1463,12 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={[mini.tonalHeroPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
               <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
             </View>
+          </View>
+        ) : style.hero === 'afterDarkTop' ? (
+          // After Dark: a dark photo fading into the page, serif capitals over a glowing script.
+          <View style={[mini.afterDarkHero, { backgroundColor: withAlpha(ink, 0.14) }]}>
+            <Text style={[mini.afterDarkLead, { color: ink }]} numberOfLines={1}>BY</Text>
+            <Text style={[mini.afterDarkName, { color: afterDarkColours(accent, sheet).script, textShadowColor: afterDarkColours(accent, sheet).glow }]} numberOfLines={1}>Name</Text>
           </View>
         ) : style.hero === 'plushTop' ? (
           // Plush: the first word big and soft in their colour, the rest in light spaced capitals.
@@ -2303,6 +2331,12 @@ const mini = StyleSheet.create({
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  afterDarkTitle: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
+  afterDarkSerif: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, lineHeight: 15, letterSpacing: 0.6 },
+  afterDarkScript: { fontFamily: 'Allura-Regular', fontSize: 16, lineHeight: 20, paddingHorizontal: 2, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 4 },
+  afterDarkHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center' },
+  afterDarkLead: { fontFamily: 'CormorantGaramond-Light', fontSize: 10, lineHeight: 13, letterSpacing: 1.5 },
+  afterDarkName: { fontFamily: 'Allura-Regular', fontSize: 26, lineHeight: 34, paddingHorizontal: 4, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
   plushPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
   plushPill: { width: '47%', height: 11, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   plushTitle: { fontFamily: 'Jost-Light', fontSize: 11, lineHeight: 16, letterSpacing: 0.8, textAlign: 'center' },

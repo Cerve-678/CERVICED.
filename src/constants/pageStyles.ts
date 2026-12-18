@@ -129,6 +129,8 @@ export type PageStyleKey =
   // 2026-12-17, from the pink haircare shop page the owner sent.
   | 'glaze'
   | 'plush'
+  // 2026-12-18, round four (Noir was taken).
+  | 'afterDark'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -200,6 +202,7 @@ export type PageHeading =
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
+  | 'afterDarkPair' // a light serif word beside a glowing script one ("BOOKING Policy"), centred (After Dark)
   | 'plushPair' // light spaced capitals, the last word in their colour ("BOOKING POLICIES") (Plush)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
   | 'blushCaps' // heavy capitals in their colour with a soft white glow, centred; Policies has none, each policy carrying its own (Blush)
@@ -292,6 +295,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'reelCross' // two across, an icon over the name in small capitals and the words under it, split by lines of their colour (Reel)
   | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
+  | 'afterDarkGrid' // two across, split by fine rules, each icon in a fine circle over its name and its words in small capitals, over one of their photos faded into the page (After Dark)
   | 'plushCells' // boxed cells three across, each with its icon in a small square of their colour (Plush)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
   | 'blushPaper' // each policy under its own glowing title on torn watercolour paper, three across (Blush)
@@ -393,6 +397,7 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their photo as an arch standing in front of it, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
   | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
   | 'blushSlides' // a soft block of their colour with the name as a wordmark, and slides they swipe: WELCOME huge in white over what they do, the name and area, each photo (Blush)
@@ -565,6 +570,12 @@ export interface PageStyle {
    *  their own short lists as numbered pills; and "Tag me" with a fur heart at
    *  the foot (Plush). */
   plushPage?: boolean;
+  /** About as "INTRODUCING YOUR" and what they do in a glowing script beside
+   *  two of their photos as taped prints; hours and contact as two columns
+   *  split by a fine rule; the policies over one of their photos faded into
+   *  the page; Storefront's arches as fine outlines; and a taped photo beside
+   *  a glowing "Tag me" at the foot (After Dark). */
+  afterDarkPage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
    *  colour; their own short lists as outlined pills; and "Thank you for
@@ -630,6 +641,7 @@ export type ServiceLayout =
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
+  | 'afterDarkArches' // Storefront's arches drawn as fine outlines in the ink, the name in serif capitals over its length and price (After Dark)
   | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
   | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
   | 'contents'  // a contents page: the number in a heavy serif in the accent, the name, its length and price in italic, a boxed Book (Cover Story)
@@ -714,6 +726,7 @@ export type ButtonShape =
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'reelPill' // an outlined pill in their colour, BOOK in heavy spaced capitals (Reel)
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
+  | 'afterDarkLine' // BOOK in small spaced capitals over a fine line in the ink (After Dark)
   | 'plushLink' // a small BOOK in spaced capitals, underlined (Plush)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
   | 'cocoaTab' // a small cream box with softly rounded corners, BOOK in heavy spaced capitals in cocoa (Cocoa)
@@ -1546,6 +1559,18 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: a soft pink page with a deep berry ink.
     ownColours: { backdrop: '#F6DDE3', card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' },
   },
+  // After Dark (owner 2026-12-17, round four, after the dark "LASHED by …"
+  // Acuity page with a glowing script name): built from its Noir mockup
+  // (heroes/AfterDarkHero). Noir was taken, so After Dark.
+  {
+    key: 'afterDark', name: 'After Dark', description: 'Your photo across the top fading to black, your name in a glowing script, your About beside two taped prints, and your services in fine arches',
+    heading: 'afterDarkPair', cards: 'open', policies: 'afterDarkGrid', logo: 'circle',
+    hero: 'afterDarkTop', aboutInHero: false, barePage: true, photoLayout: 'taped',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine', afterDarkPage: true,
+    // The page it's after: near-black with a warm white glow.
+    ownColours: { backdrop: '#0A0909', card: '#0A0909', accent: '#FFF4E8', sheet: '#0A0909' },
+  },
   // Plush (owner 2026-12-17, round four, after the "LASHED by …" Acuity page
   // in fur lettering on black): built from its mockup (heroes/PlushHero).
   {
@@ -1612,6 +1637,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'glazeTop': return 1; // Glaze's arch in front of the name
     case 'reelTop': return 2; // Reel's two frames of film
+    case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
@@ -1656,6 +1682,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
     case 'glazeTop': return 0.64 / 0.68; // Glaze's arch, the middle of the page
     case 'reelTop': return 92 / 148; // Reel's frames of film
+    case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'blushSlides': return 1; // Blush's square photos
     case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one
