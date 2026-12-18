@@ -1010,6 +1010,7 @@ export function ProfileStylePreview({
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
+            portraitUri={portraitUri}
             sectionTitles={sectionTitles}
             pickedNameFont={pickedNameFont(pageStyle, brandFont)}
             name={name}
