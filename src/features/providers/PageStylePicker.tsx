@@ -20,6 +20,7 @@ import { signpostColours } from './heroes/SignpostHero';
 import { maisonColours } from './heroes/MaisonHero';
 import { tonalColours } from './heroes/TonalHero';
 import { glazeColours } from './heroes/GlazeHero';
+import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
@@ -223,6 +224,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   glaze: { text: 'The menu' },
+  reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -541,6 +543,23 @@ export const MiniProfile = React.memo(function MiniProfile({
                 </View>
               ))}
             </View>
+          </View>
+        );
+      }
+      case 'reelRows': {
+        // Reel: heavy caps over a small line, a fine rule, an outlined pill in their colour.
+        const reel = reelColours(accent, sheet);
+        return (
+          <View style={{ gap: 3 }}>
+            {[0, 1].map(i => (
+              <View key={i} style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.15), paddingBottom: 3 }]}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={[mini.bar, { width: '55%', height: 5, backgroundColor: ink }]} />
+                  <View style={[mini.bar, { width: '35%', backgroundColor: withAlpha(ink, 0.4) }]} />
+                </View>
+                <View style={[mini.reelBook, { borderColor: reel.script }]} />
+              </View>
+            ))}
           </View>
         );
       }
@@ -946,6 +965,14 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'tonalLower':
         // Tonal: bold lowercase, centred.
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'reelPair':
+        // Reel: a big script word in their colour over heavy capitals.
+        return (
+          <View style={mini.reelTitle}>
+            <Text style={[mini.reelTitleScript, { color: reelColours(accent, sheet).script }]}>{heading.lead}</Text>
+            <Text style={[mini.reelTitleCaps, { color: ink }]}>{heading.text}</Text>
+          </View>
+        );
       case 'glazeTitle':
         // Glaze: light geometric type on the left.
         return <Text style={[mini.glazeTitle, { color: glazeColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1390,6 +1417,18 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.tonalPhotoCard, { backgroundColor: tonalColours(accent, sheet).card }]}>
               <View style={[mini.tonalHeroPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
               <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
+            </View>
+          </View>
+        ) : style.hero === 'reelTop' ? (
+          // Reel: the first word in script with heavy caps under it, a strip of film down the right edge.
+          <View style={mini.reelHero}>
+            <View style={mini.reelWords}>
+              <Text style={[mini.reelScript, { color: reelColours(accent, sheet).script }]} numberOfLines={1}>Name</Text>
+              <Text style={[mini.reelCaps, { color: ink }]} numberOfLines={1}>BY YOU</Text>
+            </View>
+            <View style={[mini.reelFilm, { backgroundColor: reelColours(accent, sheet).film }]}>
+              <View style={[mini.reelFrame, { backgroundColor: blend(accent, '#FFFFFF', 0.55) }]} />
+              <View style={[mini.reelFrame, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
             </View>
           </View>
         ) : style.hero === 'glazeTop' ? (
@@ -2235,6 +2274,16 @@ const mini = StyleSheet.create({
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  reelBook: { width: 22, height: 9, borderRadius: 5, borderWidth: 1, marginLeft: 6 },
+  reelTitle: { alignItems: 'center' },
+  reelTitleScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 30, marginBottom: -12, paddingHorizontal: 8 },
+  reelTitleCaps: { fontFamily: 'Montserrat-ExtraBold', fontSize: 10, lineHeight: 13 },
+  reelHero: { alignSelf: 'stretch', flexDirection: 'row', height: 60, paddingLeft: 10 },
+  reelWords: { flex: 1, justifyContent: 'center' },
+  reelScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 30, lineHeight: 40, paddingHorizontal: 6, marginHorizontal: -6 },
+  reelCaps: { fontFamily: 'Montserrat-ExtraBold', fontSize: 8, lineHeight: 10, marginLeft: 14, marginTop: -6 },
+  reelFilm: { width: 30, height: 64, marginTop: -4, paddingVertical: 4, alignItems: 'center', gap: 3, transform: [{ rotate: '1.5deg' }] },
+  reelFrame: { width: 20, height: 26 },
   glazePanel: { borderRadius: 6, borderWidth: 1, padding: 4, gap: 4 },
   glazeTabs: { flexDirection: 'row', gap: 4 },
   glazeCards: { flexDirection: 'row', gap: 3 },

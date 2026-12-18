@@ -50,6 +50,7 @@ import { NeonHero } from "./heroes/NeonHero";
 import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
+import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
 import { BentoHero } from "./heroes/BentoHero";
@@ -2046,6 +2047,26 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "reelTop":
+      // Reel: the first word huge in script with a paper plane, the rest in
+      // heavy caps, a strip of film with two photos down the right edge
+      // (heroes/ReelHero).
+      return (
+        <ReelHero
+          name={name}
+          location={location}
+          heroText={heroText}
+          heroSub={heroSub}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUris={photoUris ?? []}
+          onOpenPhoto={onOpenHeroPhoto}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(96)}
         />
       );
 
