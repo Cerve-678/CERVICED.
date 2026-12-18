@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/collection-folder-materials (20261218120000_explore_collections_materials), 2026-12-18
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-18 (collection folder materials)
+
+20261218120000_explore_collections_materials.sql: widens `explore_collections_color_check` from pink/blue/green to also accept `dalmatian`, `cow`, `zebra` and `croc` (the folder materials, #1255). Nothing else changes: the column keeps its `'pink'` default and the `GRANT UPDATE (name, color)`. Live max `20261217130000` when written and re-checked immediately before; no open PR holds a migration above it. A forced-rollback dry run on live first (check rebuilt and validated, live unchanged), and the CI Database job passed `supabase/tests/database/explore_collections_materials.sql` on the branch. Applied on the owner's "merge when done" via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; file md5 `6fb43087…`. Verified live: ledger at 20261218120000 (live max), check lists the seven and is validated, the 12 existing folders all pastels, authenticated can still update `color`. Lock released.
 
 ### APPLIED 2026-12-17 (own section names)
 
