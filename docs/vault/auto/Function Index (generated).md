@@ -5,7 +5,7 @@
 
 #generated
 
-**5508 functions** across **824 files**.
+**5509 functions** across **824 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -218,7 +218,7 @@
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
 
 ### `src/features/loyalty/` (7)
-- `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · refresh · stamp
+- `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · loadDesign · refresh · stamp
 - `ClientLoyaltySection.tsx` — addStamp · **ClientLoyaltySection** · formatDay · markGiven · refresh
 - `loyaltyCardForm.ts` — money · **validateLoyaltyCardForm**
 - `LoyaltyCardHowItWorks.tsx` — **LoyaltyCardHowItWorks** · pop · renderStage · stampTimes · tag
