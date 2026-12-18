@@ -5,7 +5,7 @@
 
 #generated
 
-**5549 functions** across **837 files**.
+**5554 functions** across **837 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -572,7 +572,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
@@ -637,7 +637,7 @@
 - `ImageLoader.ts` — **useImageLoader**
 - `notificationTapHandler.ts` — **handleNotificationTap** · openNotifications
 - `providerClaimService.ts` — **clearPendingClaim** · **displayHandle** · **getLatestClaim** · **getPendingClaim** · **getUnclaimedProviderDetail** · **isClaimGuardError** · **isClaimWorthShowing** · **loadListingClaim** · **mapProviderClaim** · **parsePendingClaim** · **requestClaim** · **savePendingClaim** · **searchUnclaimedProviders**
-- `providerRegistrationService.ts` — fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **pngHasAlpha** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
+- `providerRegistrationService.ts` — fitCutoutUnderLimit · fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · **heifHasAlpha** · **imageHasAlpha** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **pngHasAlpha** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
 - `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**
