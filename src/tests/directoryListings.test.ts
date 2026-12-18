@@ -293,8 +293,18 @@ describe('listingMatchScore (Search orders listings best match first)', () => {
   const score = (name: string, specialities: string[], query: string) =>
     listingMatchScore(name, specialities, listingQueryTerms(query)!);
   it('puts a listing whose name holds the whole search first', () => {
-    expect(score('24lookss', [], '24looks')).toBe(100);
+    expect(score('24lookss', [], '24looks')).toBeGreaterThanOrEqual(100);
     expect(score('Lash Lounge', ['Russian volume'], '@24looks')).toBe(0);
+  });
+  it('puts a name that starts with a short search above ones that only hold it', () => {
+    // What "mz" brings back live: mzparlour came last when these sorted A to Z.
+    const names = ['amzhairuk', 'annienimz', 'donebydemz', 'Hair by Amzz', 'mzparlour'];
+    const terms = listingQueryTerms('mz')!;
+    const ranked = [...names].sort((a, b) => listingMatchScore(b, [], terms) - listingMatchScore(a, [], terms));
+    expect(ranked[0]).toBe('mzparlour');
+    expect(score('mzparlour', [], 'mzparlour')).toBeGreaterThan(score('mzparlour', [], 'mz'));
+    // Any name match still beats sharing every service word.
+    expect(score('donebydemz', [], 'mz')).toBeGreaterThan(score('Lash Lounge', ['Russian volume'], 'russian volume'));
   });
   it('counts the service words a listing shares, not the trade word', () => {
     expect(score('Lash Lounge', ['Russian volume', 'Classic lashes'], 'russian volume lashes in manchester')).toBe(2);

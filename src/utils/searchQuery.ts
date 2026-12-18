@@ -339,3 +339,27 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
     maxPrice,
   };
 }
+
+/** Lower case, accents off, spaces and punctuation gone: "Amélie's Nails" → "ameliesnails". */
+function plainLetters(s: string): string {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+/**
+ * How well a business name fits what was typed, for putting the one being
+ * looked for first: 3 the whole name, 2 the name or one of its words starts
+ * with it ("mz" → mzparlour, "amz" → Hair by Amzz), 1 it's somewhere inside
+ * the name (donebydemz), 0 not at all. Spaces, "@", punctuation and accents
+ * don't count, so "face by jen" fits FacebyJen. Short searches are where this
+ * matters most: two letters match a lot of names, and A to Z would bury the
+ * one that starts with them.
+ */
+export function nameMatchTier(name: string, typed: string): 0 | 1 | 2 | 3 {
+  const q = plainLetters(typed).replace(/[^a-z0-9]+/g, '');
+  if (!q) return 0;
+  const plainName = plainLetters(name);
+  const compactName = plainName.replace(/[^a-z0-9]+/g, '');
+  if (compactName === q) return 3;
+  if (compactName.startsWith(q) || plainName.split(/[^a-z0-9]+/).some(w => w.startsWith(q))) return 2;
+  return compactName.includes(q) ? 1 : 0;
+}

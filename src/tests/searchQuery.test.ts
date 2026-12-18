@@ -1,4 +1,4 @@
-import { buildLocationTerms, parseSearchQuery } from '../utils/searchQuery';
+import { buildLocationTerms, nameMatchTier, parseSearchQuery } from '../utils/searchQuery';
 
 describe('search intent', () => {
   it('separates service alternatives from a complete location', () => {
@@ -120,5 +120,23 @@ describe('search intent', () => {
   it('knows a city by its everyday name', () => {
     expect(parseSearchQuery('lashes newcastle')).toMatchObject({ serviceTerms: ['lashes'], locationPhrase: 'newcastle' });
     expect(parseSearchQuery('nails stoke')).toMatchObject({ serviceTerms: ['nails'], locationPhrase: 'stoke' });
+  });
+});
+
+describe('nameMatchTier (the name being looked for comes first)', () => {
+  it('ranks the whole name, then a start, then anywhere inside', () => {
+    expect(nameMatchTier('mzparlour', 'mzparlour')).toBe(3);
+    expect(nameMatchTier('mzparlour', 'mz')).toBe(2);
+    expect(nameMatchTier('Hair by Amzz', 'amz')).toBe(2);
+    expect(nameMatchTier('donebydemz', 'mz')).toBe(1);
+    expect(nameMatchTier('Lash Lounge', 'mz')).toBe(0);
+  });
+  it('ignores spaces, "@", punctuation, case and accents', () => {
+    expect(nameMatchTier('FacebyJen', 'face by jen')).toBe(3);
+    expect(nameMatchTier('mzparlour', '@MZ')).toBe(2);
+    expect(nameMatchTier("Amélie's Nails", 'amelie')).toBe(2);
+  });
+  it('has nothing to match when nothing was typed', () => {
+    expect(nameMatchTier('mzparlour', ' @ ')).toBe(0);
   });
 });

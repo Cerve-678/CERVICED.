@@ -5,7 +5,7 @@ import { overridesFromDate } from "../../utils/dateUtils";
 import { supabase } from "../../lib/supabase";
 import type { DbProvider, DbProviderAvailability, DbProviderAvailabilityOverride, DbProviderAvailabilityWindow, DbProviderBlockedDate, LogoFraming, ProviderBookingMode, ProviderWithServices, PublicProviderSummary } from "../../types/database";
 import { logger } from "../../utils/logger";
-import { categoryKeywords, parseSearchQuery, textNamesCategory } from "../../utils/searchQuery";
+import { categoryKeywords, nameMatchTier, parseSearchQuery, textNamesCategory } from "../../utils/searchQuery";
 import { BoundedTtlCache } from "../../utils/boundedTtlCache";
 import { isProviderProfileUuid } from "../../utils/providerProfileLink";
 import { isReleaseTime } from "../../utils/bookingHorizon";
@@ -681,6 +681,9 @@ export async function searchProvidersAndServices(
     const name = provider.display_name.toLowerCase();
     const compactName = name.replace(/\s+/g, "");
     if (normalizedQuery && (name === normalizedQuery || compactName === compactQuery)) return 4;
+    // A name (or one of its words) starting with the search before one only
+    // holding it, so "mz" puts Mz Beauty above Amzz Hair.
+    if (normalizedQuery && nameMatchTier(provider.display_name, normalizedQuery) >= 2) return 3.5;
     if (normalizedQuery && (name.includes(normalizedQuery)
       || (compactQuery.length >= 5 && compactName.includes(compactQuery)))) return 3;
     const ranked = bestServiceRank.get(provider.id);

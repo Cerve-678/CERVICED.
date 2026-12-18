@@ -3,7 +3,7 @@ import { knownBookingSite } from '../bookings/externalBookings';
 import { filtersAllowLinkOnly, type LinkOnlyFilterInput } from './linkOnlySearch';
 import { ALL_SERVICE_TYPE_OPTS } from '../business-details/options';
 import { tr } from '../../i18n/translate';
-import { parseSearchQuery } from '../../utils/searchQuery';
+import { nameMatchTier, parseSearchQuery } from '../../utils/searchQuery';
 import { specialityWordLists, tokenize, tokensSimilar } from '../../utils/fuzzyMatch';
 
 /**
@@ -94,6 +94,9 @@ const TRADE_WORDS = new Set([
   'specialist', 'stylist', 'bar',
 ]);
 
+// Far above any count of shared service words, so a name match always leads.
+const NAME_MATCH_SCORE = { 1: 100, 2: 110, 3: 120 } as const;
+
 export function listingQueryTerms(query: string): ListingQueryTerms | null {
   const typed = query.trim();
   if (!typed) return null;
@@ -104,14 +107,16 @@ export function listingQueryTerms(query: string): ListingQueryTerms | null {
 
 /**
  * How well a listing fits what was typed, for ordering Search's listings best
- * first instead of A to Z: its name holding the whole search ("24looks" for
- * 24lookss) beats everything, then one point per service word its name or
+ * first instead of A to Z: its name holding the whole search beats
+ * everything, the whole name first, then a name starting with it ("mz" →
+ * mzparlour, "24looks" → 24lookss), then one holding it anywhere
+ * (donebydemz); after that, one point per service word its name or
  * specialities share, allowing for plurals and small typos ("russain
  * volume" still finds Russian volume).
  */
 export function listingMatchScore(name: string, specialities: string[], terms: ListingQueryTerms): number {
-  const compactName = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  if (terms.compact.length >= 3 && compactName.includes(terms.compact)) return 100;
+  const tier = nameMatchTier(name, terms.compact);
+  if (tier) return NAME_MATCH_SCORE[tier];
   if (!terms.words.length) return 0;
   const hay = [name, ...specialities].flatMap(tokenize);
   return terms.words.filter(w => hay.some(h => tokensSimilar(h, w))).length;

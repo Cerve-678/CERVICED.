@@ -5,7 +5,7 @@
 
 #generated
 
-**5571 functions** across **839 files**.
+**5573 functions** across **839 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -776,7 +776,7 @@
 - `roundRobinMix.ts` — alternateCategories · arrange · freshFirst · **roundRobinMix**
 - `savedCarouselImageId.ts` — **savedCarouselImageId**
 - `scheduleIssues.ts` — add · durationToMinutes · emergencyIssue · **findScheduleIssues** · issue · **primaryIssue** · resolveSpan · toMinutes
-- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · endsWithPlace · fixCompassTypo · **knownPlaceTerms** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · takePrice · **textNamesCategory** · typoOfKeyword
+- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · endsWithPlace · fixCompassTypo · **knownPlaceTerms** · **nameMatchTier** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · plainLetters · takePrice · **textNamesCategory** · typoOfKeyword
 - `serviceFilterMatch.ts` — **candidateServices** · **hasServiceCriteria** · **priceRangeAcrossServices** · **serviceMatchesCriteria** · **serviceRange**
 - `serviceImageDraft.ts` — **normalizeServiceImages**
 - `shuffle.ts` — **shuffle** · **shuffleWithDifferentFirst**
