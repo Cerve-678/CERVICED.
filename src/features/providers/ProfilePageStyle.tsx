@@ -54,6 +54,7 @@ import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/To
 import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
 import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
+import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { ReelCross, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
@@ -796,6 +797,9 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "zebraScript":
+      // Zebra: a script, centred; Services' in heavy capitals.
+      return <ZebraTitle section={section} custom={custom} title={title} ink={ink} />;
     case "afterDarkPair":
       // After Dark: a serif word beside a glowing script one.
       return <AfterDarkTitle section={section} custom={custom} title={title} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
@@ -2130,6 +2134,11 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "zebraRows") {
+    // Zebra: an outlined row on paper, the outline in the ink.
+    const zebra = zebraColours(colours.accent, colours.sheet);
+    return { ...flat, backgroundColor: zebra.card, borderWidth: 1, borderColor: zebra.ink, borderRadius: 4, marginBottom: 8, elevation: 0 };
+  }
   if (style.serviceLayout === "afterDarkArches") {
     // After Dark: the arch is the frame, so the card is the bare page.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
@@ -2526,7 +2535,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2641,6 +2650,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "zebraBoxes") {
+    // Zebra: boxes two across, each icon on a small square of their colour.
+    return <ZebraBoxes rows={rows} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
   }
 
   if (layout === "afterDarkGrid") {
