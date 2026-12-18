@@ -58,6 +58,7 @@ import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } fro
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { PlushSteps, plushColours } from "./heroes/PlushHero";
+import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -1032,6 +1033,75 @@ export const ProviderPlushHoursContact = React.memo(function ProviderPlushHoursC
             row.label,
             row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
           ))}
+        </View>
+      </View>
+    </View>
+  );
+});
+
+/**
+ * After Dark (from the dark "LASHED by …" Acuity page, owner 2026-12-17):
+ * "Working hours" and "Find me" as two columns split by a fine rule, each
+ * title a serif word beside a glowing script one. The days and hours in
+ * small spaced capitals with a closed day as a chip in the ink; the area
+ * and the ways in as small capitals under "Find me".
+ */
+export const ProviderAfterDarkHoursContact = React.memo(function ProviderAfterDarkHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ways = contactRowsOf(contact);
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = <Text style={[styles.afterDarkWay, { color: colours.ink }]} numberOfLines={2}>{text.toUpperCase()}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    // Not a PageSection: each column brings its own title.
+    <View style={styles.afterDarkDuo}>
+      {runs.length > 0 ? (
+        <View style={[styles.afterDarkHours, { borderRightColor: colours.rule }]}>
+          <AfterDarkTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small align="left" />
+          {runs.map(run => (
+            <View key={run.label} style={styles.afterDarkRun}>
+              <Text style={[styles.afterDarkSmall, styles.afterDarkDays, { color: colours.ink }]}>{run.label.toUpperCase()}</Text>
+              {run.isOpen && run.hours ? (
+                <Text style={[styles.afterDarkSmall, { color: colours.ink }]}>{run.hours.toUpperCase()}</Text>
+              ) : (
+                <View style={[styles.afterDarkClosed, { backgroundColor: colours.ink }]}>
+                  <Text style={[styles.afterDarkSmall, styles.afterDarkClosedText, { color: colours.ground }]}>{tr('discover.profile.closed').toUpperCase()}</Text>
+                </View>
+              )}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={[styles.afterDarkContact, runs.length === 0 && styles.afterDarkContactAlone]}>
+        <AfterDarkTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small align="left" />
+        <View style={styles.afterDarkWays}>
+          {ways.map(row => way(
+            row.kind,
+            contactLineText(row),
+            row.label,
+            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+          ))}
+          {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
         </View>
       </View>
     </View>
@@ -2114,6 +2184,17 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  afterDarkDuo: { flexDirection: "row", marginBottom: 34 },
+  afterDarkHours: { flex: 1, paddingRight: 12, borderRightWidth: 1 },
+  afterDarkContact: { flex: 1, paddingLeft: 14 },
+  afterDarkContactAlone: { paddingLeft: 0 },
+  afterDarkRun: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 10 },
+  afterDarkSmall: { fontFamily: "Jost-Regular", fontSize: 9, lineHeight: 13, letterSpacing: 1 },
+  afterDarkDays: { flexShrink: 1 },
+  afterDarkClosed: { paddingHorizontal: 8, paddingVertical: 3 },
+  afterDarkClosedText: { fontFamily: "Jost-Medium" },
+  afterDarkWays: { gap: 8 },
+  afterDarkWay: { fontFamily: "Jost-Regular", fontSize: 9, lineHeight: 14, letterSpacing: 1 },
   plushDuo: { flexDirection: "row", borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 20, marginBottom: 34 },
   plushHours: { flex: 1, paddingRight: 14, borderRightWidth: 1, alignItems: "center" },
   plushContact: { flex: 1, paddingLeft: 16 },

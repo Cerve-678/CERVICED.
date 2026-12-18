@@ -78,6 +78,12 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'ownSections', 'services', 'additionalInfo'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
   }
+  if (style.afterDarkPage) {
+    // After Dark, as its mockup: About, the hours and contact, the policies
+    // over their photo, the services, then the rest.
+    const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'services'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
   if (style.plushPage) {
     // Plush, as its mockup: About, the hours and contact, the services, the
     // policies, their own short lists ("Before your appointment"), the

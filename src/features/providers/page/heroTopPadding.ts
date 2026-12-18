@@ -52,6 +52,7 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
   "cocoaTorn",        // Cocoa: its photo runs out to the sides
   "bulletinTop",      // Bulletin: the name at the left edge, very big
   "reelTop",          // Reel: its strip of film at the right edge
+  "afterDarkTop",     // After Dark: its photo runs out to the sides
   "blushSlides",      // Blush: its block of colour runs out to the sides
 ]);
 

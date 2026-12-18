@@ -53,6 +53,7 @@ import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
+import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ReelCross, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
@@ -795,6 +796,9 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "afterDarkPair":
+      // After Dark: a serif word beside a glowing script one.
+      return <AfterDarkTitle section={section} custom={custom} title={title} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
     case "plushPair":
       // Plush: light spaced capitals, the last word in their colour.
       return <PlushTitle section={section} custom={custom} title={title} ink={ink} accent={isSolidHex(palette.accent) && isSolidHex(palette.background) ? plushColours(palette.accent, palette.background).text : accent} />;
@@ -2126,6 +2130,10 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "afterDarkArches") {
+    // After Dark: the arch is the frame, so the card is the bare page.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "plushPills") {
     // Plush: a rounded pill, filled in their colour or outlined in turn (plushServiceSurface, by index).
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 28, marginBottom: 0, elevation: 0 };
@@ -2518,7 +2526,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2633,6 +2641,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "afterDarkGrid") {
+    // After Dark: two across, split by fine rules, each icon in a fine circle.
+    return <AfterDarkGrid rows={rows} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
   }
 
   if (layout === "plushCells") {

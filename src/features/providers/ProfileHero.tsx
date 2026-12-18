@@ -51,6 +51,7 @@ import { CapsuleHero } from "./heroes/CapsuleHero";
 import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
 import { PlushHero } from "./heroes/PlushHero";
+import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -2048,6 +2049,23 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "afterDarkTop":
+      // After Dark: their photo across the top fading into the page, the
+      // name up to "by" in serif capitals, the rest in a glowing script
+      // (heroes/AfterDarkHero).
+      return (
+        <AfterDarkHero
+          name={name}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(80)}
         />
       );
 
