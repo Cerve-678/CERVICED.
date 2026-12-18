@@ -5,7 +5,7 @@
 
 #generated
 
-**5487 functions** across **823 files**.
+**5491 functions** across **823 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -407,7 +407,7 @@
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `GlamHero.tsx` — **glamColour** · **GlamHero** · **glamLine** · **GlamPanel** · **glamPanelInk** · **GlamSilverBar** · **GlamSlay** · **glamSlayLine** · **GlamTitle** · one
-- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onLayout · PhotoTile · shown · toggle
+- `GlazeHero.tsx` — BandPhoto · ease · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onLayout · PhotoTile · shown · toggle
 - `glazeType.ts` — fitLine · **glazeLineWidth** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType**
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlinePenColour** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · photo · row · upper
@@ -636,7 +636,7 @@
 - `ImageLoader.ts` — **useImageLoader**
 - `notificationTapHandler.ts` — **handleNotificationTap** · openNotifications
 - `providerClaimService.ts` — **clearPendingClaim** · **displayHandle** · **getLatestClaim** · **getPendingClaim** · **getUnclaimedProviderDetail** · **isClaimGuardError** · **isClaimWorthShowing** · **loadListingClaim** · **mapProviderClaim** · **parsePendingClaim** · **requestClaim** · **savePendingClaim** · **searchUnclaimedProviders**
-- `providerRegistrationService.ts` — fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
+- `providerRegistrationService.ts` — fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **pngHasAlpha** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
 - `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**
@@ -708,8 +708,9 @@
 ### `src/theme/` (1)
 - `tokens.ts` — MyCard · styles
 
-### `src/types/` (2)
+### `src/types/` (3)
 - `booking.ts` — **canDisputeNoShow** · **hasDirectionsDestination** · **hasMapDestination** · is · **isAddressPending** · **isMobileBooking** · **isTerminalBookingStatus** · **mapDbBookingStatus** · **pendingRescheduleStatusOverride**
+- `collections.ts` — **suggestedCollectionColor**
 - `database.ts` — and
 
 ### `src/utils/` (76)
