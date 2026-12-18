@@ -2073,13 +2073,12 @@ function ProfileHeroLayoutBody({
       );
 
     case "plushTop":
-      // Plush: the first word of the name huge in fluffy fur in their
-      // colour, the rest in light spaced capitals (heroes/PlushHero).
+      // Plush: the whole name in thin, widely spaced capitals in their
+      // colour (heroes/PlushHero).
       return (
         <PlushHero
           name={name}
           location={location}
-          heroText={heroText}
           heroSub={heroSub}
           accent={accent}
           page={sheetColour ?? cardColour}
