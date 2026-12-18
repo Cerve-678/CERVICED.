@@ -1223,3 +1223,26 @@ Flagged by the legal-flagger review; nothing below is resolved.
 - **Age.** The web asks for a date of birth (16+, like the app) only when the
   account has none. Neither the web nor `prepare_checkout` checks a service's
   `min_age` (also true of the app). Solicitor, then user.
+
+## 31. Home-screen widgets (2026-12-18)
+
+Three widgets ship in the code (not yet in a public build): a client's next
+appointment, a client's "you're due" maintenance reminders, and a provider's
+"Your day". The app copies display text into the phone's widget store (the iOS
+App Group `group.com.cerviced.app`, or Android's widget store), outside the
+app's encrypted session storage. Sign-out, losing the hat, and account deletion
+(which signs out) clear it. Raise before a public build ships widgets:
+
+- **The Privacy Policy doesn't mention widgets** or the copies on the device
+  (extends §1). User, then solicitor.
+- **A provider's widget shows clients' first names, times and services.** The
+  owner chose to show the service. On iOS the service is hidden while the phone
+  is locked (lock screen, StandBy). Android has no such hiding, so anyone holding
+  an unlocked phone reads "Jade · 11:00am · Lash lift". Services can be
+  health-adjacent (extends §2). Decide: accept and record it, drop the service
+  on Android, or let providers turn it on. User, then solicitor.
+- **Clients aren't told** their name and treatment can appear on their
+  artist's home screen. Decide whether Terms or Privacy say so, or providers
+  acknowledge it. Solicitor.
+- **App Store privacy labels and Play Data Safety**: confirm the existing
+  answers still hold (likely no new data type). User.
