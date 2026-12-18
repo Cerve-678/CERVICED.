@@ -42,6 +42,7 @@
     "audit:live-intake-form-authority": "node scripts/audit-live-intake-form-authority.mjs",
     "audit:live-account-hats": "node scripts/audit-live-account-hats.mjs",
     "lint:live-db": "supabase db lint --linked",
+    "postinstall": "node scripts/patch-expo-cli-tunnel-url.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
