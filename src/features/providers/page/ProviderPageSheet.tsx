@@ -1363,7 +1363,7 @@ function ProviderPageSheetInner({
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
-        <View style={[pourBandStyle(signOffPalette), tonalPage && styles.tonalSignOff]}>
+        <View style={[pourBandStyle(signOffPalette), tonalPage && styles.tonalSignOff, glazePage && styles.glazeSignOff]}>
           {bandEdge(signOffPalette)}
           <SelfieSignOff photos={selfiePhotos} instagram={provider.instagram} palette={signOffPalette} />
         </View>
@@ -1425,6 +1425,8 @@ const styles = StyleSheet.create({
   tonalReadMore: { marginTop: 10 },
   // Tonal: the sign-off clear of the foot card above it (owner, 2026-12-11: lower it).
   tonalSignOff: { marginTop: 30 },
+  // Glaze: "Tag me to be featured" well clear of the Contact card above it (owner, 2026-12-17).
+  glazeSignOff: { marginTop: 44 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
   signpostMore: { alignSelf: "center" },
