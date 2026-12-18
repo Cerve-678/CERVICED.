@@ -5,7 +5,7 @@ import { ESTABLISHED_LABELS, ESTABLISHED_WORDS, PLANNER_LABELS } from '../featur
 import { establishedPills } from '../features/providers/heroes/EstablishedHero';
 import { collageTagline, collageTiles } from '../features/providers/heroes/CollageHero';
 import { CROSSOVER_WORDS, crossoverWords } from '../features/providers/heroes/CrossoverHero';
-import { HEADLINE_SCRIPT_WORDS, headlineEyebrow, headlinePenColour, headlineName, headlineSizes, headlineTitle } from '../features/providers/heroes/HeadlineHero';
+import { headlineEyebrow, headlineName, headlineSizes } from '../features/providers/heroes/HeadlineHero';
 import { backdropName, backdropNameSize, backdropRowSplit, backdropTagLine } from '../features/providers/heroes/BackdropHero';
 import { SPOTLIGHT_WORDS, spotlightCapsSize, spotlightCount, spotlightName, spotlightPrice, spotlightWords } from '../features/providers/heroes/SpotlightHero';
 import { groupOpeningHours } from '../features/providers/page/groupOpeningHours';
@@ -111,7 +111,7 @@ describe('page styles', () => {
       'pure', 'grid', 'slate', 'halo',
       'posy', 'riviera', 'noir', 'muse', 'retreat', 'bonbon', 'ledger',
       'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'portfolio', 'atelier', 'neon', 'capsule', 'moodboard', 'latte',
-      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'mercury', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'headline', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'glaze', 'afterDark', 'plush', 'reel',
+      'raw', 'lookbook', 'coverStory', 'monogram', 'monogramRows', 'flourish', 'planner', 'artist', 'established', 'chrome', 'tornPaper', 'chromeDoll', 'object', 'stepped', 'desktop', 'collage', 'crossover', 'velvet', 'typeset', 'serenade', 'spotlight', 'backdrop', 'letterhead', 'outline', 'statement', 'glam', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'glaze', 'afterDark', 'plush', 'reel',
     ]);
   });
 
@@ -384,7 +384,7 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 
   it('lets every style with a photo in its hero pick it', () => {
-    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'headline', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'glaze', 'afterDark', 'reel']);
+    expect(PAGE_STYLES.filter(s => heroPhotoPickLimit(s) > 0).map(s => s.key)).toEqual(['editorial', 'snapshot', 'hush', 'bow', 'posy', 'retreat', 'pinboard', 'poster', 'hibiscus', 'storefront', 'filmstrip', 'portfolio', 'capsule', 'moodboard', 'raw', 'lookbook', 'coverStory', 'monogramRows', 'flourish', 'established', 'chrome', 'collage', 'crossover', 'spotlight', 'backdrop', 'haze', 'bentoBox', 'arc', 'blur', 'signpost', 'maison', 'tonal', 'mosaic', 'cocoa', 'bulletin', 'blush', 'glaze', 'afterDark', 'reel']);
     expect(heroPhotoPickLimit(getPageStyle('editorial'))).toBe(1);
     expect(heroPhotoPickLimit(getPageStyle('snapshot'))).toBe(3);
     expect(heroPhotoPickLimit(getPageStyle('hush'))).toBe(3);
@@ -1325,18 +1325,7 @@ describe('Torn Paper (owner, 2026-12-01, from the Acuity templates)', () => {
 
 });
 
-describe('Mercury (owner, 2026-12-01, the chrome mockups)', () => {
-  it('has its own liquid-chrome top, titles and chrome Book buttons, used by no other fixed style', () => {
-    const mercury = getPageStyle('mercury');
-    const own = { hero: 'mercuryTop', heading: 'mercuryTitle', buttonShape: 'chrome' } as const;
-    for (const [part, value] of Object.entries(own)) {
-      expect(mercury[part as keyof typeof mercury]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'mercury')) {
-        expect(other[part as keyof typeof other]).not.toBe(value);
-      }
-    }
-  });
-
+describe('Chrome metal (owner, 2026-12-01, the chrome mockups; Mercury removed 2026-12-18)', () => {
   it('keeps the chrome the same metal everywhere: reflections run top to foot, light to dark and back', () => {
     for (const stops of Object.values(CHROME_STOPS)) {
       expect(stops[0]?.[0]).toBe(0);
@@ -1487,9 +1476,14 @@ describe('Chrome names kept whole (owner, 2026-12-01: Mercury, Object and Deskto
   });
 });
 
-describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy, Bento)', () => {
+describe('Removed styles (owner, 2026-12-01: Sky Badge, Exhibition, Puffy, Bento; 2026-12-18: Headline, Mercury)', () => {
   it('reads a saved removed style as an unknown key, so the page falls back', () => {
-    for (const key of ['skyBadge', 'exhibition', 'puffy', 'bento']) expect(isPageStyleKey(key)).toBe(false);
+    for (const key of ['skyBadge', 'exhibition', 'puffy', 'bento', 'headline', 'mercury']) expect(isPageStyleKey(key)).toBe(false);
+  });
+
+  it("leaves nothing of Headline's titles and table or Mercury's top, titles and Book behind", () => {
+    const parts = PAGE_STYLES.flatMap(s => [s.hero, s.heading, s.serviceLayout, s.buttonShape] as string[]);
+    for (const gone of ['mercuryTop', 'mercuryTitle', 'chrome', 'headlineCaps', 'headlineTable']) expect(parts).not.toContain(gone);
   });
 });
 
@@ -1777,24 +1771,7 @@ describe('Typeset with Serenade\'s script titles (owner, 2026-12-02)', () => {
   });
 });
 
-describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking site" videos)', () => {
-  it('has its own top, titles and service rows, used by no other fixed style', () => {
-    const headline = getPageStyle('headline');
-    const own = { hero: 'headlineTop', heading: 'headlineCaps', serviceLayout: 'headlineTable' } as const;
-    for (const [part, value] of Object.entries(own)) {
-      expect(headline[part as keyof typeof headline]).toBe(value);
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'headline')) {
-        expect(other[part as keyof typeof other]).not.toBe(value);
-      }
-    }
-    // Its About is in the top.
-    expect(headline.aboutInHero).toBe(true);
-  });
-
-  it('lets the provider pick the four photos that drift along its top', () => {
-    expect(heroPhotoPickLimit(getPageStyle('headline'))).toBe(4);
-  });
-
+describe("Custom's Headline top (owner, 2026-12-04; the Headline style itself removed 2026-12-18)", () => {
   it('writes all but the last word in script, the last in capitals with a full stop', () => {
     expect(headlineName("Stacy's Nails")).toEqual({ script: "Stacy's", caps: 'NAILS.' });
     expect(headlineName('Halo Lash & Brow')).toEqual({ script: 'Halo Lash &', caps: 'BROW.' });
@@ -1821,31 +1798,12 @@ describe('Headline (owner, 2026-12-04, from the "POV: I designed your booking si
     expect(long.scriptSize * 'Halo Lash &'.length * 0.365).toBeLessThanOrEqual(354 * 0.99 - 12);
   });
 
-  it('keeps the section pen readable over the black capitals it crosses (user, 12-04)', () => {
-    // A black accent on a pale page would be black on black.
-    const pen = headlinePenColour('#111111', '#F4F0EB', '#1C1A18');
-    expect(contrastRatio(pen, '#1C1A18')).toBeGreaterThanOrEqual(2.5);
-    // An accent that already reads on both is kept.
-    expect(headlinePenColour('#C2185B', '#F4F0EB', '#1C1A18')).toBe('#C2185B');
-  });
-
-  it('writes a pen word across every section title but a Custom one', () => {
-    for (const [section, word] of Object.entries(HEADLINE_SCRIPT_WORDS)) {
-      if (section === 'custom') expect(word).toBe('');
-      else expect(word.length).toBeGreaterThan(0);
-    }
-  });
-
   it('says what they do by appointment, and where', () => {
     expect(headlineEyebrow('NAILS', 'Hackney, London')).toBe('NAILS BY APPOINTMENT · HACKNEY, LONDON');
     expect(headlineEyebrow('LASHES · BROWS', '')).toBe('LASHES & BROWS BY APPOINTMENT');
     expect(headlineEyebrow('', 'Hackney')).toBe('BY APPOINTMENT · HACKNEY');
   });
 
-  it('sets every title in capitals with one full stop', () => {
-    expect(headlineTitle('Services')).toBe('SERVICES.');
-    expect(headlineTitle('Before you come.')).toBe('BEFORE YOU COME.');
-  });
 });
 
 describe('Spotlight (owner, 2026-12-04, from the Stella\'s booking site in the same videos)', () => {
