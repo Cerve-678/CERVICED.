@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-18 (Glaze cut-out)
+
+20261218130000_providers_cutout_url.sql: adds `providers.cutout_url text` (NULL = no cut-out), a see-through PNG of the provider that Glaze stands in front of their name (Branding → A cut-out of you), kept apart from `portrait_url` at the owner's request. No policy or grant added: public like `portrait_url`, same bucket and folder. Applied on the owner's "go", via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; live max `20261218120000` re-checked immediately before. Verified live: ledger at 20261218130000 (live max), column text, anon SELECT and authenticated UPDATE as `portrait_url`, 0 providers with a cut-out. Lock released.
+
 ### APPLIED 2026-12-18 (collection folder materials)
 
 20261218120000_explore_collections_materials.sql: widens `explore_collections_color_check` from pink/blue/green to also accept `dalmatian`, `cow`, `zebra` and `croc` (the folder materials, #1255). Nothing else changes: the column keeps its `'pink'` default and the `GRANT UPDATE (name, color)`. Live max `20261217130000` when written and re-checked immediately before; no open PR holds a migration above it. A forced-rollback dry run on live first (check rebuilt and validated, live unchanged), and the CI Database job passed `supabase/tests/database/explore_collections_materials.sql` on the branch. Applied on the owner's "merge when done" via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; file md5 `6fb43087…`. Verified live: ledger at 20261218120000 (live max), check lists the seven and is validated, the 12 existing folders all pastels, authenticated can still update `color`. Lock released.
