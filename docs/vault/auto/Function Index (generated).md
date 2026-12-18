@@ -5,7 +5,7 @@
 
 #generated
 
-**5504 functions** across **823 files**.
+**5532 functions** across **836 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -813,3 +813,15 @@
 ### `src/web/dev/` (2)
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — **samplePageProvider** · service
+
+### `src/widgets/` (10)
+- `BeautyReminders.android.tsx` — BeautyReminders
+- `BeautyReminders.ios.tsx` — BeautyReminders
+- `HomeWidgetSync.tsx` — **WidgetSync**
+- `ProviderToday.android.tsx` — ProviderToday
+- `ProviderToday.ios.tsx` — ProviderToday · row
+- `UpcomingBooking.android.tsx` — UpcomingBooking
+- `UpcomingBooking.ios.tsx` — UpcomingBooking
+- `widgetLinks.ts` — **parseWidgetLink**
+- `widgetProps.ts` — **buildProviderTodayTimeline** · **buildRemindersTimeline** · **buildUpcomingTimeline** · firstName · moments · nextMidnight · providerTodayProps · remindersProps · row · shortDate · **startOf** · time · upcomingProps
+- `widgetSync.ts` — **clearClientWidgets** · **clearProviderWidgets** · publish · **syncClientWidgets** · **syncProviderWidgets** · widgets

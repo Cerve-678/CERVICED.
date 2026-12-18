@@ -38,6 +38,7 @@ jest.mock('../contexts/RegistrationContext', () => ({ RegistrationProvider: ({ c
 jest.mock('../contexts/FontContext', () => ({ FontProvider: ({ children }: any) => children }));
 jest.mock('../contexts/CartContext', () => ({ CartProvider: ({ children }: any) => children }));
 jest.mock('../contexts/BookingContext', () => ({ BookingProvider: ({ children }: any) => children }));
+jest.mock('../widgets/HomeWidgetSync', () => ({ WidgetSync: () => null }));
 jest.mock('../contexts/StatusBarTintContext', () => ({
   StatusBarTintProvider: ({ children }: any) => children,
   useStatusBarTint: () => false,
