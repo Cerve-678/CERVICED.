@@ -46,7 +46,7 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -591,9 +591,12 @@ export function GlazeMenuCard({
   colours: GlazeColours;
 }) {
   const [at, setAt] = useState(0);
+  const [bodyWidth, setBodyWidth] = useState(0);
+  const onBody = useCallback((e: LayoutChangeEvent) => setBodyWidth(Math.round(e.nativeEvent.layout.width)), []);
   if (categories.length === 0) return null;
   const index = Math.min(at, categories.length - 1);
   const category = categories[index]!;
+  const word = glazeMenuWordType(category.name, bodyWidth);
   const go = (step: number) => {
     Haptics.selectionAsync().catch(() => {});
     setAt((index + step + categories.length) % categories.length);
@@ -617,7 +620,14 @@ export function GlazeMenuCard({
           <View style={[styles.menuArt, { backgroundColor: colours.tile }]}>
             {category.uri ? <Image source={{ uri: category.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
           </View>
-          <Text style={[styles.menuWord, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{category.name}</Text>
+          <Text
+            style={[styles.menuWord, { color: colours.ink, fontSize: word.size, lineHeight: word.lineHeight }, bodyWidth === 0 && styles.menuWordWaiting]}
+            numberOfLines={Math.max(1, word.lines.length)}
+            // Stretched across the card, so its width is the room the name has.
+            onLayout={onBody}
+          >
+            {word.lines.join("\n")}
+          </Text>
           <Text style={[styles.menuFrom, { color: colours.soft }]} numberOfLines={1}>
             {`${category.from} · ${tr(category.count === 1 ? "discover.page.glazeTreatmentOne" : "discover.page.glazeTreatments", { count: category.count })}`}
           </Text>
@@ -1107,7 +1117,9 @@ const styles = StyleSheet.create({
   menuCount: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 19 },
   menuBody: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
   menuArt: { width: 92, height: 120, borderTopLeftRadius: 46, borderTopRightRadius: 46, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden" },
-  menuWord: { fontFamily: GLAZE_LIGHT, fontSize: 46, lineHeight: 67, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  menuWord: { fontFamily: GLAZE_LIGHT, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  // Held unseen until the card's width is known, so it never shows at the wrong size.
+  menuWordWaiting: { opacity: 0 },
   menuFrom: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginTop: 2 },
   menuArrow: { position: "absolute", top: 132, width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   menuArrowLeft: { left: 10 },
