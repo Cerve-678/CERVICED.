@@ -277,13 +277,14 @@ export interface GlazeNext {
  *  stand as a share of the width (a very thin picture is held to that). */
 const GLAZE_CUTOUT_SHARE = 0.64;
 const GLAZE_CUTOUT_MAX_TALL = 1.25;
+/** The shape (width ÷ height) a cut-out's frame starts at, before the
+ *  picture has loaded and said its own: about a head-and-shoulders portrait. */
+const GLAZE_CUTOUT_FIRST_SHAPE = 0.85;
 
 /** The next free pill's width, and the row it takes when there's no cut-out. */
 const NEXT_WIDTH = 186;
 const NEXT_ROW = 74;
 
-/** How tall the top stands for its width: the reference's 390 × 470. */
-const HERO_SHARE = 470 / 390;
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
 
@@ -340,9 +341,12 @@ export function GlazeHero({
   // Their picture fills that much of the width, and the top grows or shrinks
   // to stand it on its foot, so the head always lands on cutoutTop.
   const cutoutWidth = Math.round(width * GLAZE_CUTOUT_SHARE);
-  const cutoutHeight = cutoutShape ? Math.round(Math.min(cutoutWidth / cutoutShape, width * GLAZE_CUTOUT_MAX_TALL)) : 0;
+  // Until the picture says its shape, a typical portrait's: the frame must
+  // have a size from the start, or iPhone never loads the picture into it.
+  const shape = cutoutShape ?? GLAZE_CUTOUT_FIRST_SHAPE;
+  const cutoutHeight = Math.round(Math.min(cutoutWidth / shape, width * GLAZE_CUTOUT_MAX_TALL));
   // With a cut-out the top is as tall as it stands; without, the name and a row under it.
-  const stageHeight = cutout ? (cutoutShape ? cutoutTop + cutoutHeight : Math.round(width * HERO_SHARE)) : height;
+  const stageHeight = cutout ? cutoutTop + cutoutHeight : height;
   return (
     <View style={styles.wrap}>
       <View style={[styles.stage, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
@@ -355,7 +359,7 @@ export function GlazeHero({
             accessibilityRole="image"
             accessibilityLabel={name}
             pointerEvents="none"
-            style={[styles.cutout, { height: cutoutHeight, width: cutoutWidth, left: Math.round((width - cutoutWidth) / 2), opacity: cutoutShape ? 1 : 0 }]}
+            style={[styles.cutout, { height: cutoutHeight, width: cutoutWidth, left: Math.round((width - cutoutWidth) / 2) }]}
           >
             <Image
               source={{ uri: cutout }}
