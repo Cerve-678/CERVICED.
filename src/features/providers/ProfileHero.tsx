@@ -30,7 +30,6 @@ import { SpotlightHero } from "./heroes/SpotlightHero";
 import { BackdropHero } from "./heroes/BackdropHero";
 import { ChromeHero } from "./heroes/ChromeHero";
 import { TornHero } from "./heroes/TornHero";
-import { MercuryHero } from "./heroes/MercuryHero";
 import { DollHero } from "./heroes/DollHero";
 import { VelvetHero } from "./heroes/VelvetHero";
 import { ObjectHero } from "./heroes/ObjectHero";
@@ -1823,20 +1822,6 @@ function ProfileHeroLayoutBody({
         />
       );
 
-    case "mercuryTop":
-      // Mercury: the first word of the name in swelling liquid chrome, drops of mercury round it (heroes/MercuryHero).
-      return (
-        <MercuryHero
-          name={name}
-          kicker={kicker}
-          location={location}
-          heroText={heroText}
-          renderLogo={renderLogo}
-          details={details}
-          tick={tick}
-        />
-      );
-
     case "chromeFrames":
       // Chrome: two tilted polaroids, the name in glowing caps and script (heroes/ChromeHero).
       return (
@@ -1946,7 +1931,7 @@ function ProfileHeroLayoutBody({
       );
 
     case "headlineTop":
-      // Headline: the last word of the name huge with a full stop, the rest in
+      // Custom's Headline top: the last word of the name huge with a full stop, the rest in
       // script across it, the chosen photos drifting past in squares (heroes/HeadlineHero).
       return (
         <HeadlineHero

@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeDots, GlazePill, GlazeTabs, glazeColours } from "../heroes/GlazeHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
-import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
+import { ChromeSheen } from "../heroes/ChromeText";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
 import {
@@ -487,11 +487,7 @@ function ProviderPageServicesInner({
   // capitals on a black board in a wooden frame (owner, 2026-12-13, mockup 10).
   // Its lines keep Table's columns, without the headings.
   const serviceBoard = pageStyle.serviceLayout === "letterBoard";
-  // Headline: Table's columns under SERVICE. TIME. PRICE. in tall thin
-  // capitals, the name in Anton capitals, the length in spaced caps and the
-  // price in Anton in their colour (owner, 2026-12-13, H3 on the canvas).
-  const serviceHeadline = pageStyle.serviceLayout === "headlineTable";
-  const serviceColumns = serviceTable || serviceBoard || serviceHeadline;
+  const serviceColumns = serviceTable || serviceBoard;
   // The Book link in the accent, moved until it reads on the black board.
   const boardBook = isSolidHex(adaptiveAccentColor) ? accentOnSheet(adaptiveAccentColor, BOARD.felt, 4.5) : BOARD.heading;
   // Which card the deck is showing, for the category it was turned in: a new
@@ -546,7 +542,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -649,8 +645,6 @@ function ProviderPageServicesInner({
   }, [serviceFill, SV, serviceBoard, serviceBlush, servicePlush, adaptiveAccentColor, OP.bg]);
   // Moodboard: a fine outline pill in the ink, thin spaced caps.
   const captionPillButtons = pageStyle.buttonShape === "captionPill";
-  // Mercury: a polished chrome pill, the word in dark caps.
-  const chromeButtons = pageStyle.buttonShape === "chrome";
   // Chrome Doll: a chrome pill in the accent, rimmed in silver.
   const dollButtons = pageStyle.buttonShape === "dollPill";
   // Stepped: a solid block in the page's ink, the word in the page's colour.
@@ -969,8 +963,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -1068,8 +1062,8 @@ function ProviderPageServicesInner({
                 {/* Table: the length and price in their own columns, under the headings. */}
                 {serviceColumns ? (
                   <>
-                    <Text style={[styles.tableTime, { color: TV.sub }, bodyFont, serviceBoard && styles.boardTime, serviceHeadline && styles.headlineLength]}>{serviceBoard || serviceHeadline ? service.duration.toUpperCase() : service.duration}</Text>
-                    <Text style={[styles.tablePrice, { color: TV.text }, bodyFont, serviceBoard && styles.boardPrice, serviceHeadline && [styles.headlinePrice, { color: sheetAccent }]]}>£{service.price}</Text>
+                    <Text style={[styles.tableTime, { color: TV.sub }, bodyFont, serviceBoard && styles.boardTime]}>{serviceBoard ? service.duration.toUpperCase() : service.duration}</Text>
+                    <Text style={[styles.tablePrice, { color: TV.text }, bodyFont, serviceBoard && styles.boardPrice]}>£{service.price}</Text>
                   </>
                 ) : null}
 
@@ -1190,7 +1184,6 @@ function ProviderPageServicesInner({
                           glazePlusButtons && (fullyBooked ? styles.glazeShutButton : [styles.glazePlusButton, { backgroundColor: glaze?.ink ?? TV.text }]),
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
-                          chromeButtons && !fullyBooked && styles.chromeButton,
                           dollButtons && !fullyBooked && styles.dollButton,
                           blockButtons && [styles.blockButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           osButtons && !fullyBooked && styles.osButton,
@@ -1243,7 +1236,6 @@ function ProviderPageServicesInner({
                             tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
                             reelPillButtons && [styles.reelPillButtonText, { color: fullyBooked ? TV.sub : reel?.text ?? TV.text }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
-                            chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
                             blockButtons && !fullyBooked && [styles.blockButtonText, { color: OP.bg }],
                             osButtons && !fullyBooked && styles.osButtonText,
@@ -1278,7 +1270,6 @@ function ProviderPageServicesInner({
                         </Text>
                         )}
                         {blurCircleButtons && takingBookings && !fullyBooked ? <BlurCircle colour={blurRed(adaptiveAccentColor, OP.bg)} /> : null}
-                        {chromeButtons && !fullyBooked ? <ChromeSheen radius={999} /> : null}
                         {dollButtons && !fullyBooked ? <ChromeSheen radius={999} colours={dollSheen(adaptiveAccentColor)} /> : null}
                         {osButtons && !fullyBooked ? <ChromeSheen radius={999} colours={OS_CHROME} /> : null}
                         {metalButtons && !fullyBooked ? <VelvetSheen accent={adaptiveAccentColor} /> : null}
@@ -1596,11 +1587,11 @@ function ProviderPageServicesInner({
             ))
           : (
             <>
-              {(serviceTable || serviceHeadline) && services.length > 0 ? (
+              {serviceTable && services.length > 0 ? (
                 <View style={[styles.tableHeader, { borderBottomColor: serviceInk.text }]}>
-                  <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tableService', serviceHeadline)}</Text>
-                  <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tableTime', serviceHeadline)}</Text>
-                  <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }, serviceHeadline && styles.headlineHeading]}>{tableHeading('discover.page.tablePrice', serviceHeadline)}</Text>
+                  <Text style={[styles.tableHeading, styles.tableHeadingName, { color: serviceInk.sub }]}>{tr('discover.page.tableService')}</Text>
+                  <Text style={[styles.tableTime, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tableTime')}</Text>
+                  <Text style={[styles.tablePrice, styles.tableHeading, { color: serviceInk.sub }]}>{tr('discover.page.tablePrice')}</Text>
                   {canBook ? <View style={styles.tableAction} /> : null}
                 </View>
               ) : null}
@@ -1653,16 +1644,10 @@ function ProviderPageServicesInner({
   );
 }
 
-/** A Table heading: as written, or Headline's capitals with a full stop, like its section titles ("SERVICES."). */
 /** A photo's web address, from a plain string or an image source; null for anything else. */
 function photoUri(photo: unknown): string | null {
   const uri = typeof photo === "string" ? photo : photo && typeof photo === "object" ? (photo as { uri?: unknown }).uri : null;
   return typeof uri === "string" && /^https?:\/\//.test(uri) ? uri : null;
-}
-
-function tableHeading(key: 'discover.page.tableService' | 'discover.page.tableTime' | 'discover.page.tablePrice', headline: boolean): string {
-  const word = tr(key);
-  return headline ? `${word.toUpperCase()}.` : word;
 }
 
 /** Zigzag: the name and Book stacked in one column beside the photo. Every
@@ -2155,8 +2140,6 @@ const styles = StyleSheet.create({
   // Raw, Lookbook and Cover Story (2026-11-29).
   dollButton: { overflow: "hidden", borderWidth: 2, borderColor: "#C9CFD6" },
   dollButtonText: { color: "#FFFFFF", fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontStyle: "italic", letterSpacing: 1.6, textShadowColor: "rgba(0,0,0,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2, zIndex: 1 },
-  chromeButton: { overflow: "hidden", borderWidth: 1, borderColor: "rgba(0,0,0,0.35)" },
-  chromeButtonText: { color: CHROME_INK, fontFamily: "LilitaOne-Regular", fontWeight: "400", letterSpacing: 0.6, zIndex: 1 },
   serviceItemTight: { paddingHorizontal: 2 },
   serviceNameSpec: { fontFamily: "Archivo-ExtraBold", fontSize: 13, letterSpacing: 0.3 },
   specText: { fontFamily: RAW_MONO, fontWeight: "400", fontSize: 12 },
@@ -2177,18 +2160,12 @@ const styles = StyleSheet.create({
   serviceNameSatin: { fontFamily: "DMSerifDisplay-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   satinPrice: { fontFamily: "CormorantGaramond-MediumItalic", fontWeight: "400", fontSize: 19, lineHeight: 24 },
   // Anton's tall letters lose their tops on iOS below 1.19 times the size.
-  serviceNameHeadline: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 16, lineHeight: 21, letterSpacing: 0.2, marginBottom: 0 },
   // Anton reaches about 1.18 of its size above the line: a tighter line clips its tops on a phone.
   serviceNameBento: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: -0.2 },
   serviceNameGlam: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19 },
   serviceNameReel: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12.5, lineHeight: 17, letterSpacing: 0.5 },
   serviceNameStatement: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19, letterSpacing: 0 },
   statementLength: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5 },
-  // Headline's table: the length in spaced caps, the price in Anton, the
-  // headings in League Gothic like its section titles.
-  headlineLength: { fontSize: 10, lineHeight: 21, letterSpacing: 1.6 },
-  headlinePrice: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 19, lineHeight: 24, marginTop: -2 },
-  headlineHeading: { fontFamily: "LeagueGothic-Regular", fontWeight: "400", fontSize: 18, lineHeight: 22, letterSpacing: 1.4, textTransform: "none" },
   serviceNameInk: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 13, lineHeight: 17, letterSpacing: 0.2 },
   worksDetails: { flexDirection: "column", alignItems: "flex-start", gap: 2 },
   galleryPrice: { fontFamily: "GildaDisplay-Regular", fontWeight: "400", fontSize: 30, lineHeight: 36, marginBottom: 6 },

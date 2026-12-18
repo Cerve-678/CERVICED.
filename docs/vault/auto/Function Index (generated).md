@@ -5,7 +5,7 @@
 
 #generated
 
-**5536 functions** across **837 files**.
+**5532 functions** across **836 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -218,7 +218,7 @@
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
 
 ### `src/features/loyalty/` (7)
-- `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · refresh · stamp
+- `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · loadDesign · refresh · stamp
 - `ClientLoyaltySection.tsx` — addStamp · **ClientLoyaltySection** · formatDay · markGiven · refresh
 - `loyaltyCardForm.ts` — money · **validateLoyaltyCardForm**
 - `LoyaltyCardHowItWorks.tsx` — **LoyaltyCardHowItWorks** · pop · renderStage · stampTimes · tag
@@ -381,7 +381,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (56)
+### `src/features/providers/heroes/` (55)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `antonFit.ts` — **antonFitSize** · **antonStackLine** · **antonWidth**
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcTitle** · fit · onLayout · photo
@@ -411,11 +411,10 @@
 - `GlazeHero.tsx` — BandPhoto · ease · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onLayout · PhotoTile · shown · toggle
 - `glazeType.ts` — fitLine · **glazeLineWidth** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType**
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
-- `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlinePenColour** · **headlineScriptColour** · **headlineSizes** · **headlineTitle** · **HeadlineTitle** · onLayout · photo · row · upper
+- `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · onLayout · photo · row · upper
 - `heroNameCase.ts` — **useHeroNameCase**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
-- `MercuryHero.tsx` — **MercuryHero**
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
@@ -449,7 +448,7 @@
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — backdropRows · dotWindow · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · tableHeading · ZigzagColumn
+- `ProviderPageServices.tsx` — backdropRows · dotWindow · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazePhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**
