@@ -245,7 +245,8 @@ export interface ProfileHeroLayoutProps {
   details: React.ReactNode;
   /** Their About, for the layouts that carry it in the hero (Arch, Framed, Duet). */
   about: React.ReactNode;
-  /** "A photo of you", for the tops that set it among their photos (Mosaic). */
+  /** "A photo of you", for the tops that set it among their photos (Mosaic),
+   *  and Glaze's cut-out in front of the name when it's a see-through PNG. */
   portraitUri?: string | null | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
@@ -2007,6 +2008,7 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           next={glazeNext}
+          cutoutUri={portraitUri}
           tick={tick}
           details={details}
         />

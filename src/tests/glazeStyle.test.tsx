@@ -22,6 +22,7 @@ import {
   GlazeMenuCard,
   GlazeTitle,
   glazeColours,
+  glazeCutout,
   glazeFirstName,
   glazeTagline,
 } from '../features/providers/heroes/GlazeHero';
@@ -174,6 +175,21 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.getByText('Tomorrow, 2:30pm')).toBeTruthy();
     fireEvent.press(screen.getByText('Tomorrow, 2:30pm'));
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('stands a cut-out in front of the name, and only takes a PNG as one', () => {
+    expect(glazeCutout('https://x.supabase.co/storage/v1/object/public/provider-logos/u/portrait-1.png')).toMatch(/\.png$/);
+    expect(glazeCutout('https://x/portrait-1.png?v=2')).toBe('https://x/portrait-1.png?v=2');
+    expect(glazeCutout('https://x/portrait-1.jpg')).toBeNull();
+    expect(glazeCutout(null)).toBeNull();
+    const props = { name: 'Saffi Lashes', kicker: 'LASHES', location: 'Peckham', accent: '#6E1F3F', page: '#F6DDE3', tick: null, details: null, next: null };
+    const { rerender } = render(<GlazeHero {...props} photoUri="https://x/top.jpg" cutoutUri="https://x/me.png" />);
+    fireEvent(screen.getByLabelText('Saffi Lashes').parent!, 'layout', { nativeEvent: { layout: { width: 390, height: 0, x: 0, y: 0 } } });
+    // The cut-out stands in front, named for them; the top photo isn't drawn.
+    expect(screen.getAllByLabelText('Saffi Lashes').length).toBeGreaterThan(1);
+    expect(screen.queryByLabelText('Saffi Lashes featured work')).toBeNull();
+    rerender(<GlazeHero {...props} photoUri="https://x/top.jpg" cutoutUri="https://x/me.jpg" />);
+    expect(screen.getByLabelText('Saffi Lashes featured work')).toBeTruthy();
   });
 
   it('leaves Book now off a page that can’t be booked', () => {
