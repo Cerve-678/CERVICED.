@@ -201,7 +201,6 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   established: { lead: 'Treatments', text: 'THE MENU' },
   chrome: { text: 'the menu.' },
   tornPaper: { lead: 'THE', text: 'MENU' },
-  mercury: { text: 'services' },
   chromeDoll: { text: 'Services' },
   object: { text: 'Services' },
   stepped: { text: 'SERVICES' },
@@ -211,7 +210,6 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   velvet: { lead: 'THE', text: 'SERVICES' },
   typeset: { text: 'BOOK A SERVICE' },
   serenade: { text: 'The Services' },
-  headline: { lead: 'the menu', text: 'SERVICES.' },
   statement: { lead: 'Service', text: 'BOOK A' },
   glam: { text: 'CHOOSE YOUR SERVICE' },
   haze: { lead: 'Book your', text: 'SERVICE' },
@@ -728,14 +726,6 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.statementBook, { backgroundColor: ink }]} />
           </View>
         );
-      case 'headlineTable':
-        // Headline: a caps name and its price in their colour, a fine rule under, as a line of the table.
-        return (
-          <View style={[mini.menuLine, { borderBottomWidth: 1, borderBottomColor: withAlpha(ink, 0.2), paddingBottom: 3 }]}>
-            <View style={[mini.bar, { flex: 1, height: 5, backgroundColor: withAlpha(ink, 0.75) }]} />
-            <View style={[mini.bar, mini.menuPrice, { height: 5, backgroundColor: accent }]} />
-          </View>
-        );
       case 'menu':
         return (
           <View style={mini.menuLine}>
@@ -958,9 +948,6 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'dollScript':
         // Chrome Doll: a script title in pale chrome tinted with the accent, rimmed in dark ink.
         return <ChromeText text={heading.text} fontFamily="Parisienne-Regular" fontSize={16} advance={0.42} lineRatio={1.5} descent={PARISIENNE_DESCENT} stops={dollStops(accent)} outline="#1C1E22" depth={1} />;
-      case 'mercuryTitle':
-        // Mercury: the title in liquid chrome, on the left.
-        return <ChromeText text={heading.text} fontFamily="LilitaOne-Regular" fontSize={13} advance={0.5} align="left" depth={1} />;
       case 'chromeRule':
       {
         // Chrome: an italic title between two lit neon lines.
@@ -1077,17 +1064,6 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.statementTitle}>
             <Text style={[mini.statementTitleCaps, { color: ink }]}>{heading.text}</Text>
             <Text style={[mini.statementTitleScript, { color: ink }]}>{heading.lead}</Text>
-          </View>
-        );
-      case 'headlineCaps':
-        // Headline: a short accent dash, tall thin condensed caps with a full stop, a pen word across them.
-        return (
-          <View style={mini.headlineTitleRow}>
-            <View style={[mini.headlineDash, { backgroundColor: accent }]} />
-            <View>
-              <Text style={[mini.headlineTitle, { color: ink }]}>{heading.text}</Text>
-              {heading.lead ? <Text style={[mini.headlinePen, { color: accent }]}>{heading.lead}</Text> : null}
-            </View>
           </View>
         );
       case 'crossCaps':
@@ -1443,7 +1419,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             </View>
           </View>
         ) : style.hero === 'headlineTop' ? (
-          // Headline: the last word huge in condensed caps, a script in the accent across it, squares along the foot.
+          // Custom's Headline top: the last word huge in condensed caps, a script in the accent across it, squares along the foot.
           <View style={mini.headlineHero}>
             <Text style={[mini.headlineCaps, { color: ink }]} numberOfLines={1}>NAME.</Text>
             <Text style={[mini.headlineScript, { color: accent }]} numberOfLines={1}>Your</Text>
@@ -1692,14 +1668,8 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'dollTop' ? (
           // Chrome Doll: a spiky star beside the name in a script of pale chrome, rimmed in dark ink.
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={mini.mercuryDrop}><SpikeStar size={18} colour={isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C'} /></View>
+            <View style={mini.dollStar}><SpikeStar size={18} colour={isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C'} /></View>
             <ChromeText text="Name" fontFamily="Parisienne-Regular" fontSize={34} advance={0.42} lineRatio={1.5} stops={dollStops(accent)} outline="#1C1E22" depth={1} />
-          </View>
-        ) : style.hero === 'mercuryTop' ? (
-          // Mercury: a drop of mercury beside the name swelling in liquid chrome.
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={mini.mercuryDrop}><ChromeDrop size={16} /></View>
-            <ChromeText text="name" fontFamily="LilitaOne-Regular" fontSize={30} advance={0.5} puff={2} depth={1} />
           </View>
         ) : style.hero === 'chromeFrames' ? (
           // Chrome: two tilted polaroids with lit edges, the name glowing under them.
@@ -2431,10 +2401,6 @@ const mini = StyleSheet.create({
   headlineScript: { position: 'absolute', top: 6, left: 22, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 34, paddingHorizontal: 4, transform: [{ rotate: '-7deg' }] },
   headlinePhotos: { position: 'absolute', bottom: 0, left: 4, right: 4, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   headlinePhoto: { flex: 1, aspectRatio: 1 },
-  headlineTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  headlineDash: { width: 8, height: 2 },
-  headlineTitle: { fontFamily: 'LeagueGothic-Regular', fontSize: 18, lineHeight: 21, letterSpacing: 0.3 },
-  headlinePen: { position: 'absolute', left: 6, top: -4, fontFamily: 'MrsSaintDelafield-Regular', fontSize: 15, lineHeight: 24, transform: [{ rotate: '-7deg' }] },
   mosaicHero: { flex: 1, flexDirection: 'row', gap: 1, backgroundColor: '#000000' },
   mosaicSide: { flex: 0.75, gap: 1 },
   mosaicCell: { flex: 1 },
@@ -2454,7 +2420,7 @@ const mini = StyleSheet.create({
   objectRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   objectTitle: { fontFamily: 'Anton-Regular', fontSize: 12 },
   objectName: { fontFamily: 'Anton-Regular', fontSize: 44, lineHeight: 52, textAlign: 'center' },
-  mercuryDrop: { position: 'absolute', left: 6, top: 4 },
+  dollStar: { position: 'absolute', left: 6, top: 4 },
   stickerName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 30, lineHeight: 36, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   stickerCaps: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 11 },
   tornBand: { borderRadius: 0, marginHorizontal: -6 },
