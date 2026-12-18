@@ -208,9 +208,17 @@ export const TonalPhotoPager: React.FC<{
 
 TonalPhotoPager.displayName = "TonalPhotoPager";
 
+/** A description as its folded two lines show it: without its empty lines,
+ *  which would otherwise take a line of the two and leave "Includes" over a
+ *  lone "…" (owner, 2026-12-18, "Includes", a blank line, then the list). */
+export function foldedDescription(text: string): string {
+  return text.replace(/[ \t]*\n(?:[ \t]*\n)+/g, "\n").trim();
+}
+
 /** A service description clamped to two lines, with See more only when the
  *  clamp actually cuts something off. A character count can't tell: the card
- *  is narrow, and a line break ends a line however few letters are on it. */
+ *  is narrow, and a line break ends a line however few letters are on it.
+ *  Opened, it shows the words as they were written, empty lines and all. */
 function ServiceDescription({
   text,
   expanded,
@@ -233,13 +241,14 @@ function ServiceDescription({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const [overflows, setOverflows] = useState(false);
+  const folded = foldedDescription(text);
   return (
     <View>
       <Text
         style={[styles.serviceDescription, { color: textColor }, fontStyle, textStyle]}
         numberOfLines={expanded ? undefined : 2}
       >
-        {text}
+        {expanded ? text : folded}
       </Text>
       {/* Invisible, unclamped copy at the same width, only to count the
           lines the whole description takes. */}
@@ -250,7 +259,7 @@ function ServiceDescription({
         importantForAccessibility="no-hide-descendants"
         pointerEvents="none"
       >
-        {text}
+        {folded}
       </Text>
       {(overflows || expanded) && (
         <TouchableOpacity onPress={onToggle} activeOpacity={0.7}>
