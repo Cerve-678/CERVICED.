@@ -7,6 +7,7 @@ import { SignpostLine, signpostColours } from "../heroes/SignpostHero";
 import { COCOA_CREAM, COCOA_CREAM_INK } from "../heroes/CocoaHero";
 
 import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, tonalColours } from "../heroes/TonalHero";
+import { reelColours } from "../heroes/ReelHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeDots, GlazePill, GlazeTabs, glazeColours } from "../heroes/GlazeHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { CHROME_INK, ChromeSheen } from "../heroes/ChromeText";
@@ -517,6 +518,11 @@ function ProviderPageServicesInner({
   // Statement: no photos, the name in heavy caps over its length and price,
   // a thick ink rule over each row and under the last.
   const serviceStatement = pageStyle.serviceLayout === "statementRows";
+  // Reel: no photos, the name in heavy caps over its length and price, a
+  // fine rule under each row, an outlined pill of their colour to book.
+  const serviceReel = pageStyle.serviceLayout === "reelRows";
+  const reelPillButtons = pageStyle.buttonShape === "reelPill";
+  const reel = serviceReel || reelPillButtons ? reelColours(adaptiveAccentColor, OP.bg) : null;
   // Glam: no photos, each service in a box outlined in the ink.
   const serviceGlam = pageStyle.serviceLayout === "glamRows";
   // Glam's service boxes are drawn like its policy capsules, rounded in their
@@ -535,7 +541,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceHeadline || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -954,8 +960,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceHeadline && styles.serviceNameHeadline, serviceStatement && styles.serviceNameStatement, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceHeadline || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush ? service.name.toUpperCase() : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -1033,14 +1039,14 @@ function ProviderPageServicesInner({
                   {serviceColumns || serviceCocoa ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush) && styles.blushDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam) && styles.statementLength, serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
-                        : serviceStatement || serviceGlam || serviceMaison || servicePlush ? `${service.duration} · £${service.price}` : service.duration}
+                        : serviceStatement || serviceReel || serviceGlam || serviceMaison || servicePlush ? `${service.duration} · £${service.price}` : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceReel || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice, serviceBlush && styles.blushPrice]}>
                       £{service.price}
                     </Text>
@@ -1168,6 +1174,7 @@ function ProviderPageServicesInner({
                           cocoaTabButtons && [styles.cocoaTabButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : COCOA_CREAM }],
                           plushLinkButtons && styles.plushLinkButton,
                           tonalPillButtons && [styles.tonalPillButton, { borderColor: fullyBooked ? TV.border : tonal?.ink ?? TV.text }],
+                          reelPillButtons && [styles.reelPillButton, { borderColor: fullyBooked ? TV.border : reel?.script ?? TV.text }],
                           glazePlusButtons && (fullyBooked ? styles.glazeShutButton : [styles.glazePlusButton, { backgroundColor: glaze?.ink ?? TV.text }]),
                           inkPillButtons && [styles.inkPillButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : TV.text }],
                           captionPillButtons && [styles.captionPillButton, { borderColor: fullyBooked ? TV.border : TV.text }],
@@ -1221,6 +1228,7 @@ function ProviderPageServicesInner({
                             cocoaTabButtons && [styles.cocoaTabButtonText, { color: fullyBooked ? TV.sub : COCOA_CREAM_INK }],
                             plushLinkButtons && [styles.plushLinkButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
+                            reelPillButtons && [styles.reelPillButtonText, { color: fullyBooked ? TV.sub : reel?.text ?? TV.text }],
                             captionPillButtons && [styles.captionPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             chromeButtons && !fullyBooked && styles.chromeButtonText,
                             dollButtons && !fullyBooked && styles.dollButtonText,
@@ -1249,7 +1257,7 @@ function ProviderPageServicesInner({
                               ? "book"
                               : blurCircleButtons
                               ? tr('discover.page.book').toLowerCase()
-                              : maisonBoxButtons || mosaicBoxButtons || cocoaTabButtons || blushPillButtons || plushLinkButtons
+                              : maisonBoxButtons || mosaicBoxButtons || cocoaTabButtons || blushPillButtons || plushLinkButtons || reelPillButtons
                               ? tr('discover.page.book').toUpperCase()
                               : tonalPillButtons
                               ? `${tr('discover.page.book')} ${service.name} · £${service.price}`.toUpperCase()
@@ -1729,6 +1737,8 @@ const styles = StyleSheet.create({
   plushLength: { fontFamily: "Jost-Regular", fontSize: 10, lineHeight: 13, textAlign: "center" },
   plushLinkButton: { backgroundColor: "transparent", borderWidth: 0, minHeight: 0, paddingVertical: 4, paddingHorizontal: 6, shadowOpacity: 0, elevation: 0 },
   plushLinkButtonText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 9.5, letterSpacing: 2, textDecorationLine: "underline" },
+  reelPillButton: { backgroundColor: "transparent", borderWidth: 1.5, borderRadius: 20, minHeight: 40, paddingHorizontal: 16, shadowOpacity: 0, elevation: 0 },
+  reelPillButtonText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 10, letterSpacing: 1.6 },
   tonalPillButton: { backgroundColor: "transparent", borderWidth: 1.5, borderRadius: 40, minHeight: 36, paddingVertical: 7, paddingHorizontal: 10, shadowOpacity: 0, elevation: 0 },
   tonalPillButtonText: { fontFamily: TONAL_LABEL, fontWeight: "400", fontSize: 13.5, letterSpacing: 0.3 },
   backdropRow: { marginBottom: 22 },
@@ -2154,6 +2164,7 @@ const styles = StyleSheet.create({
   // Anton reaches about 1.18 of its size above the line: a tighter line clips its tops on a phone.
   serviceNameBento: { fontFamily: "Anton-Regular", fontSize: 26, lineHeight: 34, letterSpacing: -0.2 },
   serviceNameGlam: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 14, lineHeight: 19 },
+  serviceNameReel: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 12.5, lineHeight: 17, letterSpacing: 0.5 },
   serviceNameStatement: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 14, lineHeight: 19, letterSpacing: 0 },
   statementLength: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5 },
   // Headline's table: the length in spaced caps, the price in Anton, the

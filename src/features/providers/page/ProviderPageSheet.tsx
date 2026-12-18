@@ -16,6 +16,7 @@ import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDi
 import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
+import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
 import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/BlurHero";
@@ -77,6 +78,7 @@ import {
   ProviderCocoaHoursContact,
   ProviderBulletinHoursContact,
   ProviderPlushHoursContact,
+  ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
   ProviderTonalFoot,
@@ -743,6 +745,30 @@ function ProviderPageSheetInner({
                       />
                     </PlushAbout>
                   </View>
+                ) : pageStyle.reelPage ? (
+                  // Reel: their portrait in a ring of their colour beside their
+                  // name in script over "YOUR HAIR ARTIST", with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <ReelAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      kicker={palette.heroKicker}
+                      ink={sectionInk(aboutPalette).text}
+                      colours={reelColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.statementAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </ReelAbout>
+                    {pageStyle.signOff && provider.aboutText?.trim() ? (
+                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
+                    ) : null}
+                  </View>
                 ) : pageStyle.hero === "statementTop" ? (
                   // Statement: their About beside a tall photo of them, under
                   // "YOUR LASH ARTIST" and their name in script, with no title above.
@@ -1035,7 +1061,17 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.plushPage ? (
+      pageStyle.reelPage ? (
+              // Reel: the hours and the ways in, each in a box outlined in their colour.
+              <ProviderReelHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.plushPage ? (
               // Plush: the hours and the ways in as two columns between fine rules.
               <ProviderPlushHoursContact
                 contact={contactDetails}
@@ -1367,6 +1403,19 @@ function ProviderPageSheetInner({
           sub={sheetInk(OP.bg).sub}
           colours={plushColours(adaptiveAccentColor, OP.bg)}
           onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Reel: a little strip of two of their photos, "Thank you for booking
+          with me", and with their Instagram "Tag me in your SELFIES". */}
+      {pageStyle.reelPage && !isLinkOnly ? (
+        <ReelThankYou
+          photos={selfiePhotos}
+          handle={instagramHandle(provider.instagram ?? "")}
+          ink={sheetInk(OP.bg).text}
+          sub={sheetInk(OP.bg).sub}
+          colours={reelColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={instagramHandle(provider.instagram ?? "") ? () => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`) : undefined}
         />
       ) : null}
 
