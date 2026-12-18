@@ -51,6 +51,7 @@ import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
 import { PlushHero } from "./heroes/PlushHero";
 import { AfterDarkHero } from "./heroes/AfterDarkHero";
+import { ZebraHero } from "./heroes/ZebraHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -2034,6 +2035,21 @@ function ProfileHeroLayoutBody({
           onOpenPhoto={onOpenHeroPhoto}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "zebraTop":
+      // Zebra: a paper card on zebra print, the first word of the name huge
+      // in heavy capitals, the rest in a script (heroes/ZebraHero).
+      return (
+        <ZebraHero
+          name={name}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(74)}
         />
       );
 
