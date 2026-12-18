@@ -45,6 +45,7 @@ import * as Sentry from '@sentry/react-native';
 import { env } from './src/utils/env';
 import { configureBeccaAI } from './src/services/becca/aiRuntime';
 import { nvidiaBeccaInterpreter } from './src/services/becca/nvidiaInterpreter';
+import { WidgetSync } from './src/widgets/HomeWidgetSync';
 
 // expo-image uses an on-device disk cache by default. A bounded cache keeps
 // provider and portfolio images fast without letting old images consume iOS
@@ -236,6 +237,7 @@ export default Sentry.wrap(function App() {
                     <StripeReturnHandler />
                     <CartProvider>
                       <BookingProvider>
+                        <WidgetSync />
                         <StatusBarTintProvider>
                           <View
                             style={styles.container}

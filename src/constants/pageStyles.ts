@@ -394,7 +394,7 @@ export type PageHero =
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
-  | 'glazeTop' // the name huge as a soft glossy wordmark, their photo as an arch standing in front of it, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
   | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
   | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
@@ -1633,7 +1633,6 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'blurTop': return 4; // Blur's photos beside what they do, taking turns (owner, 2026-12-10)
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
-    case 'glazeTop': return 1; // Glaze's arch in front of the name
     case 'reelTop': return 2; // Reel's two frames of film
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
@@ -1678,7 +1677,6 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'blurTop': return 146 / 84; // Blur's photo beside what they do
     case 'signpostTop': return 390 / 300; // Signpost's photo across the top
     case 'maisonTop': return 390 / 330; // Maison's photo, the page's width
-    case 'glazeTop': return 0.64 / 0.68; // Glaze's arch, the middle of the page
     case 'reelTop': return 92 / 148; // Reel's frames of film
     case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
