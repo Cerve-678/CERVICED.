@@ -193,6 +193,16 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.getAllByLabelText('Saffi Lashes')).toHaveLength(1);
   });
 
+  it('gives the cut-out a size before it loads, so iPhone loads it at all', () => {
+    render(<GlazeHero name="Glo Installs" kicker="" location="" accent="#6E1F3F" page="#F6DDE3" cutoutUri="https://x/cutout.png" next={null} tick={null} details={null} />);
+    fireEvent(screen.getByLabelText('Glo Installs').parent!, 'layout', { nativeEvent: { layout: { width: 390, height: 0, x: 0, y: 0 } } });
+    const frame = screen.getAllByLabelText('Glo Installs').find(node => node.props['accessibilityRole'] === 'image')!;
+    const style = Object.assign({}, ...[frame.props['style']].flat(3).filter(Boolean));
+    expect(style.height).toBeGreaterThan(100);
+    expect(style.width).toBeGreaterThan(100);
+    expect(style.opacity ?? 1).toBe(1);
+  });
+
   it('leaves Book now off a page that can’t be booked', () => {
     render(<GlazeHero name="Saffi" kicker="" location="" accent="#6E1F3F" page="#F6DDE3" next={null} tick={null} details={null} />);
     expect(screen.queryByText('Book now')).toBeNull();
