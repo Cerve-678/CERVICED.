@@ -22,6 +22,7 @@ import { tonalColours } from './heroes/TonalHero';
 import { glazeColours } from './heroes/GlazeHero';
 import { plushColours } from './heroes/PlushHero';
 import { afterDarkColours } from './heroes/AfterDarkHero';
+import { ZebraStripes, zebraColours } from './heroes/ZebraHero';
 import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
@@ -226,6 +227,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   glaze: { text: 'The menu' },
   plush: { lead: 'Booking', text: 'policies' },
   afterDark: { lead: 'Booking', text: 'Policy' },
+  zebra: { text: 'Questions' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -472,6 +474,16 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.bar, { backgroundColor: line }]} />
           </>
         );
+      case 'zebraRows': {
+        // Zebra: an outlined row on paper with an arrow at the end.
+        const zebra = zebraColours(accent, sheet);
+        return (
+          <View style={[mini.zebraRow, { borderColor: zebra.ink, backgroundColor: zebra.card }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: zebra.ink }]} />
+            <Text style={[mini.zebraArrow, { color: zebra.ink }]}>→</Text>
+          </View>
+        );
+      }
       case 'afterDarkArches':
         // After Dark: the same arches as fine outlines in the ink.
         return (
@@ -979,6 +991,9 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'tonalLower':
         // Tonal: bold lowercase, centred.
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'zebraScript':
+        // Zebra: a script, centred.
+        return <Text style={[mini.zebraTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'afterDarkPair': {
         // After Dark: a serif word beside a glowing script one.
         const dark = afterDarkColours(accent, sheet);
@@ -1440,6 +1455,15 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
             </View>
           </View>
+        ) : style.hero === 'zebraTop' ? (
+          // Zebra: a paper card on zebra print, the first word heavy, the rest in a script.
+          <View style={[mini.zebraHero, { backgroundColor: zebraColours(accent, sheet).zebraGround }]}>
+            <ZebraStripes colour={zebraColours(accent, sheet).stripe} />
+            <View style={[mini.zebraCard, { backgroundColor: zebraColours(accent, sheet).card }]}>
+              <Text style={[mini.zebraHeavy, { color: zebraColours(accent, sheet).ink }]} numberOfLines={1}>NAME</Text>
+              <Text style={[mini.zebraScript, { color: zebraColours(accent, sheet).ink }]} numberOfLines={1}>by you</Text>
+            </View>
+          </View>
         ) : style.hero === 'afterDarkTop' ? (
           // After Dark: a dark photo fading into the page, serif capitals over a glowing script.
           <View style={[mini.afterDarkHero, { backgroundColor: withAlpha(ink, 0.14) }]}>
@@ -1447,10 +1471,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.afterDarkName, { color: afterDarkColours(accent, sheet).script, textShadowColor: afterDarkColours(accent, sheet).glow }]} numberOfLines={1}>Name</Text>
           </View>
         ) : style.hero === 'plushTop' ? (
-          // Plush: the first word big and soft in their colour, the rest in light spaced capitals.
+          // Plush: the whole name in thin, widely spaced capitals in their colour.
           <View style={mini.plushHero}>
-            <Text style={[mini.plushName, { color: plushColours(accent, sheet).fur, textShadowColor: plushColours(accent, sheet).deep }]} numberOfLines={1}>NAME</Text>
-            <Text style={[mini.plushRest, { color: ink }]} numberOfLines={1}>BY YOU</Text>
+            <Text style={[mini.plushName, { color: plushColours(accent, sheet).text }]} numberOfLines={1}>YOUR NAME</Text>
           </View>
         ) : style.hero === 'reelTop' ? (
           // Reel: the first word in script with heavy caps under it, a strip of film down the right edge.
@@ -2301,6 +2324,13 @@ const mini = StyleSheet.create({
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  zebraTitle: { fontFamily: 'Italianno-Regular', fontSize: 20, lineHeight: 24, paddingHorizontal: 3, textAlign: 'center' },
+  zebraRow: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 12, borderWidth: 1, borderRadius: 2, paddingHorizontal: 4 },
+  zebraArrow: { fontSize: 8, lineHeight: 10 },
+  zebraHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center', overflow: 'hidden' },
+  zebraCard: { paddingHorizontal: 10, paddingVertical: 3, alignItems: 'center' },
+  zebraHeavy: { fontFamily: 'Archivo-ExtraBold', fontSize: 18, lineHeight: 21, letterSpacing: -0.6 },
+  zebraScript: { fontFamily: 'Italianno-Regular', fontSize: 14, lineHeight: 16, marginTop: -4, paddingHorizontal: 3 },
   afterDarkTitle: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
   afterDarkSerif: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, lineHeight: 15, letterSpacing: 0.6 },
   afterDarkScript: { fontFamily: 'Allura-Regular', fontSize: 16, lineHeight: 20, paddingHorizontal: 2, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 4 },
@@ -2311,8 +2341,7 @@ const mini = StyleSheet.create({
   plushPill: { width: '47%', height: 11, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   plushTitle: { fontFamily: 'Jost-Light', fontSize: 11, lineHeight: 16, letterSpacing: 0.8, textAlign: 'center' },
   plushHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center' },
-  plushName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 28, lineHeight: 34, letterSpacing: -1, textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 2 },
-  plushRest: { fontFamily: 'Jost-Light', fontSize: 9, lineHeight: 12, letterSpacing: 2 },
+  plushName: { fontFamily: 'Jost-Light', fontSize: 13, lineHeight: 19, letterSpacing: 2.6, paddingLeft: 2.6 },
   reelBook: { width: 22, height: 9, borderRadius: 5, borderWidth: 1, marginLeft: 6 },
   reelTitle: { alignItems: 'center' },
   reelTitleScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 30, marginBottom: -12, paddingHorizontal: 8 },

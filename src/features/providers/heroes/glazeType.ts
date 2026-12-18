@@ -83,3 +83,50 @@ export function glazeWordHeight(size: number, lines: number, text = ""): number 
   if (lines <= 0 || size <= 0) return 0;
   return Math.ceil(size * (glazeWordAscent(text) + GLAZE_WORD_DESCENT + GLAZE_WORD_PITCH * (lines - 1)));
 }
+
+/** Jost Light's letters as shares of the size, rounded up a little from the
+ *  font file (lowercase average 0.451, capitals 0.592, space 0.3), so a fitted
+ *  word always has a breath of room. */
+function jostLightWidth(text: string, size: number): number {
+  let sum = 0;
+  for (const letter of text) {
+    sum += letter === " " ? 0.3 : /[a-z]/.test(letter) ? 0.47 : /[A-Z]/.test(letter) ? 0.62 : 0.52;
+  }
+  return sum * size;
+}
+
+/** The menu card's category name: at most 46, and on one line down to 30. */
+const MENU_WORD_MAX = 46;
+const MENU_WORD_ONE_LINE_MIN = 30;
+/** Two lines must still fit the card's 300 high: 32 at most, 20 at least. */
+const MENU_WORD_TWO_LINE_MAX = 32;
+const MENU_WORD_MIN = 20;
+/** Jost reaches 1.07 above the baseline and 0.375 under it; iOS cuts the tops
+ *  off a shorter line. */
+export const GLAZE_JOST_LINE = 1.46;
+
+/**
+ * The size and lines of the menu card's category name, fitted to the card
+ * rather than shrunk on the phone: the web can't shrink words to fit, so it
+ * cut "Pre made Wig installs" to "Pre made…" at full size (owner,
+ * 2026-12-18). A name too long for one line at 30 breaks at the space nearest
+ * its middle.
+ */
+export function glazeMenuWordType(name: string, width: number): { lines: string[]; size: number; lineHeight: number } {
+  const whole = name.trim().replace(/\s+/g, " ");
+  const set = (lines: string[], size: number) => ({ lines, size, lineHeight: Math.ceil(size * GLAZE_JOST_LINE) });
+  if (!whole || width <= 0) return set(whole ? [whole] : [], MENU_WORD_MAX);
+  const fit = (line: string, max: number) => Math.min(max, Math.floor(width / jostLightWidth(line, 1)));
+  const one = fit(whole, MENU_WORD_MAX);
+  if (one >= MENU_WORD_ONE_LINE_MIN) return set([whole], one);
+  const middle = whole.length / 2;
+  let split = -1;
+  for (let i = 0; i < whole.length; i += 1) {
+    if (whole[i] === " " && (split < 0 || Math.abs(i - middle) < Math.abs(split - middle))) split = i;
+  }
+  if (split < 0) return set([whole], Math.max(MENU_WORD_MIN, one));
+  const first = whole.slice(0, split);
+  const second = whole.slice(split + 1);
+  const two = Math.min(fit(first, MENU_WORD_TWO_LINE_MAX), fit(second, MENU_WORD_TWO_LINE_MAX));
+  return two > one ? set([first, second], Math.max(MENU_WORD_MIN, two)) : set([whole], Math.max(MENU_WORD_MIN, one));
+}

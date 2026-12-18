@@ -27,6 +27,8 @@ export async function updateProviderBranding(
     brand_font: string | null;
     /** Branding → A photo of you; null removes it. */
     portrait_url: string | null;
+    /** Branding → A cut-out of you (Glaze); null removes it. */
+    cutout_url: string | null;
   },
 ): Promise<void> {
   const { error } = await supabase

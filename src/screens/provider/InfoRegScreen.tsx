@@ -1006,18 +1006,24 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
   // initialWindowMetrics isn't ready yet at startup, which left the Save
   // button sitting flush against the bottom edge on affected launches.
   const insets = useSafeAreaInsets();
+  const chromeTheme = useContext(InfoRegChromeContext);
   // Text boxes and modal background stay tinted with the provider's own
   // accent colour (matching their chosen brand aesthetic) instead of a
-  // generic white/grey — just blended much closer to white so they stay
-  // bright and legible rather than being noticeably tinted.
-  const inputTint = blend(accentColor, '#FFFFFF', 0.96);
+  // generic white/grey — just blended much closer to the page so they stay
+  // legible rather than being noticeably tinted. On a dark theme that's the
+  // theme's own dark page and cards, not white: the words here follow the
+  // theme, so a white sheet left pale words on white (owner, 2026-12-18, all
+  // black colours: "the edit services sheet doesn't adjust to the colours").
+  const sheetBase = chromeTheme.isDark ? chromeTheme.bg : '#FFFFFF';
+  const fieldBase = chromeTheme.isDark ? chromeTheme.card : '#FFFFFF';
+  const inputTint = blend(accentColor, fieldBase, 0.96);
   // The sheet's fields are a plain tinted box with an accent-derived hairline
   // edge, matching the quick editor on the My Services dashboard — the blur +
   // drop shadow the rest of registration uses made every field read as a
   // second raised surface stacked on the sheet.
-  const fieldBox = { backgroundColor: inputTint, borderColor: blend(accentColor, '#FFFFFF', 0.7) };
-  const modalTintTop = blend(accentColor, '#FFFFFF', 0.93);
-  const modalTintBottom = blend(accentColor, '#FFFFFF', 0.82);
+  const fieldBox = { backgroundColor: inputTint, borderColor: blend(accentColor, fieldBase, 0.7) };
+  const modalTintTop = blend(accentColor, sheetBase, 0.93);
+  const modalTintBottom = blend(accentColor, sheetBase, 0.82);
   const catKey = inferCategoryKind(categoryName, fallbackKind);
   const isAesthetics = catKey === 'AESTHETICS';
   const isHair = catKey === 'HAIR';
@@ -1046,7 +1052,6 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
   const [images, setImages] = useState<ServiceImageDraft[]>(service?.images || []);
   const [addOnKeys, setAddOnKeys] = useState<string[]>(service?.addOnKeys || []);
   const [pendingAddOns, setPendingAddOns] = useState<AddOnLibraryItem[]>([]);
-  const chromeTheme = useContext(InfoRegChromeContext);
   // Tag state
   const [selectedTags, setSelectedTags] = useState<string[]>(service?.tags || []);
   const [selectedTechniques, setSelectedTechniques] = useState<string[]>(service?.techniqueTags || []);
@@ -7471,6 +7476,8 @@ const makeStyles = (P: InfoRegChromeTheme, screenWidth: number, screenHeight: nu
   },
   editServiceText: {
     fontSize: 14,
+    // Unset, it fell back to black: unseen on a dark theme's dark circle.
+    color: P.text,
   },
   deleteServiceButton: {
     width: 32,

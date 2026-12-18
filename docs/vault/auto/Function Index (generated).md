@@ -5,7 +5,7 @@
 
 #generated
 
-**5557 functions** across **839 files**.
+**5596 functions** across **842 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -196,7 +196,9 @@
 ### `src/features/help/` (1)
 - `helpTopics.ts` — **helpAudienceFor** · **helpSectionsFor**
 
-### `src/features/home/` (6)
+### `src/features/home/` (8)
+- `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
+- `ComingUpRail.tsx` — Card · **ComingUpRail** · handlePress
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeSnapshot.ts` — **homeSnapshotKey** · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
 - `LocationModal.tsx` — LocationModal · matches
@@ -356,7 +358,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · tileHeight · title · venueImages · way
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · tileHeight · title · venueImages · way
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -381,7 +383,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (55)
+### `src/features/providers/heroes/` (56)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `antonFit.ts` — **antonFitSize** · **antonStackLine** · **antonWidth**
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcTitle** · fit · onLayout · photo
@@ -408,8 +410,8 @@
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `GlamHero.tsx` — **glamColour** · **GlamHero** · **glamLine** · **GlamPanel** · **glamPanelInk** · **GlamSilverBar** · **GlamSlay** · **glamSlayLine** · **GlamTitle** · one
-- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onLayout · PhotoTile · shown · toggle
-- `glazeType.ts` — fitLine · **glazeLineWidth** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType**
+- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onBody · onLayout · PhotoTile · shown · toggle
+- `glazeType.ts` — fit · fitLine · **glazeLineWidth** · **glazeMenuWordType** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType** · jostLightWidth · set
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · onLayout · photo · row · upper
 - `heroNameCase.ts` — **useHeroNameCase**
@@ -424,8 +426,8 @@
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
-- `PlushHero.tsx` — furCoats · **FurHeart** · **FurRing** · **FurWord** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **plushFurSize** · **PlushHero** · **plushName** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle**
-- `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · scriptRoom · solid · Sprockets
+- `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
+- `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **reelScriptType** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · solid · Sprockets
 - `scriptRoom.ts` — edgeValue · **scriptRoom** · **withScriptRoom**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SignpostHero.tsx` — fit · inkOn · onLayout · **SignpostAbout** · **signpostColours** · **SignpostHero** · **SignpostLine** · **signpostNameLines** · **SignpostPolicies** · **signpostSub** · **SignpostTitle**
@@ -437,6 +439,7 @@
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `useGlazeNextFree.ts` — **forgetGlazeNextFree** · **glazeFeatured** · **glazeImageUri** · **glazeNextFree** · **glazeWhen** · **useGlazeNextFree**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
+- `ZebraHero.tsx` — inkOn · onLayout · Tag · **ZebraAbout** · **ZebraBoxes** · **zebraColours** · **zebraHeavySize** · **ZebraHero** · **ZebraHoursRun** · **zebraName** · **ZebraPrep** · **ZebraQuestions** · **zebraScriptSize** · **ZebraStripes** · **ZebraThankYou** · **ZebraTitle**
 
 ### `src/features/providers/listing-page/` (3)
 - `ListingMenuParts.tsx` — **AddOns** · **Kicker** · **MenuSections** · **NoticeCard** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage** · SectionHeader · ServiceRow · **SpecialityRows**
@@ -453,7 +456,7 @@
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
-- `ProviderPageServices.tsx` — backdropRows · dotWindow · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
+- `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazePhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**
@@ -560,7 +563,7 @@
 - `ClientIntakeFormScreen.tsx` — ClientIntakeFormScreen · handleSubmit · QuestionInput · setAnswer
 - `ExploreScreen.tsx` — backToTopOpacity · backToTopTranslateY · columnWidth · dedupeByImageUri · editingCollection · exploreSeenKey · filters · filterTabs · finishTour · getItemHeight · handleBackToTop · handleBookNow · handleCloseCollection · handleCloseDetail · handleCloseEditor · handleCollectionDeleted · handleDiscoverScrollSettled · handleEditCollection · handleFavouritesScrollSettled · handleFlightDone · handleImagePress · handleNewCollection · handleOpenCollection · handleOpenSearch · handleRefreshDiscover · handleSelectSimilarItem · handleViewProfile · interleaveDiscoverFeed · isNearGridEnd · load · loadDiscoverFeed · loadDiscoverTotal · loadNextDiscoverPage · mapDbPortfolioItem · mapDbServiceToCards · markCardEntered · measuredUris · mixExploreCards · openCollection · prepareDetailItem · renderPortfolioCard · shownFavouriteItems · SkeletonMasonryGrid · tourCardId · updateBackToTop · visibleFavouriteItems · visiblePortfolioItems · visibleTourSteps
 - `ExternalBookingDetailScreen.tsx` — createStyles · ExternalBookingDetailScreen · handleAddToCalendar · handleMessage · handleOpenPage · handleRemove · load · retry
-- `HomeScreen.tsx` — allCategorizedProviders · availableThisWeekProviders · currentOffers · finishTour · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · HomeScreen · kidsProvidersDisplay · kidsSectionRelevant · loadSecondaryRails · maleProvidersDisplay · maleSectionRelevant · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · openRecommendProvider · previouslyBookedProviders · ProviderRail · recommendationCandidates · recommendedProvidersList · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · RoundProviderRail · serviceProviders · settleRail · toggleFilters · toggleViewAllKidsServices · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllRecommended · toggleViewAllServices · updateFilter · updateProviderData · visibleTourSteps
+- `HomeScreen.tsx` — allCategorizedProviders · availableThisWeekProviders · comingUp · currentOffers · finishTour · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · HomeScreen · kidsProvidersDisplay · kidsSectionRelevant · loadSecondaryRails · maleProvidersDisplay · maleSectionRelevant · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · openComingUpBooking · openRecommendProvider · previouslyBookedProviders · ProviderRail · recommendationCandidates · recommendedProvidersList · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · RoundProviderRail · serviceProviders · settleRail · toggleFilters · toggleViewAllKidsServices · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllRecommended · toggleViewAllServices · updateFilter · updateProviderData · visibleTourSteps
 - `MessagesScreen.tsx` — fetchConversations · initials · MessagesScreen · onRefresh · openChat · renderItem · timeAgo
 - `NotificationsSettingsScreen.tsx` — NotificationsSettingsScreen
 - `OffersScreen.tsx` — allOffers · expDate · filteredOffers · goToProvider · handleRefresh · load · mapPromotion · OffersScreen
@@ -576,7 +579,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
@@ -641,7 +644,7 @@
 - `ImageLoader.ts` — **useImageLoader**
 - `notificationTapHandler.ts` — **handleNotificationTap** · openNotifications
 - `providerClaimService.ts` — **clearPendingClaim** · **displayHandle** · **getLatestClaim** · **getPendingClaim** · **getUnclaimedProviderDetail** · **isClaimGuardError** · **isClaimWorthShowing** · **loadListingClaim** · **mapProviderClaim** · **parsePendingClaim** · **requestClaim** · **savePendingClaim** · **searchUnclaimedProviders**
-- `providerRegistrationService.ts` — fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **pngHasAlpha** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
+- `providerRegistrationService.ts` — fitCutoutUnderLimit · fitUnderUploadLimit · generateSlug · **geocodeAndValidateUkAddress** · **getCachedProviderData** · **heifHasAlpha** · **imageHasAlpha** · isLocalUri · **loadProviderFromSupabase** · **loadProviderPolicies** · measureAspectRatio · **minutesToServiceDuration** · **patchCachedProviderBranding** · **pngHasAlpha** · **providerRowToRegistrationData** · readLocalFileBytes · **saveProviderPolicies** · **saveProviderToSupabase** · **serviceDurationToMinutes** · shrinkImageForUpload · sniffImageType · **uploadToStorage** · used
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
 - `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**

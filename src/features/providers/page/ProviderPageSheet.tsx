@@ -17,6 +17,7 @@ import { AboutWithPortrait } from "./AboutPortrait";
 import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
+import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -80,6 +81,7 @@ import {
   ProviderBulletinHoursContact,
   ProviderPlushHoursContact,
   ProviderAfterDarkHoursContact,
+  ProviderZebraHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -654,7 +656,7 @@ function ProviderPageSheetInner({
                   <View ref={aboutCardRef} collapsable={false} style={styles.glazeAbout}>
                     {provider.aboutText?.trim() ? (
                       <GlazeAbout colours={glaze} title={ownSectionTitle(provider.sectionTitles, "about")}>
-                        <GlazeAboutText text={provider.aboutText} chipUri={glazePhotos[0]} colours={glaze} onCollapse={onAboutCollapse} />
+                        <GlazeAboutText text={provider.aboutText} colours={glaze} onCollapse={onAboutCollapse} />
                       </GlazeAbout>
                     ) : null}
                     <GlazeMenuCard
@@ -726,6 +728,26 @@ function ProviderPageSheetInner({
                     {pageStyle.signOff && provider.aboutText?.trim() ? (
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
+                  </View>
+                ) : pageStyle.zebraPage ? (
+                  // Zebra: "MEET YOUR" over what they do in a script and their
+                  // words, beside their portrait in an arch, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <ZebraAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      kicker={palette.heroKicker}
+                      colours={zebraColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.zebraAboutText, { color: zebraColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).soft }, bodyFont]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </ZebraAbout>
                   </View>
                 ) : pageStyle.afterDarkPage ? (
                   // After Dark: "INTRODUCING YOUR" and what they do in a glowing
@@ -1105,6 +1127,16 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.zebraPage ? (
+              // Zebra: the ways in and the hours in two boxes on paper.
+              <ProviderZebraHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.afterDarkPage ? (
               // After Dark: "Working hours" and "Find me" as two columns split by a fine rule.
               <ProviderAfterDarkHoursContact
@@ -1438,6 +1470,17 @@ function ProviderPageSheetInner({
         />
       ) : null}
 
+      {/* Zebra: one of their photos, tilted, beside "THANK YOU for booking
+          with me" and, with their Instagram, a tag asking to be tagged. */}
+      {pageStyle.zebraPage && !isLinkOnly ? (
+        <ZebraThankYou
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={zebraColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
       {/* After Dark: one of their photos taped on beside a glowing "Tag me". */}
       {pageStyle.afterDarkPage && instagramHandle(provider.instagram ?? "") ? (
         <AfterDarkTagMe
@@ -1547,6 +1590,7 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   plushReviews: { marginBottom: 34 },

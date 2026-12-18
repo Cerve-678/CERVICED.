@@ -6,7 +6,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, serviceCardSurface } from '../features/providers/ProfilePageStyle';
 import {
   PlushAbout, PlushCells, PlushHero, PlushReviews, PlushSteps, PlushTagMe, PlushTitle,
-  plushColours, plushFilled, plushFirstName, plushFurSize, plushName, plushServiceInk, plushServiceSurface,
+  plushColours, plushFilled, plushFirstName, plushNameType, plushServiceInk, plushServiceSurface, PLUSH_NAME_LINE,
 } from '../features/providers/heroes/PlushHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -37,17 +37,27 @@ describe('Plush (owner, 2026-12-17, after the fur-lettered "LASHED by …" Acuit
     expect(resolveBlockOrder(null, getPageStyle('plush')).slice(0, 6)).toEqual(['about', 'hoursContact', 'services', 'policies', 'ownSections', 'reviews']);
   });
 
-  it('puts the first word in fur and finds the person after "by"', () => {
-    expect(plushName('Lashed by Zara')).toEqual({ fur: 'Lashed', rest: 'by Zara' });
-    expect(plushName('Zara')).toEqual({ fur: 'Zara', rest: '' });
+  it('finds the person after "by"', () => {
     expect(plushFirstName('Lashed by Zara Okafor')).toBe('Zara');
     expect(plushFirstName('Halo Lash & Brow')).toBe('Halo');
   });
 
-  it('sizes the fur to its row, within limits', () => {
-    expect(plushFurSize('LASHED', 0)).toBe(92);
-    expect(plushFurSize('LASHED', 1000)).toBe(92);
-    expect(plushFurSize('EXTRAORDINARILY', 342)).toBe(40);
+  it('sets the whole name in thin capitals that fit the row, on two lines when it is long (owner, 2026-12-18)', () => {
+    // A short name: one line, at most 40.
+    expect(plushNameType('LASHED', 1000)).toMatchObject({ lines: ['LASHED'], size: 40 });
+    const short = plushNameType('LASHED BY ZARA', 342);
+    expect(short.lines).toEqual(['LASHED BY ZARA']);
+    // A long one breaks near its middle.
+    const long = plushNameType('THE EXTRAORDINARY LASH STUDIO', 342);
+    expect(long.lines).toEqual(['THE EXTRAORDINARY', 'LASH STUDIO']);
+    for (const type of [short, long]) {
+      // Each line fits the row at Jost Light's real capital widths (0.592 on average) and its spacing.
+      for (const line of type.lines) expect(line.length * (0.592 + 0.2) * type.size).toBeLessThanOrEqual(342);
+      // Tall enough that a phone keeps the tops of the letters (Jost: 1.07 up, 0.375 down).
+      expect(type.lineHeight / type.size).toBeGreaterThanOrEqual(1.445);
+      expect(type.letterSpacing).toBeCloseTo(type.size * 0.2, 0);
+    }
+    expect(PLUSH_NAME_LINE).toBeGreaterThanOrEqual(1.445);
   });
 
   it('keeps the words in their colour readable on the page, dark or light', () => {
@@ -67,12 +77,13 @@ describe('Plush (owner, 2026-12-17, after the fur-lettered "LASHED by …" Acuit
     expect(plushServiceInk('#F2A7C3', '#0E0B0C', 0, '#F6EEF1').text).toBe('#F6EEF1');
   });
 
-  it('sets the top: welcome, the rest of the name in capitals, where they are, and reads the whole name', () => {
+  it('sets the top: welcome, the whole name in thin capitals in their colour, where they are, and reads the whole name', () => {
     const hero = render(
-      <PlushHero name="Lashed by Zara" location="Hackney, London" heroText="#F6EEF1" heroSub="#C4B5BB" accent="#F2A7C3" page="#0E0B0C" tick={null} details={null} pickedNameStyle={null} />,
+      <PlushHero name="Lashed by Zara" location="Hackney, London" heroSub="#C4B5BB" accent="#F2A7C3" page="#0E0B0C" tick={null} details={null} pickedNameStyle={null} />,
     );
     expect(hero.getByText('WELCOME TO MY BOOKING PAGE')).toBeTruthy();
-    expect(hero.getByText('BY ZARA')).toBeTruthy();
+    const nameText = hero.getByText('LASHED BY ZARA');
+    expect(nameText).toHaveStyle({ fontFamily: 'Jost-Light', color: plushColours('#F2A7C3', '#0E0B0C').text });
     expect(hero.getByText('HACKNEY, LONDON')).toBeTruthy();
     expect(hero.getByLabelText('Lashed by Zara')).toBeTruthy();
   });

@@ -14,8 +14,9 @@
 // 'glazeTitle') are thin and sentence case, a word in italic. The menu
 // (serviceLayout 'glazeRail') sits in an outlined panel: thin category tabs
 // with ° marks, a row of small white cards that swipes, each with a round +,
-// and "The full menu" pill. Their About is a blush card with a photo set into
-// its words, then a card that flicks through their categories. Their work (photoLayout 'glazeBoard') is a moodboard of taped
+// and "The full menu" pill. Their About is a blush card of words only, then
+// a card that flicks through their categories. Their work (photoLayout
+// 'glazeBoard') is a moodboard of taped
 // polaroids; reviews swipe as white cards; "Tag me" and a band with the next
 // free time; the policies (policies 'glazeRows') as label and value rows; and
 // the page ends on a card of ways in, hours and area, a Message box and the
@@ -45,8 +46,7 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { blurAboutParts } from "./BlurHero";
-import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -273,12 +273,18 @@ export interface GlazeNext {
   onPress?: (() => void) | undefined;
 }
 
+/** How much of the page's width a cut-out takes, and the tallest it may
+ *  stand as a share of the width (a very thin picture is held to that). */
+const GLAZE_CUTOUT_SHARE = 0.64;
+const GLAZE_CUTOUT_MAX_TALL = 1.25;
+/** The shape (width ÷ height) a cut-out's frame starts at, before the
+ *  picture has loaded and said its own: about a head-and-shoulders portrait. */
+const GLAZE_CUTOUT_FIRST_SHAPE = 0.85;
+
 /** The next free pill's width, and the row it takes when there's no cut-out. */
 const NEXT_WIDTH = 186;
 const NEXT_ROW = 74;
 
-/** How tall the top stands for its width: the reference's 390 × 470. */
-const HERO_SHARE = 470 / 390;
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
 
@@ -302,7 +308,7 @@ export function GlazeHero({
   /** The page colour the top sits on. */
   page: string;
   /** Their cut-out (a see-through PNG of them, from Branding → A cut-out of
-   *  you), standing in front of the foot of the name with nothing round it.
+   *  you), standing in front of the name, its head over the lower letters.
    *  Without one the top is the name alone: no photo goes over it. */
   cutoutUri?: string | null | undefined;
   /** Book now: jumps to the menu. Left out for a link-only provider. */
@@ -322,13 +328,28 @@ export function GlazeHero({
   const cutout = glazeCutout(cutoutUri);
   // With no cut-out the next free time gets its own row under the name, so it
   // never sits on what they do and Book now.
-  const height = cutout ? Math.round(width * HERO_SHARE) : wordHeight + 190 + (next ? NEXT_ROW : 0);
-  // The cut-out's head comes up to the foot of the name, as the reference's
-  // model does, so the name always reads above and beside it.
-  const cutoutTop = Math.round(18 + wordHeight * 0.62);
+  const height = wordHeight + 190 + (next ? NEXT_ROW : 0);
+  // The cut-out's head rises into the name, as the reference's model does:
+  // over the lower part of the letters on one line, over the top of the
+  // second line on two, so most of the name still reads round it (owner,
+  // 2026-12-18: "move up on top of text but not too much").
+  const cutoutTop = Math.round(18 + wordHeight * ((type?.lines.length ?? 1) > 1 ? 0.6 : 0.5));
+  // The picture's own shape (width ÷ height), once loaded: its frame is sized
+  // from it, so the top of their head lands on cutoutTop whatever the shape,
+  // standing on the foot of the top and never wider than most of the page.
+  const [cutoutShape, setCutoutShape] = useState<number | null>(null);
+  // Their picture fills that much of the width, and the top grows or shrinks
+  // to stand it on its foot, so the head always lands on cutoutTop.
+  const cutoutWidth = Math.round(width * GLAZE_CUTOUT_SHARE);
+  // Until the picture says its shape, a typical portrait's: the frame must
+  // have a size from the start, or iPhone never loads the picture into it.
+  const shape = cutoutShape ?? GLAZE_CUTOUT_FIRST_SHAPE;
+  const cutoutHeight = Math.round(Math.min(cutoutWidth / shape, width * GLAZE_CUTOUT_MAX_TALL));
+  // With a cut-out the top is as tall as it stands; without, the name and a row under it.
+  const stageHeight = cutout ? cutoutTop + cutoutHeight : height;
   return (
     <View style={styles.wrap}>
-      <View style={[styles.stage, width > 0 && { height }]} onLayout={onLayout}>
+      <View style={[styles.stage, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
           {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
@@ -338,9 +359,20 @@ export function GlazeHero({
             accessibilityRole="image"
             accessibilityLabel={name}
             pointerEvents="none"
-            style={[styles.cutout, { top: cutoutTop, left: width * 0.14, right: width * 0.14 }]}
+            style={[styles.cutout, { height: cutoutHeight, width: cutoutWidth, left: Math.round((width - cutoutWidth) / 2) }]}
           >
-            <Image source={{ uri: cutout }} style={StyleSheet.absoluteFill} contentFit="contain" contentPosition="bottom" transition={0} recyclingKey={cutout} />
+            <Image
+              source={{ uri: cutout }}
+              style={StyleSheet.absoluteFill}
+              contentFit="contain"
+              contentPosition="bottom"
+              transition={0}
+              recyclingKey={cutout}
+              onLoad={e => {
+                const { width: w, height: h } = e.source;
+                if (w > 0 && h > 0) setCutoutShape(w / h);
+              }}
+            />
           </View>
         ) : null}
         {next ? (
@@ -493,12 +525,10 @@ export function GlazeDots({ count, index, colours }: { count: number; index: num
  *  sentence, folding behind Read more when long, translated when that's on. */
 export function GlazeAboutText({
   text,
-  chipUri,
   colours,
   onCollapse,
 }: {
   text: string;
-  chipUri: string | null | undefined;
   colours: GlazeColours;
   onCollapse?: (() => void) | undefined;
 }) {
@@ -506,7 +536,6 @@ export function GlazeAboutText({
   const [open, setOpen] = useState(false);
   const { isLong, collapsed } = aboutPreview(translated);
   const shown = isLong && open ? translated : collapsed;
-  const { lead, rest } = blurAboutParts(shown);
   const toggle = () => {
     Haptics.selectionAsync().catch(() => {});
     if (open) onCollapse?.();
@@ -514,19 +543,7 @@ export function GlazeAboutText({
   };
   return (
     <View>
-      <Text style={[styles.aboutText, { color: colours.ink }]}>
-        {lead}
-        {chipUri && rest ? (
-          <>
-            {" "}
-            <View style={[styles.chip, { backgroundColor: colours.white }]}>
-              <Image source={{ uri: chipUri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
-            </View>
-            {" "}
-          </>
-        ) : rest ? " " : null}
-        {rest}
-      </Text>
+      <Text style={[styles.aboutText, { color: colours.ink }]}>{shown}</Text>
       {isLong ? (
         <TouchableOpacity onPress={toggle} activeOpacity={0.6} accessibilityRole="button" hitSlop={8} style={styles.aboutMore}>
           <Text style={[styles.aboutMoreText, { color: colours.ink }]}>{open ? tr("common.showLess") : tr("common.readMore")}</Text>
@@ -606,9 +623,12 @@ export function GlazeMenuCard({
   colours: GlazeColours;
 }) {
   const [at, setAt] = useState(0);
+  const [bodyWidth, setBodyWidth] = useState(0);
+  const onBody = useCallback((e: LayoutChangeEvent) => setBodyWidth(Math.round(e.nativeEvent.layout.width)), []);
   if (categories.length === 0) return null;
   const index = Math.min(at, categories.length - 1);
   const category = categories[index]!;
+  const word = glazeMenuWordType(category.name, bodyWidth);
   const go = (step: number) => {
     Haptics.selectionAsync().catch(() => {});
     setAt((index + step + categories.length) % categories.length);
@@ -632,7 +652,14 @@ export function GlazeMenuCard({
           <View style={[styles.menuArt, { backgroundColor: colours.tile }]}>
             {category.uri ? <Image source={{ uri: category.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
           </View>
-          <Text style={[styles.menuWord, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{category.name}</Text>
+          <Text
+            style={[styles.menuWord, { color: colours.ink, fontSize: word.size, lineHeight: word.lineHeight }, bodyWidth === 0 && styles.menuWordWaiting]}
+            numberOfLines={Math.max(1, word.lines.length)}
+            // Stretched across the card, so its width is the room the name has.
+            onLayout={onBody}
+          >
+            {word.lines.join("\n")}
+          </Text>
           <Text style={[styles.menuFrom, { color: colours.soft }]} numberOfLines={1}>
             {`${category.from} · ${tr(category.count === 1 ? "discover.page.glazeTreatmentOne" : "discover.page.glazeTreatments", { count: category.count })}`}
           </Text>
@@ -1109,7 +1136,6 @@ const styles = StyleSheet.create({
   aboutText: { fontFamily: GLAZE_LIGHT, fontSize: 14.5, lineHeight: 22.5 },
   aboutMore: { alignSelf: "flex-start", marginTop: 10 },
   aboutMoreText: { fontFamily: GLAZE_MEDIUM, fontSize: 13, textDecorationLine: "underline" },
-  chip: { width: 30, height: 18, borderRadius: 6, overflow: "hidden", transform: [{ translateY: 3 }] },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   tilePhoto: { flexBasis: "48%", flexGrow: 1, height: 210, borderRadius: 18, overflow: "hidden" },
   menuRow: { flexDirection: "row", gap: 6 },
@@ -1123,7 +1149,9 @@ const styles = StyleSheet.create({
   menuCount: { fontFamily: GLAZE_LIGHT, fontSize: 12.5, lineHeight: 19 },
   menuBody: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
   menuArt: { width: 92, height: 120, borderTopLeftRadius: 46, borderTopRightRadius: 46, borderBottomLeftRadius: 14, borderBottomRightRadius: 14, overflow: "hidden" },
-  menuWord: { fontFamily: GLAZE_LIGHT, fontSize: 46, lineHeight: 67, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  menuWord: { fontFamily: GLAZE_LIGHT, letterSpacing: -0.8, marginTop: 10, alignSelf: "stretch", textAlign: "center" },
+  // Held unseen until the card's width is known, so it never shows at the wrong size.
+  menuWordWaiting: { opacity: 0 },
   menuFrom: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginTop: 2 },
   menuArrow: { position: "absolute", top: 132, width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   menuArrowLeft: { left: 10 },

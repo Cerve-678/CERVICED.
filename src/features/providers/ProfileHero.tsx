@@ -51,6 +51,7 @@ import { MoodboardHero } from "./heroes/MoodboardHero";
 import { StatementHero } from "./heroes/StatementHero";
 import { PlushHero } from "./heroes/PlushHero";
 import { AfterDarkHero } from "./heroes/AfterDarkHero";
+import { ZebraHero } from "./heroes/ZebraHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -246,9 +247,10 @@ export interface ProfileHeroLayoutProps {
   details: React.ReactNode;
   /** Their About, for the layouts that carry it in the hero (Arch, Framed, Duet). */
   about: React.ReactNode;
-  /** "A photo of you", for the tops that set it among their photos (Mosaic),
-   *  and Glaze's cut-out in front of the name when it's a see-through PNG. */
+  /** "A photo of you", for the tops that set it among their photos (Mosaic). */
   portraitUri?: string | null | undefined;
+  /** "A cut-out of you": Glaze stands it in front of the name. */
+  cutoutUri?: string | null | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
   /** Up to two of their portfolio photos (Editorial's back card, Duet's film strip). */
@@ -346,6 +348,7 @@ function ProfileHeroLayoutBody({
   details,
   about,
   portraitUri,
+  cutoutUri = null,
   accent,
   photoUris,
   photoCaptions,
@@ -1993,7 +1996,7 @@ function ProfileHeroLayoutBody({
           page={sheetColour ?? cardColour}
           onBookNow={onBookNow}
           next={glazeNext}
-          cutoutUri={portraitUri}
+          cutoutUri={cutoutUri}
           tick={tick}
           details={details}
         />
@@ -2037,6 +2040,21 @@ function ProfileHeroLayoutBody({
         />
       );
 
+    case "zebraTop":
+      // Zebra: a paper card on zebra print, the first word of the name huge
+      // in heavy capitals, the rest in a script (heroes/ZebraHero).
+      return (
+        <ZebraHero
+          name={name}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(74)}
+        />
+      );
+
     case "afterDarkTop":
       // After Dark: their photo across the top fading into the page, the
       // name up to "by" in serif capitals, the rest in a glowing script
@@ -2055,13 +2073,12 @@ function ProfileHeroLayoutBody({
       );
 
     case "plushTop":
-      // Plush: the first word of the name huge in fluffy fur in their
-      // colour, the rest in light spaced capitals (heroes/PlushHero).
+      // Plush: the whole name in thin, widely spaced capitals in their
+      // colour (heroes/PlushHero).
       return (
         <PlushHero
           name={name}
           location={location}
-          heroText={heroText}
           heroSub={heroSub}
           accent={accent}
           page={sheetColour ?? cardColour}

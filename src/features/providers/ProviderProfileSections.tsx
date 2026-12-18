@@ -59,6 +59,7 @@ import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
+import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -1040,6 +1041,86 @@ export const ProviderPlushHoursContact = React.memo(function ProviderPlushHoursC
 });
 
 /**
+ * Zebra (from the greige esthetician Acuity pages, owner 2026-12-17): the
+ * ways in and the hours in two boxes on paper. "Contact Info" lists each way
+ * in beside a dot, then "Location" and the area; "Opening Hours" puts each
+ * run's times on a tag of their colour (a closed day outlined), the days in
+ * heavy small capitals under it.
+ */
+export const ProviderZebraHoursContact = React.memo(function ProviderZebraHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const rows = contactRowsOf(contact);
+  const area = rows.find(row => row.kind === "location");
+  const ways = rows.filter(row => row.kind !== "location");
+  const box = [styles.zebraBox, { borderColor: colours.line, backgroundColor: colours.card }];
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = (
+      <View style={styles.zebraWay}>
+        <View style={[styles.zebraDot, { backgroundColor: colours.ink }]} />
+        <Text style={[styles.zebraWayText, { color: colours.ink }]} numberOfLines={2}>{text}</Text>
+      </View>
+    );
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    // Not a PageSection: each box brings its own title.
+    <View style={styles.zebraDuo}>
+      <View style={box}>
+        <Text accessibilityRole="header" style={[styles.zebraBoxTitle, { color: colours.ink }]}>{sectionLabel(palette.sectionTitles, "contact")}</Text>
+        <View style={styles.zebraWays}>
+          {ways.map(row => way(
+            row.kind,
+            contactLineText(row),
+            row.label,
+            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+          ))}
+          {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+        </View>
+        {area ? (
+          <>
+            <Text style={[styles.zebraBoxSubtitle, { color: colours.ink }]}>{area.label}</Text>
+            {area.url ? (
+              <TouchableOpacity onPress={() => onOpenPublicLink(area.url!)} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={`${area.label}: ${contactLineText(area)}`}>
+                <Text style={[styles.zebraArea, { color: colours.soft }]}>{contactLineText(area)}</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={[styles.zebraArea, { color: colours.soft }]}>{contactLineText(area)}</Text>
+            )}
+          </>
+        ) : null}
+      </View>
+      {runs.length > 0 ? (
+        <View style={box}>
+          <Text accessibilityRole="header" style={[styles.zebraBoxTitle, { color: colours.ink }]}>{sectionLabel(palette.sectionTitles, "hours")}</Text>
+          {runs.map(run => (
+            <ZebraHoursRun key={run.label} days={run.label} hours={run.isOpen && run.hours ? run.hours : null} colours={colours} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+/**
  * After Dark (from the dark "LASHED by …" Acuity page, owner 2026-12-17):
  * "Working hours" and "Find me" as two columns split by a fine rule, each
  * title a serif word beside a glowing script one. The days and hours in
@@ -1451,6 +1532,10 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  if (palette.pageStyle?.zebraPage) {
+    // Zebra: outlined boxes two across, the words centred.
+    return <ZebraPrep items={items} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
+  }
   if (palette.pageStyle?.plushPage) {
     // Plush: numbered pills, one under another.
     return <PlushSteps items={items} ink={ink.text} colours={plushColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0E0B0C")} />;
@@ -1522,7 +1607,10 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
         ))
       ) : (
         <PageSection key={kind} section={kind} palette={own}>
-          {kind === "faq" ? (
+          {kind === "faq" && own.pageStyle?.zebraPage ? (
+            // Zebra: each question opens to its answer under fine rules.
+            <ZebraQuestions items={sections.faq ?? []} colours={zebraColours(own.accent, isSolidHex(own.background) ? own.background : "#ECEAE7")} />
+          ) : kind === "faq" ? (
             (sections.faq ?? []).map((item, index) => (
               <View
                 key={`${index}-${item.question}`}
@@ -1730,7 +1818,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             testID="portfolio-styled-heading"
             // Outline's boxed title takes the row and centres in it, so it's
             // never squeezed beside "See all".
-            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, palette.pageStyle.heading === "reelPair" && styles.portfolioReelHeading]}
+            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, (palette.pageStyle.heading === "reelPair" || palette.pageStyle.heading === "zebraScript") && styles.portfolioReelHeading]}
           >
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
@@ -2184,6 +2272,15 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  zebraDuo: { flexDirection: "row", gap: 10, marginBottom: 34 },
+  zebraBox: { flex: 1, borderWidth: 1, borderRadius: 6, paddingVertical: 14, paddingHorizontal: 12 },
+  zebraBoxTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: -0.2, marginBottom: 10 },
+  zebraBoxSubtitle: { marginTop: 14, marginBottom: 4, fontFamily: "Archivo-ExtraBold", fontSize: 13, lineHeight: 17 },
+  zebraWays: { gap: 8 },
+  zebraWay: { flexDirection: "row", alignItems: "center", gap: 6 },
+  zebraDot: { width: 6, height: 6, borderRadius: 3 },
+  zebraWayText: { flexShrink: 1, fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 14 },
+  zebraArea: { fontFamily: "Montserrat-Medium", fontSize: 10, lineHeight: 15 },
   afterDarkDuo: { flexDirection: "row", marginBottom: 34 },
   afterDarkHours: { flex: 1, paddingRight: 12, borderRightWidth: 1 },
   afterDarkContact: { flex: 1, paddingLeft: 14 },

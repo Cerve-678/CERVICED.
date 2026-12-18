@@ -129,6 +129,7 @@ export type PageStyleKey =
   | 'plush'
   // 2026-12-18, round four (Noir was taken).
   | 'afterDark'
+  | 'zebra'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -198,6 +199,7 @@ export type PageHeading =
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
+  | 'zebraScript' // a script, centred ("Booking Policies"); Services' in heavy capitals (Zebra)
   | 'afterDarkPair' // a light serif word beside a glowing script one ("BOOKING Policy"), centred (After Dark)
   | 'plushPair' // light spaced capitals, the last word in their colour ("BOOKING POLICIES") (Plush)
   | 'tonalLower' // bold lowercase, centred ("the menu"), like rhode's titles (Tonal)
@@ -291,6 +293,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'reelCross' // two across, an icon over the name in small capitals and the words under it, split by lines of their colour (Reel)
   | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
+  | 'zebraBoxes' // boxes two across, each with its icon on a small square of their colour beside its name in heavy capitals (Zebra)
   | 'afterDarkGrid' // two across, split by fine rules, each icon in a fine circle over its name and its words in small capitals, over one of their photos faded into the page (After Dark)
   | 'plushCells' // boxed cells three across, each with its icon in a small square of their colour (Plush)
   | 'tonalRows' // ruled rows in bold lowercase that open and close, the open one in the ink and the rest softer (Tonal)
@@ -392,6 +395,7 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
   | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
   | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
   | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
@@ -571,6 +575,11 @@ export interface PageStyle {
    *  the page; Storefront's arches as fine outlines; and a taped photo beside
    *  a glowing "Tag me" at the foot (After Dark). */
   afterDarkPage?: boolean;
+  /** About as "MEET YOUR" and what they do in a script beside their portrait
+   *  in an arch; hours and contact in two boxes, the hours on tags; their own
+   *  short lists as boxes two across; questions that open and close; and a
+   *  tilted photo beside "THANK YOU for booking with me" at the foot (Zebra). */
+  zebraPage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
    *  colour; their own short lists as outlined pills; and "Thank you for
@@ -636,6 +645,7 @@ export type ServiceLayout =
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
+  | 'zebraRows' // no photos: outlined rows on paper, the name in heavy capitals over its length and price, an arrow at the end (Zebra)
   | 'afterDarkArches' // Storefront's arches drawn as fine outlines in the ink, the name in serif capitals over its length and price (After Dark)
   | 'specRows'  // no photos: the name in bold caps, the length and price in typewriter type, a square Book, over a fine ink rule (Raw)
   | 'lookTiles' // one across: the service's photo full width, "LOOK 01", the name in spaced caps and the price over a dark fade, a white Book (Lookbook)
@@ -719,6 +729,7 @@ export type ButtonShape =
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'reelPill' // an outlined pill in their colour, BOOK in heavy spaced capitals (Reel)
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
+  | 'zebraArrow' // an arrow at the end of the row (Zebra)
   | 'afterDarkLine' // BOOK in small spaced capitals over a fine line in the ink (After Dark)
   | 'plushLink' // a small BOOK in spaced capitals, underlined (Plush)
   | 'tonalPill' // an outlined pill in the ink, the whole width of the card: "BOOK {SERVICE} · £{PRICE}" (Tonal)
@@ -1534,6 +1545,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'glazeRail', buttonShape: 'glazePlus', glazePage: true,
     // The page it's after: a soft pink page with a deep berry ink.
     ownColours: { backdrop: '#F6DDE3', card: '#FCF1F3', accent: '#6E1F3F', sheet: '#F6DDE3' },
+  },
+  // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
+  // pages with zebra print): built from its mockup (heroes/ZebraHero).
+  {
+    key: 'zebra', name: 'Zebra', description: 'Your name on a paper card over zebra print, the first word huge, the rest in a script, your hours on tags, and your services as outlined rows',
+    heading: 'zebraScript', cards: 'open', policies: 'zebraBoxes', logo: 'circle',
+    hero: 'zebraTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'zebraRows', buttonShape: 'zebraArrow', shortLineBoxes: true, zebraPage: true,
+    // The page it's after: greige with a near-black ink.
+    ownColours: { backdrop: '#ECEAE7', card: '#F7F6F4', accent: '#141312', sheet: '#ECEAE7' },
   },
   // After Dark (owner 2026-12-17, round four, after the dark "LASHED by …"
   // Acuity page with a glowing script name): built from its Noir mockup
