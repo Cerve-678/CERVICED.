@@ -17,6 +17,8 @@ import { handleNotificationTap } from '../services/notificationTapHandler';
 import { lightTheme, darkTheme, clientLightTheme, clientDarkTheme } from '../constants/theme';
 import { parseStripeConnectReturn, type StripeConnectReturn } from '../utils/stripeConnectReturn';
 import { parseProviderProfileDeepLink } from '../utils/providerProfileLink';
+import { navigateTab, openProviderBookingOnCalendar } from './rootNavigate';
+import { parseWidgetLink, type WidgetLink } from '../widgets/widgetLinks';
 import { useAppDialog } from '../components/AppDialog';
 import ErrorBoundary from '../components/ErrorBoundary';
 import AppLoadingScreen from '../components/AppLoadingScreen';
@@ -113,11 +115,14 @@ export default function RootNavigation() {
   const [isNavReady, setIsNavReady] = useState(false);
   const [connectReturn, setConnectReturn] = useState<StripeConnectReturn | null>(null);
   const [providerProfileLink, setProviderProfileLink] = useState<{ providerKey: string; receivedAt: number } | null>(null);
+  const [widgetLink, setWidgetLink] = useState<WidgetLink | null>(null);
   const handledConnectReturn = useRef<StripeConnectReturn | null>(null);
   const handledProviderProfileLink = useRef<{ providerKey: string; receivedAt: number } | null>(null);
   useEffect(() => {
     let live = true;
     const receive = (url: string) => {
+      const widget = parseWidgetLink(url);
+      if (widget) { if (live) setWidgetLink(widget); return; }
       const providerKey = parseProviderProfileDeepLink(url);
       if (live && providerKey) {
         setProviderProfileLink({ providerKey, receivedAt: Date.now() });
@@ -130,6 +135,29 @@ export default function RootNavigation() {
     const subscription = Linking.addEventListener('url', ({ url }) => receive(url));
     return () => { live = false; subscription.remove(); };
   }, []);
+  useEffect(() => {
+    if (!widgetLink || !isNavReady || !isLoggedIn || isLoading || pendingReactivation || !navigationRef.isReady()) return;
+    // The provider widget opens the provider hat, the client ones the client
+    // hat. Switch first; this effect runs again once the mode has changed.
+    // An account without that hat can't switch, so drop the tap.
+    const hat = widgetLink.kind === 'today' ? 'provider' : 'client';
+    if (activeMode !== hat) {
+      void requestMode(hat).then(mode => { if (mode !== hat) setWidgetLink(null); });
+      return;
+    }
+    if (widgetLink.kind === 'today') {
+      if (widgetLink.bookingId && widgetLink.date) {
+        openProviderBookingOnCalendar(widgetLink.bookingId, widgetLink.date, false);
+      } else {
+        navigateTab('ProviderHome');
+      }
+    } else if (widgetLink.kind === 'upcoming') {
+      navigationRef.navigate('MainTabs', { screen: 'Home', params: { screen: 'Bookings' } });
+    } else {
+      navigationRef.navigate('MainTabs', { screen: 'Profile', params: { screen: 'BeautyProfile', params: { openMaintenance: true } } });
+    }
+    queueMicrotask(() => setWidgetLink(null));
+  }, [widgetLink, isNavReady, isLoggedIn, isLoading, pendingReactivation, activeMode]);
   useEffect(() => {
     if (!isNavReady || !isLoggedIn || isLoading || pendingReactivation || !providerProfileLink ||
         handledProviderProfileLink.current === providerProfileLink) return;
