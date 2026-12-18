@@ -20,6 +20,7 @@ import { signpostColours } from './heroes/SignpostHero';
 import { maisonColours } from './heroes/MaisonHero';
 import { tonalColours } from './heroes/TonalHero';
 import { glazeColours } from './heroes/GlazeHero';
+import { plushColours } from './heroes/PlushHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
@@ -223,6 +224,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   maison: { text: 'The menu' },
   tonal: { text: 'the menu' },
   glaze: { text: 'The menu' },
+  plush: { lead: 'Booking', text: 'policies' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
 };
@@ -541,6 +543,19 @@ export const MiniProfile = React.memo(function MiniProfile({
                 </View>
               ))}
             </View>
+          </View>
+        );
+      }
+      case 'plushPills': {
+        // Plush: pills two across, filled in their colour and outlined in turn.
+        const plush = plushColours(accent, sheet);
+        return (
+          <View style={mini.plushPills}>
+            {[0, 1, 2, 3].map(i => (
+              <View key={i} style={[mini.plushPill, { borderColor: plush.text }, (i === 1 || i === 2) && { backgroundColor: plush.fur, borderColor: plush.fur }]}>
+                <View style={[mini.bar, { width: '60%', backgroundColor: i === 1 || i === 2 ? plush.onFur : ink }]} />
+              </View>
+            ))}
           </View>
         );
       }
@@ -946,6 +961,14 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'tonalLower':
         // Tonal: bold lowercase, centred.
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
+      case 'plushPair':
+        // Plush: light spaced capitals, the last word in their colour.
+        return (
+          <Text style={[mini.plushTitle, { color: ink }]} numberOfLines={1}>
+            {`${(heading.lead ?? '').toUpperCase()} `}
+            <Text style={{ color: plushColours(accent, sheet).text }}>{heading.text.toUpperCase()}</Text>
+          </Text>
+        );
       case 'glazeTitle':
         // Glaze: light geometric type on the left.
         return <Text style={[mini.glazeTitle, { color: glazeColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1391,6 +1414,12 @@ export const MiniProfile = React.memo(function MiniProfile({
               <View style={[mini.tonalHeroPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.4) }]} />
               <View style={[mini.tonalPill, mini.tonalHeroPill, { borderColor: tonalColours(accent, sheet).ink }]} />
             </View>
+          </View>
+        ) : style.hero === 'plushTop' ? (
+          // Plush: the first word big and soft in their colour, the rest in light spaced capitals.
+          <View style={mini.plushHero}>
+            <Text style={[mini.plushName, { color: plushColours(accent, sheet).fur, textShadowColor: plushColours(accent, sheet).deep }]} numberOfLines={1}>NAME</Text>
+            <Text style={[mini.plushRest, { color: ink }]} numberOfLines={1}>BY YOU</Text>
           </View>
         ) : style.hero === 'glazeTop' ? (
           // Glaze: the name huge and soft, an arch of their photo standing in front of it, a dark pill.
@@ -2235,6 +2264,12 @@ const mini = StyleSheet.create({
   maisonBand: { height: 6 },
   maisonTitle: { fontFamily: 'CormorantGaramond-Light', fontSize: 16, lineHeight: 19 },
   maisonBook: { width: 18, height: 8, borderWidth: 1 },
+  plushPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
+  plushPill: { width: '47%', height: 11, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  plushTitle: { fontFamily: 'Jost-Light', fontSize: 11, lineHeight: 16, letterSpacing: 0.8, textAlign: 'center' },
+  plushHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center' },
+  plushName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 28, lineHeight: 34, letterSpacing: -1, textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 2 },
+  plushRest: { fontFamily: 'Jost-Light', fontSize: 9, lineHeight: 12, letterSpacing: 2 },
   glazePanel: { borderRadius: 6, borderWidth: 1, padding: 4, gap: 4 },
   glazeTabs: { flexDirection: 'row', gap: 4 },
   glazeCards: { flexDirection: 'row', gap: 3 },

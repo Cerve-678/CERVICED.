@@ -52,6 +52,7 @@ import { BlushPaper, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { MAISON_SANS, MaisonTitle, maisonColours } from "./heroes/MaisonHero";
 import { TONAL_RADIUS, TONAL_TITLE, TonalTitle, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
+import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
 import { GlowText } from "./heroes/NeonHero";
@@ -793,6 +794,9 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "plushPair":
+      // Plush: light spaced capitals, the last word in their colour.
+      return <PlushTitle section={section} custom={custom} title={title} ink={ink} accent={isSolidHex(palette.accent) && isSolidHex(palette.background) ? plushColours(palette.accent, palette.background).text : accent} />;
     case "statementPair":
       // Statement: a heavy capital word with a big script word over its foot.
       return <StatementTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -2118,6 +2122,10 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "plushPills") {
+    // Plush: a rounded pill, filled in their colour or outlined in turn (plushServiceSurface, by index).
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 28, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "statementRows") {
     // Statement: each service a row on the page under a thick rule in the ink.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderTopWidth: 2, borderTopColor: sheetInk(colours.sheet).text, marginBottom: 0, elevation: 0 };
@@ -2502,7 +2510,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2617,6 +2625,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "plushCells") {
+    // Plush: boxed cells three across, each icon in a small square of their colour.
+    return <PlushCells rows={rows} ink={ink.text} sub={ink.sub} colours={plushColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0E0B0C")} />;
   }
 
   if (layout === "bulletinIcons") {
