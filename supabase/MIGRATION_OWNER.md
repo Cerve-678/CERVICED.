@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  Glaze session (feat/glaze-separate-cutout), applying 20261218130000_providers_cutout_url.sql, 2026-12-18
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-18 (Glaze cut-out)
+
+20261218130000_providers_cutout_url.sql: adds `providers.cutout_url text` (NULL = no cut-out), a see-through PNG of the provider that Glaze stands in front of their name (Branding → A cut-out of you), kept apart from `portrait_url` at the owner's request. No policy or grant added: public like `portrait_url`, same bucket and folder. Applied on the owner's "go", via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; live max `20261218120000` re-checked immediately before. Verified live: ledger at 20261218130000 (live max), column text, anon SELECT and authenticated UPDATE as `portrait_url`, 0 providers with a cut-out. Lock released.
 
 ### APPLIED 2026-12-18 (collection folder materials)
 
