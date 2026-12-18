@@ -55,8 +55,8 @@ Curated: [[Availability & Slots]] · **325 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(54)_
 - `supabase/availability_v2.sql` _(54)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/i18n/catalogs/en/discover.ts` _(47)_
 - `src/types/supabase.ts` _(47)_
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **286 files**
 - … +256 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **558 files**
+Curated: [[Booking Flow]] · **561 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(608)_
@@ -127,7 +127,7 @@ Curated: [[Booking Flow]] · **558 files**
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
 - `src/services/database/edgeFunctions.ts` _(175)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(151)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(148)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(141)_
@@ -139,15 +139,15 @@ Curated: [[Booking Flow]] · **558 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +528 more
+- … +531 more
 
 ## Notifications
-Curated: [[Notifications]] · **268 files**
+Curated: [[Notifications]] · **269 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
 - `src/services/database/notifications.ts` _(119)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(106)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(104)_
 - `supabase/notification_recipient_role.sql` _(91)_
 - `src/screens/provider/ProviderPromotionsScreen.tsx` _(86)_
 - `supabase/provider_reminder_jobs.sql` _(86)_
@@ -173,10 +173,10 @@ Curated: [[Notifications]] · **268 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +238 more
+- … +239 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **135 files**
+Curated: [[Provider Onboarding & Go-Live]] · **136 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
@@ -207,7 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **135 files**
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/services/database/bookings.ts` _(7)_
 - `src/services/database/notifications.ts` _(6)_
-- … +105 more
+- … +106 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **133 files**
@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **329 files**
 - … +299 more
 
 ## Auth
-Curated: [[Contexts]] · **296 files**
+Curated: [[Contexts]] · **297 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -309,7 +309,7 @@ Curated: [[Contexts]] · **296 files**
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
 - `src/i18n/catalogs/fr/shared.ts` _(20)_
-- … +266 more
+- … +267 more
 
 ## Becca / AI
 Curated: [[Services]] · **106 files**

@@ -789,6 +789,62 @@ export async function getDirectoryListingDetail(
   return data as DirectoryListingDetailRow | null;
 }
 
+export interface ListingMenuRow {
+  source_system: string;
+  read_at: string;
+  about: string | null;
+  opening_hours: string[];
+  add_ons: { name: string | null; price: number | null; duration_min: number | null }[];
+  currency: string;
+}
+
+export interface ListingServiceRow {
+  position: number;
+  section: string | null;
+  name: string;
+  description: string | null;
+  price: number | null;
+  price_from: boolean;
+  price_text: string | null;
+  deposit: number | null;
+  duration_min: number | null;
+}
+
+/** A menu never has more services than this; the largest read had ~250. */
+const LISTING_MENU_SERVICE_LIMIT = 500;
+
+/**
+ * A directory listing's service menu, read from its own booking page (see
+ * supabase/migrations/20261217100000_listing_service_menus.sql), for its
+ * listing page: the menu's details and its services in the page's order.
+ * Null when no menu was read for it. RLS only returns menus of live,
+ * unclaimed listings.
+ */
+export async function getListingMenu(
+  providerId: string,
+): Promise<{ menu: ListingMenuRow; services: ListingServiceRow[] } | null> {
+  const [menuRes, servicesRes] = await Promise.all([
+    supabase
+      .from("listing_menus")
+      .select("source_system, read_at, about, opening_hours, add_ons, currency")
+      .eq("provider_id", providerId)
+      .maybeSingle(),
+    supabase
+      .from("listing_services")
+      .select("position, section, name, description, price, price_from, price_text, deposit, duration_min")
+      .eq("provider_id", providerId)
+      .order("position", { ascending: true })
+      .limit(LISTING_MENU_SERVICE_LIMIT),
+  ]);
+  if (menuRes.error) throw menuRes.error;
+  if (servicesRes.error) throw servicesRes.error;
+  if (!menuRes.data) return null;
+  return {
+    menu: menuRes.data as unknown as ListingMenuRow,
+    services: servicesRes.data ?? [],
+  };
+}
+
 /** Listings per request. PostgREST returns at most 1000 rows per call. */
 const DIRECTORY_LISTING_PAGE = 1000;
 /** Hard ceiling across all pages, so a runaway import can't pull a table.
