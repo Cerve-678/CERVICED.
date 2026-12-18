@@ -47,10 +47,9 @@ describe('Zigzag and Table services in Custom (owner, 2026-12-10: "can i get 9 a
     // Table's lines share their columns with Letter Board's (serviceColumns).
     expect(list).toMatch(/serviceSignpost \|\| serviceColumns;/);
     expect(list).toMatch(/const serviceColumns = serviceTable \|\| serviceBoard\b/);
-    // Headline shares the headings, in its own capitals (tableHeading).
-    expect(list).toContain("tableHeading('discover.page.tableService', serviceHeadline)");
-    expect(list).toContain("tableHeading('discover.page.tableTime', serviceHeadline)");
-    expect(list).toContain("tableHeading('discover.page.tablePrice', serviceHeadline)");
+    expect(list).toContain("{tr('discover.page.tableService')}");
+    expect(list).toContain("{tr('discover.page.tableTime')}");
+    expect(list).toContain("{tr('discover.page.tablePrice')}");
   });
 
   it('Zigzag swaps the photo to the right on every other row', () => {

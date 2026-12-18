@@ -97,7 +97,7 @@ describe('Card Deck and Letter Board services in Custom (owner, 2026-12-13: "add
 
   it("the board keeps Table's columns but not its headings, and its letters stay white whatever the page", () => {
     expect(list).toMatch(/const serviceColumns = serviceTable \|\| serviceBoard\b/);
-    expect(list).toMatch(/\{\(serviceTable \|\| serviceHeadline\) && services\.length > 0 \? \(\s*<View style=\{\[styles\.tableHeader/);
+    expect(list).toMatch(/\{serviceTable && services\.length > 0 \? \(\s*<View style=\{\[styles\.tableHeader/);
     expect(list).toContain('if (serviceBoard) return { ...SV, text: BOARD.letters');
   });
 

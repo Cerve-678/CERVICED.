@@ -268,9 +268,6 @@ export function ChromeSheen({ radius, colours = SHEEN_COLOURS }: { radius: numbe
   );
 }
 
-/** The ink that reads on the chrome sheen. */
-export const CHROME_INK = "#16181B";
-
 /** A drop of liquid metal: a sphere of mercury with a hot highlight. */
 export function ChromeDrop({ size }: { size: number }) {
   const [id] = useState(() => `drop${nextId++}`);

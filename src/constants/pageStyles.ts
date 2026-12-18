@@ -90,7 +90,6 @@ export type PageStyleKey =
   | 'chrome'
   | 'tornPaper'
   // 2026-12-01, the owner's picks from the chrome mockups (Pinterest-led).
-  | 'mercury'
   | 'chromeDoll'
   | 'object'
   | 'stepped'
@@ -105,7 +104,6 @@ export type PageStyleKey =
   | 'typeset'
   | 'serenade'
   // 2026-12-04, from the "POV: I designed your booking site" videos the owner sent.
-  | 'headline'
   | 'spotlight'
   | 'backdrop'
   // 2026-12-09, from the wispylashlondon booking page the owner sent.
@@ -185,7 +183,6 @@ export type PageHeading =
   | 'railCaps' // the title in tall condensed caps, turned on its side on a solid rail down the left of the section (Stepped)
   | 'objectTitle' // a big condensed title on the left, a small drop of chrome and the section's number on the right, a hairline under (Object)
   | 'dollScript' // the title in a script of pale chrome tinted with the accent, rimmed in dark ink, centred (Chrome Doll)
-  | 'mercuryTitle' // the title in lowercase liquid chrome that swells like mercury, on the left (Mercury)
   | 'chromeRule' // the section's words in a lowercase italic serif with a full stop, between two lit neon lines glowing in your accent (Chrome)
   | 'scriptLabel' // a big formal script word over tiny, very widely spaced caps, centred ("Important" over KEY DETAILS) (Established)
   | 'artistCaps' // a glowing handwritten lead-in in the accent beside thin Cormorant caps, centred (Artist)
@@ -196,7 +193,6 @@ export type PageHeading =
   | 'spotlightScript' // a script word in the accent over serif capitals ("the" over MENU); the Work's a serif line ending in italic in the accent (Spotlight)
   | 'galleryBand' // the title in spaced serif capitals on a tinted band the width of the section, its number on the right (Letterhead)
   | 'backdropRule' // the title in small spaced capitals over a fine rule (Backdrop)
-  | 'headlineCaps' // a short accent dash, then the title in tall thin League Gothic capitals with a full stop ("SERVICES.") (Headline)
   | 'statementPair' // a heavy capital word with a big script word written over its foot ("CONTACT" / "Information"), centred (Statement)
   | 'glamCaps' // plain geometric capitals, centred; Services is a band of the accent the width of the page ("CHOOSE YOUR SERVICE BELOW") (Glam)
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
@@ -378,7 +374,6 @@ export type PageHero =
   | 'desktopWindow' // a chrome window named like a program ("halo.exe"): the name in silver bubble chrome, a lilac starburst sticker; a scrolling chrome ticker and a chrome Book button under it (Desktop)
   | 'objectTop' // editorial: a small logo and their area on one line, the name enormous in condensed caps the width of the page (up to three lines), what they do small under it (Object)
   | 'dollTop' // long spiky stars round the whole name in a big script of the same chrome as the titles, what they do in silver chrome italic caps (Chrome Doll)
-  | 'mercuryTop' // drops of mercury round the name swelling in lowercase liquid chrome, what they do and where in spaced caps (Mercury)
   | 'chromeFrames' // two chosen photos as tilted polaroids with lit edges, the first word of the name in glowing bold caps, the rest in script (Chrome)
   | 'estStrip' // up to three chosen photos in a strip on a dark band, "Hello, welcome to my booking page", the first word of the name huge in a thin lowercase Bodoni between two pills, the rest in script, a starred rule (Established)
   | 'artistSpotlight' // on the veil: the first word of the name in thin spaced caps with the rest glowing in script across it, what they do and the details (Artist)
@@ -390,7 +385,7 @@ export type PageHero =
   | 'letterhead' // a small monogram beside the name in tall serif capitals on two lines, a fine rule, what they do on the left and where on the right (Letterhead)
   | 'monogramBackdrop' // Backdrop's photo melting into a plain page, the monogram set where it fades, the name in spaced caps under it (Monogram Rows)
   | 'backdropTop' // a small centred logo, one chosen photo in the middle melting into the page at every edge, the name under it in tall serif capitals on two lines with a small joining word ("by") beside the second, a spaced line of what they do and where, their About (Backdrop)
-  | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Headline)
+  | 'headlineTop' // a small logo and Book, what they do "by appointment" and their area, the last word of the name huge in Anton capitals with a full stop and the rest written across it in a pen script in the accent, their About, then their chosen photos as arches drifting slowly along the foot (Custom's Headline top)
   | 'glowWelcome' // the round logo glowing on the left; "WELCOME TO MY PAGE", the first word of the name handwritten over the rest in thin spaced capitals, and the area, on the right (Outline)
   | 'statementTop' // the name very heavy in capitals on the left, its last word underlined with a full stop after it, what they do in spaced heavy capitals under it (Statement)
   | 'glamTop' // the name in Lobster in their colour, as "Tag me." is, centred (Glam)
@@ -654,7 +649,6 @@ export type ServiceLayout =
   | 'inkRows'  // no photos: each a rounded box in their accent, the name in heavy caps, a square Book in the ink that reads on it (Collage)
   | 'satinMenu' // no photos: the name in a serif, its length under, the price in italic in the accent, a square Book, a fine rule between rows (Spotlight)
   | 'backdropRows' // one labelled row per group of the chosen type, each a sideways row of tall cards: the photo, the name, length, price and Book (Backdrop)
-  | 'headlineTable' // no photos: SERVICE. TIME. PRICE. once in tall thin capitals, then each service a line in those columns: the name in Anton capitals, the length in spaced caps, the price in Anton in their colour, a fine rule between (Headline)
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
@@ -714,7 +708,6 @@ export type ButtonShape =
   | 'glowPill'  // a round outline in the accent, the word in spaced capitals, glowing on a dark page (Neon)
   | 'darkPill' // a full pill in the page's ink (dark on a pale page, pale on a dark one), the word in lowercase (Capsule)
   | 'dollPill' // a chrome pill in the accent, rimmed in silver, the word in white spaced italic caps (Chrome Doll)
-  | 'chrome'   // a polished chrome pill: bright top, a dark horizon, a bright foot, the word in dark caps (Mercury)
   | 'visit'    // no fill: the word in an italic serif between two rules, like "Book a visit" (Custom's The Works)
   | 'metalPill' // a pill of brushed metal from the accent, the word in spaced caps (Velvet)
   | 'osPill'   // a small chrome pill with a dark outline, the word in heavy spaced caps (Desktop)
@@ -1281,14 +1274,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // 2026-12-01, the owner's picks from the chrome mockups, built from Pinterest
-  // research into chrome type ("NOIR", "SMONE", inflated "Chrome").
-  {
-    key: 'mercury', name: 'Mercury', description: 'Liquid metal: your name swelling in chrome like a drop of mercury, chrome titles and chrome Book buttons',
-    heading: 'mercuryTitle', cards: 'soft', policies: 'softTiles', logo: 'circle',
-    hero: 'mercuryTop', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    roundedPhotos: true, buttonShape: 'chrome',
-  },
+  // research into chrome type ("NOIR", "SMONE", inflated "Chrome"). Mercury
+  // was removed on 2026-12-18 at the owner's request.
   {
     key: 'chromeDoll', name: 'Chrome Doll', description: 'Y2K pop: your name and titles in a script of pale chrome tinted with your colour, spiky stars, chrome Book buttons',
     heading: 'dollScript', cards: 'outlineRound', policies: 'bubbles', logo: 'circle',
@@ -1374,19 +1361,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, nameFontPickable: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
-  // Owner, 2026-12-04: "let me get both", from the "POV: I designed your
-  // booking site" videos (Stacy's NAILS.), with the top's photos moving and
-  // the portfolio left still (heroes/HeadlineHero).
-  {
-    key: 'headline', name: 'Headline', description: 'Your name as a headline: the last word huge in capitals with a full stop, the rest written across it in your colour, your photos drifting past in squares, bold capital titles',
-    heading: 'headlineCaps', cards: 'open', policies: 'hairline', logo: 'circle',
-    hero: 'headlineTop', aboutInHero: true,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    // Owner, 2026-12-13: "a different look for headline with the table for
-    // services", picked as H3 on the New service layouts canvas, without its
-    // "worth every minute" line.
-    serviceLayout: 'headlineTable', buttonShape: 'outline',
-  },
+  // The Headline style from the same videos was removed on 2026-12-18 at the
+  // owner's request; its top stays as one of Custom's tops (heroes/HeadlineHero).
   // Owner, 2026-12-04: "let me get the other design", from the same videos
   // (Stella's DESIGNS and its portfolio shot): satin down the whole page, no
   // content area, the Work as a counted rail of big frames (heroes/SpotlightHero).

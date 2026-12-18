@@ -3,7 +3,7 @@
 // Branding → Name's lettering for the business name at the top of the page:
 // capitals (AA), as they wrote it (Ab) or lowercase (aa). Nothing picked keeps
 // the page style's own lettering, which is capitals on most styles, lowercase
-// on a few (Studio, Capsule, Mercury) and title case on Novel. Saved as the
+// on a few (Studio, Capsule) and title case on Novel. Saved as the
 // ninth part of profile_theme (providerThemes.encodeThemeKey), so no column.
 
 /** The provider's pick. Null (nothing picked) is the style's own lettering. */
