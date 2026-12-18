@@ -7,12 +7,12 @@
 //
 // One plain page (barePage), opening near-black with a soft pink (ownColours).
 // The top (hero 'plushTop'): "WELCOME TO MY BOOKING PAGE" in small spaced
-// capitals, the first word of the name huge in fluffy fur lettering in their
-// colour, the rest in light spaced capitals under it, where they are, and a
-// fine rule. The fur is drawn with the same SVG on phone and web: the word
-// stroked thick with very short dashes, so each letter's edge breaks into
-// a comb of little hairs, over a darker copy for depth and under a fine pale
-// one for sheen (the mockup's noise filters don't draw on a phone).
+// capitals, the whole name in thin, widely spaced capitals in their colour,
+// where they are, and a fine rule. The name was fur lettering until the owner
+// said it read as bubble writing (2026-12-18) and picked thin elegant
+// capitals. The fur stays on the About's ring and the foot's heart: drawn
+// with the same SVG on phone and web, each stroked thick with very short
+// dashes over a darker copy for depth and under a fine pale one for sheen.
 // Titles (heading 'plushPair') are light capitals with the last word in
 // their colour ("Booking policies"). The About (flag `plushPage`) sits
 // beside their portrait in a fur ring, under "MEET <name>", signed "Yours,
@@ -28,14 +28,13 @@ import React, { useId, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Circle, Defs, LinearGradient, Path, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 
-export const PLUSH_FUR = "BricolageGrotesque-ExtraBold";
 export const PLUSH_LIGHT = "Jost-Light";
 export const PLUSH_BODY = "Jost-Regular";
 export const PLUSH_MEDIUM = "Jost-Medium";
@@ -104,12 +103,6 @@ export function plushServiceInk(accent: string, page: string, index: number, ink
     : { text: ink, sub: withAlpha(ink, 0.8) };
 }
 
-/** The name as Plush sets it: the first word in fur, the rest in light capitals. */
-export function plushName(name: string): { fur: string; rest: string } {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return { fur: words[0] ?? "", rest: words.slice(1).join(" ") };
-}
-
 /** The first name the About and the signature use ("Lashed by Zara" →
  *  "Zara"), else the name's first word. */
 export function plushFirstName(name: string): string {
@@ -118,49 +111,53 @@ export function plushFirstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-/** About how wide Bricolage's heavy capitals run, as a share of their size. */
-const FUR_ADVANCE = 0.64;
+/** Jost Light's capitals run 0.592 of their size on average (the widest,
+ *  W, 0.974) and a space 0.3; the name is spaced a fifth of its size apart. */
+const THIN_CAP_ADVANCE = 0.64;
+const THIN_SPACE_ADVANCE = 0.3;
+export const PLUSH_NAME_TRACKING = 0.2;
+/** Jost reaches 1.07 above the baseline and 0.375 under it; iOS cuts the tops
+ *  off a line shorter than that. */
+export const PLUSH_NAME_LINE = 1.46;
+const PLUSH_NAME_MAX = 40;
+/** Under this on one line the name breaks onto two. */
+const PLUSH_NAME_ONE_LINE_MIN = 26;
+const PLUSH_NAME_MIN = 18;
 
-/** The fur word's size in a row `width` wide: up to 92, down to 40. */
-export function plushFurSize(word: string, width: number): number {
-  if (width <= 0) return 92;
-  return Math.round(Math.max(40, Math.min(92, (width - 24) / (Math.max(word.length, 3) * FUR_ADVANCE))));
+function thinCapsWidth(line: string): number {
+  let sum = 0;
+  for (const letter of line) sum += (letter === " " ? THIN_SPACE_ADVANCE : THIN_CAP_ADVANCE) + PLUSH_NAME_TRACKING;
+  return sum;
 }
 
-/** The fur's three coats, used by the word, the ring and the heart. */
-function furCoats(size: number) {
-  return {
-    // Uneven dashes, so the hairs don't line up like a comb.
-    shadow: { strokeWidth: size * 0.05 },
-    // The darker coat sits in the gaps of the top one, so the fur is dense.
-    under: { strokeWidth: size * 0.12, strokeDasharray: "0.9 1.1 1.2 0.8 0.7 1.3", strokeDashoffset: 1 },
-    coat: { strokeWidth: size * 0.11, strokeDasharray: "1.1 0.9 0.7 1.4 1.3 1 0.8 1.2" },
-    sheen: { strokeWidth: Math.max(1, size * 0.016), strokeDasharray: "0.6 2.6 0.9 3.1" },
-  };
-}
-
-/** A word in fluffy fur, centred in its row. */
-export function FurWord({ text, size, width, colours, fontFamily = PLUSH_FUR }: { text: string; size: number; width: number; colours: PlushColours; fontFamily?: string }) {
-  const id = `plush-fur-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const coats = furCoats(size);
-  const height = Math.round(size * 1.22);
-  const base = Math.round(size * 0.98);
-  const track = -size * 0.033;
-  return (
-    <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={colours.tint} />
-          <Stop offset="0.55" stopColor={colours.fur} />
-          <Stop offset="1" stopColor={colours.deep} />
-        </LinearGradient>
-      </Defs>
-      <SvgText x={width / 2 + 2} y={base + 3} textAnchor="middle" fontFamily={fontFamily} fontSize={size} letterSpacing={track} fill={colours.shadow} stroke={colours.shadow} opacity={0.8} {...coats.shadow}>{text}</SvgText>
-      <SvgText x={width / 2} y={base} textAnchor="middle" fontFamily={fontFamily} fontSize={size} letterSpacing={track} fill={colours.deep} stroke={colours.deep} {...coats.under}>{text}</SvgText>
-      <SvgText x={width / 2} y={base} textAnchor="middle" fontFamily={fontFamily} fontSize={size} letterSpacing={track} fill={`url(#${id})`} stroke={`url(#${id})`} {...coats.coat}>{text}</SvgText>
-      <SvgText x={width / 2 - 1} y={base - 2} textAnchor="middle" fontFamily={fontFamily} fontSize={size} letterSpacing={track} fill="none" stroke={colours.tint} opacity={0.45} {...coats.sheen}>{text}</SvgText>
-    </Svg>
-  );
+/**
+ * The name as Plush sets it: whole, in thin spaced capitals, as big as fits
+ * the row (at most 40). A name too long to stay at 26 on one line breaks at
+ * the space nearest its middle and runs on two.
+ */
+export function plushNameType(name: string, width: number): { lines: string[]; size: number; lineHeight: number; letterSpacing: number } {
+  const whole = name.trim().replace(/\s+/g, " ");
+  const set = (lines: string[], size: number) => ({
+    lines,
+    size,
+    lineHeight: Math.ceil(size * PLUSH_NAME_LINE),
+    letterSpacing: Math.round(size * PLUSH_NAME_TRACKING * 10) / 10,
+  });
+  if (!whole) return set([], PLUSH_NAME_MAX);
+  if (width <= 0) return set([whole], PLUSH_NAME_MAX);
+  const fit = (line: string) => Math.min(PLUSH_NAME_MAX, Math.floor(width / thinCapsWidth(line)));
+  const one = fit(whole);
+  if (one >= PLUSH_NAME_ONE_LINE_MIN) return set([whole], one);
+  const middle = whole.length / 2;
+  let split = -1;
+  for (let i = 0; i < whole.length; i += 1) {
+    if (whole[i] === " " && (split < 0 || Math.abs(i - middle) < Math.abs(split - middle))) split = i;
+  }
+  if (split < 0) return set([whole], Math.max(PLUSH_NAME_MIN, one));
+  const first = whole.slice(0, split);
+  const second = whole.slice(split + 1);
+  const two = Math.min(fit(first), fit(second));
+  return two > one ? set([first, second], Math.max(PLUSH_NAME_MIN, two)) : set([whole], Math.max(PLUSH_NAME_MIN, one));
 }
 
 /** A fur ring, for the About's portrait. */
@@ -209,7 +206,6 @@ export function FurHeart({ colours }: { colours: PlushColours }) {
 export function PlushHero({
   name,
   location,
-  heroText,
   heroSub,
   accent,
   page,
@@ -219,14 +215,13 @@ export function PlushHero({
 }: {
   name: string;
   location: string;
-  heroText: string;
   heroSub: string;
   accent: string;
-  /** The page's colour, which the fur's shadow and rules are read against. */
+  /** The page's colour, which the name and rules are read against. */
   page: string;
   tick: React.ReactNode;
   details: React.ReactNode;
-  /** The Business Name Font they picked, which the fur is then written in. */
+  /** The Business Name Font they picked, which the name is then written in. */
   pickedNameStyle: TextStyle | null;
 }) {
   useTranslation();
@@ -234,22 +229,35 @@ export function PlushHero({
   const colours = plushColours(accent, page);
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { fur, rest } = plushName(name);
-  const word = letterName(fur, "upper", nameCase);
-  const size = plushFurSize(word, width);
+  const lettered = letterName(name.trim(), "upper", nameCase);
+  // Room for the tick beside it, when there is one.
+  const type = plushNameType(lettered, width > 0 ? width - (tick ? 28 : 0) : 0);
+  const pickedFont = typeof pickedNameStyle?.fontFamily === "string" ? { fontFamily: pickedNameStyle.fontFamily } : null;
   return (
     <View style={styles.top}>
       <Text style={[styles.welcome, { color: colours.text }]}>{tr("discover.page.plushWelcome").toUpperCase()}</Text>
       <View style={styles.nameBlock} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
-        {width > 0 ? (
-          <FurWord text={word} size={size} width={width} colours={colours} fontFamily={typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : PLUSH_FUR} />
-        ) : <View style={{ height: 112 }} />}
-        {rest || tick ? (
-          <View style={styles.restRow}>
-            {rest ? <Text style={[styles.rest, { color: heroText }]} numberOfLines={2}>{letterName(rest, "upper", nameCase)}</Text> : null}
-            {tick}
-          </View>
-        ) : null}
+        <View style={styles.nameRow}>
+          <Text
+            style={[
+              styles.name,
+              {
+                color: colours.text,
+                fontSize: type.size,
+                lineHeight: type.lineHeight,
+                letterSpacing: type.letterSpacing,
+                // The spacing after the last letter, given back on the left, so it sits centred.
+                paddingLeft: type.letterSpacing,
+              },
+              pickedFont,
+              width === 0 && styles.nameWaiting,
+            ]}
+            numberOfLines={Math.max(1, type.lines.length)}
+          >
+            {type.lines.join("\n")}
+          </Text>
+          {tick}
+        </View>
       </View>
       {location.trim() ? <Text style={[styles.area, { color: heroSub }]}>{location.trim().toUpperCase()}</Text> : null}
       <View style={[styles.topRule, { backgroundColor: colours.text }]} />
@@ -488,9 +496,11 @@ export function PlushTagMe({
 const styles = StyleSheet.create({
   top: { alignSelf: "stretch", alignItems: "center", paddingHorizontal: 10, paddingTop: 8, paddingBottom: 16 },
   welcome: { fontFamily: PLUSH_BODY, fontSize: 9, lineHeight: 13, letterSpacing: 4.5, textAlign: "center" },
-  nameBlock: { alignSelf: "stretch", alignItems: "center", marginTop: 4 },
-  restRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: -6 },
-  rest: { flexShrink: 1, fontFamily: PLUSH_LIGHT, fontSize: 26, lineHeight: 32, letterSpacing: 4.7, textAlign: "center" },
+  nameBlock: { alignSelf: "stretch", alignItems: "center", marginTop: 14, marginBottom: 4 },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
+  name: { flexShrink: 1, fontFamily: PLUSH_LIGHT, textAlign: "center" },
+  // Held unseen until the row's width is known, so it never shows at the wrong size.
+  nameWaiting: { opacity: 0 },
   area: { marginTop: 6, fontFamily: PLUSH_BODY, fontSize: 9, lineHeight: 13, letterSpacing: 5, textAlign: "center" },
   topRule: { marginTop: 20, width: 300, maxWidth: "86%", height: 1, opacity: 0.6 },
   details: { marginTop: 18, alignItems: "center" },

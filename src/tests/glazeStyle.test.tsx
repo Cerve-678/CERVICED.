@@ -26,7 +26,8 @@ import {
   glazeFirstName,
   glazeTagline,
 } from '../features/providers/heroes/GlazeHero';
-import { glazeLineWidth, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
+import { GLAZE_JOST_LINE, glazeLineWidth, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
+import { foldedDescription } from '../features/providers/page/ProviderPageServices';
 import { glazeFeatured, glazeImageUri, glazeWhen } from '../features/providers/heroes/useGlazeNextFree';
 import type { ProviderProfileService } from '../features/providers/profileTypes';
 
@@ -237,5 +238,36 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.getByText('Tap a look to book it')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Book this look: Lash lift'));
     expect(onBook).toHaveBeenCalled();
+  });
+
+  it('fits the menu card\'s category name to the card, so the web never cuts it to "Pre made…"', () => {
+    // A short name stays big on one line.
+    expect(glazeMenuWordType('Brows', 196)).toMatchObject({ lines: ['Brows'], size: 46 });
+    // A long one breaks near its middle onto two lines that fit the card.
+    const long = glazeMenuWordType('Pre made Wig installs', 196);
+    expect(long.lines).toEqual(['Pre made Wig', 'installs']);
+    expect(long.size).toBeGreaterThanOrEqual(20);
+    expect(long.size).toBeLessThanOrEqual(32);
+    // Each line fits at Jost Light's widest real letters (0.451 a lowercase, 0.3 a space).
+    for (const line of long.lines) expect(line.length * 0.47 * long.size).toBeLessThanOrEqual(196);
+    // The line is tall enough that a phone keeps the tops of the letters.
+    expect(long.lineHeight / long.size).toBeGreaterThanOrEqual(1.07 + 0.375);
+    expect(GLAZE_JOST_LINE).toBeGreaterThanOrEqual(1.445);
+    // Two lines still sit inside the 300-high card (one line at 46 took 67).
+    expect(long.lineHeight * 2).toBeLessThanOrEqual(67 + 28);
+  });
+
+  it('draws the category name at its fitted size, with nothing left to shrink it', () => {
+    render(<GlazeMenuCard categories={[{ name: 'Pre made Wig installs', from: 'from £65', count: 3, uri: null }]} photoUris={[]} colours={glazeColours('#6E1F3F', '#F6DDE3')} />);
+    fireEvent(screen.getByText('Pre made Wig installs'), 'layout', { nativeEvent: { layout: { width: 196, height: 200, x: 0, y: 0 } } });
+    const word = screen.getByText('Pre made Wig\ninstalls');
+    expect(word.props['adjustsFontSizeToFit']).toBeUndefined();
+    expect(word.props['numberOfLines']).toBe(2);
+  });
+
+  it('folds a description without its empty lines, so "Includes" never sits over a lone "…"', () => {
+    expect(foldedDescription('Includes \n\n13x4\n13x6')).toBe('Includes\n13x4\n13x6');
+    expect(foldedDescription('Includes\n \n\nClosure Re installs \nFrontal Re Installs')).toBe('Includes\nClosure Re installs \nFrontal Re Installs');
+    expect(foldedDescription('One line')).toBe('One line');
   });
 });

@@ -1471,10 +1471,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.afterDarkName, { color: afterDarkColours(accent, sheet).script, textShadowColor: afterDarkColours(accent, sheet).glow }]} numberOfLines={1}>Name</Text>
           </View>
         ) : style.hero === 'plushTop' ? (
-          // Plush: the first word big and soft in their colour, the rest in light spaced capitals.
+          // Plush: the whole name in thin, widely spaced capitals in their colour.
           <View style={mini.plushHero}>
-            <Text style={[mini.plushName, { color: plushColours(accent, sheet).fur, textShadowColor: plushColours(accent, sheet).deep }]} numberOfLines={1}>NAME</Text>
-            <Text style={[mini.plushRest, { color: ink }]} numberOfLines={1}>BY YOU</Text>
+            <Text style={[mini.plushName, { color: plushColours(accent, sheet).text }]} numberOfLines={1}>YOUR NAME</Text>
           </View>
         ) : style.hero === 'reelTop' ? (
           // Reel: the first word in script with heavy caps under it, a strip of film down the right edge.
@@ -2342,8 +2341,7 @@ const mini = StyleSheet.create({
   plushPill: { width: '47%', height: 11, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   plushTitle: { fontFamily: 'Jost-Light', fontSize: 11, lineHeight: 16, letterSpacing: 0.8, textAlign: 'center' },
   plushHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center' },
-  plushName: { fontFamily: 'BricolageGrotesque-ExtraBold', fontSize: 28, lineHeight: 34, letterSpacing: -1, textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 2 },
-  plushRest: { fontFamily: 'Jost-Light', fontSize: 9, lineHeight: 12, letterSpacing: 2 },
+  plushName: { fontFamily: 'Jost-Light', fontSize: 13, lineHeight: 19, letterSpacing: 2.6, paddingLeft: 2.6 },
   reelBook: { width: 22, height: 9, borderRadius: 5, borderWidth: 1, marginLeft: 6 },
   reelTitle: { alignItems: 'center' },
   reelTitleScript: { fontFamily: 'MrsSaintDelafield-Regular', fontSize: 22, lineHeight: 30, marginBottom: -12, paddingHorizontal: 8 },
