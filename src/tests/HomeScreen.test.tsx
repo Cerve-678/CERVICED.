@@ -38,10 +38,11 @@ jest.mock('../services/clientLocationService', () => ({
 // Signed out unless a test signs someone in.
 let mockUser: { id: string } | null = null;
 jest.mock('../contexts/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
-jest.mock('../contexts/BookingContext', () => {
-  const value = { bookings: [] };
-  return { useBooking: () => value };
-});
+// No upcoming bookings unless a test sets some.
+let mockUpcoming: unknown[] = [];
+jest.mock('../contexts/BookingContext', () => ({
+  useBooking: () => ({ bookings: [], upcomingBookings: mockUpcoming }),
+}));
 jest.mock('../stores/useBookmarkStore', () => {
   const value = { bookmarkedIds: [], loadBookmarks: jest.fn(() => new Promise(() => {})) };
   return { useBookmarkStore: () => value };
@@ -94,6 +95,31 @@ describe('HomeScreen', () => {
     // Trending and the rest never answer here, so Home shows what it has once
     // its limit passes rather than holding the skeleton for ever.
     await waitFor(() => expect(screen.getAllByText('Test Salon').length).toBeGreaterThan(0), { timeout: 4000 });
+  });
+
+  describe('coming up', () => {
+    afterEach(() => {
+      mockUpcoming = [];
+    });
+
+    it('shows nothing and no count when nothing is booked', () => {
+      render(<HomeScreen />);
+      expect(screen.queryByText('COMING UP')).toBeNull();
+      expect(screen.getByLabelText('Bookings')).toBeTruthy();
+    });
+
+    it('shows the next bookings and counts them on the Bookings button', () => {
+      mockUpcoming = [
+        { id: 'b1', providerId: 'p1', providerName: 'Amara Lashes', providerImage: null, serviceName: 'Classic infill', bookingDate: '2099-01-05', bookingTime: '11:00', status: 'upcoming' },
+        { id: 'b2', providerId: 'p2', providerName: 'Nails by Sian', providerImage: null, serviceName: 'BIAB', bookingDate: '2099-01-09', bookingTime: '14:30', status: 'upcoming' },
+      ];
+      render(<HomeScreen />);
+      expect(screen.getByText('COMING UP')).toBeTruthy();
+      expect(screen.getByText('Amara Lashes')).toBeTruthy();
+      expect(screen.getByText('Nails by Sian')).toBeTruthy();
+      expect(screen.getByText('2')).toBeTruthy();
+      expect(screen.getByLabelText('Bookings, 2 coming up')).toBeTruthy();
+    });
   });
 
   describe('signed in, with last visit saved on this phone', () => {
