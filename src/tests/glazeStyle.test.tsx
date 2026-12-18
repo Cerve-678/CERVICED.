@@ -208,6 +208,16 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     expect(screen.queryByText('Book now')).toBeNull();
   });
 
+  it('shows the complete top booking label and keeps the button usable', () => {
+    const onBookNow = jest.fn();
+    render(<GlazeHero name="Saffi" kicker="LASHES" location="Peckham" accent="#6E1F3F" page="#F6DDE3" next={null} tick={null} details={null} onBookNow={onBookNow} />);
+    const label = screen.getByText('Book now');
+    expect(label.props['numberOfLines']).toBeUndefined();
+    expect(Object.assign({}, ...[label.props['style']].flat(3).filter(Boolean)).textAlign).toBe('center');
+    fireEvent.press(label);
+    expect(onBookNow).toHaveBeenCalledTimes(1);
+  });
+
   it('takes turns between the band’s photos, and holds one still alone', () => {
     jest.useFakeTimers();
     const colours = glazeColours('#6E1F3F', '#F6DDE3');

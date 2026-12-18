@@ -228,6 +228,7 @@ export function GlazePill({
   onPress,
   a11y,
   arrow = false,
+  wrapLabel = false,
 }: {
   label: string;
   /** A smaller second line ("14 treatments"). */
@@ -237,6 +238,8 @@ export function GlazePill({
   a11y?: string;
   /** A round arrow at its end. */
   arrow?: boolean;
+  /** Let the hero button grow when its label needs more than one line. */
+  wrapLabel?: boolean;
 }) {
   const on = isDarkColor(colours.ink) ? CREAM : "#2A0E1A";
   return (
@@ -246,10 +249,10 @@ export function GlazePill({
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? (sub ? `${label}, ${sub}` : label)}
-      style={[styles.pill, arrow && styles.pillArrow, { backgroundColor: colours.ink }]}
+      style={[styles.pill, arrow && styles.pillArrow, wrapLabel && styles.pillWrap, { backgroundColor: colours.ink }]}
     >
-      <View>
-        <Text style={[styles.pillText, { color: on }]} numberOfLines={1}>{label}</Text>
+      <View style={wrapLabel && styles.pillWordsWrap}>
+        <Text style={[styles.pillText, wrapLabel && styles.pillTextWrap, { color: on }]} numberOfLines={wrapLabel ? undefined : 1}>{label}</Text>
         {sub ? <Text style={[styles.pillSub, { color: on }]} numberOfLines={1}>{sub}</Text> : null}
       </View>
       {arrow ? (
@@ -404,7 +407,7 @@ export function GlazeHero({
           ) : null}
           {onBookNow ? (
             <View style={styles.sideBook}>
-              <GlazePill label={tr("discover.page.glazeBookNow")} a11y={tr("discover.page.bookNowGoToServices")} colours={colours} onPress={onBookNow} />
+              <GlazePill label={tr("discover.page.glazeBookNow")} a11y={tr("discover.page.bookNowGoToServices")} colours={colours} onPress={onBookNow} wrapLabel />
             </View>
           ) : null}
         </View>
@@ -1110,13 +1113,16 @@ const styles = StyleSheet.create({
   taglineChip: { alignSelf: "flex-end", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 12 },
   taglineChipAlone: { alignSelf: "center" },
   taglineAlone: { textAlign: "center" },
-  sideBook: { paddingBottom: 10 },
+  sideBook: { width: 150, paddingBottom: 10 },
   details: { paddingHorizontal: 18, paddingTop: 16, alignItems: "center" },
   drip: { position: "absolute", left: 14, top: "100%", marginTop: -1 },
   dripArrow: { left: 20 },
   pill: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 12, minHeight: 36, paddingVertical: 8, paddingHorizontal: 18, borderRadius: 999 },
+  pillWrap: { alignSelf: "stretch", justifyContent: "center" },
+  pillWordsWrap: { flexShrink: 1 },
   pillArrow: { paddingVertical: 6, paddingLeft: 18, paddingRight: 6 },
   pillText: { fontFamily: GLAZE_MEDIUM, fontSize: 13.5, lineHeight: 20 },
+  pillTextWrap: { textAlign: "center" },
   pillSub: { fontFamily: GLAZE_LIGHT, fontSize: 11.5, lineHeight: 17, opacity: 0.85 },
   pillRound: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   titleWrap: { alignSelf: "stretch", paddingBottom: 12 },
