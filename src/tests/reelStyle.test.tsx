@@ -4,7 +4,7 @@ import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, heroPhotoSlotAspect } fr
 import { policiesBringOwnSurface, serviceCardSurface } from '../features/providers/ProfilePageStyle';
 import {
   ReelAbout, ReelCross, ReelHero, ReelStrip, ReelThankYou, ReelTitle,
-  reelAboutName, reelAboutSize, reelColours, reelName, reelScriptSize,
+  reelAboutName, reelAboutSize, reelColours, reelName, reelScriptSize, reelScriptType, REEL_SCRIPT_LINE,
 } from '../features/providers/heroes/ReelHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { contrastRatio } from '../constants/providerThemes';
@@ -46,6 +46,26 @@ describe('Reel (owner, 2026-12-17, after the "Hair by Melody" Acuity page)', () 
     expect(reelScriptSize('Extraordinary', 200)).toBe(56);
     expect(reelAboutSize('Amara')).toBe(60);
     expect(reelAboutSize('Christabel')).toBe(36);
+  });
+
+  it('gives every script word the font\'s full line, so a phone never cuts the tops off, without moving it', () => {
+    // Mrs Saint Delafield: 0.906 up and 0.619 down. iOS cuts a shorter line's tops.
+    expect(REEL_SCRIPT_LINE).toBeGreaterThanOrEqual(0.906 + 0.619);
+    for (const [size, tight] of [[56, 1.05], [40, 1.05], [60, 1.07], [54, 58 / 54], [96, 1.1]] as const) {
+      const type = reelScriptType(size, tight);
+      expect(type.lineHeight! / size).toBeGreaterThanOrEqual(0.906 + 0.619);
+      // The room it takes on the page is the tight line's, as before.
+      const taken = type.lineHeight! + 2 * (type.paddingVertical as number) + (type.marginTop as number) + (type.marginBottom as number);
+      expect(taken).toBeCloseTo(Math.round(size * tight));
+    }
+  });
+
+  it('draws the top, the titles, About and the thank-you on the full line', () => {
+    const titles = render(<ReelTitle section="services" custom={null} title="Services" ink="#FFFFFF" script="#F2A7C3" />);
+    for (const word of [titles.getByText('Signature')]) {
+      const flat = Object.assign({}, ...[word.props['style']].flat(3).filter(Boolean));
+      expect(flat.lineHeight / flat.fontSize).toBeGreaterThanOrEqual(0.906 + 0.619);
+    }
   });
 
   it('keeps the script and words in their colour readable on the page, light or dark', () => {

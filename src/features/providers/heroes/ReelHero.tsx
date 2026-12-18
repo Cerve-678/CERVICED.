@@ -94,12 +94,34 @@ export function reelAboutSize(word: string): number {
   return word.length <= 6 ? 60 : Math.max(36, Math.round(360 / word.length));
 }
 
-/** Room round Mrs Saint Delafield's loops, which run well past its box:
- *  padding that's given back as negative margin, so nothing is cut. */
-function scriptRoom(size: number): TextStyle {
+/** Mrs Saint Delafield's own line: 0.906 of its size above the baseline and
+ *  0.619 under it (measured from the font file), rounded up. */
+export const REEL_SCRIPT_LINE = 1.55;
+
+/**
+ * A script word at `size`, set as if on a line `tight` times its size, with
+ * room round its loops so nothing is cut. iOS only centres a line when its
+ * height is at least the font's own; on a shorter one it cuts the tops of
+ * the letters off (owner, 2026-12-18: Reel's titles cut off on a phone; the
+ * browser never shows it). So the word always gets the font's full line, and
+ * the difference is taken back as negative margin: it sits where the tight
+ * line put it, on the web and on a phone. The padding round its loops is
+ * given back the same way.
+ */
+export function reelScriptType(size: number, tight: number): TextStyle {
   const across = Math.ceil(size * 0.4);
   const down = Math.ceil(size * 0.25);
-  return { paddingHorizontal: across, marginHorizontal: -across, paddingVertical: down, marginVertical: -down };
+  const lineHeight = Math.ceil(size * REEL_SCRIPT_LINE);
+  const giveBack = (lineHeight - Math.round(size * tight)) / 2;
+  return {
+    fontSize: size,
+    lineHeight,
+    paddingHorizontal: across,
+    marginHorizontal: -across,
+    paddingVertical: down,
+    marginTop: -down - giveBack,
+    marginBottom: -down - giveBack,
+  };
 }
 
 /** The size the first word is drawn at in a column `width` wide. */
@@ -196,7 +218,7 @@ export function ReelHero({
             <Text
               // No one-line clamp: with the room round its loops given back as
               // negative margin, the web squeezes a clamped word to an ellipsis.
-              style={[styles.script, scriptRoom(size), { fontSize: size, lineHeight: Math.round(size * 1.1), color: colours.script }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
+              style={[styles.script, reelScriptType(size, 1.1), { color: colours.script }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
             >
               {letterName(script, "asWritten", nameCase)}
             </Text>
@@ -263,7 +285,7 @@ export function ReelTitle({
   const box = size === "box";
   const scriptSize = box ? 40 : 56;
   const pen = ownScript ? (
-    <Text style={[styles.titleScript, scriptRoom(scriptSize), { fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.05), color: script }]}>
+    <Text style={[styles.titleScript, reelScriptType(scriptSize, 1.05), { color: script }]}>
       {ownScript}
     </Text>
   ) : null;
@@ -310,7 +332,7 @@ export function ReelAbout({
   const aboutSize = reelAboutSize(reelAboutName(name));
   const heading = (
     <View accessible accessibilityRole="header" accessibilityLabel={statementArtistTitle(kicker)} style={styles.aboutHeading}>
-      <Text style={[styles.titleScript, scriptRoom(aboutSize), { fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.07), color: colours.script }]}>
+      <Text style={[styles.titleScript, reelScriptType(aboutSize, 1.07), { color: colours.script }]}>
         {reelAboutName(name)}
       </Text>
       <Text style={[styles.titleCaps, styles.artistCaps, { color: ink }]} numberOfLines={2}>{statementArtistTitle(kicker)}</Text>
@@ -467,7 +489,7 @@ export function ReelThankYou({
         </View>
       ) : null}
       <View style={styles.thanksWords}>
-        <Text style={[styles.titleScript, scriptRoom(54), { fontSize: 54, lineHeight: 58, color: colours.script }]}>
+        <Text style={[styles.titleScript, reelScriptType(54, 58 / 54), { color: colours.script }]}>
           {tr("discover.page.bulletinThankYou")}
         </Text>
         <Text style={[styles.thanksLine, { color: ink }]}>{tr("discover.page.reelForBooking").toUpperCase()}</Text>
