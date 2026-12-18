@@ -337,8 +337,9 @@ const OVER_LIMIT_JPEG_QUALITIES = [0.8, 0.6] as const;
  *  by its height left a 1,179 x 6,000 screenshot about 400 px wide, which
  *  reads blurry at full width.
  *  A 'cutout' (a photo of someone with the background taken away, as
- *  iPhone's press-and-hold makes) fits the photo edge and keeps a PNG only
- *  when it has see-through parts; any other picture uploads as a photo. */
+ *  iPhone's press-and-hold makes, saved by Photos as a HEIC or a PNG) is
+ *  uploaded as a see-through PNG, at most MAX_CUTOUT_EDGE_PX, when it has
+ *  see-through parts; any other picture uploads as a photo. */
 export type UploadImageShape = 'photo' | 'logo' | 'document' | 'cutout';
 
 /** Whether PNG bytes carry an alpha channel: the IHDR colour type at byte 25
@@ -349,6 +350,43 @@ export function pngHasAlpha(bytes: Uint8Array): boolean {
   const colourType = bytes[25];
   return png && (colourType === 4 || colourType === 6);
 }
+
+/** The names a HEIF file gives an alpha (see-through) layer. iPhone saves a
+ *  lifted-out subject from Photos as a HEIC with one; a camera photo's extra
+ *  layers (depth, portrait matte, HDR gain map) are named otherwise. */
+const HEIF_ALPHA_MARKERS = ['auxiliary:alpha', 'auxid:1'] as const;
+
+/** How far into a HEIF file to look: its meta box, which names its layers,
+ *  sits at the start. */
+const HEIF_META_SCAN_BYTES = 256 * 1024;
+
+/** Whether HEIF/HEIC bytes carry an alpha layer (see HEIF_ALPHA_MARKERS). */
+export function heifHasAlpha(bytes: Uint8Array): boolean {
+  const ascii = (start: number, length: number): string =>
+    String.fromCharCode(...Array.from(bytes.slice(start, start + length)));
+  if (ascii(4, 4) !== 'ftyp') return false;
+  const end = Math.min(bytes.length, HEIF_META_SCAN_BYTES);
+  let text = '';
+  for (let i = 0; i < end; i += 1) {
+    const code = bytes[i]!;
+    // Printable ASCII only, so the markers read as text and nothing else does.
+    text += code >= 0x20 && code < 0x7f ? String.fromCharCode(code) : ' ';
+  }
+  return HEIF_ALPHA_MARKERS.some(marker => text.includes(marker));
+}
+
+/** Whether a picked image has see-through parts: a PNG with an alpha
+ *  channel, or a HEIC with an alpha layer. */
+export function imageHasAlpha(bytes: Uint8Array): boolean {
+  return pngHasAlpha(bytes) || heifHasAlpha(bytes);
+}
+
+/** A cut-out's longest side. Smaller than a photo's: a see-through PNG of a
+ *  photo is several times a JPEG's size, and the bucket refuses over 5 MB. */
+export const MAX_CUTOUT_EDGE_PX = 1600;
+/** Smaller sides to try when a cut-out PNG is still over the limit, before
+ *  giving up its see-through parts. */
+const CUTOUT_FALLBACK_EDGES_PX = [1200, 900] as const;
 
 async function readLocalFileBytes(localUri: string): Promise<Uint8Array> {
   // Use expo-file-system to read the local file reliably on both iOS and Android.
@@ -389,6 +427,7 @@ async function shrinkImageForUpload(
   // A cut-out with see-through parts keeps its PNG like a logo; anything
   // else picked as one is an ordinary photo.
   const shape: UploadImageShape = requested === 'cutout' ? (seeThrough ? 'logo' : 'photo') : requested;
+  const cutout = requested === 'cutout' && seeThrough;
   try {
     // Rendered once to read the upright (EXIF-applied) size, then reused as
     // the resize source so the file is only decoded once.
@@ -398,14 +437,16 @@ async function shrinkImageForUpload(
     if (shape === 'document') {
       const scale = Math.min(MAX_UPLOAD_IMAGE_EDGE_PX / width, MAX_DOCUMENT_IMAGE_HEIGHT_PX / height);
       if (scale < 1) target = { width: Math.round(width * scale) };
-    } else if (Math.max(width, height) > MAX_UPLOAD_IMAGE_EDGE_PX) {
-      target = width >= height
-        ? { width: MAX_UPLOAD_IMAGE_EDGE_PX }
-        : { height: MAX_UPLOAD_IMAGE_EDGE_PX };
+    } else {
+      const edge = cutout ? MAX_CUTOUT_EDGE_PX : MAX_UPLOAD_IMAGE_EDGE_PX;
+      if (Math.max(width, height) > edge) target = width >= height ? { width: edge } : { height: edge };
     }
-    const keepsPng = shape !== 'photo' && sniffedMime === 'image/png';
+    // A see-through cut-out is always uploaded as a PNG, whatever it was
+    // picked as (iPhone saves a lifted-out subject as HEIC).
+    const keepsPng = cutout || (shape !== 'photo' && sniffedMime === 'image/png');
+    const needsPng = cutout && sniffedMime !== 'image/png';
     const needsJpeg = shape === 'photo' && sniffedMime !== 'image/jpeg';
-    if (!target && !needsJpeg) return null;
+    if (!target && !needsJpeg && !needsPng) return null;
     const sized = target
       ? await ImageManipulator.manipulate(original).resize(target).renderAsync()
       : original;
@@ -443,6 +484,27 @@ async function fitUnderUploadLimit(localUri: string): Promise<Uint8Array | null>
   }
 }
 
+/** A cut-out PNG at the fallback sides in turn, until one fits under the
+ *  limit; null if none does or it can't be re-saved. */
+async function fitCutoutUnderLimit(localUri: string): Promise<Uint8Array | null> {
+  try {
+    const image = await ImageManipulator.manipulate(localUri).renderAsync();
+    const longest = Math.max(image.width, image.height);
+    for (const edge of CUTOUT_FALLBACK_EDGES_PX) {
+      if (edge >= longest) continue;
+      const target = image.width >= image.height ? { width: edge } : { height: edge };
+      const sized = await ImageManipulator.manipulate(image).resize(target).renderAsync();
+      const saved = await sized.saveAsync({ format: SaveFormat.PNG });
+      const bytes = await readLocalFileBytes(saved.uri);
+      if (bytes.length <= MAX_UPLOAD_BYTES) return bytes;
+    }
+    return null;
+  } catch (error) {
+    logger.warn('[uploadToStorage] could not shrink an over-limit cut-out:', error);
+    return null;
+  }
+}
+
 export async function uploadToStorage(
   bucket: string,
   storagePath: string,
@@ -453,8 +515,16 @@ export async function uploadToStorage(
 
   // Oversized photos are shrunk before upload, so every screen that shows
   // them later downloads a few hundred KB rather than several MB.
-  const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape, pngHasAlpha(bytes));
+  const seeThrough = shape === 'cutout' && imageHasAlpha(bytes);
+  const shrunkUri = await shrinkImageForUpload(localUri, sniffImageType(bytes)?.mime, shape, seeThrough);
   if (shrunkUri) bytes = await readLocalFileBytes(shrunkUri);
+
+  // A cut-out still over the limit: smaller, still see-through, before the
+  // JPEG backstop below would flatten it.
+  if (seeThrough && bytes.length > MAX_UPLOAD_BYTES) {
+    const smaller = await fitCutoutUnderLimit(shrunkUri ?? localUri);
+    if (smaller) bytes = smaller;
+  }
 
   // Still over the buckets' limit (a huge logo or document PNG): send a JPEG
   // of it rather than a file Storage will refuse.
