@@ -273,6 +273,11 @@ export interface GlazeNext {
   onPress?: (() => void) | undefined;
 }
 
+/** How much of the page's width a cut-out takes, and the tallest it may
+ *  stand as a share of the width (a very thin picture is held to that). */
+const GLAZE_CUTOUT_SHARE = 0.64;
+const GLAZE_CUTOUT_MAX_TALL = 1.25;
+
 /** The next free pill's width, and the row it takes when there's no cut-out. */
 const NEXT_WIDTH = 186;
 const NEXT_ROW = 74;
@@ -302,7 +307,7 @@ export function GlazeHero({
   /** The page colour the top sits on. */
   page: string;
   /** Their cut-out (a see-through PNG of them, from Branding → A cut-out of
-   *  you), standing in front of the foot of the name with nothing round it.
+   *  you), standing in front of the name, its head over the lower letters.
    *  Without one the top is the name alone: no photo goes over it. */
   cutoutUri?: string | null | undefined;
   /** Book now: jumps to the menu. Left out for a link-only provider. */
@@ -322,13 +327,25 @@ export function GlazeHero({
   const cutout = glazeCutout(cutoutUri);
   // With no cut-out the next free time gets its own row under the name, so it
   // never sits on what they do and Book now.
-  const height = cutout ? Math.round(width * HERO_SHARE) : wordHeight + 190 + (next ? NEXT_ROW : 0);
-  // The cut-out's head comes up to the foot of the name, as the reference's
-  // model does, so the name always reads above and beside it.
-  const cutoutTop = Math.round(18 + wordHeight * 0.62);
+  const height = wordHeight + 190 + (next ? NEXT_ROW : 0);
+  // The cut-out's head rises into the name, as the reference's model does:
+  // over the lower part of the letters on one line, over the top of the
+  // second line on two, so most of the name still reads round it (owner,
+  // 2026-12-18: "move up on top of text but not too much").
+  const cutoutTop = Math.round(18 + wordHeight * ((type?.lines.length ?? 1) > 1 ? 0.6 : 0.5));
+  // The picture's own shape (width ÷ height), once loaded: its frame is sized
+  // from it, so the top of their head lands on cutoutTop whatever the shape,
+  // standing on the foot of the top and never wider than most of the page.
+  const [cutoutShape, setCutoutShape] = useState<number | null>(null);
+  // Their picture fills that much of the width, and the top grows or shrinks
+  // to stand it on its foot, so the head always lands on cutoutTop.
+  const cutoutWidth = Math.round(width * GLAZE_CUTOUT_SHARE);
+  const cutoutHeight = cutoutShape ? Math.round(Math.min(cutoutWidth / cutoutShape, width * GLAZE_CUTOUT_MAX_TALL)) : 0;
+  // With a cut-out the top is as tall as it stands; without, the name and a row under it.
+  const stageHeight = cutout ? (cutoutShape ? cutoutTop + cutoutHeight : Math.round(width * HERO_SHARE)) : height;
   return (
     <View style={styles.wrap}>
-      <View style={[styles.stage, width > 0 && { height }]} onLayout={onLayout}>
+      <View style={[styles.stage, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
           {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
@@ -338,9 +355,20 @@ export function GlazeHero({
             accessibilityRole="image"
             accessibilityLabel={name}
             pointerEvents="none"
-            style={[styles.cutout, { top: cutoutTop, left: width * 0.14, right: width * 0.14 }]}
+            style={[styles.cutout, { height: cutoutHeight, width: cutoutWidth, left: Math.round((width - cutoutWidth) / 2), opacity: cutoutShape ? 1 : 0 }]}
           >
-            <Image source={{ uri: cutout }} style={StyleSheet.absoluteFill} contentFit="contain" contentPosition="bottom" transition={0} recyclingKey={cutout} />
+            <Image
+              source={{ uri: cutout }}
+              style={StyleSheet.absoluteFill}
+              contentFit="contain"
+              contentPosition="bottom"
+              transition={0}
+              recyclingKey={cutout}
+              onLoad={e => {
+                const { width: w, height: h } = e.source;
+                if (w > 0 && h > 0) setCutoutShape(w / h);
+              }}
+            />
           </View>
         ) : null}
         {next ? (
