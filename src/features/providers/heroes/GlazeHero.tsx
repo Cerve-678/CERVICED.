@@ -33,13 +33,14 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
+import { LinearGradient as Fade } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText, TSpan } from "react-native-svg";
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
-import { accentOnSheet, blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
+import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { aboutPreview } from "../aboutPreview";
@@ -133,6 +134,12 @@ export function glazeColours(accent: string, page: string): GlazeColours {
     wordTop: dark ? blend(accent, "#FFFFFF", 0.8) : blend(page, accent, 0.22),
     wordFoot: dark ? blend(accent, "#FFFFFF", 0.42) : blend(accent, "#F2B5C6", 0.3),
   };
+}
+
+/** Their photo of them when it's a cut-out (a PNG, kept only for one with
+ *  see-through parts), or null: any other photo isn't drawn as one. */
+export function glazeCutout(uri: string | null | undefined): string | null {
+  return uri && /\.png(\?.*)?$/i.test(uri) ? uri : null;
 }
 
 /** "LASHES · BROWS" and "Peckham" → "Lashes & brows, Peckham." */
@@ -280,6 +287,7 @@ export function GlazeHero({
   accent,
   page,
   photoUri,
+  cutoutUri = null,
   onOpenPhoto,
   onBookNow,
   next,
@@ -293,7 +301,11 @@ export function GlazeHero({
   accent: string;
   /** The page colour the top sits on. */
   page: string;
+  /** Their top photo, melting into the page when there's no cut-out. */
   photoUri: string | null | undefined;
+  /** Their cut-out (a see-through PNG of them, from Branding → A cut-out of
+   *  you), standing in front of the name with nothing round it. */
+  cutoutUri?: string | null | undefined;
   onOpenPhoto?: (() => void) | undefined;
   /** Book now: jumps to the menu. Left out for a link-only provider. */
   onBookNow?: (() => void) | undefined;
@@ -309,26 +321,60 @@ export function GlazeHero({
   const word = letterName(name.trim(), "lower", nameCase);
   const type = width > 0 ? glazeWordType(word, width - 12, width * WORD_MAX_SHARE) : null;
   const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
-  const height = photoUri ? Math.round(width * HERO_SHARE) : wordHeight + 190;
-  // The arch's top sits a little over half way down the name, so the name
-  // shows above and beside it and the photo stands in front of its middle.
-  const archTop = Math.round(18 + wordHeight * 0.52);
+  const cutout = glazeCutout(cutoutUri);
+  const picture = !!(cutout || photoUri);
+  const height = picture ? Math.round(width * HERO_SHARE) : wordHeight + 190;
+  // A cut-out's head rises into the name, as the reference's model's does; a
+  // photo starts lower, its top melting into the name's middle.
+  const cutoutTop = Math.round(18 + wordHeight * 0.12);
+  // On a name over two lines it starts lower, so its second line still shows.
+  const photoTop = Math.round(18 + wordHeight * ((type?.lines.length ?? 1) > 1 ? 0.58 : 0.4));
+  const clear = withAlpha(page, 0);
+  const ease = (alpha: number) => withAlpha(page, alpha);
   return (
     <View style={styles.wrap}>
       <View style={[styles.stage, width > 0 && { height }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
           {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
-        {photoUri && width > 0 ? (
+        {cutout && width > 0 ? (
+          <TouchableOpacity
+            activeOpacity={0.95}
+            disabled={!onOpenPhoto}
+            onPress={onOpenPhoto}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={name}
+            style={[styles.cutout, { top: cutoutTop, left: width * 0.04, right: width * 0.04 }]}
+          >
+            <Image source={{ uri: cutout }} style={StyleSheet.absoluteFill} contentFit="contain" contentPosition="bottom" transition={0} recyclingKey={cutout} />
+          </TouchableOpacity>
+        ) : photoUri && width > 0 ? (
           <TouchableOpacity
             activeOpacity={0.95}
             disabled={!onOpenPhoto}
             onPress={onOpenPhoto}
             accessibilityRole="imagebutton"
             accessibilityLabel={tr("discover.page.featuredWork", { name })}
-            style={[styles.arch, { top: archTop, left: width * 0.18, right: width * 0.18, borderTopLeftRadius: width * 0.32, borderTopRightRadius: width * 0.32, backgroundColor: colours.tile }]}
+            style={[styles.melt, { top: photoTop, left: width * 0.1, right: width * 0.1 }]}
           >
             <HeroPhoto uri={photoUri} />
+            {/* Melting into the page at its sides and top, and a little at its foot. */}
+            <Fade
+              colors={[page, ease(0.6), ease(0.15), clear, clear, ease(0.15), ease(0.6), page]}
+              locations={[0, 0.07, 0.16, 0.24, 0.76, 0.84, 0.93, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
+            <Fade
+              colors={[page, ease(0.55), ease(0.12), clear, clear, ease(0.35), page]}
+              locations={[0, 0.1, 0.22, 0.32, 0.86, 0.95, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="none"
+            />
           </TouchableOpacity>
         ) : null}
         {next ? (
@@ -350,12 +396,12 @@ export function GlazeHero({
             </View>
           </TouchableOpacity>
         ) : null}
-        <View style={[styles.side, !photoUri && styles.sideAlone]}>
+        <View style={[styles.side, !picture && styles.sideAlone]}>
           {tick ? <View style={styles.tick}>{tick}</View> : null}
           {tagline ? (
             // On a soft chip, as the reference's floating labels, so it reads where it crosses the photo.
-            <View style={[styles.taglineChip, { backgroundColor: colours.card }, !photoUri && styles.taglineChipAlone]}>
-              <Text style={[styles.tagline, { color: colours.ink }, !photoUri && styles.taglineAlone]}>{tagline}</Text>
+            <View style={[styles.taglineChip, { backgroundColor: colours.card }, !picture && styles.taglineChipAlone]}>
+              <Text style={[styles.tagline, { color: colours.ink }, !picture && styles.taglineAlone]}>{tagline}</Text>
             </View>
           ) : null}
           {onBookNow ? (
@@ -1053,7 +1099,8 @@ const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { width: "100%", minHeight: 240 },
   word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
-  arch: { position: "absolute", bottom: 0, overflow: "hidden" },
+  cutout: { position: "absolute", bottom: 0 },
+  melt: { position: "absolute", bottom: 0, overflow: "hidden" },
   next: {
     position: "absolute", left: 14, bottom: 26, width: 186, flexDirection: "row", alignItems: "center", gap: 9,
     paddingVertical: 7, paddingLeft: 7, paddingRight: 12, borderRadius: 999,
