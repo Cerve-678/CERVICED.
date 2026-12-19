@@ -15,4 +15,11 @@ describe('an address in Contact is never cut off', () => {
       /numberOfLines=\{\d\}/.test(line) && /\{(row\.value|contactLineText\(row\).*)\}<\/Text>/.test(line));
     expect(limited).toEqual([]);
   });
+
+  it('wraps at the foot of a Maison page too', () => {
+    const maison = readFileSync(join(__dirname, '../features/providers/heroes/MaisonHero.tsx'), 'utf8');
+    const foot = maison.split('\n').find(line => line.includes('styles.footPlace'));
+    expect(foot).toBeDefined();
+    expect(foot).not.toContain('numberOfLines');
+  });
 });
