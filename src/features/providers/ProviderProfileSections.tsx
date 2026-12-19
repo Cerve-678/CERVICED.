@@ -62,6 +62,7 @@ import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
+import { PinstripeBand, PinstripeBox, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -1138,6 +1139,62 @@ export const ProviderZebraHoursContact = React.memo(function ProviderZebraHoursC
  * Afterglow (owner, 2026-12-19): "open hours" and "find me" as two centred
  * columns straight on the page. With no hours set the contact takes the row.
  */
+/**
+ * Pinstripe (owner, 2026-12-19): "Opening Hours" and "Get in Touch" in two
+ * outlined boxes side by side. With no hours set the contact takes the row.
+ */
+export const ProviderPinstripeHoursContact = React.memo(function ProviderPinstripeHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = pinstripeColours(palette.accent, palette.background);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = <Text style={[styles.pinstripeLine, { color: colours.soft }]}>{text}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    <View style={styles.pinstripeDuo}>
+      {runs.length > 0 ? (
+        <PinstripeBox colours={colours}>
+          <PinstripeTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small />
+          {runs.map(run => (
+            <Text key={run.label} style={[styles.pinstripeLine, { color: colours.soft }]}>
+              <Text style={[styles.pinstripeDays, { color: colours.ink }]}>{run.label}</Text>
+              {` ${run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}`}
+            </Text>
+          ))}
+        </PinstripeBox>
+      ) : null}
+      <PinstripeBox colours={colours}>
+        <PinstripeTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
+        {contactRowsOf(contact).map(row => way(
+          row.kind,
+          contactLineText(row),
+          row.label,
+          row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+        ))}
+        {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+      </PinstripeBox>
+    </View>
+  );
+});
+
 export const ProviderAfterglowHoursContact = React.memo(function ProviderAfterglowHoursContact({
   contact,
   openingHours,
@@ -1535,6 +1592,23 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   // Glaze: in its own thin letters, as every other line on its page is.
   const glaze = !!palette.pageStyle?.glazePage;
   if (groups.length === 0 && !qualifications && !goodToKnow && !howToGetThere && venueItems.length === 0) return null;
+  if (palette.pageStyle?.pinstripePage) {
+    // Pinstripe: a band of their colour, each line centred in italic.
+    const colours = pinstripeColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE6");
+    const lines = [
+      ...groups.map(group => `${group.label}: ${group.chips.join(", ")}`),
+      ...(qualifications ? [`${tr('discover.profile.qualifications')}: ${qualifications}`] : []),
+      ...(goodToKnow ? [goodToKnow] : []),
+      ...(howToGetThere ? [`${tr('discover.profile.howToGetThere')}: ${howToGetThere}`] : []),
+    ];
+    return (
+      <PinstripeBand
+        colours={colours}
+        lines={lines}
+        title={<PinstripeTitle section="info" custom={ownSectionTitle(palette.sectionTitles, "info")} title={sectionLabel(palette.sectionTitles, "info")} colours={colours} onBand />}
+      />
+    );
+  }
   return (
     <PageSection section="info" palette={palette}>
       {palette.pageStyle?.bulletinPage && groups.length > 0 ? (
@@ -1875,8 +1949,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   // swiping, so they get See all too (owner, 2026-12-19).
   const swipes = swipe || spotlightRail || maisonLooks || tonalLooks || reelStrip || tiltCards;
   const inlineLimit = swipes ? SWIPE_GLANCE_LIMIT : glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  // Reel's, Zebra's and Afterglow's titles are centred across the whole row.
-  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript" || palette.pageStyle?.heading === "afterglowPair";
+  // Reel's, Zebra's, Afterglow's and Pinstripe's titles are centred across the whole row.
+  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript" || palette.pageStyle?.heading === "afterglowPair" || palette.pageStyle?.heading === "pinstripePair";
   const seeAll = items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10} accessibilityRole="button">
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }, glazeBoard && styles.glazeInfoText]}>{tr('common.seeAll')} {items.length}</Text>
@@ -2385,6 +2459,9 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  pinstripeDuo: { flexDirection: "row", gap: 8, marginTop: 6, marginBottom: 34 },
+  pinstripeLine: { fontFamily: "Jost-Regular", fontSize: 12.5, lineHeight: 19, textAlign: "center" },
+  pinstripeDays: { fontFamily: "Jost-Medium" },
   afterglowDuo: { flexDirection: "row", gap: 20, marginTop: 12, marginBottom: 34 },
   afterglowColumn: { flex: 1, minWidth: 0, alignItems: "center", gap: 6 },
   afterglowLine: { fontFamily: "Jost-Regular", fontSize: 14, lineHeight: 21, textAlign: "center" },

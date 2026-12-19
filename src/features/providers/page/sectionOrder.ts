@@ -78,6 +78,13 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['about', 'hoursContact', 'policies', 'ownSections', 'services', 'additionalInfo'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
   }
+  if (style.pinstripePage) {
+    // Pinstripe, as its mockup (a page that asks to be read before booking):
+    // the policies first, the band of what's good to know, their own lists,
+    // the services, the About, the work, the hours and contact, then the rest.
+    const head: PageBlockKey[] = ['policies', 'additionalInfo', 'ownSections', 'services', 'about', 'photos', 'hoursContact'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
+  }
   if (style.afterglowPage) {
     // Afterglow, as its mockup: About, the services, the work, the policies,
     // the hours and contact, then the rest.
