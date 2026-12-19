@@ -865,14 +865,12 @@ function ProfileHeroLayoutBody({
       );
     }
     case "pinboardHeader": {
-      // Pinboard: up to three of their photos side by side as rounded pins of
-      // uneven heights, like a Pinterest board, then the logo beside the name
-      // in the picked font, what they do and their area.
+      // Pinboard: up to three of their photos side by side as rounded pins, all
+      // one height (owner, 2026-12-19), then the logo beside the name in the
+      // picked font, what they do and their area.
       const phrase = [kickerPhrase(kicker), location].filter(Boolean).join(" · ");
       const pins = (photoUris ?? []).slice(0, 3);
       const pinFill = blend(accent, "#FFFFFF", 0.6);
-      // Uneven heights, tops level: 150, 124, 138 (one photo: 156 across).
-      const pinHeights = [layout.pinboardPinTall, layout.pinboardPinShort, layout.pinboardPinMid];
       const pin = (index: number, size: object) => (
         <TouchableOpacity
           activeOpacity={onOpenHeroPhoto ? 0.88 : 1}
@@ -891,7 +889,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.pinboardBoard}>
               {pins.map((uri, index) => (
                 <View key={uri} style={layout.pinboardColumn}>
-                  {pin(index, pins.length === 1 ? layout.pinboardPinOnly : pinHeights[index] ?? layout.pinboardPinTall)}
+                  {pin(index, pins.length === 1 ? layout.pinboardPinOnly : layout.pinboardPinBeside)}
                 </View>
               ))}
             </View>
@@ -2734,9 +2732,7 @@ const layout = StyleSheet.create({
     borderRadius: 18, overflow: "hidden",
     shadowColor: "#26201E", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 2,
   },
-  pinboardPinTall: { height: 150 },
-  pinboardPinShort: { height: 124 },
-  pinboardPinMid: { height: 138 },
+  pinboardPinBeside: { height: 150 },
   pinboardPinOnly: { height: 156 },
   pinboardIdentity: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 4 },
   pinboardIdentityUnderPins: { marginTop: 16, gap: 12 },
