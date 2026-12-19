@@ -9,8 +9,9 @@
 import type { ConfirmedBooking } from "../../types/booking";
 import { BookingStatus } from "../../types/booking";
 import { dateToYMD, formatShortDate, DAY_NAMES_FULL } from "../../utils/dateUtils";
-import { searchProviders, getBookmarkedProviders, searchProvidersAndServices } from "../databaseService";
+import { searchProviders, getBookmarkedProviders, getProviders, searchProvidersAndServices } from "../databaseService";
 import { parseSearchQuery } from "../../utils/searchQuery";
+import { typoDistance } from "../../utils/fuzzyMatch";
 import type {
   AmbiguousEntity,
   DateRef,
@@ -515,6 +516,19 @@ export async function resolveProvider(
     candidates.push(namedSearch);
   }
 
+  // "what does reeslashess offer", "how much does lola studio charge",
+  // "kai brows menu": the words in the name's place, typed in any case. Only
+  // ever matched against providers' NAMES (see byName below), never their
+  // menus, so "what does a lash lift do" can't turn into a provider.
+  const askedName = nameInAsk(message);
+  if (
+    askedName &&
+    !genericSearchTerms.has(askedName.toLowerCase()) &&
+    askedName.toLowerCase() !== service?.sourceText.toLowerCase()
+  ) {
+    candidates.push(askedName);
+  }
+
   // Becca just asked "Which provider do you mean?", so the reply itself is
   // the name — typed in lower case or not. Tried FIRST: searching "Lola" on
   // its own can match several providers when "Lola Studio" was typed, which
@@ -538,7 +552,10 @@ export async function resolveProvider(
   const uniqueCandidates = [...new Set(candidates.map((value) => value.trim()).filter(Boolean))];
   for (const cand of uniqueCandidates) {
     try {
-      const rows = await searchProviders(cand);
+      const found = await searchProviders(cand);
+      // searchProviders also matches menus and about text. For a name read
+      // out of "what does X offer", only a name match counts.
+      const rows = cand === askedName ? found.filter((r) => byName(r.display_name, cand)) : found;
       if (rows.length === 1 && rows[0]) {
         const r = rows[0];
         return {
@@ -573,7 +590,118 @@ export async function resolveProvider(
     }
   }
 
+  // Nothing has that name exactly, so it may be misspelt: "reesselashes"
+  // for Reeslashess. Read against every live provider's name.
+  if (askedName && !genericSearchTerms.has(askedName.toLowerCase())) {
+    try {
+      const near = nearestProviderNames(askedName, await getProviders());
+      if (near.length === 1 && near[0]) {
+        const r = near[0];
+        return {
+          resolved: {
+            kind: "provider",
+            value: { slug: r.slug, dbId: r.id, displayName: r.display_name },
+            confidence: 0.75,
+            sourceText: askedName,
+            label: r.display_name,
+          },
+        };
+      }
+      if (near.length > 1) {
+        return {
+          ambiguous: {
+            kind: "provider",
+            sourceText: askedName,
+            candidates: near.slice(0, 4).map((r) => ({
+              kind: "provider" as const,
+              value: { slug: r.slug, dbId: r.id, displayName: r.display_name },
+              confidence: 0.5,
+              sourceText: askedName,
+              label: r.display_name,
+            })),
+          },
+        };
+      }
+    } catch {
+      // Same as above: no provider resolved, the capability degrades.
+    }
+  }
+
   return {};
+}
+
+/** Letters and digits only, lower case: "Lola Studio" → "lolastudio". */
+function compactName(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+/** Is `typed` part of the provider's name, spaces or not? */
+function byName(displayName: string, typed: string): boolean {
+  const name = compactName(displayName);
+  const t = compactName(typed);
+  return t.length >= 3 && name.includes(t);
+}
+
+// Words that sit in a name's place but are never one.
+const NOT_A_NAME = new Set([
+  "they", "she", "he", "you", "u", "it", "them", "her", "him", "we", "i",
+  "this", "that", "this one", "that one", "this provider", "that provider",
+  "this place", "that place", "people", "most people",
+]);
+
+/**
+ * The name in "what does X offer", "what services does X have", "how much
+ * does X charge", "X's menu", "X prices". Lower case or not, with a stray
+ * article dropped ("what does reeslashess a offer"). Undefined when there's
+ * no such frame or the words are a pronoun.
+ */
+export function nameInAsk(message: string): string | undefined {
+  const ask = message.trim().replace(/[?!.]+$/, "").trim();
+  const asked =
+    ask.match(
+      /\b(?:what|how much)\s+(?:services?\s+|treatments?\s+)?(?:does|do|did|is|are)\s+(.{2,60}?)\s+(?:offer|offering|do|doing|have|charge|charging|cost|sell|provide|on offer)\b/i,
+    )?.[1] ??
+    ask.match(/^(.{3,60}?)(?:'s)?\s+(?:menu|prices|price list|services|rates)$/i)?.[1];
+  const name = asked
+    ?.replace(/^(?:a|an|the)\s+/i, "")
+    .replace(/\s+(?:a|an|the)$/i, "")
+    .trim();
+  if (!name || name.length < 3 || name.split(/\s+/).length > 5) return undefined;
+  if (NOT_A_NAME.has(name.toLowerCase())) return undefined;
+  return name;
+}
+
+/**
+ * Live providers whose name is a slip or two from what was typed. The slips
+ * allowed grow with the length (one up to seven letters, two up to ten,
+ * three beyond), the first letter has to match, and only the closest count:
+ * two equally close come back together, for Becca to ask which.
+ *
+ * Names only, never slugs: a slug can be short and unrelated to the name
+ * (Styledbyarii's is "styled", so "what does styles cost" found her).
+ */
+function nearestProviderNames<T extends { display_name: string }>(
+  typed: string,
+  providers: T[],
+): T[] {
+  const t = compactName(typed);
+  if (t.length < 5) return [];
+  const allowed = t.length <= 7 ? 1 : t.length <= 10 ? 2 : 3;
+  let best = Infinity;
+  let nearest: T[] = [];
+  for (const p of providers) {
+    const name = compactName(p.display_name);
+    if (name[0] !== t[0]) continue;
+    const d = typoDistance(t, name);
+    if (d > allowed) continue;
+    if (d < best) {
+      best = d;
+      nearest = [p];
+    } else if (d === best) {
+      nearest.push(p);
+    }
+  }
+  return nearest;
 }
 
 async function lookupProviderByName(

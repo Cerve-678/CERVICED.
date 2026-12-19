@@ -529,6 +529,14 @@ filler") is read off the live menus: `resolveServiceFromMenus` in
 matches (rank ≥ 0.9). `discover.find` then checks each provider's menu for
 the words as usual.
 
+A provider named in "what does X offer", "how much does X charge" or "X
+menu" is read in any case (`nameInAsk` in `entityResolver.ts`) and matched
+only against providers' names, never their menus. When no name contains it,
+it's compared with every live provider's name (`getProviders`, gated), allowing
+a few slips that grow with its length, the first letter matching: "what deos
+reesselashes offer" opens Reeslashess's menu (`discover.provider_services`).
+Two equally close names come back as "which did you mean?".
+
 `discover.find` also knows the directory listings Search shows as "Not on
 CERVICED yet" (`getDirectoryListings`, matched in `listingMatches.ts` by
 treatment and place, the way Search matches them). They're listed only with
