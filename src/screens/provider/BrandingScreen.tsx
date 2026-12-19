@@ -772,8 +772,9 @@ export default function BrandingScreen({ navigation }: any) {
       </View>
     </View>
   );
-  // Glaze only: the cut-out that stands in front of their name at the top.
-  const cutoutSection = pageStyle === 'glaze' ? (
+  // Glaze's top only (Glaze, or Custom with its top): the cut-out that
+  // stands in front of their name.
+  const cutoutSection = liveStyle.hero === 'glazeTop' ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A cut-out of you</Text>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
