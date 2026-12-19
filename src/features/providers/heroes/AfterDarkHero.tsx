@@ -32,6 +32,7 @@ import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/provid
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 export const AFTER_DARK_SERIF = "CormorantGaramond-Light";
 export const AFTER_DARK_SCRIPT = "Allura-Regular";
@@ -193,7 +194,7 @@ export function AfterDarkHero({
         <GlowWords
           text={scriptWord}
           glow={glow}
-          style={[styles.script, { color: scriptInk, fontFamily: scriptFont, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.25) }]}
+          style={withScriptRoom([styles.script, { color: scriptInk, fontFamily: scriptFont, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.25) }])}
         />
         {tick}
       </View>
