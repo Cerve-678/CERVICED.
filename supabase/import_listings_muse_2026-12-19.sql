@@ -13,8 +13,8 @@
 --    MUA 1 (131 with a logo). All have their own booking page.
 -- 4. Stops and undoes everything if any of the 1,135 logos isn't uploaded.
 --
--- Trial first (undone), then live, with the same counts: 0 values replaced, 0 claimed pages touched, 0 notifications, and a second run
--- changed 0 rows.
+-- Trial first (undone), then live, with the same counts: 0 values replaced,
+-- 0 claimed pages touched, 0 notifications; a second run changed 0 rows.
 --
 -- Held back: 454 logos (435 showing a face or part of one, 13 a person turned
 -- away or hair only, 2 wigs on a mannequin head, 4 that aren't logos).
