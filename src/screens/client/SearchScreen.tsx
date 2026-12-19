@@ -50,6 +50,7 @@ import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
 import { filtersAllowDirectoryListings, listingMatchScore, listingMenuPhrases, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
+import { ListingLogo } from '../../components/ListingLogo';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
@@ -396,7 +397,9 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
 
         {/* Provider image */}
         <View style={styles.imageWrap}>
-          {provider.logo ? (
+          {provider.isListing && provider.logo && typeof provider.logo === 'object' ? (
+            <ListingLogo uri={provider.logo.uri} name={provider.name} style={styles.cardImage} />
+          ) : provider.logo ? (
             <Image source={provider.logo} style={styles.cardImage} contentFit="cover" transition={0} />
           ) : (
             <ListingInitialBadge name={provider.name} dark={dark} fontSize={44} style={styles.cardImage} />
