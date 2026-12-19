@@ -10,6 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
+import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
 import { afterglowLower } from "../heroes/afterglowType";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeDots, GlazePill, GlazeTabs, glazeColours } from "../heroes/GlazeHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
@@ -489,6 +490,11 @@ function ProviderPageServicesInner({
   // over its length in italic and the price, a dashed Book pill.
   const servicePinstripe = pageStyle.serviceLayout === "pinstripeRows";
   const pinstripeDashed = pageStyle.buttonShape === "pinstripeDashed";
+  // Zine: torn paper strips tilting in turn, no photo, the name in heavy
+  // capitals over its length and price, a round sticker to book.
+  const serviceZine = pageStyle.serviceLayout === "zineStrips";
+  const zineStickerButtons = pageStyle.buttonShape === "zineSticker";
+  const zine = serviceZine || zineStickerButtons ? zineColours(adaptiveAccentColor, OP.bg) : null;
   const afterglowPillButtons = pageStyle.buttonShape === "afterglowPill";
   const afterglow = serviceAfterglow || afterglowPillButtons ? afterglowColours(adaptiveAccentColor, OP.bg) : null;
   // Zebra: outlined rows on paper, no photo, the name in heavy capitals over
@@ -580,7 +586,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe || serviceZine || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -640,6 +646,8 @@ function ProviderPageServicesInner({
     const surface = serviceSurfaceStyle?.backgroundColor ?? OP.card;
     const tones = capsuleServices ? capsuleTones(adaptiveAccentColor, OP.bg, OP.card) : null;
     return (index: number): string | null => {
+      // Zine: every strip is the same pale paper, whatever the page.
+      if (serviceZine) return ZINE_PAPER;
       // Blush: the filled boxes carry their colour; the outlined ones are see-through.
       if (serviceBlush) {
         const box = blushServiceSurface(adaptiveAccentColor, OP.bg, index);
@@ -652,7 +660,7 @@ function ProviderPageServicesInner({
       }
       return tones ? tones[index % 2]! : isSolidHex(surface) ? surface : null;
     };
-  }, [serviceSurfaceStyle, capsuleServices, serviceBlush, servicePlush, adaptiveAccentColor, OP.bg, OP.card]);
+  }, [serviceSurfaceStyle, capsuleServices, serviceBlush, servicePlush, serviceZine, adaptiveAccentColor, OP.bg, OP.card]);
   // The ink for what's drawn on a service's card: the ink that reads on its
   // fill (a pale card on the Brown page read light-on-light before), or the
   // list's own ink when the card is see-through.
@@ -772,7 +780,7 @@ function ProviderPageServicesInner({
               capsuleServices && capsuleServiceSurface(adaptiveAccentColor, OP.bg, OP.card, serviceIndex),
               serviceBlush && blushServiceSurface(adaptiveAccentColor, OP.bg, serviceIndex),
               servicePlush && plushServiceSurface(adaptiveAccentColor, OP.bg, serviceIndex),
-              serviceInsertCards && insertCardTilt(serviceIndex),
+              (serviceInsertCards || serviceZine) && insertCardTilt(serviceIndex),
               squareCards && !glamCapsuleBoxes && styles.squareCard,
               serviceTwoUp && (serviceTileWidth > 0 ? { width: serviceTileWidth } : styles.serviceTile),
               serviceTonal && styles.tonalCard,
@@ -790,6 +798,7 @@ function ProviderPageServicesInner({
             )}
             {pageStyle.cards === "gloss" ? <GlossShine radius={squareCards ? 0 : 28} /> : null}
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
+            {serviceZine ? <TornPaper shape="strip" fill={ZINE_PAPER} /> : null}
             <View style={styles.serviceCardBlur}>
               <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceContents ? (
@@ -1005,8 +1014,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra || servicePinstripe ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceZine && styles.serviceNameZine, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra || servicePinstripe || serviceZine ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -1085,16 +1094,16 @@ function ProviderPageServicesInner({
                   {serviceColumns || serviceCocoa ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], servicePinstripe && styles.pinstripeLength, serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], servicePinstripe && styles.pinstripeLength, serviceZine && styles.zineLength, serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
-                        : serviceStatement || serviceReel || serviceGlam || serviceMaison || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe ? `${service.duration} · £${service.price}`
+                        : serviceStatement || serviceReel || serviceGlam || serviceMaison || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe || serviceZine ? `${service.duration} · £${service.price}`
                         // After Dark: the same, in small capitals.
                         : serviceAfterDark ? `${service.duration} · £${service.price}`.toUpperCase() : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceAfterDark || serviceZebra || serviceAfterglow || servicePinstripe || serviceReel || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceAfterDark || serviceZebra || serviceAfterglow || servicePinstripe || serviceZine || serviceReel || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice, serviceBlush && styles.blushPrice]}>
                       £{service.price}
                     </Text>
@@ -1224,6 +1233,7 @@ function ProviderPageServicesInner({
                           zebraArrowButtons && styles.zebraArrowButton,
                           afterglowPillButtons && [styles.afterglowPillButton, { borderColor: fullyBooked ? TV.border : afterglow?.heavy ?? TV.text }],
                           pinstripeDashed && [styles.pinstripeButton, { borderColor: fullyBooked ? TV.border : TV.text }],
+                          zineStickerButtons && [styles.zineStickerButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : zine?.second ?? adaptiveAccentColor }],
                           afterDarkLineButtons && [styles.afterDarkLineButton, { borderBottomColor: fullyBooked ? TV.border : TV.text }],
                           tonalPillButtons && [styles.tonalPillButton, { borderColor: fullyBooked ? TV.border : tonal?.ink ?? TV.text }],
                           reelPillButtons && [styles.reelPillButton, { borderColor: fullyBooked ? TV.border : reel?.script ?? TV.text }],
@@ -1283,6 +1293,7 @@ function ProviderPageServicesInner({
                             plushLinkButtons && [styles.plushLinkButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             afterglowPillButtons && [styles.afterglowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             pinstripeDashed && [styles.pinstripeButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            zineStickerButtons && [styles.zineStickerButtonText, { color: fullyBooked ? TV.sub : zine?.onSecond ?? TV.text }],
                             afterDarkLineButtons && [styles.afterDarkLineButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
                             reelPillButtons && [styles.reelPillButtonText, { color: fullyBooked ? TV.sub : reel?.text ?? TV.text }],
@@ -1313,7 +1324,7 @@ function ProviderPageServicesInner({
                               ? "book"
                               : blurCircleButtons
                               ? tr('discover.page.book').toLowerCase()
-                              : maisonBoxButtons || mosaicBoxButtons || cocoaTabButtons || blushPillButtons || plushLinkButtons || afterDarkLineButtons || reelPillButtons || pinstripeDashed
+                              : maisonBoxButtons || mosaicBoxButtons || cocoaTabButtons || blushPillButtons || plushLinkButtons || afterDarkLineButtons || reelPillButtons || pinstripeDashed || zineStickerButtons
                               ? tr('discover.page.book').toUpperCase()
                               : tonalPillButtons
                               ? `${tr('discover.page.book')} ${service.name} · £${service.price}`.toUpperCase()
@@ -1786,6 +1797,13 @@ const styles = StyleSheet.create({
   serviceNamePinstripe: { fontFamily: PINSTRIPE_CAPS, fontWeight: "400", fontSize: 14, lineHeight: 20, letterSpacing: 1.4 },
   pinstripeLength: { fontFamily: PINSTRIPE_ITALIC, fontWeight: "400", fontSize: 13, lineHeight: 19 },
   pinstripeButton: { backgroundColor: "transparent", borderWidth: 1.5, borderStyle: "dashed", borderRadius: 999, minHeight: 44, paddingHorizontal: 18, shadowOpacity: 0, elevation: 0 },
+  serviceNameZine: { fontFamily: ZINE_HEAVY, fontWeight: "400", fontSize: 21, lineHeight: 26, letterSpacing: 0.2 },
+  zineLength: { fontFamily: ZINE_BODY, fontWeight: "400", fontSize: 12, lineHeight: 17 },
+  zineStickerButton: {
+    width: 58, height: 58, minHeight: 58, borderRadius: 29, paddingHorizontal: 4, paddingVertical: 0,
+    borderWidth: 0, alignItems: "center", justifyContent: "center", transform: [{ rotate: "9deg" }], shadowOpacity: 0, elevation: 0,
+  },
+  zineStickerButtonText: { fontFamily: ZINE_HEAVY, fontWeight: "400", fontSize: 15, lineHeight: 19, letterSpacing: 0.4, textAlign: "center" },
   pinstripeButtonText: { fontFamily: PINSTRIPE_MEDIUM, fontWeight: "400", fontSize: 12, letterSpacing: 1.6 },
   serviceNameAfterglow: { fontFamily: "LeagueSpartan-ExtraBold", fontWeight: "400", fontSize: 23, lineHeight: 26, letterSpacing: -0.3 },
   afterglowDescription: { fontFamily: "Jost-Regular", fontSize: 13, lineHeight: 19 },

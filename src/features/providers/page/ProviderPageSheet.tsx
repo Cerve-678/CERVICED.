@@ -20,6 +20,7 @@ import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } f
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
 import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
+import { ZineAbout, ZineTagMe, zineColours } from "../heroes/ZineHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -86,6 +87,7 @@ import {
   ProviderZebraHoursContact,
   ProviderAfterglowHoursContact,
   ProviderPinstripeHoursContact,
+  ProviderZineHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -741,6 +743,20 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.zinePage ? (
+                  // Zine: their words in an outlined round box, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <ZineAbout colours={zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}>
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.zineAboutText, { color: zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </ZineAbout>
+                  </View>
                 ) : pageStyle.afterglowPage ? (
                   // Afterglow: their portrait on two tilted cards beside "Meet
                   // Nia" and their words, signed, with no title above.
@@ -1158,6 +1174,16 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.zinePage ? (
+              // Zine: "Opening Hours" and "Find me" on a torn panel of newsprint.
+              <ProviderZineHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.pinstripePage ? (
               // Pinstripe: "Opening Hours" and "Get in Touch" in two outlined boxes.
               <ProviderPinstripeHoursContact
@@ -1535,6 +1561,15 @@ function ProviderPageSheetInner({
         />
       ) : null}
 
+      {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}
+      {pageStyle.zinePage && instagramHandle(provider.instagram ?? "") ? (
+        <ZineTagMe
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={zineColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
       {/* Afterglow: "thank you", and with their Instagram a line asking to be tagged. */}
       {pageStyle.afterglowPage && !isLinkOnly ? (
         <AfterglowThankYou
@@ -1666,6 +1701,7 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
   afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },

@@ -48,6 +48,8 @@ export const APP_FONTS: Record<string, FontSource> = {
   'MsMadi-Regular': require('../../assets/fonts/MsMadi-Regular.ttf'),
   'Gloock-Regular': require('../../assets/fonts/Gloock-Regular.ttf'),
   'Anton-Regular': require('../../assets/fonts/Anton-Regular.ttf'),
+  // Zine (2026-12-19): a fat felt-tip for its handwritten notes (Apache 2.0, Font Diner).
+  'PermanentMarker-Regular': require('../../assets/fonts/PermanentMarker-Regular.ttf'),
   'MrsSaintDelafield-Regular': require('../../assets/fonts/MrsSaintDelafield-Regular.ttf'),
   'Montserrat-Medium': require('../../assets/fonts/Montserrat-Medium.ttf'),
   'Montserrat-ExtraBold': require('../../assets/fonts/Montserrat-ExtraBold.ttf'),
