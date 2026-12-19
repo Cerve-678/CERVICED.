@@ -51,39 +51,92 @@ export function afterglowScriptWidth(text: string, size: number): number {
 }
 
 /** The words that make a name a business rather than a person. */
-const BUSINESS_WORD = /^(the|and|my|your|co|company|ltd|uk|london|studios?|salons?|spa|bars?|rooms?|lounge|house|suite|society|club|academy|clinic|boutique|parlou?r|collective|collection|lab|world|empire|palace|place|corner|shop|sets?|looks?|installs?|nails?|nailz|lash(es|ed)?|lashez|brows?|browz|hairs?|hairstylist|wigs?|braids?|braided|braider|locs|curls?|barbers?|barbershop|cuts?|fades?|beauty|beautician|skin|skincare|facials?|aesthetics?|esthetics|aesthetician|makeup|mua|artist|artistry|glam|glow|glo|gloss|glossy|glazed|polish(ed)?|tips|touch|wax|waxing|waxed|threading|tan|tans|tanning|massage|wellness|holistics?|therapy|cosmetics|slay(ed|s)?|styles?|stylist|styled|minks?|pink|luxe|luxury|bliss|bespoke|doll|dolls|queen|babe|babes|divine|angel|angels)$/i;
+const BUSINESS_WORD = /^(the|and|my|your|co|company|ltd|uk|london|studios?|salons?|spa|bars?|rooms?|lounge|house|suite|society|club|academy|clinic|boutique|parlou?r|collective|collection|lab|world|empire|palace|place|corner|shop|sets?|looks?|installs?|nails?|nailz|lash(es|ed)?|lashez|brows?|browz|hairs?|hairstylist|wigs?|braids?|braided|braider|locs|curls?|barbers?|barbershop|cuts?|fades?|beauty|beautician|skin|skincare|facials?|aesthetics?|esthetics|aesthetician|makeup|mua|artist|artistry|glam|glow|glo|gloss|glossy|glazed|polish(ed)?|tips|touch|wax|waxing|waxed|threading|tan|tans|tanning|massage|wellness|holistics?|therapy|cosmetics|slay(ed|s)?|styles?|stylist|styled|minks?|pink|luxe|luxury|bliss|bespoke|doll|dolls|queen|babe|babes|divine|angel|angels|haus|hause|box|zone|lane|hq|ldn|leeds|leicester|liverpool|manchester|birmingham|nottingham|clinique|chateau|beaute|beautiful|bridal|claws|klaws|crylics|gels?|colours?|tress(es)?|extensions|minked|manicured?|nailed|nailbar|lashbar|lashroom|laid|layed|roots|faces?|hands|tricks|transformations|cosmetic|keratin|addict|perfect|unique|heaven|paradise|effect|image|vision|essence)$/i;
+
+/** What comes before a "by" that was written joined to it ("minksbyfifii"): the
+ *  work, which is how it's told from a "by" inside a name or a place (Ruby,
+ *  Abby, Whitby). From the joined names providers and listings really use. */
+const WORK = "(?:nail|lash|brow|hair|beaut|aesthet|mink|styl|crylic|braid|slay|laid|layed|layer|glam|glow|glaze|beat|face|facial|claw|klaw|make-?up|paint|polish|lace|doll|crown|sets|tress|touch|curat|blowout|inject|lift|tame|tailor|brush|manicur|done|craft|enhanc|tips|wig|locs|gels|skin|wax|tans|filler|looks|aura|pretty|diva|cuts|fade|barber)";
+const JOINED = new RegExp(`^(.*?${WORK}.*?)[_.]*by[_.]*(.*)$`, "i");
+const STARTS_BY = /^by[_.]*(.+)$/i;
+const HAS_WORK = new RegExp(WORK, "i");
+
+/**
+ * The name either side of its "by", however it was typed: "Glazed by Nia",
+ * "Aestheticsby N", "minksbyfifii", "CuratedByCilva", "brows byafnan". Null
+ * when it has none. A name that opens with it ("By Alexia") has nothing before.
+ */
+function splitAtBy(name: string): { before: string; who: string } | null {
+  const spaced = /^(?:(.+?)\s+)?by\s+(.+)$/i.exec(name);
+  if (spaced?.[2]) return { before: spaced[1] ?? "", who: spaced[2] };
+  const words = name.split(" ");
+  for (const [i, word] of words.entries()) {
+    const ahead = words.slice(0, i);
+    const after = words.slice(i + 1);
+    const joined = JOINED.exec(word) ?? /^(.*[a-z])By([A-Z].*)$/.exec(word);
+    if (joined?.[1]) {
+      const who = [joined[2], ...after].filter(Boolean).join(" ");
+      if (who) return { before: [...ahead, joined[1]].join(" "), who };
+    }
+    const starts = STARTS_BY.exec(word);
+    if (starts?.[1] && HAS_WORK.test(words[i - 1] ?? "")) return { before: ahead.join(" "), who: [starts[1], ...after].join(" ") };
+  }
+  return null;
+}
+
+/** Capitals run together in a script ("BEATBYLIZ" → "Liz"); initials and
+ *  short forms ("SJ", "LDN") stay as they are. */
+function outOfCapitals(text: string, shortest: number): string {
+  return text.split(" ").map(word => (word.length >= shortest && word === word.toUpperCase() ? word.charAt(0) + word.slice(1).toLowerCase() : word)).join(" ");
+}
 
 /** Their name is a person's own ("Amara Okafor"): two or three plain words,
  *  none of them one a business would use. When it's unclear this says yes, and
  *  the name is kept whole, which is the safe way to be wrong. */
 export function afterglowIsPerson(name: string): boolean {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  return words.length >= 2 && words.length <= 3 && words.every(word => /^[\p{L}'’.-]+$/u.test(word) && !/['’]s$/i.test(word) && !BUSINESS_WORD.test(word));
+  return words.length >= 2 && words.length <= 3 && !splitAtBy(words.join(" "))
+    && words.every(word => /^[\p{L}'’.-]+$/u.test(word) && !/['’]s$/i.test(word) && !BUSINESS_WORD.test(word));
+}
+
+export interface AfterglowName {
+  heavy: string;
+  script: string;
+  /** Their own name, kept whole and as they wrote it. */
+  person: boolean;
+  /** The handwriting is what they do, not part of their name. */
+  trade: boolean;
 }
 
 /**
- * The name as Afterglow splits it (owner, 2026-12-19): "Glazed by Nia" at its
- * "by"; a person's own name whole, over what they do in the handwriting; one
- * word the same; and any other name with its last word in the handwriting.
+ * The name as Afterglow splits it (owner, 2026-12-19): at its "by", whose name
+ * is always the part in the handwriting ("Aesthetics by N" is never "aesthetic
+ * artist"); a person's own name whole, over what they do; one word the same;
+ * and any other name with its last word in the handwriting.
  */
-export function afterglowName(name: string, trade: string): { heavy: string; script: string; person: boolean } {
+export function afterglowName(name: string, trade: string): AfterglowName {
   const trimmed = name.trim().replace(/\s+/g, " ");
-  const by = /^(.+?)\s+(by\s+.+)$/i.exec(trimmed);
-  if (by?.[1] && by[2]) return { heavy: by[1], script: by[2], person: false };
+  const by = splitAtBy(trimmed);
+  if (by) {
+    const who = outOfCapitals(by.who, 3);
+    return by.before ? { heavy: by.before, script: `by ${who}`, person: false, trade: false } : { heavy: "by", script: who, person: false, trade: false };
+  }
   const words = trimmed.split(" ").filter(Boolean);
-  if (words.length < 2) return { heavy: trimmed, script: trade, person: false };
-  if (afterglowIsPerson(trimmed)) return { heavy: trimmed, script: trade, person: true };
+  if (words.length < 2) return { heavy: trimmed, script: trade, person: false, trade: true };
+  if (afterglowIsPerson(trimmed)) return { heavy: trimmed, script: trade, person: true, trade: true };
   // "Skin & Co": a lone "&" never ends the chunky part.
   const cut = /^(&|and|\+)$/i.test(words[words.length - 2]!) && words.length > 2 ? 2 : 1;
-  return { heavy: words.slice(0, -cut).join(" "), script: words.slice(-cut).join(" "), person: false };
+  return { heavy: words.slice(0, -cut).join(" "), script: outOfCapitals(words.slice(-cut).join(" "), 4), person: false, trade: false };
 }
 
 /** Who the About meets: the person after "by", or a person's own first name;
  *  null for a business name, which has nobody to name. */
 export function afterglowPerson(name: string): string | null {
-  const by = /\bby\s+(\S+)/i.exec(name.trim());
-  if (by?.[1]) return by[1];
-  return afterglowIsPerson(name) ? name.trim().split(/\s+/)[0] ?? null : null;
+  const trimmed = name.trim().replace(/\s+/g, " ");
+  const by = splitAtBy(trimmed);
+  const first = by ? outOfCapitals(by.who, 3).split(" ")[0] : afterglowIsPerson(trimmed) ? trimmed.split(" ")[0] : null;
+  const who = first?.replace(/[^\p{L}\p{N}]+$/u, "");
+  return who ? who.charAt(0).toUpperCase() + who.slice(1) : null;
 }
 
 /** Words split over two lines as evenly as they go. */

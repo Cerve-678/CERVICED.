@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +12,7 @@ import { readableSheet } from '../../../constants/readableWidth';
 import { ThemedBackground } from '../../../components/ThemedBackground';
 import { FocusAwareStatusBar } from '../../../components/FocusAwareStatusBar';
 import { ListingInitialBadge } from '../../../components/ListingInitialBadge';
+import { ListingLogo } from '../../../components/ListingLogo';
 import { recordProviderStat } from '../../../services/databaseService';
 import type { DirectoryListingDetail } from '../../../services/directoryListingService';
 import { logger } from '../../../utils/logger';
@@ -421,12 +421,7 @@ function TabsDesign({ provider, P, isDarkMode, topInset, bottomPadding, hasLink,
         <View style={[styles.sheet, { backgroundColor: P.bg, paddingBottom: bottomPadding }]}>
           <View style={styles.headerRow}>
             {provider.logoUrl ? (
-              <Image
-                source={{ uri: provider.logoUrl }}
-                style={[styles.logo, { backgroundColor: P.surface }]}
-                contentFit="cover"
-                transition={0}
-              />
+              <ListingLogo uri={provider.logoUrl} name={provider.displayName} fill style={styles.logo} />
             ) : (
               <ListingInitialBadge name={provider.displayName} dark={isDarkMode} fontSize={24} style={styles.logo} />
             )}
