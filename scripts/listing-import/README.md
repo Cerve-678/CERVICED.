@@ -10,7 +10,14 @@ storage; applying a plan is a separate, reviewed step.
    writes `plan.csv` (to read) and `plan.json`. Keep the package and the output
    outside the repo, and don't run it from inside the package folder.
    Needs Pillow.
-3. **Test**: `python3 scripts/listing-import/test_plan.py`
+   Add `--without-link-rule` to count what dropping the booking-link rule
+   would do.
+3. **Read the new ones' booking pages**:
+   `python3 -I scripts/listing-import/check_pages.py <out>/plan.json pages.jsonl`
+   (Acuity only, three at a time, carries on where it stopped). Then plan again
+   with `--pages=pages.jsonl`: expired accounts, pages with nothing to book and
+   businesses outside the UK and Ireland drop out of `new`.
+4. **Test**: `python3 scripts/listing-import/test_plan.py`
 
 The package is a folder with `providers.json` (a list, one object per
 provider, using the sheet's column names plus `row` and `Logo File`) and the
@@ -22,13 +29,18 @@ logo files it names.
 | `fill` | Already in the app; only its blank fields or missing logo would be filled |
 | `new` | Not in the app, and has a booking page |
 | `no_booking_link` | No page on a booking system, so it isn't listed (2026-12-08) |
-| `off` | Switched off in the app. Never switched back on by this |
+| `nothing_to_open` | Only without the link rule: no booking page, website or Instagram either |
+| `could_go_back_on` | Switched off on 2026-12-08 only for having no booking link, and now has one (or the rule is dropped). Needs a yes |
+| `off` | Switched off for any other reason, or still has no booking link. Stays off |
+| `outside_uk` | Outside the UK and Ireland, by the sheet's location or by the page's own time zone and currency |
+| `cannot_book` | The booking account has expired, or the page has nothing to book |
 | `left_out` | Decided against before: `left_out.csv`. Remove its line to reconsider it |
 | `claimed` | The provider runs the page themselves. Never touched |
 | `review` | A person has to decide; the reason says why |
 
-Matching goes by booking page first, then Instagram. A name alone is never
-enough. An existing value is never replaced: a different Instagram handle goes
+Matching goes by booking page first, then Instagram, then the same name at the
+same place. A name alone is never enough, and two rows that match one listing
+both go to `review`. An existing value is never replaced: a different Instagram handle goes
 to `review`. Business Type is copied only when it is one of the app's own
 types. Hair Types, Opening Days & Hours, Postcode, Slot Release and Treatments
 aren't planned here: the first four have no matching place on a listing as
