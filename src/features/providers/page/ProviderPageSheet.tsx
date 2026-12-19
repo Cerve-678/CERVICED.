@@ -19,6 +19,7 @@ import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/Pl
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
 import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
+import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -84,6 +85,7 @@ import {
   ProviderAfterDarkHoursContact,
   ProviderZebraHoursContact,
   ProviderAfterglowHoursContact,
+  ProviderPinstripeHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -1156,6 +1158,16 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.pinstripePage ? (
+              // Pinstripe: "Opening Hours" and "Get in Touch" in two outlined boxes.
+              <ProviderPinstripeHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.afterglowPage ? (
               // Afterglow: "open hours" and "find me" as two centred columns.
               <ProviderAfterglowHoursContact
@@ -1478,6 +1490,9 @@ function ProviderPageSheetInner({
           their policy pictures as one story circle; a tap opens them full
           screen, one page at a time. Classic keeps the round button on
           the About card. */}
+      {/* Pinstripe: "PLEASE READ ALL INFO BEFORE BOOKING" on a strip of their colour, straight under the top. */}
+      {pageStyle.pinstripePage ? <PinstripeReadFirst colours={pinstripeColours(adaptiveAccentColor, OP.bg)} /> : null}
+
       {pageStyle.key !== "classic" && policyPlacement === "top" && policyPages.length > 0 ? (
         <View ref={policyPagesRef} collapsable={false}>
           <PolicyStoryRings
@@ -1507,6 +1522,16 @@ function ProviderPageSheetInner({
           ink={sheetInk(OP.bg).text}
           sub={sheetInk(OP.bg).sub}
           onChooseService={() => onScrollToSection(servicesSectionRef.current)}
+        />
+      ) : null}
+
+      {/* Pinstripe: "THANK YOU for Reading" over one of their photos fading up, and their Instagram. */}
+      {pageStyle.pinstripePage ? (
+        <PinstripeThankYou
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={pinstripeColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
         />
       ) : null}
 
