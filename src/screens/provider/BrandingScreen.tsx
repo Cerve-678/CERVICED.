@@ -741,7 +741,8 @@ export default function BrandingScreen({ navigation }: any) {
   const previewInk = previewOnLight ? '#26201E' : '#FFFFFF';
   const accentInk = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
-  // The Layout tab's settings.
+  // The Layout tab's settings, as elements both the tab and the full
+  // Preview's Options drawer render, so the two never drift apart.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
@@ -986,6 +987,22 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
             </View>
   ) : null;
+  const sectionOrderSection = (
+    <SectionOrderCard
+      order={liveSectionOrder}
+      hasSavedOrder={sectionOrder !== null}
+      style={liveStyle}
+      policyPlacement={policyPicturePlacement(policyLook)}
+      isLinkOnly={isLinkOnly}
+      styleName={liveStyle.name}
+      colours={P}
+      onChange={setSectionOrder}
+      onReset={() => setSectionOrder(null)}
+      titles={ownSectionNames}
+      onChangeTitles={setOwnSectionNames}
+      onDraggingChange={setSectionDragging}
+    />
+  );
   // The selfie sign-off at the foot of the page, on every style, off to
   // start with (owner, 2026-12-08: "can be optional", then "all layouts").
   const selfieSignOffSection = (
@@ -1132,6 +1149,28 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
+            // Mockup C "Arrange it here" (owner, 2026-12-19): only what sets
+            // out the page (the picked style's own first, cut-out included),
+            // not the sign-off or the intro and reveal, in a drawer that
+            // changes the page behind it.
+            options={(
+              <>
+                {cutoutSection || heroPhotosSection || sectionTitlesSection ? (
+                  <Text style={[styles.drawerOverline, { color: P.sub }]}>
+                    {tr('providerProfile.ui.previewOptionsFor', { style: liveStyle.name })}
+                  </Text>
+                ) : null}
+                {cutoutSection}
+                {heroPhotosSection}
+                {sectionTitlesSection}
+                <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
+                {sectionOrderSection}
+                {portraitSection}
+                {policyPicturesSection}
+                {cardShapeSection}
+              </>
+            )}
+            optionsScrollEnabled={!sectionDragging}
             renderBar={tapPart ? bottomInset => (
               <CustomTapPanel
                 part={tapPart}
@@ -1170,10 +1209,12 @@ export default function BrandingScreen({ navigation }: any) {
               rating={previewRating}
               sectionOrder={sectionOrder}
               sectionTitles={ownSectionNames}
+              // Clears the Options bar along the preview's foot.
+              pinnedBarBottom={tapPart ? 40 : 120}
               editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
             >
-              {/* Room for the taller Tap Your Page panel. */}
-              {tapPart ? <View style={{ height: 150 }} /> : null}
+              {/* Room for the Options bar, or the taller Tap Your Page panel. */}
+              <View style={{ height: tapPart ? 150 : 90 }} />
             </ProfileStylePreview>
           </BrandingPreviewFrame>
           {/* Page Intro's "Watch it": the intro plays over the full preview. */}
@@ -1300,20 +1341,7 @@ export default function BrandingScreen({ navigation }: any) {
               {heroPhotosSection}
               {sectionTitlesSection}
 
-              <SectionOrderCard
-                order={liveSectionOrder}
-                hasSavedOrder={sectionOrder !== null}
-                style={liveStyle}
-                policyPlacement={policyPicturePlacement(policyLook)}
-                isLinkOnly={isLinkOnly}
-                styleName={liveStyle.name}
-                colours={P}
-                onChange={setSectionOrder}
-                onReset={() => setSectionOrder(null)}
-                titles={ownSectionNames}
-                onChangeTitles={setOwnSectionNames}
-                onDraggingChange={setSectionDragging}
-              />
+              {sectionOrderSection}
 
               {portraitSection}
               {cutoutSection}
@@ -1985,6 +2013,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Headings inside the full Preview's Options drawer.
+  drawerOverline: { fontFamily: 'BakbakOne-Regular', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
   saveBtnText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,
