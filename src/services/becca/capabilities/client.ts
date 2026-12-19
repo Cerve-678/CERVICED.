@@ -2173,6 +2173,11 @@ const providerServices: Capability = {
     "what are their prices", "how much would it be", "are they expensive",
     "their rates", "what do they cost", "how much do they cost",
     "price list", "menu",
+    // The name in the middle: "what does reeslashess offer".
+    "what does * offer", "what do * offer", "what services does * offer",
+    "what services does * have", "what services does * do",
+    "what treatments does * do", "what does * do", "what does * have",
+    "how much does * charge", "what does * charge", "what does * cost",
     // Named forms: "lola studio prices".
     "prices", "price", "services", "rates", "cost",
   ],

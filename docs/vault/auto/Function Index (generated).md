@@ -5,7 +5,7 @@
 
 #generated
 
-**5611 functions** across **844 files**.
+**5615 functions** across **844 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -659,7 +659,7 @@
 - `askPlace.ts` — **askedPlacePhrase** · escapeRegExp · named · **narrowToPlace** · **nearestToPlace** · **placeInAsk** · **placeInAskOrLocations** · **relationToPlace** · sentenceCase
 - `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
 - `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
-- `entityResolver.ts` — **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · resolveServiceFromMenus · **resolveTimeOfDay** · single
+- `entityResolver.ts` — byName · compactName · **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **nameInAsk** · nearestProviderNames · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · resolveServiceFromMenus · **resolveTimeOfDay** · single
 - `listingMatches.ts` — **listingsFor**
 - `matcher.ts` — containsGappedPhrase · containsPhraseWithTypos · escape · isKnownWord · phraseWords · plainAsk · scoreEntities · scorePhrases · **understand** · wordsOf
 - `missLog.ts` — **abandonMiss** · offeredOptions · **trackTurn**
