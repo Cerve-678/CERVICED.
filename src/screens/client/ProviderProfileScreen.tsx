@@ -3298,7 +3298,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight],
   );
 
-  if (loading || !provider) {
+  if (loading || !provider || (asOwnPreview && loadFailed)) {
     // Unclaimed row — render the minimal read-only card instead of the
     // full booking profile. Checked before "not found" since this is the
     // one case where !provider is expected, not an error.

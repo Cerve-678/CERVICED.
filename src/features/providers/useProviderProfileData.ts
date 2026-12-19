@@ -154,7 +154,7 @@ export function useProviderProfileData(
       const cached = peekCachedProviderProfile(providerSlug);
       setProvider(cached ? mapProviderProfileData(cached) : null);
       setProviderDbId(cached?.id ?? null);
-      setLoading(!cached);
+      setLoading(sameSlug && retryCount > 0 ? true : !cached);
     }
     // Keep the error and its retry control visible while a retry is running.
     if (!sameSlug) setLoadFailed(false);

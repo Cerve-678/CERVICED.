@@ -301,4 +301,30 @@ describe("useProviderProfileData", () => {
     expect(result.current.loadFailed).toBe(false);
     expect(result.current.provider).toEqual({ id: "studio-a" });
   });
+
+  it("shows retry loading even when the owner's preview was seeded from cache", async () => {
+    const retry = deferred<Record<string, unknown>>();
+    (peekCachedProviderProfile as jest.Mock).mockReturnValue({
+      id: "provider-1", slug: "studio-a", display_name: "Studio A", service_category: "HAIR",
+    });
+    (getProviderProfilePreviewBySlug as jest.Mock)
+      .mockRejectedValueOnce(new Error("network unavailable"))
+      .mockReturnValueOnce(retry.promise);
+    (getProviderBySlug as jest.Mock).mockResolvedValue(null);
+    (mapProviderProfileData as jest.Mock).mockReturnValue({ id: "studio-a" });
+
+    const { result } = renderHook(() => useProviderProfileData("studio-a"));
+    await waitFor(() => expect(result.current.loadFailed).toBe(true));
+    expect(result.current.provider).toEqual({ id: "studio-a" });
+
+    act(() => result.current.retryLoad());
+    expect(result.current.loading).toBe(true);
+    expect(result.current.loadFailed).toBe(true);
+
+    await act(async () => retry.resolve({
+      id: "provider-1", slug: "studio-a", display_name: "Studio A", service_category: "HAIR",
+    }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.loadFailed).toBe(false);
+  });
 });
