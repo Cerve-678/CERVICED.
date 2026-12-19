@@ -63,6 +63,7 @@ import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { PinstripeBand, PinstripeBox, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
+import { ZINE_PAPER_INK, ZinePanel, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -1192,6 +1193,64 @@ export const ProviderPinstripeHoursContact = React.memo(function ProviderPinstri
         {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
       </PinstripeBox>
     </View>
+  );
+});
+
+/**
+ * Zine (owner, 2026-12-19): "Opening Hours" and "Find me" side by side on a
+ * torn panel of newsprint. With no hours set the contact takes the panel.
+ */
+export const ProviderZineHoursContact = React.memo(function ProviderZineHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = zineColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#29292B");
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = <Text style={styles.zineLine}>{text}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    <ZinePanel colours={colours}>
+      <View style={styles.zineDuo}>
+        {runs.length > 0 ? (
+          <View style={styles.zineColumn}>
+            <ZineTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small room={140} />
+            {runs.map(run => (
+              <Text key={run.label} style={styles.zineLine}>
+                <Text style={styles.zineDays}>{run.label}</Text>
+                {` ${run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        <View style={styles.zineColumn}>
+          <ZineTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small room={140} />
+          {contactRowsOf(contact).map(row => way(
+            row.kind,
+            contactLineText(row),
+            row.label,
+            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+          ))}
+          {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+        </View>
+      </View>
+    </ZinePanel>
   );
 });
 
@@ -2459,6 +2518,10 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  zineDuo: { flexDirection: "row", gap: 18 },
+  zineColumn: { flex: 1, minWidth: 0, gap: 4 },
+  zineLine: { fontFamily: "Jost-Regular", fontSize: 13, lineHeight: 19, color: ZINE_PAPER_INK },
+  zineDays: { fontFamily: "Jost-Medium" },
   pinstripeDuo: { flexDirection: "row", gap: 8, marginTop: 6, marginBottom: 34 },
   pinstripeLine: { fontFamily: "Jost-Regular", fontSize: 12.5, lineHeight: 19, textAlign: "center" },
   pinstripeDays: { fontFamily: "Jost-Medium" },

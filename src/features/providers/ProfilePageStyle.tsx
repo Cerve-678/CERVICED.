@@ -56,6 +56,7 @@ import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterD
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
+import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { ReelCross, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
@@ -785,6 +786,9 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "zineCaps":
+      // Zine: heavy capitals, the last word in their colour.
+      return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(palette.accent, palette.background)} />;
     case "pinstripePair":
       // Pinstripe: thin serif capitals over a signature script, never crossing.
       return <PinstripeTitle section={section} custom={custom} title={title} colours={pinstripeColours(palette.accent, palette.background)} />;
@@ -2128,6 +2132,10 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "zineStrips") {
+    // Zine: no box of its own; the torn paper strip is drawn inside the card.
+    return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 14, elevation: 0 };
+  }
   if (style.serviceLayout === "pinstripeRows") {
     // Pinstripe: an outlined box a shade paler than the page.
     const pin = pinstripeColours(colours.accent, colours.sheet);
@@ -2539,7 +2547,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "zineNotes" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2654,6 +2662,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "zineNotes") {
+    // Zine: notes two across, outlined and taped on.
+    return <ZineNotes rows={rows} colours={zineColours(palette.accent, palette.background)} />;
   }
 
   if (layout === "pinstripeBoxes") {
