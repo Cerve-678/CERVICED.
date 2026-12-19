@@ -27,7 +27,7 @@ import {
   glazeFirstName,
   glazeTagline,
 } from '../features/providers/heroes/GlazeHero';
-import { GLAZE_JOST_LINE, GLAZE_WORD_TRACKING, glazeLineWidth, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
+import { GLAZE_APP_SPACING, GLAZE_JOST_LINE, GLAZE_SPACING, GLAZE_WEB_SPACING, glazeLineWidth, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
 import { foldedDescription } from '../features/providers/page/ProviderPageServices';
 import { glazeFeatured, glazeImageUri, glazeWhen } from '../features/providers/heroes/useGlazeNextFree';
 import type { ProviderProfileService } from '../features/providers/profileTypes';
@@ -101,12 +101,29 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     }
   });
 
-  it('never pulls the name\'s letters together, and keeps a name like Glo Installs on one line', () => {
-    expect(GLAZE_WORD_TRACKING).toBeGreaterThan(0);
-    const name = glazeWordType('Glo Installs', 366, 168);
+  it('in the app sits 2 under the full fit and holds 11 letters on a line, the rest going under', () => {
+    // jest runs as the app. iPhone 17: 402 wide, the name 12 in from each side.
+    expect(GLAZE_SPACING).toBe(GLAZE_APP_SPACING);
+    expect(GLAZE_APP_SPACING.tracking).toBe(-0.045);
+    const width = 402 - 12;
+    const max = (402 * 168) / 390;
+    const ree = glazeWordType('reeslashess', width, max);
+    expect(ree.lines).toEqual(['reeslashess']);
+    expect(glazeLineWidth('reeslashess', ree.size)).toBeLessThanOrEqual(width - 2 * 4);
+    expect(glazeWordType('Glo Installs', width, max).lines).toEqual(['Glo Installs']);
+    // Twelve letters: on two lines.
+    expect(glazeWordType('Keyshe Nailss', width, max).lines).toEqual(['Keyshe', 'Nailss']);
+    // A short name still stands at its biggest.
+    expect(glazeWordType('saffi', width, max).size).toBe(max);
+  });
+
+  it('gives the name air and room at its ends on the website, where it ran together and was cut off', () => {
+    // The website pulls no letters together and keeps Glo Installs on one line,
+    // with room to spare at both ends, so the last letter is never trimmed.
+    expect(GLAZE_WEB_SPACING.tracking).toBeGreaterThan(0);
+    const name = glazeWordType('Glo Installs', 366, 168, GLAZE_WEB_SPACING);
     expect(name.lines).toEqual(['Glo Installs']);
-    // With room to spare at both ends, so the last letter is never trimmed.
-    expect(glazeLineWidth('Glo Installs', name.size)).toBeLessThanOrEqual(366 - name.size * 0.05);
+    expect(glazeLineWidth('Glo Installs', name.size, GLAZE_WEB_SPACING)).toBeLessThanOrEqual(366 - name.size * 0.05);
   });
 
   it('sets the name as big as fits, breaking a long one at its middle space', () => {
