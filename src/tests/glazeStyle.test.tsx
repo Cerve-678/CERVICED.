@@ -27,7 +27,7 @@ import {
   glazeFirstName,
   glazeTagline,
 } from '../features/providers/heroes/GlazeHero';
-import { GLAZE_JOST_LINE, glazeLineWidth, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
+import { GLAZE_JOST_LINE, GLAZE_WORD_TRACKING, glazeLineWidth, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from '../features/providers/heroes/glazeType';
 import { foldedDescription } from '../features/providers/page/ProviderPageServices';
 import { glazeFeatured, glazeImageUri, glazeWhen } from '../features/providers/heroes/useGlazeNextFree';
 import type { ProviderProfileService } from '../features/providers/profileTypes';
@@ -99,6 +99,14 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
       expect(c.card).not.toBe(page);
       expect(c.tile).not.toBe(page);
     }
+  });
+
+  it('never pulls the name\'s letters together, and keeps a name like Glo Installs on one line', () => {
+    expect(GLAZE_WORD_TRACKING).toBeGreaterThan(0);
+    const name = glazeWordType('Glo Installs', 366, 168);
+    expect(name.lines).toEqual(['Glo Installs']);
+    // With room to spare at both ends, so the last letter is never trimmed.
+    expect(glazeLineWidth('Glo Installs', name.size)).toBeLessThanOrEqual(366 - name.size * 0.05);
   });
 
   it('sets the name as big as fits, breaking a long one at its middle space', () => {
