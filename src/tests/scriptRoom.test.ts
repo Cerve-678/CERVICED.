@@ -28,6 +28,28 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     expect(style.marginLeft).toBe(-room.across);
   });
 
+  it('gives each script the reach its own letters need, so a name in capitals keeps its last letter (owner, 2026-12-19)', () => {
+    // Measured from the font files: Pinyon's N runs 0.66 past its width, Great Vibes' T 0.48.
+    expect(scriptRoom('PinyonScript_400Regular', 100)!.across).toBeGreaterThanOrEqual(66);
+    expect(scriptRoom('GreatVibes_400Regular', 100)!.across).toBeGreaterThanOrEqual(48);
+    expect(scriptRoom('Allura-Regular', 100)!.across).toBeGreaterThanOrEqual(43);
+    expect(scriptRoom('Parisienne-Regular', 100)!.across).toBeGreaterThanOrEqual(41);
+    // Never less than every script had before.
+    expect(scriptRoom('Sacramento_400Regular', 100)!.across).toBeGreaterThanOrEqual(35);
+  });
+
+  it('gives a line tighter than the font\'s own height that much more room above, where iOS lets the tops out', () => {
+    // Marquee sets 1.15; Sacramento stands 1.46 of its size.
+    const roomy = scriptRoom('Sacramento_400Regular', 100, 160)!;
+    const tight = scriptRoom('Sacramento_400Regular', 100, 115)!;
+    expect(roomy.up).toBe(roomy.down);
+    expect(tight.up).toBeGreaterThanOrEqual(tight.down + 31);
+    const style = flat({ fontFamily: 'Sacramento_400Regular', fontSize: 100, lineHeight: 115 });
+    expect(style.paddingTop).toBe(tight.up);
+    expect(style.marginTop).toBe(-tight.up);
+    expect(style.paddingBottom).toBe(tight.down);
+  });
+
   it('leaves every font that is not a Signature script exactly as it was', () => {
     const plain = { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 40 };
     expect(withScriptRoom(plain)).toBe(plain);
@@ -37,7 +59,11 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
 
   it('is on every top that letters the name in a picked font, not only Slate and Halo', () => {
     const dir = join(__dirname, '../features/providers');
-    const files = ['ProfileHero.tsx', 'page/ProviderPageHero.tsx', 'ProfileStylePreview.tsx', 'heroes/StatementHero.tsx', 'heroes/CrossoverHero.tsx', 'heroes/HeadlineHero.tsx', 'heroes/TornHero.tsx', 'heroes/NameLineHero.tsx'];
+    const files = [
+      'ProfileHero.tsx', 'page/ProviderPageHero.tsx', 'ProfileStylePreview.tsx', 'heroes/StatementHero.tsx', 'heroes/CrossoverHero.tsx', 'heroes/HeadlineHero.tsx', 'heroes/TornHero.tsx', 'heroes/NameLineHero.tsx',
+      // Built after the first pass, and missed by it (owner, 2026-12-19: "in the marquee for example").
+      'page/motion/PageIntroOverlay.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/PlushHero.tsx', 'heroes/MaisonHero.tsx',
+    ];
     for (const file of files) {
       expect(readFileSync(join(dir, file), 'utf8')).toContain('withScriptRoom(');
     }
@@ -46,5 +72,11 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     const lines = hero.split('\n').filter(line => line.includes('style={') && line.includes('pickedName('));
     expect(lines.length).toBeGreaterThan(10);
     for (const line of lines) expect(line).toContain('withScriptRoom(');
+    // Every Maison title in the picked font too, on the page and in its menu.
+    for (const file of ['heroes/MaisonHero.tsx', 'page/ProviderPageServices.tsx']) {
+      const faced = readFileSync(join(dir, file), 'utf8').split('\n').filter(line => line.includes('style={') && line.includes('maisonFace('));
+      expect(faced.length).toBeGreaterThan(0);
+      for (const line of faced) expect(line).toContain('withScriptRoom(');
+    }
   });
 });

@@ -11,6 +11,7 @@ import { reelColours } from "../heroes/ReelHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeDots, GlazePill, GlazeTabs, glazeColours } from "../heroes/GlazeHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { ChromeSheen } from "../heroes/ChromeText";
+import { withScriptRoom } from "../heroes/scriptRoom";
 import { dollSheen } from "../heroes/DollHero";
 import { VelvetSheen, velvetMetalInk } from "../heroes/VelvetHero";
 import {
@@ -963,7 +964,7 @@ function ProviderPageServicesInner({
                       <Text style={[styles.glazeName, { color: glaze?.ink ?? TV.text }]} numberOfLines={2}>{service.name}</Text>
                     </>
                   ) : serviceMaison ? (
-                    <Text style={[styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: TV.text }]}>{service.name}</Text>
+                    <Text style={withScriptRoom([styles.maisonName, maisonFace(pageStyle.titleFontKey, 21), { color: TV.text }])}>{service.name}</Text>
                   ) : serviceBlur ? (
                     <View style={styles.blurNameRow}>
                       <Text style={[styles.blurName, { color: TV.text }]}>{service.name.toUpperCase()}</Text>
