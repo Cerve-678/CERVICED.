@@ -1817,7 +1817,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const polaroids = palette.pageStyle?.photoLayout === "polaroids";
   // Custom's Prints: two across, an even white border and a fine inner rule, tilted by hand.
   const cardPrints = palette.pageStyle?.photoLayout === "cardPrints";
-  // Custom's Paper Clips: two across with room round them, a silver paperclip on each.
+  // Planner, and Custom's Paper Clips: two across with room round them, a silver paperclip on each.
   const paperClips = palette.pageStyle?.photoLayout === "paperClips";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
