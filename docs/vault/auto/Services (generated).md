@@ -53,7 +53,7 @@ _no named exports_
 `chooseLayout` · `confirmToken` · `converse` · `isConfirmToken` · `respond`
 
 ### `src/services/becca/entityResolver.ts`
-`containsPhrase` · `resolveBooking` · `resolveDate` · `resolveEntities` · `resolveMoney` · `resolveProvider` · `resolveService` · `resolveTimeOfDay`
+`containsPhrase` · `nameInAsk` · `resolveBooking` · `resolveDate` · `resolveEntities` · `resolveMoney` · `resolveProvider` · `resolveService` · `resolveTimeOfDay`
 
 ### `src/services/becca/listingMatches.ts`
 `listingsFor`

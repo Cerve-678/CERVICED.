@@ -56,6 +56,7 @@ const REWRITES: readonly (readonly [RegExp, string])[] = [
   [/\bpl[sz]\b/gi, "please"],
   [/\bthx\b/gi, "thanks"],
   [/\bsmth\b/gi, "something"],
+  [/\bdeos\b/gi, "does"],
   [/\blookin\b/gi, "looking"],
   [/\blookng\b/gi, "looking"],
   // Standalone shorthand only. "u"/"ur" as whole words are unambiguous;
