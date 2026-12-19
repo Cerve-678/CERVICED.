@@ -2,6 +2,7 @@ import type { OwnSections } from './ownSections';
 import type { BusinessType, LogoFraming } from '../../types/database';
 import type { PageBlockKey } from './page/sectionOrder';
 import type { SectionTitles } from './page/sectionTitles';
+import type { PagePhotoPicks } from './page/pagePhotoPicks';
 
 export interface ProviderProfileAddOn {
   id: string | number;
@@ -88,6 +89,9 @@ export interface ProviderProfileData {
   sectionOrder: PageBlockKey[] | null;
   /** Branding → Layout: the provider's own section names; null keeps the style's headings. */
   sectionTitles: SectionTitles | null;
+  /** Preview → Options: the photos picked for the spots below the top
+   *  (page/pagePhotoPicks.ts); null fills each the usual way. */
+  pagePhotoPicks: PagePhotoPicks | null;
   brandFont: string | null;
   phone: string;
   email: string;

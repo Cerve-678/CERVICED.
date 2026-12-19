@@ -34,6 +34,7 @@ import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazeP
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
+import { pickedSpotPhotos, spotPhotos } from "./pagePhotoPicks";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
 import { BulletinThankYou } from "../heroes/BulletinHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -262,10 +263,27 @@ function ProviderPageSheetInner({
     return all.length ? all.reduce((low, service) => (service.price < low.price ? service : low)) : null;
   }, [pour, provider.categories]);
 
-  // Outline's sign-off: the first two work photos, in the portfolio's order.
-  const selfiePhotos = useMemo(
+  // The photo spots below the top (page/pagePhotoPicks): each takes the
+  // provider's picks first, then the first two work photos in the
+  // portfolio's order, as every spot did before it could be picked.
+  const firstTwoPhotos = useMemo(
     () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
     [workPortfolio],
+  );
+  const photoPicks = provider.pagePhotoPicks;
+  // The "Tag me" foot on every style that has one.
+  const selfiePhotos = useMemo(
+    () => spotPhotos(workPortfolio, photoPicks, "tagMe", firstTwoPhotos).slice(0, 2),
+    [workPortfolio, photoPicks, firstTwoPhotos],
+  );
+  // After Dark's two taped photos by the About, and the one behind its policies.
+  const aboutPhotos = useMemo(
+    () => spotPhotos(workPortfolio, photoPicks, "about", firstTwoPhotos).slice(0, 2),
+    [workPortfolio, photoPicks, firstTwoPhotos],
+  );
+  const policiesPhoto = useMemo(
+    () => pickedSpotPhotos(workPortfolio, photoPicks, "policies")[0] ?? firstTwoPhotos[1] ?? firstTwoPhotos[0],
+    [workPortfolio, photoPicks, firstTwoPhotos],
   );
   // The sign-off on a banded style (Latte, Torn Paper) is the last band: the
   // pour's deepest shade, so the page still ends on its foot whatever order
@@ -332,6 +350,20 @@ function ProviderPageSheetInner({
     const own = [...(glazeService.images ?? []), glazeService.image].map(glazeImageUri).filter((uri): uri is string => !!uri);
     return [...new Set([...own, ...glazePhotos])].slice(0, 5);
   }, [glazeService, glazePhotos]);
+  // The phone beside Glaze's menu: their picks for it, then their work from
+  // the second photo on; and its "Tag me" photo, picked or the seventh.
+  const glazeMenuPicks = useMemo(
+    () => (glazePage ? pickedSpotPhotos(workPortfolio, photoPicks, "menu") : []),
+    [glazePage, workPortfolio, photoPicks],
+  );
+  const glazeMenuPhotos = useMemo(
+    () => (glazeMenuPicks.length > 0 ? [...new Set([...glazeMenuPicks, ...glazePhotos.slice(1)])] : glazePhotos.slice(1)),
+    [glazeMenuPicks, glazePhotos],
+  );
+  const glazeTagMePhoto = useMemo(
+    () => pickedSpotPhotos(workPortfolio, photoPicks, "tagMe")[0] ?? glazePhotos[6] ?? glazePhotos[0],
+    [workPortfolio, photoPicks, glazePhotos],
+  );
   const glazeCategories = useMemo<GlazeCategory[]>(() => {
     if (!glazePage || isLinkOnly) return [];
     return Object.entries(provider.categories)
@@ -342,9 +374,12 @@ function ProviderPageSheetInner({
         count: services.length,
         uri: services.map(service => glazeImageUri(service.image)).find((uri): uri is string => !!uri) ?? null,
       }))
-      // A category with no photo of its own shows one of their work photos.
-      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
-  }, [glazePage, isLinkOnly, provider.categories, glazePhotos]);
+      // A category with no photo of its own shows one of the photos picked
+      // for beside the menu, or else one of their work photos.
+      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category
+        : glazeMenuPicks.length > 0 ? { ...category, uri: glazeMenuPicks[index % glazeMenuPicks.length] ?? null }
+          : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
+  }, [glazePage, isLinkOnly, provider.categories, glazePhotos, glazeMenuPicks]);
   const facts = useMemo(() => {
     if (!maison) return [];
     const deposit = checkoutDeposit;
@@ -675,7 +710,7 @@ function ProviderPageSheetInner({
                     ) : null}
                     <GlazeMenuCard
                       categories={glazeCategories}
-                      photoUris={glazePhotos.slice(1)}
+                      photoUris={glazeMenuPhotos}
                       onSelect={(category) => {
                         onPickCategory?.(category);
                         onScrollToSection(servicesSectionRef.current);
@@ -803,7 +838,7 @@ function ProviderPageSheetInner({
                   <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
                     <AfterDarkAbout
                       kicker={palette.heroKicker}
-                      photos={selfiePhotos}
+                      photos={aboutPhotos}
                       colours={afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
                     >
                       <ExpandableAboutText
@@ -937,7 +972,7 @@ function ProviderPageSheetInner({
                         // After Dark: the grid over one of their photos faded into the page.
                         const colours = afterDarkColours(adaptiveAccentColor, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg);
                         return (
-                          <AfterDarkBackdrop uri={selfiePhotos[1] ?? selfiePhotos[0]} colours={colours}>
+                          <AfterDarkBackdrop uri={policiesPhoto} colours={colours}>
                             <PageSection section="policies" palette={policiesPalette} bare>
                               <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: colours.ink, sub: colours.soft }} />
                               {footer({ text: colours.ink, sub: colours.soft })}
@@ -1122,7 +1157,7 @@ function ProviderPageSheetInner({
         {instagramHandle(provider.instagram ?? "") ? (
           <GlazeTagMe
             handle={instagramHandle(provider.instagram ?? "")}
-            photoUri={glazePhotos[6] ?? glazePhotos[0]}
+            photoUri={glazeTagMePhoto}
             colours={glaze}
             onOpen={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
           />
