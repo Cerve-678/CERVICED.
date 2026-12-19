@@ -47,7 +47,7 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+import { GLAZE_SPACING, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -178,9 +178,9 @@ export function GlazeWordmark({
   const { lines, size } = glazeWordType(text, width, max);
   if (lines.length === 0 || size <= 0) return null;
   const height = glazeWordHeight(size, lines.length, text);
-  // The spacing after the last letter counts towards the line's middle, so the
-  // letters themselves are centred by moving on half of it.
-  const middle = width / 2 + (GLAZE_WORD_TRACKING * size) / 2;
+  // On the website the spacing after the last letter counts towards the line's
+  // middle, so the letters themselves are centred by moving on half of it.
+  const middle = Platform.OS === "web" ? width / 2 + (GLAZE_SPACING.tracking * size) / 2 : width / 2;
   return (
     <Svg width={width} height={height} pointerEvents="none">
       {solid ? null : (
@@ -197,7 +197,7 @@ export function GlazeWordmark({
         textAnchor="middle"
         fontFamily={GLAZE_NAME}
         fontSize={size}
-        letterSpacing={GLAZE_WORD_TRACKING * size}
+        letterSpacing={GLAZE_SPACING.tracking * size}
         fill={solid ?? `url(#${id})`}
       >
         {lines.map((line, index) => (
@@ -298,8 +298,9 @@ const NEXT_ROW = 74;
  *  web draws the top at a standard iPhone's width, centred, as the app does. */
 export const GLAZE_WEB_TOP_WIDTH = 393;
 
-/** The space either side of the name. It ran to 6 from the screen's edge. */
-const WORD_SIDE = 12;
+/** The space either side of the name: 6 in the app, 12 on the website, where
+ *  it ran to the edge (owner, 2026-12-19). */
+const WORD_SIDE = Platform.OS === "web" ? 12 : 6;
 
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
