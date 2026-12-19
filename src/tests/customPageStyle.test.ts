@@ -465,11 +465,13 @@ describe('Glaze\'s top and services, Mosaic\'s table and services, and After Dar
     ['productCards', 'glaze'],
     ['mosaic', 'mosaic'],
     ['fineArches', 'afterDark'],
-  ] as const)('the %s services are %s\'s, with its Book, and save', (services, from) => {
+  ] as const)('the %s services are %s\'s, with its Book and numbering, and save', (services, from) => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', services);
     const style = customPageStyle(choices);
     expect(style.serviceLayout).toBe(getPageStyle(from).serviceLayout);
     expect(style.buttonShape).toBe(getPageStyle(from).buttonShape);
+    // Mosaic's tiles are numbered; the copy in Custom must be too.
+    expect(style.numberedServices).toBe(getPageStyle(from).numberedServices);
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
 
