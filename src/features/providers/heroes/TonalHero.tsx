@@ -319,6 +319,7 @@ export function TonalLooks({
   colours,
   onOpen,
   onInstagram,
+  onSeeAll,
 }: {
   name: string;
   looks: readonly TonalLook[];
@@ -326,6 +327,8 @@ export function TonalLooks({
   onOpen?: ((index: number) => void) | undefined;
   /** Opens their Instagram; left out when they haven't added it. */
   onInstagram?: (() => void) | undefined;
+  /** Opens every photo on one page; left out when the card shows them all. */
+  onSeeAll?: (() => void) | undefined;
 }) {
   const list = useRef<FlatList<TonalLook>>(null);
   const x = useRef(new Animated.Value(0)).current;
@@ -345,7 +348,14 @@ export function TonalLooks({
   const title = tr("discover.page.tonalLooksBy", { name: lower(tonalFirstName(name)) });
   return (
     <TonalCard colour={colours.card} style={styles.looksCard}>
-      <Text accessibilityRole="header" style={[styles.looksTitle, { color: colours.ink }]} numberOfLines={1}>{title}</Text>
+      <View style={styles.looksHead}>
+        <Text accessibilityRole="header" style={[styles.looksTitle, { color: colours.ink }]} numberOfLines={1}>{title}</Text>
+        {onSeeAll ? (
+          <TouchableOpacity onPress={onSeeAll} activeOpacity={0.75} hitSlop={10} accessibilityRole="button">
+            <Text style={[styles.pillText, { color: colours.ink }]}>{`${tr("common.seeAll")} ${looks.length}`}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
       <Animated.FlatList
         ref={list}
         data={looks}
@@ -615,7 +625,8 @@ const styles = StyleSheet.create({
   titleWrap: { alignSelf: "stretch", alignItems: "center", paddingTop: 14, paddingBottom: 16 },
   title: { fontFamily: TONAL_TITLE, fontSize: 23, lineHeight: 29, letterSpacing: -0.2, textAlign: "center" },
   looksCard: { paddingTop: 18, paddingBottom: 22 },
-  looksTitle: { fontFamily: TONAL_TITLE, fontSize: 20, lineHeight: 26, paddingHorizontal: 18, marginBottom: 14 },
+  looksHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingHorizontal: 18, marginBottom: 14 },
+  looksTitle: { flexShrink: 1, fontFamily: TONAL_TITLE, fontSize: 20, lineHeight: 26 },
   looksRow: { flexGrow: 0 },
   looksContent: { paddingHorizontal: 18, gap: LOOK_GAP },
   look: { width: LOOK_SIZE, height: LOOK_SIZE, borderRadius: 9, overflow: "hidden" },
