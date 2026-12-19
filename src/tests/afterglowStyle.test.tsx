@@ -105,7 +105,7 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
 
   it('opens with the welcome, the split name, what they do and where, and Book', () => {
     const onBookNow = jest.fn();
-    const hero = render(<AfterglowHero name="Glazed by Nia" phrase="Nails" kicker="NAILS" location="Croydon, South London" accent="#D6C09A" page="#463731" onBookNow={onBookNow} tick={null} details={null} pickedNameStyle={null} />);
+    const hero = render(<AfterglowHero name="Glazed by Nia" phrase="Nails" kicker="NAILS" location="Croydon, South London" accent="#D6C09A" page="#463731" onBookNow={onBookNow} tick={null} details={null} />);
     expect(hero.getByText('Welcome to my booking page')).toBeTruthy();
     expect(hero.getByText('glazed')).toHaveStyle({ fontFamily: 'LeagueSpartan-ExtraBold' });
     expect(hero.getAllByText('by Nia', all).length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
   });
 
   it('has no Book where nothing can be booked, and keeps a person whole over what they do', () => {
-    const hero = render(<AfterglowHero name="Amara Okafor" phrase="Nails" kicker="NAILS" location="" accent="#D6C09A" page="#463731" tick={null} details={null} pickedNameStyle={null} />);
+    const hero = render(<AfterglowHero name="Amara Okafor" phrase="Nails" kicker="NAILS" location="" accent="#D6C09A" page="#463731" tick={null} details={null} />);
     expect(hero.queryByText('Book')).toBeNull();
     expect(hero.getByText('Amara')).toBeTruthy();
     expect(hero.getByText('Okafor')).toBeTruthy();

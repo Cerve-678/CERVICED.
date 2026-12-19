@@ -144,7 +144,6 @@ function Pair({
   heavySize,
   scriptSize,
   colours,
-  fontFamily,
   lean,
 }: {
   lines: readonly string[];
@@ -152,8 +151,6 @@ function Pair({
   heavySize: number;
   scriptSize: number;
   colours: AfterglowColours;
-  /** The Business Name Font they picked, for the name. */
-  fontFamily?: string | undefined;
   /** How far along the chunky word the handwriting starts, 0 to 1; left out, it ends with the word. */
   lean?: number | undefined;
 }) {
@@ -163,7 +160,7 @@ function Pair({
   return (
     <View style={styles.pair}>
       {lines.map(line => (
-        <Text key={line} style={withScriptRoom([styles.heavy, heavyType(heavySize), { color: colours.heavy }, fontFamily ? { fontFamily, letterSpacing: 0 } : null])}>{line}</Text>
+        <Text key={line} style={[styles.heavy, heavyType(heavySize), { color: colours.heavy }]}>{line}</Text>
       ))}
       {script ? (
         <AfterglowScript
@@ -187,7 +184,6 @@ export function AfterglowHero({
   onBookNow,
   tick,
   details,
-  pickedNameStyle,
 }: {
   name: string;
   /** What they do as a phrase ("Lashes & brows"). */
@@ -201,8 +197,6 @@ export function AfterglowHero({
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
   details: React.ReactNode;
-  /** The Business Name Font they picked, which the chunky part is then written in. */
-  pickedNameStyle: TextStyle | null;
 }) {
   useTranslation();
   const nameCase = useHeroNameCase();
@@ -226,7 +220,6 @@ export function AfterglowHero({
           heavySize={size}
           scriptSize={afterglowScriptSize(words, size, room)}
           colours={colours}
-          fontFamily={typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : undefined}
         />
       </View>
       {phrase || place || tick ? (

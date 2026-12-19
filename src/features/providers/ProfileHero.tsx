@@ -2055,7 +2055,6 @@ function ProfileHeroLayoutBody({
           onBookNow={onBookNow}
           tick={tick}
           details={details}
-          pickedNameStyle={pickedName(100)}
         />
       );
 
