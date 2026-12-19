@@ -25,6 +25,7 @@ import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 
+import { withScriptRoom } from "./scriptRoom";
 /** Words drawn in the script rather than the caps, wherever they fall. */
 const JOINING_WORDS = new Set(["&", "and", "the", "by", "of", "with", "at", "for", "in", "x"]);
 
@@ -107,7 +108,7 @@ export function StudioHero({
           accessibilityLabel={phrase || "Welcome"}
         >
           {headline.map((part, index) => (
-            <Text key={`${index}-${part.text}`} style={part.script ? styles.script : null}>
+            <Text key={`${index}-${part.text}`} style={withScriptRoom(part.script ? styles.script : null)}>
               {index > 0 ? " " : ""}{part.text}
             </Text>
           ))}

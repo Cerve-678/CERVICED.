@@ -975,7 +975,7 @@ export default function BrandingScreen({ navigation }: any) {
             accessibilityState={{ selected: on }}
             accessibilityLabel={script ? 'Script, as on Serenade' : 'Heavy capitals'}
           >
-            <Text style={[script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }]} numberOfLines={1}>
+            <Text style={withScriptRoom([script ? styles.titleChoiceScript : styles.titleChoiceCaps, { color: P.text }])} numberOfLines={1}>
               {script ? 'Book a Service' : 'BOOK A SERVICE'}
             </Text>
             <Text style={[styles.titleChoiceLabel, { color: P.sub }]}>{script ? 'Script' : 'Heavy capitals'}</Text>

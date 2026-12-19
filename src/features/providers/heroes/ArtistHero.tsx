@@ -77,11 +77,11 @@ export function ArtistHero({
         {script ? (
           <View style={styles.scriptRow}>
             {heroIsDark ? (
-              <GlowText style={[styles.script, { color: core }]} tube={core} glow={accent} strength={0.8} numberOfLines={1}>
+              <GlowText style={withScriptRoom([styles.script, { color: core }])} tube={core} glow={accent} strength={0.8} numberOfLines={1}>
                 {script}
               </GlowText>
             ) : (
-              <Text style={[styles.script, { color: core, textShadowColor: withAlpha(accent, 0.35), textShadowRadius: 10 }]} numberOfLines={1}>
+              <Text style={withScriptRoom([styles.script, { color: core, textShadowColor: withAlpha(accent, 0.35), textShadowRadius: 10 }])} numberOfLines={1}>
                 {script}
               </Text>
             )}

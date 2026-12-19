@@ -35,6 +35,7 @@ import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 
+import { withScriptRoom } from "./scriptRoom";
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 
 /** The accent where it reads on `ground` (3:1), else moved until it does. */
@@ -177,7 +178,7 @@ export function SpotlightTitle({
   const [script, caps] = words;
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={label} style={styles.titleWrap}>
-      {script ? <Text style={[styles.titleScript, { color: accent }]} numberOfLines={1}>{script}</Text> : null}
+      {script ? <Text style={withScriptRoom([styles.titleScript, { color: accent }])} numberOfLines={1}>{script}</Text> : null}
       <Text style={[styles.titleCaps, { color: ink }]} numberOfLines={2}>{caps}</Text>
     </View>
   );
@@ -388,7 +389,7 @@ export function SpotlightHero({
           </TouchableOpacity>
         ) : null}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name} pointerEvents="none">
-          {script ? <Text style={[styles.nameScript, { color: heroText }]} numberOfLines={1}>{script}</Text> : null}
+          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }])} numberOfLines={1}>{script}</Text> : null}
           {width > 0 ? (
             <Text style={[styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }]} numberOfLines={2}>
               {caps}
