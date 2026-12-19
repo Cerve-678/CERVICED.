@@ -690,7 +690,7 @@ export type PhotoLayout =
   | 'feature'    // one big photo beside two small, then two more under them (Ledger)
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
-  | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Custom's Paper Clips)
+  | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Planner, and Custom's Paper Clips)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
@@ -1242,11 +1242,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'menu', buttonShape: 'outline',
   },
   {
-    key: 'planner', name: 'Planner', description: 'A diary page: your name in script by coloured tabs, your services as time slots, your policies as a checklist, on dotted paper',
+    key: 'planner', name: 'Planner', description: 'A diary page: your name in script by coloured tabs, your services as time slots, your policies as a checklist, your photos held by paperclips, on dotted paper',
     heading: 'plannerTab', cards: 'open', policies: 'checklist', logo: 'circle',
     hero: 'plannerCover', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'slots', pagePattern: 'dotGrid',
+    // Photos clipped into the diary (owner, 2026-12-19).
+    serviceLayout: 'slots', pagePattern: 'dotGrid', photoLayout: 'paperClips',
   },
   // 2026-12-01, the owner's Acuity templates (the first: "LASHED by Medea").
   {
