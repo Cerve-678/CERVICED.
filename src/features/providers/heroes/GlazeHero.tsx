@@ -178,6 +178,9 @@ export function GlazeWordmark({
   const { lines, size } = glazeWordType(text, width, max);
   if (lines.length === 0 || size <= 0) return null;
   const height = glazeWordHeight(size, lines.length, text);
+  // The spacing after the last letter counts towards the line's middle, so the
+  // letters themselves are centred by moving on half of it.
+  const middle = width / 2 + (GLAZE_WORD_TRACKING * size) / 2;
   return (
     <Svg width={width} height={height} pointerEvents="none">
       {solid ? null : (
@@ -189,7 +192,7 @@ export function GlazeWordmark({
         </Defs>
       )}
       <SvgText
-        x={width / 2}
+        x={middle}
         y={Math.round(size * glazeWordAscent(text))}
         textAnchor="middle"
         fontFamily={GLAZE_NAME}
@@ -198,7 +201,7 @@ export function GlazeWordmark({
         fill={solid ?? `url(#${id})`}
       >
         {lines.map((line, index) => (
-          <TSpan key={`${index}-${line}`} x={width / 2} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
+          <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
             {line}
           </TSpan>
         ))}
@@ -295,6 +298,9 @@ const NEXT_ROW = 74;
  *  web draws the top at a standard iPhone's width, centred, as the app does. */
 export const GLAZE_WEB_TOP_WIDTH = 393;
 
+/** The space either side of the name. It ran to 6 from the screen's edge. */
+const WORD_SIDE = 12;
+
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
 
@@ -333,7 +339,7 @@ export function GlazeHero({
   const [width, setWidth] = useState(0);
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
   const word = letterName(name.trim(), "lower", nameCase);
-  const type = width > 0 ? glazeWordType(word, width - 12, width * WORD_MAX_SHARE) : null;
+  const type = width > 0 ? glazeWordType(word, width - WORD_SIDE * 2, width * WORD_MAX_SHARE) : null;
   const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
   const cutout = glazeCutout(cutoutUri);
   // With no cut-out the next free time gets its own row under the name, so it
@@ -361,7 +367,7 @@ export function GlazeHero({
     <View style={styles.wrap}>
       <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
+          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
         {cutout && width > 0 ? (
           <View
@@ -1102,7 +1108,7 @@ const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { width: "100%", minHeight: 240 },
   stageWeb: { maxWidth: GLAZE_WEB_TOP_WIDTH, alignSelf: "center" },
-  word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
+  word: { position: "absolute", left: WORD_SIDE, right: WORD_SIDE, top: 18, alignItems: "center" },
   cutout: { position: "absolute", bottom: 0 },
   next: {
     position: "absolute", left: 14, bottom: 26, width: NEXT_WIDTH, flexDirection: "row", alignItems: "center", gap: 9,
