@@ -53,17 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  fix/recover-lost-services (services save on their own, 2026-12-19)
+OWNER:  (none)
 ```
 
-### WRITTEN 2026-12-19, NOT YET APPLIED (services save on their own)
+### APPLIED 2026-12-19 (services save on their own)
 
-`20261219120000_services_save_one_and_recover.sql`: `services.needs_attention`,
-`save_provider_service`, `replace_provider_services(uuid, jsonb, uuid[])`
-(replaces the 2-arg one), go-live counts only bookable services. md5-guarded
-against live `replace_provider_services` 7fdbd963… and
-`check_and_set_provider_live` e274548a…. Dry-run on live 2026-12-19 (rolled
-back): patched, would_flip=0, grants right.
+20261219120000_services_save_one_and_recover.sql: adds `services.needs_attention` (kept hidden by a trigger until the service has a price and time) and `save_provider_service(uuid, jsonb)`, replaces the 2-argument `replace_provider_services` with `(uuid, jsonb, uuid[])`, which only deletes services the app loaded, and makes going live count only bookable services. md5-guarded against live `replace_provider_services` 7fdbd963… and `check_and_set_provider_live` e274548a…, both re-checked the same day; live max `20261218130000`. After a forced-rollback dry run (no provider's live status changed), the owner ran the file in the Supabase SQL Editor, in one transaction with its ledger row; file md5 `5003e700…`. Verified live: ledger at 20261219120000 (live max), column present, only the 3-argument function, both public functions executable by authenticated not anon, the internal helper by neither, both triggers attached, 18 providers live. Data then restored separately (not part of the migration): TKB Beauty's 11 lost services and CuratedByCilva's 1, in "Recovered services" at £0 / 60 min, all hidden and flagged; TKB still live, Cilva still not. Lock released.
 
 ### APPLIED 2026-12-18 (Glaze cut-out)
 
