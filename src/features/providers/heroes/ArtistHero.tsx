@@ -77,11 +77,11 @@ export function ArtistHero({
         {script ? (
           <View style={styles.scriptRow}>
             {heroIsDark ? (
-              <GlowText style={withScriptRoom([styles.script, { color: core }])} tube={core} glow={accent} strength={0.8} numberOfLines={1}>
+              <GlowText style={withScriptRoom([styles.script, { color: core }])} tube={core} glow={accent} strength={0.8} numberOfLines={1} adjustsFontSizeToFit>
                 {script}
               </GlowText>
             ) : (
-              <Text style={withScriptRoom([styles.script, { color: core, textShadowColor: withAlpha(accent, 0.35), textShadowRadius: 10 }])} numberOfLines={1}>
+              <Text style={withScriptRoom([styles.script, { color: core, textShadowColor: withAlpha(accent, 0.35), textShadowRadius: 10 }])} numberOfLines={1} adjustsFontSizeToFit>
                 {script}
               </Text>
             )}
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   // Allura's loops reach past its letters and RN clips outside the text box:
   // a 1.5× line and room either side. Pulled up over the capitals' foot and
   // pushed right, like a signature across a sign.
-  scriptRow: { flexDirection: "row", alignItems: "center", marginTop: -34, marginLeft: 70, maxWidth: "100%" },
+  scriptRow: { flexDirection: "row", alignItems: "center", marginTop: -34, marginLeft: 70 },
   script: { fontFamily: "Allura-Regular", fontSize: 46, lineHeight: 70, paddingHorizontal: 16, flexShrink: 1 },
   kicker: { fontFamily: "JosefinSans_600SemiBold", fontSize: 10.5, lineHeight: 15, letterSpacing: 4, textAlign: "center", marginTop: 6, paddingHorizontal: 20 },
   details: { alignItems: "center", alignSelf: "stretch", marginTop: 16, paddingHorizontal: 16 },

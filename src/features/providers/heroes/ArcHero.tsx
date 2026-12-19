@@ -47,7 +47,7 @@ export const ARC_NAME_PITCH = 1.04;
  */
 export function arcNameLines(caps: string, width: number): { lines: string[]; size: number } {
   const words = caps.trim().split(/\s+/).filter(Boolean);
-  const fit = (lines: readonly string[]) => antonFitSize(lines, width, 28, 84, ARC_NAME_SPACING);
+  const fit = (lines: readonly string[]) => antonFitSize(lines, width, 16, 84, ARC_NAME_SPACING);
   if (words.length < 2) return { lines: [words[0] ?? ""], size: fit([words[0] ?? ""]) };
   let best: string[] = [words.join(" ")];
   let widest = Infinity;
@@ -128,7 +128,7 @@ export function ArcHero({
       {/* The page's column lines run on up through the top. */}
       <PagePattern pattern="columns" accent={accent} onDark={!isDarkColor(heroText)} />
       <View style={styles.bar}>
-        <Text style={[styles.barName, { color: heroText }]} numberOfLines={1}>{caps}</Text>
+        <Text style={[styles.barName, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{caps}</Text>
         <View style={[styles.nav, { backgroundColor: withAlpha(heroText, 0.1) }]}>
           {shown.map(({ key, onPress }, index) => (
             <TouchableOpacity

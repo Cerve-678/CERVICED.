@@ -1112,7 +1112,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
                       client can't account for. */}
                   {selectedAddOns.map(a => (
                     <View key={a.id} style={styles.summaryAddOnRow}>
-                      <Text style={[styles.summaryAddOnName, { color: tokens.sub }]} numberOfLines={1}>
+                      <Text style={[styles.summaryAddOnName, { color: tokens.sub }]}>
                         + {a.name}
                       </Text>
                       <Text style={[styles.summaryAddOnPrice, { color: tokens.sub }]}>£{a.price.toFixed(2)}</Text>
@@ -1502,8 +1502,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 15, marginBottom: 12 },
   summaryHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   changeLink: { fontSize: 13, fontWeight: '700' },
-  addOnSummaryRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-  addOnSummaryName: { fontSize: 14 },
+  addOnSummaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 },
+  addOnSummaryName: { flex: 1, fontSize: 14 },
   addOnSummaryPrice: { fontSize: 13, fontWeight: '600' },
   addOnsSummaryEmpty: { fontSize: 13 },
   addOnCard: {
@@ -1513,7 +1513,7 @@ const styles = StyleSheet.create({
   addOnName: { fontSize: 14, fontWeight: '600' },
   addOnDescription: { fontSize: 12, marginTop: 2 },
   addOnPrice: { fontSize: 13, fontWeight: '700' },
-  addOnPriceColumn: { alignItems: 'flex-end', marginRight: 10 },
+  addOnPriceColumn: { alignItems: 'flex-end', marginLeft: 12, marginRight: 10 },
   addOnTime: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   addOnCheckbox: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   addOnCheckmark: { fontSize: 12, fontWeight: '700' },

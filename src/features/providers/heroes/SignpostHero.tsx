@@ -252,7 +252,7 @@ export function SignpostLine({ label, index, colours }: { label: string; index: 
   return (
     <View style={[styles.post, right && styles.postRight]}>
       <View style={[styles.sign, { backgroundColor: colours.pill }]}>
-        <Text style={[styles.signText, { color: colours.pillInk }]} numberOfLines={2}>{label.toUpperCase()}</Text>
+        <Text style={[styles.signText, { color: colours.pillInk }]}>{label.toUpperCase()}</Text>
       </View>
       <View style={[styles.postLine, { backgroundColor: colours.line }]} />
     </View>

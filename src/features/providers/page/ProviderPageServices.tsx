@@ -23,6 +23,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
   type StyleProp,
   type TextStyle,
 } from "react-native";
@@ -79,6 +80,12 @@ const SERVICE_LIST_SIDE_PADDING = 20;
 /** Room for a card's own border (at most 1.5pt a side) so the photo never
  *  runs under the card's rounded, clipped edge. */
 const SERVICE_CARD_BORDER_ROOM = 4;
+/** Narrower than this (a 360 or 375pt phone), a row of photo, words and Book
+ *  squeezed the words until "Classics" broke in two: the row gets the list's
+ *  side room and smaller gaps instead. */
+const NARROW_SCREEN = 385;
+/** Table and Letter Board fit four columns, so any phone gives them that room. */
+const NARROW_COLUMNS_SCREEN = 430;
 /** Storefront: the soft frame round each service's arched photo. */
 const SERVICE_ARCH_FRAME = 7;
 
@@ -90,7 +97,9 @@ const MultiImagePill: React.FC<{
   containerStyle: any;
   /** Drops the gap the pill keeps on its right (a tile's photo sits on its own line). */
   noGap?: boolean;
-}> = React.memo(({ images, onPress, imageStyle, containerStyle, noGap }) => {
+  /** A narrow phone: the same smaller gap as a single photo's. */
+  narrow?: boolean;
+}> = React.memo(({ images, onPress, imageStyle, containerStyle, noGap, narrow }) => {
   const [activeIdx, setActiveIdx] = useState(0);
   const w = imageStyle.width ?? 60;
 
@@ -111,7 +120,7 @@ const MultiImagePill: React.FC<{
   }, [images.length, activeIdx]);
 
   return (
-    <View style={{ alignItems: "center", marginRight: noGap ? 0 : 15, marginBottom: noGap ? 10 : 0 }}>
+    <View style={{ alignItems: "center", marginRight: noGap ? 0 : narrow ? 9 : 15, marginBottom: noGap ? 10 : 0 }}>
       <View style={containerStyle}>
         <ScrollView
           horizontal
@@ -230,6 +239,7 @@ function ServiceDescription({
   linkColor,
   fontStyle,
   textStyle,
+  linkStyle,
 }: {
   text: string;
   expanded: boolean;
@@ -240,6 +250,8 @@ function ServiceDescription({
   fontStyle?: { fontFamily: string; fontWeight: "400" } | null;
   /** A layout's own lettering for the words (Cocoa's small capitals). */
   textStyle?: StyleProp<TextStyle>;
+  /** The same for See more. */
+  linkStyle?: StyleProp<TextStyle>;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -266,7 +278,7 @@ function ServiceDescription({
       </Text>
       {(overflows || expanded) && (
         <TouchableOpacity onPress={onToggle} activeOpacity={0.7}>
-          <Text style={[styles.seeMoreText, { color: linkColor }]}>
+          <Text style={[styles.seeMoreText, { color: linkColor }, linkStyle]}>
             {expanded ? tr('discover.profile.seeLess') : tr('discover.profile.seeMore')}
           </Text>
         </TouchableOpacity>
@@ -679,6 +691,8 @@ function ProviderPageServicesInner({
   // Stepped and Desktop: the list sits in its rail's column or its window,
   // which already keeps it off the page's edge, so its own side padding goes.
   const flush = framesOwnSections(pageStyle) ? styles.railFlush : null;
+  const { width: screenWidth } = useWindowDimensions();
+  const narrowRows = screenWidth < NARROW_SCREEN && !serviceStacked && !serviceZigzag && !serviceCocoa && !serviceColumns && !serviceGlaze;
   const pillInk = onAccentInk(adaptiveAccentColor).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - (serviceArc ? ARC_LIST_SIDE_PADDING : SERVICE_LIST_SIDE_PADDING) * 2 : 0;
@@ -850,6 +864,7 @@ function ProviderPageServicesInner({
                         onPress={(imgs, idx) => onOpenImages(imgs, idx)}
                         imageStyle={serviceStacked ? serviceTopImage : serviceZigzag ? serviceZigzagImage : serviceCocoa ? COCOA_ROUND_PHOTO : styles.serviceImage}
                         noGap={serviceStacked}
+                        narrow={narrowRows}
                         containerStyle={[
                           styles.serviceImageContainer,
                           { marginRight: 0 },
@@ -868,6 +883,7 @@ function ProviderPageServicesInner({
                       <View
                         style={[
                           styles.serviceImageContainer,
+                          narrowRows && styles.narrowGap,
                           serviceStacked && [serviceTopImage, styles.serviceImageTileGap, styles.serviceImageCentred],
                           serviceZigzag && [serviceZigzagImage, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed], serviceCocoa && [COCOA_ROUND, styles.cocoaRing, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed],
                           styles.serviceImagePlaceholder,
@@ -915,7 +931,7 @@ function ProviderPageServicesInner({
                         }
                       }}
                     >
-                      <View style={[styles.serviceImageContainer, serviceStacked && [serviceTopImage, styles.serviceImageTileGap], serviceZigzag && [serviceZigzagImage, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed], serviceCocoa && [COCOA_ROUND, styles.cocoaRing, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed], archFrame]}>
+                      <View style={[styles.serviceImageContainer, narrowRows && styles.narrowGap, serviceStacked && [serviceTopImage, styles.serviceImageTileGap], serviceZigzag && [serviceZigzagImage, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed], serviceCocoa && [COCOA_ROUND, styles.cocoaRing, serviceIndex % 2 === 1 && styles.zigzagImageGapReversed], archFrame]}>
                         <Image
                           source={imgSrc}
                           style={serviceStacked ? serviceTopImage : serviceZigzag ? serviceZigzagImage : serviceCocoa ? COCOA_ROUND_PHOTO : styles.serviceImage}
@@ -935,7 +951,7 @@ function ProviderPageServicesInner({
                 ) : null}
 
                 <ZigzagColumn on={serviceZigzag || serviceCocoa} right={serviceCocoa && serviceIndex % 2 === 1}>
-                <View style={[styles.serviceInfo, (serviceTwoUp || serviceZigzag || serviceCocoa) && styles.serviceInfoTile, serviceColumns && styles.tableInfo, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushInfo, serviceCocoa && serviceIndex % 2 === 1 && styles.cocoaInfoRight]}>
+                <View style={[styles.serviceInfo, narrowRows && styles.narrowGap, (serviceTwoUp || serviceZigzag || serviceCocoa) && styles.serviceInfoTile, serviceColumns && styles.tableInfo, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushInfo, serviceCocoa && serviceIndex % 2 === 1 && styles.cocoaInfoRight]}>
                   {serviceZigzag ? (
                     <Text style={[styles.zigzagNumber, { color: placeholderAccent }]}>{menuNumber(serviceIndex)}</Text>
                   ) : null}
@@ -1007,7 +1023,8 @@ function ProviderPageServicesInner({
                     </Text>
                   ) : null}
                   <ServiceDescription
-                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceAfterglow ? styles.afterglowDescription : undefined}
+                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : undefined}
+                    linkStyle={serviceGlaze ? styles.glazeSeeMore : undefined}
                     fontStyle={bodyFont}
                     text={service.description ?? ""}
                     expanded={expandedServiceIds.has(service.id)}
@@ -1094,7 +1111,7 @@ function ProviderPageServicesInner({
                 <View style={[styles.serviceActionColumn, serviceTwoUp && styles.serviceActionTile, serviceTonal && styles.tonalAction, serviceGlaze && styles.glazeAction, serviceArc && styles.arcActionRow, serviceSignpost && [styles.signpostActionRow, serviceIndex % 2 === 1 && styles.signpostActionRowRight], serviceZigzag && styles.zigzagAction, serviceCocoa && [styles.cocoaAction, serviceIndex % 2 === 1 && styles.cocoaActionRight], serviceColumns && styles.tableAction, serviceMosaic && styles.mosaicActionRow, serviceBulletin && styles.bulletinActionRow, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushAction]}>
                   {/* Signpost: the length and price beside Book, on the sign's other side. */}
                   {/* Mosaic: the price and length beside the small BOOK. */}
-                  {serviceMosaic ? <Text style={[styles.mosaicMeta, { color: TV.sub }]} numberOfLines={1}>{`£${service.price} · ${service.duration.toUpperCase()}`}</Text> : null}
+                  {serviceMosaic ? <Text style={[styles.mosaicMeta, { color: TV.sub }]} numberOfLines={2}>{`£${service.price} · ${service.duration.toUpperCase()}`}</Text> : null}
                   {serviceSignpost ? <Text style={[styles.signpostMeta, { color: TV.sub }]} numberOfLines={1}>{`${service.duration} · £${service.price}`}</Text> : null}
                   {/* Arc: the price beside its small Book pill, as on a price plan. */}
                   {serviceArc ? <Text style={[styles.arcPrice, { color: TV.text }]}>£{service.price}</Text> : null}
@@ -1550,7 +1567,7 @@ function ProviderPageServicesInner({
 
       {/* Services List */}
       <View
-        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, flush]}
+        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, (narrowRows || (serviceColumns && screenWidth < NARROW_COLUMNS_SCREEN)) && styles.narrowList, flush]}
         onLayout={serviceStacked || serviceZigzag ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
         {serviceGlaze
@@ -1735,12 +1752,14 @@ const styles = StyleSheet.create({
   glazeInitial: { fontFamily: GLAZE_LIGHT, fontSize: 40, lineHeight: 58 },
   glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 16, marginHorizontal: 2 },
   glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21, marginHorizontal: 2, marginTop: 1 },
+  glazeDescription: { fontFamily: GLAZE_LIGHT, fontWeight: "400", fontSize: 12.5, lineHeight: 19, marginHorizontal: 2, marginTop: 2 },
+  glazeSeeMore: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 12, lineHeight: 18, marginHorizontal: 2 },
   glazeAction: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch", marginTop: "auto", paddingTop: 10, marginHorizontal: 2, gap: 6 },
   glazeMeta: { flex: 1, fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21 },
   glazeLength: { fontFamily: GLAZE_LIGHT, fontSize: 11.5 },
   glazePlusButton: { width: 32, height: 32, borderRadius: 16, paddingHorizontal: 0, paddingVertical: 0, shadowOpacity: 0, elevation: 0 },
   glazeShutButton: { paddingHorizontal: 8, paddingVertical: 6, shadowOpacity: 0, elevation: 0, maxWidth: 74 },
-  glazeFullMenu: { alignItems: "center", marginTop: 14 },
+  glazeFullMenu: { flexDirection: "row", justifyContent: "center", marginTop: 14 },
   tonalRow: { marginHorizontal: -BACKDROP_ROW_BLEED },
   tonalRowContent: { gap: TONAL_CARD_GAP, paddingHorizontal: BACKDROP_ROW_BLEED },
   tonalCard: { width: TONAL_CARD_WIDTH, borderRadius: TONAL_RADIUS },
@@ -1955,6 +1974,8 @@ const styles = StyleSheet.create({
     marginRight: 15,
   },
   serviceInfoTile: { marginRight: 0 },
+  narrowList: { paddingHorizontal: 4 },
+  narrowGap: { marginRight: 9 },
   serviceItem: {
     flexDirection: "row",
     alignItems: "center",

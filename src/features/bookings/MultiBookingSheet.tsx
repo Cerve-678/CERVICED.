@@ -777,7 +777,7 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                             <View style={styles.addOnsWrap}>
                               {selected.map(a => (
                                 <View key={a.id} style={styles.addOnSummaryRow}>
-                                  <Text style={[styles.addOnSummaryName, { color: tokens.sub }]} numberOfLines={1}>
+                                  <Text style={[styles.addOnSummaryName, { color: tokens.sub }]}>
                                     + {a.name}
                                   </Text>
                                   <Text style={[styles.addOnSummaryPrice, { color: tokens.sub }]}>+£{a.price}</Text>
@@ -1026,7 +1026,7 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                           {/* One compact labelled line, same as the cart card
                               and the separately-scheduled block below. */}
                           {addOnsTotal > 0 && (
-                            <Text style={[styles.summaryAddOnLine, { color: tokens.text }]} numberOfLines={2}>
+                            <Text style={[styles.summaryAddOnLine, { color: tokens.text }]}>
                               {tp('clientBooking.multi.addOnsLine', addOnsForService.length, { total: `£${addOnsTotal.toFixed(2)}`, names: addOnsForService.map(a => a.name).join(', ') })}
                             </Text>
                           )}
@@ -1071,7 +1071,7 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                         <Text style={[styles.summaryItemPrice, { color: adaptiveAccentColor }]}>£{service.price.toFixed(2)}</Text>
                       </View>
                       {addOnsTotal > 0 && (
-                        <Text style={[styles.summaryAddOnLine, { color: tokens.text }]} numberOfLines={2}>
+                        <Text style={[styles.summaryAddOnLine, { color: tokens.text }]}>
                           {tp('clientBooking.multi.addOnsLine', addOnsForService.length, { total: `£${addOnsTotal.toFixed(2)}`, names: addOnsForService.map(a => a.name).join(', ') })}
                         </Text>
                       )}
@@ -1104,7 +1104,7 @@ export const MultiBookingSheet: React.FC<MultiBookingSheetProps> = ({
                         <Text style={[styles.summaryItemPrice, { color: adaptiveAccentColor }]}>£{service.price.toFixed(2)}</Text>
                       </View>
                       {addOnsTotal > 0 && (
-                        <Text style={[styles.summaryAddOnLine, { color: tokens.text }]} numberOfLines={2}>
+                        <Text style={[styles.summaryAddOnLine, { color: tokens.text }]}>
                           {tp('clientBooking.multi.addOnsLine', addOnsForService.length, { total: `£${addOnsTotal.toFixed(2)}`, names: addOnsForService.map(a => a.name).join(', ') })}
                         </Text>
                       )}

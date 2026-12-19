@@ -83,7 +83,7 @@ export function blurWords(
 /** The ghost's size: as big as the mockup's 128, smaller when the word wouldn't fit across. */
 export function blurGhostSize(word: string, width: number): number {
   if (width <= 0) return 0;
-  return Math.max(48, Math.min(128 * (width / MAST_WIDTH), Math.floor(width / (Math.max(1, word.length) * ANTON_CAPS))));
+  return Math.max(16, Math.min(128 * (width / MAST_WIDTH), Math.floor(width / (Math.max(1, word.length) * ANTON_CAPS))));
 }
 
 /** A word's size in Anton lowercase so it fits `room`, no bigger than `most`. */
@@ -288,6 +288,8 @@ export function BlurHero({
                   key={`${index}-${word}`}
                   style={[styles.small, { color: heroText, left, top: Math.round(place.top * Math.max(0.9, scale)), maxWidth: Math.max(40, width - left - 10) }]}
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
                 >
                   {word}
                 </Text>

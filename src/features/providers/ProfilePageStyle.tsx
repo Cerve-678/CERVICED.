@@ -532,7 +532,7 @@ export function PageSectionHeading({
       // right, a fine rule under both, like a diary page's heading.
       return (
         <View {...a11y} accessible style={[headingStyles.plannerRow, { borderBottomColor: withAlpha(ink, 0.25) }]}>
-          <Text style={withScriptRoom([headingStyles.plannerTitle, { color: ink }])} numberOfLines={1}>{title}</Text>
+          <Text style={withScriptRoom([headingStyles.plannerTitle, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
           <Text style={[headingStyles.plannerLabel, { color: sheetInk(palette.background).sub }]} numberOfLines={1}>{PLANNER_LABELS[section]}</Text>
         </View>
       );
@@ -719,7 +719,7 @@ export function PageSectionHeading({
       // section's number on the right.
       return (
         <View {...a11y} accessible style={[headingStyles.galleryBand, { backgroundColor: withAlpha(accent, isDarkColor(palette.background) ? 0.16 : 0.1) }]}>
-          <Text style={[headingStyles.galleryTitle, { color: ink }]} numberOfLines={1}>{title.toUpperCase()}</Text>
+          <Text style={[headingStyles.galleryTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{title.toUpperCase()}</Text>
           <Text style={[headingStyles.galleryNumber, { color: accent }]}>{SECTION_NUMBERS[section]}</Text>
         </View>
       );
@@ -3747,7 +3747,7 @@ const headingStyles = StyleSheet.create({
   plannerRow: { flexDirection: "row", alignItems: "flex-end", alignSelf: "stretch", gap: 10, borderBottomWidth: StyleSheet.hairlineWidth * 2, marginBottom: 12 },
   // Room either side for the loops (RN clips outside the text box), the left taken back.
   plannerTitle: { fontFamily: "GreatVibes_400Regular", fontSize: 34, lineHeight: 52, paddingHorizontal: 10, marginLeft: -10, flexShrink: 1 },
-  plannerLabel: { marginLeft: "auto", fontFamily: "JosefinSans_600SemiBold", fontSize: 9, lineHeight: 13, letterSpacing: 2.2, paddingBottom: 9 },
+  plannerLabel: { marginLeft: "auto", flexShrink: 0, fontFamily: "JosefinSans_600SemiBold", fontSize: 9, lineHeight: 13, letterSpacing: 2.2, paddingBottom: 9 },
   swashStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 10 },
   // Loops past the letters: a 1.5x line and room either side (RN clips outside the box).
   swashTitle: { fontFamily: "GreatVibes_400Regular", fontSize: 44, lineHeight: 66, paddingHorizontal: 18, textAlign: "center" },
@@ -4095,7 +4095,7 @@ const policyStyles = StyleSheet.create({
   outlinedLabel: { fontFamily: "Bellefair-Regular", fontSize: 15, lineHeight: 20, letterSpacing: 2, textAlign: "center" },
   hairFirst: { borderTopWidth: 0 },
   recessed: { borderWidth: 1.5, borderRadius: 4, paddingHorizontal: 16, paddingVertical: 6 },
-  recessedLabel: { fontFamily: "LibreCaslonDisplay-Regular", fontSize: 11, lineHeight: 15, letterSpacing: 1.8, width: 104, paddingTop: 2 },
+  recessedLabel: { fontFamily: "LibreCaslonDisplay-Regular", fontSize: 11, lineHeight: 15, letterSpacing: 1.8, width: 116, paddingTop: 2 },
   hairLabel: { fontFamily: "TenorSans_400Regular", fontSize: 14, flexShrink: 0, maxWidth: "45%" },
   hairValueCol: { flex: 1 },
   settingsRow: { flexDirection: "row", gap: 16, paddingVertical: 13 },

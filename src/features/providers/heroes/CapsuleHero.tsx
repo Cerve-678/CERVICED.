@@ -14,6 +14,7 @@ import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { nameLines } from "./nameLines";
 
 /** Capsule's two tones, both from the provider's own chosen colours: a soft
  *  tint of their accent (blended toward the page so it stays as light, or as
@@ -84,7 +85,7 @@ export function CapsuleHero({
           <View style={styles.nameRow}>
             {photo ? renderLogo(54) : null}
             <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameAndTick}>
-              <Text style={[styles.name, { color: heroText }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.6}>
+              <Text style={[styles.name, { color: heroText }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {letterName(name, "lower", nameCase)}
               </Text>
               {tick}

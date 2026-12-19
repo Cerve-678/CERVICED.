@@ -20,6 +20,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent
 import { HeroPhoto } from "../HeroPhoto";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { withAlpha } from "../../../constants/providerThemes";
+import { nameLines } from "./nameLines";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
@@ -166,7 +167,7 @@ export function MosaicHero({
           <Text style={[styles.about, { color: heroText, fontSize: aboutSize, lineHeight: Math.round(aboutSize * 1.16) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.3}>
             {(aboutTitle ?? PAGE_SECTION_TITLES.about).toUpperCase()}
           </Text>
-          <Text style={[styles.sig, { color: heroText }]} numberOfLines={1}>{name}</Text>
+          <Text style={[styles.sig, { color: heroText }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{name}</Text>
           {about ?? (what ? <Text style={[styles.what, { color: heroSub }]}>{what.toUpperCase()}</Text> : null)}
         </View>
         {side ? (
@@ -252,7 +253,7 @@ export function MosaicTable({
             if (!cell) return <View key={`empty-${c}`} style={[styles.cell, edge]} />;
             const body = (
               <>
-                <Text style={[styles.cellLabel, { color: ink }]}>{cell.label.toUpperCase()}</Text>
+                <Text style={[styles.cellLabel, { color: ink }]} numberOfLines={nameLines(cell.label, 2)} adjustsFontSizeToFit minimumFontScale={0.7}>{cell.label.toUpperCase()}</Text>
                 {cell.lines.map((text, i) => (
                   <Text key={`${i}-${text}`} style={[styles.cellText, { color: sub }]}>{text}</Text>
                 ))}

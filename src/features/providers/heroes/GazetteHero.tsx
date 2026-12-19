@@ -15,6 +15,7 @@ import Svg, { Circle, Defs, Pattern, Rect } from "react-native-svg";
 import { isDarkColor } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { nameLines } from "./nameLines";
 
 const DARK_INK = "#1F1D1A";
 
@@ -83,7 +84,7 @@ export function GazetteHero({
         // Read the name as written, not letter-shouted capitals.
         accessibilityRole="header"
         accessibilityLabel={name}
-        numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+        numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
         {letterName(name, "upper", nameCase)}
       </Text>
       {kicker || tick ? (

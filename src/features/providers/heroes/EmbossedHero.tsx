@@ -11,6 +11,7 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle 
 import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { nameLines } from "./nameLines";
 
 /** The lit and shaded edges for a press into paper of this colour. */
 export function pressEdges(paper: string): { high: string; shade: string; drop: string } {
@@ -185,7 +186,7 @@ export function PressedHero({
           edges={edges}
           depth={1.5}
           style={pressStyles.name}
-          numberOfLines={2}
+          numberOfLines={nameLines(name, 2)}
           adjustsFontSizeToFit
           minimumFontScale={0.45}
         >
@@ -219,7 +220,7 @@ export function PressedHero({
 const PRESS_TOP = 56;
 
 const pressStyles = StyleSheet.create({
-  stack: { alignSelf: "stretch" },
+  stack: { alignSelf: "stretch", flexShrink: 1 },
   wrap: { paddingHorizontal: 20, marginTop: PRESS_TOP, marginBottom: 24, alignItems: "center" },
   // The ring is drawn round the logo's centre; the logo is 104 (owner 2026-11-16: bigger, and centred).
   stamp: { width: 128, height: 128, alignItems: "center", justifyContent: "center", marginBottom: 10 },

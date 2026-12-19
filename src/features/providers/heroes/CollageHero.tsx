@@ -18,6 +18,7 @@ import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** The mosaic's height. */
 export const COLLAGE_MOSAIC_HEIGHT = 330;
@@ -133,7 +134,7 @@ export function CollageHero({
                 ? withScriptRoom([styles.name, styles.scriptName, pickedNameStyle])
                 : [styles.name, { fontSize: nameSize, lineHeight: Math.round(nameSize * 1.3), letterSpacing: nameSize * 0.34 }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }]
             }
-            numberOfLines={2}
+            numberOfLines={nameLines(name, 2)}
             adjustsFontSizeToFit
             minimumFontScale={0.6}
           >

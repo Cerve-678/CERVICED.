@@ -18,6 +18,7 @@ import { backdropName, MeltingPhoto } from "./BackdropHero";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -98,7 +99,7 @@ export function MonogramHero({
     <View style={styles.wrap}>
       <MonogramMark layout={layout} colour={heroText} shadow={shadow} />
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.name, pickedNameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "upper", nameCase)}
         </Text>
         {tick}
@@ -196,7 +197,7 @@ export function MonogramBackdropHero({
           style={photoUri ? { marginTop: -Math.round(layout.height * MARK_OVER_PHOTO) } : undefined}
         />
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          <Text style={[styles.name, { color: heroText }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={[styles.name, { color: heroText }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
             {letterName(name, "upper", nameCase)}
           </Text>
           {tick}
