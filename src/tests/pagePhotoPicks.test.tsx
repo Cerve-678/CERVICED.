@@ -74,6 +74,7 @@ describe('pagePhotoSpots', () => {
     expect(spots('glaze')).toEqual([{ spot: 'menu', count: 4 }, { spot: 'tagMe', count: 1 }]);
     expect(spots('zebra')).toEqual([{ spot: 'tagMe', count: 1 }]);
     expect(spots('plush')).toEqual([{ spot: 'tagMe', count: 1 }]);
+    expect(spots('pinstripe')).toEqual([{ spot: 'tagMe', count: 1 }]);
     expect(spots('cocoa')).toEqual([{ spot: 'tagMe', count: 2 }]);
     expect(spots('reel')).toEqual([{ spot: 'tagMe', count: 2 }]);
   });

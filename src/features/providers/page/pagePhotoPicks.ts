@@ -68,7 +68,7 @@ export function pagePhotoSpots(style: PageStyle, selfies = !!style.selfieSignOff
   if (style.afterDarkPage) spots.push({ spot: 'policies', count: 1 });
   // The foot: the sign-off, Cocoa and Reel show two; the others one.
   const tagMe = selfies || style.cocoaPage || style.reelPage ? 2
-    : style.zebraPage || style.afterDarkPage || style.plushPage || style.glazePage ? 1
+    : style.zebraPage || style.afterDarkPage || style.plushPage || style.glazePage || style.pinstripePage ? 1
       : 0;
   if (tagMe > 0) spots.push({ spot: 'tagMe', count: tagMe });
   return spots;
