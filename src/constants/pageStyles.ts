@@ -690,6 +690,7 @@ export type PhotoLayout =
   | 'feature'    // one big photo beside two small, then two more under them (Ledger)
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
+  | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Custom's Paper Clips)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
