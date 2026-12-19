@@ -5,7 +5,7 @@
 
 #generated
 
-**5698 functions** across **856 files**.
+**5709 functions** across **857 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -454,18 +454,19 @@
 - `listingPage.ts` — flush · **listingAboutText** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPageDesign** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · NotHereYetDesign · nudge · openInstagram · openLink · sections · specialities · TabsDesign
 
-### `src/features/providers/page/` (18)
+### `src/features/providers/page/` (19)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · place · **wantsSectionLinks**
 - `LetterBoard.tsx` — **LetterBoard**
+- `pagePhotoPicks.ts` — **normalizePagePhotoPicks** · **pagePhotoSpots** · **pickedSpotPhotos** · **spotPhotos** · **withSpotPicks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
-- `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazePhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
+- `ProviderPageSheet.tsx` — aboutPhotos · blockReady · bookLook · cheapest · checkoutDeposit · facts · firstTwoPhotos · footer · glazeBandPhotos · glazeMenuPhotos · glazeMenuPicks · glazePhotos · glazeService · glazeTagMePhoto · order · orderedPalette · policiesPhoto · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
 - `scrolledHeaderTitle.tsx` — **scrolledHeaderTitle**
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**

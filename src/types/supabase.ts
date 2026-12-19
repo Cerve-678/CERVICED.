@@ -4454,6 +4454,7 @@ export type Database = {
           search_vector: unknown
           section_order: string[] | null
           section_titles: Json | null
+          page_photo_picks: Json | null
           service_categories: string[]
           service_category: string
           service_category_changed_at: string | null
@@ -4565,6 +4566,7 @@ export type Database = {
           search_vector?: unknown
           section_order?: string[] | null
           section_titles?: Json | null
+          page_photo_picks?: Json | null
           service_categories?: string[]
           service_category: string
           service_category_changed_at?: string | null
@@ -4675,6 +4677,7 @@ export type Database = {
           search_vector?: unknown
           section_order?: string[] | null
           section_titles?: Json | null
+          page_photo_picks?: Json | null
           service_categories?: string[]
           service_category?: string
           service_category_changed_at?: string | null
