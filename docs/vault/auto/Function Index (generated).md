@@ -5,9 +5,9 @@
 
 #generated
 
-**5676 functions** across **854 files**.
+**5678 functions** across **855 files**.
 
-### `src/components/` (35)
+### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -29,6 +29,7 @@
 - `ImageCropModal.tsx` — begin · bounds · handleBox · handleMark · handleUsePhoto · **ImageCropModal** · make · photo · pinch · pinchOf · responders · twoFingers
 - `IslandPillTabBar.tsx` — goToTab · IslandPillTabBar · **tabBarSpotlightRect**
 - `KeyboardDismissView.tsx` — **KeyboardDismissView**
+- `ListingLogo.tsx` — **listingLogoIsWide** · logo
 - `memoWhileHidden.ts` — **memoWhileHidden**
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
