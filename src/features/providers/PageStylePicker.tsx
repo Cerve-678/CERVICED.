@@ -2086,7 +2086,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.studioWrap}>
             <View style={[mini.studioBar, { backgroundColor: blend(accent, '#000000', isDarkColor(accent) ? 0.25 : 0.5) }]}>
               <Text style={[mini.studioHeadline, { color: blend(accent, '#FFFFFF', 0.72) }]} numberOfLines={1}>
-                LASHES<Text style={withScriptRoom(mini.studioScript)}> & </Text>BROWS.
+                LASHES<Text style={mini.studioScript}> & </Text>BROWS.
               </Text>
             </View>
             <View style={[mini.studioPhoto, { backgroundColor: accent }]}>
