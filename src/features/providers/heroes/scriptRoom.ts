@@ -23,6 +23,13 @@
 // font from the style itself, so it works on every top, whether it spreads
 // the picked font's whole style or borrows only its fontFamily. Any font that
 // isn't handwritten is left alone.
+//
+// Owner, 2026-12-19 ("Aestheticsby N"): "too much gap between aesthetics and
+// n in some of the tops". The name fonts give a script a 1.7 line, from when
+// a tall line was all that kept its loops, and a name that wrapped had all of
+// that between its two lines. The room above does that job now, so a line
+// taller than the font stands is drawn at the font's height, and what it had
+// to spare goes above and below the whole name: one line stays where it was.
 
 import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { PROVIDER_FONTS } from "../../../constants/providerFonts";
@@ -81,6 +88,30 @@ export function scriptRoom(
   return { across, down, up: down + Math.ceil(short) };
 }
 
+/** How much taller this style's line is than its script stands; 0 for any
+ *  other font, or a line with nothing to spare. */
+function scriptSlack({ fontFamily, fontSize, lineHeight }: TextStyle): number {
+  const height = typeof fontFamily === "string" ? SCRIPT_METRICS[fontFamily]?.height : undefined;
+  if (!height || typeof fontSize !== "number" || typeof lineHeight !== "number") return 0;
+  return Math.max(0, Math.round(lineHeight) - Math.ceil(fontSize * height));
+}
+
+/** How close two lines of a script sit when each is its own Text, as a share
+ *  of the font's height: a small overlap, as a name is lettered by hand. */
+const STACKED = 0.82;
+
+/** How far to pull up a script's second line on a top that draws each line of
+ *  the name as its own Text (Poster), in the style both lines share. 0 for any
+ *  other font, whose lines keep the top's own spacing. */
+export function scriptLineLift(style: StyleProp<TextStyle>): number {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const slack = scriptSlack(flat);
+  if (slack === 0) return 0;
+  const paddingTop = typeof flat.paddingTop === "number" ? flat.paddingTop : 0;
+  const line = Math.round(flat.lineHeight as number);
+  return paddingTop + line - Math.round((line - slack) * STACKED);
+}
+
 function edgeValue(flat: TextStyle, kind: "padding" | "margin", edge: Edge): TextStyle["padding"] {
   return flat[`${kind}${edge}`] ?? flat[`${kind}${AXIS[edge]}`] ?? flat[kind];
 }
@@ -95,13 +126,16 @@ export function withScriptRoom(style: StyleProp<TextStyle>): StyleProp<TextStyle
   );
   if (!room) return style;
   const extra: Record<string, number> = {};
+  const slack = scriptSlack(flat);
+  const spare: Record<Edge, number> = { Top: Math.floor(slack / 2), Bottom: Math.ceil(slack / 2), Left: 0, Right: 0 };
+  if (slack > 0) extra["lineHeight"] = Math.round(flat.lineHeight as number) - slack;
   for (const edge of EDGES) {
     const add = edge === "Top" ? room.up : edge === "Bottom" ? room.down : room.across;
     const padding = edgeValue(flat, "padding", edge) ?? 0;
     const margin = edgeValue(flat, "margin", edge) ?? 0;
     // A percentage or "auto" can't take the room back exactly, so that side is left as it was.
     if (typeof padding !== "number" || typeof margin !== "number") continue;
-    extra[`padding${edge}`] = padding + add;
+    extra[`padding${edge}`] = padding + add + spare[edge];
     extra[`margin${edge}`] = margin - add;
   }
   return [style, extra as TextStyle];

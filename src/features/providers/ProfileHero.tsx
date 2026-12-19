@@ -71,7 +71,7 @@ import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
-import { withScriptRoom } from "./heroes/scriptRoom";
+import { scriptLineLift, withScriptRoom } from "./heroes/scriptRoom";
 
 /** The business name under the logo; a thin script is drawn larger than
  *  this (see resolveProviderFontScale), and Cover larger still (nameScale). */
@@ -582,7 +582,8 @@ function ProfileHeroLayoutBody({
           </View>
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={layout.posterNameBlock}>
             <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(first, "upper")}</Text>
-            {last ? <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: pop }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
+            {/* Two lines as two Texts: a script's second line is pulled up to its first. */}
+            {last ? <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: pop, marginTop: -scriptLineLift([layout.posterName, pickedName(54)]) }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
             {tick}
           </View>
           <View style={layout.posterLower}>

@@ -1,7 +1,7 @@
 import { StyleSheet, type TextStyle } from 'react-native';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { scriptRoom, withScriptRoom } from '../features/providers/heroes/scriptRoom';
+import { scriptLineLift, scriptRoom, withScriptRoom } from '../features/providers/heroes/scriptRoom';
 import { scrolledHeaderTitle } from '../features/providers/page/scrolledHeaderTitle';
 
 const flat = (style: Parameters<typeof withScriptRoom>[0]): TextStyle => StyleSheet.flatten(withScriptRoom(style)) ?? {};
@@ -49,6 +49,27 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     expect(style.paddingTop).toBe(tight.up);
     expect(style.marginTop).toBe(-tight.up);
     expect(style.paddingBottom).toBe(tight.down);
+  });
+
+  it('keeps a script name on two lines close together, without moving a name on one (owner, 2026-12-19: "too much gap between aesthetics and n")', () => {
+    // Pinyon is given a 1.7 line but stands 1.29; the spare went between the lines.
+    const style = flat({ fontFamily: 'PinyonScript_400Regular', fontSize: 100, lineHeight: 170 });
+    const room = scriptRoom('PinyonScript_400Regular', 100)!;
+    expect(style.lineHeight).toBe(129);
+    // One line takes the same 170 on the page, the letters in the middle of it as before.
+    const above = (style.paddingTop as number) + (style.marginTop as number);
+    const below = (style.paddingBottom as number) + (style.marginBottom as number);
+    expect(above + style.lineHeight! + below).toBe(170);
+    expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+    expect(style.paddingTop).toBeGreaterThanOrEqual(room.up);
+    expect(style.paddingBottom).toBeGreaterThanOrEqual(room.down);
+    // A line no taller than the font keeps the height it was given.
+    expect(flat({ fontFamily: 'PinyonScript_400Regular', fontSize: 100, lineHeight: 115 }).lineHeight).toBe(115);
+    // Poster draws each line as its own Text, so its second line is pulled up:
+    // 176 tall with its padding, set 106 under the first.
+    expect(scriptLineLift({ fontFamily: 'PinyonScript_400Regular', fontSize: 100, lineHeight: 170, paddingTop: 6 })).toBe(70);
+    expect(scriptLineLift({ fontFamily: 'LeagueSpartan-ExtraBold', fontSize: 54, lineHeight: 56, paddingTop: 6 })).toBe(0);
+    expect(scriptLineLift(null)).toBe(0);
   });
 
   it('gives room to the handwritten faces the page styles letter their own words in, not only the name fonts', () => {
