@@ -289,6 +289,11 @@ function ProviderPageSheetInner({
   // Glaze: every part on a soft card in a blush of their colour (heroes/GlazeHero).
   const glazePage = !!pageStyle.glazePage;
   const glaze = glazePage ? glazeColours(adaptiveAccentColor, OP.bg) : null;
+  // Glaze's menu panel: on Glaze, and on a Custom page with its Product
+  // Cards, in the same colours as the cards (page/ProviderPageServices).
+  const glazeMenu = glaze ?? (pageStyle.serviceLayout === "glazeRail"
+    ? glazeColours(isSolidHex(adaptiveAccentColor) ? adaptiveAccentColor : "#6E1F3F", isSolidHex(OP.bg) ? OP.bg : "#F6DDE3")
+    : null);
   // Maison's and Glaze's portfolios book a tagged look, on their own pages
   // and wherever a Custom page picks them (Tall Looks, Moodboard).
   const looksBook = maison || glazePage || pageStyle.photoLayout === "maisonLooks" || pageStyle.photoLayout === "glazeBoard";
@@ -967,11 +972,11 @@ function ProviderPageSheetInner({
             ) : null}
             {renderServices()}
           </SectionFrame>
-        ) : glaze ? (
+        ) : glazeMenu ? (
           // Glaze: the menu in its outlined panel, the tabs as its title.
-          <GlazePanel colours={glaze} label={sectionLabel(provider.sectionTitles, "services")}>
+          <GlazePanel colours={glazeMenu} label={sectionLabel(provider.sectionTitles, "services")}>
             {!takingBookings && closureReason ? (
-              <Text style={[styles.glazeClosed, { color: glaze.soft }]}>
+              <Text style={[styles.glazeClosed, { color: glazeMenu.soft }]}>
                 {tr('discover.page.notTakingBookings2')} {closureReason.toLowerCase()}
               </Text>
             ) : null}

@@ -493,6 +493,11 @@ export function ProfileStylePreview({
   const tonal = pageStyle.tonalPage && isSolidHex(accent) && isSolidHex(OP.bg) ? tonalColours(accent, OP.bg) : null;
   // Glaze: every part on a soft card in a blush of their colour, as on the profile.
   const glaze = pageStyle.glazePage && isSolidHex(accent) && isSolidHex(OP.bg) ? glazeColours(accent, OP.bg) : null;
+  // Glaze's menu (its tabs, product cards and panel): on Glaze, and on a
+  // Custom page with its Product Cards, in the profile's colours for them.
+  const glazeMenu = glaze ?? (pageStyle.serviceLayout === "glazeRail"
+    ? glazeColours(isSolidHex(accent) ? accent : "#6E1F3F", isSolidHex(OP.bg) ? OP.bg : "#F6DDE3")
+    : null);
   const portfolioSection = (
     <ProviderPortfolioSection
       items={portfolioItems}
@@ -604,7 +609,7 @@ export function ProfileStylePreview({
     services: (
       <View style={pourBandStyle(servicesPalette)}>
         {bandEdge(servicesPalette)}
-      {framesOwnSections(pageStyle) || boxesServices(pageStyle) || glaze ? null : pageStyle.heading === "plain" ? (
+      {framesOwnSections(pageStyle) || boxesServices(pageStyle) || glazeMenu ? null : pageStyle.heading === "plain" ? (
         <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
       ) : zone("headingStyle", "Headings", (
         <View>
@@ -623,9 +628,9 @@ export function ProfileStylePreview({
       ))}
       {(() => {
       const list = (<>
-      {glaze ? (
+      {glazeMenu ? (
         // Glaze: thin words with a degree mark, as on the profile.
-        <GlazeTabs categories={categories.length > 0 ? categories : [kicker.split("·")[0]?.trim() || "Menu"]} selected={selectedCategory || categories[0] || kicker.split("·")[0]?.trim() || "Menu"} onSelect={setSelectedCategory} colours={glaze} />
+        <GlazeTabs categories={categories.length > 0 ? categories : [kicker.split("·")[0]?.trim() || "Menu"]} selected={selectedCategory || categories[0] || kicker.split("·")[0]?.trim() || "Menu"} onSelect={setSelectedCategory} colours={glazeMenu} />
       ) : categories.length > 0 ? (
         // The profile's own pills: frosted, springing on press, and the
         // row scrolls rather than cutting names off.
@@ -672,34 +677,34 @@ export function ProfileStylePreview({
       {categoryDescription ? (
         <Text style={[styles.categoryDescription, { color: sheetInk(servicesPalette.background).sub }]}>{categoryDescription}</Text>
       ) : null}
-      {glaze && pageStyle.serviceLayout === "glazeRail" ? zone("services", "Services", (
+      {glazeMenu && pageStyle.serviceLayout === "glazeRail" ? zone("services", "Services", (
         // Glaze: small white product cards in a row that swipes, as on the profile.
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled style={styles.tonalRow} contentContainerStyle={styles.glazeRowContent}>
             {(services.length > 0 ? services : [null, null, null]).map((service, index) => (
-              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.glazeCard, { backgroundColor: glaze.white }]}>
-                <View style={[styles.glazePhoto, { backgroundColor: glaze.tile }]}>
+              <View key={service ? `${service.name}-${index}` : `blank-${index}`} style={[styles.glazeCard, { backgroundColor: glazeMenu.white }]}>
+                <View style={[styles.glazePhoto, { backgroundColor: glazeMenu.tile }]}>
                   {service?.imageUri ? <Image source={{ uri: service.imageUri }} style={StyleSheet.absoluteFill} fadeDuration={0} /> : null}
                 </View>
                 {service ? (
                   <>
-                    <Text style={[styles.glazeMaker, { color: glaze.soft }]} numberOfLines={1}>{name}</Text>
-                    <Text style={[styles.glazeName, { color: glaze.ink }]} numberOfLines={2}>{service.name}</Text>
+                    <Text style={[styles.glazeMaker, { color: glazeMenu.soft }]} numberOfLines={1}>{name}</Text>
+                    <Text style={[styles.glazeName, { color: glazeMenu.ink }]} numberOfLines={2}>{service.name}</Text>
                   </>
                 ) : (
                   <View style={styles.tonalBlank}>
-                    <View style={[styles.line, { width: "70%", backgroundColor: glaze.faint }]} />
-                    <View style={[styles.line, { width: "40%", backgroundColor: glaze.faint }]} />
+                    <View style={[styles.line, { width: "70%", backgroundColor: glazeMenu.faint }]} />
+                    <View style={[styles.line, { width: "40%", backgroundColor: glazeMenu.faint }]} />
                   </View>
                 )}
                 <View style={styles.glazeFoot}>
-                  <Text style={[styles.glazeName, { color: glaze.ink }]} numberOfLines={1}>{service ? previewPrice(service.price) : ""}</Text>
-                  <View style={[styles.glazePlus, { backgroundColor: glaze.ink }]} />
+                  <Text style={[styles.glazeName, { color: glazeMenu.ink }]} numberOfLines={1}>{service ? previewPrice(service.price) : ""}</Text>
+                  <View style={[styles.glazePlus, { backgroundColor: glazeMenu.ink }]} />
                 </View>
               </View>
             ))}
           </ScrollView>
-          <GlazeDots count={Math.max(services.length, 3)} index={0} colours={glaze} />
+          <GlazeDots count={Math.max(services.length, 3)} index={0} colours={glazeMenu} />
         </View>
       )) : tonal && pageStyle.serviceLayout === "tonalCards" ? zone("services", "Services", (
         // Tonal: a card per service in a row that swipes, as on the profile.
@@ -913,7 +918,7 @@ export function ProfileStylePreview({
       if (framesOwnSections(pageStyle)) return <SectionFrame section="services" palette={servicesPalette}>{list}</SectionFrame>;
       if (boxesServices(pageStyle)) return <PageSection section="services" palette={servicesPalette}>{list}</PageSection>;
       // Glaze: the menu in its outlined panel, as on the profile.
-      if (glaze) return <GlazePanel colours={glaze} label={sectionLabel(sectionTitles, "services")}>{list}</GlazePanel>;
+      if (glazeMenu) return <GlazePanel colours={glazeMenu} label={sectionLabel(sectionTitles, "services")}>{list}</GlazePanel>;
       return list;
       })()}
       </View>
