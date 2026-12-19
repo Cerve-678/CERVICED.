@@ -208,5 +208,11 @@ class Logos(unittest.TestCase):
         self.assertEqual([i['logo'] for i in plan.build_plan(rows, [], self.pkg)], [a, b])
 
 
+class NoCategory(unittest.TestCase):
+    def test_spray_tans_and_lymphatic_drainage_need_a_person(self):
+        for trade in ('Beauty Salon, Spray Tan', 'Full-Body Lymphatic Drainage'):
+            self.assertEqual(one(sheet(Speciality=trade))['action'], 'review', trade)
+
+
 if __name__ == '__main__':
     unittest.main()

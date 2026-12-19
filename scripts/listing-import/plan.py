@@ -26,7 +26,7 @@ BOOKING_HOSTS = (
     'gettimely.com', 'booksolo.com', 'booksolo.co', 'book.app', 'heygoldie.com', 'vagaro.com', 'lovie.co', 'loviebooking.co.uk', 'appbooking.vdit.co.uk',
     'getslick.com', 'glossgenius.com', 'sumupbookings.com',
 )
-OUT_OF_SCOPE = re.compile(r'\b(barber\w*|massage\w*|spa|wax(?:ing)?|teeth|tattoo\w*|training|academy|course)\b', re.I)
+OUT_OF_SCOPE = re.compile(r'\b(barber\w*|massage\w*|spa|wax(?:ing)?|teeth|spray tan\w*|lymphatic|tattoo\w*|training|academy|course)\b', re.I)
 # Only as good as the sheet's wording: a page whose own time zone says otherwise
 # wins, which is checked when the page is read.
 HERE = re.compile(r'\b(london|uk|united kingdom|england|scotland|wales|ireland|dublin|manchester|birmingham|essex|kent|leeds'
