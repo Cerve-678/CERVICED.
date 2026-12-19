@@ -355,7 +355,7 @@ export type PageHero =
   | 'colourBlock' // a block of the accent: what they do, the name huge in a fat italic, the logo over its corner (Riviera)
   | 'split'    // their chosen photo down the left half, the logo, name and details on the right (Posy)
   | 'portfolioFront' // a chosen work photo above a compact provider identity and booking details
-  | 'pinboardHeader' // up to three rounded photo pins side by side at uneven heights, then the logo beside the name
+  | 'pinboardHeader' // up to three rounded photo pins side by side, all one height, then the logo beside the name
   | 'atelierLetterhead' // a tall noncursive wordmark, fine rules and a small provider image
   | 'posterCover' // a pill label, the name in huge two-tone caps, a taped photo and a handwritten line in a sparkle loop (Poster)
   | 'echoName'   // the name repeated large and faint behind a chosen photo, a dark round panel over it with the name (Hibiscus)
@@ -1693,10 +1693,9 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
     case 'pinboardHeader': {
-      // Side by side at uneven heights (150, 124, 138); one photo is 156 across.
+      // Side by side, 150 tall each; one photo is 156 across.
       if (count <= 1) return 358 / 156;
-      const width = count === 2 ? 175 : 114;
-      return width / ([150, 124, 138][index] ?? 150);
+      return (count === 2 ? 175 : 114) / 150;
     }
     default: return 0.8;
   }

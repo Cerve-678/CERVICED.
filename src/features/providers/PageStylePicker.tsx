@@ -1843,11 +1843,11 @@ export const MiniProfile = React.memo(function MiniProfile({
             </View>
           </View>
         ) : style.hero === 'pinboardHeader' ? (
-          // Pinboard: three rounded pins side by side at uneven heights, then the logo beside the name.
+          // Pinboard: three rounded pins side by side, all one height, then the logo beside the name.
           <View style={mini.pinHero}>
             <View style={mini.pinBoard}>
-              {[44, 34, 39].map((height, i) => (
-                <View key={i} style={[mini.pin, { height, backgroundColor: photoFill }]} />
+              {[0, 1, 2].map(i => (
+                <View key={i} style={[mini.pin, { backgroundColor: photoFill }]} />
               ))}
             </View>
             <View style={mini.pinIdentity}>
@@ -2821,7 +2821,7 @@ const mini = StyleSheet.create({
   productTitle: { fontFamily: 'DMSerifDisplay-Regular', fontSize: 12, lineHeight: 15 },
   pinHero: { alignSelf: 'stretch', flex: 1, paddingHorizontal: 6, paddingTop: 5 },
   pinBoard: { flexDirection: 'row', alignItems: 'flex-start', gap: 3, height: 44 },
-  pin: { flex: 1, borderRadius: 6 },
+  pin: { flex: 1, height: 44, borderRadius: 6 },
   pinIdentity: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
   pinLogo: { transform: [{ scale: 0.6 }], marginHorizontal: -6, marginVertical: -6 },
   pinName: { fontFamily: 'Manrope-Bold', fontSize: 11, flex: 1 },
