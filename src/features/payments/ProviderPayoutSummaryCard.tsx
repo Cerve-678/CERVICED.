@@ -111,9 +111,11 @@ const ProviderPayoutSummaryCard: React.FC<ProviderPayoutSummaryCardProps> = ({
     onOpenPayments();
   }, [onOpenPayments]);
 
+  // Only when Stripe has answered: an unread balance isn't "never been paid".
+  const awaitingFirstPayout = finance?.connected === true && finance.payouts.length === 0;
   const paydays = useMemo(
-    () => (schedule && payouts ? upcomingPaydays({ payouts, tips, schedule, now: new Date() }) : []),
-    [schedule, payouts, tips],
+    () => (schedule && payouts ? upcomingPaydays({ payouts, tips, schedule, awaitingFirstPayout, now: new Date() }) : []),
+    [schedule, payouts, tips, awaitingFirstPayout],
   );
   const picked = paydays.find(day => day.key === pickedDay) ?? paydays[0] ?? null;
   const onAccent = isDarkColor(accentColor) ? '#FFFFFF' : '#1A1815';

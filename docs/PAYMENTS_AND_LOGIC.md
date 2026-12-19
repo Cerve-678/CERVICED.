@@ -607,6 +607,12 @@ appointment ends ─► + 24 hours (the same for every provider)
 - **Money only goes to the bank once it has cleared** at Stripe, about 3
   working days after the client paid (a new account's first payout takes
   about 7 days). A schedule can't make it sooner.
+- **The dates on "Your paydays"** (My Profile) are CERVICED's estimate. They
+  skip weekends and the England and Wales bank holidays in
+  `src/constants/ukBankHolidays.ts` (listed to the end of 2029), move a payday
+  on a closed day to the next working day, and hold a provider Stripe has never
+  paid until 7 days after their first money reaches Stripe. Stripe can take up
+  to 14 days on a first payout.
 - **While money waits in the provider's Stripe balance** for the next bank
   payout, a refund or chargeback can still take it back from there
   (section 2.3).

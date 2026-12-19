@@ -5,7 +5,7 @@
 
 #generated
 
-**5616 functions** across **844 files**.
+**5620 functions** across **845 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -262,7 +262,7 @@
 - `bankDisputeStatus.ts` — **bankDisputeStates** · **bookingDisputeLabel** · **feeDisputeLabel** · stageOf
 - `bookingPaymentTimeline.ts` — appointmentWhen · **bookingPaymentTimeline** · dayAndTime · parseDay · **payoutNeedsAttention** · **payoutStatusLabel** · **shortDay** · **tipStatusLabel**
 - `BookingPaymentTimelineSheet.tsx` — BookingPaymentTimelineSheet · feePence · Line · money · Step · steps
-- `paydayForecast.ts` — addDays · **addWorkingDays** · **clearsOn** · isWeekend · lastDayOfMonth · **nextPayday** · onItsWay · **paydayLabel** · place · startOfDay · **upcomingPaydays** · validDate · ymd
+- `paydayForecast.ts` — addDays · **addWorkingDays** · **clearsOn** · firstPayoutFrom · isWorkingDay · lastDayOfMonth · **nextPayday** · onItsWay · **paydayLabel** · place · startOfDay · tipOnItsWay · tipReleaseDate · **upcomingPaydays** · validDate · workingDayFrom · ymd
 - `PaymentsCardKit.tsx` — **InfoLabel** · **PayCard** · **PaySection** · **ProcessingLabel** · **StatusChip**
 - `paymentSheetAppearance.ts` — **buildPaymentSheetAppearance**
 - `ProviderPayoutSummaryCard.tsx` — arrival · handlePress · money · paydays · ProviderPayoutSummaryCard
