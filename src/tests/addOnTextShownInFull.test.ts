@@ -1,5 +1,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { ADD_ON_DESCRIPTION_LIMIT } from '../features/provider-registration/addOnLibrary';
 
 const read = (file: string) => readFileSync(join(__dirname, '..', file), 'utf8');
 
@@ -31,6 +32,13 @@ describe('an add-on’s own words are never cut off', () => {
     for (const file of ['screens/client/BookingDetailScreen.tsx', 'screens/client/BookingsScreen.tsx']) {
       for (const tag of tagsAround(read(file), /• \{a\.name\}/)) expect(tag).toContain('flex: 1');
     }
+  });
+
+  it('the box and the database stop at the same length', () => {
+    // Raise one and the other must follow: the database refuses a longer save.
+    const migration = readFileSync(join(__dirname, '../../supabase/migrations/20261219140000_add_on_descriptions_600.sql'), 'utf8');
+    expect(migration).toContain(`char_length(description) <= ${ADD_ON_DESCRIPTION_LIMIT}`);
+    expect(migration).toContain(`char_length(v_desc) > ${ADD_ON_DESCRIPTION_LIMIT} THEN`);
   });
 
   it('the description box says how much room is left', () => {
