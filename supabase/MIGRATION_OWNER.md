@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-19 (photos further down a page)
+
+20261219160000_providers_page_photo_picks.sql: adds `providers.page_photo_picks jsonb` (NULL = every spot fills as before) and `provider_page_photo_picks_valid(jsonb)` (IMMUTABLE, search_path public, pg_temp, not SECURITY DEFINER) behind `providers_page_photo_picks_check`: keys `tagMe` (≤2), `about` (≤2), `policies` (1), `menu` (≤4), each a non-empty list of portfolio ids. Picked in Branding's Preview → Options (features/providers/page/pagePhotoPicks.ts). Lock on main `(none)`; the two November locks on #420/#415 are stale (their migrations sit far below the frontier). Live max `20261219140000` re-checked before and after a forced-rollback dry run (all checks right, live unchanged), then applied on the owner's "yes" via `supabase db query --linked -f` from the main folder, in one transaction with its ledger row; file md5 `13416491…`. Verified live: ledger at 20261219160000 (live max), column jsonb, check validated, 0 rows set, anon SELECT and authenticated UPDATE as `section_titles`. Lock released.
+
 ### APPLIED 2026-12-19 (add-on descriptions up to 600 characters)
 
 20261219140000_add_on_descriptions_600.sql: raises `provider_add_ons_description_check` and the same check in `replace_provider_add_ons` from 300 to 600 characters. Nothing else changes. md5-guarded against live `replace_provider_add_ons` cebfea53…; lock `(none)` on main, live max `20261219120000` re-checked before applying. Forced-rollback dry run first (live unchanged), then applied with `supabase db query --linked -f` on the owner's "yes go on", in one transaction with its ledger row. Verified live: version recorded (live max), constraint at 600, new body md5 557e8bdb…, still SECURITY DEFINER, executable by authenticated and service_role, not anon. `supabase/tests/database/add_on_description_length.sql` pins it in CI.
