@@ -134,6 +134,8 @@ export type PageStyleKey =
   | 'afterglow'
   // 2026-12-19, round five: after the "please read all info before booking" Acuity page.
   | 'pinstripe'
+  // 2026-12-19, round five: after the birthday-sale collage poster.
+  | 'zine'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -203,6 +205,7 @@ export type PageHeading =
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
+  | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'pinstripePair' // tall thin serif capitals over a signature script word, never crossing ("BOOKING" / "Policies"), centred (Pinstripe)
   | 'afterglowPair' // a chunky lowercase word with glowing handwriting across its foot ("booking" / "policies"), centred (Afterglow)
   | 'zebraScript' // a script, centred ("Booking Policies"); Services' in heavy capitals (Zebra)
@@ -299,6 +302,7 @@ export type PagePolicies =
   | 'signposts' // each policy under a cream pill on a long line, swapping sides, its words on the pill's side (Signpost)
   | 'reelCross' // two across, an icon over the name in small capitals and the words under it, split by lines of their colour (Reel)
   | 'glazeRows' // ruled rows on a pale card: the policy on the left, its words on the right in their ink (Glaze)
+  | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'pinstripeBoxes' // the first three as outlined boxes three across, any more under "FINAL Policies" as centred italic lines (Pinstripe)
   | 'afterglowPlain' // two across, centred, no boxes: the name in chunky lowercase over its words (Afterglow)
   | 'zebraBoxes' // boxes two across, each with its icon on a small square of their colour beside its name in heavy capitals (Zebra)
@@ -403,6 +407,7 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
+  | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script under them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)
   | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
@@ -599,6 +604,9 @@ export interface PageStyle {
    *  contact in two outlined boxes; and "THANK YOU for Reading" over one of
    *  their photos at the foot (Pinstripe). */
   pinstripePage?: boolean;
+  /** Their About in an outlined round box; hours and contact on a torn
+   *  newsprint panel; and "TAG ME in your selfies" at the foot (Zine). */
+  zinePage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
    *  colour; their own short lists as outlined pills; and "Thank you for
@@ -664,6 +672,7 @@ export type ServiceLayout =
   | 'taggedRows' // no photos: the name in a serif, the price in light type, a hairline between rows (Moodboard)
   | 'spotlight'  // a row each: the photo in a round plate, the name in condensed caps, the price, "Book now" on the right (Hibiscus)
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
+  | 'zineStrips' // no photos: torn paper strips tilting in turn, the name in heavy capitals over its length and price (Zine)
   | 'pinstripeRows' // no photos: outlined boxes, the name in spaced serif capitals over its length in italic, the price in the serif (Pinstripe)
   | 'afterglowCards' // no photos: soft raised cards, the name in chunky lowercase over its length and price (Afterglow)
   | 'zebraRows' // no photos: outlined rows on paper, the name in heavy capitals over its length and price, an arrow at the end (Zebra)
@@ -752,6 +761,7 @@ export type ButtonShape =
   | 'signpostPill' // a cream pill, the word in heavy type (Signpost)
   | 'reelPill' // an outlined pill in their colour, BOOK in heavy spaced capitals (Reel)
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
+  | 'zineSticker' // a round sticker in the second colour, BOOK in heavy capitals, tilted (Zine)
   | 'pinstripeDashed' // a dashed outlined pill, BOOK in spaced capitals (Pinstripe)
   | 'afterglowPill' // a pill outlined in their colour (Afterglow)
   | 'zebraArrow' // an arrow at the end of the row (Zebra)
@@ -785,7 +795,8 @@ export type PagePattern =
   | 'osGrid'  // a fine square grid of lines, like a computer desktop (Desktop)
   | 'columns' // fine column lines down the page in the ink (Arc)
   | 'marble' // a pale wash of soft veins and smudges in the ink, like marble (Blur)
-  | 'pinstripes'; // a fine line down the page every 22pt in the ink, like pinstripe suiting (Pinstripe)
+  | 'pinstripes' // a fine line down the page every 22pt in the ink, like pinstripe suiting (Pinstripe)
+  | 'chalk'; // a fine grain of dots in the ink, like chalk on a blackboard (Zine)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
 
@@ -1598,6 +1609,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: greige with a warm grey.
     ownColours: { backdrop: '#ECEAE6', card: '#F7F6F3', accent: '#4A4644', sheet: '#ECEAE6' },
   },
+  // Zine (owner 2026-12-19, round five, after the birthday-sale collage
+  // poster): built from its mockup (heroes/ZineHero).
+  {
+    key: 'zine', name: 'Zine', description: 'A cut-and-paste poster: heavy capitals, torn newsprint, your cut-out stuck on like a sticker, and your menu on torn paper strips',
+    heading: 'zineCaps', cards: 'open', policies: 'zineNotes', logo: 'circle',
+    hero: 'zineTop', aboutInHero: false, barePage: true, pagePattern: 'chalk',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'zineStrips', buttonShape: 'zineSticker', zinePage: true,
+    // The page it's after: charcoal chalk with a cyan.
+    ownColours: { backdrop: '#29292B', card: '#323234', accent: '#5FE1E8', sheet: '#29292B' },
+  },
   // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
   // pages with zebra print): built from its mockup (heroes/ZebraHero).
   {
@@ -1688,6 +1710,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'reelTop': return 2; // Reel's two frames of film
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
+    case 'zineTop': return 1; // Zine's photo in the collage, when there's no cut-out
     case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
@@ -1733,6 +1756,7 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'reelTop': return 92 / 148; // Reel's frames of film
     case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'pinstripeTop': return 390 / 340; // Pinstripe's photo behind the name
+    case 'zineTop': return 220 / 330; // Zine's arch in the collage
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'blushSlides': return 1; // Blush's square photos
     case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one

@@ -54,6 +54,7 @@ import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
+import { ZineHero } from "./heroes/ZineHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -2054,6 +2055,26 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           page={sheetColour ?? cardColour}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "zineTop":
+      // Zine: a halftone burst, the name in heavy capitals in their colour,
+      // a tilted Book now, and a collage with their cut-out stuck on like a
+      // sticker, or else one of their photos (heroes/ZineHero).
+      return (
+        <ZineHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          cutoutUri={cutoutUri}
+          photoUri={photoUris?.[0]}
+          onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           onBookNow={onBookNow}
           tick={tick}
           details={details}
