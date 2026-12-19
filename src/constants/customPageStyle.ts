@@ -91,11 +91,11 @@ export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 
   | 'statement' | 'letterhead' | 'signpost' | 'crossover' | 'flourish' | 'monogram' | 'coverStory';
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory'
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate'
-  | 'blur' | 'arc' | 'letterhead' | 'headline';
+  | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
-export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes';
-export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison';
-export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints';
+export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table';
+export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches';
+export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
 export interface CustomPartOption<K extends string> {
@@ -142,6 +142,8 @@ export const CUSTOM_TOPS: readonly CustomPartOption<CustomTop>[] = [
   { key: 'arc', name: 'Arc', description: 'Your name huge in condensed capitals over a row of your photos, fine column lines' },
   { key: 'letterhead', name: 'Letterhead', description: 'Your monogram beside your name, like headed paper' },
   { key: 'headline', name: 'Headline', description: 'Your name as a headline, your photos drifting past' },
+  // Owner, 2026-12-19: Glaze's top.
+  { key: 'glaze', name: 'Glaze', description: 'Your name huge in a soft glossy type, a cut-out of you standing in front of it' },
 ];
 
 export const CUSTOM_SURFACES: readonly CustomPartOption<CustomSurface>[] = [
@@ -193,6 +195,10 @@ export const CUSTOM_POLICY_LAYOUTS: readonly CustomPartOption<CustomPolicies>[] 
   { key: 'questions', name: 'Questions', description: 'Capitals with a + that opens each one, the first open' },
   // Owner, 2026-12-10: Glam's square service box, for the policies.
   { key: 'squareBoxes', name: 'Square Boxes', description: 'One under another, each in a square box outlined in your ink' },
+  // Owner, 2026-12-19: Plush's policies, where its deposit sits.
+  { key: 'plush', name: 'Boxed Cells', description: 'Three across in fine boxes, each icon in a small square of your colour' },
+  // Owner, 2026-12-19: Mosaic's table, which carries on into your hours and contact.
+  { key: 'table', name: 'Ruled Table', description: 'Your policies, hours and contact in tables three across, fine rules between' },
 ];
 
 export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[] = [
@@ -227,6 +233,10 @@ export const CUSTOM_SERVICE_LAYOUTS: readonly CustomPartOption<CustomServices>[]
   { key: 'glam', name: 'Square Boxes', description: 'No photos: each in a square box outlined in your ink, a soft Book in your colour' },
   // Owner, 2026-12-11: "add its services section to custom" (Maison's).
   { key: 'maison', name: 'Shop Menu', description: 'A photo card for each group, then each service on a fine line with a square Book' },
+  // Owner, 2026-12-19: the services of Glaze, Mosaic and After Dark.
+  { key: 'productCards', name: 'Product Cards', description: 'White product cards that swipe under your group tabs, a round + to book' },
+  { key: 'mosaic', name: 'Numbered Tiles', description: 'Two across, numbered, a small outlined Book' },
+  { key: 'fineArches', name: 'Fine Arches', description: 'Two across in arches drawn as fine outlines, an underlined Book' },
 ];
 
 export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
@@ -238,6 +248,11 @@ export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
   { key: 'newsprint', name: 'Newsprint', description: 'A fine frame and a dot screen' },
   // Owner, 2026-12-01: the Insert Cards mockup's prints, in Custom only.
   { key: 'prints', name: 'Prints', description: 'Small white-bordered prints, tilted by hand' },
+  // Owner, 2026-12-19: the portfolios of Glaze, Maison, Zebra and After Dark.
+  { key: 'moodboard', name: 'Moodboard', description: 'Pinned up at angles round a note, a tagged photo booking its look' },
+  { key: 'looks', name: 'Tall Looks', description: 'A row of tall photos to swipe, a tagged photo booking its look' },
+  { key: 'swipe', name: 'Swipe Row', description: 'One row of tall photos to swipe' },
+  { key: 'taped', name: 'Taped Prints', description: 'Two across as white-bordered prints held on by tape' },
 ];
 
 export type CustomPartKey = 'top' | 'surface' | 'headingStyle' | 'services' | 'photos' | 'policies';
@@ -456,6 +471,9 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   arc: { hero: 'arcTop', logo: 'circle', nameFontPickable: true, barePage: true, pagePattern: 'columns' },
   letterhead: { hero: 'letterhead', logo: 'circle', nameFontPickable: true, barePage: true },
   headline: { hero: 'headlineTop', logo: 'circle', nameFontPickable: true },
+  // Glaze's top is drawn straight on the page, as on Glaze, its name in
+  // Glaze's own glossy wordmark (the one top that doesn't take the name font).
+  glaze: { hero: 'glazeTop', logo: 'circle', barePage: true },
 };
 
 const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
@@ -463,7 +481,7 @@ const SURFACE_CARDS: Record<CustomSurface, PageCards> = {
 };
 
 const POLICY_LAYOUTS: Record<CustomPolicies, PagePolicies> = {
-  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions', squareBoxes: 'glamBoxes',
+  rows: 'rows', lines: 'hairline', side: 'loungeGrid', boxes: 'boxes', tiles: 'softTiles', discs: 'discTiles', notes: 'gentleNotes', open: 'accordion', questions: 'arcQuestions', squareBoxes: 'glamBoxes', plush: 'plushCells', table: 'mosaicTable',
 };
 
 /** The page switches each service layout sets: the layout, and the Book
@@ -489,6 +507,9 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   plans: { serviceLayout: 'arcPlans', buttonShape: 'arcPill' }, // Arc
   glam: { serviceLayout: 'glamRows', buttonShape: 'softBox' }, // Glam
   maison: { serviceLayout: 'maisonMenu', buttonShape: 'maisonBox' }, // Maison
+  productCards: { serviceLayout: 'glazeRail', buttonShape: 'glazePlus' }, // Glaze
+  mosaic: { serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox' },     // Mosaic
+  fineArches: { serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine' }, // After Dark
 };
 
 const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
@@ -499,6 +520,10 @@ const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
   pressed: { plateMarkPhotos: true },
   newsprint: { halftonePhotos: true },
   prints: { photoLayout: 'cardPrints' },  // the Insert Cards mockup
+  moodboard: { photoLayout: 'glazeBoard' }, // Glaze
+  looks: { photoLayout: 'maisonLooks' },    // Maison
+  swipe: { photoLayout: 'swipe' },          // Zebra
+  taped: { photoLayout: 'taped' },          // After Dark, Poster
 };
 
 /** Tops that sit in the middle of the page, so the headings sit there with them on an open page. */

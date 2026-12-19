@@ -133,9 +133,11 @@ describe('Custom page style', () => {
     expect(matchingLook(partsOf(withPart(DEFAULT_CUSTOM_CHOICES, 'photos', 'stamps')))).toBeNull();
   });
 
-  it('keeps the name in the Business Name Font on every top', () => {
+  it('keeps the name in the Business Name Font on every top but Glaze\'s', () => {
     for (const option of CUSTOM_PARTS.find(p => p.key === 'top')!.options) {
-      expect(heroUsesBrandFont(customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'top', option.key)))).toBe(true);
+      // Glaze's top is its glossy wordmark, drawn in its own type (heroes/GlazeHero).
+      const expected = option.key !== 'glaze';
+      expect(heroUsesBrandFont(customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'top', option.key)))).toBe(expected);
     }
   });
 });
@@ -423,5 +425,69 @@ describe('more of the page styles\' parts in Custom (owner, 2026-12-10)', () => 
     // Only the menu: the rest of Maison's page (its foot, facts, Book this look) stays on Maison.
     expect(style.maisonPage).toBeFalsy();
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});
+
+describe('Portfolios of Glaze, Maison, Zebra and After Dark, and Plush\'s policies, in Custom (owner, 2026-12-19)', () => {
+  it.each([
+    ['moodboard', 'glaze'],
+    ['looks', 'maison'],
+    ['swipe', 'zebra'],
+    ['taped', 'afterDark'],
+  ] as const)('the %s photos are %s\'s portfolio, and save', (photos, from) => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'photos', photos);
+    expect(choices.photos).toBe(photos);
+    expect(customPageStyle(choices).photoLayout).toBe(getPageStyle(from).photoLayout);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it('Boxed Cells are Plush\'s policies, its deposit among them, and save', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'policies', 'plush');
+    const style = customPageStyle(choices);
+    expect(style.policies).toBe(getPageStyle('plush').policies);
+    // Only the policies: the rest of Plush's page stays on Plush.
+    expect(style.plushPage).toBeFalsy();
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});
+
+describe('Glaze\'s top and services, Mosaic\'s table and services, and After Dark\'s services in Custom (owner, 2026-12-19)', () => {
+  it('the Glaze top is Glaze\'s own, on a bare page, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'glaze');
+    const style = customPageStyle(choices);
+    expect(style).toMatchObject({ hero: getPageStyle('glaze').hero, barePage: true });
+    // Only the top: the rest of Glaze's page stays on Glaze.
+    expect(style.glazePage).toBeFalsy();
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it.each([
+    ['productCards', 'glaze'],
+    ['mosaic', 'mosaic'],
+    ['fineArches', 'afterDark'],
+  ] as const)('the %s services are %s\'s, with its Book, and save', (services, from) => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'services', services);
+    const style = customPageStyle(choices);
+    expect(style.serviceLayout).toBe(getPageStyle(from).serviceLayout);
+    expect(style.buttonShape).toBe(getPageStyle(from).buttonShape);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+
+  it('Ruled Table is Mosaic\'s policies, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'policies', 'table');
+    const style = customPageStyle(choices);
+    expect(style.policies).toBe(getPageStyle('mosaic').policies);
+    expect(style.mosaicPage).toBeFalsy();
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});
+
+describe('Spa\'s treatments as Custom\'s Table (owner, 2026-12-19)', () => {
+  it('lays Spa\'s services out as Custom\'s Table, unnumbered', () => {
+    const table = customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'services', 'table'));
+    const spa = getPageStyle('spa');
+    expect(spa.serviceLayout).toBe(table.serviceLayout);
+    expect(spa.buttonShape).toBe(table.buttonShape);
+    expect(spa.numberedServices).toBe(false);
   });
 });
