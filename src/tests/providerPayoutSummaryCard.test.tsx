@@ -94,3 +94,29 @@ test('with a payout schedule, shows the next paydays and the bookings in the one
   fireEvent.press(ui.getByRole('button', { name: 'Your paydays. Open Payments.' }));
   expect(onOpenPayments).toHaveBeenCalledTimes(1);
 });
+
+describe('the first bank payout', () => {
+  const stripePayout = { id: 'po', amount: 1200, currency: 'gbp', status: 'paid', arrivalDate: 1791021600, created: 0, automatic: true };
+  const paydayShown = async (bankPayouts: unknown[]) => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 19, 14), doNotFake: ['nextTick', 'setImmediate'] });
+    (getPayoutSchedule as jest.Mock).mockResolvedValue({ interval: 'daily', weeklyDays: [], monthlyDays: [] });
+    (getProviderFinance as jest.Mock).mockResolvedValue({ connected: true, livemode: true, hasMore: false, available: [], pending: [], payouts: bankPayouts });
+    (getProviderPayouts as jest.Mock).mockResolvedValue([{
+      id: 'a', booking_id: 'b1', payout_amount: 1000, gross_amount: 1199, platform_fee: 199, currency: 'gbp', status: 'held',
+      created_at: new Date(2026, 11, 19, 13).toISOString(), release_after: new Date(2026, 11, 22, 13).toISOString(),
+      refundRequestOpen: false, bankDispute: null, booking: null,
+    }]);
+    const ui = render(<ProviderPayoutSummaryCard {...props} onOpenPayments={jest.fn()} />);
+    await waitFor(() => expect(ui.getByText('Your paydays')).toBeTruthy());
+    return ui.getByText(/^IN YOUR .+ PAYDAY$/).props['children'];
+  };
+  afterEach(() => jest.useRealTimers());
+
+  test('is expected a week after the money is sent when Stripe has never paid them', async () => {
+    expect(await paydayShown([])).toBe('IN YOUR TUE 29 DEC PAYDAY');
+  });
+
+  test('is behind a provider Stripe has already paid', async () => {
+    expect(await paydayShown([stripePayout])).toBe('IN YOUR WED 23 DEC PAYDAY');
+  });
+});

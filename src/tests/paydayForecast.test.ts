@@ -39,6 +39,46 @@ describe('payday forecast', () => {
     expect(nextPayday(at(2026, 11, 18), { interval: 'manual', weeklyDays: [], monthlyDays: [] })).toBeNull();
   });
 
+  it('does not count a bank holiday as a working day', () => {
+    // Christmas Day is Fri 25 Dec 2026 and Boxing Day is taken on Mon 28.
+    expect(day(addWorkingDays(at(2026, 12, 23), 3))).toBe('2026-12-30'); // Thu 24, Tue 29, Wed 30
+  });
+
+  it('moves a payday the banks are closed on to the next working day', () => {
+    const daily: PayoutSchedule = { interval: 'daily', weeklyDays: [], monthlyDays: [] };
+    expect(day(nextPayday(at(2026, 12, 25), daily))).toBe('2026-12-29');
+    expect(day(nextPayday(at(2026, 12, 24), weeklyMonday))).toBe('2026-12-29');
+    const first: PayoutSchedule = { interval: 'monthly', weeklyDays: [], monthlyDays: [1] };
+    expect(day(nextPayday(at(2026, 12, 24), first))).toBe('2027-1-4'); // New Year's Day is a Friday
+    expect(day(nextPayday(at(2027, 4, 20), first))).toBe('2027-5-4'); // Sat 1 May, then the early May holiday
+  });
+
+  describe("a provider's first bank payout", () => {
+    const daily: PayoutSchedule = { interval: 'daily', weeklyDays: [], monthlyDays: [] };
+    // Paid Sat 19 Dec for a Mon 21 Dec appointment, so released Tue 22 Dec.
+    const deposit = payout({ created_at: at(2026, 12, 19).toISOString(), release_after: at(2026, 12, 22, 13).toISOString() });
+    const forecast = (over: Partial<Parameters<typeof upcomingPaydays>[0]>) =>
+      upcomingPaydays({ now: at(2026, 12, 19), schedule: daily, tips: [], payouts: [deposit], ...over }).map(d => d.key);
+
+    it('waits a week after the first money reaches their Stripe account', () => {
+      expect(forecast({ awaitingFirstPayout: true })).toEqual(['2026-12-29']);
+    });
+
+    it('does not hold up a provider Stripe has paid before', () => {
+      expect(forecast({ awaitingFirstPayout: false })).toEqual(['2026-12-23']);
+    });
+
+    it('counts the week from the first payment sent, not from each one', () => {
+      const sent = payout({ id: 'sent', status: 'transferred', created_at: at(2026, 12, 1).toISOString(), release_after: at(2026, 12, 3).toISOString() });
+      expect(forecast({ awaitingFirstPayout: true, payouts: [sent, deposit] })).toContain('2026-12-23');
+    });
+
+    it('ignores a payment that is stuck, as it may never be sent', () => {
+      const stuck = payout({ id: 'stuck', refundRequestOpen: true, created_at: at(2026, 12, 1).toISOString(), release_after: at(2026, 12, 3).toISOString() });
+      expect(forecast({ awaitingFirstPayout: true, payouts: [stuck, deposit] })).toEqual(['2026-12-29']);
+    });
+  });
+
   it('groups payments and tips by payday, soonest first, leaving out what has gone or is stuck', () => {
     const tips: ProviderTipEarning[] = [{
       id: 't1', bookingId: 'b1', amountPence: 500, payoutPence: 500, payoutStatus: 'held',
