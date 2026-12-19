@@ -72,6 +72,8 @@ const INLINE_PORTFOLIO_LIMIT = 6;
 /** The feature grid (Ledger) holds five: one big, four small. */
 const FEATURE_PHOTO_LIMIT = 5;
 const PORTFOLIO_WALL_LIMIT = 3;
+/** A row that swipes holds every photo but shows about two at a time. */
+const SWIPE_GLANCE_LIMIT = 2;
 /** Capsule's skyline: two rows of four capsules. */
 const CAPSULE_PHOTO_LIMIT = 8;
 /** Each capsule's shape (width ÷ height) in turn, so the tops step up and
@@ -1793,12 +1795,20 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   );
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
-  const inlineLimit = glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  const seeAll = !swipe && !spotlightRail && !maisonLooks && !tonalLooks && !reelStrip && items.length > inlineLimit ? (
-    <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10}>
+  // Rows that swipe hold every photo, but reaching the last one is a lot of
+  // swiping, so they get See all too (owner, 2026-12-19).
+  const swipes = swipe || spotlightRail || maisonLooks || tonalLooks || reelStrip;
+  const inlineLimit = swipes ? SWIPE_GLANCE_LIMIT : glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
+  // Reel's and Zebra's titles are centred across the whole row.
+  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript";
+  const seeAll = items.length > inlineLimit ? (
+    <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10} accessibilityRole="button">
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
   ) : null;
+
+  // Beside a centred title the link would push it off centre, so it goes under the photos.
+  const seeAllUnder = centredTitle && !framed && !arcPhotos && !tonalLooks && !glazeBoard;
 
   const openFromModal = (index: number) => {
     setShowAll(false);
@@ -1818,14 +1828,14 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             testID="portfolio-styled-heading"
             // Outline's boxed title takes the row and centres in it, so it's
             // never squeezed beside "See all".
-            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, (palette.pageStyle.heading === "reelPair" || palette.pageStyle.heading === "zebraScript") && styles.portfolioReelHeading]}
+            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, centredTitle && styles.portfolioReelHeading]}
           >
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
         ) : (
           <Text style={[styles.plainTitle, { color: pageInk.text }]}>{tr('discover.profile.portfolio')}</Text>
         )}
-        {seeAll}
+        {seeAllUnder ? null : seeAll}
       </View>
       )}
       {(() => {
@@ -1863,6 +1873,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
           colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background) : tonalColours("#67645E", "#FFFFFF")}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
           onInstagram={tonal?.onInstagram}
+          onSeeAll={seeAll ? () => setShowAll(true) : undefined}
         />
       ) : maisonLooks ? (
         <MaisonLooks
@@ -2169,6 +2180,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         <SectionFrame section="portfolio" palette={palette} headingRight={seeAll}>{body}</SectionFrame>
       ) : body;
       })()}
+      {seeAllUnder && seeAll ? <View style={styles.seeAllUnder}>{seeAll}</View> : null}
 
       <Modal visible={showAll} animationType="slide" onRequestClose={() => setShowAll(false)}>
         {/* Own provider on a phone (a Modal is its own native surface); the page's own on the web. See ModalSafeAreaProvider. */}
@@ -2408,9 +2420,12 @@ const styles = StyleSheet.create({
   portfolioStyledHeading: { flexShrink: 1, paddingTop: 16 },
   // Outline: a small gap between the boxed title and the photos (owner, 2026-12-08).
   portfolioTabHeading: { flexGrow: 1, marginBottom: 12 },
-  // Reel: centred like its other titles; the strip of film swipes, so no See all beside it.
+  // Reel and Zebra: centred like their other titles, with See all under the photos instead of beside.
   portfolioReelHeading: { flexGrow: 1 },
   portfolioSeeAll: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12 },
+  // The space under it keeps it tappable: the next section's script title
+  // (Reel's About) has a tall line box that reaches up over this one.
+  seeAllUnder: { alignItems: "center", marginTop: 14, marginBottom: 18 },
   portfolioLoadError: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, marginTop: 10, marginBottom: 8 },
   columns: { flexDirection: "row", gap: COLUMN_GAP },
   // Posy: three arched photos to a row. A corner radius past half the side is
