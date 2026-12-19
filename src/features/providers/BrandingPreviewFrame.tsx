@@ -7,7 +7,7 @@
  * settings; nothing here saves.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, FlatList, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -94,7 +94,9 @@ export function BrandingPreviewFrame({
   }, [optionsOpen, drawer]);
 
   const barHeight = PREVIEW_BAR_HEIGHT + insets.bottom;
-  const drawerHeight = Math.round(screenHeight * 0.62);
+  // Up, it leaves the top half of the page in view (owner, 2026-12-19: "a
+  // little lower" than the 62% it opened to).
+  const drawerHeight = Math.round(screenHeight * 0.52);
   const railTop = insets.top + 64;
   const railBottom = barHeight + 12;
   const railViewport = screenHeight - railTop - railBottom;
@@ -163,6 +165,21 @@ export function BrandingPreviewFrame({
   return (
     <View style={previewStyles.root}>
       {children}
+      {/* With the drawer up, a tap anywhere on the page puts it back down
+          (owner, 2026-12-19). Clear, so the page still shows each change;
+          under the close button, which still closes the Preview. */}
+      {optionsOpen && !renderBar ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setOptionsOpen(false);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={tr('providerProfile.ui.previewOptionsDown')}
+          testID="preview-options-scrim"
+        />
+      ) : null}
       <TouchableOpacity
         style={[previewStyles.close, { top: insets.top + 10 }]}
         onPress={() => {

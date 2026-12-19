@@ -319,6 +319,9 @@ export interface DbProvider {
   /** Branding → Layout: the provider's own names for their page sections
    *  (features/providers/page/sectionTitles.ts). NULL keeps the style's headings. */
   section_titles?: Record<string, string> | null;
+  /** Preview → Options: portfolio ids picked for each photo spot below the
+   *  top (features/providers/page/pagePhotoPicks.ts). NULL fills them as usual. */
+  page_photo_picks?: Record<string, string[]> | null;
   profile_theme: string | null; // preset key from src/constants/providerThemes.ts ('app', 'blush', …)
   brand_font: string | null; // key from src/constants/providerFonts.ts; null = Prata
   phone: string | null;
@@ -1101,6 +1104,7 @@ export type ProviderWithServices = Pick<
   | "profile_theme"
   | "section_order"
   | "section_titles"
+  | "page_photo_picks"
   | "brand_font"
   | "phone"
   | "email"
