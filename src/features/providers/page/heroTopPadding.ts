@@ -4,6 +4,11 @@ import type { PageHero } from "../../../constants/pageStyles";
  *  most phones, with a centred logo or name in the gap between them. */
 export const HERO_TOP_PADDING = 100;
 
+/** Where every page's top starts on the website, which has no status bar and
+ *  no buttons over it (owner, 2026-12-19: "web doesn't have to start too low,
+ *  they can go higher for all designs"). */
+export const WEB_HERO_TOP_PADDING = 28;
+
 /** How far under the back, bookmark and share buttons a top that reaches them starts. */
 export const HERO_GAP_UNDER_BUTTONS = 16;
 
@@ -61,7 +66,8 @@ const TOPS_THAT_REACH_THE_BUTTONS: ReadonlySet<PageHero> = new Set<PageHero>([
  *
  * `headerBottom` is where the app's back, bookmark and share buttons end,
  * measured from the top of the screen; leave it out where nothing sits over
- * the page (the website, Branding's preview, the owner's own preview).
+ * the page (the website, Branding's preview, the owner's own preview). On
+ * the website (`onWebsite`) every top starts higher, as nothing is over it.
  * Only a top that reaches the buttons moves, and only by what the phone
  * needs, so a small-notch phone keeps the usual start.
  */
@@ -69,7 +75,9 @@ export function heroTopPadding(
   hero: PageHero,
   hasHeroPhotos: boolean,
   headerBottom: number | undefined,
+  onWebsite = false,
 ): number {
+  if (onWebsite) return WEB_HERO_TOP_PADDING;
   if (headerBottom === undefined) return HERO_TOP_PADDING;
   // Pinboard opens on its pins (full width, 12pt down) only when it has photos.
   const reaches = TOPS_THAT_REACH_THE_BUTTONS.has(hero) || (hero === "pinboardHeader" && hasHeroPhotos);

@@ -78,6 +78,8 @@ export interface ProviderPageHeroProps {
    *  the screen, so a top that reaches them starts under them. Left out
    *  where nothing sits over the page (the website, the owner's preview). */
   headerBottom?: number | undefined;
+  /** The website: nothing over the page, so the top starts higher. */
+  onWebsite?: boolean;
   /** Recommend's badge on the logo, when the viewer has one to show. */
   recommendHeart: ReturnType<typeof useProviderRecommend>["heart"];
   /** The bell beside the availability pill. */
@@ -119,6 +121,7 @@ function ProviderPageHeroInner({
   isLinkOnly,
   takingBookings = true,
   headerBottom,
+  onWebsite = false,
   recommendHeart,
   bell,
   showRating = true,
@@ -201,7 +204,7 @@ function ProviderPageHeroInner({
       }
     : null), [glazeService, glazeSlot, heroPhotoUris, onBookNow]);
 
-  const topPadding = heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom);
+  const topPadding = heroTopPadding(pageStyle.hero, heroPhotoUris.length > 0, headerBottom, onWebsite);
   // Blush: its block of colour runs up to the top of the screen, under the
   // status bar and the buttons, rather than floating as a box below a strip
   // of page (owner, 2026-12-14: "the top section should extend so not be like
