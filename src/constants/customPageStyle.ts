@@ -95,7 +95,7 @@ export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'a
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table';
 export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches';
-export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped';
+export type CustomPhotos = 'plain' | 'rounded' | 'stamps' | 'pinned' | 'pressed' | 'newsprint' | 'prints' | 'moodboard' | 'looks' | 'swipe' | 'taped' | 'paperClips';
 
 /** One way a part of the page can look: what the provider sees, and the page switch it sets. */
 export interface CustomPartOption<K extends string> {
@@ -253,6 +253,8 @@ export const CUSTOM_PHOTO_LAYOUTS: readonly CustomPartOption<CustomPhotos>[] = [
   { key: 'looks', name: 'Tall Looks', description: 'A row of tall photos to swipe, a tagged photo booking its look' },
   { key: 'swipe', name: 'Swipe Row', description: 'One row of tall photos to swipe' },
   { key: 'taped', name: 'Taped Prints', description: 'Two across as white-bordered prints held on by tape' },
+  // Owner, 2026-12-19: from an Instagram post of hair close-ups, in Custom only.
+  { key: 'paperClips', name: 'Paper Clips', description: 'Two across with space around them, each held by a silver paperclip' },
 ];
 
 export type CustomPartKey = 'top' | 'surface' | 'headingStyle' | 'services' | 'photos' | 'policies';
@@ -524,6 +526,7 @@ const PHOTO_SWITCHES: Record<CustomPhotos, Partial<PageStyle>> = {
   looks: { photoLayout: 'maisonLooks' },    // Maison
   swipe: { photoLayout: 'swipe' },          // Zebra
   taped: { photoLayout: 'taped' },          // After Dark, Poster
+  paperClips: { photoLayout: 'paperClips' },
 };
 
 /** Tops that sit in the middle of the page, so the headings sit there with them on an open page. */

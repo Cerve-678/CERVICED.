@@ -23,6 +23,7 @@ import { BlurTiles, BLUR_TILE_LIMIT } from "./heroes/BlurHero";
 import type { DbPortfolioItem } from "../../types/database";
 import type { ProviderReviewItem } from "./reviewPresentation";
 import { HalftoneScreen } from "./heroes/GazetteHero";
+import { PaperClip, paperClipHeight } from "./PaperClip";
 import { BulldogClip, CALLING_CARD_PAPER } from "./heroes/CallingCardHero";
 import {
   PageSection,
@@ -85,6 +86,11 @@ const POLAROID_TILTS = ["-4deg", "3deg", "-2deg", "2.5deg", "-3deg", "1.5deg"] a
 /** Custom's Prints: a gentler hand than the polaroids. */
 const PRINT_TILTS = ["-2.5deg", "2deg", "1.5deg", "-2deg"] as const;
 const COLUMN_GAP = 12;
+/** Custom's Paper Clips: each photo's share of the row, and its clip's width.
+ *  About a third of the clip stands above the photo. */
+const CLIP_PHOTO_SHARE = "41%";
+const PAPER_CLIP_WIDTH = 18;
+const PAPER_CLIP_ABOVE = Math.round(paperClipHeight(PAPER_CLIP_WIDTH) * 0.35);
 
 type SectionPalette = PageStylePalette;
 
@@ -1752,6 +1758,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const polaroids = palette.pageStyle?.photoLayout === "polaroids";
   // Custom's Prints: two across, an even white border and a fine inner rule, tilted by hand.
   const cardPrints = palette.pageStyle?.photoLayout === "cardPrints";
+  // Custom's Paper Clips: two across with room round them, a silver paperclip on each.
+  const paperClips = palette.pageStyle?.photoLayout === "paperClips";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";
@@ -2060,6 +2068,25 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               {items.slice(3, 5).map((item, i) => featureTile(item, i + 3, styles.featureSmall))}
             </View>
           ) : null}
+        </View>
+      ) : paperClips ? (
+        <View style={styles.paperClipGrid}>
+          {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={styles.paperClipTile}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
+            >
+              <View style={[styles.paperClipPhoto, { backgroundColor: palette.separator }]}>
+                <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+              </View>
+              <PaperClip width={PAPER_CLIP_WIDTH} style={styles.paperClip} />
+            </TouchableOpacity>
+          ))}
         </View>
       ) : cardPrints ? (
         <View style={styles.printGrid}>
@@ -2443,6 +2470,12 @@ const styles = StyleSheet.create({
   featureBig: { flex: 1, height: 236 },
   featureOnly: { flex: 1, height: 300 },
   featureSmall: { flex: 1, height: 115 },
+  // Custom's Paper Clips: the space round each photo is the look, so the
+  // clips have the gap above their photo to stand in.
+  paperClipGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-around", rowGap: 18 },
+  paperClipTile: { width: CLIP_PHOTO_SHARE, paddingTop: PAPER_CLIP_ABOVE },
+  paperClipPhoto: { width: "100%", aspectRatio: 0.95, overflow: "hidden" },
+  paperClip: { position: "absolute", top: 0, right: "9%" },
   portfolioWall: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 8 },
   portfolioWallTile: { flex: 1, height: 164, borderRadius: 10, overflow: "hidden" },
   portfolioWallMiddle: { height: 204 },
