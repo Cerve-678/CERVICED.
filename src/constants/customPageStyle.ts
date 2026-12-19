@@ -508,7 +508,7 @@ const SERVICE_SWITCHES: Record<CustomServices, Partial<PageStyle>> = {
   glam: { serviceLayout: 'glamRows', buttonShape: 'softBox' }, // Glam
   maison: { serviceLayout: 'maisonMenu', buttonShape: 'maisonBox' }, // Maison
   productCards: { serviceLayout: 'glazeRail', buttonShape: 'glazePlus' }, // Glaze
-  mosaic: { serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox' },     // Mosaic
+  mosaic: { serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', numberedServices: true }, // Mosaic, numbered as there
   fineArches: { serviceLayout: 'afterDarkArches', buttonShape: 'afterDarkLine' }, // After Dark
 };
 
