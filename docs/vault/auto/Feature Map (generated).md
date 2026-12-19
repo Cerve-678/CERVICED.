@@ -108,7 +108,7 @@ Curated: [[Payments]] · **289 files**
 - … +259 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **574 files**
+Curated: [[Booking Flow]] · **575 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(608)_
@@ -139,10 +139,10 @@ Curated: [[Booking Flow]] · **574 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +544 more
+- … +545 more
 
 ## Notifications
-Curated: [[Notifications]] · **276 files**
+Curated: [[Notifications]] · **277 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **276 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +246 more
+- … +247 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **137 files**
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **299 files**
 - … +269 more
 
 ## Becca / AI
-Curated: [[Services]] · **106 files**
+Curated: [[Services]] · **107 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(67)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **106 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- … +76 more
+- … +77 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **151 files**
