@@ -124,6 +124,9 @@ import { createServiceDraft, upsertServiceInList } from '../../features/provider
 import { serviceTypeOptionsFor, type ServiceTypeKey } from '../../constants/serviceTypes';
 import { fillProfileFromSignup } from '../../features/provider-registration/signupAnswers';
 import {
+  keepUnpublishedServices, readUnpublishedServices, unpublishedServicesOf, withUnpublishedServices,
+} from '../../features/provider-registration/unpublishedServices';
+import {
   applyRuleToServices,
   defaultAddOnKeysForCategory,
   mergeAddOns,
@@ -1100,6 +1103,39 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
   const [durationOpen, setDurationOpen] = useState(false);
   const [openBuffer, setOpenBuffer] = useState<'before' | 'after' | null>(null);
 
+  // Closing with something typed or changed asks first. Compared with how the
+  // form looked once it had opened, so a template's own details and the tags
+  // suggested from its name don't count as the provider's changes.
+  const formNow = JSON.stringify([
+    name, price, duration, bufferBefore, bufferAfter, description, images, addOnKeys, pendingAddOns,
+    selectedTags, selectedTechniques, selectedOutcomes, selectedOccasions, trendNames, trendInput.trim(),
+    serviceType, audiences, isPregnancySafe, patchTestRequired, minAge, contraindications,
+    contraindicationInput.trim(), aftercareNotes, skinTonesSuitable, hairTypesSuitable,
+  ]);
+  const [timesOpened, setTimesOpened] = useState(0);
+  const formWhenOpenedRef = useRef(formNow);
+  useEffect(() => {
+    formWhenOpenedRef.current = formNow;
+    // Only when the form has just been reseeded, never as it's typed in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timesOpened]);
+  // The sheet's own dialog: on iOS one shown by the screen behind can't
+  // appear over this Modal.
+  const { showConfirm: askBeforeClosing, DialogHost: SheetDialogHost } = useAppDialog();
+  const requestClose = () => {
+    if (savingDraft) return;
+    if (formNow === formWhenOpenedRef.current) { onClose(); return; }
+    Keyboard.dismiss();
+    askBeforeClosing(
+      tr('providerSetup.service.closeUnsavedTitle'),
+      tr('providerSetup.service.closeUnsavedBody'),
+      [
+        { text: tr('providerSetup.service.keepEditing'), style: 'cancel' },
+        { text: tr('common.close'), style: 'destructive', onPress: onClose },
+      ],
+    );
+  };
+
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   // Measured Y position of each input group, captured via onLayout — lets
   // focus scroll precisely to just above the field instead of always
@@ -1184,6 +1220,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
     setError(null);
     setDurationOpen(false);
     setOpenBuffer(null);
+    setTimesOpened(count => count + 1);
     // Reseeds once per service opened. applySuggestions is a new function
     // every render and isEditing arrives with `service`; listing them would
     // wipe the form on every keystroke.
@@ -1408,7 +1445,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => { if (!savingDraft) onClose(); }}>
+    <Modal visible={visible} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={requestClose}>
       <KeyboardDismissView style={styles.modalOverlay}>
         {/* Tap the strip above the sheet to dismiss. Rendered first so the
             sheet paints over it, and absolute so it doesn't take part in the
@@ -1417,7 +1454,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
         <TouchableOpacity
           style={StyleSheet.absoluteFill}
           activeOpacity={1}
-          onPress={() => { if (!savingDraft) { tapLight(); onClose(); } }}
+          onPress={() => { if (!savingDraft) { tapLight(); requestClose(); } }}
           accessibilityRole="button"
           accessibilityLabel={tr('providerSetup.service.closeWithoutSaving')}
         />
@@ -1443,7 +1480,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={() => { if (!savingDraft) { tapLight(); onClose(); } }}
+                onPress={() => { if (!savingDraft) { tapLight(); requestClose(); } }}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel={tr('common.close')}
@@ -1899,6 +1936,7 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
         onCancel={nextCrop}
         onDone={uri => { setImages(prev => [...prev, { uri, fit: 'cover' }]); nextCrop(); }}
       />
+      <SheetDialogHost />
     </Modal>
   );
 };
@@ -3137,12 +3175,27 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   }, [providerData.categories]);
   // Services that exist only on this screen: a service's own Save writes it
   // straight away once the profile is published, so these are the ones from
-  // first-time setup (or a save that failed). Leaving warns about them.
+  // first-time setup, or a publish that failed partway.
   const unsavedServiceCount = useMemo(
     () => Object.values(providerData.categories).reduce(
       (n, list) => n + list.filter(svc => svc && !svc.dbId).length, 0),
     [providerData.categories],
   );
+  // Those services are kept on this phone as they change, so leaving setup or
+  // the phone closing the app doesn't lose them. Starts once the load has
+  // read the last copy (before that, an empty form would wipe it) and stops
+  // when a publish has saved them all.
+  const [keepingServicesFor, setKeepingServicesFor] = useState<string | null>(null);
+  const servicesKeptRef = useRef(false);
+  const { categories, categoryDescriptions, categoryServiceTypes, addOnLibrary } = providerData;
+  useEffect(() => {
+    if (!keepingServicesFor) return;
+    const unpublished = unpublishedServicesOf({
+      categories, categoryDescriptions, categoryServiceTypes, ...(addOnLibrary ? { addOnLibrary } : {}),
+    });
+    void keepUnpublishedServices(keepingServicesFor, unpublished)
+      .then(kept => { servicesKeptRef.current = kept; });
+  }, [keepingServicesFor, categories, categoryDescriptions, categoryServiceTypes, addOnLibrary]);
   // Services put back for the provider that still need a price and time.
   const attentionCategories = useMemo(
     () => Object.entries(providerData.categories)
@@ -3316,10 +3369,16 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
         );
       })
       .finally(() => {
-        loadProviderFromSupabase(userId)
-          .then(data => {
+        Promise.all([loadProviderFromSupabase(userId), readUnpublishedServices(userId)])
+          .then(([data, kept]) => {
             if (cancelled) return;
             if (data) {
+              // Left over from a publish that created the profile but failed
+              // before its services. The edited lists win at Publish, so any
+              // already touched needs its missing services too.
+              const edited = editedServiceCategoriesRef.current;
+              const withKept = withUnpublishedServices({ ...data, categories: { ...data.categories, ...edited } }, kept);
+              for (const name of Object.keys(edited)) edited[name] = withKept.categories[name] ?? [];
               setProviderData(prev => {
                 const categories = { ...data.categories };
                 const categoryDescriptions = { ...data.categoryDescriptions };
@@ -3333,7 +3392,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
                   categoryDescriptions[newName] = prev.categoryDescriptions[newName] ?? '';
                   categoryServiceTypes[newName] = prev.categoryServiceTypes[newName] ?? data.providerService;
                 }
-                return {
+                return withUnpublishedServices({
                   ...data,
                   categories: { ...categories, ...editedServiceCategoriesRef.current },
                   categoryDescriptions,
@@ -3341,8 +3400,9 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
                   addOnLibrary: renamedCategoryKeysRef.current.size
                     ? prev.addOnLibrary ?? data.addOnLibrary ?? []
                     : data.addOnLibrary ?? [],
-                };
+                }, kept);
               });
+              setKeepingServicesFor(userId);
               setIsEditMode(true);
               // Being in edit mode means this profile was published, which
               // required agreeing. Seed the real state rather than faking a
@@ -3385,6 +3445,12 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               }
               return;
             }
+            // Services typed on an earlier visit to setup, never published.
+            if (kept) {
+              setProviderData(prev => withUnpublishedServices(prev, kept));
+              setSelectedCategory(current => current || (Object.keys(kept.categories)[0] ?? ''));
+            }
+            setKeepingServicesFor(userId);
             // No providers row yet — this is the first save. Prefill from
             // what the 5-step signup already collected (users table) instead
             // of starting blank, so the provider isn't retyping their own
@@ -4096,6 +4162,12 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
         Array.from(knownServiceIdsRef.current),
       );
       leavingAfterPublishRef.current = true;
+      // Only a copy this screen has put back is safe to clear: one it never
+      // read may hold services that weren't in this publish.
+      if (keepingServicesFor) {
+        setKeepingServicesFor(null);
+        void keepUnpublishedServices(keepingServicesFor, null);
+      }
       releaseDayEditedRef.current = false;
       releaseTimeEditedRef.current = false;
       // First save only: the providers row now exists, so the specialities
@@ -4144,7 +4216,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [providerData, user, policies, policiesLoaded, policiesOnFile, signupSpecialties, ownTerms, ownTermsLoaded, navigation, isEditMode, termsAccepted, isLinkOnly]);
+  }, [providerData, user, policies, policiesLoaded, policiesOnFile, signupSpecialties, ownTerms, ownTermsLoaded, navigation, isEditMode, termsAccepted, isLinkOnly, keepingServicesFor]);
 
   // The pager owns swipe tracking; this callback is the single imperative
   // entry point used by timeline tabs, Next buttons and validation shortcuts.
@@ -4187,12 +4259,13 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     );
   }, [isLoadingProvider, attentionCategories, showConfirm, goToSection]);
 
-  // Leaving with services that exist only on this screen would lose them
-  // (first-time setup, or a save that failed). Covers the ← button, the
-  // swipe back and Android's back alike.
+  // Leaving with services that exist only on this screen would lose them.
+  // That's when the copy on the phone couldn't be made: with one, they're
+  // back next time, so there's nothing to warn about. Covers the ← button,
+  // the swipe back and Android's back alike.
   useEffect(() => {
     return navigation.addListener('beforeRemove', event => {
-      if (leavingAfterPublishRef.current || unsavedServiceCount === 0) return;
+      if (leavingAfterPublishRef.current || unsavedServiceCount === 0 || servicesKeptRef.current) return;
       event.preventDefault();
       showConfirm(
         tr('providerSetup.unsavedServices.title'),
