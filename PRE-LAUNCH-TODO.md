@@ -1647,3 +1647,95 @@ Close the ones that have been overtaken rather than leaving them open.
 | #767 | 2026-11-25 | feat(becca): understand the everyday ways people ask for everything she can already do |
 | #779 | 2026-11-25 | refactor(search): hide the bottom nav on Search the same way every other single screen does |
 | #855 | 2026-11-30 | fix(booking): deposit button shows the booking's price when the deposit is bigger |
+
+## 37. Weekly audit findings - availability, scheduling and search (2026-12-07)
+
+Area picked: ISO week 50, 50 mod 8 = 2, so availability, Scheduling settings and
+the slot pickers. Checked against the app code and, read-only, the live
+database (`enforce_booking_bookability`, `provider_last_bookable_date`,
+`get_services_open_within`, `provider_schedule_is_closed`). Nothing here was
+already listed above or in the open `audit(` PRs (#706, #566). None of it
+moves money. If another audit PR also adds a section 37 or 36, renumber.
+
+### 37a. The booking gate reads "now" as UTC, so from late March it is an hour out
+**What's wrong:** `enforce_booking_bookability` compares UK clock times with
+the database's own clock, which is set to UTC (checked live: `TimeZone` = UTC).
+From the last Sunday of March to the last Sunday of October the UK is an hour
+ahead of UTC, so every one of these checks is an hour wrong:
+- "That time has already passed today" uses `CURRENT_DATE` and `LOCALTIME`
+  (UTC). In summer a time up to an hour ago still passes.
+- Minimum notice uses `(booking_date + booking_time) < now() + notice`. The
+  left side is UK wall time, the right side is a UTC instant. In summer the
+  gate asks for one hour less notice than the provider set.
+- `provider_last_bookable_date` uses `CURRENT_DATE + booking_window_days`, the
+  UTC date. Between midnight and 1am UK in summer it is still yesterday.
+
+**Where:** live `enforce_booking_bookability` (the `CURRENT_DATE`, `LOCALTIME`
+and `now() + make_interval(...)` lines) and live `provider_last_bookable_date`
+(the rolling-window branch). Its sibling `get_services_open_within` already
+uses `now() AT TIME ZONE 'Europe/London'`, and so does the app, so only the gate
+disagrees. Same family as 36b, but on the path every booking goes through.
+
+**Scenario (BST):** it is 14:30 UK. A client holds a cart slot for 13:45 today
+for a provider with no notice. The gate compares 13:45 with `LOCALTIME` 13:30 UTC
+and lets it through. A provider with 2 hours' notice would get a 15:45 booking
+accepted at 14:30 UK, only 1h15m ahead.
+
+**Who:** providers (bookings they didn't allow for) and clients (a booking that
+has already started). The app's own picker uses the real clock and hides these
+times, so it only shows when something stale or a direct call reaches the gate.
+Correct today (GMT); wrong from late March 2027.
+
+**Suggested fix:** use `(now() AT TIME ZONE 'Europe/London')` for the date,
+time and notice comparisons, as `get_services_open_within` does. How sure: high
+on the code, effect only during BST.
+
+### 37b. The cart's last-minute re-check ignores the booking window and a closed schedule
+**What's wrong:** `AvailabilityService.isSlotAvailable` is the re-check run on
+every cart item before paying and again to find which card to flag if the hold
+fails. It checks elapsed time, notice, latest start, working hours and busy
+times. It does not check how far ahead the provider lets clients book, or
+whether they have closed their schedule. The calendar and the server do check
+both. The comment above `checkNoticeWindow` says why a re-check exists: so a
+stale item isn't "only rejected by the trigger mid-hold, with no way for the
+client to tell which appointment was at fault". Notice got that fix; these two
+did not.
+
+**Where:** `src/services/AvailabilityService.ts:1213-1305` (`isSlotAvailable`;
+no `isBeyondHorizon` or closed check), used by `validateCartBookings` and
+`identifyCartConflicts` in `CartScreen.tsx`. Server side:
+`enforce_booking_bookability` raises "outside this provider's booking window"
+and "not taking bookings right now".
+
+**Scenario:** a client leaves a slot 5 weeks out in the cart. The provider
+shortens their window to 4 weeks, or closes their schedule. At checkout the
+re-check says all is well, the hold fails, and the client gets the database's
+message but no cart card is marked, so they have to guess which one to change.
+
+**Who:** clients. The booking is still refused, so no wrong booking happens.
+
+**Suggested fix:** in `isSlotAvailable`, add `isBeyondHorizon` (unless the
+emergency opt-in applies) and a closed-schedule check through the existing
+`provider_is_taking_bookings` call. How sure: high on the code; the effect is
+the missing card flag.
+
+### 37c. Slot pickers compare against the phone's time zone, not the UK clock
+**What's wrong:** the picker decides which of today's times have gone, and
+which are inside the notice period, by building each slot as "midnight on the
+phone's clock + minutes" (`slotStartMs`, `checkElapsed`). Booking times are UK
+clock times. `bookingHorizon.ts` already says the UK rule must hold "wherever
+the phone is" and has `ukWallToInstant` for it, but the slot code doesn't use
+it.
+
+**Where:** `src/services/AvailabilityService.ts:340-345`, `:630-644`, used at
+`:780`, `:1096` and `:1677`; same shape in `src/features/cart/presentation.ts:49`.
+
+**Scenario:** a UK client on holiday in New York (phone 5 hours behind). At
+12:00 UK their phone says 07:00, so a 10:00 UK slot looks like three hours in
+the future and is offered. The gate then refuses it. The reverse way round hides
+slots that are still bookable.
+
+**Who:** clients travelling or with a phone clock set away from the UK.
+
+**Suggested fix:** build slot instants with `ukWallToInstant(date, time)` in
+these helpers. How sure: high on the code; limited to phones not on UK time.
