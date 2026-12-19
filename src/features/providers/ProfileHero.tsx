@@ -1130,7 +1130,8 @@ function ProfileHeroLayoutBody({
       // Heritage: their name curved round the top of a dotted seal, the logo
       // in the middle, and what they do with their area under it.
       const curveName = cased(name, "upper");
-      const curveSize = Math.max(9, Math.min(17, (290 / Math.max(curveName.length, 1) - 3) / 0.72));
+      // 0.8 of the size a letter: Cinzel's capitals run from 0.6 to 0.97.
+      const curveSize = Math.max(7, Math.min(17, (290 / Math.max(curveName.length, 1) - 3) / 0.8));
       const phrase = kickerPhrase(kicker);
       return (
         <View style={[layout.infoCenter, layout.sealTop]}>
@@ -2482,8 +2483,8 @@ function CurvedCaption({ text, color, width }: { text: string; color: string; wi
       <Defs>
         <Path id={id} d={`M10 ${r * 0.62 + r * 0.6} A${r} ${r} 0 0 1 ${width - 10} ${r * 0.62 + r * 0.6}`} fill="none" />
       </Defs>
-      <SvgText fill={color} fontSize={9.5} letterSpacing={2.2} fontFamily="Jura-VariableFont_wght" fontWeight="700">
-        <TextPath href={`#${id}`} startOffset="50%" textAnchor="middle">
+      <SvgText fill={color} fontSize={9.5} letterSpacing={2.2} fontFamily="Jura-VariableFont_wght" fontWeight="700" textAnchor="middle">
+        <TextPath href={`#${id}`} startOffset="50%">
           {text.toUpperCase()}
         </TextPath>
       </SvgText>
@@ -2520,8 +2521,10 @@ function SealRing({
       <Defs>
         <Path id={`sealTop${id}`} d="M14 110A96 96 0 0 1 206 110" fill="none" />
       </Defs>
-      <SvgText fill={text} fontSize={size} letterSpacing={3} fontFamily={font}>
-        <TextPath href={`#sealTop${id}`} startOffset="50%" textAnchor="middle">{name}</TextPath>
+      {/* The anchor has to be on the text: a phone ignores it on a TextPath, so
+          the name began at the top of the ring and ran out halfway through. */}
+      <SvgText fill={text} fontSize={size} letterSpacing={3} fontFamily={font} textAnchor="middle">
+        <TextPath href={`#sealTop${id}`} startOffset="50%">{name}</TextPath>
       </SvgText>
       <SvgText x={110} y={205} fill={text} fontSize={11} textAnchor="middle">✦</SvgText>
       <Circle cx={110} cy={110} r={74} fill="none" stroke={ring} strokeWidth={3.5} strokeDasharray="0.1 7" strokeLinecap="round" />
