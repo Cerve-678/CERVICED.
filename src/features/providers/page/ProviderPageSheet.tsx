@@ -908,7 +908,7 @@ function ProviderPageSheetInner({
                         // Glaze: the rows on the pale card, the title inside it.
                         return (
                           <GlazeCard colour={glaze.card} style={styles.glazePolicies}>
-                            <PageSection section="policies" palette={policiesPalette} bare>
+                            <PageSection section="policies" palette={policiesPalette} bare style={styles.glazePoliciesWords}>
                               <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
                               {footer({ text: glaze.ink, sub: glaze.soft })}
                             </PageSection>
@@ -1623,7 +1623,9 @@ const styles = StyleSheet.create({
   maisonFacts: { marginBottom: 26 },
   tonalAbout: { marginBottom: 22 },
   glazeAbout: { gap: 10, marginBottom: 22 },
-  glazePolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12, marginBottom: 22 },
+  glazePolicies: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 12, marginBottom: 22 },
+  // The card's own padding is the gap under the last row.
+  glazePoliciesWords: { marginBottom: 0 },
   glazeReviews: { gap: 10, marginBottom: 22 },
   glazeClosed: { fontSize: 13, marginBottom: 10, paddingHorizontal: 4 },
   tonalReadMore: { marginTop: 10 },

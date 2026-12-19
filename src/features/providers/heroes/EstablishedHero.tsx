@@ -74,7 +74,7 @@ export function EstablishedHero({
   const pill = (text: string) =>
     text ? (
       <View style={[styles.pill, { borderColor: heroText }]}>
-        <Text style={[styles.pillText, { color: heroText }]} numberOfLines={1}>{text}</Text>
+        <Text style={[styles.pillText, { color: heroText }]} numberOfLines={3}>{text}</Text>
       </View>
     ) : null;
   return (
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   welcome: { fontFamily: "TenorSans_400Regular", fontSize: 9.5, lineHeight: 14, letterSpacing: 3.6, textAlign: "center", marginTop: 20, paddingHorizontal: 16 },
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 6, paddingHorizontal: 12 },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 5, maxWidth: 92 },
-  pillText: { fontFamily: "TenorSans_400Regular", fontSize: 9, letterSpacing: 1.6 },
+  pillText: { fontFamily: "TenorSans_400Regular", fontSize: 9, letterSpacing: 1.6, textAlign: "center" },
   lead: { fontFamily: "BodoniModa-Regular", letterSpacing: -1, textAlign: "center", flexShrink: 1 },
   // Pinyon's loops reach past its letters and RN clips outside the text box:
   // a 1.5× line and room either side, pulled up under the name and pushed right.

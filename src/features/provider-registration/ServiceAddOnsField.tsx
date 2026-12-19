@@ -159,8 +159,8 @@ export function ServiceAddOnsField({
                 >
                   <TickBox on={on} palette={palette} />
                   <View style={styles.rowText}>
-                    <Text style={[styles.name, { color: palette.text }, !item.isActive && styles.paused]} numberOfLines={1}>{item.name}</Text>
-                    <Text style={[styles.sub, { color: palette.sub }]} numberOfLines={1}>
+                    <Text style={[styles.name, { color: palette.text }, !item.isActive && styles.paused]}>{item.name}</Text>
+                    <Text style={[styles.sub, { color: palette.sub }]}>
                       {isPending ? tr('providerBusiness.newp.newSavedWithThisService') : ruleNote(item, categoryName)}
                     </Text>
                   </View>
@@ -212,8 +212,8 @@ export function ServiceAddOnsField({
               style={[styles.row, styles.suggestion, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border }]}
             >
               <View style={styles.rowText}>
-                <Text style={[styles.name, { color: palette.text }]} numberOfLines={1}>{item.name} · {addOnMetaLine(item.price, item.extraMinutes)}</Text>
-                <Text style={[styles.sub, { color: palette.sub }]} numberOfLines={1}>{tr('providerBusiness.newp.youAlreadyHaveThisOne')}</Text>
+                <Text style={[styles.name, { color: palette.text }]}>{item.name} · {addOnMetaLine(item.price, item.extraMinutes)}</Text>
+                <Text style={[styles.sub, { color: palette.sub }]}>{tr('providerBusiness.newp.youAlreadyHaveThisOne')}</Text>
               </View>
               <TouchableOpacity
                 onPress={() => reuseExisting(item)}

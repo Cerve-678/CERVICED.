@@ -39,6 +39,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import type { PolicyPictureLook } from "../../constants/pageStyles";
 import { blend } from "../../constants/providerThemes";
 import { edgeColoursFromPhoto } from "../provider-registration/photoColours";
+import { GLAZE_REGULAR } from "./heroes/GlazeHero";
 import type { PolicyImageEdge } from "./policyImages";
 import {
   onAccentInk,
@@ -189,7 +190,7 @@ export function PolicyPagesInline({
         accessibilityLabel={tr('discover.page.readThePolicyUpClose')}
       >
         <Ionicons name="expand-outline" size={16} color={ink.text} />
-        <Text style={[styles.readCloserText, { color: ink.text }]}>{tr('discover.page.tapToReadUpClose')}</Text>
+        <Text style={[styles.readCloserText, { color: ink.text }, palette.pageStyle?.glazePage && styles.glazeReadCloser]}>{tr('discover.page.tapToReadUpClose')}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -330,7 +331,7 @@ export function PolicyPagesShowcase({
       accessibilityLabel={tr('discover.page.readTheFullPolicy')}
     >
       <Ionicons name="document-text-outline" size={16} color={ink.text} />
-      <Text style={[styles.readCloserText, { color: ink.text }]}>{tr('discover.page.readTheFullPolicy')}</Text>
+      <Text style={[styles.readCloserText, { color: ink.text }, palette.pageStyle?.glazePage && styles.glazeReadCloser]}>{tr('discover.page.readTheFullPolicy')}</Text>
     </TouchableOpacity>
   );
 
@@ -656,6 +657,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 12,
   },
+  // Glaze: in its own letters, as the rest of its page.
+  glazeReadCloser: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 14, lineHeight: 21 },
   readCloserText: { fontFamily: "Jura-VariableFont_wght", fontWeight: "700", fontSize: 13 },
 
   compactWrap: { marginBottom: 26 },

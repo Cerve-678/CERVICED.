@@ -10,6 +10,7 @@
 import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
+import { nameLines } from "./nameLines";
 
 /** What they do, as the book's subtitle: "LASHES · BROWS" → "Lashes & Brows". */
 function subtitle(kicker: string): string {
@@ -56,7 +57,7 @@ export function NovelHero({
 
       <Text style={[styles.overline, { color: heroSub }, shadow]}>THE BOOKING PAGE OF</Text>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
           {name}
         </Text>
         {tick}

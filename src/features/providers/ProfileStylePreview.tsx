@@ -94,6 +94,7 @@ import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeFoot, GlazePanel, GlazeTabs, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { reelColours } from "./heroes/ReelHero";
+import { nameLines } from "./heroes/nameLines";
 import { afterglowColours } from "./heroes/AfterglowHero";
 import { afterglowLower } from "./heroes/afterglowType";
 import { withScriptRoom } from "./heroes/scriptRoom";
@@ -461,7 +462,7 @@ export function ProfileStylePreview({
   const about = content?.about.trim() ?? "";
   // Their About in the section's ink, or the bars when they haven't written one.
   const aboutBody = (ink: string, barColour: string, widths?: number[]) => (
-    <AboutWithPortrait uri={portraitUri} name={name} ringColor={ink}>
+    <AboutWithPortrait uri={portraitUri} name={name} ringColor={ink} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
       {about
         ? full
           ? <ExpandableAboutText text={about} textStyle={[styles.aboutText, { color: ink }, bodyFont]} linkStyle={styles.aboutMoreRow} linkTextStyle={[styles.aboutMore, { color: ink }]} />
@@ -1071,6 +1072,8 @@ export function ProfileStylePreview({
                     { color: heroText, ...nameStyle },
                     heroIsDark && styles.textShadow,
                   ])}
+                  numberOfLines={nameLines(name, 5)}
+                  adjustsFontSizeToFit
                 >
                   {letterName(name, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>

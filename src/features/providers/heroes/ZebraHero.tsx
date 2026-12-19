@@ -189,6 +189,8 @@ export function ZebraHero({
             <Text
               style={withScriptRoom([styles.heavy, { color: colours.ink, fontSize: heavySize, lineHeight: Math.round(heavySize * 1.05), letterSpacing: -heavySize * 0.04 }, typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily }])}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             >
               {heavyWord}
             </Text>

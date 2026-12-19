@@ -49,11 +49,12 @@ import type { HeroPhotoFrames } from "../HeroPhoto";
 import { heroTopPadding } from "./heroTopPadding";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { nameLines } from "../heroes/nameLines";
 import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 import { blushColours } from "../heroes/BlushHero";
-import type { GlazeNext } from "../heroes/GlazeHero";
+import { GLAZE_REGULAR, type GlazeNext } from "../heroes/GlazeHero";
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 
 const SERIF = "Prata-Regular";
@@ -299,6 +300,8 @@ function ProviderPageHeroInner({
                     { color: heroText, ...nameStyle },
                     heroIsDark && styles.heroTextShadow,
                   ])}
+                  numberOfLines={nameLines(provider.displayName, 5)}
+                  adjustsFontSizeToFit
                 >
                   {letterName(provider.displayName, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>
@@ -404,6 +407,7 @@ function ProviderPageHeroInner({
                     { color: detailsSub },
                     detailsShadow && styles.heroTextShadow,
                     (detailsOnCard || detailsSideBySide(pageStyle)) && styles.detailsInline,
+                    glazeTop && styles.glazeYears,
                   ]}
                 >
                   {provider.yearsExperience} {detailsOnCard ? "yrs" : "years"} experience
@@ -648,7 +652,7 @@ function ProviderPageHeroInner({
             // Arch and Framed carry their About up here, so the page
             // doesn't repeat it as a section.
             <View ref={aboutCardRef} collapsable={false}>
-              <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={heroText}>
+              <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={heroText} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
                 <ExpandableAboutText
                   text={provider.aboutText}
                   translate
@@ -881,6 +885,8 @@ const styles = StyleSheet.create({
     // size pushed the bell out of the pill and cut the words off.
     flexShrink: 1,
   },
+  // Glaze's top: in its own letters, under the tagline's.
+  glazeYears: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 14, lineHeight: 21, letterSpacing: 0 },
   yearsExp: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "800",

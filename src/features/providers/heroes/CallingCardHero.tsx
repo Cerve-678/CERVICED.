@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 /** The cream paper of the portfolio's clipped prints. */
 export const CALLING_CARD_PAPER = "#F4EBDD";
 
@@ -133,7 +134,7 @@ export function CallingCardHero({
           <View style={hero.cardRow}>
             <View style={hero.logo}>{logo}</View>
             <View style={hero.text} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={withScriptRoom([hero.name, { color: ink }])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <Text style={withScriptRoom([hero.name, { color: ink }])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {name}
               </Text>
               {kicker ? <Text style={[hero.kicker, { color: ink }]} numberOfLines={2}>{kicker}</Text> : null}

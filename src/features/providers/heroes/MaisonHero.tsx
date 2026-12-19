@@ -48,6 +48,7 @@ import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { tr, trp } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** The faces: the shop's Didone wordmark, its Garamond titles, its spaced sans. */
 export const MAISON_WORDMARK = "BodoniModa-Regular";
@@ -195,10 +196,10 @@ export function MaisonHero({
         <View style={styles.over} pointerEvents="box-none">
           {small ? <Text style={styles.kick} numberOfLines={1}>{small}</Text> : null}
           <View style={styles.capsRow}>
-            <Text accessibilityRole="header" accessibilityLabel={name} style={withScriptRoom([styles.caps, maisonFace(fontKey, 23)])} numberOfLines={2}>{caps}</Text>
+            <Text accessibilityRole="header" accessibilityLabel={name} style={withScriptRoom([styles.caps, maisonFace(fontKey, 23)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>{caps}</Text>
             {tick ? <View style={styles.tick}>{tick}</View> : null}
           </View>
-          {place ? <Text style={styles.place} numberOfLines={1}>{place}</Text> : null}
+          {place ? <Text style={styles.place} numberOfLines={2}>{place}</Text> : null}
           {onBookNow ? (
             <TouchableOpacity
               onPress={onBookNow}
@@ -535,7 +536,7 @@ export function MaisonFoot({
       <Text style={withScriptRoom([styles.footWord, maisonFace(fontKey, FOOT_NAME_PICKED_SIZE), { color: colours.footInk.text }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {letterName(name, "upper", nameCase)}
       </Text>
-      {place ? <Text style={[styles.footPlace, { color: colours.footInk.sub }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}
+      {place ? <Text style={[styles.footPlace, { color: colours.footInk.sub }]}>{place.toUpperCase()}</Text> : null}
       {links.length > 0 ? (
         <View style={styles.footLinks}>
           {links.map(link => (
@@ -609,7 +610,7 @@ const styles = StyleSheet.create({
   cardButtonText: { fontFamily: MAISON_SANS, fontSize: 12, lineHeight: 16, letterSpacing: 1.8 },
   foot: { marginHorizontal: -20, marginTop: 20, paddingHorizontal: 20, paddingTop: 34, paddingBottom: 40, alignItems: "center" },
   footWord: { fontFamily: MAISON_WORDMARK, fontSize: 26, lineHeight: 33, letterSpacing: 1.5, textAlign: "center" },
-  footPlace: { marginTop: 8, fontFamily: MAISON_SANS, fontSize: 11, lineHeight: 15, letterSpacing: 3 },
+  footPlace: { marginTop: 8, fontFamily: MAISON_SANS, fontSize: 11, lineHeight: 15, letterSpacing: 3, textAlign: "center" },
   footLinks: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 22, alignSelf: "stretch" },
   footLink: { flexGrow: 1, flexBasis: "40%", borderWidth: 1, paddingVertical: 12, paddingHorizontal: 8, alignItems: "center" },
   footLinkText: { fontFamily: MAISON_SANS, fontSize: 12, lineHeight: 16, letterSpacing: 1.8 },

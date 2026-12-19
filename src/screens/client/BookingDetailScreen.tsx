@@ -1140,8 +1140,8 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
               <View style={[st.card, { backgroundColor: C.card, borderColor: C.border }]}>
                 {booking.addOns!.map((a, i) => (
                   <View key={i} style={[st.row, { borderBottomColor: C.border, borderBottomWidth: i < booking.addOns!.length - 1 ? StyleSheet.hairlineWidth : 0 }]}>
-                    <Text style={[st.rowLabel, { color: C.sub }]}>{a.name}</Text>
-                    <Text style={[st.rowValue, { color: C.text }]}>+£{a.price.toFixed(2)}</Text>
+                    <Text style={[st.rowLabel, st.addOnLabel, { color: C.sub }]}>{a.name}</Text>
+                    <Text style={[st.rowValue, st.addOnValue, { color: C.text }]}>+£{a.price.toFixed(2)}</Text>
                   </View>
                 ))}
               </View>
@@ -1243,7 +1243,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
                   </View>
                   {(booking.addOns ?? []).map((a, i) => (
                     <View key={`ao-${i}`} style={[st.rcptRow, st.rcptAddOnRow]}>
-                      <Text style={{ color: C.sub, fontSize: 13, flexShrink: 1, marginRight: 12 }} numberOfLines={1}>+ {a.name}</Text>
+                      <Text style={{ color: C.sub, fontSize: 13, flexShrink: 1, marginRight: 12 }}>+ {a.name}</Text>
                       <Text style={{ color: C.sub, fontSize: 13 }}>£{a.price.toFixed(2)}</Text>
                     </View>
                   ))}
@@ -2118,7 +2118,7 @@ export default function BookingDetailScreen({ navigation, route }: Props) {
               <Text style={[st.sheetSub, { color: C.sub }]}>{tr('clientBooking.rebook.includeAddOns')}</Text>
               {booking.addOns?.map((a, i) => (
                 <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
-                  <Text style={{ color: C.text }}>• {a.name}</Text>
+                  <Text style={{ color: C.text, flex: 1, marginRight: 12 }}>• {a.name}</Text>
                   <Text style={{ color: C.sub }}>+£{a.price.toFixed(2)}</Text>
                 </View>
               ))}
@@ -2293,6 +2293,9 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   rowLabel: { fontSize: 13, flex: 0.4 },
   rowValue: { fontSize: 13, fontWeight: '500', flex: 0.6, textAlign: 'right' },
+  // An add-on's price is short and its name can be long, so the name gets the room.
+  addOnLabel: { flex: 1, marginRight: 12 },
+  addOnValue: { flex: 0 },
   statusBadge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   statusText: { color: '#FFF', fontSize: 10, fontWeight: '700', letterSpacing: 0.5 },
   todoCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, marginBottom: 8 },

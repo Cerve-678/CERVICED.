@@ -392,7 +392,7 @@ export function GlazeHero({
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={`${tr("discover.page.glazeNextFree")}: ${next.when}. ${next.service}`}
-            style={[styles.next, !cutout && width > 0 && { top: Math.round(18 + wordHeight + 16), bottom: undefined, left: Math.round((width - NEXT_WIDTH) / 2) }, { backgroundColor: colours.white }]}
+            style={[styles.next, !cutout && width > 0 && { top: Math.round(18 + wordHeight + 16), bottom: "auto", left: Math.round((width - NEXT_WIDTH) / 2) }, { backgroundColor: colours.white }]}
           >
             <View style={[styles.nextThumb, { backgroundColor: colours.tile }]}>
               {next.uri ? <Image source={{ uri: next.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
@@ -745,7 +745,7 @@ export function GlazeBoard({
       <View style={styles.boardHead}>
         <Text accessibilityRole="header" accessibilityLabel={title ?? PAGE_SECTION_TITLES.portfolio} style={[styles.boardTitle, { color: colours.ink }]}>{title ?? tr("discover.page.glazeMoodboard")}</Text>
         {first ? (
-          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1}>
+          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {tr("discover.page.glazeLooksBy")} <Text style={styles.titleItalic}>{first}</Text>
           </Text>
         ) : null}
@@ -984,7 +984,7 @@ export function GlazeBand({
       ))}
       <View style={styles.bandShade} pointerEvents="none" />
       <View style={styles.bandWords}>
-        <Text style={styles.bandService} numberOfLines={2}>{`${service}.`}</Text>
+        <Text style={styles.bandService} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{`${service}.`}</Text>
         {when ? <Text style={[styles.bandService, styles.bandWhen]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{`${when}.`}</Text> : null}
         {detail ? <Text style={styles.bandDetail}>{detail}</Text> : null}
         {onBook ? (
@@ -1143,7 +1143,7 @@ const styles = StyleSheet.create({
   tab: { flexDirection: "row", alignItems: "flex-start", minHeight: 44 },
   tabText: { fontFamily: GLAZE_LIGHT, fontSize: 27, lineHeight: 40 },
   tabDegree: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginLeft: 1, marginTop: 2 },
-  dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16, marginBottom: 18 },
+  dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   dotOn: { width: 16 },
   about: { paddingHorizontal: 18, paddingVertical: 22 },

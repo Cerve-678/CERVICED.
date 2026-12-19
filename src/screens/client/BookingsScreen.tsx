@@ -2203,7 +2203,7 @@ const BookingsScreen: React.FC<Props> = ({ navigation, route }) => {
               </Text>
               {selectedBooking?.addOns?.map((a, i) => (
                 <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 }}>
-                  <Text style={{ color: P.text }}>• {a.name}</Text>
+                  <Text style={{ color: P.text, flex: 1, marginRight: 12 }}>• {a.name}</Text>
                   <Text style={{ color: P.sub }}>+£{a.price.toFixed(2)}</Text>
                 </View>
               ))}

@@ -15,6 +15,7 @@ export function AboutWithPortrait({
   ringColor,
   children,
   tall = false,
+  above = false,
 }: {
   uri: string | null | undefined;
   /** Their business name, for screen readers. */
@@ -24,10 +25,13 @@ export function AboutWithPortrait({
   children: React.ReactNode;
   /** A tall rounded photo beside a centred About, like nikahairlab's "Meet your artist" (Collage). */
   tall?: boolean;
+  /** The photo over the About, for a top whose About sits in half the page
+   *  (Arch, Framed): beside it, the words had room for one at a time. */
+  above?: boolean;
 }) {
   if (!uri) return <>{children}</>;
   return (
-    <View style={[styles.row, tall && styles.tallRow]}>
+    <View style={[styles.row, tall && styles.tallRow, above && styles.aboveColumn]}>
       <Image
         source={{ uri }}
         style={tall ? styles.tallPhoto : [styles.photo, { borderColor: ringColor }]}
@@ -36,7 +40,7 @@ export function AboutWithPortrait({
         accessibilityRole="image"
         accessibilityLabel={`Photo of ${name}`}
       />
-      <View style={[styles.text, tall && styles.tallText]}>{children}</View>
+      <View style={[styles.text, tall && styles.tallText, above && styles.aboveText]}>{children}</View>
     </View>
   );
 }
@@ -47,6 +51,8 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   tallRow: { alignItems: "center", gap: 16 },
   tallPhoto: { width: "42%", aspectRatio: 0.7, borderRadius: 22 },
+  aboveColumn: { flexDirection: "column", gap: 10 },
+  aboveText: { flex: 0, alignSelf: "stretch" },
   // The About's lines are centred by the caller's text style.
   tallText: { alignItems: "center" },
 });

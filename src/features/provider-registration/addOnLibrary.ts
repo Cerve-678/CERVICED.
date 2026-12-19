@@ -16,6 +16,8 @@ import type { ProviderAddOnSaveItem } from '../../services/databaseService';
 
 export const MAX_ADD_ONS = 50;
 export const MAX_ADD_ON_EXTRA_MINUTES = 240;
+/** The database refuses a longer description (provider_add_ons_description_check). */
+export const ADD_ON_DESCRIPTION_LIMIT = 600;
 /** The quick picks offered for extra time. Any whole minute 0-240 is valid. */
 export const ADD_ON_EXTRA_TIME_CHOICES = [0, 5, 10, 15, 30, 45, 60] as const;
 
@@ -286,7 +288,7 @@ export function validateAddOn(item: Pick<AddOnLibraryItem, 'name' | 'price' | 'e
   if (!Number.isInteger(item.extraMinutes) || item.extraMinutes < 0 || item.extraMinutes > MAX_ADD_ON_EXTRA_MINUTES) {
     return 'Extra time can be up to 4 hours.';
   }
-  if (item.description.trim().length > 300) return 'Descriptions can be up to 300 characters.';
+  if (item.description.trim().length > ADD_ON_DESCRIPTION_LIMIT) return `Descriptions can be up to ${ADD_ON_DESCRIPTION_LIMIT} characters.`;
   return null;
 }
 
