@@ -289,12 +289,15 @@ function ProviderPageSheetInner({
   // Glaze: every part on a soft card in a blush of their colour (heroes/GlazeHero).
   const glazePage = !!pageStyle.glazePage;
   const glaze = glazePage ? glazeColours(adaptiveAccentColor, OP.bg) : null;
+  // Maison's and Glaze's portfolios book a tagged look, on their own pages
+  // and wherever a Custom page picks them (Tall Looks, Moodboard).
+  const looksBook = maison || glazePage || pageStyle.photoLayout === "maisonLooks" || pageStyle.photoLayout === "glazeBoard";
   const bookLook = useMemo(() => {
-    if (!(maison || glazePage) || !onBookLook || isLinkOnly) return undefined;
+    if (!looksBook || !onBookLook || isLinkOnly) return undefined;
     const names: Record<string, string> = {};
     for (const service of Object.values(provider.categories).flat()) names[service.dbId] = service.name;
     return { names, onBook: onBookLook };
-  }, [maison, glazePage, onBookLook, isLinkOnly, provider.categories]);
+  }, [looksBook, onBookLook, isLinkOnly, provider.categories]);
   // Only a deposit the checkout actually takes: required, on a provider
   // who's paid through the app (a link-only provider's isn't applied here).
   const checkoutDeposit = useMemo(() => {
@@ -352,7 +355,7 @@ function ProviderPageSheetInner({
       onOpenImage={onOpenImage}
       bookLook={bookLook}
       tonal={tonalLooks}
-      glaze={glazePage ? { name: provider.displayName } : undefined}
+      glaze={pageStyle.photoLayout === "glazeBoard" ? { name: provider.displayName } : undefined}
     />
   );
 
@@ -1187,8 +1190,9 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
-            ) : pageStyle.mosaicPage ? (
-              // Mosaic: the hours and the ways in, each its own table under its own title.
+            ) : pageStyle.mosaicPage || pageStyle.policies === "mosaicTable" ? (
+              // Mosaic (and a Custom page with its Ruled Table policies): the
+              // hours and the ways in, each its own table under its own title.
               <ProviderMosaicHoursContact
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}

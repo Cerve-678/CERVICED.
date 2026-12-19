@@ -795,10 +795,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   {
-    key: 'spa', name: 'Spa', description: 'Calm and minimal: fine lines, numbered treatments',
+    key: 'spa', name: 'Spa', description: 'Calm and minimal: fine lines, your treatments in a table',
     heading: 'spacedCaps', cards: 'none', policies: 'hairline', logo: 'doubleRing',
     hero: 'spa', aboutInHero: false,
-    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    // Owner, 2026-12-19: Custom's Table for its treatments, in place of the numbered list.
+    serviceLayout: 'priceTable', buttonShape: 'textLink',
   },
   {
     key: 'glossy', name: 'Glossy', description: 'Shiny, rounded cards and bubbly headings',
