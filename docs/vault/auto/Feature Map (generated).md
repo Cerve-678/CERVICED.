@@ -11,7 +11,7 @@ Curated: [[Address Release]] · **187 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
 - `src/screens/provider/InfoRegScreen.tsx` _(88)_
-- `src/services/providerRegistrationService.ts` _(71)_
+- `src/services/providerRegistrationService.ts` _(72)_
 - `src/types/supabase.ts` _(64)_
 - `src/screens/client/CartScreen.tsx` _(56)_
 - `src/components/AddressPicker.tsx` _(52)_
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **574 files**
 - … +544 more
 
 ## Notifications
-Curated: [[Notifications]] · **275 files**
+Curated: [[Notifications]] · **276 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,14 +173,14 @@ Curated: [[Notifications]] · **275 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +245 more
+- … +246 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **136 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
-- `src/services/providerRegistrationService.ts` _(44)_
+- `src/services/providerRegistrationService.ts` _(46)_
 - `src/screens/provider/InfoRegScreen.tsx` _(40)_
 - `src/services/database/providers.ts` _(33)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
@@ -267,8 +267,8 @@ Curated: [[Booking Flow]] · **329 files**
 - `src/utils/policyDisplay.ts` _(71)_
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
 - `src/services/becca/capabilities/provider.ts` _(70)_
+- `src/screens/provider/InfoRegScreen.tsx` _(69)_
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
-- `src/screens/provider/InfoRegScreen.tsx` _(67)_
 - `src/screens/shared/NotificationsScreen.tsx` _(63)_
 - `src/features/cart/StripePaymentSheet.tsx` _(61)_
 - `src/services/bookingService.ts` _(60)_

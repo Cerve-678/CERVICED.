@@ -72,7 +72,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useAppDialog } from '../../components/AppDialog';
 
 // Supabase registration service
-import { saveProviderToSupabase, loadProviderFromSupabase, getCachedProviderData, saveProviderPolicies, loadProviderPolicies, uploadToStorage, ServiceDescriptionVerificationError } from '../../services/providerRegistrationService';
+import { saveProviderToSupabase, saveOneServiceToSupabase, loadProviderFromSupabase, getCachedProviderData, saveProviderPolicies, loadProviderPolicies, uploadToStorage, ServiceDescriptionVerificationError } from '../../services/providerRegistrationService';
 import type { ProviderRegistrationData, ServiceImageDraft } from '../../services/providerRegistrationService';
 import { normalizeExternalBookingUrl } from '../../features/providers/externalBookingLink';
 import { ExpandableAboutText, revealIfScrolledPast } from '../../features/providers/ExpandableAboutText';
@@ -325,6 +325,11 @@ const DEFAULT_POLICIES: ProviderPolicies = {
   waitlistSelectionMethod: 'fifo',
 };
 
+// The pager tab that gets a "!" while services put back for the provider
+// still need a price and time.
+const ATTENTION_SERVICES: readonly EditorSectionKey[] = ['services'];
+const NO_ATTENTION: readonly EditorSectionKey[] = [];
+
 interface ServiceData {
   id: number;
   // The real services.id, when this service already exists in the DB — null
@@ -364,6 +369,9 @@ interface ServiceData {
   // Who this specific service is for: any mix of women, men and kids, or
   // everyone alone. Empty = not stated, read as "everyone".
   audiences: ServiceAudienceKey[];
+  /** Put back for the provider after it was lost; still needs a price and
+   *  time. Hidden from clients until they save it. */
+  needsAttention?: boolean;
 }
 
 // Categories where a patch test is standard professional practice before the
@@ -1365,8 +1373,8 @@ const ServiceModalInner: React.FC<ServiceModalProps> = ({
       onClose();
       if (then) onOpenPackOrForm?.(then);
     } catch (cause) {
-      logger.error('[ServiceModal] service draft backup failed:', cause);
-      setError(tr('providerSetup.ui.couldNotBackUpThisDescription'));
+      logger.error('[ServiceModal] service save failed:', cause);
+      setError(tr('providerSetup.ui.serviceDidNotSave'));
     } finally {
       setSavingDraft(false);
     }
@@ -3114,6 +3122,36 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   });
 
   const [isEditMode, setIsEditMode] = useState(false);
+  // The latest form, for callbacks that must not be re-made on every
+  // keystroke (the service editor's Save).
+  const providerDataRef = useRef(providerData);
+  providerDataRef.current = providerData;
+  // Every saved service id this editor has held. Publish may delete only
+  // these by leaving them out (replace_provider_services p_loaded_ids), so a
+  // service saved since on another screen or phone is never deleted by it.
+  const knownServiceIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    for (const list of Object.values(providerData.categories)) {
+      for (const svc of list) if (svc?.dbId) knownServiceIdsRef.current.add(svc.dbId);
+    }
+  }, [providerData.categories]);
+  // Services that exist only on this screen: a service's own Save writes it
+  // straight away once the profile is published, so these are the ones from
+  // first-time setup (or a save that failed). Leaving warns about them.
+  const unsavedServiceCount = useMemo(
+    () => Object.values(providerData.categories).reduce(
+      (n, list) => n + list.filter(svc => svc && !svc.dbId).length, 0),
+    [providerData.categories],
+  );
+  // Services put back for the provider that still need a price and time.
+  const attentionCategories = useMemo(
+    () => Object.entries(providerData.categories)
+      .filter(([, list]) => list.some(svc => svc?.needsAttention))
+      .map(([name]) => name),
+    [providerData.categories],
+  );
+  // Set once a publish succeeds, so leaving afterwards doesn't warn.
+  const leavingAfterPublishRef = useRef(false);
   // Which section-page is active — drives the pill row and is the only
   // thing goToSection/handlePagerScrollEnd write to. The initial render only
   // mounts Identity; each subsequent page mounts the first time it is opened
@@ -3859,10 +3897,27 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     } else if (isEditMode) {
       throw new Error('Could not resolve provider for description backup');
     }
+    // Saving it is the provider looking at it, so it no longer needs
+    // attention and shows to clients.
+    let saved: ServiceData = { ...service, needsAttention: false };
+    // Once the profile is published, a service saves the moment its Save is
+    // tapped. It used to wait for the page's Publish, and leaving the page
+    // (or the phone closing the app) lost every service added since. A
+    // failure throws back into the editor, which stays open and says so.
+    if (ownerId && isEditMode && user?.id) {
+      const current = providerDataRef.current;
+      const list = upsertServiceInList(current.categories[currentCategory] || [], saved);
+      const position = list.findIndex(s => s.id === saved.id || (!!saved.dbId && s.dbId === saved.dbId));
+      const result = await saveOneServiceToSupabase(
+        user.id, ownerId, current, currentCategory, Math.max(0, position), saved,
+      );
+      saved = { ...saved, dbId: result.dbId, images: result.images };
+      knownServiceIdsRef.current.add(result.dbId);
+    }
     setProviderData(prev => {
       // Matches on the saved row's id too, so an editor opened before the
       // live refresh landed replaces the service instead of adding a copy.
-      const updatedServices = upsertServiceInList(prev.categories[currentCategory] || [], service);
+      const updatedServices = upsertServiceInList(prev.categories[currentCategory] || [], saved);
 
       let categories: Record<string, ServiceData[]> = {
         ...prev.categories,
@@ -4038,7 +4093,9 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
           scheduleReleaseTimeEdited: releaseTimeEditedRef.current,
         },
         !isEditMode && termsAccepted,
+        Array.from(knownServiceIdsRef.current),
       );
+      leavingAfterPublishRef.current = true;
       releaseDayEditedRef.current = false;
       releaseTimeEditedRef.current = false;
       // First save only: the providers row now exists, so the specialities
@@ -4105,6 +4162,52 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     );
     pagerRef.current?.scrollTo({ x: idx * screenWidth, animated: true });
   }, [screenWidth]);
+
+  // Services put back for the provider: say so once, as soon as the saved
+  // profile has loaded, and offer to take them straight there.
+  const recoveredNoticeShownRef = useRef(false);
+  useEffect(() => {
+    if (isLoadingProvider || recoveredNoticeShownRef.current) return;
+    const firstCategory = attentionCategories[0];
+    if (!firstCategory) return;
+    recoveredNoticeShownRef.current = true;
+    showConfirm(
+      tr('providerSetup.recovered.title'),
+      tr('providerSetup.recovered.body'),
+      [
+        { text: tr('providerSetup.recovered.later'), style: 'cancel' },
+        {
+          text: tr('providerSetup.recovered.showMe'),
+          onPress: () => {
+            setSelectedCategory(firstCategory);
+            goToSection('services');
+          },
+        },
+      ],
+    );
+  }, [isLoadingProvider, attentionCategories, showConfirm, goToSection]);
+
+  // Leaving with services that exist only on this screen would lose them
+  // (first-time setup, or a save that failed). Covers the ← button, the
+  // swipe back and Android's back alike.
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', event => {
+      if (leavingAfterPublishRef.current || unsavedServiceCount === 0) return;
+      event.preventDefault();
+      showConfirm(
+        tr('providerSetup.unsavedServices.title'),
+        tr('providerSetup.unsavedServices.body'),
+        [
+          { text: tr('providerSetup.unsavedServices.stay'), style: 'cancel' },
+          {
+            text: tr('providerSetup.unsavedServices.leave'),
+            style: 'destructive',
+            onPress: () => navigation.dispatch(event.data.action),
+          },
+        ],
+      );
+    });
+  }, [navigation, unsavedServiceCount, showConfirm]);
 
   const handleActivePageChange = useCallback((index: number) => {
     setActivePage(index);
@@ -4790,6 +4893,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
               onAccent: chrome.onAccent,
             }}
             onActiveIndexChange={handleActivePageChange}
+            attentionKeys={attentionCategories.length ? ATTENTION_SERVICES : NO_ATTENTION}
             onSectionPress={(key) => {
               tapSelect();
               goToSection(key);
@@ -5837,21 +5941,36 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
                                 </View>
 
                                 <View style={styles.serviceInfo}>
-                                  <Text style={styles.serviceName}>{service.name}</Text>
+                                  <View style={styles.serviceNameRow}>
+                                    {service.needsAttention && (
+                                      <View style={styles.attentionDot}>
+                                        <Text style={styles.attentionDotText}>!</Text>
+                                      </View>
+                                    )}
+                                    <Text style={styles.serviceName}>{service.name}</Text>
+                                  </View>
                                   <Text style={styles.serviceDescription} numberOfLines={2}>
                                     {service.description}
                                   </Text>
-                                  <View style={styles.serviceDetails}>
-                                    <Text style={styles.serviceDuration}>{service.duration}</Text>
-                                    <Text
-                                      style={[
-                                        styles.servicePrice,
-                                        { color: adaptiveAccentColor },
-                                      ]}
-                                    >
-                                      £{service.price}
+                                  {service.needsAttention ? (
+                                    // A recovered service has no real price or
+                                    // time yet, so it says what it needs instead.
+                                    <Text style={styles.attentionNote}>
+                                      {tr('providerSetup.recovered.cardNote')}
                                     </Text>
-                                  </View>
+                                  ) : (
+                                    <View style={styles.serviceDetails}>
+                                      <Text style={styles.serviceDuration}>{service.duration}</Text>
+                                      <Text
+                                        style={[
+                                          styles.servicePrice,
+                                          { color: adaptiveAccentColor },
+                                        ]}
+                                      >
+                                        £{service.price}
+                                      </Text>
+                                    </View>
+                                  )}
                                 </View>
 
                                 <View style={styles.serviceActions}>
@@ -7441,6 +7560,35 @@ const makeStyles = (P: InfoRegChromeTheme, screenWidth: number, screenHeight: nu
     fontSize: 14,
     color: P.text,
     marginBottom: 4,
+  },
+  serviceNameRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  // Red on every theme, like a notification badge: it marks a service put
+  // back for the provider that still needs a price and time.
+  attentionDot: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  attentionDotText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    lineHeight: 13,
+  },
+  attentionNote: {
+    fontFamily: 'Jura-VariableFont_wght',
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#D93025',
+    marginTop: 6,
   },
   serviceDescription: {
     fontFamily: 'Jura-VariableFont_wght',

@@ -4,6 +4,17 @@ import type { providerSetup as en } from '../en/providerSetup';
 
 export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.pager.a11y": "Abschnitte der Profileinrichtung",
+  "providerSetup.recovered.title": "Deine fehlenden Services sind zurück",
+  "providerSetup.recovered.body": "Einige Services, die du hinzugefügt hattest, wurden nicht gespeichert. Wir haben sie unter Services zurückgelegt, markiert mit !. Öffne jeden, trag Preis und Dauer ein und tippe auf Speichern. Kund:innen sehen sie erst danach.",
+  "providerSetup.recovered.later": "Später",
+  "providerSetup.recovered.showMe": "Zeig sie mir",
+  "providerSetup.recovered.cardNote": "Preis und Dauer eintragen, dann speichern",
+  "providerSetup.recovered.tabA11y": "braucht deine Aufmerksamkeit",
+  "providerSetup.unsavedServices.title": "Einige Services sind noch nicht gespeichert",
+  "providerSetup.unsavedServices.body": "Veröffentliche dein Profil, um sie zu behalten. Wenn du jetzt gehst, sind sie weg.",
+  "providerSetup.unsavedServices.stay": "Bleiben",
+  "providerSetup.unsavedServices.leave": "Trotzdem gehen",
+  "providerSetup.ui.serviceDidNotSave": "Dieser Service wurde nicht gespeichert. Prüfe deine Verbindung und tippe noch einmal auf Speichern.",
   "providerSetup.section.identity.title": "Identität",
   "providerSetup.section.identity.short": "Identität",
   "providerSetup.section.about.title": "Über dich & Portfolio",
@@ -185,8 +196,6 @@ export const providerSetup: AreaCatalog<typeof en> = {
   'providerSetup.ui.chooseAVersionSaveThisService':
     'Wähle eine Version, speichere diesen Service und tippe dann in deinem Profil auf Speichern & veröffentlichen.',
   'providerSetup.ui.contactDetails': 'Kontaktdaten',
-  'providerSetup.ui.couldNotBackUpThisDescription':
-    'Diese Beschreibung konnte nicht gesichert werden. Bitte versuche es erneut.',
   'providerSetup.ui.couldNotLoadPreviousDescriptionsPlease':
     'Frühere Beschreibungen konnten nicht geladen werden. Bitte versuche es erneut.',
   'providerSetup.ui.couldNotOpenYourPhotos': 'Deine Fotos konnten nicht geöffnet werden',

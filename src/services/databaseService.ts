@@ -700,6 +700,7 @@ export {
   insertProviderRegistrationRow,
   promoteUserToProvider,
   replaceProviderServiceCatalog,
+  saveProviderServiceRow,
   getProviderServicePositions,
   getProviderServiceDescriptionSnapshots,
   getMyProviderAddOns,

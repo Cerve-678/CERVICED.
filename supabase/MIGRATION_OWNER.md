@@ -53,8 +53,17 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  fix/recover-lost-services (services save on their own, 2026-12-19)
 ```
+
+### WRITTEN 2026-12-19, NOT YET APPLIED (services save on their own)
+
+`20261219120000_services_save_one_and_recover.sql`: `services.needs_attention`,
+`save_provider_service`, `replace_provider_services(uuid, jsonb, uuid[])`
+(replaces the 2-arg one), go-live counts only bookable services. md5-guarded
+against live `replace_provider_services` 7fdbd963… and
+`check_and_set_provider_live` e274548a…. Dry-run on live 2026-12-19 (rolled
+back): patched, would_flip=0, grants right.
 
 ### APPLIED 2026-12-18 (Glaze cut-out)
 

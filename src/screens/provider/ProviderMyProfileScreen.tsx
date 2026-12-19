@@ -783,6 +783,9 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   const [providerId, setProviderId] = useState<string | null>(null);
   const [providerSlug, setProviderSlug] = useState<string | null>(null);
   const [services, setServices] = useState<DbService[]>([]);
+  // Services put back for the provider that still need a price and time:
+  // Edit Profile carries a "!" until they're done.
+  const servicesNeedAttention = useMemo(() => services.some(s => s.needs_attention === true), [services]);
   // The catalogue loads after the top of the page, so the hero's Services
   // count reads "—" until it lands rather than claiming 0 and then jumping.
   const [servicesLoaded, setServicesLoaded] = useState(false);
@@ -2022,6 +2025,15 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                 >
                   {tr('providerProfile.myProfile.editProfileCta')}
                 </Text>
+                {servicesNeedAttention && (
+                  <View
+                    style={styles.attentionBadge}
+                    accessible
+                    accessibilityLabel={tr('providerSetup.recovered.tabA11y')}
+                  >
+                    <Text style={styles.attentionBadgeText}>!</Text>
+                  </View>
+                )}
               </TouchableOpacity>
               {/* Grouped only so the tour can ring all three at once; same
                   gap as the row, so nothing moves. */}
@@ -2935,6 +2947,27 @@ const styles = StyleSheet.create({
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,
     letterSpacing: 0.4,
+  },
+  // Red on every hero, like a notification badge (see InfoReg's Services tab).
+  attentionBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  attentionBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    lineHeight: 14,
   },
   circleGroup: {
     flexDirection: 'row',
