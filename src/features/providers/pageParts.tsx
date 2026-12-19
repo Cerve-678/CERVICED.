@@ -79,6 +79,7 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   osGrid: { pale: 0.12, dark: 0.08 },
   columns: { pale: 0.07, dark: 0.07 },
   marble: { pale: 0.07, dark: 0.06 },
+  pinstripes: { pale: 0.05, dark: 0.045 },
 };
 
 /**
@@ -100,7 +101,7 @@ export function PagePattern({
   const alpha = PATTERN_ALPHA[pattern];
   const strength = onDark ? alpha.dark : alpha.pale;
   // Arc's column lines and Blur's marble are in the page's ink, not the accent.
-  const pageInk = pattern === "columns" || pattern === "marble";
+  const pageInk = pattern === "columns" || pattern === "marble" || pattern === "pinstripes";
   const ink = withAlpha(pageInk ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
   const solid = onDark ? "#FFFFFF" : "#000000";
   return (
@@ -132,6 +133,11 @@ export function PagePattern({
           ) : pattern === "columns" ? (
             // A fine line down the page every 60pt, the first 20pt in (Arc).
             <Pattern id={id} patternUnits="userSpaceOnUse" width={60} height={10} x={20}>
+              <Rect x={0} y={0} width={1} height={10} fill={ink} />
+            </Pattern>
+          ) : pattern === "pinstripes" ? (
+            // A fine line down the page every 22pt (Pinstripe).
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={22} height={10}>
               <Rect x={0} y={0} width={1} height={10} fill={ink} />
             </Pattern>
           ) : pattern === "marble" ? (

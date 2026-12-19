@@ -129,6 +129,14 @@ export function afterglowName(name: string, trade: string): AfterglowName {
   return { heavy: words.slice(0, -cut).join(" "), script: outOfCapitals(words.slice(-cut).join(" "), 4), person: false, trade: false };
 }
 
+/** The name split at its "by", however it's typed ("Aestheticsby N",
+ *  "minksbyfifii", "Hair by Temi"): what comes before and who it's by; null
+ *  when it has none. Pinstripe splits its name here too. */
+export function nameAtBy(name: string): { before: string; who: string } | null {
+  const by = splitAtBy(name.trim().replace(/\s+/g, " "));
+  return by ? { before: by.before, who: outOfCapitals(by.who, 3) } : null;
+}
+
 /** Who the About meets: the person after "by", or a person's own first name;
  *  null for a business name, which has nobody to name. */
 export function afterglowPerson(name: string): string | null {

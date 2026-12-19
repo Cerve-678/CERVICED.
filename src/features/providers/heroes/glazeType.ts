@@ -6,6 +6,8 @@
 // with fontTools on 2026-12-17). Kept apart from GlazeHero so tests can check
 // the sums without drawing anything.
 
+import { Platform } from "react-native";
+
 /** Each letter's advance as a share of the font size. */
 const ADVANCE: Readonly<Record<string, number>> = {
   a: 0.506, b: 0.545, c: 0.465, d: 0.547, e: 0.478, f: 0.38, g: 0.511, h: 0.576, i: 0.288, j: 0.278,
@@ -21,10 +23,38 @@ const ADVANCE: Readonly<Record<string, number>> = {
 /** A letter the table doesn't have (an accented one, say): about an average lowercase. */
 const OTHER = 0.56;
 
-/** A little air between the letters. It was -4.5% of the size, after the
- *  reference, but these letters are so heavy that they ran into each other and
- *  two words into one (owner, 2026-12-19: "too squashed"). */
-export const GLAZE_WORD_TRACKING = 0.015;
+/** How the name is set: its tracking (as a share of the size), the room kept
+ *  beside its first and last letters, the smallest share of the width it may
+ *  stand on one line, how many points under the full fit it sits, and how
+ *  many letters (spaces aside) one line holds before it runs on two. */
+export type GlazeWordSpacing = {
+  tracking: number;
+  edge: number;
+  oneLineMin: number;
+  shrink: number;
+  lineLetters: number;
+};
+
+/** The app: tight, after the reference, 2 points under the full fit, and up to
+ *  11 letters on a line, which sit comfortably on an iPhone 17 (owner,
+ *  2026-12-19: "11 can fit comfortably, just reduce by like 2 in app Glaze and
+ *  then if more then goes under"). */
+export const GLAZE_APP_SPACING: GlazeWordSpacing = { tracking: -0.045, edge: 0, oneLineMin: 0.2, shrink: 2, lineLetters: 11 };
+
+/** The website: on a browser the heavy letters ran into each other and the
+ *  last one lost its edge (owner, 2026-12-19: "too squashed", "cut off", and
+ *  "the text of business name is a problem in web"), so a little air between
+ *  them and room at both ends. The app keeps its own. */
+export const GLAZE_WEB_SPACING: GlazeWordSpacing = {
+  tracking: 0.015,
+  edge: 0.06,
+  oneLineMin: 0.18,
+  shrink: 0,
+  lineLetters: Number.POSITIVE_INFINITY,
+};
+
+/** The spacing for where this is running. */
+export const GLAZE_SPACING: GlazeWordSpacing = Platform.OS === "web" ? GLAZE_WEB_SPACING : GLAZE_APP_SPACING;
 
 /** How far its tallest lowercase letter reaches above the baseline (0.755)
  *  and its lowest goes under it (0.245), as shares of the size. */
@@ -38,40 +68,40 @@ export function glazeWordAscent(text: string): number {
   return /[\u00C0-\uFFFF]/.test(text) ? ACCENTED_ASCENT : GLAZE_WORD_ASCENT;
 }
 
-/** Room kept beside the first and last letters, as a share of the size. Set to
- *  fill its box exactly, the name lost the edge of its last letter (owner,
- *  2026-12-19: "cut off"). */
-const EDGE_ROOM = 0.06;
-
 /** From one line's baseline to the next, when the name runs on two. */
 export const GLAZE_WORD_PITCH = 0.92;
 
 /** How wide a line is at a size: its letters' advances and the tracking between them. */
-export function glazeLineWidth(line: string, size: number): number {
+export function glazeLineWidth(line: string, size: number, spacing: GlazeWordSpacing = GLAZE_SPACING): number {
   const letters = [...line];
   const advance = letters.reduce((sum, letter) => sum + (ADVANCE[letter] ?? OTHER), 0);
-  return size * (advance + GLAZE_WORD_TRACKING * Math.max(0, letters.length - 1));
+  return size * (advance + spacing.tracking * Math.max(0, letters.length - 1));
 }
 
 /** The biggest size, up to `max`, at which a line fits the width. */
-function fitLine(line: string, width: number, max: number): number {
-  const atOne = glazeLineWidth(line, 1) + EDGE_ROOM;
-  return Math.min(max, Math.floor(width / atOne));
+function fitLine(line: string, width: number, max: number, spacing: GlazeWordSpacing): number {
+  const atOne = glazeLineWidth(line, 1, spacing) + spacing.edge;
+  if (atOne <= 0) return max;
+  return Math.min(max, Math.floor(width / atOne) - spacing.shrink);
 }
-
-/** Below this a name on one line stops reading as the page's sign. */
-const ONE_LINE_MIN = 0.18;
 
 /**
  * The name as Glaze sets it: as big as fits the width, at most `max`. A name
- * too long to stay big on one line (under ONE_LINE_MIN of the width tall) breaks
- * at the space nearest its middle and runs on two lines, each fitted.
+ * with more letters than a line holds, or too long to stay big on one line
+ * (under the spacing's oneLineMin of the width tall), breaks at the space
+ * nearest its middle and runs on two lines, each fitted.
  */
-export function glazeWordType(name: string, width: number, max: number): { lines: string[]; size: number } {
+export function glazeWordType(
+  name: string,
+  width: number,
+  max: number,
+  spacing: GlazeWordSpacing = GLAZE_SPACING,
+): { lines: string[]; size: number } {
   const whole = name.trim().replace(/\s+/g, " ");
   if (!whole || width <= 0) return { lines: [], size: 0 };
-  const one = fitLine(whole, width, max);
-  if (one >= width * ONE_LINE_MIN) return { lines: [whole], size: one };
+  const one = fitLine(whole, width, max, spacing);
+  const tooMany = whole.replace(/\s/g, "").length > spacing.lineLetters;
+  if (!tooMany && one >= width * spacing.oneLineMin) return { lines: [whole], size: one };
   const middle = whole.length / 2;
   let split = -1;
   for (let i = 0; i < whole.length; i += 1) {
@@ -80,8 +110,8 @@ export function glazeWordType(name: string, width: number, max: number): { lines
   if (split < 0) return { lines: [whole], size: one };
   const first = whole.slice(0, split);
   const second = whole.slice(split + 1);
-  const two = Math.min(fitLine(first, width, max), fitLine(second, width, max));
-  return two > one ? { lines: [first, second], size: two } : { lines: [whole], size: one };
+  const two = Math.min(fitLine(first, width, max, spacing), fitLine(second, width, max, spacing));
+  return tooMany || two > one ? { lines: [first, second], size: two } : { lines: [whole], size: one };
 }
 
 /** How tall the wordmark stands at a size over so many lines. */
