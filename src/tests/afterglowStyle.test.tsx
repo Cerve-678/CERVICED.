@@ -44,17 +44,49 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     expect(resolveBlockOrder(null, getPageStyle('afterglow')).slice(0, 5)).toEqual(['about', 'services', 'photos', 'policies', 'hoursContact']);
   });
 
+  // The names are ones providers and listings really use.
   it.each([
-    ['Glazed by Nia', { heavy: 'Glazed', script: 'by Nia', person: false }],
-    ['Minks BY Fifii', { heavy: 'Minks', script: 'BY Fifii', person: false }],
-    ['The Nail Room', { heavy: 'The Nail', script: 'Room', person: false }],
-    ['Luxe Lashes', { heavy: 'Luxe', script: 'Lashes', person: false }],
-    ['Halo Lash & Brow', { heavy: 'Halo Lash', script: '& Brow', person: false }],
-    ['Reeslashess', { heavy: 'Reeslashess', script: 'nails', person: false }],
-    ['Amara Okafor', { heavy: 'Amara Okafor', script: 'nails', person: true }],
-    ['  Zoë   O’Neill ', { heavy: 'Zoë O’Neill', script: 'nails', person: true }],
-  ])('splits "%s" as the owner chose', (name, split) => {
-    expect(afterglowName(name, 'nails')).toEqual(split);
+    ['Glazed by Nia', 'Glazed', 'by Nia', 'Nia'],
+    ['Aesthetics by N', 'Aesthetics', 'by N', 'N'],
+    ['Aestheticsby N', 'Aesthetics', 'by N', 'N'],
+    ['minksbyfifii', 'minks', 'by fifii', 'Fifii'],
+    ['CuratedByCilva', 'Curated', 'by Cilva', 'Cilva'],
+    ['FacebyJen', 'Face', 'by Jen', 'Jen'],
+    ['styleedbymel', 'styleed', 'by mel', 'Mel'],
+    ['BEATBYLIZ', 'BEAT', 'by Liz', 'Liz'],
+    ['brows byafnan', 'brows', 'by afnan', 'Afnan'],
+    ['Hair_by_resa', 'Hair', 'by resa', 'Resa'],
+    ['beautybysj', 'beauty', 'by sj', 'Sj'],
+    ['HairbyRuby', 'Hair', 'by Ruby', 'Ruby'],
+    ['By Elissa Grace', 'by', 'Elissa Grace', 'Elissa'],
+    ['By Issy, nails & beauty', 'by', 'Issy, nails & beauty', 'Issy'],
+  ])('puts who it is by in the handwriting: "%s"', (name, heavy, script, person) => {
+    expect(afterglowName(name, 'aesthetic artist')).toEqual({ heavy, script, person: false, trade: false });
+    expect(afterglowPerson(name)).toBe(person);
+  });
+
+  it.each([
+    ['The Nail Room', 'The Nail', 'Room'],
+    ['Luxe Lashes', 'Luxe', 'Lashes'],
+    ['Halo Lash & Brow', 'Halo Lash', '& Brow'],
+    ['Rose Haus', 'Rose', 'Haus'],
+    ['GLAM SUIT', 'GLAM', 'Suit'],
+    ['Ruby Nails', 'Ruby', 'Nails'],
+    ['Abby Nails', 'Abby', 'Nails'],
+    ['Kristys Beauty Whitby', 'Kristys Beauty', 'Whitby'],
+  ])('puts the last word of a business name in the handwriting: "%s"', (name, heavy, script) => {
+    expect(afterglowName(name, 'nail artist')).toEqual({ heavy, script, person: false, trade: false });
+    expect(afterglowPerson(name)).toBeNull();
+  });
+
+  it.each([
+    ['Reeslashess', 'Reeslashess', false],
+    ['Ruby', 'Ruby', false],
+    ['Amara Okafor', 'Amara Okafor', true],
+    ['Ruby Okafor', 'Ruby Okafor', true],
+    ['  Zoë   O’Neill ', 'Zoë O’Neill', true],
+  ])('keeps "%s" whole over what they do', (name, heavy, person) => {
+    expect(afterglowName(name, 'nail artist')).toEqual({ heavy, script: 'nail artist', person, trade: true });
   });
 
   it('knows a person from a business', () => {
@@ -62,9 +94,8 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     expect(afterglowIsPerson("Nia's Place")).toBe(false);
     expect(afterglowIsPerson('Skin Studio')).toBe(false);
     expect(afterglowIsPerson('24 Looks')).toBe(false);
-    expect(afterglowPerson('Glazed by Nia')).toBe('Nia');
+    expect(afterglowIsPerson('Aestheticsby N')).toBe(false);
     expect(afterglowPerson('Amara Okafor')).toBe('Amara');
-    expect(afterglowPerson('The Nail Room')).toBeNull();
     expect(afterglowPerson('Reeslashess')).toBeNull();
   });
 
@@ -115,6 +146,13 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     expect(onBookNow).toHaveBeenCalled();
   });
 
+  it('glows with who it is by, never what they do, when the name runs together', () => {
+    const hero = render(<AfterglowHero name="Aestheticsby N" phrase="Aesthetics" kicker="AESTHETICS" location="London" accent="#D6C09A" page="#463731" tick={null} details={null} />);
+    expect(hero.getByText('aesthetics')).toBeTruthy();
+    expect(hero.getAllByText('by N', all).length).toBeGreaterThan(0);
+    expect(hero.queryAllByText(/artist/, all)).toHaveLength(0);
+  });
+
   it('has no Book where nothing can be booked, and keeps a person whole over what they do', () => {
     const hero = render(<AfterglowHero name="Amara Okafor" phrase="Nails" kicker="NAILS" location="" accent="#D6C09A" page="#463731" tick={null} details={null} />);
     expect(hero.queryByText('Book')).toBeNull();
@@ -140,6 +178,8 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     const business = render(<AfterglowAbout uri={null} name="The Nail Room" colours={COCOA}><></></AfterglowAbout>);
     expect(business.getByText('about')).toBeTruthy();
     expect(business.queryAllByText(/love,/, all)).toHaveLength(0);
+    // The title keeps its place on the right, as if the portrait were there.
+    expect(business.getByLabelText('About')).toHaveStyle({ marginLeft: 152 });
     expect(business.queryByLabelText('Photo of The Nail Room')).toBeNull();
   });
 

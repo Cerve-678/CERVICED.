@@ -203,12 +203,11 @@ export function AfterglowHero({
   const colours = afterglowColours(accent, page);
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const { heavy, script, person } = afterglowName(name, afterDarkTrade(kicker).toLowerCase());
+  const { heavy, script, person, trade } = afterglowName(name, afterDarkTrade(kicker).toLowerCase());
   const room = width > 0 ? width : 350;
   const { lines, size } = afterglowHeavyType(letterName(heavy, person ? "asWritten" : "lower", nameCase), room);
   // Only their name takes the AA / Ab / aa pick; what they do stays as it is.
-  const fromName = !person && name.trim().includes(" ");
-  const words = fromName && nameCase ? letterName(script, "asWritten", nameCase) : script;
+  const words = !trade && nameCase ? letterName(script, "asWritten", nameCase) : script;
   const place = location.trim();
   return (
     <View style={styles.wrap}>
@@ -287,7 +286,7 @@ export function AfterglowTitle({ section, custom, title, colours, small = false 
 }
 
 /** Any chunky and handwritten pair used as a heading. */
-function AfterglowWords({ heavy, script, label, colours, size, room, style }: { heavy: string; script: string; label: string; colours: AfterglowColours; size: number; room: number; style?: ViewStyle }) {
+function AfterglowWords({ heavy, script, label, colours, size, room, style }: { heavy: string; script: string; label: string; colours: AfterglowColours; size: number; room: number; style?: ViewStyle | undefined }) {
   const { lines, size: fitted } = afterglowHeavyType(heavy, room);
   const heavySize = Math.min(size, fitted);
   // The handwriting starts 0.45 along the chunky word, so it has what's left of the room.
@@ -302,7 +301,8 @@ function AfterglowWords({ heavy, script, label, colours, size, room, style }: { 
 
 /** Their portrait on two tilted dark cards beside "Meet Nia" and their words,
  *  signed "love, Nia". A business name with nobody in it says "about me" and
- *  isn't signed; with no portrait the words take the row. */
+ *  isn't signed. With no portrait the words take the row and the title alone
+ *  stays over on the right, as if the portrait were there (owner, 2026-12-19). */
 export function AfterglowAbout({ uri, name, colours, children }: { uri: string | null | undefined; name: string; colours: AfterglowColours; children: React.ReactNode }) {
   useTranslation();
   const person = afterglowPerson(name);
@@ -322,8 +322,9 @@ export function AfterglowAbout({ uri, name, colours, children }: { uri: string |
           script={person ?? AFTERGLOW_TITLES.about[1]}
           label={label}
           colours={colours}
-          size={uri ? 52 : 60}
-          room={uri ? 176 : 320}
+          size={52}
+          room={176}
+          style={uri ? undefined : styles.aboutTitleAlone}
         />
         <View style={styles.aboutText}>{children}</View>
         {person ? <AfterglowScript text={tr("discover.page.afterglowLove", { name: person })} size={31} colours={colours} place={styles.love} /> : null}
@@ -427,6 +428,8 @@ const styles = StyleSheet.create({
   aboutRow: { flexDirection: "row", alignItems: "center", gap: 28, paddingLeft: 8, paddingTop: 12 },
   portrait: { width: 124, height: 220 },
   tilt: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+  // With no portrait the title stays where it sits beside one: 124 and the gap over.
+  aboutTitleAlone: { marginLeft: 152 },
   aboutSide: { flex: 1, minWidth: 0 },
   aboutText: { marginTop: 8 },
   love: { alignSelf: "flex-end", marginTop: 2, marginRight: 8 },
