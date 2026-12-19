@@ -207,10 +207,13 @@ export async function updateMyService(
       price: draft.price,
       duration_minutes: draft.durationMinutes,
       ...(draft.isActive === undefined ? {} : { is_active: draft.isActive }),
+      // The editor won't save without a price and time, so saving finishes a
+      // service that was put back, even one that really is free.
+      needs_attention: false,
       ...myServiceOptionalColumns(draft),
     })
     .eq("id", serviceId)
-    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type")
+    .select("id, provider_id, category_name, category_description, name, description, price, price_max, duration_minutes, buffer_before_mins, buffer_after_mins, latest_start_time, is_active, needs_attention, sort_order, created_at, tags, technique_tags, outcome_tags, occasion_tags, trend_names, is_pregnancy_safe, patch_test_required, min_age, contraindications, hair_types_suitable, skin_tones_suitable, audiences, aftercare_notes, service_type")
     .single();
   if (error) throw error;
   return data as DbService;

@@ -175,7 +175,8 @@ type TagChip = { group: keyof ServiceTagGroups; tag: string };
 function validateServiceValue(value: ServiceEditorValue): string | null {
   if (!value.name.trim()) return tr('providerProfile.serviceEditor.nameRequired');
   const price = Number(value.price);
-  if (!Number.isFinite(price) || price < 0) return 'Enter a price, or 0 if it varies.';
+  // Left blank it would read as 0 and save as free.
+  if (!value.price.trim() || !Number.isFinite(price) || price < 0) return 'Enter a price, or 0 if it varies.';
   const duration = editorDurationMinutes(value);
   // A zero-length service is what made bookings look like they occupied no
   // time at all and never clash with anything — see the schedule-issues work.

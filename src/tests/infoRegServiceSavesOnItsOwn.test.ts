@@ -35,4 +35,18 @@ describe('Edit Profile saves a service on its own Save', () => {
     expect(registration).toContain('needs_attention');
     expect(read('screens/provider/ProviderMyProfileScreen.tsx')).toContain('servicesNeedAttention');
   });
+
+  it('lists a recovered service with the live ones on the Services tab, saying what it needs', () => {
+    const myProfile = read('screens/provider/ProviderMyProfileScreen.tsx');
+    const row = myProfile.slice(myProfile.indexOf('const ServiceRow'), myProfile.indexOf('One category as a price list'));
+    expect(row).toContain("tr('providerSetup.recovered.cardNote')");
+    expect(myProfile).toContain('service.is_active || service.needs_attention');
+    // Its £0 and 60 minutes are placeholders, so the editor asks for both.
+    expect(myProfile).toContain("price: '', hours: '', minutes: '', isActive: true");
+    expect(read('features/providers/ServiceEditorSheet.tsx')).toContain('!value.price.trim()');
+    const update = read('services/database/services.ts').split('export async function updateMyService(')[1]!.split('\n}\n')[0];
+    expect(update).toContain('needs_attention: false');
+    // Read back too, or the "!" would stay until the next refresh.
+    expect(update).toContain('is_active, needs_attention, sort_order');
+  });
 });
