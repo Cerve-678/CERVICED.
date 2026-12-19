@@ -5,7 +5,7 @@
 
 #generated
 
-**5620 functions** across **845 files**.
+**5635 functions** across **848 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -359,7 +359,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · tileHeight · title · venueImages · way
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · linesFor · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · tileHeight · title · venueImages · way
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -384,7 +384,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (56)
+### `src/features/providers/heroes/` (57)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `antonFit.ts` — **antonFitSize** · **antonStackLine** · **antonWidth**
 - `ArcHero.tsx` — **arcCardColour** · **arcDay** · **ArcGhostName** · **ArcHero** · **ArcHoursTrack** · **arcLede** · **arcNameLines** · **arcOnAccent** · **ArcPhotoArc** · **arcPhotoPlaces** · **ArcQuestions** · **ArcTitle** · fit · onLayout · photo
@@ -423,6 +423,7 @@
 - `MoodboardHero.tsx` — fit · heroSubOn · **MoodboardHero** · **moodboardNameLines** · **moodboardPhotoAspect** · **moodboardPrint** · **moodboardTag** · onBoardLayout
 - `MosaicHero.tsx` — **mosaicAboutSize** · **mosaicDays** · **MosaicHero** · **mosaicHours** · **mosaicInitials** · **mosaicRule** · **MosaicTable** · **mosaicTiles** · **MosaicTitle** · **mosaicTopLine** · onSquare · photo
 - `NameLineHero.tsx` — **NameLineHero**
+- `nameLines.ts` — **nameLines**
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
@@ -801,8 +802,9 @@
 - `validation.ts` — **getPasswordStrength**
 - `withTimeout.ts` — **withTimeout**
 
-### `src/web/` (17)
+### `src/web/` (19)
 - `browserChrome.ts` — toHex · **useBrowserChromeColour** · **useHeroTopColour**
+- `fitTextScale.ts` — **largestFittingScale**
 - `ManageBookingPage.tsx` — cancel · cancelRefund · confirmCopy · gbp · **ManageBookingPage** · Notice · problemFor · read · Row · sendCode · useLinkKey
 - `ManageBookingReschedule.tsx` — ask · chips · day · decline · failureMessage · **ManageBookingReschedule** · move · primary · sameMonth · time12
 - `ProviderWebPage.tsx` — additionalInfo · bookingSheetShown · bookLook · changeBooking · changeBookingNow · checkoutShown · closeBookingSheet · closeBookingSheetNow · closeCheckout · closeCheckoutNow · contactDetails · goBackSheets · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · jumpTargets · noop · onPop · openBookingSheet · openContact · openImages · openReviews · opensInApp · openUrl · pickContact · policyPages · **ProviderWebPage** · ProviderWebPageContent · pushSheetEntry · renderServices · savedPolicyEdges · scrollToSection · serviceCountsByType · submitBookingSheet
@@ -819,6 +821,7 @@
 - `webFonts.ts` — **declareAppFontsForBrowser** · **fontFaceCss** · fontUri
 - `WebPaymentStep.tsx` — backToReview · button · groups · holdTime · markInFlight · pay · PayForm · PayPhase · release · setInFlight · settle · stripePromise · termsToggle · tick · **WebPaymentStep**
 - `webStripe.ts` — **getWebStripe**
+- `WebText.tsx` — FittedText · fontSizeOf · measure · measureAfterResize · measureScale · ownWidth · past · reachPastParent · set · setElement · setSizes · WebText
 
 ### `src/web/dev/` (2)
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType

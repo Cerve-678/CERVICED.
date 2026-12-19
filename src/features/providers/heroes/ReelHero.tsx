@@ -91,7 +91,7 @@ export function reelAboutName(name: string): string {
 /** The About name's size: 60 for a short name, smaller for a long one so it
  *  stays inside the column beside the portrait. */
 export function reelAboutSize(word: string): number {
-  return word.length <= 6 ? 60 : Math.max(36, Math.round(360 / word.length));
+  return word.length <= 6 ? 60 : Math.max(word.length > 14 ? 22 : 36, Math.round(360 / word.length));
 }
 
 /** Mrs Saint Delafield's own line: 0.906 of its size above the baseline and
@@ -128,7 +128,10 @@ export function reelScriptType(size: number, tight: number): TextStyle {
 export function reelScriptSize(word: string, width: number): number {
   if (width <= 0) return 96;
   // Mrs Saint Delafield runs about 0.42 of its size a letter.
-  return Math.round(Math.max(56, Math.min(112, width / (Math.max(word.length, 2) * 0.42))));
+  const fitted = width / (Math.max(word.length, 2) * 0.42);
+  // It may run on over the film, but a name written as one long handle comes
+  // down further, so it doesn't run off the page.
+  return Math.round(Math.max(Math.min(56, fitted * 1.55), Math.min(112, fitted)));
 }
 
 /** A column (or row) of sprocket holes in the page's colour. */

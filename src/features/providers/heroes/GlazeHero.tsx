@@ -745,7 +745,7 @@ export function GlazeBoard({
       <View style={styles.boardHead}>
         <Text accessibilityRole="header" accessibilityLabel={title ?? PAGE_SECTION_TITLES.portfolio} style={[styles.boardTitle, { color: colours.ink }]}>{title ?? tr("discover.page.glazeMoodboard")}</Text>
         {first ? (
-          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1}>
+          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {tr("discover.page.glazeLooksBy")} <Text style={styles.titleItalic}>{first}</Text>
           </Text>
         ) : null}
@@ -984,7 +984,7 @@ export function GlazeBand({
       ))}
       <View style={styles.bandShade} pointerEvents="none" />
       <View style={styles.bandWords}>
-        <Text style={styles.bandService} numberOfLines={2}>{`${service}.`}</Text>
+        <Text style={styles.bandService} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{`${service}.`}</Text>
         {when ? <Text style={[styles.bandService, styles.bandWhen]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{`${when}.`}</Text> : null}
         {detail ? <Text style={styles.bandDetail}>{detail}</Text> : null}
         {onBook ? (

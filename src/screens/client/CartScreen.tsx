@@ -550,7 +550,7 @@ const ServiceCard: React.FC<ServiceCardProps> = memo(
               )}
 
               {addOnsSummary && (
-                <Text style={[styles.nodeNote, { color: P.sub }]} numberOfLines={2}>
+                <Text style={[styles.nodeNote, { color: P.sub }]}>
                   {tp('cart.card.addOns', addOnsSummary.count, { total: `£${addOnsSummary.total.toFixed(2)}`, names: addOnsSummary.names })}
                 </Text>
               )}
@@ -748,7 +748,7 @@ const GroupedServiceCard: React.FC<GroupedServiceCardProps> = memo(
                     if (list.length === 0) return null;
                     const total = list.reduce((s: number, a: any) => s + (Number(a?.price) || 0), 0);
                     return (
-                      <Text style={[styles.groupRowAddOns, { color: theme.text }]} numberOfLines={2}>
+                      <Text style={[styles.groupRowAddOns, { color: theme.text }]}>
                         {tp('cart.card.addOns', list.length, { total: `£${total.toFixed(2)}`, names: list.map((a: any) => a.name).join(', ') })}
                       </Text>
                     );
@@ -1337,7 +1337,7 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
       if (list.length === 0) return null;
       const total = list.reduce((s: number, a: any) => s + (Number(a?.price) || 0), 0);
       return (
-        <Text style={[styles.summaryItemAddOns, { color: P.text }]} numberOfLines={2}>
+        <Text style={[styles.summaryItemAddOns, { color: P.text }]}>
           {tp('cart.card.addOns', list.length, { total: `£${total.toFixed(2)}`, names: list.map((a: any) => a.name).join(', ') })}
         </Text>
       );

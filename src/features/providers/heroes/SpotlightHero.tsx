@@ -32,6 +32,7 @@ import { HeroPhoto } from "../HeroPhoto";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { tr } from "../../../i18n";
+import { nameLines } from "./nameLines";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 
@@ -391,7 +392,7 @@ export function SpotlightHero({
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name} pointerEvents="none">
           {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }])} numberOfLines={1}>{script}</Text> : null}
           {width > 0 ? (
-            <Text style={[styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }]} numberOfLines={2}>
+            <Text style={[styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }]} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
               {caps}
             </Text>
           ) : null}

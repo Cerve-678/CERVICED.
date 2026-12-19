@@ -239,6 +239,8 @@ export function HeadlineHero({
                 pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null,
               ])}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             >
               {caps}
             </Text>
@@ -249,6 +251,8 @@ export function HeadlineHero({
                   { color: scriptColour, fontSize: scriptSize, lineHeight: scriptLine, top: Math.round(capsSize * 0.24) - Math.round(scriptLine * 0.2), left: Math.round(width * SCRIPT_LEFT) },
                 ])}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
               >
                 {script}
               </Text>

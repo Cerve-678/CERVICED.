@@ -23,7 +23,8 @@ import { withScriptRoom } from "./scriptRoom";
 const CAPS_ADVANCE = 0.75;
 /** The biggest the name is drawn. */
 const NAME_MAX = 52;
-const NAME_MIN = 28;
+/** Small enough that one long word (a name written as a handle) stays on the page. */
+const NAME_MIN = 16;
 
 /** The name as Statement sets it: the words wrapping as they fall, the last
  *  word (with an "&" before it) underlined, then a full stop. A one-word

@@ -97,7 +97,7 @@ export function AddOnLibrarySection<S extends AddOnServiceRef>({ library, catego
               >
                 <View style={[styles.rowText, !item.isActive && styles.paused]}>
                   <View style={styles.nameLine}>
-                    <Text style={[styles.name, { color: palette.text }]} numberOfLines={1}>{item.name}</Text>
+                    <Text style={[styles.name, { color: palette.text }]}>{item.name}</Text>
                     <Text style={[styles.price, { color: palette.text }]}>{formatAddOnPrice(item.price)}</Text>
                   </View>
                   <View style={styles.chips}>
@@ -107,7 +107,7 @@ export function AddOnLibrarySection<S extends AddOnServiceRef>({ library, catego
                     {time ? (
                       <Text style={[styles.chip, styles.timeChip, { color: palette.sub, borderColor: palette.border }]}>{time}</Text>
                     ) : null}
-                    <Text style={[styles.chip, { color: palette.accent, backgroundColor: withAlpha(palette.accent, 0.12) }]} numberOfLines={1}>
+                    <Text style={[styles.chip, { color: palette.accent, backgroundColor: withAlpha(palette.accent, 0.12) }]}>
                       {describeAddOnRule(item, categories)}
                     </Text>
                   </View>
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',
-    maxWidth: 230,
+    maxWidth: '100%',
   },
   timeChip: { borderWidth: StyleSheet.hairlineWidth },
   chevron: { opacity: 0.6 },

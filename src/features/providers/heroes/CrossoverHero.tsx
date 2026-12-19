@@ -23,6 +23,7 @@ import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** Each section's two words: the capitals, then the handwritten word through them. */
 export const CROSSOVER_WORDS: Record<PageSectionKey, [string, string]> = {
@@ -235,7 +236,7 @@ export function CrossoverHero({
           <Text style={[styles.kicker, { color: heroText }]}>{tr("discover.page.thankYouForChoosing").toUpperCase()}</Text>
           <Text
             style={withScriptRoom([styles.name, { color: nameColour, fontSize: nameSize, lineHeight: Math.round(nameSize * 1.02) }, pickedNameStyle && { fontFamily: pickedNameStyle.fontFamily }])}
-            numberOfLines={3}
+            numberOfLines={nameLines(name, 3)}
             adjustsFontSizeToFit
             minimumFontScale={0.6}
             accessibilityRole="header"
@@ -247,7 +248,7 @@ export function CrossoverHero({
           {place || tick ? (
             <View style={styles.pin}>
               {place ? <Ionicons name="location-sharp" size={11} color={heroText} /> : null}
-              {place ? <Text style={[styles.pinText, { color: heroText }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}
+              {place ? <Text style={[styles.pinText, { color: heroText }]} numberOfLines={2}>{place.toUpperCase()}</Text> : null}
               {tick}
             </View>
           ) : null}

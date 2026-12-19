@@ -139,7 +139,7 @@ export function GlamPanel({ accent, children }: { accent: string; children: Reac
 export function GlamSilverBar({ text }: { text: string }) {
   return (
     <LinearGradient colors={GLAM_SILVER} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.silverBar}>
-      <Text style={styles.silverText} numberOfLines={2}>{text.toUpperCase()}</Text>
+      <Text style={styles.silverText}>{text.toUpperCase()}</Text>
     </LinearGradient>
   );
 }

@@ -291,6 +291,11 @@ type ContactKind = "location" | "phone" | "whatsapp" | "email" | "instagram" | "
 type ContactRow = { kind: ContactKind; label: string; value: string; url: string | null; publicLink: boolean };
 
 /** The contact rows the provider filled in, in the order the page lists them. */
+/** An address always shows in full; an @handle or a web address keeps its lines. */
+function linesFor(row: ContactRow, lines: number): number | undefined {
+  return row.kind === "location" ? undefined : lines;
+}
+
 function contactRowsOf(contact: ContactDetails): ContactRow[] {
   // Providers type their website themselves, often without https://.
   const websiteUrl = normalizeExternalBookingUrl(contact.website);
@@ -348,17 +353,17 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
           <>
             <VelvetSheen accent={palette.accent} />
             <Text style={[styles.metalLabel, { color: metalInk }]}>{row.label}</Text>
-            <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+            <Text style={[styles.metalValue, styles.metalValueRight, { color: metalInk }]} numberOfLines={linesFor(row, 1)}>{row.value}</Text>
           </>
         ) : compact ? (
           <>
             <Text style={[styles.hoursLabel, styles.centred, { color: ink.sub }]}>{row.label}</Text>
-            <Text style={[styles.hoursValue, styles.centred, { color: ink.text }]} numberOfLines={2}>{row.value}</Text>
+            <Text style={[styles.hoursValue, styles.centred, { color: ink.text }]} numberOfLines={linesFor(row, 2)}>{row.value}</Text>
           </>
         ) : (
           <>
             <Text style={[styles.hoursLabel, { color: ink.sub }]}>{row.label}</Text>
-            <Text style={[styles.contactValue, { color: ink.text }]} numberOfLines={row.label === tr('discover.profile.contactRow.location') ? 2 : 1}>{row.value}</Text>
+            <Text style={[styles.contactValue, { color: ink.text }]} numberOfLines={linesFor(row, 1)}>{row.value}</Text>
           </>
         );
         return row.url ? (
@@ -463,7 +468,7 @@ export const ProviderIconHoursContact = React.memo(function ProviderIconHoursCon
           const content = (
             <>
               {dot(STATEMENT_CONTACT_ICONS[row.kind])}
-              <Text style={[text, styles.statementCellText]} numberOfLines={2}>{haze ? contactLineText(row).toUpperCase() : contactLineText(row)}</Text>
+              <Text style={[text, styles.statementCellText]} numberOfLines={linesFor(row, 2)}>{haze ? contactLineText(row).toUpperCase() : contactLineText(row)}</Text>
             </>
           );
           return row.url ? (
@@ -529,10 +534,10 @@ export const ProviderBlurContact = React.memo(function ProviderBlurContact({
                 accessibilityRole="link"
                 accessibilityLabel={`${row.label}: ${contactLineText(row)}`}
               >
-                <Text style={line(index)} numberOfLines={1}>{contactLineText(row).toUpperCase()}</Text>
+                <Text style={line(index)} numberOfLines={linesFor(row, 1)}>{contactLineText(row).toUpperCase()}</Text>
               </TouchableOpacity>
             ) : (
-              <Text key={row.kind} style={line(index)} numberOfLines={2}>{contactLineText(row).toUpperCase()}</Text>
+              <Text key={row.kind} style={line(index)} numberOfLines={linesFor(row, 2)}>{contactLineText(row).toUpperCase()}</Text>
             )
           ))}
           <TouchableOpacity onPress={onGetInTouch} activeOpacity={0.75} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button">
@@ -1004,7 +1009,7 @@ export const ProviderPlushHoursContact = React.memo(function ProviderPlushHoursC
         <View style={[styles.plushWayIcon, { borderColor: ink.text }]}>
           <Ionicons name={icon} size={9} color={ink.text} />
         </View>
-        <Text style={[styles.plushWayText, { color: ink.text }]} numberOfLines={2}>{text}</Text>
+        <Text style={[styles.plushWayText, { color: ink.text }]} numberOfLines={key === "location" ? undefined : 2}>{text}</Text>
       </View>
     );
     return onPress ? (
@@ -1076,7 +1081,7 @@ export const ProviderZebraHoursContact = React.memo(function ProviderZebraHoursC
     const body = (
       <View style={styles.zebraWay}>
         <View style={[styles.zebraDot, { backgroundColor: colours.ink }]} />
-        <Text style={[styles.zebraWayText, { color: colours.ink }]} numberOfLines={2}>{text}</Text>
+        <Text style={[styles.zebraWayText, { color: colours.ink }]} numberOfLines={key === "location" ? undefined : 2}>{text}</Text>
       </View>
     );
     return onPress ? (
@@ -1150,7 +1155,7 @@ export const ProviderAfterDarkHoursContact = React.memo(function ProviderAfterDa
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
   const ways = contactRowsOf(contact);
   const way = (key: string, text: string, label: string, onPress?: () => void) => {
-    const body = <Text style={[styles.afterDarkWay, { color: colours.ink }]} numberOfLines={2}>{text.toUpperCase()}</Text>;
+    const body = <Text style={[styles.afterDarkWay, { color: colours.ink }]} numberOfLines={key === "location" ? undefined : 2}>{text.toUpperCase()}</Text>;
     return onPress ? (
       <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
     ) : <View key={key}>{body}</View>;
@@ -1389,7 +1394,7 @@ export const ProviderHoursContactPair = React.memo(function ProviderHoursContact
           const content = (
             <>
               <Text style={label}>{row.label.toUpperCase()}</Text>
-              <Text style={value} numberOfLines={2}>{row.value}</Text>
+              <Text style={value} numberOfLines={linesFor(row, 2)}>{row.value}</Text>
             </>
           );
           return row.url ? (
@@ -2355,7 +2360,7 @@ const styles = StyleSheet.create({
   // Velvet: a pill of brushed metal, the words in spaced caps.
   metalRow: {
     minHeight: 38, borderRadius: 999, borderWidth: 1.2, overflow: "hidden", marginBottom: 8,
-    paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
+    paddingHorizontal: 16, paddingVertical: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
   },
   metalLabel: { fontFamily: "Montserrat-Medium", fontSize: 10.5, letterSpacing: 1.4, textTransform: "uppercase" },
   metalToday: { textDecorationLine: "underline" },
@@ -2364,6 +2369,7 @@ const styles = StyleSheet.create({
   hoursValue: { fontFamily: "Jura-VariableFont_wght", fontSize: 12 },
   contactRow: {
     minHeight: 46,
+    paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     alignItems: "center",

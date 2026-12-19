@@ -163,6 +163,8 @@ export function ChromeHero({
           tube={tube}
           glow={glow}
           strength={heroIsDark ? 0.7 : 0.4}
+          numberOfLines={1}
+          adjustsFontSizeToFit
         >
           {caps}
         </GlowText>

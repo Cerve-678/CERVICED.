@@ -76,7 +76,7 @@ export function BoutiqueHero({
 
       <View style={[styles.panel, { backgroundColor: cardColour }]}>
         {/* The big logo is just above, so the brand line is words only. */}
-        <Text style={[styles.brandLine, { color: ink.sub }]} numberOfLines={1}>{brandLine}</Text>
+        <Text style={[styles.brandLine, { color: ink.sub }]} numberOfLines={2}>{brandLine}</Text>
         <View style={styles.titleRow} accessible accessibilityRole="header" accessibilityLabel={name}>
           <Text style={[styles.title, { color: ink.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
             {name}

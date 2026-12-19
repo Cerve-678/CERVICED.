@@ -49,6 +49,7 @@ import type { HeroPhotoFrames } from "../HeroPhoto";
 import { heroTopPadding } from "./heroTopPadding";
 import { tr } from '../../../i18n';
 import { useTranslation } from '../../../i18n';
+import { nameLines } from "../heroes/nameLines";
 import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
@@ -299,6 +300,8 @@ function ProviderPageHeroInner({
                     { color: heroText, ...nameStyle },
                     heroIsDark && styles.heroTextShadow,
                   ])}
+                  numberOfLines={nameLines(provider.displayName, 5)}
+                  adjustsFontSizeToFit
                 >
                   {letterName(provider.displayName, "asWritten", pageStyle.nameCase ?? null)}
                 </Text>
@@ -648,7 +651,7 @@ function ProviderPageHeroInner({
             // Arch and Framed carry their About up here, so the page
             // doesn't repeat it as a section.
             <View ref={aboutCardRef} collapsable={false}>
-              <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={heroText}>
+              <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={heroText} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
                 <ExpandableAboutText
                   text={provider.aboutText}
                   translate
