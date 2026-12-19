@@ -34,6 +34,7 @@ import {
   replaceProviderAddOns,
   replaceProviderServiceCatalog,
   saveProviderBookingPolicies,
+  saveProviderServiceRow,
   setMyProviderFullAddress,
   updateProviderRegistrationRow,
   uploadPublicStorageObject,
@@ -94,6 +95,9 @@ export interface ServiceData {
   // Who this specific service is for: any mix of women, men and kids, or
   // everyone alone. Empty = not stated, read as "everyone".
   audiences: ServiceAudienceKey[];
+  /** Put back for the provider after it was lost, and still needs a price
+   *  and time. Hidden from clients until the provider saves it. */
+  needsAttention?: boolean;
 }
 
 export interface ProviderRegistrationData {
@@ -687,6 +691,110 @@ function measureAspectRatio(uri: string): Promise<number | null> {
   });
 }
 
+/** One service as replace_provider_services and save_provider_service take
+ *  it. Uploads any photo still on the phone first: storage isn't
+ *  transactional, so the row write only ever names files already stored. */
+async function buildServicePayload(
+  userId: string,
+  data: Pick<ProviderRegistrationData, 'categoryServiceTypes' | 'categoryDescriptions' | 'providerService'>,
+  categoryName: string,
+  sortOrder: number,
+  svc: ServiceData,
+): Promise<Record<string, unknown> & ExpectedServiceDescription> {
+  const safeCat = categoryName.replace(/[^a-zA-Z0-9]/g, '_');
+  const images: {
+    url: string;
+    sort_order: number;
+    aspect_ratio: number | null;
+    fit: ServiceImageFit;
+  }[] = [];
+  for (let i = 0; i < svc.images.length; i++) {
+    const image = svc.images[i];
+    const imgUri = image?.uri;
+    if (!imgUri) continue;
+    let imgUrl = imgUri;
+    if (isLocalUri(imgUri)) {
+      // Versioned with Date.now() for the same reason as the logo path —
+      // a fixed per-slot path would make a replaced photo's URL identical
+      // to the old one and never bust the image cache.
+      imgUrl = await uploadToStorage('service-images', `${userId}/${safeCat}-${sortOrder}-${i}-${Date.now()}.jpg`, imgUri);
+    }
+    // Measured off the LOCAL uri where there is one (no network round-trip),
+    // falling back to the stored URL for a photo uploaded on an earlier save.
+    // Stored so Explore's grid can size the photo's box to its real shape
+    // without measuring it on every load. Null on failure rather than a
+    // guessed default, so "unknown" stays distinguishable from a real square.
+    const aspect_ratio =
+      (await measureAspectRatio(imgUri)) ?? (await measureAspectRatio(imgUrl));
+    images.push({
+      url: imgUrl,
+      sort_order: i,
+      aspect_ratio,
+      fit: image?.fit === 'contain' ? 'contain' : 'cover',
+    });
+  }
+
+  const needsAttention = svc.needsAttention === true;
+  return {
+    id: svc.dbId ?? null,
+    category_name: categoryName,
+    // Falls back to the headline type, which is what every service meant
+    // before a provider could have more than one.
+    service_category:
+      data.categoryServiceTypes?.[categoryName] || data.providerService,
+    category_description: data.categoryDescriptions?.[categoryName] || null,
+    name: svc.name,
+    description: svc.description || null,
+    price: svc.price,
+    duration_minutes: serviceDurationToMinutes(svc.duration),
+    buffer_before_mins: svc.bufferBeforeMins ?? null,
+    buffer_after_mins: svc.bufferAfterMins ?? null,
+    sort_order: sortOrder,
+    // A service put back for the provider stays hidden from clients until
+    // they've saved it with a price and time.
+    is_active: !needsAttention,
+    needs_attention: needsAttention,
+    tags: svc.tags?.length ? svc.tags : null,
+    technique_tags: svc.techniqueTags?.length ? svc.techniqueTags : null,
+    outcome_tags: svc.outcomeTags?.length ? svc.outcomeTags : null,
+    occasion_tags: svc.occasionTags?.length ? svc.occasionTags : null,
+    trend_names: svc.trendNames?.length ? svc.trendNames : null,
+    is_pregnancy_safe: svc.isPregnancySafe ?? true,
+    patch_test_required: svc.patchTestRequired ?? false,
+    min_age: svc.minAge ?? null,
+    contraindications: svc.contraindications?.length ? svc.contraindications : null,
+    aftercare_notes: svc.aftercareNotes || null,
+    service_type: svc.serviceType || null,
+    hair_types_suitable: svc.hairTypesSuitable?.length ? svc.hairTypesSuitable : null,
+    skin_tones_suitable: svc.skinTonesSuitable ?? null,
+    audiences: svc.audiences?.length ? svc.audiences : null,
+    images,
+    // No 'add_ons' key: add-ons are saved as the provider's own list (on
+    // publish), and the service RPCs leave them alone without it.
+  };
+}
+
+/** Saves one service the moment the provider taps its Save in Edit Profile,
+ *  and returns its id. Before this, a service only reached the database when
+ *  the whole page was published, so leaving the page (or the phone closing
+ *  the app) lost every service added since — TKB Beauty lost 11 that way on
+ *  15 Dec 2026. Add-on ticks still save with the page's Publish. */
+export async function saveOneServiceToSupabase(
+  userId: string,
+  providerId: string,
+  data: Pick<ProviderRegistrationData, 'categoryServiceTypes' | 'categoryDescriptions' | 'providerService'>,
+  categoryName: string,
+  sortOrder: number,
+  svc: ServiceData,
+): Promise<{ dbId: string; images: ServiceImageDraft[] }> {
+  const payload = await buildServicePayload(userId, data, categoryName, sortOrder, svc);
+  const dbId = await saveProviderServiceRow(providerId, payload);
+  // The stored photo addresses, so the next save doesn't upload them again.
+  const images = (payload['images'] as { url: string; fit: ServiceImageFit }[])
+    .map(image => ({ uri: image.url, fit: image.fit }));
+  return { dbId, images };
+}
+
 export async function saveProviderToSupabase(
   userId: string,
   data: ProviderRegistrationData,
@@ -694,7 +802,12 @@ export async function saveProviderToSupabase(
   // its own terms checkbox) — stamps terms_accepted_at once on insert. Later
   // edit-saves never pass this, so an existing acceptance timestamp is never
   // overwritten or cleared.
-  acceptedTerms?: boolean
+  acceptedTerms?: boolean,
+  // Every saved service id the editor has held this session. Only these can
+  // be deleted by leaving them out of the publish (see
+  // replace_provider_services), so a service saved since from another screen
+  // or device, or one this editor never loaded, is never deleted by it.
+  knownServiceIds: string[] = [],
 ): Promise<void> {
   // An editor that already holds two copies of one saved service (see
   // upsertServiceInList) would send both. The RPC writes that row twice and
@@ -988,88 +1101,15 @@ export async function saveProviderToSupabase(
   // mid-save failure wiped services — see supabase/replace_provider_services.sql).
   const servicesPayload: (Record<string, unknown> & ExpectedServiceDescription)[] = [];
   for (const [categoryName, services] of Object.entries(data.categories)) {
-    const safeCat = categoryName.replace(/[^a-zA-Z0-9]/g, '_');
     for (let sortOrder = 0; sortOrder < services.length; sortOrder++) {
       const svc = services[sortOrder];
       if (!svc) continue;
-
-      const images: {
-        url: string;
-        sort_order: number;
-        aspect_ratio: number | null;
-        fit: ServiceImageFit;
-      }[] = [];
-      for (let i = 0; i < svc.images.length; i++) {
-        const image = svc.images[i];
-        const imgUri = image?.uri;
-        if (!imgUri) continue;
-        let imgUrl = imgUri;
-        if (isLocalUri(imgUri)) {
-          // Versioned with Date.now() for the same reason as the logo path
-          // above — a fixed per-slot path would make a replaced photo's URL
-          // identical to the old one and never bust the image cache.
-          imgUrl = await uploadToStorage('service-images', `${userId}/${safeCat}-${sortOrder}-${i}-${Date.now()}.jpg`, imgUri);
-        }
-        // Measured off the LOCAL uri where there is one — it's already on
-        // disk, so this needs no network round-trip and can't be affected by
-        // the upload. Falls back to the resolved remote URL for an image
-        // that was already uploaded on a previous save.
-        //
-        // Stored so Explore's masonry grid and ImageDetailModal can size
-        // this photo's box to its real shape. Without it the client has to
-        // measure every service photo itself on each feed load (see
-        // useMeasuredAspectRatios), and until that resolves the card renders
-        // at a hardcoded 0.8 placeholder — which is what put landscape
-        // photos in portrait boxes. Null on failure rather than a guessed
-        // default, so "unknown" stays distinguishable from a real square.
-        const aspect_ratio =
-          (await measureAspectRatio(imgUri)) ?? (await measureAspectRatio(imgUrl));
-        images.push({
-          url: imgUrl,
-          sort_order: i,
-          aspect_ratio,
-          fit: image?.fit === 'contain' ? 'contain' : 'cover',
-        });
-      }
-
-      servicesPayload.push({
-        id: svc.dbId ?? null,
-        category_name: categoryName,
-        // Falls back to the headline type, which is what every service meant
-        // before a provider could have more than one.
-        service_category:
-          data.categoryServiceTypes?.[categoryName] || data.providerService,
-        category_description: data.categoryDescriptions?.[categoryName] || null,
-        name: svc.name,
-        description: svc.description || null,
-        price: svc.price,
-        duration_minutes: serviceDurationToMinutes(svc.duration),
-        buffer_before_mins: svc.bufferBeforeMins ?? null,
-        buffer_after_mins: svc.bufferAfterMins ?? null,
-        sort_order: sortOrder,
-        tags: svc.tags?.length ? svc.tags : null,
-        technique_tags: svc.techniqueTags?.length ? svc.techniqueTags : null,
-        outcome_tags: svc.outcomeTags?.length ? svc.outcomeTags : null,
-        occasion_tags: svc.occasionTags?.length ? svc.occasionTags : null,
-        trend_names: svc.trendNames?.length ? svc.trendNames : null,
-        is_pregnancy_safe: svc.isPregnancySafe ?? true,
-        patch_test_required: svc.patchTestRequired ?? false,
-        min_age: svc.minAge ?? null,
-        contraindications: svc.contraindications?.length ? svc.contraindications : null,
-        aftercare_notes: svc.aftercareNotes || null,
-        service_type: svc.serviceType || null,
-        hair_types_suitable: svc.hairTypesSuitable?.length ? svc.hairTypesSuitable : null,
-        skin_tones_suitable: svc.skinTonesSuitable ?? null,
-        audiences: svc.audiences?.length ? svc.audiences : null,
-        images,
-        // No 'add_ons' key: add-ons are saved below as the provider's own
-        // list, and replace_provider_services leaves them alone without it.
-      });
+      servicesPayload.push(await buildServicePayload(userId, data, categoryName, sortOrder, svc));
     }
   }
 
   try {
-    await replaceProviderServiceCatalog(providerId, servicesPayload);
+    await replaceProviderServiceCatalog(providerId, servicesPayload, knownServiceIds);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown database error';
     throw new Error(`Saving services failed: ${message}`);
@@ -1358,6 +1398,7 @@ export async function loadProviderFromSupabase(
       hairTypesSuitable: svc.hair_types_suitable || [],
       skinTonesSuitable: svc.skin_tones_suitable || [],
       audiences: audiencesOfRow(svc),
+      needsAttention: svc.needs_attention === true,
     });
   }
 

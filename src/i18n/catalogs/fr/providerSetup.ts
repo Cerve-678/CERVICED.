@@ -4,6 +4,17 @@ import type { providerSetup as en } from '../en/providerSetup';
 
 export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.pager.a11y": "Sections de configuration du profil",
+  "providerSetup.recovered.title": "Tes services perdus sont de retour",
+  "providerSetup.recovered.body": "Certains services que tu avais ajoutés n'ont pas été enregistrés. On les a remis dans Services, marqués d'un !. Ouvre chacun, ajoute son prix et sa durée, puis touche Enregistrer. Tes client·es ne les verront pas avant.",
+  "providerSetup.recovered.later": "Plus tard",
+  "providerSetup.recovered.showMe": "Me les montrer",
+  "providerSetup.recovered.cardNote": "Ajoute un prix et une durée, puis enregistre",
+  "providerSetup.recovered.tabA11y": "demande ton attention",
+  "providerSetup.unsavedServices.title": "Certains services ne sont pas encore enregistrés",
+  "providerSetup.unsavedServices.body": "Publie ton profil pour les garder. Si tu pars maintenant, ils seront perdus.",
+  "providerSetup.unsavedServices.stay": "Rester",
+  "providerSetup.unsavedServices.leave": "Partir quand même",
+  "providerSetup.ui.serviceDidNotSave": "Ce service n'a pas été enregistré. Vérifie ta connexion et touche à nouveau Enregistrer.",
   "providerSetup.section.identity.title": "Identité",
   "providerSetup.section.identity.short": "Identité",
   "providerSetup.section.about.title": "Présentation et portfolio",
@@ -23,6 +34,9 @@ export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.templates.scratchSub": "Prestation vierge — remplissez vos propres détails",
   "providerSetup.templates.use": "Utiliser →",
   "providerSetup.service.closeWithoutSaving": "Fermer sans enregistrer",
+  "providerSetup.service.closeUnsavedTitle": "Fermer sans enregistrer ?",
+  "providerSetup.service.closeUnsavedBody": "Ce que tu as saisi pour ce service sera perdu.",
+  "providerSetup.service.keepEditing": "Continuer",
   "providerSetup.service.images": "Images de la prestation",
   "providerSetup.service.name": "Nom de la prestation",
   "providerSetup.service.namePlaceholder": "ex. Extensions de cils classiques",
@@ -185,8 +199,6 @@ export const providerSetup: AreaCatalog<typeof en> = {
   'providerSetup.ui.chooseAVersionSaveThisService':
     'Choisissez une version, enregistrez cette prestation, puis touchez Enregistrer et publier sur votre profil.',
   'providerSetup.ui.contactDetails': 'Coordonnées',
-  'providerSetup.ui.couldNotBackUpThisDescription':
-    'Impossible de sauvegarder cette description. Veuillez réessayer.',
   'providerSetup.ui.couldNotLoadPreviousDescriptionsPlease':
     'Impossible de charger les descriptions précédentes. Veuillez réessayer.',
   'providerSetup.ui.couldNotOpenYourPhotos': "Impossible d'ouvrir vos photos",

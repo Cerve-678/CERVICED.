@@ -31,6 +31,9 @@ interface InfoRegPagerProps {
   };
   onActiveIndexChange: (index: number) => void;
   onSectionPress: (key: InfoRegSectionKey) => void;
+  /** Sections holding something the provider needs to finish (a service put
+   *  back for them without a price): their tab carries a "!" badge. */
+  attentionKeys?: readonly InfoRegSectionKey[];
   children: React.ReactNode;
 }
 
@@ -49,6 +52,7 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
       colors,
       onActiveIndexChange,
       onSectionPress,
+      attentionKeys,
       children,
     },
     ref,
@@ -110,6 +114,7 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
           {sections.map((section, index) => {
             const current = index === activeIndex;
             const visited = index < activeIndex;
+            const needsAttention = attentionKeys?.includes(section.key) ?? false;
             return (
               <TouchableOpacity
                 key={section.key}
@@ -120,7 +125,9 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
                 activeOpacity={0.6}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: current }}
-                accessibilityLabel={`${section.num} ${t(INFO_REG_SECTION_TEXT[section.key].title)}`}
+                accessibilityLabel={`${section.num} ${t(INFO_REG_SECTION_TEXT[section.key].title)}${
+                  needsAttention ? `, ${t('providerSetup.recovered.tabA11y')}` : ''
+                }`}
               >
                 <View
                   style={[
@@ -149,6 +156,11 @@ export const InfoRegPager = forwardRef<ScrollViewInstance, InfoRegPagerProps>(
                   >
                     {t(INFO_REG_SECTION_TEXT[section.key].short)}
                   </Text>
+                  {needsAttention && (
+                    <View style={styles.attentionBadge} pointerEvents="none">
+                      <Text style={styles.attentionBadgeText}>!</Text>
+                    </View>
+                  )}
                 </View>
               </TouchableOpacity>
             );
@@ -210,6 +222,26 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 10,
+  },
+  // Red on purpose, not the provider's accent: it has to read as "this
+  // needs you" on every theme, the way a notification badge does.
+  attentionBadge: {
+    position: 'absolute',
+    top: -7,
+    right: -7,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  attentionBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    lineHeight: 13,
   },
   pager: { flex: 1 },
 });

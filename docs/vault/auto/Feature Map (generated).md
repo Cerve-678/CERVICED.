@@ -11,7 +11,7 @@ Curated: [[Address Release]] · **187 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
 - `src/screens/provider/InfoRegScreen.tsx` _(88)_
-- `src/services/providerRegistrationService.ts` _(71)_
+- `src/services/providerRegistrationService.ts` _(72)_
 - `src/types/supabase.ts` _(64)_
 - `src/screens/client/CartScreen.tsx` _(56)_
 - `src/components/AddressPicker.tsx` _(52)_
@@ -47,7 +47,7 @@ Curated: [[Availability & Slots]] · **326 files**
 - `src/screens/provider/AddBookingScreen.tsx` _(156)_
 - `src/screens/client/SearchScreen.tsx` _(115)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
-- `src/screens/provider/InfoRegScreen.tsx` _(98)_
+- `src/screens/provider/InfoRegScreen.tsx` _(100)_
 - `src/services/becca/capabilities/client.ts` _(97)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
 - `src/services/database/providers.ts` _(67)_
@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **574 files**
 - … +544 more
 
 ## Notifications
-Curated: [[Notifications]] · **275 files**
+Curated: [[Notifications]] · **276 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,15 +173,15 @@ Curated: [[Notifications]] · **275 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +245 more
+- … +246 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **136 files**
+Curated: [[Provider Onboarding & Go-Live]] · **137 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
-- `src/services/providerRegistrationService.ts` _(44)_
-- `src/screens/provider/InfoRegScreen.tsx` _(40)_
+- `src/services/providerRegistrationService.ts` _(46)_
+- `src/screens/provider/InfoRegScreen.tsx` _(41)_
 - `src/services/database/providers.ts` _(33)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
@@ -191,7 +191,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **136 files**
 - `src/i18n/catalogs/es/providerProfile.ts` _(27)_
 - `src/i18n/catalogs/fr/providerProfile.ts` _(27)_
 - `supabase/security_audit_2026-08-02_rls_and_hardening.sql` _(17)_
-- `src/screens/shared/DevSettingsScreen.tsx` _(14)_
+- `src/screens/shared/DevSettingsScreen.tsx` _(15)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(14)_
 - `supabase/require_provider_address.sql` _(13)_
 - `src/screens/provider/LinkOnlyHomeScreen.tsx` _(12)_
@@ -207,7 +207,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **136 files**
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/services/database/bookings.ts` _(7)_
 - `src/services/database/notifications.ts` _(6)_
-- … +106 more
+- … +107 more
 
 ## Waitlist
 Curated: [[Booking Flow]] · **133 files**
@@ -266,9 +266,9 @@ Curated: [[Booking Flow]] · **329 files**
 - `supabase/fix_group_reschedule_notification_dedup.sql` _(72)_
 - `src/utils/policyDisplay.ts` _(71)_
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
+- `src/screens/provider/InfoRegScreen.tsx` _(70)_
 - `src/services/becca/capabilities/provider.ts` _(70)_
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
-- `src/screens/provider/InfoRegScreen.tsx` _(67)_
 - `src/screens/shared/NotificationsScreen.tsx` _(63)_
 - `src/features/cart/StripePaymentSheet.tsx` _(61)_
 - `src/services/bookingService.ts` _(60)_

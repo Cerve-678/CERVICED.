@@ -4,6 +4,17 @@ import type { providerSetup as en } from '../en/providerSetup';
 
 export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.pager.a11y": "Secciones de configuración del perfil",
+  "providerSetup.recovered.title": "Tus servicios perdidos han vuelto",
+  "providerSetup.recovered.body": "Algunos servicios que añadiste no se guardaron. Los hemos vuelto a poner en Servicios, marcados con !. Abre cada uno, añade su precio y duración y toca Guardar. Tus clientes no los verán hasta entonces.",
+  "providerSetup.recovered.later": "Más tarde",
+  "providerSetup.recovered.showMe": "Muéstramelos",
+  "providerSetup.recovered.cardNote": "Añade precio y duración, y guarda",
+  "providerSetup.recovered.tabA11y": "necesita tu atención",
+  "providerSetup.unsavedServices.title": "Algunos servicios aún no están guardados",
+  "providerSetup.unsavedServices.body": "Publica tu perfil para conservarlos. Si sales ahora, se perderán.",
+  "providerSetup.unsavedServices.stay": "Quedarme",
+  "providerSetup.unsavedServices.leave": "Salir igualmente",
+  "providerSetup.ui.serviceDidNotSave": "Este servicio no se ha guardado. Revisa tu conexión y vuelve a tocar Guardar.",
   "providerSetup.section.identity.title": "Identidad",
   "providerSetup.section.identity.short": "Identidad",
   "providerSetup.section.about.title": "Sobre ti y portfolio",
@@ -23,6 +34,9 @@ export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.templates.scratchSub": "Servicio en blanco: rellena tus propios datos",
   "providerSetup.templates.use": "Usar →",
   "providerSetup.service.closeWithoutSaving": "Cerrar sin guardar",
+  "providerSetup.service.closeUnsavedTitle": "¿Cerrar sin guardar?",
+  "providerSetup.service.closeUnsavedBody": "Se perderá lo que has escrito en este servicio.",
+  "providerSetup.service.keepEditing": "Seguir editando",
   "providerSetup.service.images": "Imágenes del servicio",
   "providerSetup.service.name": "Nombre del servicio",
   "providerSetup.service.namePlaceholder": "p. ej., Extensiones de pestañas clásicas",
@@ -185,8 +199,6 @@ export const providerSetup: AreaCatalog<typeof en> = {
   'providerSetup.ui.chooseAVersionSaveThisService':
     'Elige una versión, guarda este servicio y luego toca Guardar y publicar en tu perfil.',
   'providerSetup.ui.contactDetails': 'Datos de contacto',
-  'providerSetup.ui.couldNotBackUpThisDescription':
-    'No se ha podido guardar una copia de esta descripción. Inténtalo de nuevo.',
   'providerSetup.ui.couldNotLoadPreviousDescriptionsPlease':
     'No se han podido cargar las descripciones anteriores. Inténtalo de nuevo.',
   'providerSetup.ui.couldNotOpenYourPhotos': 'No se han podido abrir tus fotos',

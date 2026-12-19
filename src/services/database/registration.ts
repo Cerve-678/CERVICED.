@@ -120,15 +120,36 @@ export async function promoteUserToProvider(userId: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Publishes the whole service list. `loadedIds` are the saved services the
+ *  editor knew about: only those can be deleted by leaving them out, so a
+ *  service saved elsewhere since (or one the editor never loaded) is kept. */
 export async function replaceProviderServiceCatalog(
   providerId: string,
   services: Record<string, unknown>[],
+  loadedIds: string[],
 ): Promise<void> {
   const { error } = await supabase.rpc("replace_provider_services", {
     p_provider_id: providerId,
     p_services: toJson(services),
+    p_loaded_ids: loadedIds,
   });
   if (error) throw error;
+}
+
+/** Saves one service straight away (save_provider_service), with the same
+ *  rules as a publish, and returns its id. Called from a service's own Save
+ *  in Edit Profile, so a service is kept the moment the provider saves it. */
+export async function saveProviderServiceRow(
+  providerId: string,
+  service: Record<string, unknown>,
+): Promise<string> {
+  const { data, error } = await supabase.rpc("save_provider_service", {
+    p_provider_id: providerId,
+    p_service: toJson(service),
+  });
+  if (error) throw error;
+  if (typeof data !== "string") throw new Error("save_provider_service returned no id");
+  return data;
 }
 
 /** Where each of a provider's services sits in their menu, so a save can
@@ -283,11 +304,14 @@ export async function getProviderRegistrationDetails(providerId: string): Promis
         service_type,
         hair_types_suitable, skin_tones_suitable,
         audiences,
+        needs_attention,
         service_images ( url, sort_order, fit ),
         service_add_ons ( name, price )
       `)
       .eq("provider_id", providerId)
-      .eq("is_active", true)
+      // Visible services, and ones put back for the provider that still
+      // need a price and time (hidden from clients until saved).
+      .or("is_active.eq.true,needs_attention.eq.true")
       .order("sort_order"),
   ]);
   if (privateDetails.error) throw privateDetails.error;

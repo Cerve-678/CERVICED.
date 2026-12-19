@@ -5194,6 +5194,7 @@ export type Database = {
           is_active: boolean | null
           is_pregnancy_safe: boolean | null
           latest_start_time: string | null
+          needs_attention: boolean
           min_age: number | null
           name: string
           occasion_tags: string[] | null
@@ -5229,6 +5230,7 @@ export type Database = {
           is_active?: boolean | null
           is_pregnancy_safe?: boolean | null
           latest_start_time?: string | null
+          needs_attention?: boolean
           min_age?: number | null
           name: string
           occasion_tags?: string[] | null
@@ -5263,6 +5265,7 @@ export type Database = {
           is_active?: boolean | null
           is_pregnancy_safe?: boolean | null
           latest_start_time?: string | null
+          needs_attention?: boolean
           min_age?: number | null
           name?: string
           occasion_tags?: string[] | null
@@ -7437,7 +7440,7 @@ export type Database = {
         }[]
       }
       replace_provider_services: {
-        Args: { p_provider_id: string | null; p_services: Json | null }
+        Args: { p_loaded_ids?: string[] | null; p_provider_id: string | null; p_services: Json | null }
         Returns: number
       }
       replace_provider_weekly_schedule: {
@@ -7529,6 +7532,10 @@ export type Database = {
       }
       review_provider_claim: {
         Args: { p_approve: boolean | null; p_note?: string | null; p_request_id: string | null }
+        Returns: string
+      }
+      save_provider_service: {
+        Args: { p_provider_id: string; p_service: Json }
         Returns: string
       }
       save_my_client_note: {

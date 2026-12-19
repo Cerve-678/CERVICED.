@@ -4,6 +4,17 @@ import type { providerSetup as en } from '../en/providerSetup';
 
 export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.pager.a11y": "Sekcje konfiguracji profilu",
+  "providerSetup.recovered.title": "Twoje zaginione usługi wróciły",
+  "providerSetup.recovered.body": "Niektóre dodane przez Ciebie usługi się nie zapisały. Przywróciliśmy je w Usługach i oznaczyliśmy znakiem !. Otwórz każdą, dodaj cenę i czas, a potem stuknij Zapisz. Do tego czasu klienci ich nie zobaczą.",
+  "providerSetup.recovered.later": "Później",
+  "providerSetup.recovered.showMe": "Pokaż",
+  "providerSetup.recovered.cardNote": "Dodaj cenę i czas, potem zapisz",
+  "providerSetup.recovered.tabA11y": "wymaga Twojej uwagi",
+  "providerSetup.unsavedServices.title": "Niektóre usługi nie są jeszcze zapisane",
+  "providerSetup.unsavedServices.body": "Opublikuj profil, żeby je zachować. Jeśli wyjdziesz teraz, przepadną.",
+  "providerSetup.unsavedServices.stay": "Zostań",
+  "providerSetup.unsavedServices.leave": "Wyjdź mimo to",
+  "providerSetup.ui.serviceDidNotSave": "Ta usługa się nie zapisała. Sprawdź połączenie i stuknij Zapisz jeszcze raz.",
   "providerSetup.section.identity.title": "Tożsamość",
   "providerSetup.section.identity.short": "Tożsamość",
   "providerSetup.section.about.title": "O mnie i portfolio",
@@ -23,6 +34,9 @@ export const providerSetup: AreaCatalog<typeof en> = {
   "providerSetup.templates.scratchSub": "Pusta usługa — wpisz własne szczegóły",
   "providerSetup.templates.use": "Użyj →",
   "providerSetup.service.closeWithoutSaving": "Zamknij bez zapisywania",
+  "providerSetup.service.closeUnsavedTitle": "Zamknąć bez zapisywania?",
+  "providerSetup.service.closeUnsavedBody": "To, co wpisano przy tej usłudze, przepadnie.",
+  "providerSetup.service.keepEditing": "Edytuj dalej",
   "providerSetup.service.images": "Zdjęcia usługi",
   "providerSetup.service.name": "Nazwa usługi",
   "providerSetup.service.namePlaceholder": "np. Przedłużanie rzęs metodą klasyczną",
@@ -185,8 +199,6 @@ export const providerSetup: AreaCatalog<typeof en> = {
   'providerSetup.ui.chooseAVersionSaveThisService':
     'Wybierz wersję, zapisz usługę, a potem dotknij Zapisz i opublikuj na profilu.',
   'providerSetup.ui.contactDetails': 'Dane kontaktowe',
-  'providerSetup.ui.couldNotBackUpThisDescription':
-    'Nie udało się zapisać kopii opisu. Spróbuj ponownie.',
   'providerSetup.ui.couldNotLoadPreviousDescriptionsPlease':
     'Nie udało się wczytać poprzednich opisów. Spróbuj ponownie.',
   'providerSetup.ui.couldNotOpenYourPhotos': 'Nie udało się otworzyć zdjęć',

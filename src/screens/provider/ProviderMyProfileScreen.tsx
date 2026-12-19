@@ -433,9 +433,13 @@ const ServiceRow = React.memo(function ServiceRow({
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
+  // Put back for the provider and still without its real price and time: it
+  // says what it needs where those two would be, since neither is true yet.
+  const unfinished = service.needs_attention === true;
   const hidden = !service.is_active;
-  const price = formatServicePrice(service);
-  const duration = formatDurationMinutes(service.duration_minutes);
+  const faded = hidden && !unfinished;
+  const price = unfinished ? '' : formatServicePrice(service);
+  const duration = unfinished ? '' : formatDurationMinutes(service.duration_minutes);
   const swipeRef = useRef<SwipeableHandle | null>(null);
   // Stable, so a re-render doesn't detach and re-register this row with the
   // screen's open-row registry.
@@ -456,7 +460,7 @@ const ServiceRow = React.memo(function ServiceRow({
         onEdit(service);
       }}
       accessibilityRole="button"
-      accessibilityLabel={[service.name, price, duration, hidden ? 'hidden from clients' : '']
+      accessibilityLabel={[service.name, price, duration, unfinished ? tr('providerSetup.recovered.cardNote') : '', hidden ? 'hidden from clients' : '']
         .filter(Boolean)
         .join(', ')}
       accessibilityHint={tr('providerProfile.myProfile.row.opensEditor')}
@@ -465,13 +469,18 @@ const ServiceRow = React.memo(function ServiceRow({
     >
       <View style={[styles.serviceRowRule, { backgroundColor: palette.sep }]} />
       <View style={styles.serviceRowLine}>
-        <Text style={[styles.serviceRowName, { color: hidden ? palette.sub : palette.text }]}>
+        {unfinished ? (
+          <View style={styles.serviceRowBadge}>
+            <Text style={styles.serviceRowBadgeText}>!</Text>
+          </View>
+        ) : null}
+        <Text style={[styles.serviceRowName, { color: faded ? palette.sub : palette.text }]}>
           {service.name}
         </Text>
         <View style={styles.serviceRowLeader}>
           <View style={[styles.serviceRowLeaderDots, { borderColor: palette.border }]} />
         </View>
-        <Text style={[styles.serviceRowPrice, { color: hidden ? palette.sub : palette.text }]}>
+        <Text style={[styles.serviceRowPrice, { color: faded ? palette.sub : palette.text }]}>
           {price}
         </Text>
       </View>
@@ -484,7 +493,12 @@ const ServiceRow = React.memo(function ServiceRow({
             <Text style={[styles.serviceRowTagText, { color: palette.sub }]}>PATCH TEST</Text>
           </View>
         ) : null}
-        {hidden ? (
+        {unfinished ? (
+          <Text style={[styles.serviceRowShowText, styles.serviceRowNote]}>
+            {tr('providerSetup.recovered.cardNote')}
+          </Text>
+        ) : null}
+        {faded ? (
           busy ? (
             <ActivityIndicator size="small" color={palette.sub} style={styles.serviceRowShow} />
           ) : (
@@ -542,7 +556,8 @@ const ServiceRow = React.memo(function ServiceRow({
 /** One category as a price list: what's on the menu, then what isn't, folded
  *  away underneath so a retired service never sits between two live ones.
  *  The fold starts open when nothing in the category is live, since the
- *  hidden services are then all the card has to show. */
+ *  hidden services are then all the card has to show. One that still needs its
+ *  price and time is listed with the live ones, so it can't be missed. */
 const ServiceCategoryCard = React.memo(function ServiceCategoryCard({
   name,
   items,
@@ -565,8 +580,9 @@ const ServiceCategoryCard = React.memo(function ServiceCategoryCard({
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const live = useMemo(() => items.filter(service => service.is_active), [items]);
-  const hidden = useMemo(() => items.filter(service => !service.is_active), [items]);
-  const [showHidden, setShowHidden] = useState(live.length === 0);
+  const listed = useMemo(() => items.filter(service => service.is_active || service.needs_attention), [items]);
+  const hidden = useMemo(() => items.filter(service => !service.is_active && !service.needs_attention), [items]);
+  const [showHidden, setShowHidden] = useState(listed.length === 0);
 
   const renderRow = (service: DbService) => (
     <ServiceRow
@@ -598,7 +614,7 @@ const ServiceCategoryCard = React.memo(function ServiceCategoryCard({
           </Text>
         </View>
 
-        {live.map(renderRow)}
+        {listed.map(renderRow)}
 
         {hidden.length > 0 ? (
           <TouchableOpacity
@@ -783,6 +799,9 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   const [providerId, setProviderId] = useState<string | null>(null);
   const [providerSlug, setProviderSlug] = useState<string | null>(null);
   const [services, setServices] = useState<DbService[]>([]);
+  // Services put back for the provider that still need a price and time:
+  // Edit Profile carries a "!" until they're done.
+  const servicesNeedAttention = useMemo(() => services.some(s => s.needs_attention === true), [services]);
   // The catalogue loads after the top of the page, so the hero's Services
   // count reads "—" until it lands rather than claiming 0 and then jumping.
   const [servicesLoaded, setServicesLoaded] = useState(false);
@@ -1405,7 +1424,12 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
   const openEditService = useCallback((service: DbService) => {
     setEditingId(service.id);
     setEditingCategory(service.category_name);
-    setEditorInitial(toEditorValue(service));
+    const value = toEditorValue(service);
+    // A service put back for the provider opens with its price and time blank
+    // (the stored ones are placeholders) and set to show once it's saved.
+    setEditorInitial(service.needs_attention
+      ? { ...value, price: '', hours: '', minutes: '', isActive: true }
+      : value);
     setEditorOpen(true);
   }, []);
 
@@ -2022,6 +2046,15 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
                 >
                   {tr('providerProfile.myProfile.editProfileCta')}
                 </Text>
+                {servicesNeedAttention && (
+                  <View
+                    style={styles.attentionBadge}
+                    accessible
+                    accessibilityLabel={tr('providerSetup.recovered.tabA11y')}
+                  >
+                    <Text style={styles.attentionBadgeText}>!</Text>
+                  </View>
+                )}
               </TouchableOpacity>
               {/* Grouped only so the tour can ring all three at once; same
                   gap as the row, so nothing moves. */}
@@ -2936,6 +2969,27 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 0.4,
   },
+  // Red on every hero, like a notification badge (see InfoReg's Services tab).
+  attentionBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  attentionBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    lineHeight: 14,
+  },
   circleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3278,6 +3332,26 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 9,
     letterSpacing: 0.9,
+  },
+  // The same red mark and note as the service's card in Edit Profile.
+  serviceRowBadge: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#D93025',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 7,
+    marginBottom: 2,
+  },
+  serviceRowBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+    lineHeight: 13,
+  },
+  serviceRowNote: {
+    color: '#D93025',
   },
   serviceRowShow: {
     marginLeft: 'auto',

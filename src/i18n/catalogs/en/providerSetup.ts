@@ -4,6 +4,17 @@
 export const providerSetup = {
   // Pager and sections
   "providerSetup.pager.a11y": "Profile setup sections",
+  "providerSetup.recovered.title": "Your missing services are back",
+  "providerSetup.recovered.body": "Some services you added before didn't save. We've put them back in Services, marked with !. Open each one, add its price and time, and tap Save. Clients won't see them until you do.",
+  "providerSetup.recovered.later": "Later",
+  "providerSetup.recovered.showMe": "Show me",
+  "providerSetup.recovered.cardNote": "Add a price and time, then Save",
+  "providerSetup.recovered.tabA11y": "needs your attention",
+  "providerSetup.unsavedServices.title": "Some services aren't saved yet",
+  "providerSetup.unsavedServices.body": "Publish your profile to keep them. If you leave now, they'll be lost.",
+  "providerSetup.unsavedServices.stay": "Stay",
+  "providerSetup.unsavedServices.leave": "Leave anyway",
+  "providerSetup.ui.serviceDidNotSave": "This service didn't save. Check your connection and tap Save again.",
   "providerSetup.section.identity.title": "Identity",
   "providerSetup.section.identity.short": "Identity",
   "providerSetup.section.about.title": "About & Portfolio",
@@ -24,6 +35,9 @@ export const providerSetup = {
   "providerSetup.templates.scratchSub": "Blank service — fill in your own details",
   "providerSetup.templates.use": "Use →",
   "providerSetup.service.closeWithoutSaving": "Close without saving",
+  "providerSetup.service.closeUnsavedTitle": "Close without saving?",
+  "providerSetup.service.closeUnsavedBody": "What you've typed on this service will be lost.",
+  "providerSetup.service.keepEditing": "Keep editing",
   "providerSetup.service.images": "Service Images",
   "providerSetup.service.name": "Service Name",
   "providerSetup.service.namePlaceholder": "e.g., Classic Lash Extensions",
@@ -184,8 +198,6 @@ export const providerSetup = {
   'providerSetup.ui.chooseAVersionSaveThisService':
     'Choose a version, save this service, then tap Save & Publish on your profile.',
   'providerSetup.ui.contactDetails': 'Contact details',
-  'providerSetup.ui.couldNotBackUpThisDescription':
-    'Could not back up this description. Please try again.',
   'providerSetup.ui.couldNotLoadPreviousDescriptionsPlease':
     'Could not load previous descriptions. Please try again.',
   'providerSetup.ui.couldNotOpenYourPhotos': 'Could not open your photos',

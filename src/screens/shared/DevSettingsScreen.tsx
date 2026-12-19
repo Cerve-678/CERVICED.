@@ -40,6 +40,7 @@ import {
   unregisterPushToken,
 } from '../../services/pushNotificationService';
 import { logger, getLogBuffer, clearLogBuffer, subscribeToLogBuffer, LogEntry } from '../../utils/logger';
+import { UNPUBLISHED_SERVICES_KEY_PREFIX } from '../../features/provider-registration/unpublishedServices';
 
 // Every kind send-account-email accepts, so this screen can't quietly fall
 // behind the function. Keyed by AccountEmailKind rather than being an array of
@@ -520,6 +521,7 @@ function DevTools({ navigation }: { navigation: any }) {
               // devices from before that migration.
               const providerKeys = keys.filter(
                 (k) => k === '@provider_extras' || k.startsWith('@provider_reg_data_')
+                  || k.startsWith(UNPUBLISHED_SERVICES_KEY_PREFIX)
               );
               if (providerKeys.length > 0) {
                 await AsyncStorage.multiRemove(providerKeys);

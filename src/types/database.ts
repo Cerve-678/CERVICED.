@@ -582,6 +582,10 @@ export interface DbService {
    *  because only the owner's own catalogue reads select it. */
   latest_start_time?: string | null;
   is_active: boolean;
+  /** Put back for the provider after it was lost; still needs a price and
+   *  time, and is hidden until then. Only the owner's catalogue reads select
+   *  it. */
+  needs_attention?: boolean;
   sort_order: number;
   created_at: string;
   // Discoverability tags — feed search, Becca, and user learning
