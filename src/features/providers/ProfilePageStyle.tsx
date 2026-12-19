@@ -70,6 +70,7 @@ import { tr } from '../../i18n';
 import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { useTranslation } from '../../i18n';
 
+import { withScriptRoom } from './heroes/scriptRoom';
 export interface PageStylePalette {
   /** Text and lines for content on a card. */
   text: string;
@@ -465,7 +466,7 @@ export function PageSectionHeading({
       const [lead, rest] = pair;
       return (
         <View {...a11y} accessible style={headingStyles.pairRow}>
-          {lead ? <Text style={[headingStyles.script, { color: ink }]}>{lead}</Text> : null}
+          {lead ? <Text style={withScriptRoom([headingStyles.script, { color: ink }])}>{lead}</Text> : null}
           <Text style={[headingStyles.serif, { color: ink }]}>{rest}</Text>
         </View>
       );
@@ -479,7 +480,7 @@ export function PageSectionHeading({
           style={[headingStyles.capsRow, align === "center" && headingStyles.centerRow]}
         >
           {lead ? <Text style={[headingStyles.caps, { color: color ?? accent }]}>{lead.toUpperCase()}</Text> : null}
-          <Text style={[headingStyles.capsScript, { color: color ?? accent }]}>{rest.toLowerCase()}</Text>
+          <Text style={withScriptRoom([headingStyles.capsScript, { color: color ?? accent }])}>{rest.toLowerCase()}</Text>
         </View>
       );
     }
@@ -530,7 +531,7 @@ export function PageSectionHeading({
       // right, a fine rule under both, like a diary page's heading.
       return (
         <View {...a11y} accessible style={[headingStyles.plannerRow, { borderBottomColor: withAlpha(ink, 0.25) }]}>
-          <Text style={[headingStyles.plannerTitle, { color: ink }]} numberOfLines={1}>{title}</Text>
+          <Text style={withScriptRoom([headingStyles.plannerTitle, { color: ink }])} numberOfLines={1}>{title}</Text>
           <Text style={[headingStyles.plannerLabel, { color: sheetInk(palette.background).sub }]} numberOfLines={1}>{PLANNER_LABELS[section]}</Text>
         </View>
       );
@@ -538,7 +539,7 @@ export function PageSectionHeading({
       // Flourish: a big handwritten title, centred, with a pen swash under it.
       return (
         <View {...a11y} accessible style={headingStyles.swashStack}>
-          <Text style={[headingStyles.swashTitle, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
+          <Text style={withScriptRoom([headingStyles.swashTitle, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
           <View style={headingStyles.swashLine}><FlourishSwash width={150} color={ink} strokeWidth={1.1} /></View>
         </View>
       );
@@ -546,7 +547,7 @@ export function PageSectionHeading({
       // Monogram: a handwritten title in the ink, set into the box's top line
       // with the page colour behind it to break the line.
       return (
-        <Text {...a11y} style={[headingStyles.scriptLegend, palette.pageStyle?.legendScriptFont && { fontFamily: palette.pageStyle.legendScriptFont, fontSize: LEGEND_PINYON_SIZE }, { color: ink, backgroundColor: palette.background }]} numberOfLines={1}>
+        <Text {...a11y} style={withScriptRoom([headingStyles.scriptLegend, palette.pageStyle?.legendScriptFont && { fontFamily: palette.pageStyle.legendScriptFont, fontSize: LEGEND_PINYON_SIZE }, { color: ink, backgroundColor: palette.background }])} numberOfLines={1}>
           {title}
         </Text>
       );
@@ -589,7 +590,7 @@ export function PageSectionHeading({
       const [lead, rest] = pair;
       return (
         <View {...a11y} accessible style={headingStyles.stack}>
-          {lead ? <Text style={[headingStyles.layeredScript, { color: accent }]}>{lead}</Text> : null}
+          {lead ? <Text style={withScriptRoom([headingStyles.layeredScript, { color: accent }])}>{lead}</Text> : null}
           <Text style={[headingStyles.layeredCaps, { color: ink }]}>{rest.toUpperCase()}</Text>
         </View>
       );
@@ -818,7 +819,7 @@ export function PageSectionHeading({
       // caps, centred. A Custom section's own name stands in for the word.
       return (
         <View {...a11y} accessible style={headingStyles.estStack}>
-          <Text style={[headingStyles.estScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={withScriptRoom([headingStyles.estScript, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {custom ?? ESTABLISHED_WORDS[section]}
           </Text>
           <Text style={[headingStyles.estLabel, { color: ink }]}>{ESTABLISHED_LABELS[section]}</Text>
@@ -831,7 +832,7 @@ export function PageSectionHeading({
       return (
         <View {...a11y} accessible style={headingStyles.artistRow}>
           {pair[0] ? (
-            <Text style={[headingStyles.artistLead, { color: accent, textShadowColor: withAlpha(accent, dark ? 0.7 : 0.3), textShadowRadius: dark ? 10 : 6 }]}>
+            <Text style={withScriptRoom([headingStyles.artistLead, { color: accent, textShadowColor: withAlpha(accent, dark ? 0.7 : 0.3), textShadowRadius: dark ? 10 : 6 }])}>
               {pair[0]}
             </Text>
           ) : null}
@@ -885,7 +886,7 @@ export function PageSectionHeading({
       return (
         <View {...a11y} accessible style={headingStyles.stack}>
           <Text style={[headingStyles.chunkyCaps, { color: ink }]}>
-            {lead ? <Text style={[headingStyles.chunkyScript, { color: accent }]}>{lead.toLowerCase()} </Text> : null}
+            {lead ? <Text style={withScriptRoom([headingStyles.chunkyScript, { color: accent }])}>{lead.toLowerCase()} </Text> : null}
             {rest.toUpperCase()}
           </Text>
         </View>
@@ -1065,7 +1066,7 @@ export function PageSectionHeading({
         return (
           <View {...a11y} accessible style={[headingStyles.custom, headingStyles.customStackCentred, legend]}>
             {lead ? (
-              <Text style={[headingStyles.customScript, picks.scriptFont ? { fontFamily: picks.scriptFont } : null, { color: accent }]}>
+              <Text style={withScriptRoom([headingStyles.customScript, picks.scriptFont ? { fontFamily: picks.scriptFont } : null, { color: accent }])}>
                 {lead.toLowerCase()}
               </Text>
             ) : null}
@@ -1099,7 +1100,7 @@ export function PageSectionHeading({
       // (Duet's handwriting, as it reads on the page).
       return (
         <View {...a11y} accessible style={[headingStyles.scriptPill, (style?.cards !== "velvetTab" || section === "services" && style.key === "serenade") && headingStyles.scriptPillOpen, { borderColor: withAlpha(ink, 0.7), backgroundColor: palette.background }]}>
-          <Text style={[headingStyles.scriptTabText, { color: color ?? accent }]} numberOfLines={1}>{words}</Text>
+          <Text style={withScriptRoom([headingStyles.scriptTabText, { color: color ?? accent }])} numberOfLines={1}>{words}</Text>
         </View>
       );
     case "twoToneCaps": {
@@ -1144,14 +1145,14 @@ export function PageSectionHeading({
       if (dark && !color) {
         return (
           <View {...a11y} accessible style={headingStyles.neonWrap}>
-            <GlowText style={headingStyles.neonScript} tube={blend(accent, "#FFFFFF", 0.6)} glow={accent} strength={0.6} numberOfLines={1}>
+            <GlowText style={withScriptRoom(headingStyles.neonScript)} tube={blend(accent, "#FFFFFF", 0.6)} glow={accent} strength={0.6} numberOfLines={1}>
               {words.toLowerCase()}
             </GlowText>
           </View>
         );
       }
       return (
-        <Text {...a11y} style={[headingStyles.neonScript, { color: color ?? blend(accent, "#000000", 0.25) }]} numberOfLines={1}>
+        <Text {...a11y} style={withScriptRoom([headingStyles.neonScript, { color: color ?? blend(accent, "#000000", 0.25) }])} numberOfLines={1}>
           {words.toLowerCase()}
         </Text>
       );
@@ -2501,7 +2502,7 @@ export function AboutSignOff({ name, palette }: { name: string; palette: PageSty
     const colour = accentOnSheet(palette.accent, palette.background, 3);
     return <CrossoverScript text={tr("discover.page.loveSignOff", { name: signer })} colour={colour} sheet={palette.background} style={signOffStyles.love} />;
   }
-  return <Text style={[signOffStyles.text, { color: sectionInk(palette).text }]}>yours truly, {signer}</Text>;
+  return <Text style={withScriptRoom([signOffStyles.text, { color: sectionInk(palette).text }])}>yours truly, {signer}</Text>;
 }
 
 const signOffStyles = StyleSheet.create({

@@ -19,6 +19,7 @@ import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { tr } from "../../../i18n";
 
+import { withScriptRoom } from "./scriptRoom";
 /** The brushed silver of the bars and the Instagram pill, left to right. */
 export const GLAM_SILVER = ["#9FA2A8", "#F4F5F7", "#B9BCC2", "#F7F8FA", "#A3A6AC"] as const;
 /** The ink that reads on the silver. */
@@ -86,7 +87,7 @@ export function GlamHero({
           it: Lobster in capitals reads badly. */}
       <Text
         accessibilityRole="header"
-        style={[styles.name, { color: glamLine(accent, groundColour) }]}
+        style={withScriptRoom([styles.name, { color: glamLine(accent, groundColour) }])}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.55}
@@ -147,7 +148,7 @@ export function GlamSilverBar({ text }: { text: string }) {
 export function GlamSlay({ kicker, instagram, ink, accent, page }: { kicker: string; instagram: string; ink: string; accent: string; page: string }) {
   return (
     <View style={styles.slay}>
-      <Text style={[styles.slayText, { color: glamLine(accent, page) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+      <Text style={withScriptRoom([styles.slayText, { color: glamLine(accent, page) }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {glamSlayLine(kicker)}
       </Text>
       {instagram ? (

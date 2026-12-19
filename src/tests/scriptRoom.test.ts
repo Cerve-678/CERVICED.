@@ -2,6 +2,7 @@ import { StyleSheet, type TextStyle } from 'react-native';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { scriptRoom, withScriptRoom } from '../features/providers/heroes/scriptRoom';
+import { scrolledHeaderTitle } from '../features/providers/page/scrolledHeaderTitle';
 
 const flat = (style: Parameters<typeof withScriptRoom>[0]): TextStyle => StyleSheet.flatten(withScriptRoom(style)) ?? {};
 
@@ -50,6 +51,22 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     expect(style.paddingBottom).toBe(tight.down);
   });
 
+  it('gives room to the handwritten faces the page styles letter their own words in, not only the name fonts', () => {
+    for (const font of ['MsMadi-Regular', 'MrsSaintDelafield-Regular', 'Italianno-Regular', 'MonsieurLaDoulaise-Regular', 'Ephesis-Regular', 'Lobster_400Regular']) {
+      expect(scriptRoom(font, 40)).not.toBeNull();
+    }
+    // Monsieur La Doulaise's swash runs a whole size past its letter.
+    expect(scriptRoom('MonsieurLaDoulaise-Regular', 100)!.across).toBeGreaterThanOrEqual(102);
+  });
+
+  it('draws the scrolled header name itself in a script, with room, and leaves other fonts to the phone (owner, 2026-12-19)', () => {
+    expect(scrolledHeaderTitle(null, 'PinyonScript_400Regular', '#000')).toBe('');
+    expect(scrolledHeaderTitle('Glo Lashes', 'PlayfairDisplay_700Bold', '#000')).toBe('Glo Lashes');
+    expect(typeof scrolledHeaderTitle('Glo Lashes', 'PinyonScript_400Regular', '#000')).toBe('function');
+    const screen = readFileSync(join(__dirname, '../screens/client/ProviderProfileScreen.tsx'), 'utf8');
+    expect(screen.match(/headerTitle: scrolledHeaderTitle\(/g)?.length).toBe(2);
+  });
+
   it('leaves every font that is not a Signature script exactly as it was', () => {
     const plain = { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 40 };
     expect(withScriptRoom(plain)).toBe(plain);
@@ -72,6 +89,26 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     const lines = hero.split('\n').filter(line => line.includes('style={') && line.includes('pickedName('));
     expect(lines.length).toBeGreaterThan(10);
     for (const line of lines) expect(line).toContain('withScriptRoom(');
+    // Every Text the page styles draw in a handwritten face of their own.
+    const scriptFace = /fontFamily:\s*(?:['"](?:GreatVibes_400Regular|PinyonScript_400Regular|Sacramento_400Regular|Allura-Regular|Parisienne-Regular|MsMadi-Regular|MrsSaintDelafield-Regular|Italianno-Regular|MonsieurLaDoulaise-Regular|Ephesis-Regular|Lobster_400Regular)['"]|(?:REEL_SCRIPT|AFTER_DARK_SCRIPT|GLAM_NAME_FONT|ZEBRA_SCRIPT|PLUSH_SIGN)\b)/;
+    for (const file of ['PageStylePicker.tsx', 'ProfilePageStyle.tsx', 'ProfileHero.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/SpotlightHero.tsx', 'heroes/PlushHero.tsx', 'page/SelfieSignOff.tsx']) {
+      const source = readFileSync(join(dir, file), 'utf8');
+      // Keys as sheet.key, so a plain style in one sheet isn't taken for a script one in another.
+      const keys = new Set<string>();
+      const sheets = [...source.matchAll(/const (\w+) = StyleSheet\.create\(/g)].map(match => ({ at: match.index!, name: match[1]! }));
+      for (const match of source.matchAll(/^\s+(\w+):\s*\{([^{}]*)\}/gm)) {
+        const sheet = sheets.filter(candidate => candidate.at < match.index!).pop();
+        if (sheet && scriptFace.test(match[2]!)) keys.add(`${sheet.name}.${match[1]!}`);
+      }
+      expect(keys.size).toBeGreaterThan(0);
+      const tags = source.match(/<(?:Text|Animated\.Text|GlowText|GlowWords)\b[^>]*style=\{[^>]*>/g) ?? [];
+      for (const tag of tags) {
+        // A script word inside a longer line takes no padding, so it is left to its line.
+        if (/\bstyle=\{\w+\.(?:studioScript|script)\}/.test(tag) && file !== 'ProfilePageStyle.tsx') continue;
+        const usesScript = [...keys].some(key => new RegExp(`\\b${key.replace('.', '\\.')}\\b`).test(tag)) || scriptFace.test(tag);
+        if (usesScript) expect(`${file}: ${tag}`).toContain('withScriptRoom(');
+      }
+    }
     // Every Maison title in the picked font too, on the page and in its menu.
     for (const file of ['heroes/MaisonHero.tsx', 'page/ProviderPageServices.tsx']) {
       const faced = readFileSync(join(dir, file), 'utf8').split('\n').filter(line => line.includes('style={') && line.includes('maisonFace('));

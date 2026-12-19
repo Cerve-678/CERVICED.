@@ -48,7 +48,7 @@ export function NameLineHero({
         {renderLogo(40)}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name}>
           {script && !pickedNameStyle ? (
-            <Text style={[styles.script, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <Text style={withScriptRoom([styles.script, { color: heroText }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name.trim()}
             </Text>
           ) : (

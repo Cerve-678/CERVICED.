@@ -592,7 +592,7 @@ function ProfileHeroLayoutBody({
                 <Path d="M8 34 L10 29 L12 34 L17 36 L12 38 L10 43 L8 38 L3 36 Z" fill={heroText} />
                 <Path d="M156 50 L157.6 46 L159.2 50 L163 51.6 L159.2 53.2 L157.6 57 L156 53.2 L152 51.6 Z" fill={heroText} />
               </Svg>
-              <Text style={[layout.posterScript, { color: heroText }]} numberOfLines={2}>{tr('discover.page.bookInWithMe')}</Text>
+              <Text style={withScriptRoom([layout.posterScript, { color: heroText }])} numberOfLines={2}>{tr('discover.page.bookInWithMe')}</Text>
             </View>
             {photo ? (
               <TouchableOpacity
@@ -993,7 +993,7 @@ function ProfileHeroLayoutBody({
               {renderLogo(124)}
             </View>
             <View style={layout.mastAbout}>
-              <Text style={[layout.meet, { color: heroText }, shadow]}>{tr('discover.page.meet')}</Text>
+              <Text style={withScriptRoom([layout.meet, { color: heroText }, shadow])}>{tr('discover.page.meet')}</Text>
               <Text style={[layout.meetName, { color: heroText }, shadow]} numberOfLines={2}>{firstName}</Text>
               {about}
             </View>
@@ -1016,7 +1016,7 @@ function ProfileHeroLayoutBody({
               {location ? (
                 <View style={layout.locatedRow}>
                   <Ionicons name="location-outline" size={13} color={heroSub} />
-                  <Text style={[layout.locatedScript, { color: heroSub }, shadow]}>{tr('discover.page.locatedInLower')}</Text>
+                  <Text style={withScriptRoom([layout.locatedScript, { color: heroSub }, shadow])}>{tr('discover.page.locatedInLower')}</Text>
                   <Text style={[layout.locatedPlace, { color: heroText }, shadow]} numberOfLines={2}>{location}</Text>
                 </View>
               ) : null}
@@ -1039,7 +1039,7 @@ function ProfileHeroLayoutBody({
             </View>
             <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
-              <Text style={[layout.outlineScript, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
+              <Text style={withScriptRoom([layout.outlineScript, { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
               {caps ? (
                 <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
               ) : null}
@@ -1177,7 +1177,7 @@ function ProfileHeroLayoutBody({
               <View style={layout.logoNoGap}>{renderLogo(92)}</View>
               <View style={layout.duetCardText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <Text style={[layout.duetHey, { color: duetInk.sub }]}>HEY GORGEOUS, WELCOME TO</Text>
-                <Text style={[layout.duetScript, { color: cardAccent }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                <Text style={withScriptRoom([layout.duetScript, { color: cardAccent }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                   {script}
                 </Text>
                 {caps ? (
