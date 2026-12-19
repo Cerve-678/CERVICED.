@@ -52,6 +52,7 @@ import { StatementHero } from "./heroes/StatementHero";
 import { PlushHero } from "./heroes/PlushHero";
 import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
+import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -2036,6 +2037,23 @@ function ProfileHeroLayoutBody({
           page={sheetColour ?? cardColour}
           photoUris={photoUris ?? []}
           onOpenPhoto={onOpenHeroPhoto}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "afterglowTop":
+      // Afterglow: the name in chunky lowercase, the rest of it in glowing
+      // handwriting across its foot (heroes/AfterglowHero).
+      return (
+        <AfterglowHero
+          name={name}
+          phrase={kickerPhrase(kicker)}
+          kicker={kicker}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          onBookNow={onBookNow}
           tick={tick}
           details={details}
         />

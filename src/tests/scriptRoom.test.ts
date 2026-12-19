@@ -100,7 +100,7 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     const files = [
       'ProfileHero.tsx', 'page/ProviderPageHero.tsx', 'ProfileStylePreview.tsx', 'heroes/StatementHero.tsx', 'heroes/CrossoverHero.tsx', 'heroes/HeadlineHero.tsx', 'heroes/TornHero.tsx', 'heroes/NameLineHero.tsx',
       // Built after the first pass, and missed by it (owner, 2026-12-19: "in the marquee for example").
-      'page/motion/PageIntroOverlay.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/PlushHero.tsx', 'heroes/MaisonHero.tsx',
+      'page/motion/PageIntroOverlay.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/PlushHero.tsx', 'heroes/MaisonHero.tsx', 'heroes/AfterglowHero.tsx',
     ];
     for (const file of files) {
       expect(readFileSync(join(dir, file), 'utf8')).toContain('withScriptRoom(');
@@ -111,8 +111,8 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     expect(lines.length).toBeGreaterThan(10);
     for (const line of lines) expect(line).toContain('withScriptRoom(');
     // Every Text the page styles draw in a handwritten face of their own.
-    const scriptFace = /fontFamily:\s*(?:['"](?:GreatVibes_400Regular|PinyonScript_400Regular|Sacramento_400Regular|Allura-Regular|Parisienne-Regular|MsMadi-Regular|MrsSaintDelafield-Regular|Italianno-Regular|MonsieurLaDoulaise-Regular|Ephesis-Regular|Lobster_400Regular)['"]|(?:REEL_SCRIPT|AFTER_DARK_SCRIPT|GLAM_NAME_FONT|ZEBRA_SCRIPT|PLUSH_SIGN)\b)/;
-    for (const file of ['PageStylePicker.tsx', 'ProfilePageStyle.tsx', 'ProfileHero.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/SpotlightHero.tsx', 'heroes/PlushHero.tsx', 'page/SelfieSignOff.tsx']) {
+    const scriptFace = /fontFamily:\s*(?:['"](?:GreatVibes_400Regular|PinyonScript_400Regular|Sacramento_400Regular|Allura-Regular|Parisienne-Regular|MsMadi-Regular|MrsSaintDelafield-Regular|Italianno-Regular|MonsieurLaDoulaise-Regular|Ephesis-Regular|Lobster_400Regular)['"]|(?:REEL_SCRIPT|AFTER_DARK_SCRIPT|GLAM_NAME_FONT|ZEBRA_SCRIPT|PLUSH_SIGN|AFTERGLOW_SCRIPT)\b)/;
+    for (const file of ['PageStylePicker.tsx', 'ProfilePageStyle.tsx', 'ProfileHero.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/SpotlightHero.tsx', 'heroes/PlushHero.tsx', 'heroes/AfterglowHero.tsx', 'page/SelfieSignOff.tsx']) {
       const source = readFileSync(join(dir, file), 'utf8');
       // Keys as sheet.key, so a plain style in one sheet isn't taken for a script one in another.
       const keys = new Set<string>();

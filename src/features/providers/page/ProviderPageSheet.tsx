@@ -18,6 +18,7 @@ import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
+import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -82,6 +83,7 @@ import {
   ProviderPlushHoursContact,
   ProviderAfterDarkHoursContact,
   ProviderZebraHoursContact,
+  ProviderAfterglowHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -737,6 +739,25 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.afterglowPage ? (
+                  // Afterglow: their portrait on two tilted cards beside "Meet
+                  // Nia" and their words, signed, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <AfterglowAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      colours={afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.afterglowAboutText, { color: afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </AfterglowAbout>
+                  </View>
                 ) : pageStyle.zebraPage ? (
                   // Zebra: "MEET YOUR" over what they do in a script and their
                   // words, beside their portrait in an arch, with no title above.
@@ -1135,6 +1156,16 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.afterglowPage ? (
+              // Afterglow: "open hours" and "find me" as two centred columns.
+              <ProviderAfterglowHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.zebraPage ? (
               // Zebra: the ways in and the hours in two boxes on paper.
               <ProviderZebraHoursContact
@@ -1479,6 +1510,15 @@ function ProviderPageSheetInner({
         />
       ) : null}
 
+      {/* Afterglow: "thank you", and with their Instagram a line asking to be tagged. */}
+      {pageStyle.afterglowPage && !isLinkOnly ? (
+        <AfterglowThankYou
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={afterglowColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
       {/* Zebra: one of their photos, tilted, beside "THANK YOU for booking
           with me" and, with their Instagram, a tag asking to be tagged. */}
       {pageStyle.zebraPage && !isLinkOnly ? (
@@ -1601,6 +1641,7 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
