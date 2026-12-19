@@ -271,6 +271,15 @@ describe('Insert Cards parts in Custom only (owner, 2026-12-01)', () => {
   });
 });
 
+describe('Paper Clips photos in Custom only (owner, 2026-12-19)', () => {
+  it('holds the photos with paperclips, as Planner does, and saves', () => {
+    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'photos', 'paperClips');
+    expect(customPageStyle(choices).photoLayout).toBe('paperClips');
+    expect(PAGE_STYLES.filter(s => s.photoLayout === 'paperClips').map(s => s.key)).toEqual(['planner']);
+    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
+  });
+});
+
 describe('Sky Badge titles and Exhibition services in Custom (owner, 2026-12-01, when both styles were removed)', () => {
   it('offers Silver Caps for headings, centred, and saves it', () => {
     expect(CUSTOM_PARTS.find(p => p.key === 'headingStyle')?.options.map(o => o.key)).toContain('silver');

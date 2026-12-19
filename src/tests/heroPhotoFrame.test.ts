@@ -60,9 +60,9 @@ describe('hero photo frame', () => {
 });
 
 describe('hero photo slot shapes', () => {
-  it('gives Pinboard three side-by-side pins of uneven height', () => {
+  it('gives Pinboard three side-by-side pins, all one height', () => {
     const shapes = [0, 1, 2].map(i => heroPhotoSlotAspect('pinboardHeader', i, 3));
-    expect(new Set(shapes).size).toBe(3);
+    expect(new Set(shapes).size).toBe(1);
     shapes.forEach(shape => expect(shape).toBeLessThan(1));
     // One photo spans the width.
     expect(heroPhotoSlotAspect('pinboardHeader', 0, 1)).toBeGreaterThan(2);

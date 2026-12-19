@@ -355,7 +355,7 @@ export type PageHero =
   | 'colourBlock' // a block of the accent: what they do, the name huge in a fat italic, the logo over its corner (Riviera)
   | 'split'    // their chosen photo down the left half, the logo, name and details on the right (Posy)
   | 'portfolioFront' // a chosen work photo above a compact provider identity and booking details
-  | 'pinboardHeader' // up to three rounded photo pins side by side at uneven heights, then the logo beside the name
+  | 'pinboardHeader' // up to three rounded photo pins side by side, all one height, then the logo beside the name
   | 'atelierLetterhead' // a tall noncursive wordmark, fine rules and a small provider image
   | 'posterCover' // a pill label, the name in huge two-tone caps, a taped photo and a handwritten line in a sparkle loop (Poster)
   | 'echoName'   // the name repeated large and faint behind a chosen photo, a dark round panel over it with the name (Hibiscus)
@@ -690,6 +690,7 @@ export type PhotoLayout =
   | 'feature'    // one big photo beside two small, then two more under them (Ledger)
   | 'swipe'     // one row of tall photos that scrolls sideways (Muse, Noir, Hibiscus)
   | 'capsules'  // four across as tall capsules at different heights, their feet level, like a skyline (Capsule)
+  | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Planner, and Custom's Paper Clips)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
@@ -1241,11 +1242,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'menu', buttonShape: 'outline',
   },
   {
-    key: 'planner', name: 'Planner', description: 'A diary page: your name in script by coloured tabs, your services as time slots, your policies as a checklist, on dotted paper',
+    key: 'planner', name: 'Planner', description: 'A diary page: your name in script by coloured tabs, your services as time slots, your policies as a checklist, your photos held by paperclips, on dotted paper',
     heading: 'plannerTab', cards: 'open', policies: 'checklist', logo: 'circle',
     hero: 'plannerCover', aboutInHero: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'slots', pagePattern: 'dotGrid',
+    // Photos clipped into the diary (owner, 2026-12-19).
+    serviceLayout: 'slots', pagePattern: 'dotGrid', photoLayout: 'paperClips',
   },
   // 2026-12-01, the owner's Acuity templates (the first: "LASHED by Medea").
   {
@@ -1692,10 +1694,9 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     // Moodboard's prints, inside their white borders; the fourth is round.
     case 'collage': return index === 3 ? 1 : ([138 / 164, 128 / 124, 108 / 114][index] ?? 1);
     case 'pinboardHeader': {
-      // Side by side at uneven heights (150, 124, 138); one photo is 156 across.
+      // Side by side, 150 tall each; one photo is 156 across.
       if (count <= 1) return 358 / 156;
-      const width = count === 2 ? 175 : 114;
-      return width / ([150, 124, 138][index] ?? 150);
+      return (count === 2 ? 175 : 114) / 150;
     }
     default: return 0.8;
   }

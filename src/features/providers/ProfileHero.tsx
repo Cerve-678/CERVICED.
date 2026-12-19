@@ -71,7 +71,7 @@ import { LatteHero } from "./heroes/LatteHero";
 import { BowHero, HushHero, LoungeHero, SoftFocusHero, StripesHero, stripesHeroColour } from "./heroes/DemureHeroes";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
-import { withScriptRoom } from "./heroes/scriptRoom";
+import { scriptLineLift, withScriptRoom } from "./heroes/scriptRoom";
 import { nameLines } from "./heroes/nameLines";
 
 /** The business name under the logo; a thin script is drawn larger than
@@ -583,7 +583,8 @@ function ProfileHeroLayoutBody({
           </View>
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={layout.posterNameBlock}>
             <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(first, "upper")}</Text>
-            {last ? <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: pop }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
+            {/* Two lines as two Texts: a script's second line is pulled up to its first. */}
+            {last ? <Text style={withScriptRoom([layout.posterName, pickedName(54), { color: pop, marginTop: -scriptLineLift([layout.posterName, pickedName(54)]) }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{cased(last, "upper")}</Text> : null}
             {tick}
           </View>
           <View style={layout.posterLower}>
@@ -865,14 +866,12 @@ function ProfileHeroLayoutBody({
       );
     }
     case "pinboardHeader": {
-      // Pinboard: up to three of their photos side by side as rounded pins of
-      // uneven heights, like a Pinterest board, then the logo beside the name
-      // in the picked font, what they do and their area.
+      // Pinboard: up to three of their photos side by side as rounded pins, all
+      // one height (owner, 2026-12-19), then the logo beside the name in the
+      // picked font, what they do and their area.
       const phrase = [kickerPhrase(kicker), location].filter(Boolean).join(" · ");
       const pins = (photoUris ?? []).slice(0, 3);
       const pinFill = blend(accent, "#FFFFFF", 0.6);
-      // Uneven heights, tops level: 150, 124, 138 (one photo: 156 across).
-      const pinHeights = [layout.pinboardPinTall, layout.pinboardPinShort, layout.pinboardPinMid];
       const pin = (index: number, size: object) => (
         <TouchableOpacity
           activeOpacity={onOpenHeroPhoto ? 0.88 : 1}
@@ -891,7 +890,7 @@ function ProfileHeroLayoutBody({
             <View style={layout.pinboardBoard}>
               {pins.map((uri, index) => (
                 <View key={uri} style={layout.pinboardColumn}>
-                  {pin(index, pins.length === 1 ? layout.pinboardPinOnly : pinHeights[index] ?? layout.pinboardPinTall)}
+                  {pin(index, pins.length === 1 ? layout.pinboardPinOnly : layout.pinboardPinBeside)}
                 </View>
               ))}
             </View>
@@ -1131,7 +1130,8 @@ function ProfileHeroLayoutBody({
       // Heritage: their name curved round the top of a dotted seal, the logo
       // in the middle, and what they do with their area under it.
       const curveName = cased(name, "upper");
-      const curveSize = Math.max(9, Math.min(17, (290 / Math.max(curveName.length, 1) - 3) / 0.72));
+      // 0.8 of the size a letter: Cinzel's capitals run from 0.6 to 0.97.
+      const curveSize = Math.max(7, Math.min(17, (290 / Math.max(curveName.length, 1) - 3) / 0.8));
       const phrase = kickerPhrase(kicker);
       return (
         <View style={[layout.infoCenter, layout.sealTop]}>
@@ -2483,8 +2483,8 @@ function CurvedCaption({ text, color, width }: { text: string; color: string; wi
       <Defs>
         <Path id={id} d={`M10 ${r * 0.62 + r * 0.6} A${r} ${r} 0 0 1 ${width - 10} ${r * 0.62 + r * 0.6}`} fill="none" />
       </Defs>
-      <SvgText fill={color} fontSize={9.5} letterSpacing={2.2} fontFamily="Jura-VariableFont_wght" fontWeight="700">
-        <TextPath href={`#${id}`} startOffset="50%" textAnchor="middle">
+      <SvgText fill={color} fontSize={9.5} letterSpacing={2.2} fontFamily="Jura-VariableFont_wght" fontWeight="700" textAnchor="middle">
+        <TextPath href={`#${id}`} startOffset="50%">
           {text.toUpperCase()}
         </TextPath>
       </SvgText>
@@ -2521,8 +2521,10 @@ function SealRing({
       <Defs>
         <Path id={`sealTop${id}`} d="M14 110A96 96 0 0 1 206 110" fill="none" />
       </Defs>
-      <SvgText fill={text} fontSize={size} letterSpacing={3} fontFamily={font}>
-        <TextPath href={`#sealTop${id}`} startOffset="50%" textAnchor="middle">{name}</TextPath>
+      {/* The anchor has to be on the text: a phone ignores it on a TextPath, so
+          the name began at the top of the ring and ran out halfway through. */}
+      <SvgText fill={text} fontSize={size} letterSpacing={3} fontFamily={font} textAnchor="middle">
+        <TextPath href={`#sealTop${id}`} startOffset="50%">{name}</TextPath>
       </SvgText>
       <SvgText x={110} y={205} fill={text} fontSize={11} textAnchor="middle">✦</SvgText>
       <Circle cx={110} cy={110} r={74} fill="none" stroke={ring} strokeWidth={3.5} strokeDasharray="0.1 7" strokeLinecap="round" />
@@ -2731,9 +2733,7 @@ const layout = StyleSheet.create({
     borderRadius: 18, overflow: "hidden",
     shadowColor: "#26201E", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 2,
   },
-  pinboardPinTall: { height: 150 },
-  pinboardPinShort: { height: 124 },
-  pinboardPinMid: { height: 138 },
+  pinboardPinBeside: { height: 150 },
   pinboardPinOnly: { height: 156 },
   pinboardIdentity: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 4 },
   pinboardIdentityUnderPins: { marginTop: 16, gap: 12 },
