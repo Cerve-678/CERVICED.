@@ -1149,26 +1149,25 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
-            // Mockup C "Arrange it here" (owner, 2026-12-19): the Layout tab's
-            // settings, the picked style's own first, in a drawer that changes
-            // the page behind it.
+            // Mockup C "Arrange it here" (owner, 2026-12-19): only what sets
+            // out the page (the picked style's own first, cut-out included),
+            // not the sign-off or the intro and reveal, in a drawer that
+            // changes the page behind it.
             options={(
               <>
-                {heroPhotosSection || sectionTitlesSection || cutoutSection ? (
+                {cutoutSection || heroPhotosSection || sectionTitlesSection ? (
                   <Text style={[styles.drawerOverline, { color: P.sub }]}>
                     {tr('providerProfile.ui.previewOptionsFor', { style: liveStyle.name })}
                   </Text>
                 ) : null}
+                {cutoutSection}
                 {heroPhotosSection}
                 {sectionTitlesSection}
-                {cutoutSection}
                 <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
                 {sectionOrderSection}
                 {portraitSection}
                 {policyPicturesSection}
                 {cardShapeSection}
-                {selfieSignOffSection}
-                {pageMotionSections}
               </>
             )}
             optionsScrollEnabled={!sectionDragging}
