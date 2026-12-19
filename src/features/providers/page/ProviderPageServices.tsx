@@ -8,6 +8,8 @@ import { COCOA_CREAM, COCOA_CREAM_INK } from "../heroes/CocoaHero";
 
 import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, tonalColours } from "../heroes/TonalHero";
 import { reelColours } from "../heroes/ReelHero";
+import { afterglowColours } from "../heroes/AfterglowHero";
+import { afterglowLower } from "../heroes/afterglowType";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeDots, GlazePill, GlazeTabs, glazeColours } from "../heroes/GlazeHero";
 import { MAISON_SANS, MAISON_SERIF, MaisonCategoryCards, maisonColours, maisonFace, type MaisonCategory } from "../heroes/MaisonHero";
 import { ChromeSheen } from "../heroes/ChromeText";
@@ -467,6 +469,11 @@ function ProviderPageServicesInner({
   // After Dark: Storefront's arches as fine outlines, the name in serif
   // capitals over its length and price, BOOK over a fine line.
   const serviceAfterDark = pageStyle.serviceLayout === "afterDarkArches";
+  // Afterglow: soft raised cards, no photo, the name in chunky lowercase over
+  // its length and price, a pill outlined in their colour.
+  const serviceAfterglow = pageStyle.serviceLayout === "afterglowCards";
+  const afterglowPillButtons = pageStyle.buttonShape === "afterglowPill";
+  const afterglow = serviceAfterglow || afterglowPillButtons ? afterglowColours(adaptiveAccentColor, OP.bg) : null;
   // Zebra: outlined rows on paper, no photo, the name in heavy capitals over
   // its length and price, an arrow at the end.
   const serviceZebra = pageStyle.serviceLayout === "zebraRows";
@@ -556,7 +563,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceAfterglow || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -977,8 +984,8 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
-                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra ? service.name.toUpperCase() : service.name}
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                    {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
                   </Text>
                   )}
                   {service.serviceType === "consultation" &&
@@ -1000,7 +1007,7 @@ function ProviderPageServicesInner({
                     </Text>
                   ) : null}
                   <ServiceDescription
-                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : undefined}
+                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceAfterglow ? styles.afterglowDescription : undefined}
                     fontStyle={bodyFont}
                     text={service.description ?? ""}
                     expanded={expandedServiceIds.has(service.id)}
@@ -1056,16 +1063,16 @@ function ProviderPageServicesInner({
                   {serviceColumns || serviceCocoa ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
-                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
+                    <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceGallery
                         ? service.duration.toUpperCase()
                         // Statement: the length and price on one small line.
-                        : serviceStatement || serviceReel || serviceGlam || serviceMaison || servicePlush || serviceZebra ? `${service.duration} · £${service.price}`
+                        : serviceStatement || serviceReel || serviceGlam || serviceMaison || servicePlush || serviceZebra || serviceAfterglow ? `${service.duration} · £${service.price}`
                         // After Dark: the same, in small capitals.
                         : serviceAfterDark ? `${service.duration} · £${service.price}`.toUpperCase() : service.duration}
                     </Text>
                     )}
-                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceAfterDark || serviceZebra || serviceReel || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
+                    {serviceMenu || serviceTagged || serviceGallery || serviceStatement || servicePlush || serviceAfterDark || serviceZebra || serviceAfterglow || serviceReel || serviceGlam || serviceHaze || serviceBlur || serviceMaison || serviceTonal || (serviceArc && canBook) || ((serviceSignpost || serviceMosaic || serviceBulletin || serviceGlaze) && canBook) ? null : (
                     <Text style={[styles.servicePrice, { color: TV.text }, bodyFont, serviceSpecs && [styles.specText, styles.specPrice], serviceContents && styles.contentsText, serviceSteps && styles.stepPrice, serviceOsRows && styles.osPrice, serviceWorks && styles.worksPrice, serviceSatin && [styles.satinPrice, { color: satinPriceColour }], serviceBackdrop && styles.backdropPrice, serviceBlush && styles.blushPrice]}>
                       £{service.price}
                     </Text>
@@ -1193,6 +1200,7 @@ function ProviderPageServicesInner({
                           cocoaTabButtons && [styles.cocoaTabButton, { backgroundColor: fullyBooked ? withAlpha(TV.sub, 0.18) : COCOA_CREAM }],
                           plushLinkButtons && styles.plushLinkButton,
                           zebraArrowButtons && styles.zebraArrowButton,
+                          afterglowPillButtons && [styles.afterglowPillButton, { borderColor: fullyBooked ? TV.border : afterglow?.heavy ?? TV.text }],
                           afterDarkLineButtons && [styles.afterDarkLineButton, { borderBottomColor: fullyBooked ? TV.border : TV.text }],
                           tonalPillButtons && [styles.tonalPillButton, { borderColor: fullyBooked ? TV.border : tonal?.ink ?? TV.text }],
                           reelPillButtons && [styles.reelPillButton, { borderColor: fullyBooked ? TV.border : reel?.script ?? TV.text }],
@@ -1250,6 +1258,7 @@ function ProviderPageServicesInner({
                             blushPillButtons && [styles.blushPillButtonText, { color: fullyBooked ? TV.sub : blushServiceInk(adaptiveAccentColor, OP.bg, serviceIndex).pillInk }],
                             cocoaTabButtons && [styles.cocoaTabButtonText, { color: fullyBooked ? TV.sub : COCOA_CREAM_INK }],
                             plushLinkButtons && [styles.plushLinkButtonText, { color: fullyBooked ? TV.sub : TV.text }],
+                            afterglowPillButtons && [styles.afterglowPillButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             afterDarkLineButtons && [styles.afterDarkLineButtonText, { color: fullyBooked ? TV.sub : TV.text }],
                             tonalPillButtons && [styles.tonalPillButtonText, { color: fullyBooked ? TV.sub : tonal?.ink ?? TV.text }],
                             reelPillButtons && [styles.reelPillButtonText, { color: fullyBooked ? TV.sub : reel?.text ?? TV.text }],
@@ -1748,6 +1757,11 @@ const styles = StyleSheet.create({
   tonalPrice: { fontFamily: TONAL_LABEL, fontSize: 14, lineHeight: 19 },
   tonalLength: { fontFamily: undefined, fontWeight: "400", fontSize: 14, lineHeight: 19, marginTop: 2 },
   tonalAction: { alignSelf: "stretch", alignItems: "stretch", marginTop: 14, marginLeft: 0 },
+  serviceNameAfterglow: { fontFamily: "LeagueSpartan-ExtraBold", fontWeight: "400", fontSize: 23, lineHeight: 26, letterSpacing: -0.3 },
+  afterglowDescription: { fontFamily: "Jost-Regular", fontSize: 13, lineHeight: 19 },
+  afterglowLength: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 14, lineHeight: 20 },
+  afterglowPillButton: { backgroundColor: "transparent", borderWidth: 1, borderRadius: 999, minHeight: 44, paddingHorizontal: 20, shadowOpacity: 0, elevation: 0 },
+  afterglowPillButtonText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 14 },
   serviceNameZebra: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
   zebraLength: { fontFamily: "Montserrat-Medium", fontSize: 10.5, lineHeight: 14 },
   zebraArrowButton: { backgroundColor: "transparent", borderWidth: 0, minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", shadowOpacity: 0, elevation: 0 },

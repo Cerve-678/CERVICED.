@@ -54,6 +54,7 @@ import { GLAZE_LIGHT, GLAZE_REGULAR, GlazeTitle, glazeColours } from "./heroes/G
 import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
 import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
+import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ReelCross, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BackdropTitle } from "./heroes/BackdropHero";
 import { SpotlightTitle } from "./heroes/SpotlightHero";
@@ -783,6 +784,9 @@ export function PageSectionHeading({
           band={section === "services" && !ownSection}
         />
       );
+    case "afterglowPair":
+      // Afterglow: a chunky word with glowing handwriting across its foot.
+      return <AfterglowTitle section={section} custom={custom} title={title} colours={afterglowColours(palette.accent, palette.background)} />;
     case "zebraScript":
       // Zebra: a script, centred; Services' in heavy capitals.
       return <ZebraTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -2120,6 +2124,11 @@ export function serviceCardSurface(
     }
     return { ...flat, backgroundColor: "transparent", borderWidth: 1.5, borderColor: sheetInk(colours.sheet).text, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "afterglowCards") {
+    // Afterglow: a card a shade off the page, lifted by a soft shadow.
+    const glow = afterglowColours(colours.accent, colours.sheet);
+    return { ...flat, backgroundColor: glow.card, borderWidth: 0, borderBottomWidth: 0, borderRadius: 2, marginBottom: 14, shadowColor: "#000000", shadowOpacity: glow.dark ? 0.35 : 0.12, shadowRadius: 9, shadowOffset: { width: 0, height: 3 }, elevation: 3 };
+  }
   if (style.serviceLayout === "zebraRows") {
     // Zebra: an outlined row on paper, the outline in the ink.
     const zebra = zebraColours(colours.accent, colours.sheet);
@@ -2521,7 +2530,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2636,6 +2645,11 @@ function PolicyRowsLayout({
         ))}
       </View>
     );
+  }
+
+  if (layout === "afterglowPlain") {
+    // Afterglow: two across, centred, straight on the page.
+    return <AfterglowPolicies rows={rows} colours={afterglowColours(palette.accent, palette.background)} />;
   }
 
   if (layout === "zebraBoxes") {

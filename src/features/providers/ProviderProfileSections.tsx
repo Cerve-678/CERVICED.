@@ -61,6 +61,7 @@ import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
+import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
 import { BulletinFacts, BulletinPills, BulletinTitle, bulletinBoxBold, bulletinHours, type BulletinPillLine } from "./heroes/BulletinHero";
 import { filledOwnSections, ownSectionByline, type OwnSections } from "./ownSections";
@@ -1129,6 +1130,64 @@ export const ProviderZebraHoursContact = React.memo(function ProviderZebraHoursC
 });
 
 /**
+ * Afterglow (owner, 2026-12-19): "open hours" and "find me" as two centred
+ * columns straight on the page. With no hours set the contact takes the row.
+ */
+export const ProviderAfterglowHoursContact = React.memo(function ProviderAfterglowHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = afterglowColours(palette.accent, palette.background);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const ink = { color: colours.ink };
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = <Text style={[styles.afterglowLine, ink]}>{text}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    // Not a PageSection: each column brings its own title.
+    <View style={styles.afterglowDuo}>
+      {runs.length > 0 ? (
+        <View style={styles.afterglowColumn}>
+          <AfterglowTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small />
+          {runs.map(run => (
+            <View key={run.label}>
+              <Text style={[styles.afterglowLine, styles.afterglowDays, ink]}>{run.label}</Text>
+              <Text style={[styles.afterglowLine, { color: colours.soft }]}>{run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={styles.afterglowColumn}>
+        <AfterglowTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
+        {contactRowsOf(contact).map(row => way(
+          row.kind,
+          contactLineText(row),
+          row.label,
+          row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+        ))}
+        {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+      </View>
+    </View>
+  );
+});
+
+/**
  * After Dark (from the dark "LASHED by …" Acuity page, owner 2026-12-17):
  * "Working hours" and "Find me" as two columns split by a fine rule, each
  * title a serif word beside a glowing script one. The days and hours in
@@ -1787,6 +1846,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const glazeBoard = palette.pageStyle?.photoLayout === "glazeBoard";
   // Reel: every photo on a strip of film across the page that swipes.
   const reelStrip = palette.pageStyle?.photoLayout === "reelStrip";
+  // Afterglow: a row that swipes, each photo on a tilted dark card.
+  const tiltCards = palette.pageStyle?.photoLayout === "tiltCards";
   // Stepped: the section beside its rail, the title turned up it. Desktop: in a window.
   const framed = framesOwnSections(palette.pageStyle);
   const featureTile = (item: DbPortfolioItem, index: number, style: object) => (
@@ -1805,10 +1866,10 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const divider = palette.pageStyle?.divider && showsDividerAbove(palette, "portfolio") ? palette.pageStyle.divider : null;
   // Rows that swipe hold every photo, but reaching the last one is a lot of
   // swiping, so they get See all too (owner, 2026-12-19).
-  const swipes = swipe || spotlightRail || maisonLooks || tonalLooks || reelStrip;
+  const swipes = swipe || spotlightRail || maisonLooks || tonalLooks || reelStrip || tiltCards;
   const inlineLimit = swipes ? SWIPE_GLANCE_LIMIT : glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  // Reel's and Zebra's titles are centred across the whole row.
-  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript";
+  // Reel's, Zebra's and Afterglow's titles are centred across the whole row.
+  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript" || palette.pageStyle?.heading === "afterglowPair";
   const seeAll = items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10} accessibilityRole="button">
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
@@ -1851,6 +1912,12 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         <ReelStrip
           photos={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption }))}
           colours={reelColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#FFFFFF")}
+          onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
+        />
+      ) : tiltCards ? (
+        <AfterglowWork
+          photos={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption }))}
+          colours={afterglowColours(palette.accent, palette.background)}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
         />
       ) : glazeBoard ? (
@@ -2311,6 +2378,10 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  afterglowDuo: { flexDirection: "row", gap: 20, marginTop: 12, marginBottom: 34 },
+  afterglowColumn: { flex: 1, minWidth: 0, alignItems: "center", gap: 6 },
+  afterglowLine: { fontFamily: "Jost-Regular", fontSize: 14, lineHeight: 21, textAlign: "center" },
+  afterglowDays: { fontFamily: "Jost-Medium" },
   zebraDuo: { flexDirection: "row", gap: 10, marginBottom: 34 },
   zebraBox: { flex: 1, borderWidth: 1, borderRadius: 6, paddingVertical: 14, paddingHorizontal: 12 },
   zebraBoxTitle: { fontFamily: "Archivo-ExtraBold", fontSize: 15, lineHeight: 19, letterSpacing: -0.2, marginBottom: 10 },
