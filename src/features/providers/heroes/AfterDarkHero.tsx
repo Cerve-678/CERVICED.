@@ -285,7 +285,7 @@ export function AfterDarkTitle({
         <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }]}>{small ? serif : serif.toUpperCase()}</Text>
       ) : null}
       {script ? (
-        <Text style={[small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)]}>{script}</Text>
+        <Text style={withScriptRoom([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
       ) : null}
     </View>
   );
@@ -340,7 +340,7 @@ export function AfterDarkAbout({
         <Text accessibilityRole="header" style={[styles.introducing, { color: colours.ink }]}>
           {tr("discover.page.afterDarkIntroducing").toUpperCase()}
         </Text>
-        <Text style={[styles.trade, { color: colours.script }, glowShadow(colours.glow, 8)]}>{trade}</Text>
+        <Text style={withScriptRoom([styles.trade, { color: colours.script }, glowShadow(colours.glow, 8)])}>{trade}</Text>
         <View style={styles.aboutText}>{children}</View>
       </View>
       {photos.length > 0 ? (
@@ -429,7 +429,7 @@ export function AfterDarkTagMe({
         <TapedPrint uri={photoUri} style={styles.tagPrint} tapeStyle={styles.tagTape} colours={colours} />
       </View>
       <TouchableOpacity style={styles.tagWords} onPress={onInstagram} activeOpacity={0.75} accessibilityRole="link" accessibilityLabel={`Instagram: @${handle}`}>
-        <Text style={[styles.tagTitle, { color: colours.script }, glowShadow(colours.glow, 8)]}>{tr("discover.page.afterDarkTagMe")}</Text>
+        <Text style={withScriptRoom([styles.tagTitle, { color: colours.script }, glowShadow(colours.glow, 8)])}>{tr("discover.page.afterDarkTagMe")}</Text>
         <Text style={[styles.tagLine, { color: colours.ink }]}>{tr("discover.page.afterDarkInYourSelfies").toUpperCase()}</Text>
         <Text style={[styles.tagHandle, { color: colours.soft }]} numberOfLines={1}>{`@${handle}`.toUpperCase()}</Text>
       </TouchableOpacity>

@@ -22,28 +22,40 @@
 // sets, so the name sits exactly where it did with nothing cut. It reads the
 // font from the style itself, so it works on every top, whether it spreads
 // the picked font's whole style or borrows only its fontFamily. Any font that
-// isn't one of the Signature scripts is left alone.
+// isn't handwritten is left alone.
 
 import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { PROVIDER_FONTS } from "../../../constants/providerFonts";
 
-const SCRIPT_FAMILIES = new Set(
-  PROVIDER_FONTS.filter(font => font.collection === "signature").map(font => font.fontFamily),
-);
-
 /** Measured from each font file (fontTools, 2026-12-19), as shares of the size.
- *  across: the furthest any letter or "&" reaches past its own width on either
- *  side (Pinyon's N 0.66, Great Vibes' T 0.48, Allura's T 0.43, Parisienne's
- *  N 0.41, Sacramento's T 0.24), rounded up. height: the font's own line
- *  height, its ascent and descent, which a line must be at least for iOS to
- *  keep the tops. */
+ *  across: the furthest any letter, "&" or accented capital reaches past its
+ *  own width on either side (Monsieur La Doulaise's swash 1.02, Pinyon's N
+ *  0.66, Mrs Saint Delafield 0.55, Great Vibes' T 0.48, ...), rounded up.
+ *  height: the font's own line height, or its tallest accented capital over
+ *  its descent if that stands higher, which a line must be at least for iOS
+ *  to keep the tops. Every handwritten face the app ships is here, the
+ *  Signature name fonts and the ones the page styles letter their own words
+ *  in (Reel's Mrs Saint Delafield, Zebra's Italianno, Plush's Ms Madi, ...). */
 const SCRIPT_METRICS: Record<string, { across: number; height: number }> = {
-  GreatVibes_400Regular: { across: 0.5, height: 1.27 },
-  PinyonScript_400Regular: { across: 0.7, height: 1.25 },
+  GreatVibes_400Regular: { across: 0.5, height: 1.39 },
+  PinyonScript_400Regular: { across: 0.7, height: 1.29 },
   Sacramento_400Regular: { across: 0.35, height: 1.46 },
   "Allura-Regular": { across: 0.45, height: 1.25 },
   "Parisienne-Regular": { across: 0.45, height: 1.37 },
+  "MsMadi-Regular": { across: 0.5, height: 1.32 },
+  "MrsSaintDelafield-Regular": { across: 0.55, height: 1.52 },
+  "Italianno-Regular": { across: 0.45, height: 1.25 },
+  "MonsieurLaDoulaise-Regular": { across: 1.05, height: 1.56 },
+  "Ephesis-Regular": { across: 0.5, height: 1.3 },
+  DancingScript_700Bold: { across: 0.35, height: 1.2 },
+  Pacifico_400Regular: { across: 0.35, height: 1.76 },
+  Lobster_400Regular: { across: 0.35, height: 1.25 },
 };
+
+const SCRIPT_FAMILIES = new Set([
+  ...PROVIDER_FONTS.filter(font => font.collection === "signature").map(font => font.fontFamily),
+  ...Object.keys(SCRIPT_METRICS),
+]);
 
 /** The least room either side of any script, as a share of its size. */
 const ACROSS = 0.35;

@@ -43,6 +43,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { glamLine } from './heroes/GlamHero';
 
+import { withScriptRoom } from './heroes/scriptRoom';
 interface Props {
   value: PageStyleKey;
   onChange: (key: PageStyleKey) => void;
@@ -816,7 +817,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         // Serenade: the title in script in an outlined pill.
         return (
           <View style={[mini.velvetPill, { borderColor: withAlpha(ink, 0.7) }]}>
-            <Text style={[mini.scriptTabText, { color: accent }]} numberOfLines={1}>{heading.text}</Text>
+            <Text style={withScriptRoom([mini.scriptTabText, { color: accent }])} numberOfLines={1}>{heading.text}</Text>
           </View>
         );
       case 'galleryBand':
@@ -844,14 +845,14 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'plannerTab':
         return (
           <View style={[mini.plannerRow, { borderBottomColor: withAlpha(ink, 0.3) }]}>
-            <Text style={[mini.plannerTitle, { color: ink }]}>{heading.text}</Text>
+            <Text style={withScriptRoom([mini.plannerTitle, { color: ink }])}>{heading.text}</Text>
             <View style={[mini.plannerLabel, { backgroundColor: withAlpha(ink, 0.35) }]} />
           </View>
         );
       case 'swashScript':
         return (
           <View style={mini.swashStack}>
-            <Text style={[mini.swashTitle, { color: ink }]}>{heading.text}</Text>
+            <Text style={withScriptRoom([mini.swashTitle, { color: ink }])}>{heading.text}</Text>
             <View style={[mini.swashBar, { backgroundColor: withAlpha(ink, 0.6) }]} />
           </View>
         );
@@ -868,7 +869,7 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'scriptPair':
         return (
           <View style={mini.pair}>
-            <Text style={[mini.script, { color: ink }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.script, { color: ink }])}>{heading.lead}</Text>
             <Text style={[mini.serif, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -876,7 +877,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <View style={mini.pairLeft}>
             <Text style={[mini.caps, { color: accent }]}>{heading.lead}</Text>
-            <Text style={[mini.capsScript, { color: accent }]}>{heading.text}</Text>
+            <Text style={withScriptRoom([mini.capsScript, { color: accent }])}>{heading.text}</Text>
           </View>
         );
       case 'spacedCaps':
@@ -901,7 +902,7 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'layered':
         return (
           <View style={mini.stack}>
-            <Text style={[mini.vibes, { color: accent }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.vibes, { color: accent }])}>{heading.lead}</Text>
             <Text style={[mini.montserrat, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -984,7 +985,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         // Spotlight: a script word in the accent over serif capitals.
         return (
           <View>
-            <Text style={[mini.spotScript, { color: accent }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.spotScript, { color: accent }])}>{heading.lead}</Text>
             <Text style={[mini.spotCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -993,14 +994,14 @@ export const MiniProfile = React.memo(function MiniProfile({
         return <Text style={[mini.tonalTitle, { color: tonalColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'zebraScript':
         // Zebra: a script, centred.
-        return <Text style={[mini.zebraTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
+        return <Text style={withScriptRoom([mini.zebraTitle, { color: ink }])} numberOfLines={1}>{heading.text}</Text>;
       case 'afterDarkPair': {
         // After Dark: a serif word beside a glowing script one.
         const dark = afterDarkColours(accent, sheet);
         return (
           <View style={mini.afterDarkTitle}>
             <Text style={[mini.afterDarkSerif, { color: ink }]} numberOfLines={1}>{(heading.lead ?? '').toUpperCase()}</Text>
-            <Text style={[mini.afterDarkScript, { color: dark.script, textShadowColor: dark.glow }]} numberOfLines={1}>{heading.text}</Text>
+            <Text style={withScriptRoom([mini.afterDarkScript, { color: dark.script, textShadowColor: dark.glow }])} numberOfLines={1}>{heading.text}</Text>
           </View>
         );
       }
@@ -1016,7 +1017,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         // Reel: a big script word in their colour over heavy capitals.
         return (
           <View style={mini.reelTitle}>
-            <Text style={[mini.reelTitleScript, { color: reelColours(accent, sheet).script }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.reelTitleScript, { color: reelColours(accent, sheet).script }])}>{heading.lead}</Text>
             <Text style={[mini.reelTitleCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -1036,7 +1037,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return <Text style={[mini.bulletinTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'cocoaGlow':
         // Cocoa: a big script glowing in the accent.
-        return <Text style={[mini.cocoaTitle, { color: '#FFF6EC', textShadowColor: accent, textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={1}>{heading.text}</Text>;
+        return <Text style={withScriptRoom([mini.cocoaTitle, { color: '#FFF6EC', textShadowColor: accent, textShadowRadius: 5, textShadowOffset: { width: 0, height: 0 } }])} numberOfLines={1}>{heading.text}</Text>;
       case 'mosaicCaps':
         // Mosaic: thin capitals, centred, the one word spaced right out.
         return <Text style={[mini.mosaicTitle, { color: ink }]} numberOfLines={1}>{heading.text}</Text>;
@@ -1078,7 +1079,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <View style={mini.statementTitle}>
             <Text style={[mini.statementTitleCaps, { color: ink }]}>{heading.text}</Text>
-            <Text style={[mini.statementTitleScript, { color: ink }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.statementTitleScript, { color: ink }])}>{heading.lead}</Text>
           </View>
         );
       case 'crossCaps':
@@ -1086,7 +1087,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <View style={mini.crossStack}>
             <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>
-            <Text style={[mini.crossScript, { color: accent }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.crossScript, { color: accent }])}>{heading.lead}</Text>
           </View>
         );
       case 'heavyCaps':
@@ -1096,7 +1097,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         // Established: a formal script word over tiny spaced caps.
         return (
           <View style={mini.estStack}>
-            <Text style={[mini.estScript, { color: ink }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.estScript, { color: ink }])}>{heading.lead}</Text>
             <Text style={[mini.estLabel, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -1104,12 +1105,12 @@ export const MiniProfile = React.memo(function MiniProfile({
         // Artist: a glowing script lead-in, then thin spaced caps.
         return (
           <View style={mini.artistRow}>
-            <Text style={[mini.artistLead, { color: accent }]}>{heading.lead}</Text>
+            <Text style={withScriptRoom([mini.artistLead, { color: accent }])}>{heading.lead}</Text>
             <Text style={[mini.artistCaps, { color: ink }]}>{heading.text}</Text>
           </View>
         );
       case 'neonScript':
-        return <Text style={[mini.neonScript, { color: isDarkColor(sheet) ? blend(accent, '#FFFFFF', 0.35) : blend(accent, '#000000', 0.25) }]}>{heading.text}</Text>;
+        return <Text style={withScriptRoom([mini.neonScript, { color: isDarkColor(sheet) ? blend(accent, '#FFFFFF', 0.35) : blend(accent, '#000000', 0.25) }])}>{heading.text}</Text>;
       case 'captionCaps':
         return (
           <View style={mini.captionRow}>
@@ -1137,7 +1138,7 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'chunkyCaps':
         return (
           <Text style={[mini.chunkyCaps, { color: ink }]}>
-            <Text style={[mini.chunkyScript, { color: accent }]}>{heading.lead} </Text>
+            <Text style={withScriptRoom([mini.chunkyScript, { color: accent }])}>{heading.lead} </Text>
             {heading.text}
           </Text>
         );
@@ -1200,7 +1201,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           case 'script':
             return (
               <View style={mini.stack}>
-                <Text style={[mini.script, { fontFamily: c.scriptFont ?? 'PinyonScript_400Regular', color: accent }]}>{heading.lead}</Text>
+                <Text style={withScriptRoom([mini.script, { fontFamily: c.scriptFont ?? 'PinyonScript_400Regular', color: accent }])}>{heading.lead}</Text>
                 <Text style={[mini.customCaps, font]}>{heading.text.toUpperCase()}</Text>
               </View>
             );
@@ -1411,7 +1412,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.letterHero}>
             <View style={[mini.monogramMark, mini.letterMark]}>
               <Text style={[mini.monogramCapital, { color: ink }]}>N</Text>
-              <Text style={[mini.monogramScript, { color: ink }]}>H</Text>
+              <Text style={withScriptRoom([mini.monogramScript, { color: ink }])}>H</Text>
             </View>
             <Text style={[mini.letterName, { color: ink }]} numberOfLines={2}>{'NAME\nHERE'}</Text>
           </View>
@@ -1421,7 +1422,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.backdropPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
             <View style={[mini.monogramMark, mini.monogramOverPhoto]}>
               <Text style={[mini.monogramCapital, { color: ink }]}>N</Text>
-              <Text style={[mini.monogramScript, { color: ink }]}>H</Text>
+              <Text style={withScriptRoom([mini.monogramScript, { color: ink }])}>H</Text>
             </View>
           </View>
         ) : style.hero === 'spotlightTop' ? (
@@ -1429,7 +1430,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.spotHero, { backgroundColor: sheet }]}>
             <View style={[mini.spotPhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.45) }]} />
             <View style={mini.spotName}>
-              <Text style={[mini.spotScript, { color: ink }]}>Name</Text>
+              <Text style={withScriptRoom([mini.spotScript, { color: ink }])}>Name</Text>
               <Text style={[mini.spotCaps, { color: ink }]}>NAME</Text>
             </View>
           </View>
@@ -1437,7 +1438,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           // Custom's Headline top: the last word huge in condensed caps, a script in the accent across it, squares along the foot.
           <View style={mini.headlineHero}>
             <Text style={[mini.headlineCaps, { color: ink }]} numberOfLines={1}>NAME.</Text>
-            <Text style={[mini.headlineScript, { color: accent }]} numberOfLines={1}>Your</Text>
+            <Text style={withScriptRoom([mini.headlineScript, { color: accent }])} numberOfLines={1}>Your</Text>
             <View style={mini.headlinePhotos}>
               {[0, 1, 2, 3].map(i => (
                 <View key={i} style={[mini.headlinePhoto, { backgroundColor: blend(accent, '#FFFFFF', 0.35 + i * 0.1) }]} />
@@ -1461,14 +1462,14 @@ export const MiniProfile = React.memo(function MiniProfile({
             <ZebraStripes colour={zebraColours(accent, sheet).stripe} />
             <View style={[mini.zebraCard, { backgroundColor: zebraColours(accent, sheet).card }]}>
               <Text style={[mini.zebraHeavy, { color: zebraColours(accent, sheet).ink }]} numberOfLines={1}>NAME</Text>
-              <Text style={[mini.zebraScript, { color: zebraColours(accent, sheet).ink }]} numberOfLines={1}>by you</Text>
+              <Text style={withScriptRoom([mini.zebraScript, { color: zebraColours(accent, sheet).ink }])} numberOfLines={1}>by you</Text>
             </View>
           </View>
         ) : style.hero === 'afterDarkTop' ? (
           // After Dark: a dark photo fading into the page, serif capitals over a glowing script.
           <View style={[mini.afterDarkHero, { backgroundColor: withAlpha(ink, 0.14) }]}>
             <Text style={[mini.afterDarkLead, { color: ink }]} numberOfLines={1}>BY</Text>
-            <Text style={[mini.afterDarkName, { color: afterDarkColours(accent, sheet).script, textShadowColor: afterDarkColours(accent, sheet).glow }]} numberOfLines={1}>Name</Text>
+            <Text style={withScriptRoom([mini.afterDarkName, { color: afterDarkColours(accent, sheet).script, textShadowColor: afterDarkColours(accent, sheet).glow }])} numberOfLines={1}>Name</Text>
           </View>
         ) : style.hero === 'plushTop' ? (
           // Plush: the whole name in thin, widely spaced capitals in their colour.
@@ -1479,7 +1480,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           // Reel: the first word in script with heavy caps under it, a strip of film down the right edge.
           <View style={mini.reelHero}>
             <View style={mini.reelWords}>
-              <Text style={[mini.reelScript, { color: reelColours(accent, sheet).script }]} numberOfLines={1}>Name</Text>
+              <Text style={withScriptRoom([mini.reelScript, { color: reelColours(accent, sheet).script }])} numberOfLines={1}>Name</Text>
               <Text style={[mini.reelCaps, { color: ink }]} numberOfLines={1}>BY YOU</Text>
             </View>
             <View style={[mini.reelFilm, { backgroundColor: reelColours(accent, sheet).film }]}>
@@ -1527,7 +1528,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.cocoaPhoto, { backgroundColor: blend(accent, '#2A2420', 0.45) }]} />
             <View style={mini.cocoaPill} />
             <Text style={[mini.cocoaName, { color: ink }]} numberOfLines={1}>NAME</Text>
-            <Text style={[mini.cocoaAsk, { color: ink }]} numberOfLines={1}>First time?</Text>
+            <Text style={withScriptRoom([mini.cocoaAsk, { color: ink }])} numberOfLines={1}>First time?</Text>
           </View>
         ) : style.hero === 'mosaicAbout' ? (
           // Mosaic: photos tiled edge to edge, ABOUT big and thin in one square.
@@ -1591,7 +1592,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'glamTop' ? (
           // Glam: the name in Lobster in their colour, a glowing panel of the accent under it.
           <View style={mini.glamHero}>
-            <Text style={[mini.glamName, { color: glamLine(accent, sheet) }]} numberOfLines={1}>Name</Text>
+            <Text style={withScriptRoom([mini.glamName, { color: glamLine(accent, sheet) }])} numberOfLines={1}>Name</Text>
             <View style={[mini.glamPanel, { backgroundColor: accent, shadowColor: accent }]} />
           </View>
         ) : style.hero === 'statementTop' ? (
@@ -1618,7 +1619,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.nameLine}>
             <View style={[mini.nameLineLogo, { backgroundColor: blend(accent, '#FFFFFF', 0.5) }]} />
             {style.key === 'serenade' ? (
-              <Text style={{ flex: 1, color: ink, fontFamily: 'GreatVibes_400Regular', fontSize: 22, lineHeight: 31 }} numberOfLines={1}>Name</Text>
+              <Text style={withScriptRoom({ flex: 1, color: ink, fontFamily: 'GreatVibes_400Regular', fontSize: 22, lineHeight: 31 })} numberOfLines={1}>Name</Text>
             ) : (
               <Text style={[mini.typeName, { color: ink }]} numberOfLines={1}>NAME</Text>
             )}
@@ -1637,7 +1638,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'plannerCover' ? (
           // Planner: the name in script on the left, diary tabs down the right.
           <View style={mini.plannerHero}>
-            <Text style={[mini.plannerName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>Name</Text>
+            <Text style={withScriptRoom([mini.plannerName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }])} numberOfLines={1}>Name</Text>
             <View style={mini.plannerTabs}>
               {[1, 0.6, 0.35].map(alpha => (
                 <View key={alpha} style={[mini.plannerTab, { backgroundColor: withAlpha(accent, alpha) }]} />
@@ -1647,7 +1648,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'flourishFrames' ? (
           // Flourish: the name in script over a swash, three fine frames.
           <View style={mini.monoHero}>
-            <Text style={[mini.flourishName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>Name</Text>
+            <Text style={withScriptRoom([mini.flourishName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }])} numberOfLines={1}>Name</Text>
             <View style={mini.flourishFrames}>
               {[16, 22, 16].map((height, i) => (
                 <View key={i} style={[mini.flourishFrame, { height, borderColor: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C', backgroundColor: photoFill }]} />
@@ -1659,7 +1660,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.monoHero}>
             <View style={mini.monogramMark}>
               <Text style={[mini.monogramCapital, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>N</Text>
-              <Text style={[mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]}>H</Text>
+              <Text style={withScriptRoom([mini.monogramScript, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }])}>H</Text>
             </View>
             <Text style={[mini.monogramName, { color: isDarkColor(heroColours[0]) ? '#FFFFFF' : '#1F1A1C' }]} numberOfLines={1}>N A M E</Text>
           </View>
@@ -1725,7 +1726,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           // Artist: on the veil, the name in caps with script across it.
           <View style={mini.coverHero}>
             <Text style={mini.artistName} numberOfLines={1}>NAME</Text>
-            <Text style={[mini.artistScript, { color: blend(accent, '#FFFFFF', 0.6) }]} numberOfLines={1}>script</Text>
+            <Text style={withScriptRoom([mini.artistScript, { color: blend(accent, '#FFFFFF', 0.6) }])} numberOfLines={1}>script</Text>
           </View>
         ) : style.hero === 'magCover' ? (
           // Cover Story: a photo with the name as the masthead.
@@ -1782,7 +1783,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : style.hero === 'neonSign' ? (
           // Neon: the name lit up in script on a dark wall, a tube under it.
           <View style={[mini.neonWall, { backgroundColor: neonWallColour(heroColours[0] ?? '#1A1119') }]}>
-            <Text style={[mini.neonName, { color: neonColours(accent).tube, textShadowColor: neonColours(accent).glow }]}>{tr('shared.newc.name')}</Text>
+            <Text style={withScriptRoom([mini.neonName, { color: neonColours(accent).tube, textShadowColor: neonColours(accent).glow }])}>{tr('shared.newc.name')}</Text>
             <View style={[mini.neonTube, { backgroundColor: neonColours(accent).tube }]} />
           </View>
         ) : style.hero === 'collage' ? (
@@ -1900,7 +1901,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.sideRow}>
             <View style={[mini.smallLogo, mini.outlineGlow, { shadowColor: accent, backgroundColor: withAlpha(accent, 0.18) }]}>{logo}</View>
             <View style={mini.sideLines}>
-              <Text style={[mini.outlineScript, { color: ink }]} numberOfLines={1}>Name</Text>
+              <Text style={withScriptRoom([mini.outlineScript, { color: ink }])} numberOfLines={1}>Name</Text>
               <Text style={[mini.outlineCaps, { color: ink }]} numberOfLines={1}>HERE</Text>
             </View>
           </View>
@@ -1991,7 +1992,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           // Duet: a welcome card in their card colour.
           <View style={[mini.welcome, { backgroundColor: cardColour }]}>
             <View style={[mini.welcomeLogo, { borderColor: accent }]} />
-            <Text style={[mini.duetScript, { color: accent }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
+            <Text style={withScriptRoom([mini.duetScript, { color: accent }])} numberOfLines={1}>{tr('shared.newc.name')}</Text>
           </View>
         ) : style.hero === 'groovy' ? (
           // Groovy: the name on a tilted pill.
@@ -2028,7 +2029,7 @@ export const MiniProfile = React.memo(function MiniProfile({
           // Signature: the ringed logo on the left, the signed name beside it.
           <View style={mini.signedRow}>
             {logo}
-            <Text style={mini.signedName} numberOfLines={1}>{tr('shared.newc.name')}</Text>
+            <Text style={withScriptRoom(mini.signedName)} numberOfLines={1}>{tr('shared.newc.name')}</Text>
           </View>
         ) : style.hero === 'quietBand' ? (
           <View style={mini.quietBand}>
@@ -2061,7 +2062,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.callingCard, { backgroundColor: cardColour }]}>
               <View style={[mini.callingClip, { backgroundColor: accent }]} />
               {logo}
-              <Text style={[mini.callingName, { color: callingCardInk(accent, cardColour) }]} numberOfLines={1}>{tr('shared.newc.name')}</Text>
+              <Text style={withScriptRoom([mini.callingName, { color: callingCardInk(accent, cardColour) }])} numberOfLines={1}>{tr('shared.newc.name')}</Text>
             </View>
           </>
         ) : style.hero === 'productPage' ? (
@@ -2153,7 +2154,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         ) : null}
         {style.heading === 'legend' || style.heading === 'scriptLegend' ? (
           <View style={[mini.legendBox, { borderColor: withAlpha(accent, 0.6) }]}>
-            <Text style={[mini.legend, style.heading === 'scriptLegend' && [mini.scriptLegend, style.legendScriptFont && { fontFamily: style.legendScriptFont, fontSize: 14 }, { color: ink }], style.heading === 'legend' && { color: accent }, { backgroundColor: sheet }]}>{tr('shared.newc.services')}</Text>
+            <Text style={withScriptRoom([mini.legend, style.heading === 'scriptLegend' && [mini.scriptLegend, style.legendScriptFont && { fontFamily: style.legendScriptFont, fontSize: 14 }, { color: ink }], style.heading === 'legend' && { color: accent }, { backgroundColor: sheet }])}>{tr('shared.newc.services')}</Text>
             <View style={[mini.bar, { backgroundColor: line, marginTop: 6 }]} />
             <View style={[mini.bar, mini.barShort, { backgroundColor: line }]} />
           </View>

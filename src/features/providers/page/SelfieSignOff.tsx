@@ -5,6 +5,7 @@ import { useTranslation, tr } from '../../../i18n';
 import { accentOnSheet, isDarkColor } from '../../../constants/providerThemes';
 import { sheetInk, type PageStylePalette } from '../ProfilePageStyle';
 
+import { withScriptRoom } from '../heroes/scriptRoom';
 /**
  * The handle out of however it was typed: "mia", "@mia" or a profile link.
  * Anything else, such as a Linktree link, gives no handle rather than being
@@ -55,7 +56,7 @@ export function SelfieSignOff({
       <View style={styles.words}>
         <Text style={[styles.thanks, { color: ink.text }]}>{tr('discover.page.selfieThanks')}</Text>
         <Text style={[styles.tag, { color: ink.text }]}>{tr('discover.page.selfieTag')}</Text>
-        <Text style={[styles.love, { color: accent }]}>{tr('discover.page.selfieLove')}</Text>
+        <Text style={withScriptRoom([styles.love, { color: accent }])}>{tr('discover.page.selfieLove')}</Text>
         {handle ? <Text style={[styles.handle, { color: ink.sub }]}>{`@${handle}`}</Text> : null}
       </View>
     </View>
