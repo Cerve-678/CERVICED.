@@ -237,6 +237,7 @@ function ServiceDescription({
   linkColor,
   fontStyle,
   textStyle,
+  linkStyle,
 }: {
   text: string;
   expanded: boolean;
@@ -247,6 +248,8 @@ function ServiceDescription({
   fontStyle?: { fontFamily: string; fontWeight: "400" } | null;
   /** A layout's own lettering for the words (Cocoa's small capitals). */
   textStyle?: StyleProp<TextStyle>;
+  /** The same for See more. */
+  linkStyle?: StyleProp<TextStyle>;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -273,7 +276,7 @@ function ServiceDescription({
       </Text>
       {(overflows || expanded) && (
         <TouchableOpacity onPress={onToggle} activeOpacity={0.7}>
-          <Text style={[styles.seeMoreText, { color: linkColor }]}>
+          <Text style={[styles.seeMoreText, { color: linkColor }, linkStyle]}>
             {expanded ? tr('discover.profile.seeLess') : tr('discover.profile.seeMore')}
           </Text>
         </TouchableOpacity>
@@ -1013,7 +1016,8 @@ function ProviderPageServicesInner({
                     </Text>
                   ) : null}
                   <ServiceDescription
-                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : undefined}
+                    textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : undefined}
+                    linkStyle={serviceGlaze ? styles.glazeSeeMore : undefined}
                     fontStyle={bodyFont}
                     text={service.description ?? ""}
                     expanded={expandedServiceIds.has(service.id)}
@@ -1739,12 +1743,14 @@ const styles = StyleSheet.create({
   glazeInitial: { fontFamily: GLAZE_LIGHT, fontSize: 40, lineHeight: 58 },
   glazeMaker: { fontFamily: GLAZE_ITALIC, fontSize: 11, lineHeight: 16, marginHorizontal: 2 },
   glazeName: { fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21, marginHorizontal: 2, marginTop: 1 },
+  glazeDescription: { fontFamily: GLAZE_LIGHT, fontWeight: "400", fontSize: 12.5, lineHeight: 19, marginHorizontal: 2, marginTop: 2 },
+  glazeSeeMore: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 12, lineHeight: 18, marginHorizontal: 2 },
   glazeAction: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", alignSelf: "stretch", marginTop: "auto", paddingTop: 10, marginHorizontal: 2, gap: 6 },
   glazeMeta: { flex: 1, fontFamily: GLAZE_REGULAR, fontSize: 14, lineHeight: 21 },
   glazeLength: { fontFamily: GLAZE_LIGHT, fontSize: 11.5 },
   glazePlusButton: { width: 32, height: 32, borderRadius: 16, paddingHorizontal: 0, paddingVertical: 0, shadowOpacity: 0, elevation: 0 },
   glazeShutButton: { paddingHorizontal: 8, paddingVertical: 6, shadowOpacity: 0, elevation: 0, maxWidth: 74 },
-  glazeFullMenu: { alignItems: "center", marginTop: 14 },
+  glazeFullMenu: { flexDirection: "row", justifyContent: "center", marginTop: 14 },
   tonalRow: { marginHorizontal: -BACKDROP_ROW_BLEED },
   tonalRowContent: { gap: TONAL_CARD_GAP, paddingHorizontal: BACKDROP_ROW_BLEED },
   tonalCard: { width: TONAL_CARD_WIDTH, borderRadius: TONAL_RADIUS },

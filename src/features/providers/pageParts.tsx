@@ -13,6 +13,7 @@ import Svg, { Circle, Defs, Ellipse, Path, Pattern, RadialGradient, Rect, Stop }
 
 import type { PagePattern as PagePatternKey, SectionDivider as SectionDividerKey } from "../../constants/pageStyles";
 import { withAlpha } from "../../constants/providerThemes";
+import { ovalGradient } from "./ovalGradient";
 
 /** The small mark between two sections, centred, in the accent. */
 export function SectionDivider({ divider, accent }: { divider: SectionDividerKey; accent: string }) {
@@ -65,6 +66,9 @@ export function SectionDivider({ divider, accent }: { divider: SectionDividerKey
       );
   }
 }
+
+/** How far down the page the Glow pattern's wash reaches. */
+const GLOW_REACH = 560;
 
 /** How strong each pattern's ink is on a pale page and on a dark one. */
 const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
@@ -151,14 +155,15 @@ export function PagePattern({
             </>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized
-            // in points, not by the sheet, which runs the whole page long.
-            <RadialGradient id={id} cx="15%" cy={0} rx="120%" ry={560} fx="15%" fy={0} gradientUnits="userSpaceOnUse">
+            // in points (the Rect below), not by the sheet, which runs the
+            // whole page long.
+            <RadialGradient id={id} {...ovalGradient({ cx: 0.15, cy: 0, rx: 1.2, ry: 1 })}>
               <Stop offset="0" stopColor={accent} stopOpacity={strength} />
               <Stop offset="1" stopColor={accent} stopOpacity={0} />
             </RadialGradient>
           ) : null}
         </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
+        <Rect x={0} y={0} width="100%" height={pattern === "glow" ? GLOW_REACH : "100%"} fill={`url(#${id})`} />
       </Svg>
     </View>
   );

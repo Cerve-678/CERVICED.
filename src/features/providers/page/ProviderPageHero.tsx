@@ -54,7 +54,7 @@ import { withScriptRoom } from "../heroes/scriptRoom";
 import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 import { blushColours } from "../heroes/BlushHero";
-import type { GlazeNext } from "../heroes/GlazeHero";
+import { GLAZE_REGULAR, type GlazeNext } from "../heroes/GlazeHero";
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 
 const SERIF = "Prata-Regular";
@@ -407,6 +407,7 @@ function ProviderPageHeroInner({
                     { color: detailsSub },
                     detailsShadow && styles.heroTextShadow,
                     (detailsOnCard || detailsSideBySide(pageStyle)) && styles.detailsInline,
+                    glazeTop && styles.glazeYears,
                   ]}
                 >
                   {provider.yearsExperience} {detailsOnCard ? "yrs" : "years"} experience
@@ -884,6 +885,8 @@ const styles = StyleSheet.create({
     // size pushed the bell out of the pill and cut the words off.
     flexShrink: 1,
   },
+  // Glaze's top: in its own letters, under the tagline's.
+  glazeYears: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 14, lineHeight: 21, letterSpacing: 0 },
   yearsExp: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "800",

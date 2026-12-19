@@ -54,7 +54,7 @@ import { GlamPanel, GlamSilverBar, glamColour, glamPanelInk } from "./heroes/Gla
 import { SpotlightRail } from "./heroes/SpotlightHero";
 import { MaisonFoot, MaisonLooks, maisonColours, type MaisonFootLink } from "./heroes/MaisonHero";
 import { TonalFoot, TonalLooks, tonalColours, type TonalFootLink } from "./heroes/TonalHero";
-import { GLAZE_BOARD_LIMIT, GlazeBoard, GlazeFoot, glazeColours, type GlazeColours, type GlazeFootLink } from "./heroes/GlazeHero";
+import { GLAZE_BOARD_LIMIT, GLAZE_REGULAR, GlazeBoard, GlazeFoot, glazeColours, type GlazeColours, type GlazeFootLink } from "./heroes/GlazeHero";
 import { MosaicTable, mosaicDays, mosaicHours, mosaicRule, type MosaicCell } from "./heroes/MosaicHero";
 import { CocoaFieldLine, CocoaFieldset, cocoaGlow } from "./heroes/CocoaHero";
 import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
@@ -1473,6 +1473,8 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
     [venueItems],
   );
   const ink = sectionInk(palette);
+  // Glaze: in its own thin letters, as every other line on its page is.
+  const glaze = !!palette.pageStyle?.glazePage;
   if (groups.length === 0 && !qualifications && !goodToKnow && !howToGetThere && venueItems.length === 0) return null;
   return (
     <PageSection section="info" palette={palette}>
@@ -1481,11 +1483,11 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
         <BulletinFacts groups={groups} ink={ink.text} sub={ink.sub} page={isSolidHex(palette.background) ? palette.background : "#FFFFFF"} />
       ) : groups.map((group, index) => (
         <View key={group.label} style={[styles.infoBlock, index === 0 && styles.infoBlockFirst]}>
-          <Text style={[styles.infoLabel, { color: ink.sub }]}>{group.label}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{group.label}</Text>
           <View style={styles.chipRow}>
             {group.chips.map(chip => (
               <View key={chip} style={[styles.chip, { borderColor: `${palette.accent}55`, backgroundColor: `${palette.accent}18` }]}>
-                <Text style={[styles.chipText, { color: ink.text }]}>{chip}</Text>
+                <Text style={[styles.chipText, { color: ink.text }, glaze && styles.glazeInfoText]}>{chip}</Text>
               </View>
             ))}
           </View>
@@ -1493,25 +1495,25 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
       ))}
       {qualifications ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }]}>{tr('discover.profile.qualifications')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }]}>{qualifications}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.qualifications')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{qualifications}</Text>
         </View>
       ) : null}
       {goodToKnow ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }]}>{tr('discover.profile.goodToKnow')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }]}>{goodToKnow}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.goodToKnow')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{goodToKnow}</Text>
         </View>
       ) : null}
       {howToGetThere ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }]}>{tr('discover.profile.howToGetThere')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }]}>{howToGetThere}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.howToGetThere')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{howToGetThere}</Text>
         </View>
       ) : null}
       {venueItems.length > 0 ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }]}>{tr('discover.profile.venue')}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.venue')}</Text>
           <FlatList
             data={venueItems}
             horizontal
@@ -1816,7 +1818,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript";
   const seeAll = items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10} accessibilityRole="button">
-      <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }]}>{tr('common.seeAll')} {items.length}</Text>
+      <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }, glazeBoard && styles.glazeInfoText]}>{tr('common.seeAll')} {items.length}</Text>
     </TouchableOpacity>
   ) : null;
 
@@ -2428,6 +2430,8 @@ const styles = StyleSheet.create({
   infoBlock: { marginTop: 16 },
   infoBlockFirst: { marginTop: 0 },
   infoLabel: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 11, marginBottom: 7, textTransform: "uppercase", letterSpacing: 0.5 },
+  glazeInfoLabel: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 12, lineHeight: 18, letterSpacing: 0.6, marginBottom: 6 },
+  glazeInfoText: { fontFamily: GLAZE_REGULAR, fontWeight: "400", fontSize: 13.5, lineHeight: 20 },
   infoText: { fontFamily: "Jura-VariableFont_wght", fontSize: 13, lineHeight: 19 },
   ownByline: { fontFamily: "Jura-VariableFont_wght", fontSize: 12, fontWeight: "600", marginTop: 10 },
   faqItem: { paddingVertical: 2 },

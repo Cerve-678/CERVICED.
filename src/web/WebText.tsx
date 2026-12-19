@@ -14,6 +14,8 @@
  * parent on purpose (withScriptRoom: padding for the loops, the same again in
  * negative margin), so on the website that padding came out of the name's own
  * width. Here the limit moves out by as much as the style reaches.
+ *
+ * And it counts lines for `onTextLayout`, which react-native-web never calls.
  */
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
@@ -183,6 +185,60 @@ const FittedText = forwardRef<HTMLElement, TextProps>(function FittedText({ styl
   );
 });
 
+/** The rows a Text takes as drawn, top to bottom. Words in another size or a
+ *  raised mark sit a little off their row, so a new one only starts where a
+ *  piece of text begins below the middle of the last. */
+function drawnLines(element: HTMLElement): { x: number; y: number; width: number; height: number }[] {
+  const box = element.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const pieces = Array.from(range.getClientRects()).filter(piece => piece.height > 0).sort((a, b) => a.top - b.top);
+  const lines: { x: number; y: number; width: number; height: number }[] = [];
+  for (const piece of pieces) {
+    const last = lines[lines.length - 1];
+    if (last && piece.top - box.top < last.y + last.height / 2) last.width = Math.max(last.width, piece.right - box.left - last.x);
+    else lines.push({ x: piece.left - box.left, y: piece.top - box.top, width: piece.width, height: piece.height });
+  }
+  return lines;
+}
+
+/** A Text that says how many lines it took. react-native-web never calls
+ *  onTextLayout, so a service's description stopped at two lines with "…" and
+ *  no See more under it: the rest couldn't be read on the website at all. */
+const LineCountedText = forwardRef<HTMLElement, TextProps>(function LineCountedText({ onTextLayout, ...props }, ref) {
+  const element = useRef<HTMLElement | null>(null);
+  const report = useRef(onTextLayout);
+  useEffect(() => { report.current = onTextLayout; });
+  const { children } = props;
+
+  useEffect(() => {
+    const node = element.current;
+    if (!node) return undefined;
+    let last = -1;
+    const count = () => {
+      const lines = drawnLines(node);
+      if (lines.length === last || node.clientWidth === 0) return;
+      last = lines.length;
+      report.current?.({ nativeEvent: { lines } } as unknown as Parameters<NonNullable<TextProps['onTextLayout']>>[0]);
+    };
+    count();
+    const observer = new ResizeObserver(count);
+    observer.observe(node);
+    document.fonts.addEventListener('loadingdone', count);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', count);
+    };
+  }, [children]);
+
+  const setElement = useCallback((node: HTMLElement | null) => {
+    element.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }, [ref]);
+  return <BaseText {...props} ref={setElement} style={ownWidth(props)} />;
+});
+
 const WebText = forwardRef<HTMLElement, TextProps>(function WebText({ adjustsFontSizeToFit, minimumFontScale: _floor, ...props }, ref) {
   const fittedScale = useContext(FittedScale);
   if (fittedScale !== null) {
@@ -191,6 +247,7 @@ const WebText = forwardRef<HTMLElement, TextProps>(function WebText({ adjustsFon
     return <BaseText {...props} ref={ref as Ref<HTMLElement>} style={style} />;
   }
   if (adjustsFontSizeToFit && (props.numberOfLines ?? 0) > 0) return <FittedText {...props} ref={ref} />;
+  if (props.onTextLayout) return <LineCountedText {...props} ref={ref} />;
   return <BaseText {...props} ref={ref as Ref<HTMLElement>} style={ownWidth(props)} />;
 });
 

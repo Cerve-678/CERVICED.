@@ -24,6 +24,11 @@ const WEB_BLUR_VIEW = path.join(__dirname, "src/web/WebBlurView.tsx");
 // src/web/WebText.tsx). That file imports the original, so it's left alone.
 const WEB_TEXT = path.join(__dirname, "src/web/WebText.tsx");
 const BASE_WEB_TEXT = path.join("react-native-web", "dist", "exports", "Text", "index.js");
+// Web build only: expo-linear-gradient's web view gives way to the website's,
+// which starts and stops a gradient's colours where the phone does (see
+// src/web/WebLinearGradient.tsx).
+const WEB_GRADIENT = path.join(__dirname, "src/web/WebLinearGradient.tsx");
+const BASE_WEB_GRADIENT = path.join("expo-linear-gradient", "build", "NativeLinearGradient.web.js");
 const resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (platform === "web" && moduleName === "expo-blur" && context.originModulePath !== WEB_BLUR_VIEW) {
@@ -32,6 +37,9 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolved = (resolveRequest ?? context.resolveRequest)(context, moduleName, platform);
   if (platform === "web" && resolved.type === "sourceFile" && resolved.filePath.endsWith(BASE_WEB_TEXT) && context.originModulePath !== WEB_TEXT) {
     return { type: "sourceFile", filePath: WEB_TEXT };
+  }
+  if (platform === "web" && resolved.type === "sourceFile" && resolved.filePath.endsWith(BASE_WEB_GRADIENT)) {
+    return { type: "sourceFile", filePath: WEB_GRADIENT };
   }
   return resolved;
 };
