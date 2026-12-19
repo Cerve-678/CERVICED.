@@ -5,7 +5,7 @@
 
 #generated
 
-**5678 functions** across **855 files**.
+**5679 functions** across **855 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -310,7 +310,7 @@
 - `bookingCalendarEvents.ts` — **planBookingCalendarSync** · **toBookingCalendarEntries** · **toBookingCalendarEntry**
 - `bookingCalendarSync.ts` — **getBookingsCalendar** · isWritten · removeUpcomingEvents · run · runSync · saveBookingsCalendar · **startAddingBookings** · **stopAddingBookings** · **syncBookingsToCalendar** · **useAutoBookingsCalendarSync**
 - `bookingCtaVisibility.ts` — **shouldShowBookingCta**
-- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · renderThumb
+- `BrandingPreviewFrame.tsx` — **BrandingPreviewFrame** · renderThumb · toggleOptions
 - `CalendarChooserSheet.tsx` — **CalendarChooserSheet**
 - `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
 - `CategoryTabPill.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · webPress
