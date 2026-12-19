@@ -23,6 +23,7 @@ import Svg, { Defs, Mask, Rect, Text as SvgText } from 'react-native-svg';
 import { accentOnSheet, blend, isDarkColor } from '../../../../constants/providerThemes';
 import { introLines, type PageIntro } from '../../../../constants/pageMotion';
 import { tr } from '../../../../i18n/translate';
+import { withScriptRoom } from '../../heroes/scriptRoom';
 
 export type PlayingIntro = Exclude<PageIntro, 'none'>;
 
@@ -282,7 +283,8 @@ function MarqueeRow({ row, text, fontFamily, fontSize, ink, drift, width, height
   }));
   return (
     <Animated.View style={[styles.marqueeRow, { top: height * 0.06 + row * height * 0.24, left: -1.5 * width, width: 4 * width }, style]}>
-      <Text numberOfLines={1} ellipsizeMode="clip" style={{ fontFamily, fontSize, lineHeight: fontSize * 1.15, color: ink, opacity: row % 2 ? 0.5 : 1 }}>
+      {/* withScriptRoom: a script's loops and tops stand out of a 1.15 line, and a phone cuts them off. */}
+      <Text numberOfLines={1} ellipsizeMode="clip" style={withScriptRoom({ fontFamily, fontSize, lineHeight: fontSize * 1.15, color: ink, opacity: row % 2 ? 0.5 : 1 })}>
         {text}
       </Text>
     </Animated.View>

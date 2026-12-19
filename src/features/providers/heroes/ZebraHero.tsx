@@ -29,6 +29,7 @@ import { blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 import { afterDarkTrade } from "./AfterDarkHero";
 
 export const ZEBRA_HEAVY = "Archivo-ExtraBold";
@@ -186,7 +187,7 @@ export function ZebraHero({
           <Tag text={tr("discover.page.zebraWelcome")} colours={colours} />
           <View style={styles.name} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
             <Text
-              style={[styles.heavy, { color: colours.ink, fontSize: heavySize, lineHeight: Math.round(heavySize * 1.05), letterSpacing: -heavySize * 0.04 }, typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily }]}
+              style={withScriptRoom([styles.heavy, { color: colours.ink, fontSize: heavySize, lineHeight: Math.round(heavySize * 1.05), letterSpacing: -heavySize * 0.04 }, typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily }])}
               numberOfLines={1}
             >
               {heavyWord}

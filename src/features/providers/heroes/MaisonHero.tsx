@@ -47,6 +47,7 @@ import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityServic
 import type { OpeningHoursRun } from "../page/groupOpeningHours";
 import { tr, trp } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The faces: the shop's Didone wordmark, its Garamond titles, its spaced sans. */
 export const MAISON_WORDMARK = "BodoniModa-Regular";
@@ -194,7 +195,7 @@ export function MaisonHero({
         <View style={styles.over} pointerEvents="box-none">
           {small ? <Text style={styles.kick} numberOfLines={1}>{small}</Text> : null}
           <View style={styles.capsRow}>
-            <Text accessibilityRole="header" accessibilityLabel={name} style={[styles.caps, maisonFace(fontKey, 23)]} numberOfLines={2}>{caps}</Text>
+            <Text accessibilityRole="header" accessibilityLabel={name} style={withScriptRoom([styles.caps, maisonFace(fontKey, 23)])} numberOfLines={2}>{caps}</Text>
             {tick ? <View style={styles.tick}>{tick}</View> : null}
           </View>
           {place ? <Text style={styles.place} numberOfLines={1}>{place}</Text> : null}
@@ -274,7 +275,7 @@ export const MAISON_TITLES: Record<PageSectionKey, string> = {
 export function MaisonTitle({ section, custom, title, ink, fontKey }: { section: PageSectionKey; custom: string | null; title: string; ink: string; fontKey?: string | null | undefined }) {
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={title} style={styles.titleWrap}>
-      <Text style={[styles.title, maisonFace(fontKey, 30), { color: ink }]} numberOfLines={2}>{custom ?? MAISON_TITLES[section] ?? title}</Text>
+      <Text style={withScriptRoom([styles.title, maisonFace(fontKey, 30), { color: ink }])} numberOfLines={2}>{custom ?? MAISON_TITLES[section] ?? title}</Text>
     </View>
   );
 }
@@ -341,7 +342,7 @@ export function MaisonFacts({ facts, box, ink, sub, fontKey }: { facts: readonly
     <View style={styles.facts}>
       {facts.map(fact => (
         <View key={fact.key} style={[styles.fact, facts.length === 1 && styles.factWide, { backgroundColor: box }]}>
-          <Text style={[styles.factTitle, maisonFace(fontKey, 22), { color: ink }]} numberOfLines={2}>{fact.title}</Text>
+          <Text style={withScriptRoom([styles.factTitle, maisonFace(fontKey, 22), { color: ink }])} numberOfLines={2}>{fact.title}</Text>
           <Text style={[styles.factLine, { color: sub }]} numberOfLines={2}>{fact.line}</Text>
         </View>
       ))}
@@ -404,7 +405,7 @@ export function MaisonLooks({
           >
             <Image source={{ uri: item.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
           </TouchableOpacity>
-          {item.title ? <Text style={[styles.lookTitle, maisonFace(fontKey, 25), { color: ink }]} numberOfLines={2}>{item.title}</Text> : null}
+          {item.title ? <Text style={withScriptRoom([styles.lookTitle, maisonFace(fontKey, 25), { color: ink }])} numberOfLines={2}>{item.title}</Text> : null}
           {item.onBook ? (
             <TouchableOpacity
               onPress={item.onBook}
@@ -490,7 +491,7 @@ export function MaisonCategoryCards({
             />
             <View style={styles.cardFoot}>
               {kicker ? <Text style={styles.cardKicker} numberOfLines={1}>{kicker}</Text> : null}
-              <Text style={[styles.cardName, maisonFace(fontKey, CARD_NAME_PICKED_SIZE)]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{categoryCaps(item.name)}</Text>
+              <Text style={withScriptRoom([styles.cardName, maisonFace(fontKey, CARD_NAME_PICKED_SIZE)])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{categoryCaps(item.name)}</Text>
               <View style={[styles.cardButton, on ? { backgroundColor: colours.button } : styles.cardButtonOpen]}>
                 <Text style={[styles.cardButtonText, { color: on ? colours.buttonInk : "#FFFFFF" }]}>
                   {trp("discover.page.maisonServices", item.count).toUpperCase()}
@@ -531,7 +532,7 @@ export function MaisonFoot({
   const place = location.trim();
   return (
     <View style={[styles.foot, { backgroundColor: colours.foot }]}>
-      <Text style={[styles.footWord, maisonFace(fontKey, FOOT_NAME_PICKED_SIZE), { color: colours.footInk.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+      <Text style={withScriptRoom([styles.footWord, maisonFace(fontKey, FOOT_NAME_PICKED_SIZE), { color: colours.footInk.text }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {letterName(name, "upper", nameCase)}
       </Text>
       {place ? <Text style={[styles.footPlace, { color: colours.footInk.sub }]} numberOfLines={1}>{place.toUpperCase()}</Text> : null}

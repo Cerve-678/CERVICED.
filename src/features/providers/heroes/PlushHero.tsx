@@ -34,6 +34,7 @@ import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { withScriptRoom } from "./scriptRoom";
 
 export const PLUSH_LIGHT = "Jost-Light";
 export const PLUSH_BODY = "Jost-Regular";
@@ -239,7 +240,7 @@ export function PlushHero({
       <View style={styles.nameBlock} onLayout={onLayout} accessible accessibilityRole="header" accessibilityLabel={name}>
         <View style={styles.nameRow}>
           <Text
-            style={[
+            style={withScriptRoom([
               styles.name,
               {
                 color: colours.text,
@@ -251,7 +252,7 @@ export function PlushHero({
               },
               pickedFont,
               width === 0 && styles.nameWaiting,
-            ]}
+            ])}
             numberOfLines={Math.max(1, type.lines.length)}
           >
             {type.lines.join("\n")}
