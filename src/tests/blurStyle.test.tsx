@@ -13,6 +13,7 @@ import {
   BlurTiles,
   blurAboutParts,
   blurGhostSize,
+  blurNameParts,
   blurNavOrder,
   blurTileWord,
   blurWords,
@@ -77,6 +78,14 @@ describe('Blur (owner, 2026-12-09, after the Gills café page)', () => {
     // A one-word name: the first thing they do takes the big place, and isn't said twice.
     expect(blurWords('halo', '', 'Lashes · Brows', '')).toEqual({ big: 'lashes', small: ['brows'], feature: 'LASHES' });
     expect(blurWords('halo', '', '', '')).toEqual({ big: '', small: [], feature: '' });
+  });
+
+  it('keeps a last letter or two beside the first word instead of across the page (owner, 2026-12-19: "Aestheticsby N")', () => {
+    expect(blurNameParts('aestheticsby n')).toEqual({ first: 'aestheticsby n', rest: '' });
+    expect(blurNameParts('halo lash & brow')).toEqual({ first: 'halo', rest: 'lash & brow' });
+    expect(blurNameParts('nails by jo')).toEqual({ first: 'nails', rest: 'by jo' });
+    expect(blurNameParts('halo')).toEqual({ first: 'halo', rest: '' });
+    expect(blurNameParts('  ')).toEqual({ first: '', rest: '' });
   });
 
   it('blurs the first word as big as the mockup, smaller when it would not fit', () => {

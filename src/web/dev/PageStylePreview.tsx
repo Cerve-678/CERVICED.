@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ProfileHeroBackdrop, { ProfileHeroFrontMotion, ProfileHeroPageMotion } from '../../features/providers/ProfileHeroBackdrop';
 import { PAGE_STYLES, isPageStyleKey } from '../../constants/pageStyles';
 import { DEFAULT_CUSTOM_CHOICES, parseCustomChoices, type CustomChoices } from '../../constants/customPageStyle';
+import type { NameCase } from '../../constants/nameCase';
 import { HERO_MOTIONS, encodeThemeKey, parseThemeKey, type HeroMotion } from '../../constants/providerThemes';
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from '../../features/providers/additionalInfo';
 import { VeilBackdrop } from '../../features/providers/heroes/SheerHero';
@@ -43,6 +44,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const fontParam = params?.get('font') ?? null;
   const nameParam = params?.get('name') ?? null;
   const topParam = params?.get('top') ?? null;
+  // ?case=lower: the name lettering (upper, asWritten, lower) on style=custom.
+  const caseParam = params?.get('case') ?? null;
   // ?custom=plain~prata~jura~t~blur~open~questions~plans~plain: every Custom pick, as saved.
   const customParam = params?.get('custom') ?? null;
   // ?motion=cat: a moving background, drawn in the layers the client profile draws it in.
@@ -61,11 +64,11 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
       ...(fontParam ? { brandFont: fontParam } : {}),
       // ?top=object on style=custom: Custom with that top.
       ...(pageStyleKey === 'custom' && (customParam || topParam)
-        ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, customParam ? parseCustomChoices(customParam) : { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }) }
+        ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, customParam ? parseCustomChoices(customParam) : { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }, undefined, undefined, undefined, caseParam as NameCase | null) }
         : {}),
       ...(nameParam ? { displayName: nameParam } : {}),
     };
-  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam]);
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam, caseParam]);
   const motion = motionKey ?? parseThemeKey(provider.profileTheme).motion;
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const heroColours = provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg];

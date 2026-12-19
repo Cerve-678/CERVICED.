@@ -47,6 +47,16 @@ const ANTON_LOWER = 0.43;
  */
 const ANTON_LINE = 1.22;
 
+/** The name's first word, and the rest of it. A last letter or two ("Aesthetics
+ *  N") stays beside the first word: set big across the page on its own it read
+ *  as a gap in the name (owner, 2026-12-19). */
+export function blurNameParts(name: string): { first: string; rest: string } {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0] ?? "";
+  const rest = words.slice(1).join(" ");
+  return rest.length > 2 ? { first, rest } : { first: words.join(" "), rest: "" };
+}
+
 /**
  * The words of the top: the first word of the name (blurred huge, and sharp
  * at the left), the rest of the name (big at the right), the small words of
@@ -233,9 +243,7 @@ export function BlurHero({
   const current = showing < count ? showing : 0;
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const lower = letterName(name, "lower", nameCase).trim().split(/\s+/).filter(Boolean);
-  const first = lower[0] ?? "";
-  const rest = lower.slice(1).join(" ");
+  const { first, rest } = blurNameParts(letterName(name, "lower", nameCase));
   const ghost = letterName(name, "upper", nameCase).trim().split(/\s+/)[0] ?? "";
   const { big, small, feature } = blurWords(first, rest, kicker, location);
   const scale = width / MAST_WIDTH;
