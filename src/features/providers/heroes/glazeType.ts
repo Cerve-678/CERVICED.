@@ -21,8 +21,10 @@ const ADVANCE: Readonly<Record<string, number>> = {
 /** A letter the table doesn't have (an accented one, say): about an average lowercase. */
 const OTHER = 0.56;
 
-/** The wordmark's tight spacing, as the reference's: -4.5% of the size. */
-export const GLAZE_WORD_TRACKING = -0.045;
+/** A little air between the letters. It was -4.5% of the size, after the
+ *  reference, but these letters are so heavy that they ran into each other and
+ *  two words into one (owner, 2026-12-19: "too squashed"). */
+export const GLAZE_WORD_TRACKING = 0.015;
 
 /** How far its tallest lowercase letter reaches above the baseline (0.755)
  *  and its lowest goes under it (0.245), as shares of the size. */
@@ -36,6 +38,11 @@ export function glazeWordAscent(text: string): number {
   return /[\u00C0-\uFFFF]/.test(text) ? ACCENTED_ASCENT : GLAZE_WORD_ASCENT;
 }
 
+/** Room kept beside the first and last letters, as a share of the size. Set to
+ *  fill its box exactly, the name lost the edge of its last letter (owner,
+ *  2026-12-19: "cut off"). */
+const EDGE_ROOM = 0.06;
+
 /** From one line's baseline to the next, when the name runs on two. */
 export const GLAZE_WORD_PITCH = 0.92;
 
@@ -48,17 +55,16 @@ export function glazeLineWidth(line: string, size: number): number {
 
 /** The biggest size, up to `max`, at which a line fits the width. */
 function fitLine(line: string, width: number, max: number): number {
-  const atOne = glazeLineWidth(line, 1);
-  if (atOne <= 0) return max;
+  const atOne = glazeLineWidth(line, 1) + EDGE_ROOM;
   return Math.min(max, Math.floor(width / atOne));
 }
 
 /** Below this a name on one line stops reading as the page's sign. */
-const ONE_LINE_MIN = 0.2;
+const ONE_LINE_MIN = 0.18;
 
 /**
  * The name as Glaze sets it: as big as fits the width, at most `max`. A name
- * too long to stay big on one line (under a fifth of the width tall) breaks
+ * too long to stay big on one line (under ONE_LINE_MIN of the width tall) breaks
  * at the space nearest its middle and runs on two lines, each fitted.
  */
 export function glazeWordType(name: string, width: number, max: number): { lines: string[]; size: number } {
