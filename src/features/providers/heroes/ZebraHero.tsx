@@ -195,7 +195,7 @@ export function ZebraHero({
             {scriptWords || tick ? (
               <View style={[styles.scriptRow, { marginTop: -Math.round(scriptSize * 0.24) }]}>
                 {scriptWords ? (
-                  <Text style={[styles.script, { color: colours.ink, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.2) }]}>{scriptWords}</Text>
+                  <Text style={withScriptRoom([styles.script, { color: colours.ink, fontSize: scriptSize, lineHeight: Math.round(scriptSize * 1.2) }])}>{scriptWords}</Text>
                 ) : null}
                 {tick}
               </View>
@@ -250,7 +250,7 @@ export function ZebraTitle({
   if (section === "services") {
     return <Text accessibilityRole="header" accessibilityLabel={title} style={[styles.titleHeavy, { color: ink }]}>{words.toUpperCase()}</Text>;
   }
-  return <Text accessibilityRole="header" accessibilityLabel={title} style={[styles.titleScript, { color: ink }]}>{words}</Text>;
+  return <Text accessibilityRole="header" accessibilityLabel={title} style={withScriptRoom([styles.titleScript, { color: ink }])}>{words}</Text>;
 }
 
 /** The About: "MEET YOUR" over what they do in the script and their words,
@@ -273,7 +273,7 @@ export function ZebraAbout({
     <View style={styles.aboutRow}>
       <View style={styles.aboutSide}>
         <Text accessibilityRole="header" style={[styles.meet, { color: colours.ink }]}>{tr("discover.page.zebraMeetYour").toUpperCase()}</Text>
-        <Text style={[styles.trade, { color: colours.ink }]}>{afterDarkTrade(kicker)}</Text>
+        <Text style={withScriptRoom([styles.trade, { color: colours.ink }])}>{afterDarkTrade(kicker)}</Text>
         <View style={styles.aboutText}>{children}</View>
       </View>
       {uri ? (
@@ -386,7 +386,7 @@ export function ZebraThankYou({
       ) : null}
       <View style={styles.thanksWords}>
         <Text style={[styles.thanksHeavy, { color: colours.ink }]}>{tr("discover.page.zebraThankYou").toUpperCase()}</Text>
-        <Text style={[styles.thanksScript, { color: colours.ink }]}>{tr("discover.page.zebraForBooking")}</Text>
+        <Text style={withScriptRoom([styles.thanksScript, { color: colours.ink }])}>{tr("discover.page.zebraForBooking")}</Text>
         {handle ? (
           <TouchableOpacity onPress={onInstagram} activeOpacity={0.75} accessibilityRole="link" accessibilityLabel={`Instagram: @${handle}`} style={[styles.thanksTag, { backgroundColor: colours.tag }]}>
             <Text style={[styles.thanksTagText, { color: colours.onTag }]}>{tr("discover.page.zebraTagMe").toUpperCase()}</Text>

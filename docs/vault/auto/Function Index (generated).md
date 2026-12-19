@@ -5,7 +5,7 @@
 
 #generated
 
-**5598 functions** across **842 files**.
+**5599 functions** across **843 files**.
 
 ### `src/components/` (35)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -446,7 +446,7 @@
 - `listingPage.ts` — flush · **listingAboutText** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPageDesign** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · NotHereYetDesign · nudge · openInstagram · openLink · sections · specialities · TabsDesign
 
-### `src/features/providers/page/` (17)
+### `src/features/providers/page/` (18)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -458,6 +458,7 @@
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
 - `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazePhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
+- `scrolledHeaderTitle.tsx` — **scrolledHeaderTitle**
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**

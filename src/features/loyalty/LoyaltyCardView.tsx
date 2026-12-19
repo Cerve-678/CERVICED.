@@ -9,6 +9,7 @@ import type { LoyaltyCardLook, LoyaltyRewardType } from '../../types/loyalty';
 import { withAlpha } from '../../constants/providerThemes';
 import { loyaltyCardColours, loyaltyMarkInitial, loyaltyOfferLine, loyaltyRewardPhrase } from './loyaltyPresentation';
 
+import { withScriptRoom } from '../providers/heroes/scriptRoom';
 export interface LoyaltyCardViewProps {
   look: LoyaltyCardLook;
   providerName: string;
@@ -72,7 +73,7 @@ function LoyaltyCardViewImpl({
               style={{ width: size - 8, height: size - 8, borderRadius: (size - 8) / 2, opacity: 0.85 }}
             />
           ) : (
-            <Text style={[st.markLetter, { color: colours.stampInk, fontSize: size * 0.72, lineHeight: size * 0.95 }]}>
+            <Text style={withScriptRoom([st.markLetter, { color: colours.stampInk, fontSize: size * 0.72, lineHeight: size * 0.95 }])}>
               {initial}
             </Text>
           ))}

@@ -15,6 +15,7 @@ import { blend } from "../../../constants/providerThemes";
 import { onAccentInk } from "../ProfilePageStyle";
 import { tr } from "../../../i18n";
 
+import { withScriptRoom } from "./scriptRoom";
 /** The tabs Branding's preview shows, where there's no page to jump to. */
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
 
@@ -67,7 +68,7 @@ export function PlannerHero({
         <View style={styles.text}>
           {kicker ? <Text style={[styles.overline, { color: heroSub }, shadow]} numberOfLines={2}>{kicker}</Text> : null}
           <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+            <Text style={withScriptRoom([styles.name, { color: heroText }, shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
               {name}
             </Text>
             {tick}

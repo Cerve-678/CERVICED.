@@ -111,7 +111,7 @@ export function EstablishedHero({
       </View>
       {script ? (
         <View style={styles.scriptRow}>
-          <Text style={[styles.script, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={withScriptRoom([styles.script, { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {letterName(script, "lower", nameCase)}
           </Text>
           {tick}

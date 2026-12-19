@@ -347,7 +347,7 @@ export function PlushAbout({
           <Text style={[styles.meetName, { color: colours.text }]}>{first.toUpperCase()}</Text>
         </Text>
         <View style={styles.aboutText}>{children}</View>
-        <Text style={[styles.sign, { color: ink }]} numberOfLines={1}>{tr("discover.page.plushYours", { name: first })}</Text>
+        <Text style={withScriptRoom([styles.sign, { color: ink }])} numberOfLines={1}>{tr("discover.page.plushYours", { name: first })}</Text>
       </View>
     </View>
   );

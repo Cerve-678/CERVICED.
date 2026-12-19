@@ -154,7 +154,7 @@ export function ObjectHero({
                 testID={`object-name-line-${i}`}
                 style={
                   line.script
-                    ? [styles.script, scriptStyle, { color: heroText }]
+                    ? withScriptRoom([styles.script, scriptStyle, { color: heroText }])
                     : withScriptRoom([styles.big, lineStyle, { color: heroText }, pickedFont])
                 }
                 numberOfLines={1}

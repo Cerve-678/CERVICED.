@@ -164,7 +164,7 @@ export function StatementTitle({
         {caps}
       </Text>
       {pen ? (
-        <Text style={[styles.titleScript, artist && styles.titleScriptArtist, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.titleScript, artist && styles.titleScriptArtist, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {pen}
         </Text>
       ) : null}

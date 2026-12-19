@@ -244,10 +244,10 @@ export function HeadlineHero({
             </Text>
             {script ? (
               <Text
-                style={[
+                style={withScriptRoom([
                   styles.script,
                   { color: scriptColour, fontSize: scriptSize, lineHeight: scriptLine, top: Math.round(capsSize * 0.24) - Math.round(scriptLine * 0.2), left: Math.round(width * SCRIPT_LEFT) },
-                ]}
+                ])}
                 numberOfLines={1}
               >
                 {script}
