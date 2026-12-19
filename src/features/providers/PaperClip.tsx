@@ -13,7 +13,7 @@ export function paperClipHeight(width: number): number {
   return (width * VIEW_HEIGHT) / VIEW_WIDTH;
 }
 
-/** A silver wire paperclip, for holding a photo (Custom's Paper Clips). The
+/** A silver wire paperclip, for holding a photo (Planner, and Custom's Paper Clips). The
  *  same silver on every page: a mid grey with a light run along it, so it
  *  reads over white paper, a black page and the photo alike. */
 export function PaperClip({ width, style }: { width: number; style?: StyleProp<ViewStyle> }) {
