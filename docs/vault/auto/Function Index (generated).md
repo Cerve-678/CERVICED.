@@ -5,7 +5,7 @@
 
 #generated
 
-**5862 functions** across **876 files**.
+**5861 functions** across **876 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -59,7 +59,7 @@
 - `maintenanceServiceTypes.ts` — **getMaintenanceServiceType** · **maintenanceTypeLabel**
 - `nameCase.ts` — **isNameCase** · **letterName** · titleCase
 - `pageMotion.ts` — **flipThroughPhotos** · **introLines** · **isPageIntro** · **isPageReveal** · longestLine · **nameWindowScreen**
-- `pageStyles.ts` — baseStyleFor · **brandFontOnStyleSwitch** · **chapterHeading** · **cleanMonogramLetters** · **coloursOnStyleSwitch** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **isStyleColourSet** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · sameColours · **takesMonogramLetters** · **withTitleFont**
+- `pageStyles.ts` — baseStyleFor · **brandFontOnStyleSwitch** · **chapterHeading** · **cleanMonogramLetters** · **coloursOnStyleSwitch** · **customHeadingPair** · **getPageStyle** · **headingPair** · **heroPhotoPickLimit** · **heroPhotoSlotAspect** · **isPageStyleKey** · **isPolicyPictureLook** · **menuNumber** · **policyPicturePlacement** · **romanNumeral** · sameColours · **takesMonogramLetters** · **withTitleFont**
 - `payoutSchedule.ts` — list · ordinal · **payoutIntervalLabel** · **payoutMonthDayLabel** · **payoutScheduleSentence** · **payoutWeekdayLabel**
 - `priceBands.ts` — **rangeForBands** · **tierForBands**
 - `providerFonts.ts` — **isScriptFont** · **resolveProviderFontFamily** · **resolveProviderFontScale** · **resolveProviderNameLineHeight**
