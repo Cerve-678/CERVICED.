@@ -55,6 +55,7 @@ Curated: [[Availability & Slots]] · **332 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(56)_
 - `supabase/availability_v2.sql` _(54)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
@@ -68,7 +69,6 @@ Curated: [[Availability & Slots]] · **332 files**
 - `src/features/providers/AvailabilityCard.tsx` _(31)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(31)_
 - `supabase/add_providers_availability_rpc.sql` _(31)_
-- `supabase/import_listings_nae_links_2026-12-20.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - … +302 more
@@ -76,8 +76,8 @@ Curated: [[Availability & Slots]] · **332 files**
 ## Payments
 Curated: [[Payments]] · **296 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
-- `supabase/import_listings_nae_links_2026-12-20.sql` _(222)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
