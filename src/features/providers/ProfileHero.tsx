@@ -55,7 +55,6 @@ import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
-import { StickerHero } from "./heroes/StickerHero";
 import { ReelHero } from "./heroes/ReelHero";
 import { GlamHero } from "./heroes/GlamHero";
 import { HazeHero } from "./heroes/HazeHero";
@@ -256,8 +255,6 @@ export interface ProfileHeroLayoutProps {
   portraitUri?: string | null | undefined;
   /** "A cut-out of you": Glaze stands it in front of the name. */
   cutoutUri?: string | null | undefined;
-  /** Their Instagram handle, cleaned (Custom's Sticker top sets it on a sticker). */
-  instagramHandle?: string | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
   /** Up to two of their portfolio photos (Editorial's back card, Duet's film strip). */
@@ -356,7 +353,6 @@ function ProfileHeroLayoutBody({
   about,
   portraitUri,
   cutoutUri = null,
-  instagramHandle,
   accent,
   photoUris,
   photoCaptions,
@@ -2060,28 +2056,6 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           onBookNow={onBookNow}
-          tick={tick}
-          details={details}
-        />
-      );
-
-    case "dieCutTop":
-      // Custom's Sticker top: a wall of their photos behind the name cut out
-      // as a die-cut sticker, their cut-out in the corner (heroes/StickerHero).
-      return (
-        <StickerHero
-          name={name}
-          phrase={kickerPhrase(kicker)}
-          location={location}
-          accent={accent}
-          page={sheetColour ?? cardColour}
-          handle={instagramHandle}
-          photoUris={photoUris}
-          cutoutUri={cutoutUri}
-          portraitUri={portraitUri}
-          onOpenPhoto={onOpenHeroPhoto}
-          onBookNow={onBookNow}
-          pickedNameStyle={pickedName(64)}
           tick={tick}
           details={details}
         />

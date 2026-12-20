@@ -91,7 +91,7 @@ export type CustomHeadingStyle = 'typed' | 'caps' | 'numbered' | 'underlined' | 
   | 'statement' | 'letterhead' | 'signpost' | 'crossover' | 'flourish' | 'monogram' | 'coverStory';
 export type CustomTop = 'centred' | 'ringed' | 'side' | 'bigName' | 'cover' | 'arch' | 'polaroid' | 'calm' | 'prism' | 'rose' | 'hibiscus' | 'filmstrip' | 'coverStory'
   | 'object' | 'chrome' | 'flourish' | 'monogram' | 'lookbook' | 'poster' | 'posy' | 'pure' | 'slate'
-  | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze' | 'sticker';
+  | 'blur' | 'arc' | 'letterhead' | 'headline' | 'glaze';
 export type CustomSurface = 'open' | 'cards' | 'outlined' | 'roundBoxes' | 'soft' | 'paper' | 'tabbed';
 export type CustomPolicies = 'rows' | 'lines' | 'side' | 'boxes' | 'tiles' | 'discs' | 'notes' | 'open' | 'questions' | 'squareBoxes' | 'plush' | 'table' | 'dieCut';
 export type CustomServices = 'list' | 'numbered' | 'twoAcross' | 'wide' | 'spotlight' | 'arches' | 'pills' | 'menu' | 'cards' | 'works' | 'metal' | 'inkBoxes' | 'rows' | 'zigzag' | 'table' | 'deck' | 'letterBoard' | 'plans' | 'glam' | 'maison' | 'productCards' | 'mosaic' | 'fineArches';
@@ -144,8 +144,6 @@ export const CUSTOM_TOPS: readonly CustomPartOption<CustomTop>[] = [
   { key: 'headline', name: 'Headline', description: 'Your name as a headline, your photos drifting past' },
   // Owner, 2026-12-19: Glaze's top.
   { key: 'glaze', name: 'Glaze', description: 'Your name huge in a soft glossy type, a cut-out of you standing in front of it' },
-  // Owner, 2026-12-19: "stick top for customd" (the Sticker mockup, round five).
-  { key: 'sticker', name: 'Sticker', description: 'Your name as a die-cut sticker over a wall of your photos, a cut-out of you in the corner' },
 ];
 
 export const CUSTOM_SURFACES: readonly CustomPartOption<CustomSurface>[] = [
@@ -480,9 +478,6 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   // Glaze's top is drawn straight on the page, as on Glaze, its name in
   // Glaze's own glossy wordmark (the one top that doesn't take the name font).
   glaze: { hero: 'glazeTop', logo: 'circle', barePage: true },
-  // Sticker's top is its own dark wall of photos, so it sits straight on the
-  // page like Glaze's; its die-cut name takes the Business Name Font once picked.
-  sticker: { hero: 'dieCutTop', logo: 'circle', nameFontPickable: true, barePage: true },
 };
 
 const SURFACE_CARDS: Record<CustomSurface, PageCards> = {

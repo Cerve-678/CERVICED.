@@ -275,8 +275,7 @@ export function halftoneDots(width: number, height: number, cx: number, cy: numb
   return dots;
 }
 
-/** The halftone burst, drawn (also Sticker's, in Custom). */
-export function Halftone({ colour, width, height, cx, cy, step, style }: {
+function Halftone({ colour, width, height, cx, cy, step, style }: {
   colour: string;
   width: number;
   height: number;
