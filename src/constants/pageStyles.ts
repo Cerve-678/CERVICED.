@@ -635,7 +635,11 @@ export interface PageStyle {
   titlesTakeNameFont?: boolean;
   /** The colours the style opens in when a provider picks it in Branding
    *  (Cocoa, owner 2026-12-14), laid on as their colour set by
-   *  `coloursOnStyleSwitch`. They can change them after, as on any style. */
+   *  `coloursOnStyleSwitch`. They can change them after, as on any style.
+   *  Every style mocked in its own colours has them (owner, 2026-12-20),
+   *  all four parts: on a style with a content area the top (backdrop),
+   *  the boxes (card) and the content area (sheet) each differ; on a bare
+   *  page the backdrop and the content area are the one page colour. */
   ownColours?: StyleColours;
   /** That font's key once picked, laid on by `withTitleFont` from the
    *  saved brand_font. Left out keeps the style's own lettering. */
@@ -937,6 +941,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'embossCaps', cards: 'raised', policies: 'recessed', logo: 'stamped',
     hero: 'pressed', aboutInHero: false, plateMarkPhotos: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
+    // The page it's after: a pink card pressed tone on tone.
+    ownColours: { backdrop: '#DCC4C7', card: '#F4ECEC', accent: '#8A5E64', sheet: '#F4ECEC' },
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS,
   // board 23): satin and a calling card held by a clip, both in the theme colours.
@@ -1309,6 +1315,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'estStrip', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'menu', buttonShape: 'square',
+    // The page it's after: greige with black tiles.
+    ownColours: { backdrop: '#ECE7E0', card: '#F5F2ED', accent: '#141112', sheet: '#ECE7E0' },
   },
   // 2026-12-01, the owner's Acuity templates (the third: "THE hair BAR").
   {
@@ -1324,6 +1332,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'stickerCaps', cards: 'torn', policies: 'discTiles', logo: 'circle',
     hero: 'stickerTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    // The page it's after: white, black and pink bands.
+    ownColours: { backdrop: '#FFFFFF', card: '#FFFFFF', accent: '#E25A8B', sheet: '#FFFFFF' },
   },
   // 2026-12-01, the owner's picks from the chrome mockups, built from Pinterest
   // research into chrome type ("NOIR", "SMONE", inflated "Chrome"). Mercury
@@ -1372,6 +1382,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
     // Owner, 2026-12-02: "allow font change for collage".
     nameFontPickable: true,
+    // The page it's after: white with black boxes.
+    ownColours: { backdrop: '#FFFFFF', card: '#FAFAFA', accent: '#0D0D0D', sheet: '#FFFFFF' },
   },
   // 2026-12-01, from the bbukkstheebrand booking page the owner sent.
   {
@@ -1380,6 +1392,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'crossoverTop', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     buttonShape: 'glowPill', pairedHoursContact: true, spacedAbout: true, signOff: true,
+    // The page it's after: black with a hot pink.
+    ownColours: { backdrop: '#050505', card: '#050505', accent: '#E2399A', sheet: '#050505' },
   },
   // Owner, 2026-12-01: "let me get velvet", after the bylaideldn booking
   // page (mockup Velvet.html): a curtain-lit top with the name in metal,
@@ -1394,6 +1408,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // behind the whole page.
     curtainPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    // The page it's after: a deep brown curtain with brushed gold.
+    ownColours: { backdrop: '#25170F', card: '#2C1D14', accent: '#D9BE96', sheet: '#25170F' },
   },
   // Owner, 2026-12-02: "a template without a content area, like Floating,
   // but with those service sections", "getting to the point": Collage's
@@ -1424,6 +1440,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'spotlightTop', aboutInHero: true, barePage: true, satinPage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'satinMenu', photoLayout: 'spotlightRail', buttonShape: 'square',
+    // The page it's after: black satin with gold.
+    ownColours: { backdrop: '#0E0D0D', card: '#0E0D0D', accent: '#D9B25F', sheet: '#0E0D0D' },
   },
   // Owner, 2026-12-04: "yes i want nails by nara design", from the same videos:
   // one photo on a seamless backdrop, the name in tall serif capitals, and the
@@ -1434,6 +1452,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'backdropTop', aboutInHero: true, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'backdropRows', buttonShape: 'outline',
+    // The page it's after: a warm seamless backdrop with a berry.
+    ownColours: { backdrop: '#EFEAE2', card: '#F6F2EC', accent: '#9B2F4E', sheet: '#EFEAE2' },
   },
   // Owner, 2026-12-04: "d should be a different branding template, think of
   // the vibes for the rest", then picked "Gallery" of four section looks:
@@ -1465,6 +1485,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'statementTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'statementRows', buttonShape: 'inkPill', iconHoursContact: true,
+    // The page it's after: warm white with a black ink.
+    ownColours: { backdrop: '#F4F1EE', card: '#FAF8F6', accent: '#0E0E0E', sheet: '#F4F1EE' },
   },
   // 2026-12-09: the owner's pick from the same round, after the Style &
   // Grace Acuity site by chanelcreatives (heroes/GlamHero).
@@ -1474,6 +1496,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'glamTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'glamRows', buttonShape: 'softBox', glamHoursContact: true,
+    // The page it's after: white with its pink.
+    ownColours: { backdrop: '#FFFFFF', card: '#FFFFFF', accent: '#F1A7D3', sheet: '#FFFFFF' },
   },
   // 2026-12-09: the owner's pick from the same round, after raehairlldn.as.me
   // (heroes/HazeHero).
@@ -1483,6 +1507,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'hazeTop', aboutInHero: false, barePage: true, hazePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'hazeMenu', buttonShape: 'hazePill',
+    // The page it's after: a soft grey haze with a near-black ink.
+    ownColours: { backdrop: '#C9C6C6', card: '#D6D4D4', accent: '#2A2829', sheet: '#C9C6C6' },
   },
   // 2026-12-09: the owner's pick from the same round, after the Madison Glow
   // studio site (heroes/BentoHero). Keyed bentoBox, not bento: an older
@@ -1494,6 +1520,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'bentoTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'bentoMenu', buttonShape: 'bentoBlock',
+    // The page it's after: blush with pink tiles.
+    ownColours: { backdrop: '#F6EDEF', card: '#FBF6F7', accent: '#F7C9D4', sheet: '#F6EDEF' },
   },
   // 2026-12-09: the owner's pick from the same round, after the Pixel Rebels
   // site by @lizsks_s (heroes/ArcHero).
@@ -1503,6 +1531,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'arcTop', aboutInHero: false, barePage: true, pagePattern: 'columns', photoLayout: 'arc',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'arcPlans', buttonShape: 'arcPill', arcPage: true,
+    // The page it's after: pale stone with pink buttons.
+    ownColours: { backdrop: '#F2F0EE', card: '#FFFFFF', accent: '#F6C9D5', sheet: '#F2F0EE' },
   },
   // 2026-12-09: the owner's pick from the same round, after the Gills café
   // page (heroes/BlurHero).
@@ -1512,6 +1542,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'blurTop', aboutInHero: false, barePage: true, pagePattern: 'marble', photoLayout: 'blurTiles',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'blurRows', buttonShape: 'blurCircle', blurPage: true,
+    // The page it's after: pale marble with a red.
+    ownColours: { backdrop: '#ECEAE7', card: '#F5F4F2', accent: '#C8141E', sheet: '#ECEAE7' },
   },
   // 2026-12-09: asked for after the six, from the same round, after
   // thelashssurgeon.as.me (heroes/SignpostHero).
@@ -1521,6 +1553,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'signpostTop', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'signposts', buttonShape: 'signpostPill', signpostPage: true,
+    // The page it's after: taupe with cream pills.
+    ownColours: { backdrop: '#978672', card: '#978672', accent: '#8B7A65', sheet: '#978672' },
   },
   // 2026-12-11: from the kabelluxehair.co shop pages the owner sent; the
   // mockup picked whole ("yes build") (heroes/MaisonHero).
@@ -1531,6 +1565,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'maisonMenu', buttonShape: 'maisonBox', maisonPage: true,
     nameFontPickable: true, titlesTakeNameFont: true,
+    // The page it's after: stone with deep warm buttons.
+    ownColours: { backdrop: '#F2F0EC', card: '#E9E6E1', accent: '#3B3531', sheet: '#F2F0EC' },
   },
   // 2026-12-11: after rhodeskin.com; the mockup picked whole ("build")
   // (heroes/TonalHero).
@@ -1540,6 +1576,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'tonalTop', aboutInHero: false, barePage: true, photoLayout: 'tonalLooks',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'tonalCards', buttonShape: 'tonalPill', tonalPage: true,
+    // The page it's after: white with one warm grey.
+    ownColours: { backdrop: '#FFFFFF', card: '#F0EFEB', accent: '#67645E', sheet: '#FFFFFF' },
   },
   // 2026-12-14: round three, after stylezbyjordy.as.me (heroes/MosaicHero).
   {
@@ -1548,6 +1586,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'mosaicAbout', aboutInHero: true, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
     serviceLayout: 'mosaicTiles', buttonShape: 'mosaicBox', mosaicPage: true,
+    // The page it's after: greige with a black ink.
+    ownColours: { backdrop: '#E8E5E0', card: '#F2F0EC', accent: '#121212', sheet: '#E8E5E0' },
   },
   // 2026-12-14: round three, after bookdivineglow.as.me (heroes/CocoaHero).
   {
@@ -1567,6 +1607,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'bulletinTop', aboutInHero: true, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'bulletinRows', buttonShape: 'bulletinPill', shortLineBoxes: true, bulletinPage: true,
+    // The page it's after: a white sheet with a red for the fees.
+    ownColours: { backdrop: '#FFFFFF', card: '#FFFFFF', accent: '#D2383D', sheet: '#FFFFFF' },
   },
   // 2026-12-14: round three, after the mercicosmetixs Square site (heroes/BlushHero).
   {
@@ -1575,6 +1617,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'blushSlides', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'blushBoxes', buttonShape: 'blushPill', blushPage: true,
+    // The page it's after: pale pink with a pink block.
+    ownColours: { backdrop: '#F6F4F5', card: '#FFFFFF', accent: '#E99AD6', sheet: '#F6F4F5' },
   },
   // 2026-12-17: from the pink haircare shop page the owner sent; the mockup
   // picked whole ("build") (heroes/GlazeHero).
@@ -1663,6 +1707,8 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'reelTop', aboutInHero: false, barePage: true, photoLayout: 'reelStrip',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'reelRows', buttonShape: 'reelPill', shortLineBoxes: true, reelPage: true,
+    // The page it's after: white with a hot pink film.
+    ownColours: { backdrop: '#FFFFFF', card: '#FFFFFF', accent: '#D6247F', sheet: '#FFFFFF' },
   },
 
 ];
