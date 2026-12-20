@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
@@ -127,6 +127,13 @@ describe('After Dark (owner, 2026-12-17, after the dark "LASHED by …" Acuity p
     const small = render(<AfterDarkTitle section="hours" custom={null} title="Hours" colours={DARK} small />);
     expect(small.getByText('Working')).toBeTruthy();
     expect(small.getByText('hours')).toBeTruthy();
+  });
+
+  it('runs the script slightly over the last letter of the word before it (owner, 2026-12-20)', () => {
+    const pullOf = (root: ReturnType<typeof render>, word: string) => StyleSheet.flatten(root.getByText(word).props['style']).marginRight as number;
+    // Past the gap between the two (6, or 4 in the columns) and the script's own edge.
+    expect(pullOf(render(<AfterDarkTitle section="services" custom={null} title="Services" colours={DARK} />), 'SIGNATURE')).toBeLessThan(-10);
+    expect(pullOf(render(<AfterDarkTitle section="hours" custom={null} title="Hours" colours={DARK} small />), 'Working')).toBeLessThan(-7);
   });
 
   it('introduces what they do beside two taped photos, and takes the row with none', () => {
