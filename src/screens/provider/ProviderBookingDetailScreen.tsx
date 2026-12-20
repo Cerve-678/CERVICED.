@@ -1,5 +1,7 @@
 import { providerRequestNote, requestAnswerDeadline } from '../../features/bookings/requestWindow';
 import { parseSuggestedSlots } from '../../features/bookings/suggestedRescheduleSlots';
+import { outsideHoursQuestion } from '../../features/bookings/rescheduleOffer';
+import { firstNameOf, isOutsideHoursRefusal, providerOfferRefusalMessage } from '../../features/bookings/waitlist';
 import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
 import {
@@ -48,6 +50,7 @@ import {
   respondToRescheduleRequest,
   rejectRescheduleRequest,
   upsertProviderRescheduleRequest,
+  providerOfferRescheduleOutsideHours,
   getClientBeautyProfileForBooking,
   getClientBookingHistory,
   getIntakeFormsByBooking,
@@ -708,51 +711,89 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
   //    provider-initiated request row from scratch.
   // Both are trigger-notified server-side (handle_reschedule_request_change()
   // in supabase/fix_reschedule_flow_completion.sql) — no app-side insert here.
+  //
+  // `outsideHours` is the provider's yes to a time outside their own hours:
+  // the offer is sent without it first, and only a refusal about the hours
+  // asks them, as a waitlist offer does.
   const handleInitRescheduleSubmit = useCallback(async () => {
     if (initRescheduleSlots.length === 0) { setInitInputError(tr('providerBookings.detail.reschedule.addSlot')); return; }
     if (!booking) return;
-    setInitLoading(true);
-    setInitInputError('');
     // Computed here (not from the `canRespondToReschedule` const, which is
     // derived after this component's early-return guards and so isn't in
     // scope for hooks declared above it) directly off dbReschedule state —
     // same condition, same meaning: a still-pending client request.
     const respondingToClientRequest = dbReschedule?.status === 'pending';
     const note = offerNote.trim();
-    try {
-      if (respondingToClientRequest) {
-        const responseNote = [sendApology ? apologyText.trim() : '', note].filter(Boolean).join('\n\n') || undefined;
-        await respondToRescheduleRequest(booking.id, initRescheduleSlots, responseNote, cancelIfDeclined);
-        setDbReschedule(prev => prev ? { ...prev, status: 'provider_responded', provider_available_slots: initRescheduleSlots, cancel_if_declined: cancelIfDeclined, response_note: responseNote ?? null } : prev);
-      } else {
-        await upsertProviderRescheduleRequest({
-          booking_id: booking.id,
-          proposed_slots: initRescheduleSlots,
-          cancel_if_declined: cancelIfDeclined,
-          note,
-        });
-        setDbReschedule(prev => prev ? { ...prev, status: 'provider_responded', provider_available_slots: initRescheduleSlots, requested_by: 'provider', cancel_if_declined: cancelIfDeclined, response_note: note || null } : {
-          id: '', booking_id: booking.id, requested_by: 'provider', original_date: booking.bookingDate,
-          original_time: booking.bookingTime, requested_dates: [], provider_available_slots: initRescheduleSlots,
-          status: 'provider_responded', reschedule_count: 0, cancel_if_declined: cancelIfDeclined, response_note: note || null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-        });
+    const send = async (outsideHours: boolean): Promise<void> => {
+      setInitLoading(true);
+      setInitInputError('');
+      try {
+        if (respondingToClientRequest) {
+          const responseNote = [sendApology ? apologyText.trim() : '', note].filter(Boolean).join('\n\n') || undefined;
+          if (outsideHours) {
+            await providerOfferRescheduleOutsideHours({ bookingId: booking.id, slots: initRescheduleSlots, note: responseNote ?? null, cancelIfDeclined, answeringRequest: true });
+          } else {
+            await respondToRescheduleRequest(booking.id, initRescheduleSlots, responseNote, cancelIfDeclined);
+          }
+          setDbReschedule(prev => prev ? { ...prev, status: 'provider_responded', provider_available_slots: initRescheduleSlots, cancel_if_declined: cancelIfDeclined, response_note: responseNote ?? null } : prev);
+        } else {
+          if (outsideHours) {
+            await providerOfferRescheduleOutsideHours({ bookingId: booking.id, slots: initRescheduleSlots, note: note || null, cancelIfDeclined, answeringRequest: false });
+          } else {
+            await upsertProviderRescheduleRequest({
+              booking_id: booking.id,
+              proposed_slots: initRescheduleSlots,
+              cancel_if_declined: cancelIfDeclined,
+              note,
+            });
+          }
+          setDbReschedule(prev => prev ? { ...prev, status: 'provider_responded', provider_available_slots: initRescheduleSlots, requested_by: 'provider', cancel_if_declined: cancelIfDeclined, response_note: note || null } : {
+            id: '', booking_id: booking.id, requested_by: 'provider', original_date: booking.bookingDate,
+            original_time: booking.bookingTime, requested_dates: [], provider_available_slots: initRescheduleSlots,
+            status: 'provider_responded', reschedule_count: 0, cancel_if_declined: cancelIfDeclined, response_note: note || null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          });
+        }
+        setInitSent(true);
+      } catch (err) {
+        if (!outsideHours && isOutsideHoursRefusal(err)) {
+          // Their own diary, their call. The dialog can't show over this sheet,
+          // so the sheet steps aside with everything they entered kept, and
+          // comes back however the dialog is closed.
+          let offerAnyway = false;
+          setShowInitRescheduleModal(false);
+          setTimeout(() => {
+            showConfirm(
+              tr('providerBookings.waitlist.outsideHoursTitle'),
+              outsideHoursQuestion(initRescheduleSlots, firstNameOf(booking.customerName) ?? 'them'),
+              [
+                { text: tr('common.cancel'), style: 'cancel' },
+                { text: tr('providerBookings.waitlist.offerAnyway'), onPress: () => { offerAnyway = true; } },
+              ],
+              'sheet',
+              () => setTimeout(() => {
+                setShowInitRescheduleModal(true);
+                if (offerAnyway) void send(true);
+              }, 260),
+            );
+          }, 350);
+          return;
+        }
+        logger.error('[ProviderBookingDetail] send reschedule response failed:', err);
+        // A DB guard (P0001) is written for the provider, e.g. the appointment
+        // started while this sheet was open; show it as it is.
+        setInitInputError(err instanceof Error && (err.message.startsWith('Cancel if declined is not available yet') || err.message.startsWith('Reschedule notes are not available yet'))
+          ? err.message
+          : providerOfferRefusalMessage(err, toUserMessageAllowingDbGuard(
+              err,
+              respondingToClientRequest ? 'Could not send response. Please try again.' : 'Could not send reschedule request. Please try again.',
+              'ProviderBookingDetail.sendReschedule',
+            )));
+      } finally {
+        setInitLoading(false);
       }
-      setInitSent(true);
-    } catch (err) {
-      logger.error('[ProviderBookingDetail] send reschedule response failed:', err);
-      // A DB guard (P0001) is written for the provider, e.g. the appointment
-      // started while this sheet was open; show it as it is.
-      setInitInputError(err instanceof Error && (err.message.startsWith('Cancel if declined is not available yet') || err.message.startsWith('Reschedule notes are not available yet'))
-        ? err.message
-        : toUserMessageAllowingDbGuard(
-            err,
-            respondingToClientRequest ? 'Could not send response. Please try again.' : 'Could not send reschedule request. Please try again.',
-            'ProviderBookingDetail.sendReschedule',
-          ));
-    } finally {
-      setInitLoading(false);
-    }
-  }, [initRescheduleSlots, booking, dbReschedule?.status, sendApology, apologyText, cancelIfDeclined, offerNote]);
+    };
+    await send(false);
+  }, [initRescheduleSlots, booking, dbReschedule?.status, sendApology, apologyText, cancelIfDeclined, offerNote, showConfirm]);
 
   const closeInitRescheduleModal = useCallback(() => {
     setShowInitRescheduleModal(false);

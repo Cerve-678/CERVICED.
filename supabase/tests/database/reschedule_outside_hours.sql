@@ -24,8 +24,20 @@ $$;
 
 CREATE FUNCTION tests.offer_anyway(p_booking uuid, p_slots jsonb, p_answering boolean DEFAULT false) RETURNS text
 LANGUAGE sql AS $$
-  SELECT format('SELECT public.provider_offer_reschedule_outside_hours(%L, %L, NULL, false, %L)',
+  SELECT format('SELECT public.provider_offer_reschedule_outside_hours(%L, %L, ''I can stay late for you'', false, %L)',
                 p_booking, p_slots, p_answering)
+$$;
+
+-- The provider's note reached the client: saved on the offer, and in the
+-- notification about it.
+CREATE FUNCTION tests.note_arrived(p_booking uuid, p_client uuid) RETURNS boolean
+LANGUAGE sql AS $$
+  SELECT EXISTS (SELECT 1 FROM public.booking_reschedule_requests
+                  WHERE booking_id = p_booking AND response_note = 'I can stay late for you')
+     AND EXISTS (SELECT 1 FROM public.notifications
+                  WHERE booking_id = p_booking AND user_id = p_client
+                    AND type IN ('reschedule_request', 'reschedule_provider_response')
+                    AND message LIKE '%I can stay late for you%')
 $$;
 
 CREATE FUNCTION tests.accept(p_booking uuid, p_day integer, p_start text, p_end text) RETURNS text
@@ -58,6 +70,7 @@ BEGIN
                      WHERE reschedule_hold_for = v_booking AND status = 'on_hold'
                        AND booking_date = current_date + 8 AND booking_time = '20:00'), 1,
     'the offered time is held for the client');
+  PERFORM tests.ok(tests.note_arrived(v_booking, v_client), 'the provider''s note goes with it');
 
   PERFORM tests.sign_in(v_client);
   PERFORM tests.refuses(tests.accept(v_booking, 8, '21:00', '22:00'), 'outside the provider''s working hours',
@@ -93,6 +106,8 @@ BEGIN
 
   PERFORM tests.sign_in(v_owner);
   EXECUTE tests.offer_anyway(v_booking, tests.slots(8, '07:30', '20:00'), true);
+  PERFORM tests.sign_out();
+  PERFORM tests.ok(tests.note_arrived(v_booking, v_client), 'the note goes with an answer too');
   PERFORM tests.sign_in(v_client);
   EXECUTE tests.accept(v_booking, 8, '07:30', '08:30');
   PERFORM tests.sign_out();
