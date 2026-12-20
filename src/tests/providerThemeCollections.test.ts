@@ -43,6 +43,13 @@ describe('theme collections', () => {
     expect(resolveProviderTheme('greyblack').accent).toBe('#000000');
   });
 
+  it('puts Marigold & Black and Forest & Pink in Statement, and Cream & Teal in Atelier', () => {
+    const collectionOf = (key: string) => PROVIDER_THEMES.find(t => t.key === key)?.collection;
+    expect(collectionOf('marigoldblack')).toBe('statement');
+    expect(collectionOf('forestpink')).toBe('statement');
+    expect(collectionOf('creamteal')).toBe('atelier');
+  });
+
   it('puts every set in a collection the picker lists, with a content area that exists', () => {
     const collections = new Set(THEME_COLLECTIONS.map(c => c.key));
     const sheets = new Set(SHEET_OPTIONS.map(o => o.key));
@@ -68,7 +75,7 @@ describe('theme collections', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
     // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
-    // Three more board pairs 2026-12-20.
+    // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20.
     expect(picked).toHaveLength(57);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
@@ -120,8 +127,10 @@ describe('theme collections', () => {
   });
 
   it('keeps the palette-board and Quiet Luxury sets (2026-12-01) readable on their hero and content area', () => {
-    const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe');
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(12);
+    // With the three pairs of 2026-12-20, which sit in Statement and Atelier.
+    const added = ['marigoldblack', 'forestpink', 'creamteal'];
+    const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(9);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
