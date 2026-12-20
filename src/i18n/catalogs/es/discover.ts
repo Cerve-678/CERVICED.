@@ -683,6 +683,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zineTheArtist': 'aquí estoy',
   'discover.page.zineTagMe': 'Etiquétame',
   'discover.page.zineInYourSelfies': 'en tus selfies',
+  'discover.page.stickerHandle': '@{handle} xoxo',
   'discover.page.pinstripeWelcome': 'Te doy la bienvenida a',
   'discover.page.pinstripeReadFirst': 'Lee toda la información antes de reservar',
   'discover.page.pinstripeFinal': 'Últimas',

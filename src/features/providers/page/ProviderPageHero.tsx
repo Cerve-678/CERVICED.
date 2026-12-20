@@ -55,6 +55,7 @@ import { maisonBandWords } from "../heroes/MaisonHero";
 import { BULLETIN_SLANT } from "../heroes/BulletinHero";
 import { blushColours } from "../heroes/BlushHero";
 import { GLAZE_REGULAR, type GlazeNext } from "../heroes/GlazeHero";
+import { instagramHandle } from "./SelfieSignOff";
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 
 const SERIF = "Prata-Regular";
@@ -607,6 +608,7 @@ function ProviderPageHeroInner({
         }
         portraitUri={provider.portraitUrl}
         cutoutUri={provider.cutoutUrl}
+        instagramHandle={instagramHandle(provider.instagram ?? "") || undefined}
         about={
           pageStyle.hero === "mosaicAbout" ? (
             // Mosaic: their About in small capitals in the square under
