@@ -1039,6 +1039,15 @@ export const BOOKING_EMAIL_APP_BENEFITS = [
   'Find inspiration and new providers on Explore',
 ] as const;
 
+const LONG_DATE = /^(\w+),\s*(\d{1,2})\s+(\w+)/;
+
+/** "Wednesday, 14 October 2026" → "Wed<br>14 Oct" for a date tile; any other
+ *  shape is shown as it came. */
+function dateTileHtml(date: string): string {
+  const parts = date.match(LONG_DATE);
+  return parts ? `${esc(parts[1].slice(0, 3))}<br />${esc(parts[2])} ${esc(parts[3].slice(0, 3))}` : esc(date);
+}
+
 export function bookingConfirmationEmail(params: BookingConfirmationParams) {
   const P = PLATINUM;
 
@@ -1112,13 +1121,8 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     reference: esc(params.reference),
   };
 
-  // "Wednesday, 14 October 2026" → "wed<br>14 oct" for the date tile; any
-  // other shape is shown as it came.
-  const dateParts = params.date.match(/^(\w+),\s*(\d{1,2})\s+(\w+)/);
-  const dateTile = dateParts
-    ? `${esc(dateParts[1].slice(0, 3))}<br />${esc(dateParts[2])} ${esc(dateParts[3].slice(0, 3))}`
-    : e.date;
-  const weekday = dateParts ? esc(dateParts[1]) : '';
+  const dateTile = dateTileHtml(params.date);
+  const weekday = esc(params.date.match(LONG_DATE)?.[1] ?? '');
 
   // The same words as the website's "Request sent" screen.
   const requestNote = params.isRequest
@@ -1275,6 +1279,20 @@ function untilAppLine(P: EmailPalette, hasManageLink: boolean): string {
   return hasManageLink
     ? 'Until then, use Manage booking to see, move or cancel it.'
     : `Until then, to change or cancel, email ${support}.`;
+}
+
+/** Where an appointment is: the venue once it's shared, or the client's own
+ *  address for a mobile provider. */
+export type AppointmentWhere =
+  | { kind: 'venue'; address: string }
+  | { kind: 'mobile'; address: string | null }
+  | { kind: 'not_yet' };
+
+/** `providerName` is already escaped. */
+function whereWords(providerName: string, where: AppointmentWhere): string {
+  if (where.kind === 'venue') return esc(where.address);
+  if (where.kind === 'not_yet') return 'Shared before your appointment';
+  return where.address ? `${providerName} comes to you at ${esc(where.address)}` : `${providerName} comes to you`;
 }
 
 function manageInAppLine(P: EmailPalette, providerName: string, manageUrl?: string | null) {
@@ -1468,6 +1486,82 @@ export function rescheduleUpdateEmail(params: {
   };
 }
 
+/**
+ * The booking has moved: the confirmation for its new time, laid out like the
+ * one they got when they booked. Sent from the client's reschedule_confirmed
+ * notification by send-booking-update-email, whoever asked for the move.
+ */
+export function bookingRescheduledEmail(params: {
+  providerName: string;
+  service: string;
+  /** The new day and time, as the booking now stands. */
+  date: string;
+  time: string;
+  /** What it moved from. */
+  was: { date: string; time: string };
+  reference: string;
+  /** Where to go once it's shared; a mobile provider comes to the client. */
+  where: AppointmentWhere;
+  /** What's left to pay at the appointment. Null for services booked
+   *  together, where this one booking's figure isn't the whole amount. */
+  dueAtAppointment: number | null;
+  /** More than one service moved together: the time is the first one's. */
+  groupCount?: number;
+  whatNext?: BookingConfirmationParams['whatNext'];
+  manageUrl?: string | null;
+  photoUrl?: string | null;
+}) {
+  const P = PLATINUM;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+    reference: esc(params.reference),
+  };
+  const others = Math.max(0, (params.groupCount ?? 1) - 1);
+  const service = others > 0 ? `${e.service} and ${others} more` : e.service;
+  const due = params.dueAtAppointment;
+  const whereTile: Tile = {
+    tone: 'mid',
+    label: 'Where',
+    html: tileText(P, whereWords(e.providerName, params.where), true) +
+      (params.where.kind === 'venue' ? tileLink(P, esc(mapsUrl(params.where.address)), 'Open in Maps') : ''),
+  };
+  return {
+    subject: `Your booking has been rescheduled — ${params.service} with ${params.providerName}`,
+    html: letter(P, {
+      preview: `Here is your confirmation: ${e.date} at ${e.time} · ${e.reference}`,
+      content:
+        (params.photoUrl ? heroOval(P, params.photoUrl) : '') +
+        eyebrow(P, 'Booking rescheduled') +
+        headline(P, 'Your booking has been rescheduled') +
+        standfirst(P, 'Here is your confirmation.') +
+        tiles(P, [
+          [
+            { tone: 'key', label: 'New time', html: tileBig(P, dateTileHtml(params.date)) + tileText(P, e.time, true) },
+            due === null
+              ? whereTile
+              : [
+                  whereTile,
+                  due > 0
+                    ? { tone: 'soft', label: 'Due at appointment', html: tileMid(P, gbp(due)) }
+                    : { tone: 'soft', label: 'To pay', html: tileMid(P, 'Nothing') },
+                ],
+          ],
+          [{
+            tone: 'white',
+            label: `Your booking · ${e.reference}`,
+            html: tileText(P, `${service} with ${e.providerName}`, true) +
+              tileText(P, `Was <s>${esc(params.was.date)} &middot; ${esc(params.was.time)}</s>`),
+          }],
+        ]) +
+        (params.manageUrl ? button(P, esc(params.manageUrl), 'Manage booking') : '') +
+        whatHappensNext(P, e.providerName, params.whatNext),
+    }),
+  };
+}
+
 export function feeChargedEmail(params: {
   providerName: string;
   service: string;
@@ -1568,6 +1662,48 @@ export function infoPackEmail(params: {
   };
 }
 
+/**
+ * The provider has a form for them to fill in. The button opens it on the
+ * booking page (manage-booking), so nobody needs the app. The form's name and
+ * questions stay out of the email: they can say something about health.
+ */
+export function formToFillInEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  time: string;
+  /** More than one form is waiting on this booking. */
+  formCount?: number;
+  /** "Tuesday, 5 January 2027 at 2:30pm", when the provider set a deadline
+   *  that's still ahead. */
+  dueBy?: string | null;
+  formUrl: string;
+}) {
+  const P = PLATINUM;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+  };
+  const count = Math.max(1, params.formCount ?? 1);
+  const many = count > 1;
+  return {
+    subject: many
+      ? `${count} forms from ${params.providerName} for your ${params.service}`
+      : `A form from ${params.providerName} for your ${params.service}`,
+    html: letter(P, {
+      preview: `${e.providerName} needs ${many ? 'these' : 'this'} before your appointment.`,
+      content:
+        eyebrow(P, 'Before your appointment') +
+        headline(P, many ? 'Your forms to fill in' : 'Your form to fill in') +
+        lede(P, `${e.providerName} requires ${many ? `these ${count} forms` : 'this form'} to be filled in before your appointment on ${e.date} at ${e.time}.`) +
+        (params.dueBy ? lede(P, `Please fill ${many ? 'them' : 'it'} in by ${esc(params.dueBy)}.`) : '') +
+        button(P, esc(params.formUrl), many ? 'Fill in your forms' : 'Fill in your form'),
+    }),
+  };
+}
+
 export function appointmentReminderEmail(params: {
   providerName: string;
   service: string;
@@ -1577,10 +1713,7 @@ export function appointmentReminderEmail(params: {
    *  emailed today (see reminderEmailTiming.ts). */
   daysAhead: 1 | 2;
   /** Where to go once it's shared; a mobile provider comes to the client. */
-  where:
-    | { kind: 'venue'; address: string }
-    | { kind: 'mobile'; address: string | null }
-    | { kind: 'not_yet' };
+  where: AppointmentWhere;
   /** What's left to pay at the appointment, if anything. */
   dueAtAppointment: number;
   /** The provider's own instructions for this booking, if they wrote any. */
@@ -1598,11 +1731,7 @@ export function appointmentReminderEmail(params: {
   const when = params.daysAhead === 1 ? 'tomorrow' : `in ${params.daysAhead} days`;
   const whenTitle = params.daysAhead === 1 ? 'Tomorrow' : `In ${params.daysAhead} days`;
   const where = params.where;
-  const whereHtml =
-    where.kind === 'venue' ? esc(where.address)
-      : where.kind === 'mobile'
-        ? (where.address ? `${e.providerName} comes to you at ${esc(where.address)}` : `${e.providerName} comes to you`)
-        : 'Shared before your appointment';
+  const whereHtml = whereWords(e.providerName, where);
   const instructions = params.instructions?.trim().replace(/\s+/g, ' ');
   const due = params.dueAtAppointment > 0;
   return {

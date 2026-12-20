@@ -424,6 +424,7 @@ export {
   respondToRescheduleRequest,
   confirmRescheduleOwnBooking,
   upsertProviderRescheduleRequest,
+  providerOfferRescheduleOutsideHours,
   rejectRescheduleRequest,
   declineRescheduleOffer,
   providerInitiateGroupReschedule,
@@ -472,6 +473,7 @@ export {
 } from "./database/forms";
 export type {
   IntakeFormQuestion,
+  IntakeFormAnswers,
   IntakeForm,
   LibraryForm,
 } from "./database/forms";
@@ -656,6 +658,7 @@ export {
   askToMoveManagedBooking,
   pickManagedBookingTime,
   declineManagedBookingTimes,
+  sendManagedBookingForm,
   ManageBookingError,
   chargeBookingFee,
   cancelBookingFeeRequest,
@@ -691,6 +694,7 @@ export type {
   RequestCardHold,
   ManagedBooking,
   ManagedReschedule,
+  ManagedForm,
   ManageBookingProblem,
 } from "./database/edgeFunctions";
 export {

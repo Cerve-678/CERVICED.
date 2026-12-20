@@ -3,7 +3,7 @@
  * opened from "Manage booking" in their emails, for clients without the app
  * (user decision 2026-12-01). It shows the booking and lets them move it
  * (ManageBookingReschedule), cancel it, or withdraw a request the provider
- * hasn't answered, with the app's own wording (describeCancelRefund,
+ * hasn't answered, and fill in the provider's forms (ManageBookingForms), with the app's own wording (describeCancelRefund,
  * describeCancelConfirm) and the app's own rules: the server (manage-booking)
  * decides what's offered and acts as the client. Services booked together are
  * still moved by email.
@@ -28,6 +28,7 @@ import { legalPageUrl } from '../utils/legalPage';
 import { logger } from '../utils/logger';
 import { useSiteColours } from './siteTheme';
 import { useBrowserChromeColour } from './browserChrome';
+import { ManageBookingForms } from './ManageBookingForms';
 import { ManageBookingReschedule } from './ManageBookingReschedule';
 import type { SiteColours } from './siteTheme';
 
@@ -92,7 +93,12 @@ function gbp(amount: number): string {
   return `£${Math.max(0, amount).toFixed(2)}`;
 }
 
-export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingId: string; linkKey: string | null }) {
+export function ManageBookingPage({ bookingId, linkKey: keyFromUrl, openForm }: {
+  bookingId: string;
+  linkKey: string | null;
+  /** From the form email's link: open on the form to fill in. */
+  openForm: boolean;
+}) {
   const colours = useSiteColours();
   useBrowserChromeColour(colours.bg, colours.isDark);
   const linkKey = useLinkKey(bookingId, keyFromUrl);
@@ -228,6 +234,19 @@ export function ManageBookingPage({ bookingId, linkKey: keyFromUrl }: { bookingI
           <Text style={[styles.body, { color: colours.sub }]}>with {data.booking.providerName}</Text>
 
           {doneMessage ? <Notice colours={colours} text={doneMessage} /> : null}
+          {openForm && !doneMessage && data.forms.length === 0 ? (
+            <Notice colours={colours} text="There’s no form waiting to be filled in." />
+          ) : null}
+
+          <ManageBookingForms
+            bookingId={bookingId}
+            linkKey={linkKey}
+            providerName={data.booking.providerName}
+            forms={data.forms}
+            colours={colours}
+            startOpen={openForm}
+            onSent={message => { setError(null); setDoneMessage(message); void read(); }}
+          />
 
           <View style={[styles.card, { backgroundColor: colours.card, borderColor: colours.border }]}>
             <Row colours={colours} label="Status" value={STATUS_LABEL[data.booking.status] ?? data.booking.status} first />

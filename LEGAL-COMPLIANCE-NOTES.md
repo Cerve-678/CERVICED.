@@ -1246,3 +1246,24 @@ app's encrypted session storage. Sign-out, losing the hat, and account deletion
   acknowledge it. Solicitor.
 - **App Store privacy labels and Play Data Safety**: confirm the existing
   answers still hold (likely no new data type). User.
+
+## 32. Filling in a provider's form on the website (2026-12-20)
+
+A client without the app now gets an email with a link to fill in the
+provider's form on cerviced.co (extends §2). The owner approved the flow and
+the wording; no lawyer has seen either. To raise:
+
+- **The consent tick's wording is a draft**: "I'm happy for {provider} to use my
+  answers, including anything about my health, for this appointment." Whether
+  that is valid explicit consent for health data, names everyone who handles it
+  (CERVICED stores it), and says how to withdraw it. Solicitor.
+- **There is no way to withdraw the consent** or delete one form's answers,
+  short of deleting the account. User, then solicitor.
+- **Older app builds still send answers without the tick**, and forms answered
+  before this have none (`answers_consent_at` is NULL for both). Decide whether
+  to require a new build. User.
+- **The link in the email is the only proof of who's answering.** Anyone it is
+  forwarded to can fill the form in and sign it with a typed name. Sent answers
+  are never shown on the page. Solicitor, for how far the signature counts.
+- **The booking page doesn't link the Privacy Policy** beside the tick. User,
+  then solicitor.

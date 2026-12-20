@@ -185,6 +185,28 @@ export async function upsertProviderRescheduleRequest(params: {
   if (error) throw error;
 }
 
+/** Provider offers new times after saying yes to them being outside their own
+ *  working hours: the same offer as respondToRescheduleRequest (answering the
+ *  client's request) or upsertProviderRescheduleRequest (their own idea), with
+ *  only the hours check let go. Clashes, blocked dates and closed days are
+ *  still refused. See 20261220170000_reschedule_outside_hours.sql. */
+export async function providerOfferRescheduleOutsideHours(offer: {
+  bookingId: string;
+  slots: { date: string; times: string[] }[];
+  note: string | null;
+  cancelIfDeclined: boolean;
+  answeringRequest: boolean;
+}): Promise<void> {
+  const { error } = await supabase.rpc("provider_offer_reschedule_outside_hours", {
+    p_booking_id: offer.bookingId,
+    p_slots: offer.slots,
+    p_note: offer.note,
+    p_cancel_if_declined: offer.cancelIfDeclined,
+    p_answering_request: offer.answeringRequest,
+  });
+  if (error) throw error;
+}
+
 /** Provider declines a pending client reschedule request outright — no
  *  alternative slots required (distinct from respondToRescheduleRequest's
  *  "Apologise" path, which still requires >=1 proposed slot). The booking
