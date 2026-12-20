@@ -3107,6 +3107,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           // Present only when the sheet's "scheduling conflict" confirmation
           // was accepted for this exact date/time.
           emergencyRequest: result.emergencyRequest,
+          // The provider's before-booking questions, answered in the sheet.
+          beforeBooking: result.beforeBooking,
         };
 
         // Add to cart context

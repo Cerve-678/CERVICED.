@@ -524,6 +524,7 @@ export type Database = {
         Row: {
           answers: Json | null
           answers_consent_at: string | null
+          asked_before_booking: boolean
           booking_id: string
           client_signature: string | null
           client_user_id: string
@@ -544,6 +545,7 @@ export type Database = {
         Insert: {
           answers?: Json | null
           answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id: string
           client_signature?: string | null
           client_user_id: string
@@ -563,6 +565,7 @@ export type Database = {
         Update: {
           answers?: Json | null
           answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id?: string
           client_signature?: string | null
           client_user_id?: string
@@ -3623,6 +3626,7 @@ export type Database = {
       }
       provider_form_library: {
         Row: {
+          ask_before_booking: boolean
           auto_send: boolean
           created_at: string | null
           deadline_hours: number | null
@@ -3638,6 +3642,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -3652,6 +3657,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -6498,6 +6504,16 @@ export type Database = {
           whatsapp_number: string
         }[]
       }
+      get_before_booking_forms: {
+        Args: { p_provider_ids: string[] }
+        Returns: {
+          id: string
+          provider_id: string
+          questions: Json
+          service_names: string[]
+          title: string
+        }[]
+      }
       get_booking_loyalty: {
         Args: { p_booking_id: string | null }
         Returns: {
@@ -7602,6 +7618,14 @@ export type Database = {
       save_provider_service: {
         Args: { p_provider_id: string; p_service: Json }
         Returns: string
+      }
+      save_before_booking_answers: {
+        Args: {
+          p_answers: Json
+          p_checkout_batch_id: string
+          p_consent: boolean
+        }
+        Returns: undefined
       }
       save_my_client_note: {
         Args: { p_client_id: string | null; p_note: string | null }

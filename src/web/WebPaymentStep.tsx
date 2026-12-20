@@ -42,7 +42,9 @@ import {
   getCheckoutOutcome,
   getMyLastClientAddress,
   prepareCheckout,
+  saveBeforeBookingAnswers,
 } from '../services/databaseService';
+import { beforeBookingEntries } from '../features/intake-forms/answerRules';
 import type { CheckoutFee, CheckoutHoldPlan, PreparedCheckout } from '../services/databaseService';
 import { cancelPaymentIntent, capturePaymentIntent, createPaymentIntent } from '../services/stripeService';
 import { legalPageUrl } from '../utils/legalPage';
@@ -100,7 +102,7 @@ export function WebPaymentStep({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const onAccent = isDarkColor(accentColor) ? '#fff' : '#1B2740';
-  const needsSafetyAck = serviceNeedsSafetyAck(choice.service);
+  const needsSafetyAck = serviceNeedsSafetyAck(choice.service, choice.result.beforeBooking);
   const nonRefundable = depositIsNonRefundable(choice);
 
   // What is held on the server right now, for letting it go when the client
@@ -151,13 +153,26 @@ export function WebPaymentStep({
     setBusy(true);
     setNotice(null);
     try {
-      const checkout = await prepareCheckout([webCheckoutItem({
+      const item = webCheckoutItem({
         providerId,
         choice,
         agreed,
         mobileAddress: isMobileProvider ? address : null,
-      })]);
+      });
+      const checkout = await prepareCheckout([item]);
       heldRef.current = { batchId: checkout.checkoutBatchId, intentId: null };
+      // The answers to the provider's before-booking questions go onto the
+      // held booking before any payment. Always sent: the server refuses a
+      // booking whose service needs answers it wasn't given.
+      const answerLines = beforeBookingEntries([{ intent: item, beforeBooking: choice.result.beforeBooking }]);
+      try {
+        await saveBeforeBookingAnswers(checkout.checkoutBatchId, answerLines, answerLines.length > 0);
+      } catch (answerError) {
+        heldRef.current = null;
+        await cancelCheckout(checkout.checkoutBatchId).catch(e =>
+          logger.error('[WebPaymentStep] could not let the time go after the answers were refused', e));
+        throw answerError;
+      }
       setPhase({ kind: 'pay', checkout });
     } catch (err) {
       logger.error('[WebPaymentStep] holding the time failed:', err);
