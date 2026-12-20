@@ -29,6 +29,7 @@ import * as Sharing from 'expo-sharing';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
+import { SheetBackdrop } from '../../components/SheetBackdrop';
 import { BookingStatus, ConfirmedBooking, createBookingDateTime, mapDbBookingStatus } from '../../contexts/BookingContext';
 import { canDisputeNoShow, PaymentStatus, type RefundRequest } from '../../types/booking';
 import { composePassOnReason, PASS_ON_REASONS, passRefundRequestOn, type PassOnReason } from '../../features/bookings/bookingSupportRequest';
@@ -2458,6 +2459,9 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         onRequestClose={closeInitRescheduleModal}
       >
         <KeyboardDismissView style={styles.modalOverlay} dismissOnTap>
+          {/* A tap outside keeps what they've entered for when they come back;
+              the X and Cancel clear it. */}
+          <SheetBackdrop onClose={() => (initSent ? closeInitRescheduleModal() : setShowInitRescheduleModal(false))} disabled={initLoading} />
           <View style={[styles.respondModal, { backgroundColor: P.card, paddingBottom: Math.max(40, insets.bottom + 16) }]}>
             {initSent ? (
               <View style={styles.sentState}>
@@ -2480,10 +2484,16 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                 </View>
               </View>
             ) : (
-              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <Text style={[styles.respondModalTitle, { color: P.text }]}>
+              <>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                <Text style={[styles.respondModalTitle, { color: P.text, flex: 1 }]}>
                   {canRespondToReschedule ? tr('providerBookings.detail.reschedule.respond') : tr('providerBookings.detail.reschedule.propose')}
                 </Text>
+                <TouchableOpacity onPress={closeInitRescheduleModal} disabled={initLoading} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={tr('common.close')}>
+                  <Ionicons name="close" size={22} color={P.text} />
+                </TouchableOpacity>
+              </View>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Text style={[styles.respondModalSub, { color: P.text + '77', marginBottom: 14 }]}>
                   {canRespondToReschedule
                     ? tr('providerBookings.detail.reschedule.respondSub')
@@ -2780,6 +2790,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                   </TouchableOpacity>
                 </View>
               </ScrollView>
+              </>
             )}
           </View>
         </KeyboardDismissView>
@@ -2796,6 +2807,9 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         onRequestClose={closeGroupRescheduleModal}
       >
         <KeyboardDismissView style={styles.modalOverlay} dismissOnTap>
+          {/* A tap outside keeps what they've entered for when they come back;
+              the X and Cancel clear it. */}
+          <SheetBackdrop onClose={() => (initSent ? closeGroupRescheduleModal() : setShowGroupRescheduleModal(false))} disabled={groupRescheduleSending} />
           <View style={[styles.respondModal, { backgroundColor: P.card, paddingBottom: Math.max(40, insets.bottom + 16) }]}>
             {initSent ? (
               <View style={styles.sentState}>
@@ -2814,10 +2828,16 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                 </View>
               </View>
             ) : (
-              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <Text style={[styles.respondModalTitle, { color: P.text }]}>
+              <>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                <Text style={[styles.respondModalTitle, { color: P.text, flex: 1 }]}>
                   {tr('providerBookings.detail.proposeDay', { count: groupSiblings.length })}
                 </Text>
+                <TouchableOpacity onPress={closeGroupRescheduleModal} disabled={groupRescheduleSending} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={tr('common.close')}>
+                  <Ionicons name="close" size={22} color={P.text} />
+                </TouchableOpacity>
+              </View>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <Text style={[styles.respondModalSub, { color: P.text + '77', marginBottom: 14 }]}>
                   {tr('providerBookings.detail.groupTimesFit', { count: groupSiblings.length })}
                 </Text>
@@ -2892,6 +2912,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                   </TouchableOpacity>
                 </View>
               </ScrollView>
+              </>
             )}
           </View>
         </KeyboardDismissView>

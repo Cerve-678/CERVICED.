@@ -245,7 +245,7 @@ Curated: [[Booking Flow]] · **134 files**
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **332 files**
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(383)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(393)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
 - `src/screens/client/RescheduleScreen.tsx` _(209)_

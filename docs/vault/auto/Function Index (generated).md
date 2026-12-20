@@ -5,9 +5,9 @@
 
 #generated
 
-**5791 functions** across **867 files**.
+**5792 functions** across **868 files**.
 
-### `src/components/` (36)
+### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
@@ -34,6 +34,7 @@
 - `ModalSafeAreaProvider.tsx` — **ModalSafeAreaProvider**
 - `PasswordRequirements.tsx` — **PasswordRequirements**
 - `SafeArea.tsx` — **SafeAreaView** · value · **WindowControlsInsetProvider**
+- `SheetBackdrop.tsx` — **SheetBackdrop**
 - `SignUpHeader.tsx` — SignUpHeader
 - `SlideUpOnMount.tsx` — **SlideUpOnMount**
 - `SlidingTabs.tsx` — handleLayout · handleNaturalLayout · row · slideTo · SlidingTabs · spring
