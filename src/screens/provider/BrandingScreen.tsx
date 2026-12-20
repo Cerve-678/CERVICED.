@@ -780,11 +780,11 @@ export default function BrandingScreen({ navigation }: any) {
   );
   // Glaze's top and Zine's (or Custom with Glaze's top): the cut-out that
   // stands in front of their name, or is stuck onto Zine's collage.
-  const cutoutSection = liveStyle.hero === 'glazeTop' || liveStyle.hero === 'zineTop' ? (
+  const cutoutSection = liveStyle.hero === 'glazeTop' || liveStyle.hero === 'zineTop' || liveStyle.hero === 'dieCutTop' ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A cut-out of you</Text>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
-        {liveStyle.hero === 'zineTop' ? 'Zine sticks you onto its collage with a white edge, like a sticker.' : 'Glaze stands you in front of your name.'} On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. {liveStyle.hero === 'zineTop' ? 'Without one, the first of Your Photos goes there instead.' : 'Without one, your name stands on its own.'}
+        {liveStyle.hero === 'zineTop' ? 'Zine sticks you onto its collage with a white edge, like a sticker.' : liveStyle.hero === 'dieCutTop' ? 'Sticker puts you in the corner of its photo wall with a white edge.' : 'Glaze stands you in front of your name.'} On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. {liveStyle.hero === 'zineTop' ? 'Without one, the first of Your Photos goes there instead.' : liveStyle.hero === 'dieCutTop' ? 'Without one, A photo of you goes there, if you\'ve added one.' : 'Without one, your name stands on its own.'}
       </Text>
       <View style={styles.portraitRow}>
         <TouchableOpacity onPress={chooseCutout} activeOpacity={0.8} disabled={uploadingCutout} accessibilityRole="button" accessibilityLabel={cutoutUrl ? 'Change your cut-out' : 'Add a cut-out of you'}>
