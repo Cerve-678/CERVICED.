@@ -910,6 +910,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.periwinkleBlueWithADeepWine': "Immergrünblau mit tiefem Weinrot",
   'providerProfile.ui.oliveGreenWithASoftPink': "Olivgrün mit zartem Rosa",
   'providerProfile.ui.darkChocolateWithASkyBlue': "Dunkle Schokolade mit Himmelblau",
+  'providerProfile.ui.paleLimeWithADeepPlum': "Zartes Limettengrün mit tiefem Pflaumenton",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Seidiges Milchweiß mit einem Hauch Rosé",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Warmer Hafer in Milch, mit einem sanften Kakao-Akzent",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Obsidianschwarz über einer zartrosa Seite",

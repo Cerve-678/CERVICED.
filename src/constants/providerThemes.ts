@@ -509,7 +509,11 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
-  // 2026-12-20, owner: periwinkle, olive and chocolate as the base, first on
+  // 2026-12-20, owner: #E8F9A2 and #5F0032, lime as the base, first on the
+  // board. The plum is the owner's own, untouched: it is far past 3:1 on
+  // every pale content area.
+  { key: 'limeplum', name: 'Lime & Plum', get description() { return tr('providerProfile.ui.paleLimeWithADeepPlum'); }, from: '#E8F9A2', to: '#F2FCC8', accent: '#5F0032', suggestedSheet: 'butter', collection: 'board' },
+  // 2026-12-20, owner: periwinkle, olive and chocolate as the base, next on
   // the board so they show without swiping. The pink
   // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so
   // they hold 3:1 as small text on the cards and content area, which keeps
