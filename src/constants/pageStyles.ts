@@ -415,7 +415,7 @@ export type PageHero =
   | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
   | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
   | 'plushTop' // "WELCOME TO MY BOOKING PAGE", the first word of the name huge in fluffy fur in their colour, the rest in light spaced capitals, where they are, and a fine rule (Plush)
-  | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they swipe) with what they do and where and a Book pill (Tonal)
+  | 'tonalTop' // the name as a heavy lowercase wordmark on its own card, dots counting their photos, then a card of their photos (they take turns, and swipe) with what they do and where and a Book pill (Tonal)
   | 'blushSlides' // a soft block of their colour with the name as a wordmark, and slides they swipe: WELCOME huge in white over what they do, the name and area, each photo (Blush)
   | 'bulletinTop' // the name in heavy, tight lowercase on the left, what they do and where slanted under it, a photo beside a round one, their About slanted and centred (Bulletin)
   | 'cocoaTorn' // their photo across the page with a torn foot, what they do and where on a cocoa pill over the tear, the name in wide capitals, "First time booking?" in a big script with hearts, their About in a rounded box (Cocoa)
@@ -1714,7 +1714,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
     case 'zineTop': return 1; // Zine's photo in the collage, when there's no cut-out
     case 'dieCutTop': return 6; // Sticker's wall of photos (Custom)
-    case 'tonalTop': return 4; // Tonal's photos, which swipe under its dots
+    case 'tonalTop': return 4; // Tonal's photos, which take turns under its dots, and swipe
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
     case 'cocoaTorn': return 1; // Cocoa's photo across the top

@@ -8,7 +8,8 @@
 //
 // The top (hero 'tonalTop'): the name as a heavy lowercase wordmark on its own
 // card, dots counting their top photos, then a card with the photos (they
-// swipe), what they do and where in bold lowercase, and an outlined Book pill.
+// move on by themselves, and swipe; still under Reduce Motion), what they do
+// and where in bold lowercase, and an outlined Book pill.
 // Titles (heading 'tonalLower') are bold lowercase, centred ("the menu").
 // The menu (serviceLayout 'tonalCards') is one card per service, swiped
 // across: the category as the big lowercase word, the photo, the name in
@@ -20,7 +21,7 @@
 // with the hours, the ways in and the area in columns, a Message box, and
 // the name very big, cut off at the card's foot (the flag `tonalPage`).
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   FlatList,
@@ -34,6 +35,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { HeroPhoto } from "../HeroPhoto";
@@ -175,6 +177,90 @@ function restingIndex(event: NativeSyntheticEvent<NativeScrollEvent>, step: numb
 
 const PHOTO_HEIGHT = 300;
 
+/** How long each top photo shows before the next slides in. */
+export const TONAL_PHOTO_HOLD_MS = 3500;
+/** How long the slide back round to the first photo gets to finish. */
+export const TONAL_PHOTO_SETTLE_MS = 600;
+
+/**
+ * The top photos, sliding on to the next by themselves (owner, 2026-12-20:
+ * "should go through pictures"). They still swipe, and wait while a finger is
+ * on them. A copy of the first photo follows the last, so going round keeps
+ * moving forward: once the copy is showing, the row jumps to the real first
+ * one unseen. Under Reduce Motion they only move when swiped.
+ */
+function TonalTopPhotos({
+  uris,
+  name,
+  onIndex,
+  onOpen,
+}: {
+  uris: readonly string[];
+  name: string;
+  /** Which photo is showing, for the dots. */
+  onIndex: (index: number) => void;
+  onOpen?: ((index: number) => void) | undefined;
+}) {
+  const still = useReducedMotion();
+  const list = useRef<FlatList<string>>(null);
+  const [width, setWidth] = useState(0);
+  const [slide, setSlide] = useState(0);
+  const [held, setHeld] = useState(false);
+  const count = uris.length;
+  const turning = count > 1 && !still;
+  const slides = turning ? [...uris, uris[0]!] : uris;
+  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
+
+  useEffect(() => { onIndex(count > 0 ? slide % count : 0); }, [slide, count, onIndex]);
+
+  useEffect(() => {
+    if (!turning || held || width <= 0) return;
+    if (slide >= count) {
+      const back = setTimeout(() => {
+        list.current?.scrollToOffset({ offset: 0, animated: false });
+        setSlide(0);
+      }, TONAL_PHOTO_SETTLE_MS);
+      return () => clearTimeout(back);
+    }
+    const timer = setInterval(() => list.current?.scrollToOffset({ offset: (slide + 1) * width, animated: true }), TONAL_PHOTO_HOLD_MS);
+    return () => clearInterval(timer);
+  }, [turning, held, width, slide, count]);
+
+  return (
+    <View style={styles.heroPhotos} onLayout={onLayout}>
+      {width > 0 ? (
+        <FlatList
+          ref={list}
+          testID="tonal-top-photos"
+          data={slides}
+          horizontal
+          pagingEnabled
+          keyExtractor={(uri, index) => `${index}-${uri}`}
+          showsHorizontalScrollIndicator={false}
+          nestedScrollEnabled
+          scrollEventThrottle={16}
+          onScroll={e => setSlide(restingIndex(e, width, slides.length))}
+          onScrollBeginDrag={() => setHeld(true)}
+          onScrollEndDrag={() => setHeld(false)}
+          renderItem={({ item, index }) => (
+            <TouchableOpacity
+              activeOpacity={0.95}
+              disabled={!onOpen}
+              onPress={onOpen ? () => onOpen(index % count) : undefined}
+              accessible={index < count}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={tr("discover.page.featuredWork", { name })}
+              style={{ width, height: PHOTO_HEIGHT }}
+            >
+              <HeroPhoto uri={item} />
+            </TouchableOpacity>
+          )}
+        />
+      ) : null}
+    </View>
+  );
+}
+
 export function TonalHero({
   name,
   kicker,
@@ -194,7 +280,7 @@ export function TonalHero({
   accent: string;
   /** The page colour the top sits on. */
   page: string;
-  /** Up to four top photos; they swipe. */
+  /** Up to four top photos; they take turns, and swipe. */
   photoUris: readonly string[];
   onOpenPhoto?: ((index: number) => void) | undefined;
   /** Book: jumps to the menu. Left out for a link-only provider. */
@@ -205,9 +291,7 @@ export function TonalHero({
   const nameCase = useHeroNameCase();
   const colours = tonalColours(accent, page);
   const headline = tonalHeadline(kicker, location);
-  const [photoWidth, setPhotoWidth] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const onPhotoLayout = useCallback((e: LayoutChangeEvent) => setPhotoWidth(Math.round(e.nativeEvent.layout.width)), []);
   return (
     <View style={styles.wrap}>
       <TonalCard colour={colours.card} style={styles.wordCard}>
@@ -225,34 +309,10 @@ export function TonalHero({
           {tick ? <View style={styles.tick}>{tick}</View> : null}
         </View>
       </TonalCard>
-      <TonalDots count={photoUris.length} index={photoIndex} colours={colours} />
+      <TonalDots count={photoUris.length} index={Math.min(photoIndex, Math.max(0, photoUris.length - 1))} colours={colours} />
       <TonalCard colour={colours.card} style={[styles.heroCard, photoUris.length < 2 && styles.heroCardAlone]}>
         {photoUris.length > 0 ? (
-          <View style={styles.heroPhotos} onLayout={onPhotoLayout}>
-            {photoWidth > 0 ? (
-              <FlatList
-                data={photoUris}
-                horizontal
-                pagingEnabled
-                keyExtractor={(uri, index) => `${index}-${uri}`}
-                showsHorizontalScrollIndicator={false}
-                nestedScrollEnabled
-                onMomentumScrollEnd={e => setPhotoIndex(restingIndex(e, photoWidth, photoUris.length))}
-                renderItem={({ item, index }) => (
-                  <TouchableOpacity
-                    activeOpacity={0.95}
-                    disabled={!onOpenPhoto}
-                    onPress={onOpenPhoto ? () => onOpenPhoto(index) : undefined}
-                    accessibilityRole="imagebutton"
-                    accessibilityLabel={tr("discover.page.featuredWork", { name })}
-                    style={{ width: photoWidth, height: PHOTO_HEIGHT }}
-                  >
-                    <HeroPhoto uri={item} />
-                  </TouchableOpacity>
-                )}
-              />
-            ) : null}
-          </View>
+          <TonalTopPhotos uris={photoUris} name={name} onIndex={setPhotoIndex} onOpen={onOpenPhoto} />
         ) : null}
         <View style={styles.heroFoot}>
           {headline ? <Text style={[styles.headline, { color: colours.ink }]}>{headline}</Text> : null}
