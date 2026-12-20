@@ -5,7 +5,7 @@
 
 #generated
 
-**5734 functions** across **858 files**.
+**5735 functions** across **858 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -382,7 +382,7 @@
 - `TodayScheduleCards.tsx` — handleScrollEnd · money · plural · shortDayLabel · slotTag · tap · timeOf · **TodayBookingCards** · **TodaySummaryCard** · todoLine · todoText
 - `useDescriptionTopics.ts` — **useDescriptionTopics**
 - `useProviderLogoFraming.ts` — flush · isFresh · **useProviderLogoFraming**
-- `useProviderProfileData.ts` — loadAllReviews · loadPortfolio · reloadPortfolio · **useProviderProfileData**
+- `useProviderProfileData.ts` — loadAllReviews · loadPortfolio · reloadPortfolio · retryLoad · **useProviderProfileData**
 - `useTodaySchedule.ts` — load · tomorrowYmd · **useTodaySchedule**
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
