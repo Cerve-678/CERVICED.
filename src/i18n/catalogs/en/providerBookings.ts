@@ -398,6 +398,7 @@ export const providerBookings = {
   "providerBookings.detail.reschedule.datesSending": "DATES BEING SENT",
   "providerBookings.detail.reschedule.declineNoAlt": "Decline Request (no alternative times)",
   "providerBookings.detail.reschedule.sendResponse": "Send Response",
+  "providerBookings.detail.reschedule.someOutsideHours": "At least one of these times runs outside your working hours. Offer them to {name} anyway?",
   "providerBookings.detail.reschedule.sendRequest": "Send Request",
   "providerBookings.detail.groupReschedule.addDay": "Add This Day",
   "providerBookings.detail.groupReschedule.proposedDays": "PROPOSED DAYS",

@@ -367,6 +367,7 @@ export const providerBookings: AreaCatalog<typeof en> = {
   "providerBookings.detail.reschedule.datesSending": "FECHAS QUE SE ENVÍAN",
   "providerBookings.detail.reschedule.declineNoAlt": "Rechazar solicitud (sin horas alternativas)",
   "providerBookings.detail.reschedule.sendResponse": "Enviar respuesta",
+  "providerBookings.detail.reschedule.someOutsideHours": "Al menos una de estas horas queda fuera de tu horario. ¿Ofrecérselas a {name} de todos modos?",
   "providerBookings.detail.reschedule.sendRequest": "Enviar solicitud",
   "providerBookings.detail.groupReschedule.addDay": "Añadir este día",
   "providerBookings.detail.groupReschedule.proposedDays": "DÍAS PROPUESTOS",
