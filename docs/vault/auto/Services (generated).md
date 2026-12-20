@@ -5,7 +5,7 @@
 
 #generated
 
-**78 service modules.** Curated overview: [[Services]].
+**77 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -186,9 +186,6 @@ _no named exports_
 
 ### `src/services/database/social.ts`
 `addBookmark` · `blockPerson` · `CIRCLE_BATCH_LIMIT` · `CONTACT_HASH_BATCH_LIMIT` · `getBookmarkedProviders` · `getCircleForProviders` · `getMyFollowerCount` · `getMyPeople` · `getMyProviderSharing` · `getMyRecommendedProviders` · `getMySocialSettings` · `getProviderFollowerCount` · `isProviderBookmarked` · `isUuid` · `markWhereIGoNoticeSeen` · `matchContactHashes` · `removeBookmark` · `removeFollower` · `requestFollow` · `respondFollowRequest` · `setProviderFollowNotify` · `setProviderHidden` · `setProviderRecommendation` · `unblockPerson` · `unfollowPerson` · `updateMySocialSettings` · `UUID_RE`
-
-### `src/services/database/spacingFilters.ts`
-`spacingFilters`
 
 ### `src/services/database/users.ts`
 `clearSeenTours` · `getSeenTours` · `getUserBasicInfo` · `getUserBeautyProfile` · `getUserBusinessInfo` · `getUserDisplayName` · `getUserProfileById` · `getUserSignupPrefillInfo` · `markTourSeen` · `updateMyStagedProviderAnswers` · `updateUserBeautyProfile` · `updateUserBusinessInfo` · `updateUserContactDetails` · `updateUserDob` · `upgradeUserToProvider`
