@@ -604,6 +604,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Zones desservies, clientèle, qualifications, politique de test cutané, langues et accessibilité',
   'providerProfile.ui.artDecoAndPosterFaces': 'Polices art déco et affiche',
   'providerProfile.ui.backdrop': 'Arrière-plan',
+  'providerProfile.ui.contentArea': 'Zone de contenu',
   'providerProfile.ui.barelyThereOatIntoPureWhite':
     'Avoine à peine visible vers blanc pur, avec un accent taupe doux',
   'providerProfile.ui.becomeAFullMember': 'Devenez membre complet',

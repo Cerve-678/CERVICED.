@@ -4436,6 +4436,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {provider.backgroundImage ? null : (
               <ProfileHeroPageMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 barePage={!!pageStyle.barePage}
@@ -4474,6 +4475,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 below={headerBottom}

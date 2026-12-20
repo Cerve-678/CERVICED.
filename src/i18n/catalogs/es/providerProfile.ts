@@ -603,6 +603,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Zonas que cubres, con quién trabajas, credenciales, política de prueba de alergia, idiomas y accesibilidad',
   'providerProfile.ui.artDecoAndPosterFaces': 'Tipografías art déco y de cartel',
   'providerProfile.ui.backdrop': 'Fondo',
+  'providerProfile.ui.contentArea': 'Área de contenido',
   'providerProfile.ui.barelyThereOatIntoPureWhite':
     'Avena apenas visible hacia blanco puro, con acento topo suave',
   'providerProfile.ui.becomeAFullMember': 'Hazte miembro completo',

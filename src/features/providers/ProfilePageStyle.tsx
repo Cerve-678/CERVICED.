@@ -167,9 +167,14 @@ export function bandEdge(palette: PageStylePalette): React.ReactElement | null {
  *  brightness, which is the wrong reference once a style takes the card away. */
 export function sheetInk(sheet: string): { text: string; sub: string; border: string; separator: string } {
   const dark = isDarkColor(sheet);
+  // Any colour can be the page now (Branding → Custom, 2026-12-20), and on a
+  // mid-tone the soft inks fade into it: there the main ink goes to full
+  // white or black, and the quieter line to the main ink.
+  const text = contrastRatio(dark ? "#F2EDEA" : "#26201E", sheet) < 4.5 ? (dark ? "#FFFFFF" : "#000000") : dark ? "#F2EDEA" : "#26201E";
+  const sub = dark ? "#C9BEB9" : "#5E5451";
   return {
-    text: dark ? "#F2EDEA" : "#26201E",
-    sub: dark ? "#C9BEB9" : "#5E5451",
+    text,
+    sub: contrastRatio(sub, sheet) < 4 ? text : sub,
     border: dark ? "rgba(255,255,255,0.24)" : "rgba(38,32,30,0.16)",
     separator: dark ? "rgba(255,255,255,0.16)" : "rgba(38,32,30,0.12)",
   };
@@ -209,6 +214,22 @@ export function sectionsSitOnPage(style: PageStyle | undefined): boolean {
  *  whose sections are white prints but whose services are hairline rows. */
 export function servicesSitOnPage(style: PageStyle | undefined): boolean {
   return sectionsSitOnPage(style) || style?.cards === "print";
+}
+
+/** How close the accent can sit to a content area before it's as good as gone. */
+const ACCENT_LOST_BELOW = 1.5;
+
+/** The accent the page draws with. With no content area the page itself is
+ *  what the Book buttons and links sit on, so the accent must read on it
+ *  (Outline, 2026-12-08: a brown accent on its own brown page). Where the
+ *  sections sit straight on a content area it's kept as picked, unless it's
+ *  so close to that colour that Book would vanish into it (2026-12-20, when
+ *  Custom's content area became any colour). */
+export function accentOnPage(style: PageStyle, accent: string, page: string): string {
+  if (!isSolidHex(accent) || !isSolidHex(page)) return accent;
+  if (style.barePage) return accentOnSheet(accent, page, 3);
+  const lost = servicesSitOnPage(style) && contrastRatio(accent, page) < ACCENT_LOST_BELOW;
+  return lost ? accentOnSheet(accent, page, 3) : accent;
 }
 
 /** Sheer's see-through box on the content area: a hairline and a faint wash, never a solid card. */

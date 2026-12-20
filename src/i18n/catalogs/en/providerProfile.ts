@@ -608,6 +608,7 @@ export const providerProfile = {
     'Areas you cover, who you work with, credentials, patch test policy, languages & accessibility',
   'providerProfile.ui.artDecoAndPosterFaces': 'Art-deco and poster faces',
   'providerProfile.ui.backdrop': 'Backdrop',
+  'providerProfile.ui.contentArea': 'Content area',
   'providerProfile.ui.barelyThereOatIntoPureWhite':
     'Barely-there oat into pure white, with a soft taupe accent',
   'providerProfile.ui.becomeAFullMember': 'Become a full member',

@@ -802,6 +802,10 @@ export default function BrandingScreen({ navigation }: any) {
     setPageStyle(next);
   }, [pageStyle, customChoices, brandFont, themeChoice, customBackdrop, customCard, customAccent, sheetColor, handleThemeChange]);
 
+  // What the intro opens onto, as on the profile: with no content area the
+  // page is the backdrop colour.
+  const introPage = liveStyle.barePage ? gradient[0] ?? sheetColor : sheetColor;
+
   // The preview's words follow the backdrop's lead colour, so pale sets like
   // Oat Milk read in ink rather than shadowed white.
   const previewOnLight = !backgroundImage && !isDarkColor(gradient[0]);
@@ -1328,8 +1332,8 @@ export default function BrandingScreen({ navigation }: any) {
               fontFamily={resolveProviderFontFamily(brandFont)}
               colours={{
                 hero: gradient[0] ?? sheetColor,
-                sheet: sheetColor,
-                nameWindow: nameWindowScreen(sheetColor, sheetInk(sheetColor).text, !!liveStyle.barePage),
+                sheet: introPage,
+                nameWindow: nameWindowScreen(introPage, sheetInk(introPage).text, !!liveStyle.barePage),
                 accent: accentColor,
               }}
               focusY={Dimensions.get('window').height * 0.32}
@@ -1462,6 +1466,7 @@ export default function BrandingScreen({ navigation }: any) {
                 <ProviderThemePicker
                   value={{ themeChoice, customBackdrop, customCard, customAccent, sheetColor }}
                   onChange={handleThemeChange}
+                  pageStyle={liveStyle}
                   textColor={P.text}
                   subColor={P.sub}
                   borderColor={P.border}
