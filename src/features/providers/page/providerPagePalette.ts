@@ -10,6 +10,7 @@ import { stripesHeroColour } from "../heroes/DemureHeroes";
 import { latteShade } from "../heroes/LatteHero";
 import { veilAccent, veilPageTheme } from "../heroes/SheerHero";
 import {
+  accentOnPage,
   customTextStyle,
   isBanded,
   isSolidHex,
@@ -25,7 +26,6 @@ import { resolveBlockOrder, sectionSlots } from "./sectionOrder";
 import { getPageStyle, policyPicturePlacement, withTitleFont } from "../../../constants/pageStyles";
 import {
   accentOnLightSurfaces,
-  accentOnSheet,
   isDarkColor,
   parseThemeKey,
   readableProfileAccent,
@@ -88,12 +88,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // has no visible surface to sit on. Lift it enough to work as both a link
   // colour and a filled control with dark ink.
   const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
-  // With no content area the page itself is what the Book buttons and links
-  // sit on, so the accent must read on it too (Outline, 2026-12-08: a brown
-  // accent on its own brown page). Only ever lifted, never lowered.
-  const adaptiveAccentColor = pageStyle.barePage && isSolidHex(readableAccent) && isSolidHex(OP.bg)
-    ? accentOnSheet(readableAccent, OP.bg, 3)
-    : readableAccent;
+  const adaptiveAccentColor = accentOnPage(pageStyle, readableAccent, OP.bg);
   // The booking sheets, in the app and on the website. On a veil page the
   // card is the dark glass's fixed colour, so every artist got the same
   // brown sheet; there it takes their own content-area colour instead

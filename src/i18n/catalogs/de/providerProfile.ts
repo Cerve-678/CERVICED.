@@ -602,6 +602,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Deine Gebiete, mit wem du arbeitest, Nachweise, Allergietest-Regeln, Sprachen & Barrierefreiheit',
   'providerProfile.ui.artDecoAndPosterFaces': 'Art-déco- und Plakatschriften',
   'providerProfile.ui.backdrop': 'Hintergrund',
+  'providerProfile.ui.contentArea': 'Inhaltsbereich',
   'providerProfile.ui.barelyThereOatIntoPureWhite':
     'Kaum sichtbares Hafer in reines Weiß, mit sanftem Taupe-Akzent',
   'providerProfile.ui.becomeAFullMember': 'Volles Mitglied werden',

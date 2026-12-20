@@ -78,6 +78,7 @@ import {
   boxesServices,
   inkRowBox,
   inkRowBookWord,
+  accentOnPage,
   isSolidHex,
 } from "./ProfilePageStyle";
 import { OutlineNumber } from "./heroes/SteppedRail";
@@ -298,11 +299,8 @@ export function ProfileStylePreview({
   const OP = veilTheme ?? (pageStyle.barePage ? { ...baseTheme, bg: gradient[0] ?? baseTheme.hero } : baseTheme);
   const accentForStyle = veilTheme ? veilAccent(rawAccent) : rawAccent;
   const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
-  // As on the real page (providerPagePalette): with no content area the
-  // accent must read on the page itself.
-  const accent = pageStyle.barePage && isSolidHex(readableAccent) && isSolidHex(OP.bg)
-    ? accentOnSheet(readableAccent, OP.bg, 3)
-    : readableAccent;
+  // As on the real page (providerPagePalette).
+  const accent = accentOnPage(pageStyle, readableAccent, OP.bg);
   const squareCards = shape === "square";
 
   // As ProviderProfileScreen works them out.
@@ -1024,7 +1022,7 @@ export function ProfileStylePreview({
             />
           </>
         ) : (
-          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately barePage={!!pageStyle.barePage} ground={sheetTop} contentArea={OP.bg} style={StyleSheet.absoluteFill} />
+          <ProfileHeroBackdrop colors={gradient} finish={finish} motion={motion} frontMotionDrawnSeparately barePage={!!pageStyle.barePage} ground={sheetTop} contentArea={baseTheme.bg} style={StyleSheet.absoluteFill} />
         )}
         {veilTheme ? <VeilBackdrop /> : null}
         {pageStyle.hazePage ? (
@@ -1036,7 +1034,7 @@ export function ProfileStylePreview({
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
         {/* A page with no content area: the moving background over its colour. */}
-        {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
+        {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
         <View style={styles.heroInfo}>
           {zone("top", "Top", <ProfileHeroLayout
             pageStyle={pageStyle}
@@ -1136,7 +1134,7 @@ export function ProfileStylePreview({
         </View>
 
         {/* The butterfly and the cartoons on the edge go over the top, as on the profile. */}
-        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} motion={motion} ground={sheetTop} pageColour={pageStyle.barePage ? OP.bg : undefined} />}
+        {backgroundImage ? null : <ProfileHeroFrontMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} pageColour={pageStyle.barePage ? OP.bg : undefined} />}
 
         <View
           onLayout={e => onSheetTop(e.nativeEvent.layout.y)}

@@ -1,7 +1,7 @@
 // ColourWheelPicker.tsx
 // Any colour, three ways: drag on the shade square (how much colour, how
 // light), drag along the hue bar (which colour), or type an exact hex code
-// for a brand colour. Used by Branding → Custom for each of the set's three
+// for a brand colour. Used by Branding → Custom for each of the set's
 // colours.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';

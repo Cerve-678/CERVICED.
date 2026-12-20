@@ -610,6 +610,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Obsługiwane okolice, z kim pracujesz, kwalifikacje, zasady testu uczuleniowego, języki i dostępność',
   'providerProfile.ui.artDecoAndPosterFaces': 'Kroje art déco i plakatowe',
   'providerProfile.ui.backdrop': 'Tło',
+  'providerProfile.ui.contentArea': 'Obszar treści',
   'providerProfile.ui.barelyThereOatIntoPureWhite':
     'Ledwie widoczny owsiany przechodzący w czystą biel z miękkim akcentem taupe',
   'providerProfile.ui.becomeAFullMember': 'Zostań pełnym członkiem',
