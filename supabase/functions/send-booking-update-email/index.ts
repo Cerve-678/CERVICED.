@@ -2,7 +2,8 @@
 // Emails a client what the app tells them about a booking after it's made:
 // the address once it's shared, the reminder, a cancellation, a fee charged,
 // a refund, an Info Pack, and replies about moving it (new times offered, the
-// ask turned down, or the change lapsing). Called by the DATABASE
+// ask turned down, the change lapsing, or the booking moved). Called by the
+// DATABASE
 // (queue_booking_update_email, on the notification row), not the app.
 //
 // Everything in these emails is read from the booking's own records (the
@@ -28,17 +29,20 @@ import {
   addressSharedEmail,
   appointmentReminderEmail,
   bookingCancelledEmail,
+  bookingRescheduledEmail,
   feeChargedEmail,
   infoPackEmail,
   refundEmail,
   rescheduleUpdateEmail,
+  type AppointmentWhere,
 } from '../_shared/emailTemplates.ts';
 import { replyWindowWords } from '../_shared/manageBookingState.ts';
 import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
 import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
 import { manageBookingUrl } from '../_shared/manageLink.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
-import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
+import { EMAILED_REMINDER_TIMING, dayBeforeReminderComing, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
 import { serveWithReporting } from '../_shared/serveWithReporting.ts';
 import { reportError } from '../_shared/reportError.ts';
 import { outcomeOf, type SendReply } from '../_shared/notificationEmailOutcome.ts';
@@ -58,9 +62,11 @@ const EMAILED_TYPES = [
   'reschedule_provider_response',
   'reschedule_declined',
   'reschedule_expired',
+  'reschedule_confirmed',
 ] as const;
 const RESCHEDULE_TYPES: readonly string[] = [
   'reschedule_request', 'reschedule_provider_response', 'reschedule_declined', 'reschedule_expired',
+  'reschedule_confirmed',
 ];
 type EmailedType = typeof EMAILED_TYPES[number];
 
@@ -76,6 +82,7 @@ const STATUSES_FOR: Partial<Record<EmailedType, readonly string[]>> = {
   reschedule_provider_response: ['confirmed'],
   reschedule_declined: ['confirmed'],
   reschedule_expired: ['confirmed'],
+  reschedule_confirmed: ['confirmed'],
 };
 
 type Mail = { subject: string; html: string; idempotencyKey: string };
@@ -128,7 +135,7 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       .select(
         'id, user_id, status, customer_email, provider_id, provider_name_snapshot, service_name_snapshot, ' +
         'booking_date, booking_time, client_address, booking_instructions, group_booking_count, ' +
-        'base_price, service_charge, amount_paid, payment_status, booking_ref',
+        'base_price, service_charge, amount_paid, payment_status, booking_ref, service_id, last_rescheduled_at',
       )
       .eq('id', notification.booking_id)
       .maybeSingle();
@@ -167,7 +174,11 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
         .eq('user_id', booking.user_id)
         .eq('type', type)
         .lt('created_at', notification.created_at);
-      if (timing) earlier = earlier.eq('metadata->>reminder_timing', timing);
+      if (timing) {
+        earlier = earlier.eq('metadata->>reminder_timing', timing);
+        // A booking that has moved gets its reminder again for the new day.
+        if (booking.last_rescheduled_at) earlier = earlier.gt('created_at', booking.last_rescheduled_at);
+      }
       if (type === 'fee_charged') earlier = earlier.eq('metadata->>fee_charge_id', feeChargeId!);
       if (type === 'payment_refunded') earlier = earlier.eq('metadata->>stripe_refund_id', stripeRefundId!);
       const { count: earlierCount, error: earlierError } = await earlier;
@@ -195,18 +206,55 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       // it was" only once the request really ended that way.
       const { data: request, error: requestError } = await supabase
         .from('booking_reschedule_requests')
-        .select('status, requested_by, response_note, group_reschedule_batch_id, updated_at')
+        .select('status, requested_by, response_note, group_reschedule_batch_id, original_date, original_time, updated_at')
         .eq('booking_id', booking.id)
         .maybeSingle();
       if (requestError) throw requestError;
       if (!request) return json({ skipped: 'no reschedule request' });
       const kind = type === 'reschedule_declined' ? 'declined'
-        : type === 'reschedule_expired' ? 'expired' : 'offered';
-      const wanted = kind === 'offered' ? 'provider_responded' : kind === 'declined' ? 'rejected' : 'expired';
+        : type === 'reschedule_expired' ? 'expired'
+        : type === 'reschedule_confirmed' ? 'confirmed' : 'offered';
+      const wanted = kind === 'offered' ? 'provider_responded' : kind === 'declined' ? 'rejected' : kind;
       if (request.status !== wanted) return json({ skipped: `request is ${request.status}` });
       // Services booked together are moved in the app only; the booking page
       // can't pick times for a group yet, so it isn't sent there to try.
       if (kind === 'offered' && request.group_reschedule_batch_id) return json({ skipped: 'group reschedule' });
+
+      // Once per state the request reaches, however many rows say so.
+      const idempotencyKey = `reschedule-${booking.id}-${request.status}-${request.updated_at}`;
+
+      if (kind === 'confirmed') {
+        const [details, { data: photos, error: photosError }, { data: client, error: clientError }] = await Promise.all([
+          appointmentDetails(supabase, booking),
+          // The oval at the top, as in the confirmation: decoration, so a
+          // failed read means no photo, never no email.
+          supabase
+            .from('portfolio_items')
+            .select('image_url, service_id, hero_order, is_featured')
+            .eq('provider_id', booking.provider_id)
+            .order('created_at', { ascending: false })
+            .limit(30),
+          supabase.from('users').select('reminder_enabled').eq('id', booking.user_id).maybeSingle(),
+        ]);
+        if (photosError) reportError(`[booking-update-email] photo read failed: ${photosError.message}`);
+        if (clientError) reportError(`[booking-update-email] reminder setting read failed: ${clientError.message}`);
+        const groupCount = Number(booking.group_booking_count) || 1;
+        const moved = bookingRescheduledEmail({
+          ...common,
+          was: { date: formatLongDate(request.original_date), time: formatTime12(request.original_time) },
+          reference: formatBookingRef(booking),
+          where: details.where,
+          dueAtAppointment: groupCount > 1 ? null : details.dueAtAppointment,
+          groupCount,
+          whatNext: {
+            reminder: client?.reminder_enabled === true && dayBeforeReminderComing(booking.booking_date, londonToday()),
+            addressComing: details.where.kind === 'not_yet',
+          },
+          manageUrl,
+          photoUrl: pickBookingPhoto(photos ?? [], booking.service_id),
+        });
+        return await send(booking.customer_email, { ...moved, idempotencyKey }, type);
+      }
 
       let replyWithin: string | null = null;
       if (kind === 'offered') {
@@ -222,11 +270,7 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
         byProvider: request.requested_by === 'provider',
         manageUrl,
       });
-      // Once per state the request reaches, however many rows say so.
-      return await send(booking.customer_email, {
-        ...mail,
-        idempotencyKey: `reschedule-${booking.id}-${request.status}-${request.updated_at}`,
-      }, type);
+      return await send(booking.customer_email, { ...mail, idempotencyKey }, type);
     }
 
     if (type === 'booking_cancelled') {
@@ -300,38 +344,18 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       return json({ sent, failed: packs.length - sent, type, resendIds });
     }
 
-    const [
-      { data: provider, error: providerError },
-      { data: venueRows, error: venueError },
-      { data: clientAddressRow, error: clientAddressError },
-    ] = await Promise.all([
-      supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
-      // Released venue only: the same check the app's client_bookings view
-      // makes. An email can't be unsent, so it never carries an address the
-      // client couldn't see in the app yet.
-      supabase.rpc('booking_released_venue', { p_booking_id: booking.id }),
-      // A mobile provider's client keeps their address here; the bookings
-      // column is only the checkout funnel and is empty at rest.
-      supabase.from('booking_client_addresses').select('address').eq('booking_id', booking.id).maybeSingle(),
-    ]);
-    if (providerError) throw providerError;
-    if (venueError) throw venueError;
-    if (clientAddressError) throw clientAddressError;
-
-    const isMobile = provider?.business_type === 'mobile';
-    const venue = Array.isArray(venueRows) ? venueRows[0] : null;
-    const venueAddress: string | null = venue?.address?.trim() || null;
+    const details = await appointmentDetails(supabase, booking);
 
     let mail: { subject: string; html: string };
     if (type === 'address_released') {
       // A mobile provider comes to the client, so there's no address of
       // theirs to share; and never send one that isn't released.
-      if (isMobile) return json({ skipped: 'mobile provider' });
-      if (!venueAddress) return json({ skipped: 'venue not released' });
+      if (details.where.kind === 'mobile') return json({ skipped: 'mobile provider' });
+      if (details.where.kind !== 'venue') return json({ skipped: 'venue not released' });
       mail = addressSharedEmail({
         ...common,
-        address: venueAddress,
-        directions: venue?.directions ?? null,
+        address: details.where.address,
+        directions: details.directions,
         groupCount: Number(booking.group_booking_count) || 1,
         manageUrl,
       });
@@ -344,23 +368,11 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       if (!reminderIsDue(booking.booking_date, londonToday(), daysAhead)) {
         return json({ skipped: 'reminder outside its window' });
       }
-      const { data: addOns, error: addOnsError } = await supabase
-        .from('booking_add_ons').select('price_snapshot').eq('booking_id', booking.id).limit(50);
-      if (addOnsError) throw addOnsError;
-      // Same figures as the confirmation email and the in-app receipt: the
-      // total less what left the card. A held request that was accepted is
-      // being taken, so it counts as paid.
-      const addOnsTotal = (addOns ?? []).reduce((sum, a) => sum + (Number(a.price_snapshot) || 0), 0);
-      const total = (Number(booking.base_price) || 0) + addOnsTotal + (Number(booking.service_charge) || 0);
-      const paid = ['fully_paid', 'deposit_paid', 'authorised'].includes(booking.payment_status ?? '')
-        ? Number(booking.amount_paid) || 0 : 0;
       mail = appointmentReminderEmail({
         ...common,
         daysAhead,
-        where: isMobile
-          ? { kind: 'mobile', address: clientAddressRow?.address?.trim() || booking.client_address?.trim() || null }
-          : venueAddress ? { kind: 'venue', address: venueAddress } : { kind: 'not_yet' },
-        dueAtAppointment: Math.max(0, Math.round((total - paid) * 100) / 100),
+        where: details.where,
+        dueAtAppointment: details.dueAtAppointment,
         instructions: booking.booking_instructions,
         manageUrl,
       });
@@ -372,6 +384,63 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
     reportError(`[booking-update-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
+}
+
+type BookingForDetails = {
+  id: string;
+  provider_id: string;
+  client_address: string | null;
+  base_price: number | string | null;
+  service_charge: number | string | null;
+  amount_paid: number | string | null;
+  payment_status: string | null;
+};
+
+/** Where the appointment is and what's left to pay, as the client may see
+ *  them now. Any failed read throws: a wrong address or amount is worse than
+ *  an email that's recorded as failed. */
+async function appointmentDetails(supabase: SupabaseClient, booking: BookingForDetails): Promise<{
+  where: AppointmentWhere;
+  directions: string | null;
+  dueAtAppointment: number;
+}> {
+  const [
+    { data: provider, error: providerError },
+    { data: venueRows, error: venueError },
+    { data: clientAddressRow, error: clientAddressError },
+    { data: addOns, error: addOnsError },
+  ] = await Promise.all([
+    supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
+    // Released venue only: the same check the app's client_bookings view
+    // makes. An email can't be unsent, so it never carries an address the
+    // client couldn't see in the app yet.
+    supabase.rpc('booking_released_venue', { p_booking_id: booking.id }),
+    // A mobile provider's client keeps their address here; the bookings
+    // column is only the checkout funnel and is empty at rest.
+    supabase.from('booking_client_addresses').select('address').eq('booking_id', booking.id).maybeSingle(),
+    supabase.from('booking_add_ons').select('price_snapshot').eq('booking_id', booking.id).limit(50),
+  ]);
+  if (providerError) throw providerError;
+  if (venueError) throw venueError;
+  if (clientAddressError) throw clientAddressError;
+  if (addOnsError) throw addOnsError;
+
+  const venue = Array.isArray(venueRows) ? venueRows[0] : null;
+  const venueAddress: string | null = venue?.address?.trim() || null;
+  // Same figures as the confirmation email and the in-app receipt: the
+  // total less what left the card. A held request that was accepted is
+  // being taken, so it counts as paid.
+  const addOnsTotal = (addOns ?? []).reduce((sum, a) => sum + (Number(a.price_snapshot) || 0), 0);
+  const total = (Number(booking.base_price) || 0) + addOnsTotal + (Number(booking.service_charge) || 0);
+  const paid = ['fully_paid', 'deposit_paid', 'authorised'].includes(booking.payment_status ?? '')
+    ? Number(booking.amount_paid) || 0 : 0;
+  return {
+    where: provider?.business_type === 'mobile'
+      ? { kind: 'mobile', address: clientAddressRow?.address?.trim() || booking.client_address?.trim() || null }
+      : venueAddress ? { kind: 'venue', address: venueAddress } : { kind: 'not_yet' },
+    directions: venue?.directions ?? null,
+    dueAtAppointment: Math.max(0, Math.round((total - paid) * 100) / 100),
+  };
 }
 
 async function send(to: string, mail: Mail, type: EmailedType): Promise<Response> {

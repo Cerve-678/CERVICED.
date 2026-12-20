@@ -22,6 +22,7 @@ import {
   appointmentReminderEmail,
   BOOKING_EMAIL_APP_BENEFITS,
   bookingConfirmationEmail,
+  bookingRescheduledEmail,
   clientHatAddedEmail,
   clientWelcomeEmail,
   refundEmail,
@@ -85,6 +86,13 @@ const every = () => [
     appointmentReminderEmail({
       providerName: HOSTILE, service: HOSTILE, date: HOSTILE, time: HOSTILE, daysAhead: 1,
       where: { kind: 'venue', address: HOSTILE }, dueAtAppointment: 10, instructions: HOSTILE,
+    }),
+  ],
+  [
+    'bookingRescheduledEmail',
+    bookingRescheduledEmail({
+      providerName: HOSTILE, service: HOSTILE, date: HOSTILE, time: HOSTILE, was: { date: HOSTILE, time: HOSTILE },
+      reference: HOSTILE, where: { kind: 'venue', address: HOSTILE }, dueAtAppointment: 10, manageUrl: `https://x.test/?k=${HOSTILE}`,
     }),
   ],
   [
@@ -647,6 +655,48 @@ describe('the reminder email', () => {
     const { html } = appointmentReminderEmail({ ...base, daysAhead: 1, where: { kind: 'mobile', address: '1 High St' } });
     expect(html).toContain('Amara Lash Studio comes to you at 1 High St');
     expect(html).not.toContain('Open in Maps');
+  });
+});
+
+describe('the email once a booking has moved', () => {
+  const base = {
+    providerName: 'Amara Lash Studio', service: 'Classic lash full set',
+    date: 'Wednesday, 14 October 2026', time: '2:30pm',
+    was: { date: 'Monday, 12 October 2026', time: '11:00am' }, reference: 'CRV-7K2QMX',
+    where: { kind: 'venue' as const, address: '12 Rose Street' }, dueAtAppointment: 53,
+  };
+
+  it('is a confirmation of the new time, with the old one crossed out', () => {
+    const { subject, html } = bookingRescheduledEmail({
+      ...base, manageUrl: 'https://www.cerviced.co/booking/1?k=2', whatNext: { reminder: true, addressComing: false },
+    });
+    expect(subject).toBe('Your booking has been rescheduled — Classic lash full set with Amara Lash Studio');
+    expect(html).toContain('Your booking has been rescheduled');
+    expect(html).toContain('Here is your confirmation.');
+    expect(html).toContain('Wed<br />14 Oct');
+    expect(html).toContain('<s>Monday, 12 October 2026 &middot; 11:00am</s>');
+    expect(html).toContain('£53.00');
+    expect(html).toContain('Open in Maps');
+    expect(html).toContain('Manage booking');
+    expect(html).toContain('We’ll email you a reminder the day before.');
+  });
+
+  it('keeps an address that isn’t shared yet out, and promises no reminder that won’t come', () => {
+    const { html } = bookingRescheduledEmail({
+      ...base, where: { kind: 'not_yet' }, dueAtAppointment: 0, whatNext: { reminder: false, addressComing: true },
+    });
+    expect(html).toContain('Shared before your appointment');
+    expect(html).toContain('address comes by email before your appointment');
+    expect(html).toContain('Nothing');
+    expect(html).not.toContain('Open in Maps');
+    expect(html).not.toContain('a reminder the day before');
+  });
+
+  it('covers services moved together, without one service’s amount standing for all', () => {
+    const { html } = bookingRescheduledEmail({ ...base, groupCount: 3, dueAtAppointment: null });
+    expect(html).toContain('Classic lash full set and 2 more with Amara Lash Studio');
+    expect(html).not.toContain('Due at appointment');
+    expect(html).not.toContain('To pay');
   });
 });
 
