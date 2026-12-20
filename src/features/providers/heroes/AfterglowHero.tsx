@@ -32,7 +32,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import {
   AFTERGLOW_HEAVY_LINE, AFTERGLOW_SCRIPT_LINE, AFTERGLOW_TRACKING,
-  afterglowCross, afterglowHeavyType, afterglowHeavyWidth, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth,
+  afterglowBeside, afterglowCross, afterglowHeavyType, afterglowHeavyWidth, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth, afterglowTitleScript,
 } from "./afterglowType";
 
 export const AFTERGLOW_HEAVY = "LeagueSpartan-ExtraBold";
@@ -244,7 +244,8 @@ export function AfterglowHero({
   );
 }
 
-/** Afterglow's titles: the chunky word, then the handwriting across its foot. */
+/** Afterglow's titles: the chunky word, then the handwriting beside it
+ *  (afterglowTitleScript gives it its capital). */
 export const AFTERGLOW_TITLES: Record<PageSectionKey, [string, string]> = {
   about: ["about", "me"],
   policies: ["booking", "policies"],
@@ -285,16 +286,30 @@ export function AfterglowTitle({ section, custom, title, colours, small = false 
   return <AfterglowWords heavy={heavy} script={script} label={title} colours={colours} size={small ? 46 : 60} room={small ? 150 : 320} style={small ? styles.titleSmall : styles.title} />;
 }
 
-/** Any chunky and handwritten pair used as a heading. */
+/** Any chunky and handwritten pair used as a heading: on one line, the
+ *  handwriting slightly over the chunky word's last letter and starting with
+ *  a capital; one too long for that keeps the handwriting across its foot. */
 function AfterglowWords({ heavy, script, label, colours, size, room, style }: { heavy: string; script: string; label: string; colours: AfterglowColours; size: number; room: number; style?: ViewStyle | undefined }) {
+  const words = afterglowTitleScript(script);
+  const beside = words ? afterglowBeside(heavy, words, room, size) : null;
+  if (beside) {
+    return (
+      <View accessible accessibilityRole="header" accessibilityLabel={label} style={[styles.heading, style]}>
+        <View style={styles.beside}>
+          <Text style={[styles.heavy, heavyType(beside.heavySize), { color: colours.heavy }]}>{heavy}</Text>
+          <AfterglowScript text={words} size={beside.scriptSize} colours={colours} place={{ marginLeft: -beside.tuck, marginTop: beside.drop }} />
+        </View>
+      </View>
+    );
+  }
   const { lines, size: fitted } = afterglowHeavyType(heavy, room);
   const heavySize = Math.min(size, fitted);
   // The handwriting starts 0.45 along the chunky word, so it has what's left of the room.
   const start = Math.max(...lines.map(line => afterglowHeavyWidth(line, heavySize))) * 0.45;
-  const fits = Math.floor((room - start) / Math.max(0.2, afterglowScriptWidth(script, 1)));
+  const fits = Math.floor((room - start) / Math.max(0.2, afterglowScriptWidth(words, 1)));
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={label} style={[styles.heading, style]}>
-      <Pair lines={lines} script={script} heavySize={heavySize} scriptSize={Math.max(20, Math.min(Math.round(size * 0.98), fits))} colours={colours} lean={0.45} />
+      <Pair lines={lines} script={words} heavySize={heavySize} scriptSize={Math.max(20, Math.min(Math.round(size * 0.98), fits))} colours={colours} lean={0.45} />
     </View>
   );
 }
@@ -423,6 +438,7 @@ const styles = StyleSheet.create({
   bookText: { fontFamily: AFTERGLOW_BODY_MEDIUM, fontSize: 15, lineHeight: 22 },
   details: { alignSelf: "stretch", alignItems: "center", paddingTop: 16 },
   heading: { alignItems: "center" },
+  beside: { flexDirection: "row", alignItems: "flex-start", justifyContent: "center" },
   title: { marginBottom: 14 },
   titleSmall: { marginBottom: 8 },
   aboutRow: { flexDirection: "row", alignItems: "center", gap: 28, paddingLeft: 8, paddingTop: 12 },

@@ -199,6 +199,39 @@ export function afterglowCross(text: string, heavySize: number, scriptSize: numb
   };
 }
 
+/** How big a title's handwriting is beside its chunky word. */
+const BESIDE_SCRIPT = 1;
+/** How far it tucks back over the chunky word's last letter, as a share of
+ *  its size: its first loop slightly overlaps it. */
+const BESIDE_TUCK = 0.08;
+/** Under this share of its size, a title goes back to the handwriting across
+ *  the chunky word's foot rather than shrink any further on one line. */
+const BESIDE_LEAST = 0.55;
+
+/** A title's handwriting starts with a capital ("my Services"), whatever case
+ *  its words came in (owner, 2026-12-20). */
+export function afterglowTitleScript(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** A title's two parts on the same line (owner, 2026-12-20: not stacked, the
+ *  handwriting beside the chunky word, slightly overlapping it): their sizes
+ *  to fit `room`, up to `most`; how far the handwriting tucks back; and the
+ *  drop that sits it on the chunky word's baseline. Null when that would be
+ *  too small, and the title keeps the handwriting across the foot. */
+export function afterglowBeside(heavy: string, script: string, room: number, most: number): { heavySize: number; scriptSize: number; tuck: number; drop: number } | null {
+  const across = afterglowHeavyWidth(heavy, 1) + (afterglowScriptWidth(script, 1) - BESIDE_TUCK) * BESIDE_SCRIPT;
+  const heavySize = Math.min(most, Math.floor(room / Math.max(0.2, across)));
+  if (heavySize < most * BESIDE_LEAST) return null;
+  const scriptSize = Math.round(heavySize * BESIDE_SCRIPT);
+  return {
+    heavySize,
+    scriptSize,
+    tuck: Math.round(scriptSize * BESIDE_TUCK),
+    drop: Math.round(HEAVY_BASELINE * heavySize - SCRIPT_BASELINE * scriptSize),
+  };
+}
+
 /** Their own words in Afterglow's lowercase, short all-capital words kept
  *  ("BIAB Infill" → "BIAB infill"). A line all in capitals is all lowered. */
 export function afterglowLower(text: string): string {
