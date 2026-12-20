@@ -12,7 +12,8 @@
 // a provider can choose something that isn't in their portfolio). Each photo
 // added that way gets "Also show it in my portfolio" under the grid, ticked to
 // start with; unticked it stays at the top only (portfolio_items.in_portfolio),
-// and stays unticked.
+// and stays unticked. A photo added there has a minus that removes it
+// (owner, 2026-12-20); the rest are removed in their portfolio.
 
 import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -38,6 +39,7 @@ export function HeroPhotoPicker({
   adding = false,
   inPortfolio,
   onToggleInPortfolio,
+  onRemove,
 }: {
   /** Their work photos, newest first. */
   items: readonly DbPortfolioItem[];
@@ -56,6 +58,8 @@ export function HeroPhotoPicker({
   /** The photos with the "Also show it in my portfolio" tick, by id. */
   inPortfolio?: Readonly<Record<string, boolean>>;
   onToggleInPortfolio?: (id: string, next: boolean) => void;
+  /** Removes a photo added here (one with the tick). */
+  onRemove?: (item: DbPortfolioItem) => void;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -90,9 +94,10 @@ export function HeroPhotoPicker({
           const slot = slotOf.get(item.id);
           const on = slot !== undefined;
           const full = !on && picked.length >= limit;
+          const removable = !!onRemove && !!inPortfolio && item.id in inPortfolio;
           return (
+            <View key={item.id} style={styles.cell}>
             <TouchableOpacity
-              key={item.id}
               style={[styles.tile, on && { borderColor: accent }, full && styles.tileFull]}
               activeOpacity={0.85}
               onPress={() => {
@@ -113,11 +118,29 @@ export function HeroPhotoPicker({
                 {on ? <Text style={[styles.badgeText, { color: onAccent }]}>{slot}</Text> : null}
               </View>
             </TouchableOpacity>
+            {removable ? (
+              // Beside the photo, not in it: a button inside the photo's own
+              // button can't be reached with VoiceOver.
+              <TouchableOpacity
+                style={styles.remove}
+                hitSlop={8}
+                activeOpacity={0.75}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  onRemove?.(item);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={tr('providerProfile.portfolio.removeA11y')}
+              >
+                <Ionicons name="remove" size={16} color="#FFFFFF" />
+              </TouchableOpacity>
+            ) : null}
+            </View>
           );
         })}
         {onAddPhoto ? (
           <TouchableOpacity
-            style={[styles.tile, styles.addTile, { borderColor: accent }]}
+            style={[styles.tile, styles.cell, styles.addTile, { borderColor: accent }]}
             activeOpacity={0.75}
             disabled={adding}
             onPress={() => {
@@ -187,8 +210,14 @@ export function HeroPhotoPicker({
 
 const styles = StyleSheet.create({
   empty: { fontSize: 13, lineHeight: 18 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tile: { width: '31.8%', aspectRatio: 1, borderRadius: 12, borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
+  // alignItems: a stretched tile draws flat on a phone (see archGrid in ProviderProfileSections).
+  grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 6 },
+  cell: { width: '31.8%' },
+  tile: { width: '100%', aspectRatio: 1, borderRadius: 12, borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
+  remove: {
+    position: 'absolute', top: -6, left: -6, width: 26, height: 26, borderRadius: 13,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2426', borderWidth: 2, borderColor: '#FFFFFF',
+  },
   tileFull: { opacity: 0.5 },
   addTile: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
   addText: { fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center' },

@@ -5,7 +5,7 @@
 
 #generated
 
-**5863 functions** across **876 files**.
+**5864 functions** across **876 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -603,7 +603,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — addTopPhoto · BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
+- `BrandingScreen.tsx` — addTopPhoto · BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · removeTopPhoto · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
