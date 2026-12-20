@@ -644,7 +644,8 @@ export interface PageStyle {
   titlesTakeNameFont?: boolean;
   /** The colours the style opens in when a provider picks it in Branding
    *  (Cocoa, owner 2026-12-14), laid on as their colour set by
-   *  `coloursOnStyleSwitch`. They can change them after, as on any style.
+   *  `coloursOnStyleSwitch`, unless they've made their own colours, which
+   *  stay. They can change them after, as on any style.
    *  Every style mocked in its own colours has them (owner, 2026-12-20),
    *  all four parts: on a style with a content area the top (backdrop),
    *  the boxes (card) and the content area (sheet) each differ; on a bare
@@ -1904,9 +1905,14 @@ function sameColours(pick: StyleColourPick, own: StyleColours): boolean {
  *  its own colours (Cocoa) opens in them (owner, 2026-12-14: "will those
  *  automatically have a colour for them? like cocoa"), keeping the colours
  *  they had in `kept`; leaving it again without changing them puts theirs
- *  back. Same shape as `brandFontOnStyleSwitch`. */
+ *  back. Same shape as `brandFontOnStyleSwitch`.
+ *  Colours they made themselves (Make your own) stay whatever style they
+ *  pick (owner, 2026-12-20): only a colour set, or the last style's own
+ *  colours left as they were, gives way to the new style's. */
 export function coloursOnStyleSwitch(from: PageStyle, to: PageStyle, pick: StyleColourPick, kept: StyleColourPick | null): { pick: StyleColourPick; kept: StyleColourPick | null } {
   if (from.key === to.key) return { pick, kept };
+  const madeTheirOwn = pick.themeChoice === 'custom' && !(from.ownColours && sameColours(pick, from.ownColours));
+  if (madeTheirOwn) return { pick, kept: null };
   if (to.ownColours) {
     const own = to.ownColours;
     return {

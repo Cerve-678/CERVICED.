@@ -51,6 +51,20 @@ describe('Cocoa opens in its own colours', () => {
     expect(coloursOnStyleSwitch(glam, classic, intoGlam.pick, intoGlam.kept).pick).toEqual(theirs);
   });
 
+  // Owner, 2026-12-20: "if custom colour is set the templates shouldn't
+  // switch to their own colours".
+  it('keeps colours they made themselves when they pick a style with its own', () => {
+    const made: StyleColourPick = { themeChoice: 'custom', customBackdrop: '#123456', customCard: '#FAFAFA', customAccent: '#AA3355', sheetColor: '#F5F5F5' };
+    expect(coloursOnStyleSwitch(classic, cocoa, made, null)).toEqual({ pick: made, kept: null });
+    expect(coloursOnStyleSwitch(cocoa, glam, made, null)).toEqual({ pick: made, kept: null });
+  });
+
+  it('keeps colours they changed on a style with its own when they move to another', () => {
+    const into = coloursOnStyleSwitch(classic, cocoa, theirs, null);
+    const changed = { ...into.pick, customAccent: '#AA3355' };
+    expect(coloursOnStyleSwitch(cocoa, glam, changed, into.kept)).toEqual({ pick: changed, kept: null });
+  });
+
   // Owner, 2026-12-20: the styles whose mockups came in their own colours
   // open in them, as Cocoa does.
   it('the styles mocked in their own colours bring them', () => {
