@@ -97,8 +97,8 @@ describe('the review notices', () => {
     expect(serviceNeedsSafetyAck({ ...service, isPregnancySafe: false })).toBe(true);
     expect(serviceNeedsSafetyAck({ ...service, isPregnancySafe: true })).toBe(false);
     // The provider's own before-booking questions already asked.
-    expect(serviceNeedsSafetyAck({ ...service, isPregnancySafe: false }, { answers: {}, asksAboutPregnancy: true })).toBe(false);
-    expect(serviceNeedsSafetyAck({ ...service, patchTestRequired: true }, { answers: {}, asksAboutPregnancy: true })).toBe(true);
+    expect(serviceNeedsSafetyAck({ ...service, isPregnancySafe: false }, { answers: {}, stopsOnPregnancy: true })).toBe(false);
+    expect(serviceNeedsSafetyAck({ ...service, patchTestRequired: true }, { answers: {}, stopsOnPregnancy: true })).toBe(true);
   });
 
   it('warns about a non-refundable deposit only while a deposit is offered', () => {

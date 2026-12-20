@@ -179,17 +179,27 @@ export type BeforeBookingAnswers = Record<string, Record<string, string>>;
  *  doesn't continue without it). */
 export interface BeforeBookingResult {
   answers: BeforeBookingAnswers;
-  /** A question already asks about pregnancy, so checkout doesn't ask again. */
-  asksAboutPregnancy: boolean;
+  /** A pregnancy question can stop the booking, so checkout doesn't ask again. */
+  stopsOnPregnancy: boolean;
 }
 
-/** Whether these forms ask about pregnancy, so the checkout doesn't make the
- *  client confirm it a second time. Matches the question's own wording. */
-export function formsAskAboutPregnancy(forms: readonly Pick<BeforeBookingForm, 'questions'>[]): boolean {
-  const asks = (q: IntakeFormQuestion): boolean =>
-    /pregnan/i.test(q.label) ||
-    Object.values(q.rules ?? {}).some(rule => rule.then === 'ask' && asks(rule.followUp));
-  return forms.some(f => f.questions.some(asks));
+/** Whether an answer to this question, or to a follow-up under it, can stop
+ *  the booking. */
+function canStop(q: IntakeFormQuestion): boolean {
+  return Object.values(q.rules ?? {}).some(rule =>
+    rule.then === 'stop' || (rule.then === 'ask' && canStop(rule.followUp)));
+}
+
+/** Whether these forms ask about pregnancy AND an answer to it can stop the
+ *  booking. Only then does the provider's own question stand in for the
+ *  checkout's pregnancy tick (owner, 2026-12-20): a pregnancy question whose
+ *  every answer is "That's fine" still leaves the tick at checkout. Matches
+ *  the question's own wording. */
+export function formsStopOnPregnancy(forms: readonly Pick<BeforeBookingForm, 'questions'>[]): boolean {
+  const stops = (q: IntakeFormQuestion): boolean =>
+    (/pregnan/i.test(q.label) && canStop(q)) ||
+    Object.values(q.rules ?? {}).some(rule => rule.then === 'ask' && stops(rule.followUp));
+  return forms.some(f => f.questions.some(stops));
 }
 
 /** One held booking's answers for save_before_booking_answers, named as
@@ -213,10 +223,10 @@ export function beforeBookingEntries(
 }
 
 /** Whether checkout still has to point out a service's pregnancy flag: not
- *  when the provider's own questions already asked about it. */
+ *  when the provider's own pregnancy question can already stop the booking. */
 export function pregnancyFlagStillShown(
   isPregnancySafe: boolean,
   beforeBooking: BeforeBookingResult | undefined,
 ): boolean {
-  return !isPregnancySafe && !beforeBooking?.asksAboutPregnancy;
+  return !isPregnancySafe && !beforeBooking?.stopsOnPregnancy;
 }

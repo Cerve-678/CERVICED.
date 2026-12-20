@@ -468,10 +468,13 @@ provider's live questions, refuses an answer that means the treatment can't go
 ahead or a question left unanswered, needs the consent tick, and writes the
 answers onto the held booking. If it refuses, the app lets the hold go
 (`cancel_checkout`) and nothing is charged. Payment can't start before it,
-because the payment sheet only opens after it. It is the app that calls it:
-`create-payment-intent` doesn't check the answers were saved, so a client who
-bypassed the app could pay without answering. *Branch
-`feat/before-you-book-forms`, migration `20261220200000` applied live 2026-12-20; the app side is not merged yet.*
+because the payment sheet only opens after it. `create-payment-intent` checks
+it too: a held booking whose provider asks questions before booking needs saved
+answers to every form that covers it, or the payment isn't started
+(`before_booking_answers_required`, 409), so going around the app can't skip
+them. Answers on a hold that lapses unpaid are deleted with it (owner,
+2026-12-20). *Migration `20261220200000` applied live 2026-12-20; app side
+merged in #1344; the payment check is on `feat/before-you-book-owner-calls`.*
 
 **Booking on the website (cerviced.co/@handle).** A client without the app
 books through the same server path: one service per checkout, signed in with an

@@ -149,6 +149,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.paymentError.providerUnavailable": "Este profesional no ha terminado de configurar los pagos en línea. Inténtalo de nuevo cuando complete su configuración de Stripe.",
   "cart.paymentError.checkoutExpired": "Tu reserva temporal ha caducado. Revisa tu reserva e inténtalo de nuevo.",
   "cart.paymentError.setupUnavailable": "La configuración de la cuenta de Stripe no está disponible. Inténtalo de nuevo o contacta con soporte.",
+  "cart.paymentError.answerQuestions": "Esta artista hace unas preguntas antes de reservar. Respóndelas y luego paga.",
   "cart.paymentError.sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
   "cart.methods.title": "Métodos de pago",
   "cart.methods.setupFailed": "No se ha podido abrir la configuración de la tarjeta.",

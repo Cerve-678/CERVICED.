@@ -155,6 +155,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.paymentError.providerUnavailable": "Ten specjalista nie dokończył konfiguracji płatności online. Spróbuj ponownie po zakończeniu konfiguracji Stripe.",
   "cart.paymentError.checkoutExpired": "Twoja rezerwacja wstępna wygasła. Sprawdź rezerwację i spróbuj ponownie.",
   "cart.paymentError.setupUnavailable": "Konfiguracja konta Stripe jest niedostępna. Spróbuj ponownie lub skontaktuj się z pomocą.",
+  "cart.paymentError.answerQuestions": "Ta osoba zadaje kilka pytań przed rezerwacją. Odpowiedz na nie, a potem zapłać.",
   "cart.paymentError.sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
   "cart.methods.title": "Metody płatności",
   "cart.methods.setupFailed": "Nie udało się otworzyć konfiguracji karty.",

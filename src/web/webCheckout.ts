@@ -52,7 +52,7 @@ export function serviceNeedsSafetyAck(
 ): boolean {
   // Not for pregnancy when the provider's own questions already asked.
   return Boolean(service.patchTestRequired)
-    || (service.isPregnancySafe === false && !beforeBooking?.asksAboutPregnancy);
+    || (service.isPregnancySafe === false && !beforeBooking?.stopsOnPregnancy);
 }
 
 /** The provider keeps the deposit even after a cancellation in good time. */

@@ -101,8 +101,8 @@ Curated: [[Payments]] · **299 files**
 - `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
 - `src/features/providers/PageStylePicker.tsx` _(60)_
+- `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/i18n/catalogs/en/cart.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - … +269 more
@@ -348,11 +348,11 @@ Curated: [[Services]] · **107 files**
 ## Cart & checkout
 Curated: [[Payments]] · **153 files**
 - `src/screens/client/CartScreen.tsx` _(592)_
-- `src/i18n/catalogs/en/cart.ts` _(291)_
-- `src/i18n/catalogs/pl/cart.ts` _(257)_
-- `src/i18n/catalogs/de/cart.ts` _(249)_
-- `src/i18n/catalogs/es/cart.ts` _(249)_
-- `src/i18n/catalogs/fr/cart.ts` _(249)_
+- `src/i18n/catalogs/en/cart.ts` _(292)_
+- `src/i18n/catalogs/pl/cart.ts` _(258)_
+- `src/i18n/catalogs/de/cart.ts` _(250)_
+- `src/i18n/catalogs/es/cart.ts` _(250)_
+- `src/i18n/catalogs/fr/cart.ts` _(250)_
 - `src/features/cart/StripePaymentSheet.tsx` _(123)_
 - `src/web/WebPaymentStep.tsx` _(97)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(65)_
