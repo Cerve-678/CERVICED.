@@ -5,7 +5,7 @@
 
 #generated
 
-**5711 functions** across **857 files**.
+**5734 functions** across **858 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -362,7 +362,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · linesFor · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderAfterglowHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPinstripeHoursContact** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · tileHeight · title · venueImages · way
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · linesFor · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderAfterglowHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderPinstripeHoursContact** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · **ProviderZineHoursContact** · tileHeight · title · venueImages · way
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -387,7 +387,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (60)
+### `src/features/providers/heroes/` (61)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `AfterglowHero.tsx` — **AfterglowAbout** · **afterglowColours** · **AfterglowHero** · **AfterglowPolicies** · **AfterglowScript** · **AfterglowThankYou** · **AfterglowTitle** · **afterglowTitleParts** · AfterglowWords · **AfterglowWork** · heavyType · onLayout · Pair
 - `afterglowType.ts` — **afterglowCross** · **afterglowHeavyType** · **afterglowHeavyWidth** · **afterglowIsPerson** · **afterglowLower** · **afterglowName** · **afterglowPerson** · **afterglowScriptSize** · **afterglowScriptWidth** · fit · **nameAtBy** · outOfCapitals · splitAtBy · twoLines
@@ -448,6 +448,7 @@
 - `useGlazeNextFree.ts` — **forgetGlazeNextFree** · **glazeFeatured** · **glazeImageUri** · **glazeNextFree** · **glazeWhen** · **useGlazeNextFree**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 - `ZebraHero.tsx` — inkOn · onLayout · Tag · **ZebraAbout** · **ZebraBoxes** · **zebraColours** · **zebraHeavySize** · **ZebraHero** · **ZebraHoursRun** · **zebraName** · **ZebraPrep** · **ZebraQuestions** · **zebraScriptSize** · **ZebraStripes** · **ZebraThankYou** · **ZebraTitle**
+- `ZineHero.tsx` — Arrow · dots · Halftone · **halftoneDots** · HeavyLines · inkOn · onLayout · Stars · **TornPaper** · **tornPoints** · wrap · **ZineAbout** · **zineColours** · **zineHeavyLines** · **ZineHero** · **ZineMarker** · **ZineNotes** · **ZinePanel** · **zineSecond** · **ZineTagMe** · **ZineTitle** · **zineTitleParts**
 
 ### `src/features/providers/listing-page/` (3)
 - `ListingMenuParts.tsx` — **AddOns** · **Kicker** · **MenuSections** · **NoticeCard** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage** · SectionHeader · ServiceRow · **SpecialityRows**

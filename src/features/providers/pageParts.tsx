@@ -80,6 +80,7 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   columns: { pale: 0.07, dark: 0.07 },
   marble: { pale: 0.07, dark: 0.06 },
   pinstripes: { pale: 0.05, dark: 0.045 },
+  chalk: { pale: 0.09, dark: 0.08 },
 };
 
 /**
@@ -101,7 +102,7 @@ export function PagePattern({
   const alpha = PATTERN_ALPHA[pattern];
   const strength = onDark ? alpha.dark : alpha.pale;
   // Arc's column lines and Blur's marble are in the page's ink, not the accent.
-  const pageInk = pattern === "columns" || pattern === "marble" || pattern === "pinstripes";
+  const pageInk = pattern === "columns" || pattern === "marble" || pattern === "pinstripes" || pattern === "chalk";
   const ink = withAlpha(pageInk ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
   const solid = onDark ? "#FFFFFF" : "#000000";
   return (
@@ -139,6 +140,13 @@ export function PagePattern({
             // A fine line down the page every 22pt (Pinstripe).
             <Pattern id={id} patternUnits="userSpaceOnUse" width={22} height={10}>
               <Rect x={0} y={0} width={1} height={10} fill={ink} />
+            </Pattern>
+          ) : pattern === "chalk" ? (
+            // A fine uneven grain of dots, like chalk dust on a blackboard (Zine).
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={9} height={9}>
+              <Circle cx={1.5} cy={1.5} r={0.8} fill={ink} />
+              <Circle cx={6} cy={5.5} r={0.6} fill={ink} />
+              <Circle cx={3.5} cy={7.5} r={0.45} fill={ink} />
             </Pattern>
           ) : pattern === "marble" ? (
             // Soft smudges and a few fine veins wandering down a 360 by 520

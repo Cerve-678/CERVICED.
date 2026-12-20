@@ -25,6 +25,7 @@ import { afterDarkColours } from './heroes/AfterDarkHero';
 import { ZebraStripes, zebraColours } from './heroes/ZebraHero';
 import { afterglowColours } from './heroes/AfterglowHero';
 import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
+import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
@@ -233,6 +234,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   zebra: { text: 'Questions' },
   afterglow: { lead: 'booking', text: 'policies' },
   pinstripe: { lead: 'BOOKING', text: 'Policies' },
+  zine: { lead: 'THE', text: 'MENU' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -486,6 +488,16 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.afterglowCard, { backgroundColor: glow.card }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: glow.heavy }]} />
             <View style={[mini.afterglowPill, { borderColor: glow.heavy }]} />
+          </View>
+        );
+      }
+      case 'zineStrips': {
+        // Zine: a strip of pale paper with a round sticker.
+        const z = zineColours(accent, sheet);
+        return (
+          <View style={[mini.zineStrip, { backgroundColor: ZINE_PAPER }]}>
+            <View style={[mini.bar, { flex: 1, backgroundColor: '#151517' }]} />
+            <View style={[mini.zineSticker, { backgroundColor: z.second }]} />
           </View>
         );
       }
@@ -1026,6 +1038,15 @@ export const MiniProfile = React.memo(function MiniProfile({
           </View>
         );
       }
+      case 'zineCaps': {
+        // Zine: heavy capitals, the last word in their colour.
+        const z = zineColours(accent, sheet);
+        return (
+          <Text style={[mini.zineCaps, { color: z.heavy }]} numberOfLines={1}>
+            {`${heading.lead ?? ''} `}<Text style={{ color: z.accent }}>{heading.text}</Text>
+          </Text>
+        );
+      }
       case 'pinstripePair': {
         // Pinstripe: thin serif capitals, the script beside them, never crossing.
         const pin = pinstripeColours(accent, sheet);
@@ -1505,6 +1526,13 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={mini.afterglowHero}>
             <Text style={[mini.afterglowName, { color: afterglowColours(accent, sheet).heavy }]} numberOfLines={1}>name</Text>
             <Text style={withScriptRoom([mini.afterglowBy, { color: afterglowColours(accent, sheet).script, textShadowColor: afterglowColours(accent, sheet).glow }])} numberOfLines={1}>by you</Text>
+          </View>
+        ) : style.hero === 'zineTop' ? (
+          // Zine: a halftone corner, WELCOME TO in white, the name in their colour.
+          <View style={mini.zineHero}>
+            <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
+            <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
+            <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'pinstripeTop' ? (
           // Pinstripe: thin serif capitals beside a signature script, on a washed photo.
@@ -2389,6 +2417,13 @@ const mini = StyleSheet.create({
   afterglowBy: { fontFamily: 'Sacramento_400Regular', fontSize: 23, lineHeight: 35, marginTop: -20, marginLeft: 16, paddingHorizontal: 4, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 5 },
   afterglowCard: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 13, borderRadius: 1, paddingHorizontal: 4, shadowColor: '#000000', shadowOpacity: 0.2, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
   afterglowPill: { width: 14, height: 7, borderWidth: 1, borderRadius: 4 },
+  zineStrip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 13, paddingHorizontal: 4, transform: [{ rotate: '-1deg' }] },
+  zineSticker: { width: 11, height: 11, borderRadius: 6 },
+  zineCaps: { fontFamily: 'Anton-Regular', fontSize: 17, lineHeight: 22 },
+  zineHero: { alignSelf: 'stretch', justifyContent: 'center', height: 60, paddingHorizontal: 8, overflow: 'hidden' },
+  zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
+  zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
+  zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
   pinstripePair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   pinstripeCaps: { fontFamily: 'BodoniModa-Regular', fontSize: 15, lineHeight: 18, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
   pinstripeScript: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 17, lineHeight: 24, marginLeft: 0, paddingHorizontal: 3 },
