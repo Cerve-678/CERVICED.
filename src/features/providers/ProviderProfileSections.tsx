@@ -2082,8 +2082,11 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
     </TouchableOpacity>
   ) : null;
 
+  // Parlour's tall capitals need the whole row: beside the link, "Recent
+  // Work" broke onto two lines on a phone (owner, 2026-12-20).
+  const wholeRowTitle = palette.pageStyle?.heading === "parlourCaps";
   // Beside a centred title the link would push it off centre, so it goes under the photos.
-  const seeAllUnder = centredTitle && !framed && !arcPhotos && !tonalLooks && !glazeBoard;
+  const seeAllUnder = (centredTitle || wholeRowTitle) && !framed && !arcPhotos && !tonalLooks && !glazeBoard;
 
   const openFromModal = (index: number) => {
     setShowAll(false);
@@ -2103,7 +2106,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             testID="portfolio-styled-heading"
             // Outline's boxed title takes the row and centres in it, so it's
             // never squeezed beside "See all".
-            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, centredTitle && styles.portfolioReelHeading]}
+            style={[styles.portfolioStyledHeading, palette.pageStyle.heading === "tabPair" && styles.portfolioTabHeading, centredTitle && styles.portfolioReelHeading, wholeRowTitle && styles.portfolioWholeRowHeading]}
           >
             <PageSectionHeading section="portfolio" palette={palette} />
           </View>
@@ -2762,6 +2765,7 @@ const styles = StyleSheet.create({
   portfolioTabHeading: { flexGrow: 1, marginBottom: 12 },
   // Reel and Zebra: centred like their other titles, with See all under the photos instead of beside.
   portfolioReelHeading: { flexGrow: 1 },
+  portfolioWholeRowHeading: { flexGrow: 1, paddingTop: 0 },
   portfolioSeeAll: { fontFamily: "Jura-VariableFont_wght", fontWeight: "800", fontSize: 12 },
   // The space under it keeps it tappable: the next section's script title
   // (Reel's About) has a tall line box that reaches up over this one.
