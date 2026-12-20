@@ -66,9 +66,12 @@ describe('Pinstripe (owner, 2026-12-19, round five, after the "please read all i
     const row = getByText('BOOKING').parent?.parent;
     expect(StyleSheet.flatten(row?.props['style'])).toMatchObject({ flexDirection: 'row' });
     const script = StyleSheet.flatten(getByText('Policies').props['style']);
-    // withScriptRoom takes back the room it adds round the loops; what's left is the gap after the capitals.
-    expect((script.marginLeft as number) + ((script.paddingLeft as number | undefined) ?? 0)).toBeGreaterThanOrEqual(0);
-    expect(pinstripeOneLine('Braids by', 'Temi', 350, 64, 30)).toEqual({ caps: 45, script: 61 });
+    // withScriptRoom takes back the room it adds round the loops; what's left
+    // is the script's own 6pt, less a tuck of a twentieth of its size that
+    // brings its first loop almost onto the capitals ("almost overlap").
+    const left = (script.marginLeft as number) + ((script.paddingLeft as number | undefined) ?? 0);
+    expect(left).toBe(6 - Math.round((script.fontSize as number) * 0.05));
+    expect(pinstripeOneLine('Braids by', 'Temi', 350, 64, 30)).toEqual({ caps: 46, script: 62 });
     expect(pinstripeOneLine('Booking', 'Policies', 330, 50, 24)).not.toBeNull();
     expect(pinstripeOneLine('Thank you', 'for Reading', 330, 56, 24)).not.toBeNull();
   });

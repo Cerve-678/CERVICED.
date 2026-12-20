@@ -4,7 +4,9 @@
 // policy page the owner sent on 2026-12-19 (design canvas "Page styles: round
 // five", artboard Pinstripe; references in .claude/handoffs/round5/). The
 // owner asked for it "not overlapping", then for the script "next to" the
-// capitals "in same line": it sits beside them, never across them.
+// capitals "in same line": it sits beside them, never across them, and on
+// 2026-12-20 "slightly closer, almost overlap": its first loop all but
+// reaches the last capital.
 //
 // One plain page (barePage) with fine pinstripes down it (pagePattern
 // 'pinstripes'), opening greige with a warm grey (ownColours). The top (hero
@@ -139,8 +141,10 @@ const capitals = (text: string) => text.toUpperCase().trim();
 
 /** How much bigger the script is than the capitals beside it. */
 const SCRIPT_OVER_CAPS = 1.35;
-/** The space between the capitals and the script on one line. */
-const PAIR_GAP = 8;
+/** How far the script tucks back towards the capitals on one line, as a share
+ *  of its size: its first loop almost reaches the last capital (owner,
+ *  2026-12-20: "slightly closer, almost overlap"), without crossing it. */
+const PAIR_TUCK = 0.05;
 
 /** The capitals and the script on one line (owner, 2026-12-19: the script
  *  "next to" the capitals, "in same line"): the size the capitals take so the
@@ -149,8 +153,9 @@ const PAIR_GAP = 8;
 export function pinstripeOneLine(caps: string, script: string, room: number, capsMost: number, least: number): { caps: number; script: number } | null {
   const across = caps.trim().length * CAPS_ADVANCE * PINSTRIPE_SQUEEZE + script.trim().length * SCRIPT_ADVANCE * SCRIPT_OVER_CAPS;
   if (across <= 0) return null;
-  // withScriptRoom pads the script 6pt either side for its loops.
-  const size = Math.min(capsMost, Math.floor((room - PAIR_GAP - 12) / across));
+  // withScriptRoom pads the script 6pt either side for its loops. The tuck
+  // is left in the room, so a pair that fits never runs to the edge.
+  const size = Math.min(capsMost, Math.floor((room - 12) / across));
   return size >= least ? { caps: size, script: Math.round(size * SCRIPT_OVER_CAPS) } : null;
 }
 
@@ -186,7 +191,7 @@ function CapsAndScript({ caps, script, room, capsMost, scriptMost, least, colour
             color: colours.script,
             fontSize: one.script,
             lineHeight: Math.round(one.script * 1.3),
-            marginLeft: PAIR_GAP,
+            marginLeft: -Math.round(one.script * PAIR_TUCK),
           }])}
         >
           {script}
