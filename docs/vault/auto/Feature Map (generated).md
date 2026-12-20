@@ -180,7 +180,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **138 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
-- `src/services/providerRegistrationService.ts` _(46)_
+- `src/services/providerRegistrationService.ts` _(47)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
 - `src/services/database/providers.ts` _(35)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_

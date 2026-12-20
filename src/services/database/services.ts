@@ -165,12 +165,14 @@ export async function createMyService(
 ): Promise<DbService> {
   // Appended, not inserted at the top: sort_order drives the client-facing
   // order, so a new service must not silently jump ahead of the ones a
-  // provider already arranged.
+  // provider already arranged. It's numbered across the whole menu (that's
+  // what keeps the category order, see menuPositions), so it goes after the
+  // provider's last service, not just its category's: a category-only number
+  // could tie with another category's first service and move the categories.
   const { data: last, error: lastError } = await supabase
     .from("services")
     .select("sort_order")
     .eq("provider_id", providerId)
-    .eq("category_name", categoryName)
     .order("sort_order", { ascending: false })
     .limit(1)
     .maybeSingle();
