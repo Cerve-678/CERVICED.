@@ -814,7 +814,7 @@ function ProviderPageServicesInner({
                   // Hidden from screen readers, which have Book itself.
                   <TouchableOpacity
                     onPress={() => runAction(() => onBook(service))}
-                    disabled={!canBook || selectMode || bookDisplayOnly || DEBUG_FORCE_FULLY_BOOKED || !takingBookings || serviceFullyBooked[service.dbId] === true}
+                    disabled={!canBook || selectMode || ((DEBUG_FORCE_FULLY_BOOKED || !takingBookings || serviceFullyBooked[service.dbId] === true) && !ownerPreview)}
                     activeOpacity={0.7}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     accessible={false}
