@@ -11,6 +11,7 @@
 --            seabeautyldn (place, map point, hours, logo)
 --            Dr Rasha Clinic (hours, logo)
 --            LashArtisteUK (place, map point)
+--            melvacalashes (Chiswick -> Hounslow West, map point, hours, slot rule)
 --            aesthetics bysj (place, map point, hours, slot rule, logo, Instagram)
 --   renamed: "Hair by Kele" -> "hairbykele"
 --            "Dreameus Studios" -> "hairbyshope" (last statement below)
@@ -339,6 +340,22 @@ SELECT p.id, ARRAY['Mon–Sat 10am–6pm'], '18th of every month at 9pm', NULL, 
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.listing_services WHERE provider_id='50feb103-b83d-598a-9f78-4ced16787b9e')<>4 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_menus m ON m.provider_id=p.id JOIN public.listing_details d ON d.provider_id=p.id
     WHERE p.id='50feb103-b83d-598a-9f78-4ced16787b9e' AND p.is_active AND p.latitude IS NOT NULL AND d.postcode_district='NW10') THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- melvacalashes
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- "melvacalashes" was already listed, in Chiswick; its own booking page says Hounslow West, TW4.
+-- Hours and slot rule are from the same page; the map point is the middle of TW4.
+UPDATE public.providers SET location_text='Hounslow West, West London', latitude=51.465459, longitude=-0.38798
+ WHERE id='c9bce4b2-aadb-4c4f-b5a5-e4ea8d7cc07f' AND is_claimed=false AND source='scraped' AND is_active AND location_text='Chiswick, West London';
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Mon–Fri 10am–5pm'], '15th of every month at 6pm', NULL, 'TW4' FROM public.providers p WHERE p.id='c9bce4b2-aadb-4c4f-b5a5-e4ea8d7cc07f' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='c9bce4b2-aadb-4c4f-b5a5-e4ea8d7cc07f' AND p.is_active AND p.is_claimed=false AND p.location_text='Hounslow West, West London' AND p.latitude=51.465459 AND d.postcode_district='TW4' AND d.slot_release='15th of every month at 6pm') THEN RAISE EXCEPTION 'GUARD'; END IF;
 END $$;
 COMMIT;
 
