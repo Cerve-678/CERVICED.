@@ -104,6 +104,12 @@ describe('Book on the logo preview', () => {
     expect(previewEnd).toBeLessThan(submit.indexOf('addToCart(cartItem)'));
   });
 
+  it('lets every Book on the page open it, Parlour’s round button too', () => {
+    const services = fs.readFileSync(path.join(__dirname, '..', 'features', 'providers', 'page', 'ProviderPageServices.tsx'), 'utf8');
+    expect(services).not.toContain('bookDisplayOnly');
+    expect(services).toContain('serviceFullyBooked[service.dbId] === true) && !ownerPreview)}');
+  });
+
   it('leaves the pinned Book bar working too', () => {
     expect(profile).not.toContain('disabled={asOwnPreview}');
   });
