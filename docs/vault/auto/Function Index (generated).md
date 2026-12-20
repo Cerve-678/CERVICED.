@@ -5,7 +5,7 @@
 
 #generated
 
-**5768 functions** across **862 files**.
+**5772 functions** across **862 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -412,7 +412,7 @@
 - `demureOrnaments.tsx` — **BowGlyph** · **Pearl** · **PearlRing** · **ribbonColours** · **stripeColours**
 - `DesktopHero.tsx` — BUBBLE_DEEP · **DesktopHero** · **desktopProgramName** · **desktopWindowTitle** · **OsBar** · **OsTicker** · **OsWindow** · **StarburstSticker**
 - `DollHero.tsx` — **DollHero** · **dollSheen** · **dollStops** · **SpikeStar**
-- `EmbossedHero.tsx` — **EmbossedText** · heroPress · **plateMarkEdges** · **pressedFace** · **pressEdges** · **PressedHero**
+- `EmbossedHero.tsx` — blur · **EmbossedText** · **heroPress** · **plateMarkEdges** · **pressedFace** · **pressEdges** · **PressedHero** · **ringWords** · RingWords · text
 - `EstablishedHero.tsx` — **EstablishedHero** · **establishedPills** · pill · stripSizes
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**

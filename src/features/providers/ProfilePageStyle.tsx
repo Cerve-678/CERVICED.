@@ -865,7 +865,7 @@ export function PageSectionHeading({
       // the page's own colour so it still reads on Brown or Milk.
       return (
         <View {...a11y} accessible style={headingStyles.embossWrap}>
-          <EmbossedText paper={palette.background} face={isSolidHex(palette.background) ? pressedFace(palette.background) : undefined} style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <EmbossedText paper={palette.background} face={isSolidHex(palette.background) ? pressedFace(palette.background) : undefined} soft style={headingStyles.embossCaps} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {words.toUpperCase()}
           </EmbossedText>
         </View>
@@ -3863,7 +3863,7 @@ const headingStyles = StyleSheet.create({
   condensedBar: { width: 36, height: 5, marginTop: 4 },
   embossWrap: { alignSelf: "stretch", marginBottom: 14 },
   // Libre Caslon Display's caps are tall: 1.28x keeps their tops whole.
-  embossCaps: { fontFamily: "LibreCaslonDisplay-Regular", fontSize: 30, lineHeight: 39, letterSpacing: 2, textAlign: "center" },
+  embossCaps: { fontFamily: "GildaDisplay-Regular", fontSize: 28, lineHeight: 37, letterSpacing: 2, textAlign: "center" },
   indexRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
   indexNumber: { fontFamily: "Gloock-Regular", fontSize: 15 },
   indexRule: { width: 22, height: 1.5 },
