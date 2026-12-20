@@ -94,9 +94,9 @@ export function BrandingPreviewFrame({
   }, [optionsOpen, drawer]);
 
   const barHeight = PREVIEW_BAR_HEIGHT + insets.bottom;
-  // Up, it leaves the top half of the page in view (owner, 2026-12-19: "a
-  // little lower" than the 62% it opened to).
-  const drawerHeight = Math.round(screenHeight * 0.52);
+  // Up, it leaves more than half the page in view (owner, 2026-12-19: "a
+  // little lower" than the 62% it opened to, then 52%, then lower again).
+  const drawerHeight = Math.round(screenHeight * 0.45);
   const railTop = insets.top + 64;
   const railBottom = barHeight + 12;
   const railViewport = screenHeight - railTop - railBottom;
