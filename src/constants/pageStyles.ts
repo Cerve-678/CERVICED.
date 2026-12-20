@@ -650,6 +650,11 @@ export interface PageStyle {
    *  the boxes (card) and the content area (sheet) each differ; on a bare
    *  page the backdrop and the content area are the one page colour. */
   ownColours?: StyleColours;
+  /** More colour sets made for the style, offered first in Branding's
+   *  Colours as their own row while it's picked (Parlour, owner
+   *  2026-12-20). The first is its ownColours. Picking one lays all four
+   *  parts on as their own colours, as ownColours does. */
+  colourSets?: readonly StyleColourSet[];
   /** That font's key once picked, laid on by `withTitleFont` from the
    *  saved brand_font. Left out keeps the style's own lettering. */
   titleFontKey?: string;
@@ -816,6 +821,16 @@ export type PagePattern =
   | 'chalk'; // a fine grain of dots in the ink, like chalk on a blackboard (Zine)
 
 export const DEFAULT_PAGE_STYLE: PageStyleKey = 'classic';
+
+/** Parlour's colour sets (owner, 2026-12-20): the page, then their colour.
+ *  On a bare page the backdrop and the content area are the one page colour;
+ *  the card is the panel as it shows over it. */
+const PARLOUR_SETS: readonly StyleColourSet[] = [
+  { key: 'plumblush', name: 'Plum & Blush', colours: { backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' } },
+  { key: 'blackamber', name: 'Black & Amber', colours: { backdrop: '#101010', card: '#181818', accent: '#FFBE0B', sheet: '#101010' } },
+  { key: 'tealcream', name: 'Teal & Cream', colours: { backdrop: '#004643', card: '#094D4A', accent: '#F0EDE5', sheet: '#004643' } },
+  { key: 'pinkgreen', name: 'Pink & Green', colours: { backdrop: '#FE9DCD', card: '#FFCEE6', accent: '#224F26', sheet: '#FE9DCD' } },
+];
 
 export const PAGE_STYLES: readonly PageStyle[] = [
   {
@@ -1686,8 +1701,9 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'parlourTop', aboutInHero: false, barePage: true, divider: 'line', photoLayout: 'squares',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'parlourRadios', buttonShape: 'parlourLink', parlourPage: true,
-    // The form it's after: cocoa with a latte.
-    ownColours: { backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' },
+    // Plum with blush (owner 2026-12-20: the form's cocoa was too close to Cocoa's own).
+    ownColours: PARLOUR_SETS[0]!.colours,
+    colourSets: PARLOUR_SETS,
   },
   // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
   // pages with zebra print): built from its mockup (heroes/ZebraHero).
@@ -1881,6 +1897,18 @@ export interface StyleColours {
   card: string;
   accent: string;
   sheet: string;
+}
+
+/** One of a style's own colour sets (colourSets). */
+export interface StyleColourSet {
+  key: string;
+  name: string;
+  colours: StyleColours;
+}
+
+/** Whether their colours are exactly this set's. */
+export function isStyleColourSet(pick: StyleColourPick, set: StyleColourSet): boolean {
+  return sameColours(pick, set.colours);
 }
 
 /** The colour picks Branding holds (ProviderThemePicker's ThemeSelection). */
