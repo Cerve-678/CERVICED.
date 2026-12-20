@@ -475,10 +475,18 @@ function hhmm(time: string): string {
   return `${hours.padStart(2, '0')}:${minutes.slice(0, 2)}`;
 }
 
-/** Creates a confirmed, unpaid appointment for one of this provider's existing
+export async function getManualBookingCollection(bookingId: string) {
+  const { data, error } = await supabase.from("manual_booking_collection")
+    .select("collection").eq("booking_id", bookingId).maybeSingle();
+  if (error) throw error;
+  return data?.collection ?? null;
+}
+
+/** Creates a confirmed appointment without charging in-app for one of this provider's existing
  * app clients. The database performs the provider ownership, service, hours,
  * capacity and overlap checks in one transaction. */
 export async function providerCreateManualBooking(input: {
+  collection: "full" | "partial" | "none";
   clientUserId: string;
   serviceId: string;
   bookingDate: string;
@@ -501,7 +509,8 @@ export async function providerCreateManualBooking(input: {
   // supabase/migrations/20260817160000_manual_booking_extra_minutes.sql.
   extraMinutes?: number;
 }): Promise<string> {
-  const { data, error } = await supabase.rpc("provider_create_manual_booking", {
+  const { data, error } = await supabase.rpc("provider_book_with_collection", {
+    p_collection: input.collection,
     p_client_user_id: input.clientUserId,
     p_service_id: input.serviceId,
     p_booking_date: input.bookingDate,

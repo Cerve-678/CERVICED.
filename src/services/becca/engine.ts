@@ -37,6 +37,8 @@ import userLearningService from "../userLearningService";
 import { resolveEntities, resolveMoney, resolveProvider } from "./entityResolver";
 import { understand } from "./matcher";
 import { compareProviders, comparisonIntent, providerList } from "./compareProviders";
+import { bookingReply } from "./manualBooking";
+import { isContactRequest } from "./clientContact";
 import { normalizeAsk } from "./askNormaliser";
 import { capabilitiesFor, fitsSetup, getCapability, thinkingFor, toToolSchema } from "./registry";
 import { smallTalkReply } from "./smallTalk";
@@ -326,8 +328,8 @@ function isAskableKind(kind: string): kind is AwaitedDetail["kind"] {
 
 /** An open question lives for one turn: every new turn starts without it. */
 function withoutAwaiting(context: ConversationContext | undefined): ConversationContext | undefined {
-  if (!context?.awaiting) return context;
-  const { awaiting: _answeredOrDropped, ...rest } = context;
+  if (!context?.awaiting && !context?.manualBooking) return context;
+  const { awaiting: _answeredOrDropped, manualBooking: _previousDraft, ...rest } = context;
   return rest;
 }
 
@@ -386,6 +388,13 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // must never be re-parsed as an intent.
   if (message.startsWith(CONFIRM_PREFIX)) {
     return runPendingAction(message.slice(CONFIRM_PREFIX.length), hat, userId);
+  }
+
+  // In a payment question “no” means nothing collected, not cancel.
+  if (hat === "provider" && !input.linkOnly && conversation?.manualBooking &&
+      !isContactRequest(message) && !/\b(?:add|book|show|cancel|change|what|who|how|when|where|any)\b/i.test(message)) {
+    const reply = bookingReply(message, now, conversation.manualBooking);
+    if (reply) return manualBookingMessage(reply);
   }
 
   // Declining a pending write is a real answer, not a failure to understand —
@@ -501,13 +510,15 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     conversation.entities.service && !conversation.entities.date &&
     (clearBudget || newBudget?.sourceText === budgetReply);
   const searchMessage = refineSearch ? conversation.lastDiscoveryAsk! : message;
-  const ask = normalizeAsk(searchMessage);
+  // Keep contact details out of discovery queries and AI interpretation.
+  const contactRequest = hat === "provider" && isContactRequest(message, conversation?.lastCapabilityId);
+  const ask = contactRequest ? "add a client" : normalizeAsk(searchMessage);
   // Answers to "Which provider do you mean?" are short; see SHORT_ANSWER_WORDS.
   const shortReply = ask.trim().split(/\s+/).length <= SHORT_ANSWER_WORDS;
 
   let entities: EntityBag = {};
   try {
-    entities = refineSearch ? {
+    entities = contactRequest ? {} : refineSearch ? {
       service: conversation.entities.service!,
       ...(newBudget ? { money: newBudget } : {}),
     } : await resolveEntities(ask, bookings, now, {
@@ -667,7 +678,9 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // above). A longer one may be a new question that happens to name it ("how
   // do I contact Lola Studio?"), so it's matched normally and only treated as
   // the answer when it matches nothing else.
-  let understanding: Understanding = refineSearch
+  let understanding: Understanding = contactRequest
+    ? { capabilityId: "pv.add_client", entities: {}, confidence: "high", score: 1, alternatives: [], rawMessage: ask }
+    : refineSearch
     ? { capabilityId: "discover.find", entities, confidence: "high", score: 1, alternatives: [], rawMessage: ask }
     : answered && shortReply
     ? answeredUnderstanding(answered, entities, ask)
@@ -710,6 +723,10 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
         "That isn't part of your setup. Your bookings, clients and prices live on your own booking site, so I can't see them here.",
       suggestions: defaultStarters(hat),
     }, hat, { title: "Not part of your setup" });
+  }
+
+  if (capability.id === "pv.add_booking") {
+    return manualBookingMessage(bookingReply(message, now)!);
   }
 
   // A required entity that never resolved means we can't run the capability
@@ -918,7 +935,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   });
 
   const factualContent = assumption ? `${assumption}\n\n${result.text}` : result.text;
-  const content = await composeWithFallback(interpreter, {
+  const content = capability.id === "pv.add_client" ? factualContent : await composeWithFallback(interpreter, {
     message,
     hat,
     capabilityId: capability.id,
@@ -1676,6 +1693,15 @@ function defaultStarters(hat: BeccaHat) {
         askChip("find", "Find someone", "Show me all services"),
         askChip("help", "What can you do?", "What can you do?"),
       ];
+}
+
+function manualBookingMessage(reply: NonNullable<ReturnType<typeof bookingReply>>) {
+  const { date, time, collection } = reply.draft;
+  setLastContext("provider", {
+    hat: "provider", entities: {}, lastCapabilityId: "pv.add_booking",
+    ...(!date || !time || !collection ? { manualBooking: reply.draft } : {}),
+  });
+  return message_({ content: reply.text, suggestions: reply.suggestions }, "provider", { exactSuggestions: true });
 }
 
 /**

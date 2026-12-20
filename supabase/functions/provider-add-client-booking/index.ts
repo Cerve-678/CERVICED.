@@ -268,6 +268,9 @@ serveWithReporting('provider-add-client-booking', async (req) => {
       return json({ error: 'Missing booking details.' }, 400);
     }
 
+    if (booking.collection !== undefined && !['none', 'partial', 'full'].includes(String(booking.collection))) {
+      return refuse('Check the payment selection.');
+    }
     const addedToday = await newClientsAddedToday(admin, String(provider.id));
     if (addedToday instanceof Response) return addedToday;
     if (addedToday >= NEW_CLIENTS_PER_DAY) {
@@ -289,7 +292,9 @@ serveWithReporting('provider-add-client-booking', async (req) => {
     const addOnIds = Array.isArray(booking.addOnIds)
       ? booking.addOnIds.filter((id): id is string => typeof id === 'string')
       : [];
-    const { data: bookingId, error: bookingError } = await asProvider.rpc('provider_create_manual_booking', {
+    const { data: bookingId, error: bookingError } = await asProvider.rpc(
+      booking.collection === undefined ? 'provider_create_manual_booking' : 'provider_book_with_collection', {
+      ...(booking.collection === undefined ? {} : { p_collection: booking.collection }),
       p_client_user_id: account.userId,
       p_service_id: booking.serviceId,
       p_booking_date: booking.bookingDate,

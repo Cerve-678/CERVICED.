@@ -22,6 +22,9 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import {
   getProviderClientele,
+  getUnbookedContacts,
+  removeClientContact,
+  type ClientContact,
   sendRebookPrompt,
   sendAnnouncement,
   queueScheduledAnnouncement,
@@ -947,6 +950,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
   useTranslation();
   const { isDarkMode } = useTheme();
   const P = isDarkMode ? DARK : LIGHT;
+  const [contacts, setContacts] = useState<ClientContact[]>([]);
   const [clients, setClients] = useState<ClienteleMember[]>([]);
   const [reliabilityByClient, setReliabilityByClient] = useState<Record<string, ClientReliabilityStats>>({});
   const [providerName, setProviderName] = useState('');
@@ -958,7 +962,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
   const [sheetFor, setSheetFor] = useState<ClienteleMember | null>(null);
   const [loyaltyArtist, setLoyaltyArtist] = useState<LoyaltyArtist | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const { showToast, DialogHost } = useAppDialog();
+  const { showToast, showConfirm, DialogHost } = useAppDialog();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -968,6 +972,10 @@ export default function ProviderClienteleScreen({ navigation }: any) {
         getMyProviderProfile(),
       ]);
       setClients(data);
+      setContacts(profile ? await getUnbookedContacts(profile.id, data).catch(() => {
+        showToast("Couldn't load saved contacts.", 'error');
+        return [];
+      }) : []);
       setProviderName(profile?.display_name ?? '');
       setProviderId(profile?.id ?? '');
       // Her loyalty card, for the client sheet. Best-effort: without it the
@@ -1011,7 +1019,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
   const repeatClients = clients.filter(c => c.booking_count >= 2);
   const newClients    = clients.filter(c => c.booking_count === 1);
   const lapsedClients = clients.filter(c => daysSince(c.last_booking_date) > 60);
-  const displayed = tab === 'all' ? clients : tab === 'repeat' ? repeatClients : tab === 'new' ? newClients : lapsedClients;
+  const displayed = tab === 'all' ? [...contacts, ...clients] : tab === 'repeat' ? repeatClients : tab === 'new' ? newClients : lapsedClients;
   const counts = { all: clients.length, repeat: repeatClients.length, new: newClients.length, lapsed: lapsedClients.length };
   const audienceCounts = {
     ...counts,
@@ -1074,7 +1082,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
         <View style={s.header}>
           <View>
             <Text style={[s.headerTitle, { color: P.text }]}>{tr('providerBusiness.clientele.title')}</Text>
-            <Text style={[s.headerSub, { color: P.sub }]}>{clients.length} {tr('providerBusiness.inbox.clientLower')}{clients.length !== 1 ? 's' : ''} · {repeatClients.length} repeat</Text>
+            <Text style={[s.headerSub, { color: P.sub }]}>{clients.length + contacts.length} {tr('providerBusiness.inbox.clientLower')}{clients.length + contacts.length !== 1 ? 's' : ''} · {repeatClients.length} repeat</Text>
           </View>
           <View style={s.headerActions}>
             {(clients.length > 0 || followers.length > 0) && (
@@ -1092,7 +1100,7 @@ export default function ProviderClienteleScreen({ navigation }: any) {
           </View>
         </View>
 
-        <TabBar active={tab} onChange={setTab} counts={counts} P={P} />
+        <TabBar active={tab} onChange={setTab} counts={{ ...counts, all: clients.length + contacts.length }} P={P} />
 
         <Animated.View style={[s.list, { opacity: fadeAnim }]}>
           {tab === 'lapsed' && lapsedClients.length > 0 && (
@@ -1122,8 +1130,33 @@ export default function ProviderClienteleScreen({ navigation }: any) {
           ) : (
             <FlatList
               data={displayed}
-              keyExtractor={item => item.user_id}
-              renderItem={({ item }) => (
+              keyExtractor={item => 'user_id' in item ? item.user_id : item.email}
+              renderItem={({ item }) => 'email' in item ? (
+                <View style={[ccSt.wrap, { backgroundColor: P.surface }]}>
+                  <View style={ccSt.info}>
+                    <Text style={[ccSt.name, { color: P.text }]}>{item.name}</Text>
+                    <Text style={[ccSt.meta, { color: P.sub }]}>{item.email} · {item.phone}</Text>
+                    <Text style={[ccSt.meta, { color: P.sub }]}>Saved contact · No bookings yet</Text>
+                  </View>
+                  <TouchableOpacity
+                    accessibilityLabel={`Remove ${item.name} from Clientele`}
+                    hitSlop={12}
+                    onPress={() => showConfirm('Remove contact?', item.name, [
+                      { text: 'Cancel', style: 'cancel' },
+                      { text: 'Remove', style: 'destructive', onPress: async () => {
+                        try {
+                          await removeClientContact(providerId, item.email);
+                          setContacts(rows => rows.filter(row => row.email !== item.email));
+                        } catch {
+                          showToast("Couldn't remove contact.", 'error');
+                        }
+                      } },
+                    ])}
+                  >
+                    <Ionicons name="trash-outline" size={20} color={P.sub} />
+                  </TouchableOpacity>
+                </View>
+              ) : (
                 <ClientCard
                   member={item}
                   lapsed={tab === 'lapsed' || daysSince(item.last_booking_date) > 60}

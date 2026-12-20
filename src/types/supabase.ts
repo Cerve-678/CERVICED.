@@ -4413,6 +4413,30 @@ export type Database = {
           },
         ]
       }
+      manual_booking_collection: {
+        Row: { booking_id: string; collection: string }
+        Insert: { booking_id: string; collection: string }
+        Update: { booking_id?: string; collection?: string }
+        Relationships: [{
+          foreignKeyName: "manual_booking_collection_booking_id_fkey"
+          columns: ["booking_id"]
+          isOneToOne: true
+          referencedRelation: "bookings"
+          referencedColumns: ["id"]
+        }]
+      }
+      provider_client_contacts: {
+        Row: { provider_id: string; name: string; email: string; phone: string }
+        Insert: { provider_id: string; name: string; email: string; phone: string }
+        Update: { provider_id?: string; name?: string; email?: string; phone?: string }
+        Relationships: [{
+          foreignKeyName: "provider_client_contacts_provider_id_fkey"
+          columns: ["provider_id"]
+          isOneToOne: false
+          referencedRelation: "providers"
+          referencedColumns: ["id"]
+        }]
+      }
       providers: {
         Row: {
           about_text: string | null
@@ -5055,6 +5079,12 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      discovery_actions: {
+        Row: { id: number; actor: string; term: string; provider_id: string | null; revised_to: string | null; happened_at: string }
+        Insert: { term: string; provider_id?: string; revised_to?: string }
+        Update: never
+        Relationships: []
       }
       search_events: {
         Row: {
@@ -7296,6 +7326,21 @@ export type Database = {
         Args: { p_booking_id: string | null }
         Returns: undefined
       }
+      provider_book_with_collection: {
+        Args: {
+          p_collection: string
+          p_add_on_ids: string[] | null
+          p_booking_date: string | null
+          p_booking_time: string | null
+          p_client_user_id: string | null
+          p_extra_minutes: number | null
+          p_notes: string | null
+          p_override_scheduling: boolean | null
+          p_safety_ack: boolean | null
+          p_service_id: string | null
+        }
+        Returns: string
+      }
       provider_create_manual_booking: {
         Args: {
           p_add_on_ids?: string[] | null
@@ -7606,6 +7651,10 @@ export type Database = {
         }[]
       }
       search_rewrite_query: { Args: { p_query: string | null }; Returns: string[] }
+      search_discovery: {
+        Args: { p_terms: string[]; p_locations: string[]; p_category: string | null; p_ceiling: number | null }
+        Returns: { provider_id: string; match_kind: string; match_label: string | null; amount: number | null; boost: boolean }[]
+      }
       search_services_ranked: {
         Args: {
           p_category?: string | null

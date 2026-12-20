@@ -60,6 +60,10 @@
       "favicon": "./assets/icon.png"
     },
     "plugins": [
+      ["expo-speech-recognition", {
+        "microphonePermission": "Allow CERVICED to hear your spoken search when you tap the microphone.",
+        "speechRecognitionPermission": "Turn your spoken search into text to find treatments and businesses."
+      }],
       "expo-video",
       "expo-font",
       [

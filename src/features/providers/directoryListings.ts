@@ -137,18 +137,20 @@ export function listingLocationRank(location: string, terms: ListingQueryTerms):
  * the provider's service rank and favours bookable results on ties. */
 export function mergeSearchListings<T extends {
   name: string; listingInstagram?: string | null; listingRelevance?: number; providerId?: string;
+  discoveryHit?: { match_kind:string; boost:boolean } | undefined;
 }>(
   providers: T[], listings: T[], terms: ListingQueryTerms | null, serviceMatches = new Set<string>(),
 ): T[] {
-  if (!listings.length) return providers;
+  if (!listings.length && !providers.some(card=>card.discoveryHit)) return providers;
   if (!terms?.compact) return [...providers, ...listings];
   const ranked = [...providers, ...listings].map(card => {
     const tier = Math.max(nameMatchTier(card.name, terms.compact),
       nameMatchTier(card.listingInstagram ?? '', terms.compact));
-    const evidence = card.listingRelevance ?? (card.providerId && serviceMatches.has(card.providerId) ? 40 : 0);
+    const evidence = card.listingRelevance ?? (card.discoveryHit?.match_kind === 'alias' ? 55
+      : card.discoveryHit || (card.providerId && serviceMatches.has(card.providerId)) ? 40 : 0);
     return { card, rank: tier ? 3 + tier : evidence >= 50 ? 3 : evidence >= 40 ? 2 : evidence >= 30 ? 1 : 0 };
   });
-  return ranked.sort((a, b) => b.rank - a.rank).map(item => item.card);
+  return ranked.sort((a, b) => b.rank - a.rank || Number(!!b.card.discoveryHit?.boost) - Number(!!a.card.discoveryHit?.boost)).map(item => item.card);
 }
 
 /** The import's wording for things Search's Speciality chips name another

@@ -266,6 +266,19 @@ export function understand(
     };
   }
 
+  // Creation requests can also name the Clientele destination.
+  if (hat === "provider") {
+    const createBooking = /\b(?:(?:add|make|create|schedule) (?:an? )?(?:new )?(?:booking|appointment)|book (?:in )?(?:a |my )?(?:new )?client)\b/i.test(message);
+    const createContact = /\b(?:add|save|register|create) (?:a |my )?(?:new )?(?:client|cleint|customer)\b/i.test(message)
+      && !/\b(?:booking|appointment|waitlist|calendar|diary)\b/i.test(message);
+    if (createBooking || createContact) {
+      return {
+        capabilityId: createBooking ? "pv.add_booking" : "pv.add_client",
+        entities, confidence: "high", score: 1, alternatives: [], rawMessage: message,
+      };
+    }
+  }
+
   // An explicit request to FIND or CHANGE a control is different from a
   // question about its current value ("what are my hours?").
   // Asked in the client hat, the same kind of ask finds a page or setting.

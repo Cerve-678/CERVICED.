@@ -14,13 +14,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SafeAreaView } from '../../components/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useNavigation } from '@react-navigation/native';
+import type { ManualBookingDraft } from "../../services/becca/manualBooking";
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppDialog } from '../../components/AppDialog';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   getMyProviderProfile,
   getMyProviderServices,
   getProviderClientele,
+  getUnbookedContacts,
+  type ClientContact,
   getProviderBookings,
   getProviderBlockedDates,
   getProviderAvailabilityWindows,
@@ -94,6 +97,8 @@ function timeToMinutes(t: string): number {
 }
 export default function AddBookingScreen() {
   const navigation = useNavigation();
+  const draft = useRoute().params as ManualBookingDraft | undefined;
+  const [collection, setCollection] = useState(draft?.collection);
   const { showToast, showConfirm, DialogHost } = useAppDialog();
   const { t, tp } = useTranslation();
   const { isDarkMode } = useTheme();
@@ -105,6 +110,7 @@ export default function AddBookingScreen() {
   // Provider-added appointment: one of the provider's clients (clientId), or
   // someone new to CERVICED (newClient). Someone new gets a website-style
   // account from provider-add-client-booking, never a made-up user id.
+  const [contacts, setContacts] = useState<ClientContact[]>([]);
   const [clients, setClients] = useState<ClienteleMember[]>([]);
   const [services, setServices] = useState<DbService[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
@@ -132,8 +138,8 @@ export default function AddBookingScreen() {
   // is_pregnancy_safe=false — provider_create_manual_booking rejects the
   // insert without it. Resets whenever the service changes (see pickService).
   const [safetyAcknowledged, setSafetyAcknowledged] = useState(false);
-  const [date, setDate] = useState(new Date());
-  const [time, setTime] = useState(() => { const d = new Date(); d.setHours(9, 0, 0, 0); return d; });
+  const [date, setDate] = useState(() => draft?.date ? new Date(draft.date + 'T12:00:00') : new Date());
+  const [time, setTime] = useState(() => new Date(dateToYMD(date) + 'T' + (draft?.time ?? '09:00') + ':00'));
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [notes, setNotes] = useState('');
@@ -149,7 +155,7 @@ export default function AddBookingScreen() {
   const [phase, setPhase] = useState<'details' | 'confirm'>('details');
   // 'slots' = pick from real availability; 'custom' = free time picker (can
   // land on an already-booked time, flagged as a conflict below).
-  const [whenMode, setWhenMode] = useState<'slots' | 'custom'>('slots');
+  const [whenMode, setWhenMode] = useState<'slots' | 'custom'>(draft?.time ? 'custom' : 'slots');
   // The provider's own active bookings, used to detect whether a custom time
   // collides with an existing appointment (busy-span RPC hides booking ids, so
   // we read our own bookings directly to know WHICH booking to offer to move).
@@ -172,6 +178,7 @@ export default function AddBookingScreen() {
         getProviderBookings(),
       ]);
       setClients(c);
+      setContacts(profile ? await getUnbookedContacts(profile.id, c).catch(() => []) : []);
       setServices(s);
       setProviderId(profile?.id ?? null);
       setProviderBufferMins(profile?.buffer_mins ?? 0);
@@ -255,6 +262,7 @@ export default function AddBookingScreen() {
     if (newClient) setAddingNew(true);
     setNewClient(null);
     setClientId(null);
+    setCollection(undefined);
   }
   const selectedService = services.find(s => s.id === serviceId) ?? null;
   const serviceAddOns = selectedService?.add_ons ?? [];
@@ -374,6 +382,9 @@ export default function AddBookingScreen() {
   // blocked-date/conflict cases below.
   const isOutsideWorkingHours = selectedService && !isBlockedDate && !fitsWorkingHours;
 
+  const filteredContacts = contacts.filter(contact =>
+    [contact.name, contact.email, contact.phone].some(value =>
+      value.toLowerCase().includes(clientSearch.trim().toLowerCase())));
   const filteredClients = clientSearch.trim()
     ? clients.filter(c =>
         c.customer_name.toLowerCase().includes(clientSearch.trim().toLowerCase()) ||
@@ -425,7 +436,7 @@ export default function AddBookingScreen() {
   // through, override or not.
   const canContinue = hasClient && !!serviceId && !conflictBooking && !bufferClash && !isTimeAlreadyPassed && selectedSlotIsValid;
   // Gates the Confirm phase's final "Add Booking" submit.
-  const canSubmit = canContinue && (!safetyRequired || safetyAcknowledged);
+  const canSubmit = !!collection && canContinue && (!safetyRequired || safetyAcknowledged);
 
   // What to tell the provider about a buffer clash, here and if the DB is
   // the one that catches it (23P01 from bookings_no_overlap).
@@ -477,9 +488,11 @@ export default function AddBookingScreen() {
   const OVERRIDABLE_PATTERN = /outside this provider's booking window|unavailable on this date|minimum notice/i;
 
   async function submitBooking(overrideScheduling: boolean) {
+    if (!collection) return;
     setCreating(true);
     try {
       const booking = {
+        collection,
         serviceId: serviceId!,
         bookingDate: dateToYMD(date),
         bookingTime: hhmmss(time),
@@ -699,7 +712,7 @@ export default function AddBookingScreen() {
                       <Text style={[s.choiceMeta, { color: P.sub }]}>{t('providerBookings.add.new.hint')}</Text>
                     </View>
                   </TouchableOpacity>
-                  {clients.length === 0 ? (
+                  {clients.length + contacts.length === 0 ? (
                     <Text style={[s.empty, { color: P.sub }]}>{t('providerBookings.add.noClients')}</Text>
                   ) : (
                   <>
@@ -710,7 +723,22 @@ export default function AddBookingScreen() {
                       <TouchableOpacity onPress={() => setClientSearch('')}><Ionicons name="close-circle" size={16} color={P.sub} /></TouchableOpacity>
                     )}
                   </View>
-                  {filteredClients.length === 0 ? (
+                  {filteredContacts.map(contact => (
+                    <TouchableOpacity key={contact.email} style={[s.choice, { backgroundColor: P.surface, borderColor: P.border }]}
+                      onPress={() => {
+                        setNewName(contact.name);
+                        setNewEmail(contact.email);
+                        setNewPhone(contact.phone);
+                        setClientSearch('');
+                        setAddingNew(true);
+                      }}>
+                      <View>
+                        <Text style={[s.choiceTitle, { color: P.text }]}>{contact.name}</Text>
+                        <Text style={[s.choiceMeta, { color: P.sub }]}>{contact.email} · Saved contact</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                  {filteredClients.length + filteredContacts.length === 0 ? (
                     <Text style={[s.empty, { color: P.sub }]}>{t('providerBookings.add.noClientsMatch', { query: clientSearch.trim() })}</Text>
                   ) : filteredClients.map(client => (
                     <TouchableOpacity key={client.user_id} onPress={() => { setClientId(client.user_id); setClientSearch(''); }} style={[s.choice, { backgroundColor: P.surface, borderColor: P.border }]}>
@@ -1061,6 +1089,17 @@ export default function AddBookingScreen() {
                   )}
                 </View>
               </View>
+
+              <Text style={[s.label, { color: P.text }]}>Have you already collected payment?</Text>
+              <Text style={[s.choiceMeta, { color: P.sub }]}>For your records only. This won’t charge the client or change payouts.</Text>
+              {([['full', 'Yes, in full'], ['partial', 'Part payment'], ['none', 'Not yet']] as const).map(([value, label]) => (
+                <TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{ checked: collection === value }}
+                  onPress={() => setCollection(value)}
+                  style={[s.choice, { backgroundColor: P.surface, borderColor: collection === value ? P.accent : P.border }]}>
+                  <Text style={[s.choiceTitle, { color: P.text }]}>{label}</Text>
+                  <Ionicons name={collection === value ? 'radio-button-on' : 'radio-button-off'} size={20} color={collection === value ? P.accent : P.sub} />
+                </TouchableOpacity>
+              ))}
 
               {safetyRequired && (
                 <>

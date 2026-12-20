@@ -11,6 +11,8 @@
 //    scoped queries in databaseService. No cross-provider reads.
 
 import {
+  addClientContact,
+  getUnbookedContacts,
   countProviderBookingsOnDate,
   countProviderServices,
   getMyFollowerCount,
@@ -45,6 +47,8 @@ import {
 } from "../../../utils/dateUtils";
 import type { Capability, CapabilityResult } from "../types";
 import { navChip, askChip, dayLabel, money, oneOf } from "./shared";
+import { bookingReply } from "../manualBooking";
+import { parseClientContact } from "../clientContact";
 import { providerDestination } from "../providerNavigation";
 import { AvailabilityService } from "../../AvailabilityService";
 import { spreadTimes, type RescheduleSlotDay } from "../../../features/bookings/suggestedRescheduleSlots";
@@ -414,6 +418,43 @@ const waitlist: Capability = {
   },
 };
 
+const addClient: Capability = {
+  id: "pv.add_client",
+  hat: "provider",
+  describe: "Save a new client in Clientele before their first booking",
+  thinking: ["Checking the client details…"],
+  phrases: [
+    "add a client", "add client", "add a new client", "add new client", "add a cleint",
+    "save a client", "create a client", "add a customer", "add to my client list",
+  ],
+  excludeWhen: /\b(?:bookings?|appointments?|waitlist|calendar|diary)\b/i,
+  async run({ verbatimMessage, userId }) {
+    const contact = parseClientContact(verbatimMessage);
+    if (!contact) return {
+      text: "Send the client's name, email and mobile number together, like this\n\nAlex Smith, alex@example.com, 07700 900123\n\nI'll ask you to check the details before saving.",
+    };
+    const provider = await getMyProviderProfile();
+    if (!userId || !provider || provider.user_id !== userId) {
+      return { text: "I couldn't verify your provider profile. Please sign in again." };
+    }
+    return {
+      text: `Save **${contact.name}** to Clientele?\n\n${contact.email}\n${contact.phone}\n\nThis only saves a private contact. No appointment, account or invitation will be created.`,
+      pendingAction: {
+        id: `add-client-${Date.now()}`,
+        describe: "Save this contact to Clientele",
+        confirmLabel: "Save client",
+        async run() {
+          const saved = await addClientContact(provider.id, contact);
+          return {
+            text: saved ? `Saved **${contact.name}** to Clientele.` : "That email is already in Clientele. I left the existing details unchanged.",
+            suggestions: [navChip("clients", "Open Clientele", "clients"), askChip("book", "Add a booking", "Add a booking")],
+          };
+        },
+      },
+    };
+  },
+};
+
 const clientele: Capability = {
   id: "pv.clients",
   hat: "provider",
@@ -426,27 +467,20 @@ const clientele: Capability = {
     "best clients", "top clients", "most loyal",
   ],
   async run(): Promise<CapabilityResult> {
-    const members = await getProviderClientele();
-    if (members.length === 0) {
-      return {
-        text: "You haven't got any clients on record yet — they'll appear here after their first booking.",
-        suggestions: [
-          askChip("reach", "How's my reach?", "How many followers have I got?"),
-          askChip("reviews", "What are people saying?", "What are clients saying?"),
-          navChip("services", "Check my services", "services"),
-        ],
-      };
-    }
+    const [members, provider] = await Promise.all([getProviderClientele(), getMyProviderProfile()]);
+    const contacts = provider ? await getUnbookedContacts(provider.id, members) : [];
+    const count = members.length + contacts.length;
+    if (!count) return {
+      text: "You haven't got any clients on record yet. You can save a client before their first booking.",
+      suggestions: [askChip("add-client", "Add a client", "Add a client")],
+    };
     return {
-      text: oneOf(
-        `You've got ${members.length} client${members.length !== 1 ? "s" : ""} on record.`,
-        `${members.length} client${members.length !== 1 ? "s have" : " has"} booked with you so far.`,
-      ),
-      headline: { value: String(members.length), label: `client${members.length !== 1 ? "s" : ""} on record` },
+      text: `You've got ${count} client${count !== 1 ? "s" : ""} on record.`,
+      headline: { value: String(count), label: `client${count !== 1 ? "s" : ""} on record` },
       work: ["Opened your client list"],
       suggestions: [
         askChip("lapsed", "Who hasn't been back?", "Who hasn't been back in a while?"),
-        askChip("forms", "Anyone missing a form?", "Who hasn't filled their form in?"),
+        askChip("add-client", "Add a client", "Add a client"),
         askChip("waitlist", "Anyone on my waitlist?", "Who's on my waitlist?"),
         navChip("clients", "Open Clientele", "clients"),
       ],
@@ -1897,21 +1931,12 @@ const addBooking: Capability = {
   describe: "Add a booking myself, like a walk-in",
   thinking: ["Opening Add Booking…"],
   phrases: [
-    "add a booking", "add booking", "add an appointment", "new booking for", "manual booking",
+    "add a booking", "add booking", "add a booking for a client", "add a booking for", "book a new client", "add an appointment", "new booking for", "manual booking",
     "book a client in", "book in a client", "book someone in", "book a client", "book them in",
     "walk in", "walk-in", "walkin",
   ],
-  async run({ rawMessage }): Promise<CapabilityResult> {
-    const walkIn = /\bwalk[ -]?ins?\b/i.test(rawMessage);
-    return {
-      text:
-        "## Add a booking\nTap below to book someone in yourself, like a walk-in." +
-        (walkIn ? "\n\nWant clients to know you take walk-ins? Turn on **Walk-ins welcome** in your settings." : ""),
-      suggestions: [
-        navChip("addBooking", "Add a booking", "addBooking"),
-        ...(walkIn ? [navChip("walk-ins", "Walk-ins setting", "bookingRules")] : []),
-      ],
-    };
+  async run({ rawMessage, now }) {
+    return bookingReply(rawMessage, now)!;
   },
 };
 
@@ -1996,6 +2021,7 @@ export const PROVIDER_CAPABILITIES: Capability[] = [
   // Before `clientele`: "who hasn't been back" is a specific question that
   // would otherwise fall through to the generic client-count answer.
   lapsedClients,
+  addClient,
   clientele,
   inbox,
   providerNotifications,
