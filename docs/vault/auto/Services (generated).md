@@ -110,7 +110,7 @@ _no named exports_
 `getBookingAddressReleasedAt` · `getClientBookingsForAddressShare` · `getMyLastClientAddress` · `getMyProviderFullAddress` · `getProviderAddressPolicy` · `getProviderAddressPolicyByDisplayName` · `getPublicProviderAddress` · `hasMyProviderGoLiveAddress` · `releaseBookingAddress` · `setBookingClientAddress` · `setMyProviderFullAddress`
 
 ### `src/services/database/adminMoney.ts`
-`adminAddAccountDetails` · `adminCreateAccount` · `adminDeclineRefundRequest` · `adminOpenBlankAccount` · `adminRetryPayout` · `adminStartBlankProvider` · `applyCancellationRefund` · `assignBankDispute` · `BLANK_ACCOUNT_EMAIL_DOMAIN` · `completeMyBlankProviderDetails` · `getAdminBankDisputes` · `getAdminDashboardOverview` · `getAdminMoneyOverview` · `getProviderRefundState` · `getRefundRequestsForBooking` · `isCervicedAdmin` · `listAdminCreatedAccounts` · `passRefundRequestToCerviced` · `requestBookingRefund`
+`adminAddAccountDetails` · `adminCreateAccount` · `adminDeclineRefundRequest` · `adminOpenBlankAccount` · `adminRetryPayout` · `adminStartBlankProvider` · `applyCancellationRefund` · `assignBankDispute` · `BLANK_ACCOUNT_EMAIL_DOMAIN` · `completeMyBlankProviderDetails` · `getAdminBankDisputes` · `getAdminDashboardOverview` · `getAdminLive` · `getAdminMoneyOverview` · `getProviderRefundState` · `getRefundRequestsForBooking` · `isCervicedAdmin` · `listAdminCreatedAccounts` · `passRefundRequestToCerviced` · `requestBookingRefund`
 
 ### `src/services/database/analytics.ts`
 `getAdminListingNudges` · `getListingNudgeCount` · `getMyLinkOnlyDashboardExtras` · `getMyProviderDailyStats` · `getMyProviderSaverCount` · `recordProviderStat` · `trackUserInteraction`
