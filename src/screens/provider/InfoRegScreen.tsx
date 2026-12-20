@@ -3972,10 +3972,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     // failure throws back into the editor, which stays open and says so.
     if (ownerId && isEditMode && user?.id) {
       const current = providerDataRef.current;
-      const list = upsertServiceInList(current.categories[currentCategory] || [], saved);
-      const position = list.findIndex(s => s.id === saved.id || (!!saved.dbId && s.dbId === saved.dbId));
       const result = await saveOneServiceToSupabase(
-        user.id, ownerId, current, currentCategory, Math.max(0, position), saved,
+        user.id, ownerId, current, currentCategory, saved,
       );
       saved = { ...saved, dbId: result.dbId, images: result.images };
       knownServiceIdsRef.current.add(result.dbId);
@@ -4536,7 +4534,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   }, [selectedCategory]);
 
   // Array order IS the stored order: saveProviderToSupabase writes each
-  // service's index as its sort_order, and that's what drives the order
+  // service's place in the whole menu as its sort_order (category order
+  // first, see menuPositions), and that's what drives the order
   // clients see. Rebuilt from the dragged key list rather than spliced, so the
   // result matches exactly what the drag showed.
   const handleSetServiceOrder = useCallback((categoryName: string, orderedIds: string[]) => {
