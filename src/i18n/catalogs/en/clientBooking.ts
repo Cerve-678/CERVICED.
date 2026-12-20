@@ -443,7 +443,7 @@ export const clientBooking = {
   "clientBooking.askFirst.title": "Before you book",
   "clientBooking.askFirst.intro": "{provider} asks these first, as they affect whether the treatment can go ahead.",
   "clientBooking.askFirst.stopTitle": "This one can't go ahead",
-  "clientBooking.askFirst.stopBody": "You can't go ahead with this booking as it doesn't meet the requirements.",
+  "clientBooking.askFirst.stopBody": "You can't go ahead with this booking as it doesn't meet {provider}'s requirements.",
   "clientBooking.askFirst.stopReason": "{provider} says: “{reason}”",
   "clientBooking.askFirst.stopChange": "If you tapped the wrong answer, change it above.",
   "clientBooking.askFirst.cantContinue": "You can't book this one",

@@ -1286,6 +1286,6 @@ Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
 - A booking can be refused on a health answer by the provider's own rule.
   A person (the provider) sets the rule in advance; whether that counts as an
   automated decision under UK GDPR is for a solicitor.
-- The stop line, "You can't go ahead with this booking as it doesn't meet the
-  requirements.", is the owner's wording; it doesn't say the requirements are
-  the provider's, so a client may read it as CERVICED refusing them.
+- The stop line names the provider (owner, 2026-12-20): "You can't go ahead
+  with this booking as it doesn't meet {provider}'s requirements.", so it
+  doesn't read as CERVICED refusing the client.

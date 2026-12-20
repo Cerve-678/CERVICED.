@@ -62,7 +62,7 @@ export function BeforeBookingQuestions({
               {tr('clientBooking.askFirst.stopReason', { provider: providerName, reason: stop.reason })}
             </Text>
           ) : (
-            <Text style={[styles.stopBody, { color: P.text }]}>{tr('clientBooking.askFirst.stopBody')}</Text>
+            <Text style={[styles.stopBody, { color: P.text }]}>{tr('clientBooking.askFirst.stopBody', { provider: providerName })}</Text>
           )}
           <Text style={[styles.stopBody, { color: P.sub }]}>{tr('clientBooking.askFirst.stopChange')}</Text>
         </View>
