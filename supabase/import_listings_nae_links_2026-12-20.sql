@@ -15,6 +15,8 @@
 --            LashArtisteUK (place, map point)
 --            melvacalashes (Chiswick -> Hounslow West, map point, hours, slot rule)
 --            prihairuk (hours)
+--            Aaliyah The GOAT (London -> E5, map point, hours, slot rule, logo)
+--            braidedbynicks (hours, logo, link to the whole menu)
 --            aesthetics bysj (place, map point, hours, slot rule, logo, Instagram)
 --   renamed: "Hair by Kele" -> "hairbykele"
 --            "Dreameus Studios" -> "hairbyshope" (last statement below)
@@ -524,6 +526,40 @@ DO $$ BEGIN
   IF (SELECT count(*) FROM public.listing_services WHERE provider_id='d5c2f316-be4c-45f1-a488-248a07e4b849')<>12 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_menus m ON m.provider_id=p.id JOIN public.listing_details d ON d.provider_id=p.id
     WHERE p.id='d5c2f316-be4c-45f1-a488-248a07e4b849' AND p.is_active AND p.location_text='Dagenham, East London' AND p.latitude IS NOT NULL AND p.logo_url IS NOT NULL) THEN RAISE EXCEPTION 'GUARD'; END IF;
 END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- Aaliyah The GOAT
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- "Aaliyah The GOAT" was already listed as just "London"; its own booking page says E5, London.
+-- Hours, slot rule and logo are from the same page; the map point is the middle of E5.
+UPDATE public.providers SET location_text='East London (E5)', latitude=51.559273, longitude=-0.053566, logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/39dc1f28-10a8-5eb2-be79-17a042842090/directory/20261220-6e05e46b40ea.jpeg'
+ WHERE id='39dc1f28-10a8-5eb2-be79-17a042842090' AND is_claimed=false AND source='scraped' AND is_active AND location_text='London' AND latitude IS NULL AND logo_url IS NULL;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Tue–Fri 10am–5:30pm','Every other Sun 12:30pm–7pm'], 'Rolling, 2 weeks ahead', NULL, 'E5' FROM public.providers p WHERE p.id='39dc1f28-10a8-5eb2-be79-17a042842090' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='39dc1f28-10a8-5eb2-be79-17a042842090' AND p.is_active AND p.is_claimed=false AND p.location_text='East London (E5)' AND p.latitude=51.559273 AND p.logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/39dc1f28-10a8-5eb2-be79-17a042842090/directory/20261220-6e05e46b40ea.jpeg' AND d.postcode_district='E5' AND d.slot_release='Rolling, 2 weeks ahead') THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='39dc1f28-10a8-5eb2-be79-17a042842090/directory/20261220-6e05e46b40ea.jpeg') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- braidedbynicks
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- "braidedbynicks" was already listed; hours and emblem are from its own booking page, and its link
+-- now opens the whole menu instead of one category. No place: the page says both RM2 and Hackney Wick.
+UPDATE public.providers SET logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7/directory/20261220-8e8e723aedce.jpeg', external_booking_url='https://braidedbynicks.as.me/schedule/946e37a9', website='https://braidedbynicks.as.me/schedule/946e37a9'
+ WHERE id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND is_claimed=false AND source='scraped' AND is_active AND logo_url IS NULL AND external_booking_url='https://braidedbynicks.as.me/schedule/946e37a9/category/Bob%20boho%20braids%20%7C%20Armpit%20length';
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Mon–Fri 8am–7pm','Sat–Sun 8am–3pm'], NULL, NULL, NULL FROM public.providers p WHERE p.id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND p.is_active AND p.is_claimed=false AND p.external_booking_url='https://braidedbynicks.as.me/schedule/946e37a9' AND p.logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7/directory/20261220-8e8e723aedce.jpeg' AND cardinality(d.opening_hours)=2) THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7/directory/20261220-8e8e723aedce.jpeg') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
 COMMIT;
 
 -- ------------------------------------------------------------

@@ -61,11 +61,11 @@ Curated: [[Availability & Slots]] · **332 files**
 - `src/types/supabase.ts` _(50)_
 - `src/i18n/catalogs/en/discover.ts` _(49)_
 - `src/screens/client/CartScreen.tsx` _(45)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(43)_
 - `supabase/waitlist_holds.sql` _(43)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
 - `src/screens/provider/SchedulingScreen.tsx` _(40)_
 - `supabase/prevent_overlapping_bookings.sql` _(40)_
-- `supabase/import_listings_nae_links_2026-12-20.sql` _(38)_
 - `src/features/providers/AvailabilityCard.tsx` _(31)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(31)_
 - `supabase/add_providers_availability_rpc.sql` _(31)_
