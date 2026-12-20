@@ -5,7 +5,7 @@
 
 #generated
 
-**5767 functions** across **862 files**.
+**5768 functions** across **862 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -445,7 +445,7 @@
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StickerPolicies.tsx` — inkOn · **stickerColours** · **StickerPolicies**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
-- `TonalHero.tsx` — fitSize · go · kickerWords · lower · onGiantLayout · onPhotoLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalGiantType** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalTitle**
+- `TonalHero.tsx` — fitSize · go · kickerWords · lower · onGiantLayout · onLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalGiantType** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalTitle** · TonalTopPhotos
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `useGlazeNextFree.ts` — **forgetGlazeNextFree** · **glazeFeatured** · **glazeImageUri** · **glazeNextFree** · **glazeWhen** · **useGlazeNextFree**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**

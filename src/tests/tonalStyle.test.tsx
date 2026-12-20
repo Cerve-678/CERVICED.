@@ -1,5 +1,6 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { FlatList } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
@@ -8,6 +9,8 @@ import { styleBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, WEB_HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
 import { TonalPhotoPager } from '../features/providers/page/ProviderPageServices';
 import {
+  TONAL_PHOTO_HOLD_MS,
+  TONAL_PHOTO_SETTLE_MS,
   TONAL_RADIUS,
   TonalAbout,
   TonalFoot,
@@ -99,6 +102,56 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
     expect(onBookNow).toHaveBeenCalled();
     const linkOnly = render(<TonalHero name="Amara" kicker="" location="" accent="#67645E" page="#FFFFFF" photoUris={[]} tick={null} details={null} />);
     expect(linkOnly.queryByText('BOOK NOW')).toBeNull();
+  });
+
+  it('goes through the top photos by itself, round to the first, and waits while a finger is on them (owner, 2026-12-20)', () => {
+    jest.useFakeTimers();
+    const scrollTo = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => {});
+    try {
+      const onOpenPhoto = jest.fn();
+      const top = render(
+        <TonalHero name="Amara" kicker="" location="" accent="#67645E" page="#FFFFFF" photoUris={['a.jpg', 'b.jpg']} onOpenPhoto={onOpenPhoto} tick={null} details={null} />,
+      );
+      fireEvent(top.UNSAFE_root.find(node => typeof node.type === 'string' && !!node.props['onLayout']), 'layout', { nativeEvent: { layout: { width: 300, height: 300 } } });
+      const photos = () => top.getByTestId('tonal-top-photos');
+      const wait = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
+      const scrolled = (x: number) => fireEvent(photos(), 'scroll', { nativeEvent: { contentOffset: { x, y: 0 }, contentSize: { width: 900, height: 300 }, layoutMeasurement: { width: 300, height: 300 } } });
+
+      expect(top.getByLabelText('1 / 2')).toBeTruthy();
+      wait(TONAL_PHOTO_HOLD_MS);
+      expect(scrollTo).toHaveBeenLastCalledWith({ offset: 300, animated: true });
+      scrolled(300);
+      expect(top.getByLabelText('2 / 2')).toBeTruthy();
+
+      // A finger on the photos holds them where they are.
+      scrollTo.mockClear();
+      fireEvent(photos(), 'scrollBeginDrag', { nativeEvent: {} });
+      wait(TONAL_PHOTO_HOLD_MS * 3);
+      expect(scrollTo).not.toHaveBeenCalled();
+      fireEvent(photos(), 'scrollEndDrag', { nativeEvent: {} });
+
+      // Past the last it slides on to a copy of the first, then swaps it for the real one.
+      wait(TONAL_PHOTO_HOLD_MS);
+      expect(scrollTo).toHaveBeenLastCalledWith({ offset: 600, animated: true });
+      scrolled(600);
+      expect(top.getByLabelText('1 / 2')).toBeTruthy();
+      const shown = top.getAllByLabelText('Amara featured work');
+      fireEvent.press(shown[shown.length - 1]!);
+      expect(onOpenPhoto).toHaveBeenLastCalledWith(0);
+      wait(TONAL_PHOTO_SETTLE_MS);
+      expect(scrollTo).toHaveBeenLastCalledWith({ offset: 0, animated: false });
+
+      // One photo has nowhere to go.
+      top.unmount();
+      scrollTo.mockClear();
+      const one = render(<TonalHero name="Amara" kicker="" location="" accent="#67645E" page="#FFFFFF" photoUris={['a.jpg']} tick={null} details={null} />);
+      fireEvent(one.UNSAFE_root.find(node => typeof node.type === 'string' && !!node.props['onLayout']), 'layout', { nativeEvent: { layout: { width: 300, height: 300 } } });
+      wait(TONAL_PHOTO_HOLD_MS * 2);
+      expect(scrollTo).not.toHaveBeenCalled();
+    } finally {
+      scrollTo.mockRestore();
+      jest.useRealTimers();
+    }
   });
 
   it('titles its sections in bold lowercase, read out as the plain title', () => {
