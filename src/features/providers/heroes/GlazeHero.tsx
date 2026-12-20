@@ -38,7 +38,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import Svg, { Defs, LinearGradient, Path, Stop, Text as SvgText, TSpan } from "react-native-svg";
+import Svg, { ClipPath, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText, TSpan } from "react-native-svg";
 import { PAGE_SECTION_TITLES, type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
@@ -181,6 +181,34 @@ export function GlazeWordmark({
   // On the website the spacing after the last letter counts towards the line's
   // middle, so the letters themselves are centred by moving on half of it.
   const middle = Platform.OS === "web" ? width / 2 + (GLAZE_SPACING.tracking * size) / 2 : width / 2;
+  // Safari slices the first and last letters flat when letters are filled with
+  // a gradient: it paints only inside the line's measured box, and these
+  // letters reach past it. So the website paints the gradient on a block the
+  // size of the whole drawing and shows it through the letters.
+  const throughLetters = Platform.OS === "web" && !solid;
+  const gradient = `url(#${id})`;
+  // The name is a heading, which browsers make bold. This font is already its
+  // heaviest cut, so they fattened it: the letters touched, and Safari's
+  // reached past the line's box. The app has no such default.
+  const ownWeight = Platform.OS === "web" ? { fontWeight: "normal" as const } : null;
+  const letters = (
+    <SvgText
+      x={middle}
+      y={Math.round(size * glazeWordAscent(text))}
+      textAnchor="middle"
+      fontFamily={GLAZE_NAME}
+      fontSize={size}
+      {...ownWeight}
+      letterSpacing={GLAZE_SPACING.tracking * size}
+      fill={solid ?? (throughLetters ? "#000" : gradient)}
+    >
+      {lines.map((line, index) => (
+        <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
+          {line}
+        </TSpan>
+      ))}
+    </SvgText>
+  );
   return (
     <Svg width={width} height={height} pointerEvents="none">
       {solid ? null : (
@@ -189,23 +217,12 @@ export function GlazeWordmark({
             <Stop offset="0" stopColor={top ?? "#000"} />
             <Stop offset="1" stopColor={foot ?? top ?? "#000"} />
           </LinearGradient>
+          {throughLetters ? <ClipPath id={`${id}-letters`}>{letters}</ClipPath> : null}
         </Defs>
       )}
-      <SvgText
-        x={middle}
-        y={Math.round(size * glazeWordAscent(text))}
-        textAnchor="middle"
-        fontFamily={GLAZE_NAME}
-        fontSize={size}
-        letterSpacing={GLAZE_SPACING.tracking * size}
-        fill={solid ?? `url(#${id})`}
-      >
-        {lines.map((line, index) => (
-          <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
-            {line}
-          </TSpan>
-        ))}
-      </SvgText>
+      {throughLetters ? (
+        <Rect x={0} y={0} width={width} height={height} fill={gradient} clipPath={`url(#${id}-letters)`} />
+      ) : letters}
     </Svg>
   );
 }
