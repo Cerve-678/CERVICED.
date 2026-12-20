@@ -50,6 +50,13 @@ describe('theme collections', () => {
     expect(collectionOf('creamteal')).toBe('atelier');
   });
 
+  it('has Forest & Pink fourth in Statement and Matcha & Ink last', () => {
+    // Owner, 2026-12-20: the two swapped places.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'statement').map(t => t.key)).toEqual([
+      'cobaltblush', 'cherrycocoa', 'cocoapink', 'forestpink', 'tangerinenavy', 'royalyellow', 'violetlime', 'marigoldblack', 'matchaink',
+    ]);
+  });
+
   it('puts every set in a collection the picker lists, with a content area that exists', () => {
     const collections = new Set(THEME_COLLECTIONS.map(c => c.key));
     const sheets = new Set(SHEET_OPTIONS.map(o => o.key));
