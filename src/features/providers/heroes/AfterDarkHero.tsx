@@ -10,10 +10,11 @@
 // darkened at the top and fading into the page at its foot, "WELCOME TO MY
 // PAGE" in small spaced capitals, the part of the name up to "by" in light
 // serif capitals ("LASHED BY") and the rest in a glowing script ("Nia
-// Grace"); with no "by", the whole name is in the script. Titles (heading
-// 'afterDarkPair') are a serif word beside a glowing script one ("BOOKING
-// Policy"). The About (flag `afterDarkPage`) is "INTRODUCING YOUR" and what
-// they do in the glowing script, beside two of their photos as taped prints.
+// Grace", in Mea Culpa); with no "by", the whole name is in the script.
+// Titles (heading 'afterDarkPair') are a serif word beside a glowing script
+// one ("BOOKING Policy"). The About (flag `afterDarkPage`) is "INTRODUCING
+// YOUR" and what they do in the glowing script, beside two of their photos as
+// taped prints.
 // Hours and contact are two columns split by a fine rule; policies
 // (policies 'afterDarkGrid') are two across, split by fine rules, each with
 // its icon in a fine circle, over one of their photos faded into the page;
@@ -35,7 +36,8 @@ import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 
 export const AFTER_DARK_SERIF = "CormorantGaramond-Light";
-export const AFTER_DARK_SCRIPT = "Allura-Regular";
+// Mea Culpa, for its big looping capitals (owner, 2026-12-20; it was Allura).
+export const AFTER_DARK_SCRIPT = "MeaCulpa-Regular";
 export const AFTER_DARK_SMALL = "Jost-Regular";
 export const AFTER_DARK_SMALL_MEDIUM = "Jost-Medium";
 
@@ -101,7 +103,10 @@ export function afterDarkTrade(kicker: string): string {
   return tr("discover.page.afterDarkTrade", { trade: one.charAt(0).toUpperCase() + one.slice(1).toLowerCase() });
 }
 
-// Allura's letters are about 0.4 of their size across, on average.
+// Mea Culpa's letters are about 0.38 of their size across, on average (0.26 in
+// "hairbyfifi", 0.43 in "Tiana"); 0.4 keeps a long name on its lines. Its
+// capitals stand 0.8 of the size, where Allura's stood 0.6, but their loops
+// are given room by withScriptRoom, so the sizes stayed as they were.
 const SCRIPT_ADVANCE = 0.4;
 // Cormorant's light capitals, spaced, about 0.72.
 const SERIF_ADVANCE = 0.72;
@@ -133,8 +138,10 @@ function glowShadow(colour: string, radius: number): TextStyle {
 /** Script words with a double glow: a wide soft one behind a tight one, as
  *  the mockup's layered shadows. */
 function GlowWords({ text, style, glow }: { text: string; style: StyleProp<TextStyle>; glow: string }) {
+  // Shrinks to the line, so a long name wraps instead of running off both
+  // sides (the website drew "Faiesha Mohammed Beauty Studio" on one line).
   return (
-    <View>
+    <View style={styles.glowWrap}>
       {glow !== "transparent" ? (
         <Text style={[style, styles.glowBehind, glowShadow(glow, 22)]} accessibilityElementsHidden importantForAccessibility="no">
           {text}
@@ -449,6 +456,7 @@ const styles = StyleSheet.create({
   lead: { marginTop: 10, fontFamily: AFTER_DARK_SERIF, textAlign: "center" },
   scriptRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6 },
   script: { paddingHorizontal: 8, textAlign: "center" },
+  glowWrap: { flexShrink: 1 },
   glowBehind: { position: "absolute", left: 0, right: 0, top: 0 },
   details: { paddingHorizontal: 18, paddingTop: 10, alignItems: "center" },
   title: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, marginBottom: 18 },
