@@ -102,7 +102,7 @@ function FormToFill({ bookingId, linkKey, providerName, form, colours, onSent }:
   }, [form, answers, signature, consent, bookingId, linkKey, providerName, onSent]);
 
   return (
-    <View>
+    <View style={styles.form}>
       <View style={styles.intro}>
         <Text style={[styles.title, { color: colours.text }]} accessibilityRole="header">{form.title}</Text>
         {dueBy ? <Text style={[styles.small, { color: colours.text }]}>Please fill it in by {dueBy}.</Text> : null}
@@ -113,14 +113,14 @@ function FormToFill({ bookingId, linkKey, providerName, form, colours, onSent }:
           question={question}
           index={index}
           value={answers[question.id] ?? ''}
-          onChange={value => setAnswers(prev => ({ ...prev, [question.id]: value }))}
+          onChange={value => { setError(null); setAnswers(prev => ({ ...prev, [question.id]: value })); }}
           P={P}
         />
       ))}
       {form.requiresSignature ? (
-        <FormSignature number={form.questions.length + 1} value={signature} onChange={setSignature} P={P} />
+        <FormSignature number={form.questions.length + 1} value={signature} onChange={value => { setError(null); setSignature(value); }} P={P} />
       ) : null}
-      <FormConsent providerName={providerName} value={consent} onChange={setConsent} P={P} />
+      <FormConsent providerName={providerName} value={consent} onChange={value => { setError(null); setConsent(value); }} P={P} />
       {error ? <Text style={[styles.error, { color: colours.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
       <TouchableOpacity
         onPress={() => void send()}
@@ -139,6 +139,7 @@ function FormToFill({ bookingId, linkKey, providerName, form, colours, onSent }:
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, padding: 18, gap: 10 },
+  form: { paddingBottom: 12 },
   intro: { gap: 4, paddingTop: 8, paddingBottom: 14 },
   title: { fontFamily: 'BakbakOne-Regular', fontSize: 18 },
   small: { fontFamily: 'Jura-VariableFont_wght', fontSize: 14, lineHeight: 21 },

@@ -52,6 +52,7 @@ it('asks for the answer, then the tick, then sends both', async () => {
   expect(mockSend).not.toHaveBeenCalled();
 
   fireEvent.press(screen.getByText("I'm happy for Amara to use my answers, including anything about my health, for this appointment."));
+  expect(screen.queryByText(/^Tick the box/)).toBeNull();
   fireEvent.press(screen.getByText('Send my answers'));
   await waitFor(() => expect(screen.onSent).toHaveBeenCalledWith('Sent. Amara has your answers.'));
   expect(mockSend).toHaveBeenCalledWith('b1', 'k', { formId: 'f1', answers: { a: 'No' }, signature: undefined, consent: true });
