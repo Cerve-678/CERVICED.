@@ -18,8 +18,12 @@
 // the provider's release setting, the fixed reminder timing, the client's
 // reminder switch, group bookings and the reminder throttle.
 //
+// Every call is written down in notification_emails (sent, skipped and why,
+// or failed and why, with Resend's id), as the confirmation email keeps
+// confirmation_email_sent_at on the booking.
+//
 // CALLER: the service role only, as send-booking-confirmation.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   addressSharedEmail,
   appointmentReminderEmail,
@@ -37,6 +41,7 @@ import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { EMAILED_REMINDER_TIMING, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
 import { serveWithReporting } from '../_shared/serveWithReporting.ts';
 import { reportError } from '../_shared/reportError.ts';
+import { outcomeOf, type SendReply } from '../_shared/notificationEmailOutcome.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -79,22 +84,39 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+/** What the record needs to know about the notification, filled in by
+ *  handle() as soon as it has read the row. */
+type Subject = { bookingId: string | null; type: string | null };
+
 serveWithReporting('send-booking-update-email', async (req) => {
+  if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
+    return json({ error: 'This endpoint is called by the database only.' }, 403);
+  }
+  let notificationId: unknown;
   try {
-    if (!(await isServiceRoleRequest(req.headers.get('Authorization')))) {
-      return json({ error: 'This endpoint is called by the database only.' }, 403);
-    }
-    const { notificationId } = await req.json();
-    if (!notificationId) return json({ error: 'Missing notificationId.' }, 400);
+    ({ notificationId } = await req.json());
+  } catch {
+    return json({ error: 'Body must be JSON.' }, 400);
+  }
+  if (typeof notificationId !== 'string' || !notificationId) return json({ error: 'Missing notificationId.' }, 400);
 
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, SERVICE_ROLE_KEY);
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, SERVICE_ROLE_KEY);
+  const subject: Subject = { bookingId: null, type: null };
+  const res = await handle(supabase, notificationId, subject);
+  await recordOutcome(supabase, notificationId, subject, res);
+  return res;
+});
 
+async function handle(supabase: SupabaseClient, notificationId: string, subject: Subject): Promise<Response> {
+  try {
     const { data: notification, error: notificationError } = await supabase
       .from('notifications')
       .select('id, type, booking_id, user_id, metadata, created_at')
       .eq('id', notificationId)
       .maybeSingle();
     if (notificationError) throw notificationError;
+    subject.bookingId = notification?.booking_id ?? null;
+    subject.type = notification?.type ?? null;
     if (!notification?.booking_id) return json({ skipped: 'no booking' });
     if (!(EMAILED_TYPES as readonly string[]).includes(notification.type)) {
       return json({ skipped: `not an emailed type: ${notification.type}` });
@@ -260,16 +282,22 @@ serveWithReporting('send-booking-update-email', async (req) => {
       if (claimError) throw claimError;
       if (!packs || packs.length === 0) return json({ skipped: 'no unsent info pack' });
       let sent = 0;
+      const resendIds: string[] = [];
       for (const pack of packs) {
         const mail = infoPackEmail({ ...common, title: pack.title ?? '', content: pack.content ?? '', manageUrl });
         const res = await send(booking.customer_email, { ...mail, idempotencyKey: `info-pack-${pack.id}` }, type);
-        if (res.status === 200) { sent += 1; continue; }
+        if (res.status === 200) {
+          sent += 1;
+          const { resendId } = await res.json() as { resendId?: string | null };
+          if (resendId) resendIds.push(resendId);
+          continue;
+        }
         // Not sent: release it so the next notification can try again.
         const { error: releaseError } = await supabase
           .from('booking_info_packs').update({ emailed_at: null }).eq('id', pack.id);
         if (releaseError) reportError(`[booking-update-email] releasing info pack ${pack.id} failed: ${releaseError.message}`);
       }
-      return json({ sent, type });
+      return json({ sent, failed: packs.length - sent, type, resendIds });
     }
 
     const [
@@ -344,7 +372,7 @@ serveWithReporting('send-booking-update-email', async (req) => {
     reportError(`[booking-update-email] unhandled: ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
-});
+}
 
 async function send(to: string, mail: Mail, type: EmailedType): Promise<Response> {
   const res = await fetch('https://api.resend.com/emails', {
@@ -357,8 +385,69 @@ async function send(to: string, mail: Mail, type: EmailedType): Promise<Response
     body: JSON.stringify({ from: FROM_EMAIL, to, subject: mail.subject, html: mail.html }),
   });
   if (!res.ok) {
-    reportError(`[booking-update-email] ${type} ${mail.idempotencyKey} failed: ${await res.text()}`);
-    return json({ error: 'Send failed.' }, 502);
+    const reason = `Resend ${res.status}: ${await res.text()}`;
+    reportError(`[booking-update-email] ${type} ${mail.idempotencyKey} failed: ${reason}`);
+    return json({ error: 'Send failed.', reason }, 502);
   }
-  return json({ sent: true, type });
+  const accepted = await res.json().catch(() => null) as { id?: unknown } | null;
+  const resendId = typeof accepted?.id === 'string' ? accepted.id : null;
+  return json({ sent: true, type, resendId });
+}
+
+/** Writes down what happened to this notification's email. Never throws and
+ *  never changes the answer: a record that can't be written is reported, and
+ *  the email (sent or not) stands. A "sent" row is never replaced: a second
+ *  call for the same notification (an Info Pack already claimed, a trigger
+ *  fired twice) skips, and must not hide that the email went. */
+async function recordOutcome(supabase: SupabaseClient, notificationId: string, subject: Subject, res: Response) {
+  try {
+    const body = await res.clone().json().catch(() => null) as SendReply | null;
+    const { outcome, detail, resendId } = outcomeOf(res.status, body);
+    const row = {
+      notification_id: notificationId,
+      booking_id: subject.bookingId,
+      type: (subject.type ?? 'unknown').slice(0, 60),
+      outcome,
+      detail: detail ? detail.slice(0, 500) : null,
+      resend_id: resendId ? resendId.slice(0, 100) : null,
+      recorded_at: new Date().toISOString(),
+    };
+    let error = await writeRecord(supabase, row);
+    // The booking was deleted since the notification was read: keep the
+    // record without the link rather than lose it.
+    if (error?.code === '23503') error = await writeRecord(supabase, { ...row, booking_id: null });
+    if (error) reportError(`[booking-update-email] recording ${notificationId} failed: ${error.message}`);
+  } catch (error) {
+    reportError(`[booking-update-email] recording ${notificationId} failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+type RecordRow = {
+  notification_id: string;
+  booking_id: string | null;
+  type: string;
+  outcome: 'sent' | 'skipped' | 'failed';
+  detail: string | null;
+  resend_id: string | null;
+  recorded_at: string;
+};
+
+async function writeRecord(supabase: SupabaseClient, row: RecordRow): Promise<{ code?: string; message: string } | null> {
+  if (row.outcome === 'sent') {
+    const { error } = await supabase.from('notification_emails').upsert(row, { onConflict: 'notification_id' });
+    return error;
+  }
+  // Skipped or failed: replace an earlier skip or failure, never a send.
+  const { data: replaced, error: updateError } = await supabase
+    .from('notification_emails')
+    .update(row)
+    .eq('notification_id', row.notification_id)
+    .neq('outcome', 'sent')
+    .select('notification_id');
+  if (updateError) return updateError;
+  if (replaced && replaced.length > 0) return null;
+  const { error } = await supabase
+    .from('notification_emails')
+    .upsert(row, { onConflict: 'notification_id', ignoreDuplicates: true });
+  return error;
 }
