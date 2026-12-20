@@ -45,7 +45,7 @@ import { ModernBeautyCalendar } from '../../features/bookings/ModernBeautyCalend
 import { useAppDialog } from '../../components/AppDialog';
 import { BookingLoyaltyCard } from '../../features/loyalty/BookingLoyaltyCard';
 import { getRescheduleBlock, getStaleRequestBlock, PROVIDER_STARTED_BLOCK } from '../../utils/rescheduleBlockedReason';
-import { AvailabilityService, BackToBackSlot } from '../../services/AvailabilityService';
+import { AvailabilityService, BackToBackSlot, parseDurationToMinutes, parseTimeToMinutes } from '../../services/AvailabilityService';
 import {
   getActiveRescheduleRequest,
   respondToRescheduleRequest,
@@ -713,9 +713,12 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
   // Both are trigger-notified server-side (handle_reschedule_request_change()
   // in supabase/fix_reschedule_flow_completion.sql) — no app-side insert here.
   //
-  // `outsideHours` is the provider's yes to a time outside their own hours:
-  // the offer is sent without it first, and only a refusal about the hours
-  // asks them, as a waitlist offer does.
+  // `outsideHours` is the provider's yes to a time outside their own hours.
+  // They're asked when the times picked run outside them, or when the
+  // database refuses the offer over the hours, as a waitlist offer does. The
+  // app looks first because the database never checks a time overlapping the
+  // booking's own: that one isn't held (owner, 2026-12-20: they should still
+  // be told).
   const handleInitRescheduleSubmit = useCallback(async () => {
     if (initRescheduleSlots.length === 0) { setInitInputError(tr('providerBookings.detail.reschedule.addSlot')); return; }
     if (!booking) return;
@@ -725,10 +728,49 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
     // same condition, same meaning: a still-pending client request.
     const respondingToClientRequest = dbReschedule?.status === 'pending';
     const note = offerNote.trim();
+    const startMinutes = parseTimeToMinutes(booking.bookingTime);
+    const endMinutes = booking.endTime ? parseTimeToMinutes(booking.endTime) : startMinutes;
+    const lengthMinutes = endMinutes > startMinutes ? endMinutes - startMinutes : parseDurationToMinutes(booking.duration ?? '');
+    const runsOutsideHours = async (): Promise<boolean> => {
+      if (!booking.providerId) return false;
+      try {
+        return await AvailabilityService.offersTimeOutsideHours(booking.providerId, initRescheduleSlots, lengthMinutes, booking.serviceId || undefined);
+      } catch (err) {
+        // The offer still goes to the database, which checks the hours itself.
+        logger.error('[ProviderBookingDetail] working hours check failed:', err);
+        return false;
+      }
+    };
+    // Their own diary, their call. The dialog can't show over this sheet, so
+    // the sheet steps aside with everything they entered kept, and comes back
+    // however the dialog is closed.
+    const askAboutHours = () => {
+      let offerAnyway = false;
+      setShowInitRescheduleModal(false);
+      setTimeout(() => {
+        showConfirm(
+          tr('providerBookings.waitlist.outsideHoursTitle'),
+          outsideHoursQuestion(initRescheduleSlots, firstNameOf(booking.customerName) ?? 'them'),
+          [
+            { text: tr('common.cancel'), style: 'cancel' },
+            { text: tr('providerBookings.waitlist.offerAnyway'), onPress: () => { offerAnyway = true; } },
+          ],
+          'sheet',
+          () => setTimeout(() => {
+            setShowInitRescheduleModal(true);
+            if (offerAnyway) void send(true);
+          }, 260),
+        );
+      }, 350);
+    };
     const send = async (outsideHours: boolean): Promise<void> => {
       setInitLoading(true);
       setInitInputError('');
       try {
+        if (!outsideHours && await runsOutsideHours()) {
+          askAboutHours();
+          return;
+        }
         if (respondingToClientRequest) {
           const responseNote = [sendApology ? apologyText.trim() : '', note].filter(Boolean).join('\n\n') || undefined;
           if (outsideHours) {
@@ -757,26 +799,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         setInitSent(true);
       } catch (err) {
         if (!outsideHours && isOutsideHoursRefusal(err)) {
-          // Their own diary, their call. The dialog can't show over this sheet,
-          // so the sheet steps aside with everything they entered kept, and
-          // comes back however the dialog is closed.
-          let offerAnyway = false;
-          setShowInitRescheduleModal(false);
-          setTimeout(() => {
-            showConfirm(
-              tr('providerBookings.waitlist.outsideHoursTitle'),
-              outsideHoursQuestion(initRescheduleSlots, firstNameOf(booking.customerName) ?? 'them'),
-              [
-                { text: tr('common.cancel'), style: 'cancel' },
-                { text: tr('providerBookings.waitlist.offerAnyway'), onPress: () => { offerAnyway = true; } },
-              ],
-              'sheet',
-              () => setTimeout(() => {
-                setShowInitRescheduleModal(true);
-                if (offerAnyway) void send(true);
-              }, 260),
-            );
-          }, 350);
+          askAboutHours();
           return;
         }
         logger.error('[ProviderBookingDetail] send reschedule response failed:', err);

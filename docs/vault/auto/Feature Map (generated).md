@@ -41,7 +41,7 @@ Curated: [[Address Release]] · **189 files**
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **333 files**
-- `src/services/AvailabilityService.ts` _(312)_
+- `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
 - `src/screens/provider/AddBookingScreen.tsx` _(156)_
@@ -52,7 +52,7 @@ Curated: [[Availability & Slots]] · **333 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
 - `src/services/database/providers.ts` _(70)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(64)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(65)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
 - `src/i18n/catalogs/en/clientBooking.ts` _(57)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(56)_
@@ -111,7 +111,7 @@ Curated: [[Payments]] · **299 files**
 Curated: [[Booking Flow]] · **591 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(617)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(626)_
 - `src/screens/client/CartScreen.tsx` _(584)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
@@ -130,7 +130,7 @@ Curated: [[Booking Flow]] · **591 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(153)_
 - `src/services/becca/engine.ts` _(148)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
-- `src/services/AvailabilityService.ts` _(141)_
+- `src/services/AvailabilityService.ts` _(142)_
 - `supabase/waitlist_holds.sql` _(134)_
 - `src/web/WebPaymentStep.tsx` _(126)_
 - `src/features/cart/StripePaymentSheet.tsx` _(125)_
@@ -245,7 +245,7 @@ Curated: [[Booking Flow]] · **134 files**
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **333 files**
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(393)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
 - `src/screens/client/RescheduleScreen.tsx` _(209)_

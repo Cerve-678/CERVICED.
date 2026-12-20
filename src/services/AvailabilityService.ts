@@ -1320,6 +1320,43 @@ export const AvailabilityService = {
   },
 
   /**
+   * Whether any time a provider is about to offer runs outside their own
+   * hours, or past the service's latest start: what they're asked about before
+   * it goes to the client. The same rules as enforce_booking_bookability(),
+   * which refuses most of these itself, but never sees a time overlapping the
+   * booking being moved, because that time isn't held.
+   *
+   * A day they've blocked or closed isn't a question of hours: the offer
+   * itself refuses that, so it's false here. Throws if the schedule can't be read.
+   */
+  async offersTimeOutsideHours(
+    providerId: string,
+    slots: { date: string; times: string[] }[],
+    lengthMinutes: number,
+    serviceId?: string,
+  ): Promise<boolean> {
+    const days = await Promise.all(slots.map(async ({ date, times }) => {
+      const bundle = await getAvailabilityDateBundle(providerId, date, serviceId);
+      if (bundle.isBlocked || bundle.overrides.some(row => row.is_closed)) return false;
+      const dayOfWeek = new Date(date + 'T12:00:00').getDay();
+      const windows = resolveWorkingWindows(
+        bundle.windowRows.filter(row => row.day_of_week === dayOfWeek),
+        bundle.overrides,
+        bundle.legacyRows.find(row => row.day_of_week === dayOfWeek) ?? null,
+      );
+      const latestStart = latestStartMinutes(bundle.serviceBuffer?.latest_start_time);
+      return times.some(time => {
+        const start = parseTimeToMinutes(time);
+        return startsTooLate(start, latestStart) || !windows.some(window =>
+          start >= parse24HTimeToMinutes(window.start_time)
+          && start + lengthMinutes <= parse24HTimeToMinutes(window.end_time),
+        );
+      });
+    }));
+    return days.some(Boolean);
+  },
+
+  /**
    * Validate multiple bookings don't conflict with each other or existing bookings
    * Used when checking out a cart with multiple items
    */
