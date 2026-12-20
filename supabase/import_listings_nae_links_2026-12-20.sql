@@ -1,10 +1,11 @@
 -- ============================================================
 -- CERVICED: booking links the product owner sent one by one, 2026-12-20
 -- APPLIED to the live database on 2026-12-20, each after its own
--- forced-rollback trial. Listed 2,175 -> 2,180.
+-- forced-rollback trial. Listed 2,175 -> 2,181.
 --   new:     Dreameus Studios (@hairbyshope), Jaioux Clinic (@jaiouxclinic)
 --            CBL Aesthetic (@cblaesthetic), Off The Grid Beauty Studio
 --            (@offthegridbeautystudio; the owner said yes to its brow waxing)
+--            The Lats Effect (@thelatseffect)
 --   back on: nelashairuk (off since 8 Dec only for having no booking link)
 --   filled:  ciasminkss (place, map point, hours, slot rule)
 --            seabeautyldn (place, map point, hours, logo)
@@ -290,6 +291,56 @@ COMMIT;
 UPDATE public.providers SET location_text = 'Queensbury, North West London', latitude = 51.593284, longitude = -0.285979
  WHERE id = 'ef1aef4a-5fa2-4b86-ad13-d8746bcdc8a3' AND is_claimed = false AND source = 'scraped'
    AND location_text IS NULL AND latitude IS NULL;
+
+-- ------------------------------------------------------------
+-- The Lats Effect
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 3. new listings; skips any whose id, slug, Instagram or link is already here
+INSERT INTO public.providers
+  (id, slug, display_name, service_category, service_categories, custom_service_type, location_text, business_type,
+   instagram, website, external_booking_url, booking_mode, source_url, source, source_site, logo_url,
+   is_active, is_claimed, scraped_at, scraped_fields)
+SELECT v.id::uuid, v.slug, v.name, v.category, v.categories, v.label, v.location, v.business_type,
+       v.instagram, v.link, v.link, 'external', v.link, 'scraped', 'beautyproviderssheet', v.logo_url,
+       TRUE, FALSE, NOW(), v.scraped_fields
+FROM (VALUES
+('50feb103-b83d-598a-9f78-4ced16787b9e','the-lats-effect-mua','The Lats Effect','MUA',ARRAY['MUA'],'Makeup: soft glam, natural glam, full glam & bridal makeup','North West London (NW10)',NULL,'thelatseffect','https://thelatseffect.as.me/schedule/ab548428',NULL,ARRAY['display_name','service_category','location_text','instagram','website'])
+) AS v(id, slug, name, category, categories, label, location, business_type, instagram, link, logo_url, scraped_fields)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.providers p
+  WHERE p.id = v.id::uuid OR p.slug = v.slug OR p.website = v.link OR p.external_booking_url = v.link
+     OR lower(p.instagram) = v.instagram);
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261220-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+
+-- middle of NW10; place, hours and slot rule from The Lats Effect's own booking page
+UPDATE public.providers SET latitude=51.541178, longitude=-0.248194 WHERE id='50feb103-b83d-598a-9f78-4ced16787b9e' AND is_claimed=false AND source='scraped' AND latitude IS NULL;
+INSERT INTO public.listing_menus (provider_id, source_system, source_url, read_at, about, opening_hours, add_ons, currency, service_count, price_min, price_max)
+SELECT m.* FROM jsonb_to_recordset('[{"provider_id": "50feb103-b83d-598a-9f78-4ced16787b9e", "source_system": "acuity", "source_url": "https://thelatseffect.as.me/schedule/ab548428", "read_at": "2026-12-20T04:21:17Z", "about": "Thank you for your interest in booking with Thelatseffect. Please take the time to read all information below before booking to ensure you receive the best possible service. Appointments are released on the 18th of every month at 9:00pm. LOCATION North West London ( NW10 ) Nearest Stations: • Harlesden Station • Stonebridge Park Station The full appointment address will be sent via email 24 hours before your appointment once your appointment has been confirmed . WORKING HOURS Monday – Saturday 10:00AM – 6:00PM Sunday appointments are available as Premium Appointments and incur an additional £10 fee. Out of hours appointments are available upon request and incur an additional £10 fee. Same-day appointments may be accommodated depending on availability. Please send a DM to enquire. POLICIES • No plus ones are permitted to appointments. • Please arrive with a freshly cleansed face. • Brows should be groomed prior to your appointment where possible. • Please avoid arriving with makeup already applied. • Please allow enough time for your appointment and journey. • If there are any changes you would like made to your makeup, please let me know before leaving your appointment so they can be adjusted accordingly. PAYMENT • A £15 non-refundable deposit is required to secure all bookings. • The remaining balance must be paid in CASH ONLY on the day of your appointment. • No bank transfers are accepted. • Please bring the correct amount where possible. • Coins are not accepted. DEPOSITS Your appointment is not confirmed until your deposit has been paid. Deposits are valid for one reschedule within the same calendar month. Any appointment moved outside of the original booking month will require a new deposit. LATENESS Please plan your journey accordingly. If you are running late, please inform me as soon as possible. • 15 minutes late – £10 late fee • 20 minutes late – appointment may be cancelled at my discretion. NO SHOWS Clients who fail to attend their appointment without notice will be charged a £20 no-show fee and will be banned from making future bookings. CANCELLATIONS & RESCHEDULING Appointments must be cancelled or rescheduled at least 48 hours before the appointment time. • If less than 48 hours notice is given, or you fail to inform me that you cannot attend, a £20 cancellation fee will apply. PREMIUM APPOINTMENTS • Sunday Appointments: +£10 • Out of Hours Appointments: +£10 Bank holidays, Christmas Eve, Boxing Day, New Year’s Eve, Easter, and New Year’s Day. Please select as an add on when booking. BRIDAL & GROUP BOOKINGS For bridal bookings, group bookings and other enquiries, please email: Thelatseffect@outlook.com Client satisfaction is extremely important to me. If you are unhappy with any aspect of your makeup, please let me know before leaving your appointment so any adjustments can be made . Once you have left your appointment, the service will be considered complete and no refunds will be issued. By proceeding with a booking, you confirm that you have read and agreed to these Terms & Conditions. I look forward to welcoming you to Thelatseffect", "opening_hours": [], "add_ons": [{"name": "Carnival Out of Hours", "price": 20.0, "duration_min": null}, {"name": "Emergency Slot/ Squeeze in", "price": 15.0, "duration_min": null}, {"name": "Out of hours Slot (Before 10am, after 6pm)", "price": 10.0, "duration_min": null}, {"name": "PREMIUM SLOT - National/ Bank holidays", "price": 15.0, "duration_min": null}, {"name": "SUNDAY APPOINTMENT", "price": 10.0, "duration_min": null}, {"name": "Travel/ Call-out", "price": 80.0, "duration_min": null}], "currency": "GBP", "service_count": 4, "price_min": 50.0, "price_max": 65.0}]'::jsonb) AS m(provider_id uuid, source_system text, source_url text, read_at timestamptz, about text, opening_hours text[], add_ons jsonb, currency text, service_count int, price_min numeric, price_max numeric)
+JOIN public.providers p ON p.id=m.provider_id AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+INSERT INTO public.listing_services (provider_id, position, section, name, description, price, price_from, price_text, deposit, duration_min)
+SELECT s.* FROM jsonb_to_recordset('[{"provider_id": "50feb103-b83d-598a-9f78-4ced16787b9e", "position": 0, "section": null, "name": "Soft Glam Makeup", "description": "Signature Soft Glam & Bronzed Glow\nAchieve a flawless base with neutral eyeshadow and your choice of lashes.\nIdeal for special occasions.\nAll makeup products provided.", "price": 55.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "50feb103-b83d-598a-9f78-4ced16787b9e", "position": 1, "section": null, "name": "Natural Glam Makeup", "description": "Standard natural skin finish, eyeshadow-free, with lashes. All necessary products included.", "price": 50.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 60}, {"provider_id": "50feb103-b83d-598a-9f78-4ced16787b9e", "position": 2, "section": null, "name": "Full Glam", "description": "A more detailed eyeshadow application than the soft glam, featuring your choice of eyeshadow style - glittery, smoky, or bold, with lashes included and all products provided.", "price": 60.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 90}, {"provider_id": "50feb103-b83d-598a-9f78-4ced16787b9e", "position": 3, "section": "Bridal", "name": "Bridal Trial - Travel not included", "description": "This will give you an early preview/ general idea of what your wedding day makeup may look like and the perfect opportunity to familiarise yourself with your makeup artist and to decide what type of look suits you best, ensuring that you feel comfortable and are satisfied with the quality of work to avoid any surprises on your wedding day.", "price": 65.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 120}]'::jsonb) AS s(provider_id uuid, position int, section text, name text, description text, price numeric, price_from boolean, price_text text, deposit numeric, duration_min int)
+WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id=s.provider_id) ON CONFLICT (provider_id, position) DO NOTHING;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Mon–Sat 10am–6pm'], '18th of every month at 9pm', NULL, 'NW10' FROM public.providers p WHERE p.id='50feb103-b83d-598a-9f78-4ced16787b9e' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.listing_services WHERE provider_id='50feb103-b83d-598a-9f78-4ced16787b9e')<>4 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_menus m ON m.provider_id=p.id JOIN public.listing_details d ON d.provider_id=p.id
+    WHERE p.id='50feb103-b83d-598a-9f78-4ced16787b9e' AND p.is_active AND p.latitude IS NOT NULL AND d.postcode_district='NW10') THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
 
 -- ------------------------------------------------------------
 -- aesthetics bysj (a second run stops at its guard and changes nothing)

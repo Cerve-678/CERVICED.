@@ -77,9 +77,9 @@ Curated: [[Availability & Slots]] · **332 files**
 Curated: [[Payments]] · **296 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(184)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
-- `supabase/import_listings_nae_links_2026-12-20.sql` _(171)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
 - `src/features/bookings/BookingSheet.tsx` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
