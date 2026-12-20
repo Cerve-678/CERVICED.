@@ -136,6 +136,7 @@ export function mapIntakeForm(d: any): IntakeForm {
     clientSignature: d.client_signature ?? null,
     libraryFormId: d.library_form_id ?? null,
     dueAt: d.due_at ?? null,
+    askedBeforeBooking: d.asked_before_booking ?? false,
   };
 }
 

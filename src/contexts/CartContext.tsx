@@ -178,7 +178,8 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
           bookingBatchId,
           policySnapshot,
           emergencyRequest,
-          waitlistHold
+          waitlistHold,
+          beforeBooking
         } = action.payload;
 
         const instanceId = forceNewInstance || safeGet(service, 'instanceId') ? 
@@ -228,7 +229,8 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
             ...(bookingBatchId ? { bookingBatchId } : {}),
             ...(policySnapshot ? { policySnapshot } : {}),
             ...(emergencyRequest ? { emergencyRequest } : {}),
-            ...(waitlistHold ? { waitlistHold } : {})
+            ...(waitlistHold ? { waitlistHold } : {}),
+            ...(beforeBooking ? { beforeBooking } : {})
           };
           // One cart line per held slot: a second tap on "Confirm & pay"
           // replaces the line rather than adding the same hold twice.
@@ -466,7 +468,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     if (!hydratedRef.current) return;
-    storage.setItem(STORAGE_KEYS.CART_ITEMS, state.items).catch(error => {
+    // Before-booking answers can be about the client's health: they stay in
+    // memory and are never written to the phone's storage.
+    const stored = state.items.map(({ beforeBooking: _answers, ...item }) => item);
+    storage.setItem(STORAGE_KEYS.CART_ITEMS, stored).catch(error => {
       logger.error('Failed to persist cart:', error);
     });
   }, [state.items]);

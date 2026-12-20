@@ -26,6 +26,7 @@ import { dueByLabel } from '../../features/intake-forms/formDeadline';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
+import { shownQuestions } from '../../features/intake-forms/answerRules';
 
 type Props = HomeScreenProps<'ClientIntakeForm'>;
 
@@ -220,7 +221,9 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
             </View>
 
             {/* Questions */}
-            {form.questions.map((q, idx) => (
+            {/* Answered before booking: a follow-up shows under the answer
+                that asked it. A form still to fill in has no follow-ups. */}
+            {shownQuestions(form.questions, answers).map(({ question: q }, idx) => (
               <FormQuestion
                 key={q.id}
                 question={q}

@@ -1,0 +1,157 @@
+import {
+  beforeBookingEntries,
+  firstStop,
+  followUpProblem,
+  pregnancyFlagStillShown,
+  formsAskAboutPregnancy,
+  formsForService,
+  readBeforeBookingAnswers,
+  ruleAnswers,
+  shownQuestions,
+  tidyRules,
+} from '../features/intake-forms/answerRules';
+import type { IntakeFormQuestion } from '../services/databaseService';
+
+const pregnant: IntakeFormQuestion = {
+  id: 'q1',
+  type: 'yesno',
+  label: 'Are you pregnant?',
+  required: true,
+  rules: {
+    Yes: {
+      then: 'ask',
+      followUp: {
+        id: 'q1a',
+        type: 'choice',
+        label: 'How far along?',
+        required: true,
+        options: ['First 12 weeks', 'After 12 weeks'],
+        rules: { 'First 12 weeks': { then: 'stop', reason: 'I wait until after the first trimester.' } },
+      },
+    },
+  },
+};
+const allergies: IntakeFormQuestion = { id: 'q2', type: 'text', label: 'Any allergies?', required: false };
+
+describe('before-you-book answer rules', () => {
+  it('offers rules on yes/no and choice answers only', () => {
+    expect(ruleAnswers({ type: 'yesno' })).toEqual(['Yes', 'No']);
+    expect(ruleAnswers({ type: 'choice', options: [' A ', 'B', '', 'A'] })).toEqual(['A', 'B']);
+    expect(ruleAnswers({ type: 'text' })).toEqual([]);
+  });
+
+  it('shows a follow-up straight under the answer that opened it', () => {
+    expect(shownQuestions([pregnant, allergies], {}).map(s => s.question.id)).toEqual(['q1', 'q2']);
+    expect(shownQuestions([pregnant, allergies], { q1: 'Yes' }).map(s => [s.question.id, s.depth]))
+      .toEqual([['q1', 0], ['q1a', 1], ['q2', 0]]);
+  });
+
+  it('needs every showing required answer', () => {
+    expect(readBeforeBookingAnswers([pregnant, allergies], {})).toEqual({ kind: 'missing', label: 'Are you pregnant?' });
+    expect(readBeforeBookingAnswers([pregnant], { q1: 'Yes' })).toEqual({ kind: 'missing', label: 'How far along?' });
+  });
+
+  it('stops on an answer the provider said can not go ahead, with their reason', () => {
+    expect(readBeforeBookingAnswers([pregnant], { q1: 'Yes', q1a: 'First 12 weeks' })).toEqual({
+      kind: 'stop',
+      label: 'How far along?',
+      reason: 'I wait until after the first trimester.',
+    });
+  });
+
+  it('keeps only answers to questions that are showing', () => {
+    expect(readBeforeBookingAnswers([pregnant, allergies], { q1: 'No', q1a: 'First 12 weeks', q2: ' none ' }))
+      .toEqual({ kind: 'ok', clean: { q1: 'No', q2: 'none' } });
+  });
+
+  it('treats an answer the question does not offer as missing', () => {
+    expect(readBeforeBookingAnswers([pregnant], { q1: 'Maybe' }).kind).toBe('missing');
+  });
+
+  it('says it cannot go ahead the moment the answer is tapped', () => {
+    const stopFirst: IntakeFormQuestion = { ...allergies, id: 'q0', required: true };
+    expect(firstStop([stopFirst, pregnant], { q1: 'Yes', q1a: 'First 12 weeks' }))
+      .toEqual({ label: 'How far along?', reason: 'I wait until after the first trimester.' });
+    expect(firstStop([pregnant], { q1: 'No' })).toBeNull();
+  });
+
+  it('drops rules for options that are gone and follow-ups deeper than two', () => {
+    const tidy = tidyRules({
+      id: 'c', type: 'choice', label: 'Skin', required: true, options: ['Dry', 'Oily'],
+      rules: {
+        Dry: { then: 'stop', reason: '  ' },
+        Gone: { then: 'stop' },
+        Oily: {
+          then: 'ask',
+          followUp: {
+            id: 'd1', type: 'yesno', label: 'One', required: true,
+            rules: {
+              Yes: {
+                then: 'ask',
+                followUp: {
+                  id: 'd2', type: 'yesno', label: 'Two', required: true,
+                  rules: { Yes: { then: 'ask', followUp: { id: 'd3', type: 'text', label: 'Three', required: true } } },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    expect(Object.keys(tidy.rules ?? {})).toEqual(['Dry', 'Oily']);
+    expect(tidy.rules?.['Dry']).toEqual({ then: 'stop' });
+    const one = tidy.rules?.['Oily'];
+    const two = one?.then === 'ask' ? one.followUp.rules?.['Yes'] : undefined;
+    expect(two?.then).toBe('ask');
+    expect(two?.then === 'ask' ? two.followUp.rules : 'x').toBeUndefined();
+  });
+
+  it('picks the forms that cover a service', () => {
+    const forms = [
+      { id: 'a', providerId: 'p', serviceNames: [] as string[] },
+      { id: 'b', providerId: 'p', serviceNames: ['Lash lift'] },
+      { id: 'c', providerId: 'other', serviceNames: [] as string[] },
+    ];
+    expect(formsForService(forms, 'p', 'Lash lift').map(f => f.id)).toEqual(['a', 'b']);
+    expect(formsForService(forms, 'p', 'Brows').map(f => f.id)).toEqual(['a']);
+  });
+
+  it('knows when a form already asks about pregnancy, follow-ups included', () => {
+    expect(formsAskAboutPregnancy([{ questions: [pregnant] }])).toBe(true);
+    expect(formsAskAboutPregnancy([{ questions: [allergies] }])).toBe(false);
+    const nested: IntakeFormQuestion = {
+      id: 'x', type: 'yesno', label: 'Any health changes?', required: true,
+      rules: { Yes: { then: 'ask', followUp: { id: 'y', type: 'yesno', label: 'Is it a pregnancy?', required: true } } },
+    };
+    expect(formsAskAboutPregnancy([{ questions: [nested] }])).toBe(true);
+  });
+
+  it('asks for wording and options on every follow-up before saving', () => {
+    const blank: IntakeFormQuestion = {
+      ...pregnant,
+      rules: { Yes: { then: 'ask', followUp: { id: 'f', type: 'yesno', label: ' ', required: true } } },
+    };
+    expect(followUpProblem([blank])).toBe('Word the follow-up under "Are you pregnant?".');
+    const oneOption: IntakeFormQuestion = {
+      ...pregnant,
+      rules: { Yes: { then: 'ask', followUp: { id: 'f', type: 'choice', label: 'Which?', required: true, options: ['A', ' '] } } },
+    };
+    expect(followUpProblem([oneOption])).toBe('Give the follow-up "Which?" at least two options.');
+    expect(followUpProblem([pregnant, allergies])).toBeNull();
+  });
+
+  it('sends each checkout line its own answers, and leaves out lines without any', () => {
+    const answers = { answers: { f1: { q1: 'No' } }, asksAboutPregnancy: true };
+    expect(beforeBookingEntries([
+      { intent: { service_id: 's1', booking_date: '2026-12-24', booking_time: '10:00' }, beforeBooking: answers },
+      { intent: { service_id: 's2', booking_date: '2026-12-24', booking_time: '11:00' } },
+    ])).toEqual([{ service_id: 's1', booking_date: '2026-12-24', booking_time: '10:00', forms: { f1: { q1: 'No' } } }]);
+  });
+
+  it('only drops the pregnancy flag at checkout when the questions asked about it', () => {
+    expect(pregnancyFlagStillShown(false, undefined)).toBe(true);
+    expect(pregnancyFlagStillShown(false, { answers: {}, asksAboutPregnancy: true })).toBe(false);
+    expect(pregnancyFlagStillShown(false, { answers: {}, asksAboutPregnancy: false })).toBe(true);
+    expect(pregnancyFlagStillShown(true, undefined)).toBe(false);
+  });
+});

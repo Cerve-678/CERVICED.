@@ -137,7 +137,7 @@ _no named exports_
 `getEventPlanDetails` · `getMyEventPlans`
 
 ### `src/services/database/forms.ts`
-`createIntakeForm` · `deleteLibraryForm` · `getBookingIdsWithLibraryForm` · `getIntakeFormByBooking` · `getIntakeFormById` · `getIntakeFormsByBooking` · `getMyProviderIntakeForms` · `getMyProviderTermsText` · `getPendingIntakeFormsForMe` · `getProviderFormLibrary` · `getProviderTerms` · `hasMyProviderTermsForm` · `saveFormToLibrary` · `saveMyProviderTermsText` · `sendLibraryFormToBookings` · `sendLibraryFormToClient` · `submitIntakeFormAnswers` · `updateLibraryForm`
+`createIntakeForm` · `deleteLibraryForm` · `getBeforeBookingForms` · `getBookingIdsWithLibraryForm` · `getIntakeFormById` · `getIntakeFormsByBooking` · `getMyProviderIntakeForms` · `getMyProviderTermsText` · `getPendingIntakeFormsForMe` · `getProviderFormLibrary` · `getProviderTerms` · `hasMyProviderTermsForm` · `saveBeforeBookingAnswers` · `saveFormToLibrary` · `saveMyProviderTermsText` · `sendLibraryFormToBookings` · `sendLibraryFormToClient` · `submitIntakeFormAnswers` · `updateLibraryForm`
 
 ### `src/services/database/infoPacks.ts`
 `ACTIVITY_DONE_DAYS` · `attachInfoPackToBooking` · `createInfoPack` · `deleteInfoPack` · `getInfoPackDeliveries` · `getInfoPacksByBooking` · `getMyActivity` · `getMyBookingActionItems` · `getProviderInfoPacksByUserId` · `markInfoPackViewed` · `updateInfoPack`

@@ -457,6 +457,8 @@ export {
   saveMyProviderTermsText,
   hasMyProviderTermsForm,
   getProviderTerms,
+  getBeforeBookingForms,
+  saveBeforeBookingAnswers,
   saveFormToLibrary,
   updateLibraryForm,
   deleteLibraryForm,
@@ -464,7 +466,6 @@ export {
   sendLibraryFormToBookings,
   getBookingIdsWithLibraryForm,
   createIntakeForm,
-  getIntakeFormByBooking,
   getIntakeFormsByBooking,
   getIntakeFormById,
   submitIntakeFormAnswers,
@@ -473,6 +474,8 @@ export {
 } from "./database/forms";
 export type {
   IntakeFormQuestion,
+  AnswerRule,
+  BeforeBookingAnswersEntry,
   IntakeFormAnswers,
   IntakeForm,
   LibraryForm,
