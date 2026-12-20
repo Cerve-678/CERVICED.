@@ -266,8 +266,10 @@ export interface SignpostPolicyRow {
 }
 
 /** Signpost's policies: each one under its sign, its words on the sign's side. */
-export function SignpostPolicies({ rows, accent, page, sub }: { rows: readonly SignpostPolicyRow[]; accent: string; page: string; sub: string }) {
-  const colours = signpostColours(accent, page);
+export function SignpostPolicies({ rows, accent, page, sub, ownCard }: { rows: readonly SignpostPolicyRow[]; accent: string; page: string; sub: string; ownCard?: string | null | undefined }) {
+  const drawn = signpostColours(accent, page);
+  // Make-your-own colours: each sign is their card colour (colourParts.spreadsColoursByRole).
+  const colours = ownCard ? { ...drawn, pill: ownCard, pillInk: inkOn(ownCard).text } : drawn;
   return (
     <View style={styles.posts}>
       {rows.map((row, index) => (

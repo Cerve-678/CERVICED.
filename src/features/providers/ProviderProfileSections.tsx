@@ -646,7 +646,7 @@ export const ProviderTonalFoot = React.memo(function ProviderTonalFoot({
     }));
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
   const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
-    ? tonalColours(palette.accent, palette.background)
+    ? tonalColours(palette.accent, palette.background, palette.roleCard)
     : tonalColours("#67645E", "#FFFFFF");
   return (
     <TonalFoot
@@ -2151,7 +2151,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
         <TonalLooks
           name={tonal?.name ?? ""}
           looks={items.map(item => ({ id: item.id, uri: item.image_url, caption: item.caption ?? "" }))}
-          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background) : tonalColours("#67645E", "#FFFFFF")}
+          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background, palette.roleCard) : tonalColours("#67645E", "#FFFFFF")}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
           onInstagram={tonal?.onInstagram}
           onSeeAll={seeAll ? () => setShowAll(true) : undefined}

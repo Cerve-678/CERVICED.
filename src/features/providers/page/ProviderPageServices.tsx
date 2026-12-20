@@ -29,6 +29,7 @@ import {
   useWindowDimensions,
   type StyleProp,
   type TextStyle,
+  type ViewStyle,
 } from "react-native";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
@@ -47,7 +48,7 @@ import { capsuleTones } from "../heroes/CapsuleHero";
 import { blushServiceInk, blushServiceSurface } from "../heroes/BlushHero";
 import { plushServiceInk, plushServiceSurface } from "../heroes/PlushHero";
 import { MOSAIC_INITIALS_STYLE, mosaicInitials } from "../heroes/MosaicHero";
-import { boxesServices, capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
+import { bookByRole, boxesServices, capsuleServiceSurface, framesOwnSections, GlossShine, InsertCardFrame, inkRowBookWord, insertCardTilt, isSolidHex, onAccentInk, RAW_MONO, readableInk } from "../ProfilePageStyle";
 import { OutlineNumber } from "../heroes/SteppedRail";
 import { OS_CHROME, OS_FRAME, OS_INK } from "../heroes/DesktopHero";
 import type { ProviderProfileData, ProviderProfileService } from "../profileTypes";
@@ -411,6 +412,8 @@ function ProviderPageServicesInner({
     serviceSurfaceStyle,
     squareCards,
   } = palette;
+  // Make-your-own colours on a page with no content card: every box is the card colour (colourParts).
+  const roleCard = palette.sectionPalette.roleCard ?? null;
   // Posy's services sit two across as tiles, the photo on top; Riviera's are
   // one across with a wide photo on top. MultiImagePill pages by a fixed
   // width, so the photo's size comes from the list's measured width rather
@@ -519,7 +522,7 @@ function ProviderPageServicesInner({
   // Tonal: one soft card per service, swiped across, the category as a big
   // lowercase word over the photo and a full-width pill that books it.
   const serviceTonal = pageStyle.serviceLayout === "tonalCards";
-  const tonal = serviceTonal && isSolidHex(adaptiveAccentColor) && isSolidHex(OP.bg) ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  const tonal = serviceTonal && isSolidHex(adaptiveAccentColor) && isSolidHex(OP.bg) ? tonalColours(adaptiveAccentColor, OP.bg, roleCard) : null;
   // Which of Tonal's cards the row has come to rest on, for its dots.
   const [tonalIndex, setTonalIndex] = useState(0);
   // Glaze: small white product cards in one row that swipes, under thin
@@ -1224,10 +1227,7 @@ function ProviderPageServicesInner({
                       );
                     }
 
-                    return (
-                      <TouchableOpacity
-                        disabled={fullyBooked && !ownerPreview}
-                        style={[
+                    const styleBookButton: StyleProp<ViewStyle> = [
                           styles.bookButton,
                           squareButtons && styles.squareButton,
                           {
@@ -1276,23 +1276,8 @@ function ProviderPageServicesInner({
                           serviceInkRows && !fullyBooked && { backgroundColor: TV.text },
                           // Last: the closed label is two lines, so it needs less side padding.
                           !takingBookings && styles.closedButton,
-                        ]}
-                        onPress={() => {
-                          runAction(() => onBook(service));
-                        }}
-                        activeOpacity={0.8}
-                        accessibilityState={{ disabled: fullyBooked && !ownerPreview }}
-                        accessibilityRole={glazePlusButtons || zebraArrowButtons ? "button" : undefined}
-                        accessibilityLabel={(glazePlusButtons || zebraArrowButtons) && !fullyBooked ? `${tr('discover.page.book')} ${service.name}, £${service.price}` : undefined}
-                      >
-                        {glazePlusButtons && !fullyBooked ? (
-                          <Ionicons name="add" size={18} color={isDarkColor(glaze?.ink ?? TV.text) ? "#FFF3F6" : "#2A0E1A"} />
-                        ) : zebraArrowButtons && takingBookings && !fullyBooked ? (
-                          // Zebra: an arrow in the ink at the end of the row.
-                          <Ionicons name="arrow-forward" size={16} color={TV.text} />
-                        ) : (
-                        <Text
-                          style={[
+                    ];
+                    const styleBookWord: StyleProp<TextStyle> = [
                             styles.bookButtonText,
                             squareButtons && styles.squareButtonText,
                             fullyBooked
@@ -1336,7 +1321,30 @@ function ProviderPageServicesInner({
                             // Caption Pill's wide-spaced capitals ran "Not taking
                             // bookings" far past the pill (owner, 11-24).
                             !takingBookings && styles.closedButtonText,
-                          ]}
+                    ];
+                    // Make-your-own colours on a page with no content card: Book is the
+                    // accent, whatever the style drew it in (colourParts).
+                    const roleBook = roleCard && !fullyBooked ? bookByRole(styleBookButton, adaptiveAccentColor, fill ?? OP.bg) : null;
+                    return (
+                      <TouchableOpacity
+                        disabled={fullyBooked && !ownerPreview}
+                        style={roleBook ? [styleBookButton, roleBook.button] : styleBookButton}
+                        onPress={() => {
+                          runAction(() => onBook(service));
+                        }}
+                        activeOpacity={0.8}
+                        accessibilityState={{ disabled: fullyBooked && !ownerPreview }}
+                        accessibilityRole={glazePlusButtons || zebraArrowButtons ? "button" : undefined}
+                        accessibilityLabel={(glazePlusButtons || zebraArrowButtons) && !fullyBooked ? `${tr('discover.page.book')} ${service.name}, £${service.price}` : undefined}
+                      >
+                        {glazePlusButtons && !fullyBooked ? (
+                          <Ionicons name="add" size={18} color={roleBook?.ink ?? (isDarkColor(glaze?.ink ?? TV.text) ? "#FFF3F6" : "#2A0E1A")} />
+                        ) : zebraArrowButtons && takingBookings && !fullyBooked ? (
+                          // Zebra: an arrow in the ink at the end of the row.
+                          <Ionicons name="arrow-forward" size={16} color={roleBook?.ink ?? TV.text} />
+                        ) : (
+                        <Text
+                          style={roleBook ? [styleBookWord, { color: roleBook.ink }] : styleBookWord}
                           numberOfLines={takingBookings ? (tonalPillButtons ? 1 : undefined) : 2}
                           adjustsFontSizeToFit={!takingBookings || tonalPillButtons}
                           minimumFontScale={0.8}

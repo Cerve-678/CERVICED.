@@ -303,7 +303,7 @@ function ProviderPageSheetInner({
   // Tonal: every part on a soft card in a wash of their colour; its looks
   // card takes their name for its title and their Instagram for its pill.
   const tonalPage = !!pageStyle.tonalPage;
-  const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg, sectionPalette.roleCard) : null;
   const tonalLooks = useMemo(() => {
     if (!tonalPage) return undefined;
     const instagram = contactDetails.instagram;
