@@ -2083,7 +2083,7 @@ function ProfileHeroLayoutBody({
 
     case "pinstripeTop":
       // Pinstripe: one of their photos washed pale behind the name in thin
-      // serif capitals over a signature script (heroes/PinstripeHero).
+      // serif capitals beside a signature script (heroes/PinstripeHero).
       return (
         <PinstripeHero
           name={name}

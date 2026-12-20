@@ -1048,7 +1048,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         );
       }
       case 'pinstripePair': {
-        // Pinstripe: thin serif capitals, the script under them, never crossing.
+        // Pinstripe: thin serif capitals, the script beside them, never crossing.
         const pin = pinstripeColours(accent, sheet);
         return (
           <View style={mini.pinstripePair}>
@@ -1535,7 +1535,7 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'pinstripeTop' ? (
-          // Pinstripe: thin serif capitals over a signature script, on a washed photo.
+          // Pinstripe: thin serif capitals beside a signature script, on a washed photo.
           <View style={[mini.pinstripeHero, { backgroundColor: withAlpha(pinstripeColours(accent, sheet).ink, 0.1) }]}>
             <Text style={[mini.pinstripeName, { color: pinstripeColours(accent, sheet).ink }]} numberOfLines={1}>NAME BY</Text>
             <Text style={withScriptRoom([mini.pinstripeBy, { color: pinstripeColours(accent, sheet).script }])} numberOfLines={1}>You</Text>
@@ -2424,12 +2424,12 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
-  pinstripePair: { alignItems: 'center' },
+  pinstripePair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   pinstripeCaps: { fontFamily: 'BodoniModa-Regular', fontSize: 15, lineHeight: 18, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
-  pinstripeScript: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 17, lineHeight: 24, marginLeft: 22, paddingHorizontal: 3 },
-  pinstripeHero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', height: 60 },
-  pinstripeName: { fontFamily: 'BodoniModa-Regular', fontSize: 22, lineHeight: 26, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
-  pinstripeBy: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 20, lineHeight: 28, marginLeft: 28, paddingHorizontal: 3 },
+  pinstripeScript: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 17, lineHeight: 24, marginLeft: 0, paddingHorizontal: 3 },
+  pinstripeHero: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 60 },
+  pinstripeName: { fontFamily: 'BodoniModa-Regular', fontSize: 17, lineHeight: 22, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
+  pinstripeBy: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 19, lineHeight: 28, marginLeft: -4, paddingHorizontal: 3 },
   pinstripePill: { width: 14, height: 7, borderWidth: 1, borderStyle: 'dashed', borderRadius: 4 },
   zebraTitle: { fontFamily: 'Italianno-Regular', fontSize: 20, lineHeight: 24, paddingHorizontal: 3, textAlign: 'center' },
   zebraRow: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 12, borderWidth: 1, borderRadius: 2, paddingHorizontal: 4 },

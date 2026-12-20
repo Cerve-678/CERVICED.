@@ -6,7 +6,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, serviceCardSurface } from '../features/providers/ProfilePageStyle';
 import {
   PINSTRIPE_BOXED, PinstripeBand, PinstripeHero, PinstripePolicies, PinstripeReadFirst, PinstripeThankYou, PinstripeTitle,
-  pinstripeCapsType, pinstripeColours, pinstripeName, pinstripeTitleParts,
+  pinstripeCapsType, pinstripeColours, pinstripeName, pinstripeOneLine, pinstripeTitleParts,
 } from '../features/providers/heroes/PinstripeHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -61,12 +61,26 @@ describe('Pinstripe (owner, 2026-12-19, round five, after the "please read all i
     expect(long.size).toBeGreaterThanOrEqual(18);
   });
 
-  it('never lays the script across the capitals: it starts below them', () => {
+  it('sets the script beside the capitals on the same line, never across them (owner: "in same line")', () => {
     const { getByText } = render(<PinstripeTitle section="policies" custom={null} title="Policies" colours={GREIGE} />);
+    const row = getByText('BOOKING').parent?.parent;
+    expect(StyleSheet.flatten(row?.props['style'])).toMatchObject({ flexDirection: 'row' });
     const script = StyleSheet.flatten(getByText('Policies').props['style']);
-    // withScriptRoom takes back the room it adds round the loops; what's left is the gap under the capitals.
-    expect((script.marginTop as number) + (script.paddingTop as number)).toBeGreaterThanOrEqual(0);
-    expect(getByText('BOOKING')).toBeTruthy();
+    // withScriptRoom takes back the room it adds round the loops; what's left is the gap after the capitals.
+    expect((script.marginLeft as number) + ((script.paddingLeft as number | undefined) ?? 0)).toBeGreaterThanOrEqual(0);
+    expect(pinstripeOneLine('Braids by', 'Temi', 350, 64, 30)).toEqual({ caps: 45, script: 61 });
+    expect(pinstripeOneLine('Booking', 'Policies', 330, 50, 24)).not.toBeNull();
+    expect(pinstripeOneLine('Thank you', 'for Reading', 330, 56, 24)).not.toBeNull();
+  });
+
+  it('puts a name too long for one line on its lines, the script centred under them', () => {
+    expect(pinstripeOneLine('The Beauty Room of Peckham by', 'Alexandria', 350, 64, 30)).toBeNull();
+    const { getByText } = render(
+      <PinstripeHero name="The Beauty Room of Peckham by Alexandria" phrase="" location="" accent="#4A4644" page="#ECEAE6" tick={null} details={null} />,
+    );
+    const script = StyleSheet.flatten(getByText('Alexandria').props['style']);
+    expect(script.marginLeft ?? 0).toBeLessThanOrEqual(0);
+    expect(script.fontSize as number * 0.34 * 'Alexandria'.length).toBeLessThanOrEqual(350);
   });
 
   it('titles its sections as the mockup, a section of their own with its last word in the script', () => {

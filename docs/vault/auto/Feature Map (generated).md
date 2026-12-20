@@ -88,8 +88,8 @@ Curated: [[Payments]] · **293 files**
 - `src/features/bookings/MultiBookingSheet.tsx` _(104)_
 - `src/web/WebPaymentStep.tsx` _(98)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
+- `src/features/providers/heroes/PinstripeHero.tsx` _(92)_
 - `src/services/database/checkout.ts` _(91)_
-- `src/features/providers/heroes/PinstripeHero.tsx` _(87)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/es/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_

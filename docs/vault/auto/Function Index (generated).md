@@ -5,7 +5,7 @@
 
 #generated
 
-**5733 functions** across **858 files**.
+**5735 functions** across **858 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -432,7 +432,7 @@
 - `NeonHero.tsx` — **GlowText** · layer · **neonColours** · **NeonHero** · **neonWallColour**
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
-- `PinstripeHero.tsx` — CapsOverScript · capsType · fit · onLayout · **PinstripeBand** · **PinstripeBox** · **pinstripeCapsType** · **pinstripeColours** · **PinstripeHero** · **pinstripeName** · **PinstripePolicies** · **PinstripeReadFirst** · **pinstripeScriptSize** · **PinstripeThankYou** · **PinstripeTitle** · **pinstripeTitleParts** · PinstripeWords
+- `PinstripeHero.tsx` — capitals · CapsAndScript · capsType · fit · onLayout · **PinstripeBand** · **PinstripeBox** · **pinstripeCapsType** · **pinstripeColours** · **PinstripeHero** · **pinstripeName** · **pinstripeOneLine** · **PinstripePolicies** · **PinstripeReadFirst** · **pinstripeScriptSize** · **PinstripeThankYou** · **PinstripeTitle** · **pinstripeTitleParts** · PinstripeWords
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
 - `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **reelScriptType** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · solid · Sprockets
