@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  feat/before-you-book-forms (Claude, 2026-12-20) — 20261220200000_before_you_book_questions, applying
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-20 (questions asked before booking)
+
+20261220200000_before_you_book_questions.sql: adds `provider_form_library.ask_before_booking` (CHECK `provider_form_library_before_booking_alone`: never with auto_send or terms) and `booking_intake_forms.asked_before_booking`; new `get_before_booking_forms(uuid[])` (SECURITY DEFINER, live+active providers only, granted to anon and authenticated), `read_before_booking_answers` (revoked from everyone), `save_before_booking_answers(uuid, jsonb, boolean)` (authenticated only) and the BEFORE DELETE trigger `keep_before_booking_answers`; redefines `keep_intake_form_server_columns`, `handle_auto_send_intake_form`, `handle_booking_todo_notification` and `apply_hold_claimed_side_effects` from their live bodies behind an md5 guard. First written as 20261220190000, renumbered when admin_live_feed took that number. Lock taken on the PR #1344 branch; live max `20261220190000` and all four md5s re-checked immediately before; the three November locks on stale open PRs set aside as before. CI Database job green on PR #1344, forced-rollback dry run on live (2 columns, 4 functions, grants right), then applied on the owner's "yh" via `supabase db query --linked -f`, in one transaction with its ledger row; file md5 `1028779b…`. Verified live: ledger at 20261220200000 (live max), check constraint and trigger present, anon can read forms but not save, 0 forms set to before-booking yet. `supabase/tests/database/before_you_book.sql` pins it in CI. Lock released.
 
 ### APPLIED 2026-12-20 (Admin → Live)
 
