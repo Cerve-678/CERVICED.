@@ -6,7 +6,9 @@
 // picks them in Branding → Your Photos, stored as portfolio_items.is_featured
 // (a column nothing else sets, so no migration). One set of picks serves every style: each takes as many
 // as it shows, picks first, then their newest photos fill any slot left, so a
-// hero is never empty for a provider who has a portfolio at all.
+// hero is never empty for a provider who has a portfolio at all. A photo added
+// for the top only (in_portfolio = false, owner 2026-12-20) shows when it's
+// picked and never fills a slot by itself.
 
 /** The most any hero shows (Moodboard's four prints); Branding saves no more
  *  picks than this. Only the app caps it: is_featured has no limit of its own. */
@@ -19,13 +21,13 @@ export const HERO_PHOTO_LIMIT = 4;
  * first, then by date), so a pick saved before hero_order existed keeps that
  * order, after the ordered ones.
  */
-export function heroPhotos<T extends { is_featured?: boolean | null; hero_order?: number | null }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): T[] {
+export function heroPhotos<T extends { is_featured?: boolean | null; hero_order?: number | null; in_portfolio?: boolean | null | undefined }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): T[] {
   const picked = items
     .map((item, index) => ({ item, index }))
     .filter(({ item }) => item.is_featured)
     .sort((a, b) => (a.item.hero_order ?? Infinity) - (b.item.hero_order ?? Infinity) || a.index - b.index)
     .map(({ item }) => item);
-  const rest = items.filter(item => !item.is_featured);
+  const rest = items.filter(item => !item.is_featured && item.in_portfolio !== false);
   return [...picked, ...rest].slice(0, limit);
 }
 
@@ -39,7 +41,7 @@ export function markHeroPicks<T extends { id: string }>(items: readonly T[], pic
 }
 
 /** The saved picks, in the order they show. */
-export function savedHeroPicks<T extends { id: string; is_featured?: boolean | null; hero_order?: number | null }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): string[] {
+export function savedHeroPicks<T extends { id: string; is_featured?: boolean | null; hero_order?: number | null; in_portfolio?: boolean | null | undefined }>(items: readonly T[], limit = HERO_PHOTO_LIMIT): string[] {
   return heroPhotos(items, items.length).filter(item => item.is_featured).map(item => item.id).slice(0, limit);
 }
 
@@ -57,9 +59,10 @@ export function toggleHeroPhotoPick(picked: readonly string[], id: string, limit
  * profile, its InfoReg preview and the website, so none of them shows a
  * different set.
  */
-export function heroPhotosForPage<T extends { is_featured?: boolean | null; hero_order?: number | null; image_url?: string | null }>(
+export function heroPhotosForPage<T extends { is_featured?: boolean | null; hero_order?: number | null; in_portfolio?: boolean | null | undefined; image_url?: string | null }>(
   items: readonly T[],
   pickLimit: number,
 ): T[] {
-  return (pickLimit > 0 ? heroPhotos(items, pickLimit) : items.slice(0, 3)).filter(item => !!item.image_url);
+  const shown = items.filter(item => item.in_portfolio !== false);
+  return (pickLimit > 0 ? heroPhotos(items, pickLimit) : shown.slice(0, 3)).filter(item => !!item.image_url);
 }

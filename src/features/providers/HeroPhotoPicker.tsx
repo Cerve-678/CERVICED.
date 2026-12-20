@@ -7,9 +7,16 @@
 // number of the slot it fills, in the order the hero shows them. Controlled:
 // Branding keeps the picks and saves them with everything else
 // (setHeroPortfolioPhotos).
+//
+// For the top, it can also add a photo from their phone (owner, 2026-12-20:
+// a provider can choose something that isn't in their portfolio). Each photo
+// added that way gets "Also show it in my portfolio" under the grid, ticked to
+// start with; unticked it stays at the top only (portfolio_items.in_portfolio),
+// and stays unticked.
 
 import React, { useMemo } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 
@@ -26,6 +33,11 @@ export function HeroPhotoPicker({
   limit,
   accent,
   subColor,
+  textColor,
+  onAddPhoto,
+  adding = false,
+  inPortfolio,
+  onToggleInPortfolio,
 }: {
   /** Their work photos, newest first. */
   items: readonly DbPortfolioItem[];
@@ -36,6 +48,14 @@ export function HeroPhotoPicker({
   limit: number;
   accent: string;
   subColor: string;
+  textColor?: string;
+  /** The top's picker only: a last tile that adds a photo from their phone. */
+  onAddPhoto?: () => void;
+  /** A photo is uploading from that tile. */
+  adding?: boolean;
+  /** The photos with the "Also show it in my portfolio" tick, by id. */
+  inPortfolio?: Readonly<Record<string, boolean>>;
+  onToggleInPortfolio?: (id: string, next: boolean) => void;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -50,8 +70,12 @@ export function HeroPhotoPicker({
     return slots;
   }, [items, picked, limit]);
   const onAccent = isDarkColor(accent) ? '#FFFFFF' : '#1F1A1C';
+  const ticked = useMemo(
+    () => (inPortfolio ? items.filter(item => item.id in inPortfolio) : []),
+    [items, inPortfolio],
+  );
 
-  if (items.length === 0) {
+  if (items.length === 0 && !onAddPhoto) {
     return (
       <Text style={[styles.empty, { color: subColor }]}>
         {tr('discover.page.addPhotosToYourPortfolioIn')}
@@ -91,7 +115,53 @@ export function HeroPhotoPicker({
             </TouchableOpacity>
           );
         })}
+        {onAddPhoto ? (
+          <TouchableOpacity
+            style={[styles.tile, styles.addTile, { borderColor: accent }]}
+            activeOpacity={0.75}
+            disabled={adding}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onAddPhoto();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={adding ? tr('discover.page.addingYourPhoto') : tr('discover.page.addFromYourPhone')}
+            accessibilityState={{ busy: adding, disabled: adding }}
+          >
+            {adding ? (
+              <ActivityIndicator color={accent} />
+            ) : (
+              <>
+                <Ionicons name="add" size={26} color={accent} />
+                <Text style={[styles.addText, { color: accent }]}>{tr('discover.page.addFromYourPhone')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        ) : null}
       </View>
+      {ticked.map(item => {
+        const on = inPortfolio?.[item.id] ?? true;
+        return (
+          <TouchableOpacity
+            key={item.id}
+            style={styles.tickRow}
+            activeOpacity={0.75}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onToggleInPortfolio?.(item.id, !on);
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={tr('discover.page.alsoShowInMyPortfolio')}
+          >
+            <Image source={{ uri: item.image_url }} style={styles.tickPhoto} contentFit="cover" transition={0} recyclingKey={item.id} />
+            <View style={[styles.tickBox, on ? { backgroundColor: accent, borderColor: accent } : { borderColor: subColor }]}>
+              {on ? <Ionicons name="checkmark" size={15} color={onAccent} /> : null}
+            </View>
+            <Text style={[styles.tickText, { color: textColor ?? subColor }]}>{tr('discover.page.alsoShowInMyPortfolio')}</Text>
+          </TouchableOpacity>
+        );
+      })}
       <View style={styles.footer}>
         <Text style={[styles.count, { color: subColor }]}>
           {picked.length === 0 ? tr('discover.page.showingYourNewest') : tr('discover.page.pickedOf', { n: picked.length, total: limit })}
@@ -120,6 +190,12 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tile: { width: '31.8%', aspectRatio: 1, borderRadius: 12, borderWidth: 3, borderColor: 'transparent', overflow: 'hidden' },
   tileFull: { opacity: 0.5 },
+  addTile: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
+  addText: { fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
+  tickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, minHeight: 44 },
+  tickPhoto: { width: 40, height: 40, borderRadius: 8 },
+  tickBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  tickText: { flex: 1, fontSize: 14, lineHeight: 19 },
   photo: { width: '100%', height: '100%' },
   badge: {
     position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12,

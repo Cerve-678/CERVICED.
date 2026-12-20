@@ -5,7 +5,7 @@
 
 #generated
 
-**5776 functions** across **863 files**.
+**5782 functions** across **863 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -334,7 +334,7 @@
 - `goLiveStatus.ts` — **buildGoLiveHeadline** · **buildGoLiveSteps** · **buildLinkOnlyGoLiveSteps** · **deriveAutomationsSet** · **deriveRecommendedGoLiveFields** · **deriveStripeGoLiveField** · **fetchGoLiveStatus** · **fetchLinkOnlyGoLiveStatus** · **goLiveCardLeads**
 - `HeroPhoto.tsx` — **FramedPhoto** · **HeroPhoto** · **heroPhotoFramesOf** · onLayout · onLoad
 - `HeroPhotoAdjust.tsx` — box · **HeroPhotoAdjustRow** · HeroPhotoAdjustSheet · onAreaLayout · responder · zoomBy
-- `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf
+- `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf · ticked
 - `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **markHeroPicks** · **savedHeroPicks** · **toggleHeroPhotoPick**
 - `inboxFilters.ts` — **filterInboxConversations** · **hasInboxFilters** · matchesDate · startOfDay
 - `JoinNudgeBar.tsx` — expand
@@ -593,7 +593,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · uploadBackgroundImage
+- `BrandingScreen.tsx` — addTopPhoto · BRAND_FONT_STYLE_NAMES · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · removeCutout · removeImage · removePortrait · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
@@ -708,7 +708,7 @@
 - `maintenance.ts` — addDaysYMD · **addMaintenanceItems** · **deleteMaintenanceItem** · **getMaintenanceBookingContext** · **getMaintenanceItems** · **getMaintenanceRebookTarget** · **getMaintenanceSettings** · **getUpcomingMaintenanceCoverage** · mapMaintenanceItem · requireSessionUserId · **saveMaintenanceSettings** · **updateMaintenanceItem** · **upsertUserAfterVerification**
 - `messaging.ts` — **getConversationBlockState** · **getConversationCards** · **getConversationMessages** · **getOrCreateConversation** · **markConversationReadByProvider** · **markConversationReadByUser** · **sendConversationCard** · **sendConversationQuickReply** · **sendProviderMessage** · **setConversationBlock** · **setMessageHeart** · **subscribeToConversationMessages** · **updateConversationLastMessage**
 - `notifications.ts` — **countProviderBookingsOnDate** · **deleteNotification** · **getLiveServiceDescriptions** · **getMyNotifications** · **getMyProviderAchievements** · **getMyServiceBookingRows** · **getMyUnseenFullyBooked** · **getNotificationPreferences** · **getProviderBookingCapSettings** · **getProviderNotificationPreferences** · **getSpecialityUses** · **getUnreadNotificationCount** · **insertProviderNotification** · **markAllNotificationsRead** · **markFullyBookedSeen** · **markNotificationRead** · mergeNotificationPreferences · only · pickPreferences · readStoredNotificationPreferences · **saveNotificationPreferences** · **saveProviderNotificationPreferences** · **setMaintenanceRemindersOptIn** · **subscribeToNotificationChanges** · **updateProviderMaxBookingsPerDay**
-- `portfolio.ts` — **addItemToCollection** · **addPortfolioItem** · **countProviderWorkPortfolioItems** · **createCollection** · **deleteCollection** · **deletePortfolioItem** · **discoverServiceSelect** · **getDiscoverFeedTotal** · **getDiscoverServices** · **getExplorePortfolioItems** · **getMyCollections** · **getPortfolioItems** · **getProviderIdsByServiceAudience** · **getProviderPortfolio** · **getSavedPortfolioDetails** · **getSavedPortfolioIds** · mapCollectionRow · **removeItemFromCollection** · **savePortfolioItemToDb** · **searchPortfolio** · **setHeroPhotoFrames** · **setHeroPortfolioPhotos** · toCollectionColor · toPortfolioItem · toPortfolioItems · **unsavePortfolioItemFromDb** · **updateCollection**
+- `portfolio.ts` — **addItemToCollection** · **addPortfolioItem** · **countProviderWorkPortfolioItems** · **createCollection** · **deleteCollection** · **deletePortfolioItem** · **discoverServiceSelect** · **getDiscoverFeedTotal** · **getDiscoverServices** · **getExplorePortfolioItems** · **getMyCollections** · **getPortfolioItems** · **getProviderIdsByServiceAudience** · **getProviderPortfolio** · **getSavedPortfolioDetails** · **getSavedPortfolioIds** · mapCollectionRow · **removeItemFromCollection** · **savePortfolioItemToDb** · **searchPortfolio** · **setHeroPhotoFrames** · **setHeroPortfolioPhotos** · **setPortfolioItemsInPortfolio** · splitTopOnly · toCollectionColor · toPortfolioItem · toPortfolioItems · **unsavePortfolioItemFromDb** · **updateCollection**
 - `promotions.ts` — **deletePromotion** · **getActivePromotions** · **getMyPromotions** · **getMyProviderServices** · **getProviderActivePromotions** · **getProviderIdsWithActivePromotions** · **patchPromotion** · **togglePromotion** · **upsertPromotion** · **validatePromoCode**
 - `providerAccount.ts` — **getLatestProviderClaimRequest** · **getMyProviderMessageTemplates** · **getProviderSpecialties** · **getUnclaimedProviderDetail** · rank · rather · **replaceMyProviderMessageTemplates** · **replaceMyProviderSpecialties** · **requestProviderClaim** · **searchUnclaimedProviders** · **updateMyServiceCategory** · **updateProviderBranding** · **updateProviderContactDetails**
 - `providerDetails.ts` — **getBookedClientContact** · **getConsultationRequiredProviderIds** · **getConsultationServiceIds** · **getLiveProviderIds** · **getMobileProviderDisplayNames** · **getMyBookedClientContact** · **getProviderConsultationService** · **getProviderContactByDisplayName** · **getProviderIdsWithBookingHistory** · **getProviderLocationsByDisplayNames** · **hasBookingHistoryWithProvider** · mapContactRow · **mapIntakeForm** · **setMyBookedClientContact**

@@ -81,7 +81,7 @@ import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../
 import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
 import { normalizePagePhotoPicks, pagePhotoSpots, withSpotPicks, type PagePhotoPicks, type PagePhotoSpot } from '../../features/providers/page/pagePhotoPicks';
 import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
-import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
+import { addPortfolioItem, getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, setPortfolioItemsInPortfolio, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
 import { HeroPhotoPicker } from '../../features/providers/HeroPhotoPicker';
 import { HeroPhotoAdjustRow } from '../../features/providers/HeroPhotoAdjust';
@@ -267,6 +267,15 @@ export default function BrandingScreen({ navigation }: any) {
   // How each hero photo is framed, by portfolio item id (null = centred).
   const [heroFrames, setHeroFrames]             = useState<Record<string, HeroPhotoFrame | null>>({});
   const savedHeroFrames = useRef<Record<string, HeroPhotoFrame | null>>({});
+  // Photos for the top that aren't in their portfolio (in_portfolio = false),
+  // and the ones added from their phone on this visit (owner, 2026-12-20).
+  const [topOnlyItems, setTopOnlyItems]       = useState<DbPortfolioItem[]>([]);
+  const [addedItems, setAddedItems]           = useState<DbPortfolioItem[]>([]);
+  const [addingTopPhoto, setAddingTopPhoto]   = useState(false);
+  // "Also show it in my portfolio", by id, for those photos only: ticked to
+  // start with, and an untick stays an untick. Saved with everything else.
+  const [inPortfolio, setInPortfolio]         = useState<Record<string, boolean>>({});
+  const savedInPortfolio = useRef<Record<string, boolean>>({});
   const [part, setPart]                       = useState<BrandingPart>('colours');
 
   useEffect(() => {
@@ -550,14 +559,18 @@ export default function BrandingScreen({ navigation }: any) {
     if (!providerId) return;
     let active = true;
     getProviderPortfolio(providerId)
-      .then(({ work }) => {
+      .then(({ work, topOnly }) => {
         if (!active) return;
-        const picks = savedHeroPicks(work, HERO_PHOTO_LIMIT);
+        const picks = savedHeroPicks([...topOnly, ...work], HERO_PHOTO_LIMIT);
         setPortfolioItems(work);
+        setTopOnlyItems(topOnly);
+        const ticks = Object.fromEntries(topOnly.map(item => [item.id, false]));
+        setInPortfolio(ticks);
+        savedInPortfolio.current = ticks;
         setPortfolioLoadState('ready');
         setHeroPicked(picks);
         savedHeroPicked.current = picks;
-        const frames = Object.fromEntries(work.filter(item => item.hero_frame).map(item => [item.id, item.hero_frame]));
+        const frames = Object.fromEntries([...topOnly, ...work].filter(item => item.hero_frame).map(item => [item.id, item.hero_frame]));
         setHeroFrames(frames);
         savedHeroFrames.current = frames;
       })
@@ -582,13 +595,54 @@ export default function BrandingScreen({ navigation }: any) {
       setHeroPicked(heroPicked.slice(0, heroPickLimit));
     }
   }, [heroPickLimit, heroPicked, portfolioItems]);
+  // Every photo the top can pick from: the ones added here first, then the
+  // top-only ones, then their portfolio, each with its tick as it stands.
+  const topPhotoItems = useMemo(
+    () => [...addedItems, ...topOnlyItems, ...portfolioItems].map(item =>
+      (item.id in inPortfolio ? { ...item, in_portfolio: inPortfolio[item.id] ?? true } : item)),
+    [addedItems, topOnlyItems, portfolioItems, inPortfolio],
+  );
   // The photos the hero shows with these picks, in its order.
   const shownHeroPhotos = useMemo(
     () => (picksHeroPhotos
-      ? heroPhotos(markHeroPicks(portfolioItems, heroPicked), heroPickLimit)
+      ? heroPhotos(markHeroPicks(topPhotoItems, heroPicked), heroPickLimit)
       : portfolioItems.slice(0, 3)),
-    [picksHeroPhotos, portfolioItems, heroPicked, heroPickLimit],
+    [picksHeroPhotos, topPhotoItems, portfolioItems, heroPicked, heroPickLimit],
   );
+  // A photo from their phone for the top: uploaded straight away like the
+  // portfolio's own uploads, picked if there's room, and ticked to show in
+  // their portfolio too until they untick it.
+  const addTopPhoto = useCallback(async () => {
+    if (!userId || !providerId) return;
+    let permission = await ImagePicker.getMediaLibraryPermissionsAsync();
+    if (!permission.granted) permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(tr('providerProfile.portfolio.permissionTitle'), tr('providerProfile.ui.allowAccessToYourPhotoLibrary'));
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (!asset) return;
+    setAddingTopPhoto(true);
+    try {
+      const ext = asset.uri.split('.').pop()?.toLowerCase() ?? 'jpg';
+      const publicUrl = await uploadToStorage('portfolio', `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`, asset.uri);
+      const item = await addPortfolioItem(providerId, publicUrl, asset.width && asset.height ? asset.width / asset.height : 1);
+      setAddedItems(prev => [item, ...prev]);
+      setInPortfolio(prev => ({ ...prev, [item.id]: true }));
+      savedInPortfolio.current = { ...savedInPortfolio.current, [item.id]: true };
+      setHeroPicked(prev => (prev.length < heroPickLimit ? [...prev, item.id] : prev));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } catch (e) {
+      logger.error('[Branding] top photo upload failed:', e);
+      Alert.alert(tr('providerProfile.portfolio.uploadFailedTitle'), toUserMessage(e, 'Could not upload that photo. Please try again.', 'BrandingScreen.topPhoto'));
+    } finally {
+      setAddingTopPhoto(false);
+    }
+  }, [userId, providerId, heroPickLimit]);
+  const toggleInPortfolio = useCallback((id: string, next: boolean) => {
+    setInPortfolio(prev => ({ ...prev, [id]: next }));
+  }, []);
   // The preview's hero, as the profile will show it with these picks and frames.
   const previewPhotoUris = useMemo(() => shownHeroPhotos.map(item => item.image_url), [shownHeroPhotos]);
   const previewPhotoFrames = useMemo(
@@ -652,6 +706,14 @@ export default function BrandingScreen({ navigation }: any) {
         await setHeroPhotoFrames(providerId, changedFrames);
         savedHeroFrames.current = heroFrames;
       }
+      // "Also show it in my portfolio", for the ticks that changed.
+      const changedTicks = Object.fromEntries(
+        Object.entries(inPortfolio).filter(([id, on]) => savedInPortfolio.current[id] !== on),
+      );
+      if (Object.keys(changedTicks).length > 0) {
+        await setPortfolioItemsInPortfolio(providerId, changedTicks);
+        savedInPortfolio.current = inPortfolio;
+      }
       await brandingMarker;
 
       // Keep My Profile's render cache in step with the DB so returning to it
@@ -675,7 +737,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, portraitUrl, cutoutUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, inPortfolio, portraitUrl, cutoutUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -820,12 +882,17 @@ export default function BrandingScreen({ navigation }: any) {
           : `${getPageStyle(pageStyle).name} shows ${heroPickLimit} of your photos at the top. Tap the ones you want. Pick fewer and your newest fill the rest.`}
       </Text>
       <HeroPhotoPicker
-        items={portfolioItems}
+        items={topPhotoItems}
         picked={heroPicked}
         onChange={setHeroPicked}
         limit={heroPickLimit}
         accent={accentColor}
         subColor={P.sub}
+        textColor={P.text}
+        onAddPhoto={addTopPhoto}
+        adding={addingTopPhoto}
+        inPortfolio={inPortfolio}
+        onToggleInPortfolio={toggleInPortfolio}
       />
       <HeroPhotoAdjustRow
         photos={shownHeroPhotos}

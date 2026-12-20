@@ -732,6 +732,9 @@ export interface DbPortfolioItem {
   price: number | null;
   aspect_ratio: number;
   is_featured: boolean;
+  /** false: added for the top of their page only, kept out of their portfolio,
+   *  Explore and Search (Branding → Your Photos). Defaults true. */
+  in_portfolio?: boolean;
   /** The hero slot (1–4) it fills, in the order the provider picked it; null when not picked. */
   hero_order?: number | null;
   /** How it sits in the hero; null = centred, unzoomed. */

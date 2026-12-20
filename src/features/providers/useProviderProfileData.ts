@@ -15,10 +15,11 @@ import {
   getProviderReviews,
   trackUserInteraction,
 } from "../../services/databaseService";
+import type { ProviderPortfolio } from "../../services/databaseService";
 import { getDirectoryListingDetail } from "../../services/directoryListingService";
 import type { DirectoryListingDetail } from "../../services/directoryListingService";
 import userLearningService from "../../services/userLearningService";
-import type { ClientPromotion, DbPortfolioItem } from "../../types/database";
+import type { ClientPromotion } from "../../types/database";
 import { logger } from "../../utils/logger";
 import { isProviderProfileUuid } from "../../utils/providerProfileLink";
 import { mapProviderProfileData } from "./profileMapper";
@@ -42,7 +43,7 @@ export interface ProviderProfileDataState {
   /** Already split by getProviderPortfolio's own SQL, not divided again
    *  here — the work gallery and the venue/workspace shots have separate
    *  row caps and render in two different places on the profile. */
-  portfolio: { work: DbPortfolioItem[]; venue: DbPortfolioItem[] };
+  portfolio: ProviderPortfolio;
   portfolioLoading: boolean;
   portfolioError: boolean;
   reloadPortfolio: () => Promise<void>;
@@ -100,10 +101,7 @@ export function useProviderProfileData(
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [reviewsLoadedAll, setReviewsLoadedAll] = useState(false);
   const [promotions, setPromotions] = useState<ClientPromotion[]>([]);
-  const [portfolio, setPortfolio] = useState<{
-    work: DbPortfolioItem[];
-    venue: DbPortfolioItem[];
-  }>({ work: [], venue: [] });
+  const [portfolio, setPortfolio] = useState<ProviderPortfolio>({ work: [], venue: [], topOnly: [] });
   const [portfolioLoading, setPortfolioLoading] = useState(true);
   const [portfolioError, setPortfolioError] = useState(false);
   const portfolioRequestRef = useRef(0);
@@ -163,7 +161,7 @@ export function useProviderProfileData(
     setReviewsLoading(true);
     setReviewsLoadedAll(false);
     setPromotions([]);
-    setPortfolio({ work: [], venue: [] });
+    setPortfolio({ work: [], venue: [], topOnly: [] });
     setPortfolioLoading(true);
     setPortfolioError(false);
     setOpeningHours(null);

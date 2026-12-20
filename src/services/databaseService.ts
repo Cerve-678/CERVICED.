@@ -120,6 +120,7 @@ export {
   addPortfolioItem,
   setHeroPortfolioPhotos,
   setHeroPhotoFrames,
+  setPortfolioItemsInPortfolio,
   deletePortfolioItem,
   getExplorePortfolioItems,
   getPortfolioItems,
@@ -138,6 +139,7 @@ export {
   addItemToCollection,
   removeItemFromCollection,
 } from "./database/portfolio";
+export type { ProviderPortfolio } from "./database/portfolio";
 export {
   getActivePromotions,
   getProviderIdsWithActivePromotions,
