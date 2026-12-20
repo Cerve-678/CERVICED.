@@ -54,6 +54,10 @@ const SCRIPT_METRICS: Record<string, { across: number; height: number }> = {
   "Italianno-Regular": { across: 0.45, height: 1.25 },
   "MonsieurLaDoulaise-Regular": { across: 1.05, height: 1.56 },
   "Ephesis-Regular": { across: 0.5, height: 1.3 },
+  // Ballet's "f" sweeps a tail 1.49 back under the letters before it, and its
+  // F runs 1.01 past its own width (measured 2026-12-20, with Mea Culpa's N 0.64).
+  "Ballet-Regular": { across: 1.5, height: 1.9 },
+  "MeaCulpa-Regular": { across: 0.65, height: 1.46 },
   DancingScript_700Bold: { across: 0.35, height: 1.2 },
   Pacifico_400Regular: { across: 0.35, height: 1.76 },
   Lobster_400Regular: { across: 0.35, height: 1.25 },

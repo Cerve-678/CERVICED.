@@ -115,6 +115,10 @@ export const APP_FONTS: Record<string, FontSource> = {
   'BodoniModa-Regular': require('../../assets/fonts/BodoniModa-Regular.ttf'),
   'Allura-Regular': require('../../assets/fonts/Allura-Regular.ttf'),
   'Parisienne-Regular': require('../../assets/fonts/Parisienne-Regular.ttf'),
+  // 2026-12-20, two flourished scripts for the name and heading pickers (OFL).
+  // Ballet is cut at its 16pt size, the setting with the sturdiest hairlines.
+  'Ballet-Regular': require('../../assets/fonts/Ballet-Regular.ttf'),
+  'MeaCulpa-Regular': require('../../assets/fonts/MeaCulpa-Regular.ttf'),
   'BricolageGrotesque-ExtraBold': require('../../assets/fonts/BricolageGrotesque-ExtraBold.ttf'),
   Lobster_400Regular,
   DancingScript_700Bold,
