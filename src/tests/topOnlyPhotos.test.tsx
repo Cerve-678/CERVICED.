@@ -80,6 +80,31 @@ describe('Your Photos: add from your phone', () => {
     expect(picker.getByRole('checkbox', { name: 'Also show it in my portfolio' })).toHaveProperty('props.accessibilityState.checked', false);
   });
 
+  // Owner, 2026-12-20: "add a minus button to remove images added in your photos section".
+  it('puts a minus on the photos added there only, which removes that photo', () => {
+    const onRemove = jest.fn();
+    const picker = render(
+      <HeroPhotoPicker items={items} picked={['new']} onChange={jest.fn()} limit={3} accent="#AF9197" subColor="#777777" onAddPhoto={jest.fn()} inPortfolio={{ new: true }} onToggleInPortfolio={jest.fn()} onRemove={onRemove} />,
+    );
+    const minus = picker.getAllByRole('button', { name: 'Remove photo' });
+    expect(minus).toHaveLength(1);
+    fireEvent.press(minus[0]!);
+    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 'new' }));
+  });
+
+  it('removes in Branding only after asking, then forgets the photo everywhere it was held', () => {
+    const source = readFileSync('src/screens/provider/BrandingScreen.tsx', 'utf8');
+    const start = source.indexOf('const removeTopPhoto = useCallback(');
+    expect(start).toBeGreaterThan(-1);
+    const body = source.slice(start, source.indexOf('}, [', start));
+    expect(body).toContain("tr('providerProfile.portfolio.removeTitle')");
+    expect(body).toContain('deletePortfolioItem(item.id)');
+    for (const held of ['setAddedItems', 'setTopOnlyItems', 'setHeroPicked', 'savedHeroPicked.current', 'setInPortfolio', 'savedInPortfolio.current', 'setHeroFrames', 'savedHeroFrames.current']) {
+      expect(body).toContain(held);
+    }
+    expect(source).toContain('onRemove={removeTopPhoto}');
+  });
+
   it('has no tile or ticks where it was not asked for (the photo spots further down)', () => {
     const picker = render(<HeroPhotoPicker items={items} picked={[]} onChange={jest.fn()} limit={2} accent="#AF9197" subColor="#777777" />);
     expect(picker.queryByLabelText('Add from your phone')).toBeNull();
