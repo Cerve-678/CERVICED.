@@ -37,7 +37,7 @@ import { callingCardInk } from './heroes/CallingCardHero';
 import { ChromeDrop, ChromeText } from './heroes/ChromeText';
 import { PARISIENNE_DESCENT, dollStops, SpikeStar } from './heroes/DollHero';
 import { RAW_MONO, slantOverInk } from './ProfilePageStyle';
-import { pressedFace } from './heroes/EmbossedHero';
+import { heroPress, pressedFace } from './heroes/EmbossedHero';
 import { latteInk, latteShade } from './heroes/LatteHero';
 import { VeilBackdrop } from './heroes/SheerHero';
 import { HazeBackdrop } from './heroes/HazeHero';
@@ -2132,8 +2132,8 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={mini.veilName} numberOfLines={1}>N A M E</Text>
           </View>
         ) : style.hero === 'pressed' ? (
-          // Embossed: the name raised straight out of the theme backdrop.
-          <Text style={[mini.pressName, { color: blend(heroColours[0], '#FFFFFF', isDarkColor(heroColours[0]) ? 0.14 : 0.3) }]} numberOfLines={1}>NAME</Text>
+          // Embossed: the name pressed into the theme backdrop, in its own colour.
+          <Text style={[mini.pressName, { color: heroPress(heroColours[0]).face, textShadowColor: heroPress(heroColours[0]).edges.shade }]} numberOfLines={1}>name</Text>
         ) : style.hero === 'callingCard' ? (
           // Calling Card: satin in the theme colour, and a card in the card colour held by a clip.
           <>
@@ -2654,14 +2654,14 @@ const mini = StyleSheet.create({
   headline: { fontFamily: 'Oswald-Bold', fontSize: 16, lineHeight: 21, color: '#1F1D1A' },
   newsRule: { borderTopWidth: 2, borderBottomWidth: 0.5, paddingVertical: 1 },
   newsTitle: { fontFamily: 'Oswald-Bold', fontSize: 11, lineHeight: 15 },
-  embossCaps: { fontFamily: 'LibreCaslonDisplay-Regular', fontSize: 12, lineHeight: 16, letterSpacing: 1, textAlign: 'center', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0.5 },
+  embossCaps: { fontFamily: 'GildaDisplay-Regular', fontSize: 12, lineHeight: 16, letterSpacing: 1, textAlign: 'center', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0.5 },
   raisedCard: {
     backgroundColor: '#FFFFFF', borderRadius: 2, overflow: 'visible',
     shadowColor: '#463428', shadowOpacity: 0.16, shadowRadius: 2, shadowOffset: { width: 1, height: 2 },
   },
   pressName: {
-    fontFamily: 'LibreCaslonDisplay-Regular', fontSize: 20, lineHeight: 26, letterSpacing: 1,
-    textShadowColor: 'rgba(50,36,28,0.55)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 0.5,
+    fontFamily: 'GildaDisplay-Regular', fontSize: 22, lineHeight: 28, letterSpacing: 0,
+    textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 1,
   },
   root: { height: 180 },
   // The 2026-11-19 reference-board styles: Poster, Hibiscus, Storefront.

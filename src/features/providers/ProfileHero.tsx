@@ -1446,7 +1446,6 @@ function ProfileHeroLayoutBody({
           phrase={kickerPhrase(kicker)}
           location={location}
           backdrop={heroColour}
-          heroSub={heroSub}
           // HeroLogo keeps 20pt under itself, which pushed the logo up out of
           // the middle of its stamped ring (owner, 2026-11-16).
           logo={<View style={layout.logoNoGap}>{renderLogo(104)}</View>}
