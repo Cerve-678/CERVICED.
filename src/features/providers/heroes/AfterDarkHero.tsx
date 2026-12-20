@@ -490,9 +490,12 @@ const styles = StyleSheet.create({
   details: { paddingHorizontal: 18, paddingTop: 10, alignItems: "center" },
   title: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, marginBottom: 18 },
   titleSmall: { columnGap: 4, marginBottom: 12 },
-  titleSerif: { fontFamily: AFTER_DARK_SERIF, fontSize: 30, lineHeight: 40, letterSpacing: 1.2 },
+  // Pulled in so the script runs over the end of the word (owner, 2026-12-20).
+  // On the serif word, not the script: a long title that wraps keeps its
+  // script inside the page.
+  titleSerif: { fontFamily: AFTER_DARK_SERIF, fontSize: 30, lineHeight: 40, letterSpacing: 1.2, marginRight: -16 },
   titleScript: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 42, lineHeight: 52, paddingHorizontal: 4 },
-  titleSerifSmall: { fontFamily: AFTER_DARK_SERIF, fontSize: 24, lineHeight: 32 },
+  titleSerifSmall: { fontFamily: AFTER_DARK_SERIF, fontSize: 24, lineHeight: 32, marginRight: -12 },
   titleScriptSmall: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 32, lineHeight: 40, paddingHorizontal: 3 },
   aboutRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   aboutSide: { flex: 1, minWidth: 0, alignItems: "center" },

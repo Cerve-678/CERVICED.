@@ -2468,7 +2468,7 @@ const mini = StyleSheet.create({
   zebraHeavy: { fontFamily: 'Archivo-ExtraBold', fontSize: 18, lineHeight: 21, letterSpacing: -0.6 },
   zebraScript: { fontFamily: 'Italianno-Regular', fontSize: 14, lineHeight: 16, marginTop: -4, paddingHorizontal: 3 },
   afterDarkTitle: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 3 },
-  afterDarkSerif: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, lineHeight: 15, letterSpacing: 0.6 },
+  afterDarkSerif: { fontFamily: 'CormorantGaramond-Light', fontSize: 11, lineHeight: 15, letterSpacing: 0.6, marginRight: -6 },
   afterDarkScript: { fontFamily: 'MeaCulpa-Regular', fontSize: 16, lineHeight: 20, paddingHorizontal: 2, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 4 },
   afterDarkHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center' },
   afterDarkLead: { fontFamily: 'CormorantGaramond-Light', fontSize: 10, lineHeight: 13, letterSpacing: 1.5 },
