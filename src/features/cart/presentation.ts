@@ -101,6 +101,10 @@ const CART_ISSUE_KEYS = {
   // An artist's loyalty reward takes the whole checkout to £0, which a card
   // can't be charged. prepare_checkout refuses it, so it's flagged first.
   loyaltyCoversAll: 'cart.issue.loyaltyCoversAll',
+  // The provider asks questions before booking this service and the cart
+  // doesn't have the answers (reloaded since, or added another way). Edit
+  // opens the booking sheet on them.
+  answerQuestions: 'cart.issue.answerQuestions',
   bookingFailed: 'cart.issue.bookingFailed',
 } as const satisfies Record<string, TranslationKey>;
 

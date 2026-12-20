@@ -460,6 +460,19 @@ booking. *Live since 16 November (`20261113210000`); the app part needs a new
 build. Before that the old path booked waitlist slots with £0 paid, though none
 ever was.*
 
+**Questions asked before booking.** When the provider asks questions before
+booking a service ("Are you pregnant?"), the client answers them in the booking
+sheet before any hold. Straight after `prepare_checkout` holds the time, the
+app and the website call `save_before_booking_answers`, which re-reads the
+provider's live questions, refuses an answer that means the treatment can't go
+ahead or a question left unanswered, needs the consent tick, and writes the
+answers onto the held booking. If it refuses, the app lets the hold go
+(`cancel_checkout`) and nothing is charged. Payment can't start before it,
+because the payment sheet only opens after it. It is the app that calls it:
+`create-payment-intent` doesn't check the answers were saved, so a client who
+bypassed the app could pay without answering. *Branch
+`feat/before-you-book-forms`, migration `20261220190000`, not applied.*
+
 **Booking on the website (cerviced.co/@handle).** A client without the app
 books through the same server path: one service per checkout, signed in with an
 email code (a real CERVICED account), the same single policies tick

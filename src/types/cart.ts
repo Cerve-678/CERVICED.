@@ -5,6 +5,7 @@
 // with it.
 import type { EmergencyReason } from '../services/AvailabilityService';
 import type { ChosenAddOn } from '../features/bookings/addOnTime';
+import type { BeforeBookingResult } from '../features/intake-forms/answerRules';
 
 /** A time the provider's own scheduling rules exclude, that they've opted
  *  into being asked for anyway. Captured in the booking sheet when the client
@@ -90,6 +91,11 @@ export interface CartItem {
    *  checkout sends the hold's booking id so the server reuses that row (see
    *  features/bookings/waitlist.ts). */
   waitlistHold?: WaitlistHoldRef;
+  /** The client's answers to the provider's before-booking questions, saved
+   *  onto the held booking at checkout before payment. Kept in memory only:
+   *  CartContext leaves it out of what it stores on the phone, as it can hold
+   *  health answers, so a cart reloaded later asks them again. */
+  beforeBooking?: BeforeBookingResult;
 }
 
 /** A waitlist hold an item pays for: the on_hold booking and when it ends. */
@@ -133,6 +139,8 @@ export interface AddToCartParams {
   emergencyRequest?: EmergencyRequest | undefined;
   /** See CartItem.waitlistHold. */
   waitlistHold?: WaitlistHoldRef | undefined;
+  /** See CartItem.beforeBooking. */
+  beforeBooking?: BeforeBookingResult | undefined;
 }
 
 /** Fields a BookingSheet edit can change on an existing cart item. */
@@ -155,6 +163,8 @@ export type CartItemUpdates = Partial<
    *  exactOptionalPropertyTypes, clearing the group requires passing the key
    *  with an undefined value, which a plain optional prop would reject. */
   bookingBatchId?: string | undefined;
+  /** Answered again in the edit sheet (see CartItem.beforeBooking). */
+  beforeBooking?: BeforeBookingResult | undefined;
 };
 
 export interface BookingSummary {

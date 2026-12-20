@@ -13,6 +13,7 @@ import type { CheckoutFee, CheckoutHoldPlan, CheckoutIntentItem } from '../servi
 import { payButtonLabel } from '../features/cart/requestHolds';
 import { resolveDepositMode } from '../utils/depositPolicy';
 import type { WebBookingChoice } from './webBooking';
+import type { BeforeBookingResult } from '../features/intake-forms/answerRules';
 
 export function webCheckoutItem(args: {
   providerId: string;
@@ -45,8 +46,13 @@ export function webCheckoutItem(args: {
 /** The provider flagged a patch test or pregnancy information for this service,
  *  so the tick also confirms the client has seen it (prepare_checkout
  *  re-checks this from the service row). */
-export function serviceNeedsSafetyAck(service: WebBookingChoice['service']): boolean {
-  return Boolean(service.patchTestRequired) || service.isPregnancySafe === false;
+export function serviceNeedsSafetyAck(
+  service: WebBookingChoice['service'],
+  beforeBooking?: BeforeBookingResult,
+): boolean {
+  // Not for pregnancy when the provider's own questions already asked.
+  return Boolean(service.patchTestRequired)
+    || (service.isPregnancySafe === false && !beforeBooking?.asksAboutPregnancy);
 }
 
 /** The provider keeps the deposit even after a cancellation in good time. */

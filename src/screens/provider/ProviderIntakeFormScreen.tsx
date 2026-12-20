@@ -21,7 +21,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import {
-  getIntakeFormByBooking,
+  getIntakeFormById,
   getMyProviderProfile,
   getMyProviderServices,
   getProviderFormLibrary,
@@ -48,6 +48,8 @@ import {
 import { FormsWelcome } from '../../features/intake-forms/FormsWelcome';
 import { DEADLINE_OPTIONS, deadlineLabel, dueByLabel } from '../../features/intake-forms/formDeadline';
 import { appointmentLabel, formProblem, sentFormsMessage, upcomingForForms } from '../../features/intake-forms/sendForms';
+import { followUpProblem, shownQuestions, tidyRules } from '../../features/intake-forms/answerRules';
+import { AnswerRulesEditor } from '../../features/intake-forms/AnswerRulesEditor';
 import { recordTourSeen, resolveTourForUser } from '../../services/tourService';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { useHowItWorks } from '../../components/HowItWorksSheet';
@@ -193,6 +195,9 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     providerServiceNames.length > 0 &&
     providerServiceNames.every(name => selectedServices.includes(name));
   const [autoSend, setAutoSend]             = useState(false);
+  // Asked in the booking sheet before the client pays, rather than sent once
+  // they've booked. Never also auto-sent, signed or given a deadline.
+  const [askBeforeBooking, setAskBeforeBooking] = useState(false);
   const [requiresSignature, setRequiresSignature] = useState(false);
   const [deadlineHours, setDeadlineHours]   = useState<number | null>(null);
   const [saving, setSaving]                 = useState(false);
@@ -249,6 +254,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     setQuestions([]);
     setSelectedServices([]);
     setAutoSend(false);
+    setAskBeforeBooking(false);
     setRequiresSignature(false);
     setDeadlineHours(null);
     setMode('builder');
@@ -261,6 +267,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     setQuestions(tpl.questions.map(q => ({ ...q, id: makeId() })));
     setSelectedServices([]);
     setAutoSend(false);
+    setAskBeforeBooking(false);
     setRequiresSignature(false);
     setDeadlineHours(null);
     // Carried through the save so get_provider_terms can find this one row
@@ -276,6 +283,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     setQuestions(form.questions.map(q => ({ ...q, id: makeId() })));
     setSelectedServices([...new Set(form.serviceNames)]);
     setAutoSend(form.autoSend);
+    setAskBeforeBooking(form.askBeforeBooking);
     setRequiresSignature(form.requiresSignature);
     setIsTerms(form.isTerms);
     setDeadlineHours(form.deadlineHours);
@@ -290,7 +298,9 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
           getProviderFormLibrary(),
           getMyProviderProfile(),
           getMyProviderServices(),
-          existingFormId && bookingId ? getIntakeFormByBooking(bookingId) : Promise.resolve(null),
+          // The form tapped, not the booking's latest: a booking can hold the
+          // answers given before booking and an after-booking form.
+          existingFormId && bookingId ? getIntakeFormById(existingFormId) : Promise.resolve(null),
         ]);
 
         setLibraryForms(forms);
@@ -379,6 +389,12 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     setQuestions(prev => prev.map(q => q.id === id ? { ...q, ...patch } : q));
   }, []);
 
+  /** Swaps a question whole: a rule taken off has to go, which a patch
+   *  (merged in) can't do. */
+  const replaceQuestion = useCallback((next: IntakeFormQuestion) => {
+    setQuestions(prev => prev.map(q => q.id === next.id ? next : q));
+  }, []);
+
   const removeQuestion = useCallback((id: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setQuestions(prev => prev.filter(q => q.id !== id));
@@ -408,20 +424,27 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
 
   // ── Save to library ───────────────────────────────────────────────────────
   const handleSaveToLibrary = useCallback(async (): Promise<LibraryForm | null> => {
-    const problem = formProblem(questions);
+    const problem = formProblem(questions) ?? (askBeforeBooking ? followUpProblem(questions) : null);
     if (problem) { showToast(problem, 'warning'); return null; }
     if (busyRef.current) return null;
     busyRef.current = true;
     setSaving(true);
     try {
+      const before = askBeforeBooking && !isTerms;
       const fields = {
         title: title.trim() || 'Consultation Form',
-        questions,
+        // Rules only mean something on a form asked before booking.
+        questions: questions.map(q => {
+          if (before) return tidyRules(q);
+          const { rules: _rules, ...rest } = q;
+          return rest;
+        }),
         serviceNames: selectedServices,
-        autoSend,
-        requiresSignature,
+        autoSend: before ? false : autoSend,
+        requiresSignature: before ? false : requiresSignature,
         isTerms,
-        deadlineHours: isTerms ? null : deadlineHours,
+        deadlineHours: isTerms || before ? null : deadlineHours,
+        askBeforeBooking: before,
       };
       let saved: LibraryForm;
       if (editingId) {
@@ -446,7 +469,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
       busyRef.current = false;
       setSaving(false);
     }
-  }, [editingId, title, questions, selectedServices, autoSend, requiresSignature, isTerms, deadlineHours, showToast]);
+  }, [editingId, title, questions, selectedServices, autoSend, askBeforeBooking, requiresSignature, isTerms, deadlineHours, showToast]);
 
   // ── Send to client ────────────────────────────────────────────────────────
   // Opened from a booking: send straight to that client. Opened from Quick
@@ -807,6 +830,38 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
               placeholderTextColor={P.sub}
             />
 
+            {/* When do you ask? Before booking is for the few questions that
+                decide whether the treatment can go ahead. Not from a booking:
+                that client has already booked. */}
+            {!isTerms && !hasBookingContext && (
+              <>
+                <Text style={[styles.fieldLabel, { color: P.sub }]}>{tr('providerBookings.forms.when.label')}</Text>
+                <View style={styles.deadlineRow}>
+                  {[false, true].map(before => {
+                    const on = askBeforeBooking === before;
+                    return (
+                      <TouchableOpacity
+                        key={before ? 'before' : 'after'}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: on }}
+                        style={[styles.serviceChip, { borderColor: on ? P.accent : P.border, backgroundColor: on ? P.accent + '18' : P.card }]}
+                        onPress={() => { Haptics.selectionAsync().catch(() => {}); setAskBeforeBooking(before); }}
+                        activeOpacity={0.7}
+                      >
+                        {on && <Ionicons name="checkmark" size={12} color={P.accent} />}
+                        <Text style={[styles.serviceChipText, { color: on ? P.accent : P.sub }]}>
+                          {before ? tr('providerBookings.forms.when.before') : tr('providerBookings.forms.when.after')}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <Text style={[styles.fieldHint, { color: P.sub }]}>
+                  {askBeforeBooking ? tr('providerBookings.forms.when.beforeHint') : tr('providerBookings.forms.when.afterHint')}
+                </Text>
+              </>
+            )}
+
             {/* Service association */}
             {providerServiceNames.length > 0 && (
               <>
@@ -850,7 +905,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                   })}
                 </ScrollView>
 
-                {selectedServices.length > 0 && (
+                {selectedServices.length > 0 && !askBeforeBooking && (
                   <View style={[styles.autoSendRow, { borderColor: P.border }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={[styles.autoSendLabel, { color: P.text }]}>{tr('providerBookings.forms.autoSend.label')}</Text>
@@ -872,17 +927,23 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
 
             {/* Questions */}
             {questions.map((q, idx) => (
-              <QuestionCard
-                key={q.id}
-                question={q} index={idx}
-                isReadOnly={false} existingAnswer={null}
-                P={P}
-                onUpdateQuestion={updateQuestion}
-                onRemoveQuestion={removeQuestion}
-                onAddOption={addOption}
-                onUpdateOption={updateOption}
-                onRemoveOption={removeOption}
-              />
+              <React.Fragment key={q.id}>
+                <QuestionCard
+                  question={q} index={idx}
+                  isReadOnly={false} existingAnswer={null}
+                  P={P}
+                  onUpdateQuestion={updateQuestion}
+                  onRemoveQuestion={removeQuestion}
+                  onAddOption={addOption}
+                  onUpdateOption={updateOption}
+                  onRemoveOption={removeOption}
+                />
+                {askBeforeBooking && !isTerms && (q.type === 'yesno' || q.type === 'choice') && (
+                  <View style={{ marginTop: -4, marginBottom: 12 }}>
+                    <AnswerRulesEditor question={q} P={P} onChange={replaceQuestion} />
+                  </View>
+                )}
+              </React.Fragment>
             ))}
 
             {questions.length === 0 && (
@@ -907,8 +968,9 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
               ))}
             </View>
 
-            {/* Deadline — not on Terms, which a client reads before booking */}
-            {!isTerms && (
+            {/* Deadline — not on Terms or a before-booking form, which a
+                client reads before booking */}
+            {!isTerms && !askBeforeBooking && (
               <>
                 <Text style={[styles.fieldLabel, { color: P.sub, marginTop: 8 }]}>DEADLINE</Text>
                 <Text style={[styles.fieldHint, { color: P.sub }]}>
@@ -936,6 +998,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
             )}
 
             {/* Signature toggle */}
+            {!askBeforeBooking && (
             <View style={[styles.autoSendRow, { borderColor: P.border, marginTop: 8 }]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.autoSendLabel, { color: P.text }]}>{tr('providerBookings.forms.signature.label')}</Text>
@@ -949,6 +1012,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                 ios_backgroundColor={P.accent}
               />
             </View>
+            )}
           </ScrollView>
         )}
 
@@ -960,6 +1024,9 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
             showsVerticalScrollIndicator={false}
           >
             <Text style={[styles.roTitle, { color: P.text }]}>{title}</Text>
+            {existingForm?.askedBeforeBooking && (
+              <Text style={[styles.fieldHint, { color: P.sub }]}>{tr('providerBookings.forms.answeredBeforeBooking')}</Text>
+            )}
             {existingForm?.requiresSignature && (
               <View style={[styles.badge, { backgroundColor: P.accent + '18', borderColor: P.accent + '44', alignSelf: 'flex-start', marginBottom: 16 }]}>
                 <Ionicons name="pencil-outline" size={11} color={P.accent} />
@@ -967,7 +1034,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
               </View>
             )}
             <View style={[styles.divider, { backgroundColor: P.border }]} />
-            {questions.map((q, idx) => (
+            {shownQuestions(questions, existingForm?.answers ?? {}).map(({ question: q }, idx) => (
               <QuestionCard
                 key={q.id} question={q} index={idx}
                 isReadOnly existingAnswer={existingForm?.answers?.[q.id] ?? null}
@@ -1014,6 +1081,8 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                   : <Text style={[styles.saveBtnText, { color: canSave ? P.accent : P.sub }]}>{tr('providerBookings.forms.footer.save')}</Text>
                 }
               </TouchableOpacity>
+              {/* A before-booking form is never sent: clients answer it as they book. */}
+              {!askBeforeBooking && (
               <TouchableOpacity
                 style={[styles.sendBtn, { backgroundColor: canSave ? P.accent : P.surface }]}
                 onPress={handleSaveAndSend}
@@ -1025,6 +1094,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                   : <Text style={[styles.sendBtnText, { color: canSave ? P.onAccent : P.sub }]}>{tr('providerBookings.forms.footer.saveSend')}</Text>
                 }
               </TouchableOpacity>
+              )}
             </View>
           </View>
         )}
@@ -1283,6 +1353,12 @@ function LibraryFormCard({ form, index, P, onSend, onEdit, onDelete }: {
             <Text style={[styles.badgeText, { color: P.sub }]}>{tr('providerBookings.forms.signature.badge')}</Text>
           </View>
         )}
+        {form.askBeforeBooking && (
+          <View style={[styles.badge, { backgroundColor: P.accent + '18', borderColor: P.accent + '44' }]}>
+            <Ionicons name="help-circle-outline" size={10} color={P.accent} />
+            <Text style={[styles.badgeText, { color: P.accent }]}>{tr('providerBookings.forms.when.before')}</Text>
+          </View>
+        )}
         {form.autoSend && (
           <View style={[styles.badge, { backgroundColor: P.accent + '18', borderColor: P.accent + '44' }]}>
             <Ionicons name="flash-outline" size={10} color={P.accent} />
@@ -1307,11 +1383,13 @@ function LibraryFormCard({ form, index, P, onSend, onEdit, onDelete }: {
         )}
       </View>
 
-      {/* Send button */}
-      <TouchableOpacity style={[styles.librarySendBtn, { borderColor: P.accent + '55', backgroundColor: P.accent + '10' }]} onPress={onSend} activeOpacity={0.75}>
-        <Ionicons name="send-outline" size={14} color={P.accent} />
-        <Text style={[styles.librarySendBtnText, { color: P.accent }]}>{tr('providerBookings.forms.sendToClients')}</Text>
-      </TouchableOpacity>
+      {/* Send button — not on a before-booking form: clients answer it as they book */}
+      {!form.askBeforeBooking && (
+        <TouchableOpacity style={[styles.librarySendBtn, { borderColor: P.accent + '55', backgroundColor: P.accent + '10' }]} onPress={onSend} activeOpacity={0.75}>
+          <Ionicons name="send-outline" size={14} color={P.accent} />
+          <Text style={[styles.librarySendBtnText, { color: P.accent }]}>{tr('providerBookings.forms.sendToClients')}</Text>
+        </TouchableOpacity>
+      )}
     </Animated.View>
   );
 }
