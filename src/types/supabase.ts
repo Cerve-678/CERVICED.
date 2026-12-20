@@ -524,6 +524,7 @@ export type Database = {
         Row: {
           answers: Json | null
           answers_consent_at: string | null
+          asked_before_booking: boolean
           booking_id: string
           client_signature: string | null
           client_user_id: string
@@ -544,6 +545,7 @@ export type Database = {
         Insert: {
           answers?: Json | null
           answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id: string
           client_signature?: string | null
           client_user_id: string
@@ -563,6 +565,7 @@ export type Database = {
         Update: {
           answers?: Json | null
           answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id?: string
           client_signature?: string | null
           client_user_id?: string
@@ -3623,6 +3626,7 @@ export type Database = {
       }
       provider_form_library: {
         Row: {
+          ask_before_booking: boolean
           auto_send: boolean
           created_at: string | null
           deadline_hours: number | null
@@ -3638,6 +3642,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -3652,6 +3657,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -4527,6 +4533,7 @@ export type Database = {
           user_id: string | null
           vegan_cruelty_free: boolean
           walk_ins_welcome: boolean
+          went_live_at: string | null
           website: string | null
           whatsapp_number: string | null
           years_experience: number | null
@@ -4639,6 +4646,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -4750,6 +4758,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -6144,6 +6153,10 @@ export type Database = {
         }[]
       }
       admin_listing_nudges: { Args: { p_limit?: number | null }; Returns: Json }
+      admin_live: {
+        Args: { p_days?: number | null; p_limit?: number | null }
+        Returns: Json
+      }
       admin_money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_retry_payout: { Args: { p_payout_id: string | null }; Returns: undefined }
       admin_set_directory_listing_visibility: {
@@ -6489,6 +6502,16 @@ export type Database = {
           phone: string
           preferred_contact_methods: string[]
           whatsapp_number: string
+        }[]
+      }
+      get_before_booking_forms: {
+        Args: { p_provider_ids: string[] }
+        Returns: {
+          id: string
+          provider_id: string
+          questions: Json
+          service_names: string[]
+          title: string
         }[]
       }
       get_booking_loyalty: {
@@ -7595,6 +7618,14 @@ export type Database = {
       save_provider_service: {
         Args: { p_provider_id: string; p_service: Json }
         Returns: string
+      }
+      save_before_booking_answers: {
+        Args: {
+          p_answers: Json
+          p_checkout_batch_id: string
+          p_consent: boolean
+        }
+        Returns: undefined
       }
       save_my_client_note: {
         Args: { p_client_id: string | null; p_note: string | null }

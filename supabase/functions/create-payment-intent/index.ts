@@ -84,7 +84,8 @@ serveWithReporting('create-payment-intent', async (req: Request) => {
       Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
     const { data: holds, error: holdsError } = await admin.from('bookings')
-      .select('provider_id, late_fee_pence, no_show_fee_pence, late_cancel_fee_pence').eq('hold_batch_id', batch.id).eq('status', 'on_hold');
+      .select('id, provider_id, service_name_snapshot, late_fee_pence, no_show_fee_pence, late_cancel_fee_pence')
+      .eq('hold_batch_id', batch.id).eq('status', 'on_hold');
     if (holdsError || !holds?.length) throw new Error('No active reservations');
     const providerIds = [...new Set(holds.map(row => row.provider_id))];
     const { data: providers, error: providersError } = await admin.from('providers')
@@ -108,6 +109,34 @@ serveWithReporting('create-payment-intent', async (req: Request) => {
       if (consentError) throw consentError;
       if (!consent) {
         return new Response(JSON.stringify({ code: 'fee_consent_required', error: 'Please agree to the provider\'s fees and late cancellation charge to continue.' }), {
+          status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // Questions a provider asks before booking (owner, 2026-12-20). The app
+    // and the website save the answers with save_before_booking_answers
+    // straight after prepare_checkout; this stops anyone who goes around them
+    // from paying without answering. Every held booking needs answers to each
+    // before-booking form that covers it, matched the way that function
+    // matches them (a form naming no services covers them all).
+    const { data: askForms, error: askFormsError } = await admin.from('provider_form_library')
+      .select('id, provider_id, service_names').in('provider_id', providerIds).eq('ask_before_booking', true);
+    if (askFormsError) throw askFormsError;
+    if (askForms?.length) {
+      const { data: answered, error: answeredError } = await admin.from('booking_intake_forms')
+        .select('booking_id, library_form_id').in('booking_id', holds.map(row => row.id))
+        .eq('asked_before_booking', true);
+      if (answeredError) throw answeredError;
+      const given = new Set((answered ?? []).map(row => `${row.booking_id}:${row.library_form_id}`));
+      const unanswered = holds.some(hold => askForms.some(form => {
+        const names: string[] = form.service_names ?? [];
+        return form.provider_id === hold.provider_id
+          && (names.length === 0 || names.includes(hold.service_name_snapshot))
+          && !given.has(`${hold.id}:${form.id}`);
+      }));
+      if (unanswered) {
+        return new Response(JSON.stringify({ code: 'before_booking_answers_required', error: 'This artist asks a few questions before you book. Please answer them, then pay.' }), {
           status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }

@@ -32,6 +32,7 @@ import { BookingService, DepositPolicy } from '../../services/bookingService';
 import {
   getProviderBookingPoliciesById,
   getProviderDepositPoliciesByDisplayNames,
+  getBeforeBookingForms,
   getProviderIdByDisplayName,
   getProviderTerms,
   ProviderDepositPolicy,
@@ -49,6 +50,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { logger } from '../../utils/logger';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { durationWithAddOns, formatAddOnExtraTime, type ChosenAddOn } from './addOnTime';
+import { BeforeBookingQuestions } from '../intake-forms/BeforeBookingQuestions';
+import {
+  formsStopOnPregnancy,
+  formsForService,
+  readBeforeBookingAnswers,
+  type BeforeBookingAnswers,
+  type BeforeBookingForm,
+  type BeforeBookingResult,
+} from '../intake-forms/answerRules';
 import { readableSheet } from '../../constants/readableWidth';
 import { localeForLanguage, useTranslation, type TranslationKey } from '../../i18n';
 import { tr, trp } from '../../i18n';
@@ -62,7 +72,7 @@ const formatShortDate = (dateStr: string): string =>
     weekday: 'short', day: 'numeric', month: 'short',
   });
 
-export type BookingStep = 'addons' | 'when' | 'pay' | 'confirm';
+export type BookingStep = 'questions' | 'addons' | 'when' | 'pay' | 'confirm';
 
 /** The three steps the progress dots count. "addons" is deliberately absent:
  *  it's conditional on the service having any, so including it would make the
@@ -162,6 +172,10 @@ export interface BookingSheetResult {
    *  the "scheduling conflict" confirmation for THIS date/time. Carried onto
    *  the cart item and, from there, into prepare_checkout. */
   emergencyRequest?: EmergencyRequest;
+  /** Present when the provider asks questions before booking this service
+   *  and the client answered them. Saved onto the held booking straight
+   *  after prepare_checkout, before payment. */
+  beforeBooking?: BeforeBookingResult;
 }
 
 export interface BookingSheetProps {
@@ -207,6 +221,9 @@ export interface BookingSheetProps {
          *  notes would drop the flag and the unchanged time would then be
          *  rejected by the very rule it was accepted under. */
         emergencyRequest?: EmergencyRequest | undefined;
+        /** The item's before-booking answers (edit mode): shown again, and
+         *  asked again when the cart was reloaded without them. */
+        beforeBooking?: BeforeBookingResult | undefined;
       }
     | undefined;
   /** When set, this provider requires a consultation before this client's
@@ -305,6 +322,16 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   //   confirm — the full booking read back, and the terms gate
   // "addons" stays first and stays conditional, exactly as before.
   const [step, setStep] = useState<BookingStep>('when');
+  // Questions the provider asks before booking this service. Fetched as the sheet opens; when they arrive the sheet starts on them,
+  // unless the client has already moved on (then the last step sends them
+  // back to answer).
+  const [beforeForms, setBeforeForms] = useState<BeforeBookingForm[]>([]);
+  const [beforeAnswers, setBeforeAnswers] = useState<BeforeBookingAnswers>({});
+  const [beforeConsent, setBeforeConsent] = useState(false);
+  const beforeFetched = useRef(false);
+  const beforeRequest = useRef(0);
+  const serviceName = service?.name ?? '';
+  const leftFirstStep = useRef(false);
   const [serviceDetailsExpanded, setServiceDetailsExpanded] = useState(false);
 
   const resolvedOnce = useRef(false);
@@ -416,6 +443,12 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
     setConsultationDate('');
     setConsultationTime('');
     setStep((service?.addOns?.length ?? 0) > 0 ? 'addons' : 'when');
+    setBeforeForms([]);
+    setBeforeAnswers(initial?.beforeBooking?.answers ?? {});
+    setBeforeConsent(!!initial?.beforeBooking);
+    beforeFetched.current = false;
+    beforeRequest.current += 1;
+    leftFirstStep.current = false;
     setServiceDetailsExpanded(false);
     resolvedOnce.current = false;
     depositFetched.current = false;
@@ -508,6 +541,44 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
       .then(setProviderTerms)
       .catch(() => setProviderTerms(null));
   }, [isVisible, providerIdentifier, providerDisplayName]);
+
+  // The provider's before-booking questions that cover this service. A failed
+  // read shows none: prepare_checkout's follow-up (save_before_booking_answers)
+  // still refuses a booking that needed them, with a message to answer them.
+  useEffect(() => {
+    if (!isVisible || !serviceName || beforeFetched.current) return;
+    beforeFetched.current = true;
+    // A reply for an earlier opening (another service) is dropped.
+    const request = ++beforeRequest.current;
+    const resolveProviderId = UUID_RE.test(providerIdentifier)
+      ? Promise.resolve(providerIdentifier)
+      : getProviderIdByDisplayName(providerDisplayName);
+    resolveProviderId
+      .then(async id => (id ? formsForService(await getBeforeBookingForms([id]), id, serviceName) : []))
+      .then(forms => {
+        if (request !== beforeRequest.current || forms.length === 0) return;
+        setBeforeForms(forms);
+        if (!leftFirstStep.current) setStep('questions');
+      })
+      .catch(error => logger.warn('BookingSheet: before-booking questions not loaded', error));
+  }, [isVisible, serviceName, providerIdentifier, providerDisplayName]);
+
+  const setBeforeAnswer = useCallback((formId: string, questionId: string, value: string) => {
+    setBeforeAnswers(prev => ({ ...prev, [formId]: { ...(prev[formId] ?? {}), [questionId]: value } }));
+  }, []);
+
+  // What still stands between the client and booking, from the questions:
+  // an answer that means it can't go ahead, one still to give, or the tick.
+  const beforeRead = useMemo(() => {
+    if (beforeForms.length === 0) return { problem: null as string | null };
+    for (const form of beforeForms) {
+      const read = readBeforeBookingAnswers(form.questions, beforeAnswers[form.id] ?? {});
+      if (read.kind === 'stop') return { problem: t('clientBooking.askFirst.cantContinue') };
+      if (read.kind === 'missing') return { problem: t('clientBooking.intake.pleaseAnswer', { question: read.label }) };
+    }
+    if (!beforeConsent) return { problem: t('clientBooking.askFirst.tickFirst') };
+    return { problem: null };
+  }, [beforeForms, beforeAnswers, beforeConsent, t]);
 
   // Self-fetch booking_policies only when the caller didn't supply them (the
   // cart's edit-mode sheet) AND the emergency flow is live — the only reader
@@ -616,17 +687,22 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   // declared after this component's early `return null` and so can't be a
   // hook dependency.
   const stepOrder = useMemo<BookingStep[]>(
-    () =>
-      (service?.addOns?.length ?? 0) > 0
-        ? ['addons', 'when', 'pay', 'confirm']
-        : ['when', 'pay', 'confirm'],
-    [service?.addOns?.length]
+    () => [
+      ...(beforeForms.length > 0 ? ['questions' as const] : []),
+      ...((service?.addOns?.length ?? 0) > 0 ? ['addons' as const] : []),
+      'when', 'pay', 'confirm',
+    ],
+    [beforeForms.length, service?.addOns?.length]
   );
 
   // What's missing before this step can be left. null = good to continue.
   // Each step gates only its OWN requirements, so the client is told what's
   // wrong while they're still looking at it, instead of at the very end.
   const stepBlocker = useMemo((): string | null => {
+    // The questions come first: nothing else matters if it can't go ahead.
+    if (step === 'questions' || step === 'confirm') {
+      if (beforeRead.problem) return beforeRead.problem;
+    }
     // Scheduling is checked on "when" (where it's fixable) AND on "confirm"
     // (where it's committed). Re-checking at the end isn't redundant: the
     // date/time can be cleared after the client has already moved past that
@@ -640,7 +716,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
     // the button rather than routing back to an earlier step.
     if (step === 'confirm' && providerTermsGateUnmet) return t('clientBooking.sheet.agreeToTerms');
     return null;
-  }, [step, selectedDate, selectedTime, consultationScheduleMissing, providerTermsGateUnmet, isOwnerPreview, t]);
+  }, [step, beforeRead.problem, selectedDate, selectedTime, consultationScheduleMissing, providerTermsGateUnmet, isOwnerPreview, t]);
 
   // Whether handleSubmit's own requirements are met right now, regardless of
   // which step is showing — used by the edit-mode "Done" shortcut so a
@@ -648,10 +724,11 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   // through every remaining step to save it, as long as scheduling is
   // already valid from an earlier pass.
   const canFinishNow =
-    !!selectedDate && !!selectedTime && !consultationScheduleMissing;
+    !!selectedDate && !!selectedTime && !consultationScheduleMissing && !beforeRead.problem;
 
   const goToStep = useCallback((next: BookingStep) => {
     Haptics.selectionAsync().catch(() => {});
+    leftFirstStep.current = true;
     setStep(next);
     // A step change is a new screen — start it at the top, or the client
     // lands mid-content carried over from the previous step's scroll.
@@ -717,12 +794,27 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   // way forward. It sends them back to "when" instead. (Terms, by contrast,
   // IS fixable right here, so that one stays disabled as normal.)
   const schedulingFixableElsewhere =
-    !isOwnerPreview && step === 'confirm' && (!selectedDate || !selectedTime || consultationScheduleMissing);
+    !isOwnerPreview && step === 'confirm' && !beforeRead.problem && (!selectedDate || !selectedTime || consultationScheduleMissing);
+  // The same for the questions: questions that came in after the client had
+  // moved on are answered back on their own step.
+  const questionsFixableElsewhere = step === 'confirm' && !!beforeRead.problem;
 
   const handleSubmit = useCallback(() => {
     if (!service) return;
     if (consultationScheduleMissing) return; // guarded by disabling the button too
     if (providerTermsGateUnmet) return; // ditto — the provider's own T&Cs gate
+    if (beforeRead.problem) return; // ditto — the provider's before-booking questions
+    // Only the forms' showing answers travel (an answer under a follow-up the
+    // client backed out of is dropped).
+    const beforeBooking: BeforeBookingResult | null = beforeForms.length > 0
+      ? {
+          answers: Object.fromEntries(beforeForms.map(f => {
+            const read = readBeforeBookingAnswers(f.questions, beforeAnswers[f.id] ?? {});
+            return [f.id, read.kind === 'ok' ? read.clean : {}];
+          })),
+          stopsOnPregnancy: formsStopOnPregnancy(beforeForms),
+        }
+      : null;
     onSubmit({
       selectedAddOns,
       date: selectedDate,
@@ -755,9 +847,10 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
       // Only when it still matches the time being submitted — a stale
       // acceptance from a time since changed must never travel.
       ...(emergencyRequest ? { emergencyRequest } : {}),
+      ...(beforeBooking ? { beforeBooking } : {}),
     });
     onClose();
-  }, [service, consultationScheduleMissing, providerTermsGateUnmet, selectedAddOns, selectedDate, selectedTime, notes, isDepositOnly, mode, localPromo, consultationRequired, consultationDate, consultationTime, effectiveBookingPolicies, agreedToProviderTerms, providerTerms, emergencyRequest, onSubmit, onClose]);
+  }, [service, consultationScheduleMissing, providerTermsGateUnmet, beforeRead.problem, beforeForms, beforeAnswers, selectedAddOns, selectedDate, selectedTime, notes, isDepositOnly, mode, localPromo, consultationRequired, consultationDate, consultationTime, effectiveBookingPolicies, agreedToProviderTerms, providerTerms, emergencyRequest, onSubmit, onClose]);
 
   if (!service) return null;
 
@@ -784,7 +877,9 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
           )}
           <View style={{ flex: 1 }}>
             <Text style={[styles.headerTitle, { color: tokens.text }]}>
-              {step === 'addons'
+              {step === 'questions'
+                ? t('clientBooking.askFirst.title')
+                : step === 'addons'
                 ? t('clientBooking.sheet.title.chooseAddOns')
                 : mode === 'add' ? t('clientBooking.sheet.title.book') : t('clientBooking.sheet.title.edit')}
             </Text>
@@ -851,7 +946,29 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {step === 'addons' ? (
+          {step === 'questions' ? (
+            <View style={styles.section}>
+              <BeforeBookingQuestions
+                forms={beforeForms}
+                answers={beforeAnswers}
+                onAnswer={setBeforeAnswer}
+                consent={beforeConsent}
+                onConsent={setBeforeConsent}
+                providerName={providerDisplayName}
+                P={{
+                  card: tokens.surface,
+                  surface: tokens.bg,
+                  bg: sheetBackground,
+                  border: tokens.border,
+                  text: tokens.text,
+                  sub: tokens.sub,
+                  accent: adaptiveAccentColor,
+                  accentText: adaptiveAccentColor,
+                  onAccent: onAccentColor,
+                }}
+              />
+            </View>
+          ) : step === 'addons' ? (
             <View style={styles.section}>
               {availableAddOns.map(addOn => {
                 const isSelected = selectedAddOns.some(a => a.id === addOn.id);
@@ -1290,7 +1407,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
                   On a deposit booking this is the deposit, not the service
                   total, so it must not be labelled "Total" — the rest is
                   still owed to the provider at the appointment. */}
-              {step !== 'when' && (
+              {step !== 'when' && step !== 'questions' && (
                 <View style={styles.totalRow}>
                   <Text style={[styles.totalLabel, { color: tokens.text }]}>
                     {isDepositOnly ? t('clientBooking.sheet.depositDueNow') : t('clientBooking.sheet.total')}
@@ -1310,17 +1427,21 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
                     !!stepBlocker && styles.submitButtonDisabled,
                   ]}
                   onPress={
-                    schedulingFixableElsewhere
+                    questionsFixableElsewhere
+                      ? () => goToStep('questions')
+                      : schedulingFixableElsewhere
                       ? () => goToStep('when')
                       : step === 'confirm'
                       ? handleSubmit
                       : handleNext
                   }
                   activeOpacity={0.8}
-                  disabled={!!stepBlocker && !schedulingFixableElsewhere}
+                  disabled={!!stepBlocker && !schedulingFixableElsewhere && !questionsFixableElsewhere}
                 >
                   <Text style={[styles.submitButtonText, { color: onAccentColor }]}>
-                    {schedulingFixableElsewhere
+                    {questionsFixableElsewhere
+                      ? t('clientBooking.askFirst.answerFirst')
+                      : schedulingFixableElsewhere
                       ? t('clientBooking.sheet.chooseDateTime')
                       : stepBlocker
                       ? stepBlocker

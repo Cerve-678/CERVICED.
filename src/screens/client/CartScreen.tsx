@@ -38,7 +38,7 @@ import {
   ProviderDepositPolicy,
   validatePromoCode,
   getServiceSafetyFlags,
-  prepareCheckout, cancelCheckout, getMyLastClientAddress, getMyEarlierCheckoutPayments,
+  prepareCheckout, cancelCheckout, saveBeforeBookingAnswers, getMyLastClientAddress, getMyEarlierCheckoutPayments,
   listSavedCards, getMyLoyaltyCards, type CheckoutHoldPlan } from '../../services/databaseService';
 import type { NextLoyaltyReward } from '../../types/loyalty';
 import { loyaltyDiscountsForCart, loyaltyPriceChangeReason, type PriceChangeReason } from '../../features/loyalty/loyaltyCheckout';
@@ -67,6 +67,7 @@ import { logger } from '../../utils/logger';
 import { formatDurationMinutes, formatLongDateNoYear, formatShortDayDate, formatTime12 } from '../../utils/dateUtils';
 import { newestAddedItem } from '../../utils/newestAddedItem';
 import { resolveDepositMode } from '../../utils/depositPolicy';
+import { beforeBookingEntries, pregnancyFlagStillShown } from '../../features/intake-forms/answerRules';
 import { CART_ISSUE, describeReserveFailure, durationToMinutes, findCartItemIssues, formatTimeSpan, to24hMinutes } from '../../features/cart/presentation';
 import { getCartAddOnsSummary, getCartItemFullPrice, toDepositPolicy, resolveDepositPolicyArg, priceChangedFrom, pricedCheckoutItems, checkoutTotalsFrom, type EffectiveCartItem } from '../../features/cart/pricing';
 import { calculatePlatformFee } from '../../features/cart/platformFee';
@@ -2504,6 +2505,9 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
           // and omitting the key would silently leave the old one attached to
           // a time it no longer describes.
           emergencyRequest: result.emergencyRequest,
+          // Re-answered (or answered again after the cart was reloaded
+          // without them) in the edit sheet.
+          ...(result.beforeBooking ? { beforeBooking: result.beforeBooking } : {}),
         });
       } catch (error) {
         logger.error('Error saving booking edit:', error);
@@ -3417,6 +3421,9 @@ const handlePaymentSuccess = useCallback(async () => {
                         return;
                       }
                       setIsReservingSlots(true);
+                      // Set when the before-booking answers were refused: the
+                      // time wasn't the problem, so no slot is re-checked.
+                      let answersRefused = false;
                       try {
                         const intent = checkoutSnapshot.items.map(item => {
                           const booking = checkoutSnapshot.bookings[item.id];
@@ -3486,6 +3493,29 @@ const handlePaymentSuccess = useCallback(async () => {
                           return;
                         }
                         const prepared = await prepareCheckout(intent);
+                        // The answers to each provider's before-booking
+                        // questions go onto the held bookings before any
+                        // payment. Every checkout calls it: the server
+                        // refuses a line whose service needs answers this
+                        // cart no longer has (a cart reloaded since, or
+                        // added without the booking sheet), and the hold
+                        // is let go so nothing sits held for nothing.
+                        const answerLines = beforeBookingEntries(intent.map((entry, i) => ({
+                          intent: entry,
+                          beforeBooking: checkoutSnapshot.items[i]?.beforeBooking,
+                        })));
+                        try {
+                          await saveBeforeBookingAnswers(prepared.checkoutBatchId, answerLines, answerLines.length > 0);
+                        } catch (answerError) {
+                          answersRefused = true;
+                          await cancelCheckout(prepared.checkoutBatchId).catch(e =>
+                            logger.error('[CartScreen] could not release the hold after the answers were refused', e));
+                          const unanswered = checkoutSnapshot.items.filter(item => !item.beforeBooking);
+                          if (unanswered.length > 0) {
+                            setItemIssues(new Map(unanswered.map(item => [item.id, CART_ISSUE.answerQuestions])));
+                          }
+                          throw answerError;
+                        }
                         setServerCheckoutBatchId(prepared.checkoutBatchId);
                         setPaymentTotal(prepared.amountDue);
                         setPriceChangedTotal(priceChangedFrom(frozenCheckoutTotals.total, prepared.amountDue));
@@ -3512,6 +3542,7 @@ const handlePaymentSuccess = useCallback(async () => {
                         // uses on its own failure path.
                         setShowBookingSummaryModal(false);
                         showAlert(title, message);
+                        if (answersRefused) return;
                         // The hold RPC reserves the whole cart in one call, so
                         // its failure names no service — flagging all of them
                         // would blame services that are fine. Re-run the same
@@ -3640,9 +3671,11 @@ const handlePaymentSuccess = useCallback(async () => {
                   of this checkbox — see supabase/migrations/
                   20260817085443_safety_acknowledgement_checkout.sql. */}
               {(() => {
+                // A pregnancy flag the provider's own questions already
+                // asked about isn't pointed out a second time here.
                 const safetyItems = checkoutSnapshot.items.filter(i => {
                   const f = safetyFlagsByServiceId.get(i.serviceId);
-                  return f && (f.patchTestRequired || !f.isPregnancySafe);
+                  return f && (f.patchTestRequired || pregnancyFlagStillShown(f.isPregnancySafe, i.beforeBooking));
                 });
                 const needsSafetyAck = safetyItems.length > 0;
                 const nonRefundableProviders = [...new Set(checkoutSnapshot.items
@@ -4081,6 +4114,7 @@ const handlePaymentSuccess = useCallback(async () => {
                 notes: editingItem.notes,
                 isDepositOnly: editingItem.isDepositOnly,
                 emergencyRequest: editingItem.emergencyRequest,
+                beforeBooking: editingItem.beforeBooking,
               }}
             />
           )}

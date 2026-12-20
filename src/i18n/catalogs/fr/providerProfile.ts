@@ -852,6 +852,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Les photos, options, informations de sécurité et listes complètes de tags se modifient avec le reste de votre profil.',
   'providerProfile.ui.pickEachColourYourself': 'Choisissez chaque couleur vous-même',
+  'providerProfile.ui.coloursMadeForThisStyle': 'Des couleurs faites pour ce style',
   'providerProfile.ui.policiesInfo': 'Politiques et infos',
   'providerProfile.ui.policyPictures': 'Images de politique',
   'providerProfile.ui.powderBlueIntoApricotWithA':

@@ -293,7 +293,7 @@ it; no job acts on it).
 ### Not yet implemented (carried forward, still accurate)
 
 - Multi-staff/multiple team members per provider (one provider = one schedule)
-- Intake form embedded as a checkout step (exists, but only auto-sent post-booking today)
+- Questions asked before booking are built (branch `feat/before-you-book-forms`, migration `20261220200000` **applied live 2026-12-20, merged #1344**): a provider sets a saved form to "Before they book", sets per answer "That's fine / Can't go ahead / Ask another question" (follow-ups two deep), and the client answers in the booking sheet's first step. "Can't go ahead" stops the booking there. The answers are saved onto the held booking by `save_before_booking_answers` straight after `prepare_checkout`, before payment, and are never stored on the phone. Every other form is still sent after booking. Known limit: the multi-service sheet doesn't ask (the cart flags the item and Edit asks). `create-payment-intent` won't start a payment for a held booking missing its answers (see `docs/PAYMENTS_AND_LOGIC.md` 2.1). Checkout's pregnancy tick is skipped only when the provider's pregnancy question can stop the booking
 - Spending CERVICED points
 - Advisory lock for concurrent-booking races beyond same-start-time (unique index covers same-start-time only)
 - Privacy Policy screen (see `LEGAL-COMPLIANCE-NOTES.md`)

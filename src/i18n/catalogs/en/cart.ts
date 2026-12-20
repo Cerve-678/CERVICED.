@@ -12,6 +12,7 @@ export const cart = {
   "cart.payment.priceChangedLoyaltyAdded": "Your loyalty card reward has come off this booking. You'll pay {now}, not {was}.",
   "cart.payment.priceChangedLoyaltyMissing": "Your loyalty card reward isn't on this booking. You'll pay {now}, not {was}.",
   "cart.issue.loyaltyCoversAll": "Your loyalty reward covers all of this, so there's nothing to pay by card. Ask your artist to add the booking for you.",
+  "cart.issue.answerQuestions": "This artist asks a few questions before booking. Tap Edit to answer them.",
   "cart.checkout.nothingToPayTitle": "Nothing to pay by card",
   "cart.depositDueNow": "Deposit due now",
   "cart.bookAll": "Book All • {amount}",
@@ -158,6 +159,7 @@ export const cart = {
   "cart.paymentError.providerUnavailable": "This provider has not finished setting up online payments. Please try again once their Stripe setup is complete.",
   "cart.paymentError.checkoutExpired": "Your reservation has expired. Please review your booking and try again.",
   "cart.paymentError.setupUnavailable": "Stripe account setup is unavailable. Please try again or contact support.",
+  "cart.paymentError.answerQuestions": "This artist asks a few questions before you book. Please answer them, then pay.",
   "cart.paymentError.sessionExpired": "Your session has expired. Please sign in again.",
   // Payment methods (PaymentMethodsScreen)
   "cart.methods.title": "Payment Methods",

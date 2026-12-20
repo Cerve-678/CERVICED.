@@ -66,6 +66,7 @@ Curated overview: [[Screens & Navigation]].
 - `ReportProblem`
 - `AdminDashboard`
 - `AdminMoney`
+- `AdminLive`
 - `AdminCreateAccount`
 - `AdminCreatedAccounts`
 - `AdminListingNudges`

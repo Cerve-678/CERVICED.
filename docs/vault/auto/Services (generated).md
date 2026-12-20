@@ -110,7 +110,7 @@ _no named exports_
 `getBookingAddressReleasedAt` · `getClientBookingsForAddressShare` · `getMyLastClientAddress` · `getMyProviderFullAddress` · `getProviderAddressPolicy` · `getProviderAddressPolicyByDisplayName` · `getPublicProviderAddress` · `hasMyProviderGoLiveAddress` · `releaseBookingAddress` · `setBookingClientAddress` · `setMyProviderFullAddress`
 
 ### `src/services/database/adminMoney.ts`
-`adminAddAccountDetails` · `adminCreateAccount` · `adminDeclineRefundRequest` · `adminOpenBlankAccount` · `adminRetryPayout` · `adminStartBlankProvider` · `applyCancellationRefund` · `assignBankDispute` · `BLANK_ACCOUNT_EMAIL_DOMAIN` · `completeMyBlankProviderDetails` · `getAdminBankDisputes` · `getAdminDashboardOverview` · `getAdminMoneyOverview` · `getProviderRefundState` · `getRefundRequestsForBooking` · `isCervicedAdmin` · `listAdminCreatedAccounts` · `passRefundRequestToCerviced` · `requestBookingRefund`
+`adminAddAccountDetails` · `adminCreateAccount` · `adminDeclineRefundRequest` · `adminOpenBlankAccount` · `adminRetryPayout` · `adminStartBlankProvider` · `applyCancellationRefund` · `assignBankDispute` · `BLANK_ACCOUNT_EMAIL_DOMAIN` · `completeMyBlankProviderDetails` · `getAdminBankDisputes` · `getAdminDashboardOverview` · `getAdminLive` · `getAdminMoneyOverview` · `getProviderRefundState` · `getRefundRequestsForBooking` · `isCervicedAdmin` · `listAdminCreatedAccounts` · `passRefundRequestToCerviced` · `requestBookingRefund`
 
 ### `src/services/database/analytics.ts`
 `getAdminListingNudges` · `getListingNudgeCount` · `getMyLinkOnlyDashboardExtras` · `getMyProviderDailyStats` · `getMyProviderSaverCount` · `recordProviderStat` · `trackUserInteraction`
@@ -137,7 +137,7 @@ _no named exports_
 `getEventPlanDetails` · `getMyEventPlans`
 
 ### `src/services/database/forms.ts`
-`createIntakeForm` · `deleteLibraryForm` · `getBookingIdsWithLibraryForm` · `getIntakeFormByBooking` · `getIntakeFormById` · `getIntakeFormsByBooking` · `getMyProviderIntakeForms` · `getMyProviderTermsText` · `getPendingIntakeFormsForMe` · `getProviderFormLibrary` · `getProviderTerms` · `hasMyProviderTermsForm` · `saveFormToLibrary` · `saveMyProviderTermsText` · `sendLibraryFormToBookings` · `sendLibraryFormToClient` · `submitIntakeFormAnswers` · `updateLibraryForm`
+`createIntakeForm` · `deleteLibraryForm` · `getBeforeBookingForms` · `getBookingIdsWithLibraryForm` · `getIntakeFormById` · `getIntakeFormsByBooking` · `getMyProviderIntakeForms` · `getMyProviderTermsText` · `getPendingIntakeFormsForMe` · `getProviderFormLibrary` · `getProviderTerms` · `hasMyProviderTermsForm` · `saveBeforeBookingAnswers` · `saveFormToLibrary` · `saveMyProviderTermsText` · `sendLibraryFormToBookings` · `sendLibraryFormToClient` · `submitIntakeFormAnswers` · `updateLibraryForm`
 
 ### `src/services/database/infoPacks.ts`
 `ACTIVITY_DONE_DAYS` · `attachInfoPackToBooking` · `createInfoPack` · `deleteInfoPack` · `getInfoPackDeliveries` · `getInfoPacksByBooking` · `getMyActivity` · `getMyBookingActionItems` · `getProviderInfoPacksByUserId` · `markInfoPackViewed` · `updateInfoPack`

@@ -11,6 +11,7 @@ const messages: Record<string, TranslationKey> = {
   provider_payments_unavailable: 'cart.paymentError.providerUnavailable',
   checkout_expired: 'cart.paymentError.checkoutExpired',
   stripe_setup_unavailable: 'cart.paymentError.setupUnavailable',
+  before_booking_answers_required: 'cart.paymentError.answerQuestions',
 };
 
 export class PaymentRequestError extends Error {}
