@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **188 files**
+Curated: [[Address Release]] · **189 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **188 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +158 more
+- … +159 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **332 files**
@@ -79,9 +79,9 @@ Curated: [[Payments]] · **296 files**
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
 - `src/types/supabase.ts` _(175)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(171)_
 - `src/features/payments/ProviderStripePayments.tsx` _(122)_
 - `src/features/bookings/BookingSheet.tsx` _(118)_
-- `supabase/import_listings_nae_links_2026-12-20.sql` _(118)_
 - `src/i18n/catalogs/en/providerBusiness.ts` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(110)_
 - `src/screens/client/BookingDetailScreen.tsx` _(109)_
@@ -303,12 +303,12 @@ Curated: [[Contexts]] · **301 files**
 - `src/services/beccaStorageService.ts` _(30)_
 - `src/screens/auth/WelcomeScreen.tsx` _(29)_
 - `src/services/appleSignInRevocation.ts` _(27)_
+- `supabase/import_listings_nae_links_2026-12-20.sql` _(25)_
 - `src/web/WebAccountStep.tsx` _(24)_
 - `src/services/database/adminMoney.ts` _(23)_
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
 - `supabase/becca_chat_tables.sql` _(21)_
-- `src/i18n/catalogs/fr/shared.ts` _(20)_
 - … +271 more
 
 ## Becca / AI
