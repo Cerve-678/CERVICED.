@@ -34,8 +34,9 @@ import type {
 } from "./types";
 import { scoreToConfidence, SUGGESTION_MEMORY } from "./types";
 import userLearningService from "../userLearningService";
-import { resolveEntities, resolveProvider } from "./entityResolver";
+import { resolveEntities, resolveMoney, resolveProvider } from "./entityResolver";
 import { understand } from "./matcher";
+import { compareProviders, comparisonIntent, providerList } from "./compareProviders";
 import { normalizeAsk } from "./askNormaliser";
 import { capabilitiesFor, fitsSetup, getCapability, thinkingFor, toToolSchema } from "./registry";
 import { smallTalkReply } from "./smallTalk";
@@ -217,12 +218,12 @@ const PRONOUN_RE = /\b(they|them|their|theirs|she|her|hers|he|him|his|it)\b/i;
 
 /** "the first one", "that one", "the second", "number 2". */
 const ORDINALS: Record<string, number> = {
-  first: 0, "1st": 0, one: 0,
+  first: 0, "1st": 0,
   second: 1, "2nd": 1, two: 1,
   third: 2, "3rd": 2, three: 2,
   fourth: 3, "4th": 3, four: 3,
   fifth: 4, "5th": 4, five: 4,
-  last: -1,
+  sixth: 5, seventh: 6, eighth: 7, last: -1,
 };
 
 /**
@@ -253,9 +254,14 @@ function resolveOrdinalReference(
       break;
     }
   }
+  // "one" in "that one" is a pronoun, not a request for the first result.
+  if (/\b(?:number|option|no\.?)\s+one\b/.test(lower)) index = 0;
   // "number 2" / "option 3"
   const numbered = lower.match(/\b(?:number|option|no\.?)\s*(\d+)\b/);
-  if (numbered?.[1]) index = parseInt(numbered[1], 10) - 1;
+  if (numbered?.[1]) {
+    if (Number(numbered[1]) < 1) return undefined;
+    index = Number(numbered[1]) - 1;
+  }
 
   // A bare "that one" with a single result is unambiguous.
   if (index === undefined && /\b(that|this)\s+one\b/.test(lower) && list.length === 1) {
@@ -457,19 +463,54 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   const socialReply = buildSocialReply(message, hat);
   if (socialReply) return socialReply;
 
+  const shortlist = conversation?.lastProviders;
+  const comparison = hat === "client" && !conversation?.awaiting &&
+    conversation?.lastCapabilityId?.startsWith("discover.") && comparisonIntent(message);
+  if (comparison && shortlist && shortlist.length > 1 && shortlist.every(entry => entry.card)) {
+    const result = await compareProviders(comparison, shortlist);
+    const providers = result.providers ?? [];
+    setLastContext(hat, {
+      ...conversation,
+      entities: conversation?.entities ?? {},
+      lastProviders: providerList(providers),
+      lastCapabilityId: "discover.compare",
+    });
+    return message_({
+      content: result.text,
+      suggestions: result.suggestions ?? [],
+      providerRecommendations: providers,
+      understood: { capabilityId: "discover.compare" },
+      ...answerFrom(result),
+    }, hat);
+  }
+
   // People type "i want to do allmond" and "is there any one who can do
   // lashes". Repair the ask ONCE, here, so entity resolution, capability
   // matching and every capability's own regexes all read the same corrected
   // text instead of each rediscovering the same typos. `message` stays
   // verbatim above this point, where the confirmation prefix and the social/
   // dismissal short-circuits need the user's exact words.
-  const ask = normalizeAsk(message);
+  // A budget-only reply refines a completed, read-only provider search.
+  // Keep its area and other filters, and never replay an action or a date.
+  const budgetReply = message.toLowerCase().trim().replace(/[?!.]+$/, "")
+    .replace(/^(?:please |what about |how about )/, "").replace(/ (?:instead|please)$/, "");
+  const newBudget = resolveMoney(budgetReply);
+  const clearBudget = /^(?:(?:show me |try )?without|remove|drop|clear|ignore) (?:the |my |that )?(?:budget|price limit|price filter)$|^no (?:budget|price limit)$/.test(budgetReply);
+  const refineSearch = hat === "client" && !conversation?.awaiting &&
+    conversation?.lastCapabilityId === "discover.find" && conversation.lastDiscoveryAsk &&
+    conversation.entities.service && !conversation.entities.date &&
+    (clearBudget || newBudget?.sourceText === budgetReply);
+  const searchMessage = refineSearch ? conversation.lastDiscoveryAsk! : message;
+  const ask = normalizeAsk(searchMessage);
   // Answers to "Which provider do you mean?" are short; see SHORT_ANSWER_WORDS.
   const shortReply = ask.trim().split(/\s+/).length <= SHORT_ANSWER_WORDS;
 
   let entities: EntityBag = {};
   try {
-    entities = await resolveEntities(ask, bookings, now, {
+    entities = refineSearch ? {
+      service: conversation.entities.service!,
+      ...(newBudget ? { money: newBudget } : {}),
+    } : await resolveEntities(ask, bookings, now, {
       expectingProvider: conversation?.awaiting?.kind === "provider" && shortReply,
     });
   } catch {
@@ -507,7 +548,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // Snapshot before merging prior context: the difference is exactly what was
   // carried, which is the only thing worth calling an assumption.
   const fromMessage = entities;
-  entities = carryForward(entities, conversation, hat);
+  if (!refineSearch) entities = carryForward(entities, conversation, hat);
 
   // Booking references are not carried by default (a stale appointment would
   // be dangerous), but an explicit "tell me more about that booking" is a
@@ -559,7 +600,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // last showed, before intent matching, so the reference behaves like a
   // named provider rather than an unmatched phrase.
   const referenced = resolveOrdinalReference(message, conversation);
-  if (referenced && !entities.provider) {
+  if (referenced && !fromMessage.provider) {
     entities = { ...entities, provider: referenced };
   }
 
@@ -626,7 +667,9 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // above). A longer one may be a new question that happens to name it ("how
   // do I contact Lola Studio?"), so it's matched normally and only treated as
   // the answer when it matches nothing else.
-  let understanding = answered && shortReply
+  let understanding: Understanding = refineSearch
+    ? { capabilityId: "discover.find", entities, confidence: "high", score: 1, alternatives: [], rawMessage: ask }
+    : answered && shortReply
     ? answeredUnderstanding(answered, entities, ask)
     : await understandWithFallback(ask, entities, hat, input.interpreter);
   if (answered && (understanding.confidence === "low" || !understanding.capabilityId)) {
@@ -716,7 +759,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     rawMessage: ask,
     // The unrepaired keystrokes, for the one capability that reads a token's
     // shape rather than its meaning. See CapabilityContext.verbatimMessage.
-    verbatimMessage: message,
+    verbatimMessage: searchMessage,
     bookings,
     now,
     ...(hat === "client" && input.addToCart ? { addToCart: input.addToCart } : {}),
@@ -845,13 +888,13 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
         return unseen.length > 0 ? unseen.slice(0, 3) : deduped.length > 0 ? deduped : defaultFollowUps(hat);
       })();
 
-  // Provider.id IS the slug (see providerFromDb); the card shape carries no
-  // UUID. Capabilities that need one re-resolve it from the display name, so
-  // a pronoun/ordinal reference still works for them.
-  const shownProviders =
-    result.providers && result.providers.length > 0
-      ? result.providers.map((p) => ({ slug: p.id, displayName: p.name }))
-      : (conversation?.lastProviders ?? []);
+  // BeccaScreen hides the recommendation strip when the answer already
+  // lists providers. Ordinals and comparisons must use the visible order.
+  const cardProviders = result.card?.rows?.flatMap(row => row.provider ? [row.provider] : []) ?? [];
+  const displayed = cardProviders.length ? cardProviders : result.providers;
+  const shownProviders = hat !== "client" ? [] : displayed?.length
+    ? providerList(displayed)
+    : (conversation?.lastProviders ?? []);
 
   // Hand the next turn everything it needs to resolve a follow-up: what was
   // being discussed, what was answered, and what was shown (so "the first
@@ -860,6 +903,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     hat,
     entities,
     lastCapabilityId: capability.id,
+    ...(capability.id === "discover.find" ? { lastDiscoveryAsk: searchMessage } : {}),
     ...(capability.id === "pv.app_navigation" ? { lastNavigationAsk: ask } : {}),
     ...(entities.booking ? { lastBooking: entities.booking } : conversation?.lastBooking ? { lastBooking: conversation.lastBooking } : {}),
     // A turn that shows no providers must NOT erase the list the user is

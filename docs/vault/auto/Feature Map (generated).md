@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **187 files**
 - … +157 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **329 files**
+Curated: [[Availability & Slots]] · **330 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **329 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +299 more
+- … +300 more
 
 ## Payments
-Curated: [[Payments]] · **294 files**
+Curated: [[Payments]] · **295 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **294 files**
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
 - `src/constants/pageStyles.ts` _(50)_
-- … +264 more
+- … +265 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **580 files**
@@ -118,9 +118,9 @@ Curated: [[Booking Flow]] · **580 files**
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(311)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
+- `src/services/becca/capabilities/provider.ts` _(255)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/database/bookings.ts` _(234)_
-- `src/services/becca/capabilities/provider.ts` _(228)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
 - `src/screens/client/RescheduleScreen.tsx` _(190)_
 - `supabase/import_beauty_providers_sheet.sql` _(181)_
@@ -264,10 +264,10 @@ Curated: [[Booking Flow]] · **330 files**
 - `src/screens/provider/PoliciesScreen.tsx` _(90)_
 - `supabase/fix_reschedule_requests_orphaned_on_cancellation.sql` _(81)_
 - `supabase/fix_group_reschedule_notification_dedup.sql` _(72)_
+- `src/services/becca/capabilities/provider.ts` _(71)_
 - `src/utils/policyDisplay.ts` _(71)_
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
 - `src/screens/provider/InfoRegScreen.tsx` _(70)_
-- `src/services/becca/capabilities/provider.ts` _(70)_
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
 - `src/screens/shared/NotificationsScreen.tsx` _(63)_
 - `src/features/cart/StripePaymentSheet.tsx` _(61)_
@@ -314,7 +314,7 @@ Curated: [[Contexts]] · **300 files**
 ## Becca / AI
 Curated: [[Services]] · **107 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
-- `src/services/becca/engine.ts` _(67)_
+- `src/services/becca/engine.ts` _(68)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
 - `src/i18n/catalogs/fr/shared.ts` _(59)_
 - `src/i18n/catalogs/pl/shared.ts` _(58)_

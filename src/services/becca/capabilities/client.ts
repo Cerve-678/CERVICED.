@@ -1486,19 +1486,14 @@ const findProviders: Capability = {
     const nobodyInPlace = narrowing?.nobodyThere ?? false;
     const kmFromPlace = narrowing?.kmFrom ?? new Map<string, number>();
 
-    let providers = dbProviders.map(providerFromDb);
+    let providers = dbProviders.map(row => {
+      const provider = providerFromDb(row);
+      const range = facets?.priceRanges.get(row.id);
+      return range ? { ...provider, minPrice: range.min, maxPrice: range.max } : provider;
+    });
 
     if (priceFilter && facets && dbProviders.length > 0) {
-      // Facets are keyed by the real provider UUID, NOT the slug that
-      // Provider.id carries — map slug→UUID rather than looking the slug up
-      // in a UUID-keyed map (which would silently always miss).
-      const ranges = facets.priceRanges;
-      const slugToId = new Map(dbProviders.map((p) => [p.slug, p.id]));
       providers = providers
-        .map((p) => {
-          const range = slugToId.get(p.id) ? ranges.get(slugToId.get(p.id)!) : undefined;
-          return range ? { ...p, minPrice: range.min, maxPrice: range.max } : p;
-        })
         // A provider with no price data is excluded rather than assumed to
         // pass — "does £X–Y overlap the request" is unanswerable without it.
         .filter((p) => {
@@ -1560,7 +1555,7 @@ const findProviders: Capability = {
       return {
         text: `I couldn't find any ${label} providers${priceSuffix}${practiceSuffix}${audienceSuffix}. Want to try a different angle?`,
         suggestions: [
-          ...(priceFilter ? [askChip("nofilter", "Try without the budget", `Find ${label}`)] : []),
+          ...(priceFilter ? [askChip("nofilter", "Try without the budget", "Show me without the budget")] : []),
           ...(activePracticeFilters.length > 0 ? [askChip("noPractice", "Try without that filter", `Find ${label}`)] : []),
           ...(service.audience ? [askChip("noAudience", `Try any ${label}`, `Find ${label}`)] : []),
           askChip("browse", "Browse everything", "Show me all services"),
@@ -1601,15 +1596,6 @@ const findProviders: Capability = {
         : "";
     const text = `${mainText}${listingText}`;
 
-    // Prices come from the same facets read; a provider with none priced
-    // simply has no tag rather than a made-up one.
-    const slugToDbId = new Map(dbProviders.map((p) => [p.slug, p.id]));
-    const priceTag = (slug: string): string | undefined => {
-      const id = slugToDbId.get(slug);
-      const range = id ? facets?.priceRanges.get(id) : undefined;
-      if (!range) return undefined;
-      return range.min === range.max ? money(range.min) : `${money(range.min)}–${money(range.max)}`;
-    };
     // People bookable here first; listings take the rest of the card.
     const shown = providers.slice(0, n > 0 ? 5 : 8);
     const shownListings = listings.slice(0, 8 - shown.length);
@@ -1626,7 +1612,9 @@ const findProviders: Capability = {
           : `${count} ${count === 1 ? "match" : "matches"}${place ? ` in ${place.label}` : ""}`,
         rows: [
           ...shown.map((p) => {
-            const tag = priceTag(p.id);
+            const tag = p.minPrice == null ? undefined
+              : p.maxPrice == null || p.minPrice === p.maxPrice ? money(p.minPrice)
+              : `${money(p.minPrice)}–${money(p.maxPrice)}`;
             return {
               title: p.name,
               detail: placedDetail(p.location ?? categoryLabel, p.id, place, narrowing),
@@ -1641,6 +1629,7 @@ const findProviders: Capability = {
       providers: providers.slice(0, 12),
       suggestions: [
         askChip("free", "Who's free soon?", `Which ${label} providers are free this week${inPlaceAsk}?`),
+        ...(shown.length > 1 ? [askChip("compare", "Compare these", "Compare these providers")] : []),
         askChip("top", "See top-rated", `Who are the best rated ${label} providers${inPlaceAsk}?`),
         ...(namesSpecific ? [askChip("all", `All ${categoryLabel} providers`, `Find ${categoryLabel}${inPlaceAsk}`)] : []),
         ...(wantsNearby ? [] : [askChip("near", "Who's nearest?", `Find ${label} near me`)]),

@@ -491,6 +491,8 @@ export interface ConversationContext {
   lastCapabilityId?: string;
   /** Provider setting just located, for "how do I change this?" follow-ups. */
   lastNavigationAsk?: string;
+  /** Preserve the area and service filters when only the budget changes. */
+  lastDiscoveryAsk?: string;
   /** The exact booking most recently discussed, for explicit follow-ups. */
   lastBooking?: NonNullable<EntityBag["booking"]>;
   /**
@@ -503,7 +505,7 @@ export interface ConversationContext {
    * `lastClients` field — deliberately not built, since every provider-hat
    * answer currently names who it means rather than returning a bare list.
    */
-  lastProviders?: { slug: string; dbId?: string; displayName: string }[];
+  lastProviders?: { slug: string; dbId?: string; displayName: string; card?: Provider }[];
   /**
    * Question-chip messages already offered earlier in this conversation.
    *
