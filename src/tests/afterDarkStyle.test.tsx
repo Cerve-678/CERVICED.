@@ -6,7 +6,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface } from '../features/providers/ProfilePageStyle';
 import {
   AfterDarkAbout, AfterDarkBackdrop, AfterDarkGrid, AfterDarkHero, AfterDarkTagMe, AfterDarkTitle,
-  afterDarkColours, afterDarkLeadSize, afterDarkName, afterDarkScriptSize, afterDarkTitleParts, afterDarkTrade,
+  afterDarkColours, afterDarkLeadSize, afterDarkName, afterDarkScriptSize, afterDarkScriptWidth, AFTER_DARK_LINE_LETTERS, afterDarkTitleParts, afterDarkTrade,
 } from '../features/providers/heroes/AfterDarkHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { heroTopPadding, HERO_GAP_UNDER_BUTTONS } from '../features/providers/page/heroTopPadding';
@@ -55,6 +55,23 @@ describe('After Dark (owner, 2026-12-17, after the dark "LASHED by …" Acuity p
   it('sizes the script and the serif to their row, within limits', () => {
     expect(afterDarkScriptSize('Nia Grace', 0)).toBe(80);
     expect(afterDarkScriptSize('Nia Grace', 390)).toBe(80);
+    expect(afterDarkScriptSize('Faiesha Mohammed Beauty Studio', 390)).toBe(40);
+  });
+
+  it('keeps a name of up to 11 letters on one line, measured letter by letter', () => {
+    expect(AFTER_DARK_LINE_LETTERS).toBe(11);
+    // Mea Culpa's capitals are about three times its small letters, so an
+    // average under-measured "Mwamba Wairimu" and it ran onto two lines.
+    expect(afterDarkScriptWidth('Mwamba')).toBeGreaterThan('Mwamba'.length * 0.45);
+    // The room: the words' 14pt either side and the script's own 8pt.
+    for (const name of ['Mwamba Wair', 'MW Lash Bar', 'Tiana', 'hairbyfifi']) {
+      expect(afterDarkScriptSize(name, 390) * afterDarkScriptWidth(name)).toBeLessThanOrEqual(390 - 28 - 16);
+    }
+    // With the blue tick beside it, the name leaves the tick its room.
+    expect(afterDarkScriptSize('Mwamba Wair', 390, { tick: true })).toBeLessThan(afterDarkScriptSize('Mwamba Wair', 390));
+    // Over 11 letters it still takes one line when that's 40 or more…
+    expect(afterDarkScriptSize('Mwamba Wairimu', 390) * afterDarkScriptWidth('Mwamba Wairimu')).toBeLessThanOrEqual(390 - 28 - 16);
+    // …but doesn't drop below 40 to stay there: a longer one wraps.
     expect(afterDarkScriptSize('Faiesha Mohammed Beauty Studio', 390)).toBe(40);
     expect(afterDarkLeadSize('LASHED BY', 390)).toBe(42);
     expect(afterDarkLeadSize('NAILS AND LASHES BY', 390)).toBeLessThan(42);

@@ -103,22 +103,48 @@ export function afterDarkTrade(kicker: string): string {
   return tr("discover.page.afterDarkTrade", { trade: one.charAt(0).toUpperCase() + one.slice(1).toLowerCase() });
 }
 
-// Mea Culpa's letters are about 0.38 of their size across, on average (0.26 in
-// "hairbyfifi", 0.43 in "Tiana"); 0.4 keeps a long name on its lines. Its
-// capitals stand 0.8 of the size, where Allura's stood 0.6, but their loops
-// are given room by withScriptRoom, so the sizes stayed as they were.
+// Mea Culpa's advance widths, as a share of its size, read from the font file
+// (assets/fonts/MeaCulpa-Regular.ttf, 1000 units to the em). Its capitals are
+// about three times its small letters (M 1.21, a 0.32), so a name's width is
+// added up letter by letter: an average let "Mwamba Wairimu" run onto two lines.
+const MEA_CULPA_ADVANCE: Readonly<Record<string, number>> = {
+  a: 0.317, b: 0.278, c: 0.231, d: 0.319, e: 0.23, f: 0.212, g: 0.299, h: 0.302, i: 0.221, j: 0.142, k: 0.287, l: 0.189, m: 0.488,
+  n: 0.355, o: 0.248, p: 0.36, q: 0.318, r: 0.244, s: 0.263, t: 0.164, u: 0.382, v: 0.318, w: 0.511, x: 0.287, y: 0.357, z: 0.318,
+  A: 0.917, B: 0.907, C: 0.69, D: 0.979, E: 0.731, F: 0.918, G: 0.953, H: 1.08, I: 0.826, J: 0.926, K: 0.983, L: 0.808, M: 1.207,
+  N: 0.853, O: 0.925, P: 1.044, Q: 0.869, R: 0.973, S: 0.787, T: 0.956, U: 0.796, V: 1.067, W: 1.078, X: 0.8, Y: 0.822, Z: 1.1,
+  "0": 0.463, "1": 0.294, "2": 0.505, "3": 0.478, "4": 0.439, "5": 0.472, "6": 0.482, "7": 0.432, "8": 0.407, "9": 0.424,
+  " ": 0.22, "'": 0.122, "’": 0.316, "&": 0.613, "-": 0.355, ".": 0.225,
+};
+// Any other letter, and every letter of a Business Name Font they picked
+// instead, which wasn't measured: a little wider than Mea Culpa's average.
 const SCRIPT_ADVANCE = 0.4;
 // Cormorant's light capitals, spaced, about 0.72.
 const SERIF_ADVANCE = 0.72;
+/** A name of up to this many letters stays on one line, however small that
+ *  makes it (owner, 2026-12-20, as Afterglow and Glaze). */
+export const AFTER_DARK_LINE_LETTERS = 11;
+/** The script's own padding either side (styles.script). */
+const SCRIPT_PADDING = 16;
+/** The blue tick and the gap before it, when it sits beside the name. */
+const TICK_ROOM = 28;
 
-/** The script name's size: up to 80, smaller so a long name stays on a line or two. */
-export function afterDarkScriptSize(text: string, width: number): number {
-  const room = Math.max(0, width - 28);
+/** The width of `text` in the script at size 1. */
+export function afterDarkScriptWidth(text: string, font: string = AFTER_DARK_SCRIPT): number {
+  const measured = font === AFTER_DARK_SCRIPT;
+  return [...text].reduce((sum, letter) => sum + (measured ? MEA_CULPA_ADVANCE[letter] ?? SCRIPT_ADVANCE : SCRIPT_ADVANCE), 0);
+}
+
+/** The script name's size: up to 80, smaller so a name of up to 11 letters
+ *  stays on one line, and a longer one on a line or two. */
+export function afterDarkScriptSize(text: string, width: number, { font = AFTER_DARK_SCRIPT, tick = false }: { font?: string; tick?: boolean } = {}): number {
+  const room = Math.max(0, width - 28 - SCRIPT_PADDING - (tick ? TICK_ROOM : 0));
   if (!text || room <= 0) return 80;
+  const whole = Math.floor(room / Math.max(0.2, afterDarkScriptWidth(text, font)));
+  if (text.replace(/\s/g, "").length <= AFTER_DARK_LINE_LETTERS) return Math.min(80, whole);
   // A long name wraps at 40, but one word longer than the line comes down to it.
-  const longest = Math.max(...text.split(/\s+/).map(word => word.length));
-  const least = Math.min(40, Math.floor(room / (longest * SCRIPT_ADVANCE)));
-  return Math.max(least, Math.min(80, Math.floor(room / (text.length * SCRIPT_ADVANCE))));
+  const longest = Math.max(...text.split(/\s+/).map(word => afterDarkScriptWidth(word, font)));
+  const least = Math.min(40, Math.floor(room / Math.max(0.2, longest)));
+  return Math.max(least, Math.min(80, whole));
 }
 
 /** The serif lead's size: up to 42, smaller for a long one. */
@@ -183,7 +209,8 @@ export function AfterDarkHero({
   const { lead, script } = afterDarkName(name);
   const leadWord = lead ? letterName(lead, "upper", nameCase) : "";
   const scriptWord = letterName(script, "asWritten", nameCase);
-  const scriptSize = afterDarkScriptSize(scriptWord, width);
+  const scriptFont = typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : AFTER_DARK_SCRIPT;
+  const scriptSize = afterDarkScriptSize(scriptWord, width, { font: scriptFont, tick: !!tick });
   const leadSize = afterDarkLeadSize(leadWord, width);
   // Over the photo the words are white and glow in their colour; with no
   // photo they're the page's own.
@@ -191,7 +218,6 @@ export function AfterDarkHero({
   const ink = onPhoto ? "#FFFFFF" : colours.ink;
   const scriptInk = onPhoto ? "#FFFFFF" : colours.script;
   const glow = onPhoto ? (HEX.test(accent) ? accent : AFTER_DARK_GLOW) : colours.glow;
-  const scriptFont = typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : AFTER_DARK_SCRIPT;
   const words = (
     <View style={[styles.words, onPhoto && styles.wordsOnPhoto]} accessible accessibilityRole="header" accessibilityLabel={name}>
       <Text style={[styles.welcome, { color: ink }]}>{tr("discover.page.afterDarkWelcome").toUpperCase()}</Text>
