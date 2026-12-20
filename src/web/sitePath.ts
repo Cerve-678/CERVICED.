@@ -18,8 +18,9 @@ const MANAGE_KEY_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 export type SitePage =
   | { kind: 'provider'; handle: string }
   /** A client's booking, from the private link in their emails (`key`), or
-   *  for the signed-in client when there's no key. */
-  | { kind: 'booking'; bookingId: string; key: string | null }
+   *  for the signed-in client when there's no key. `openForm` is the form
+   *  email's link (&form=1): the page opens on the form to fill in. */
+  | { kind: 'booking'; bookingId: string; key: string | null; openForm: boolean }
   | { kind: 'pageStylePreview'; styleKey: string | null }
   | { kind: 'notFound' };
 
@@ -43,8 +44,11 @@ export function parseSitePath(pathname: string, search: string, devPreview: bool
   if (path.startsWith('/booking/')) {
     const bookingId = path.slice('/booking/'.length).toLowerCase();
     if (!BOOKING_ID_PATTERN.test(bookingId)) return { kind: 'notFound' };
-    const key = new URLSearchParams(search).get('k');
-    return { kind: 'booking', bookingId, key: key && MANAGE_KEY_PATTERN.test(key) ? key : null };
+    const params = new URLSearchParams(search);
+    const key = params.get('k');
+    return {
+      kind: 'booking', bookingId, key: key && MANAGE_KEY_PATTERN.test(key) ? key : null, openForm: params.get('form') === '1',
+    };
   }
 
   if (devPreview && path === '/_dev/page-styles') {

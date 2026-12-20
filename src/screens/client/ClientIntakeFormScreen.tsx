@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   Alert,
   Platform,
@@ -15,14 +14,16 @@ import { SafeAreaView } from '../../components/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '../../contexts/ThemeContext';
-import type { AppTheme } from '../../constants/theme';
-import { getIntakeFormById, submitIntakeFormAnswers, IntakeForm, IntakeFormQuestion } from '../../services/databaseService';
+import { getIntakeFormById, submitIntakeFormAnswers, IntakeForm } from '../../services/databaseService';
 import { HomeScreenProps } from '../../navigation/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { ThemedBackground } from '../../components/ThemedBackground';
+import { formAnswerProblem } from '../../features/intake-forms/formAnswers';
+import { FormConsent, FormQuestion, FormSignature } from '../../features/intake-forms/FormFields';
 import { dueByLabel } from '../../features/intake-forms/formDeadline';
+import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
@@ -40,6 +41,7 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
   const [form, setForm]         = useState<IntakeForm | null>(null);
   const [answers, setAnswers]   = useState<Record<string, string>>({});
   const [signature, setSignature] = useState('');
+  const [consent, setConsent]   = useState(false);
   const [loading, setLoading]   = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -96,29 +98,33 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
   const handleSubmit = useCallback(async () => {
     if (!form) return;
 
-    // Validate required fields
-    const missing = form.questions.filter(q => q.required && !(answers[q.id]?.trim()));
-    if (missing.length > 0) {
-      Alert.alert(tr('clientBooking.intake.requiredTitle'), tr('clientBooking.intake.pleaseAnswer', { question: missing[0]?.label ?? 'the required question' }));
+    const problem = formAnswerProblem(form, answers, signature, consent);
+    if (problem?.kind === 'question') {
+      Alert.alert(tr('clientBooking.intake.requiredTitle'), tr('clientBooking.intake.pleaseAnswer', { question: problem.label }));
       return;
     }
-    if (form.requiresSignature && !signature.trim()) {
+    if (problem?.kind === 'signature') {
       Alert.alert(tr('clientBooking.intake.signatureRequiredTitle'), 'Please type your full name to sign off on this form.');
+      return;
+    }
+    if (problem?.kind === 'consent') {
+      Alert.alert(tr('clientBooking.intake.requiredTitle'), tr('clientBooking.intake.consentNeeded'));
       return;
     }
 
     setSubmitting(true);
     try {
-      await submitIntakeFormAnswers(formId, answers, signature.trim() || undefined);
+      await submitIntakeFormAnswers(formId, { answers, signature: signature.trim() || undefined, consent });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setSubmitted(true);
       setJustSubmitted(true);
-    } catch {
-      Alert.alert(tr('common.error'), tr('clientBooking.intake.submitFailed'));
+    } catch (err) {
+      // The server's own refusals (already sent, booking cancelled) say why.
+      Alert.alert(tr('common.error'), toUserMessageAllowingDbGuard(err, tr('clientBooking.intake.submitFailed'), 'ClientIntakeFormScreen'));
     } finally {
       setSubmitting(false);
     }
-  }, [form, formId, answers, signature]);
+  }, [form, formId, answers, signature, consent]);
 
   if (loading) {
     return (
@@ -215,7 +221,7 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
 
             {/* Questions */}
             {form.questions.map((q, idx) => (
-              <QuestionInput
+              <FormQuestion
                 key={q.id}
                 question={q}
                 index={idx}
@@ -226,30 +232,18 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
               />
             ))}
 
-            {/* Signature / initials */}
             {form.requiresSignature && (
-              <View style={[styles.qCard, { backgroundColor: P.card, borderColor: P.accent + '55' }]}>
-                <View style={styles.qLabelRow}>
-                  <Text style={[styles.qNumber, { color: P.sub }]}>{form.questions.length + 1}.</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.qLabel, { color: P.text }]}>
-                      Full name as signature <Text style={{ color: '#FF3B30' }}>*</Text>
-                    </Text>
-                    <Text style={[{ fontSize: 12, color: P.sub, marginTop: 2 }]}>
-                      By typing your name you confirm you have read and understood this form
-                    </Text>
-                  </View>
-                </View>
-                <TextInput
-                  style={[styles.textAnswer, { color: P.text, backgroundColor: P.bg, borderColor: signature.trim() ? P.accent : P.border, minHeight: 48 }]}
-                  value={signature}
-                  onChangeText={setSignature}
-                  editable={!submitted}
-                  placeholder={tr('clientBooking.intake.signaturePlaceholder')}
-                  placeholderTextColor={P.sub}
-                  autoCapitalize="words"
-                />
-              </View>
+              <FormSignature
+                number={form.questions.length + 1}
+                value={signature}
+                onChange={setSignature}
+                P={P}
+                readOnly={submitted}
+              />
+            )}
+
+            {!submitted && (
+              <FormConsent providerName={form.providerName} value={consent} onChange={setConsent} P={P} />
             )}
           </ScrollView>
 
@@ -272,131 +266,6 @@ export default function ClientIntakeFormScreen({ route, navigation }: Props) {
         </KeyboardDismissView>
       )}
     </ThemedBackground>
-  );
-}
-
-// ── Question input component ─────────────────────────────────────────────────
-
-function QuestionInput({
-  question, index, value, onChange, P, readOnly = false,
-}: {
-  question: IntakeFormQuestion;
-  index:    number;
-  value:    string;
-  onChange: (v: string) => void;
-  P:        AppTheme;
-  readOnly?: boolean;
-}) {
-  // Re-render when the language changes (the text below uses tr()).
-  useTranslation();
-  return (
-    <View style={[styles.qCard, { backgroundColor: P.card, borderColor: P.border }]}>
-      <View style={styles.qLabelRow}>
-        <Text style={[styles.qNumber, { color: P.sub }]}>{index + 1}.</Text>
-        <Text style={[styles.qLabel, { color: P.text }]}>
-          {question.label}
-          {question.required && <Text style={{ color: '#FF3B30' }}> *</Text>}
-        </Text>
-      </View>
-
-      {question.type === 'text' && (
-        <TextInput
-          style={[styles.textAnswer, { color: P.text, backgroundColor: P.bg, borderColor: P.border }]}
-          value={value}
-          onChangeText={onChange}
-          editable={!readOnly}
-          placeholder={tr('clientBooking.intake.answerPlaceholder')}
-          placeholderTextColor={P.sub}
-          multiline
-          textAlignVertical="top"
-        />
-      )}
-
-      {question.type === 'yesno' && (
-        <View style={styles.yesnoRow}>
-          {(['Yes', 'No'] as const).map(opt => (
-            <TouchableOpacity
-              key={opt}
-              style={[
-                styles.yesnoBtn,
-                {
-                  backgroundColor: value === opt
-                    ? (opt === 'Yes' ? '#34C759' : '#FF3B30') + '22'
-                    : P.surface,
-                  borderColor: value === opt
-                    ? (opt === 'Yes' ? '#34C759' : '#FF3B30')
-                    : P.border,
-                },
-              ]}
-              onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(opt); }}
-              activeOpacity={0.7}
-              disabled={readOnly}
-            >
-              <Text style={[
-                styles.yesnoText,
-                { color: value === opt ? (opt === 'Yes' ? '#34C759' : '#FF3B30') : P.sub },
-              ]}>
-                {opt}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
-
-      {question.type === 'choice' && (
-        <View style={styles.optionsList}>
-          {(question.options ?? []).filter(o => o.trim()).map((opt, oi) => (
-            <TouchableOpacity
-              key={oi}
-              style={[
-                styles.choiceOption,
-                {
-                  backgroundColor: value === opt ? P.accent + '20' : P.surface,
-                  borderColor:     value === opt ? P.accent : P.border,
-                },
-              ]}
-              onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(opt); }}
-              activeOpacity={0.7}
-              disabled={readOnly}
-            >
-              <View style={[
-                styles.choiceRadio,
-                { borderColor: value === opt ? P.accent : P.sub },
-              ]}>
-                {value === opt && <View style={[styles.choiceRadioFill, { backgroundColor: P.accent }]} />}
-              </View>
-              <Text style={[styles.choiceLabel, { color: value === opt ? P.accentText : P.text }]}>{opt}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
-
-      {question.type === 'policy' && (
-        <>
-          <View style={[styles.policyBody, { backgroundColor: P.bg, borderColor: P.border }]}>
-            <Text style={{ color: P.text, fontSize: 13, lineHeight: 20 }}>{question.body || 'No policy text provided.'}</Text>
-          </View>
-          <TouchableOpacity
-            style={[
-              styles.yesnoBtn,
-              {
-                alignSelf: 'flex-start',
-                paddingHorizontal: 16,
-                backgroundColor: value === 'Acknowledged' ? '#34C75922' : P.surface,
-                borderColor: value === 'Acknowledged' ? '#34C759' : P.border,
-              },
-            ]}
-            onPress={() => { Haptics.selectionAsync().catch(() => {}); onChange(value === 'Acknowledged' ? '' : 'Acknowledged'); }}
-            activeOpacity={0.7}
-            disabled={readOnly}
-          >
-            <Text style={[styles.yesnoText, { color: value === 'Acknowledged' ? '#34C759' : P.sub }]}>
-              {value === 'Acknowledged' ? '✓ Acknowledged' : 'I acknowledge this policy'}
-            </Text>
-          </TouchableOpacity>
-        </>
-      )}
-    </View>
   );
 }
 
@@ -424,41 +293,6 @@ const styles = StyleSheet.create({
   introCard: { borderWidth: 1, borderRadius: 14, padding: 16, marginBottom: 20 },
   introTitle: { fontSize: 17, fontWeight: '700', marginBottom: 6 },
   introSub:   { fontSize: 14, lineHeight: 20 },
-
-  qCard: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 14 },
-  qLabelRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  qNumber:   { fontSize: 15, fontWeight: '700', minWidth: 22 },
-  qLabel:    { fontSize: 15, fontWeight: '500', flex: 1, lineHeight: 22 },
-
-  textAnswer: {
-    borderWidth: 1, borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 10,
-    fontSize: 15, minHeight: 80,
-  },
-
-  yesnoRow: { flexDirection: 'row', gap: 12 },
-  yesnoBtn: {
-    flex: 1, borderWidth: 1.5, borderRadius: 10,
-    paddingVertical: 13, alignItems: 'center',
-  },
-  yesnoText: { fontSize: 15, fontWeight: '700' },
-
-  policyBody: {
-    borderWidth: 1, borderRadius: 10,
-    padding: 12, marginBottom: 12,
-  },
-
-  optionsList: { gap: 8 },
-  choiceOption: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12,
-  },
-  choiceRadio: {
-    width: 18, height: 18, borderRadius: 9, borderWidth: 2,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  choiceRadioFill: { width: 8, height: 8, borderRadius: 4 },
-  choiceLabel: { fontSize: 15, flex: 1 },
 
   successState: {
     flex: 1, alignItems: 'center', justifyContent: 'center',

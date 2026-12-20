@@ -30,6 +30,8 @@ export interface IntakeForm {
   id: string;
   bookingId: string;
   providerId: string;
+  /** Only read with a single form (getIntakeFormById); null elsewhere. */
+  providerName: string | null;
   clientUserId: string;
   title: string;
   questions: IntakeFormQuestion[];
@@ -454,7 +456,7 @@ export async function getIntakeFormById(
 ): Promise<IntakeForm | null> {
   const { data, error } = await supabase
     .from("booking_intake_forms")
-    .select("*")
+    .select("*, providers(display_name)")
     .eq("id", formId)
     .single();
 
@@ -462,21 +464,26 @@ export async function getIntakeFormById(
   return mapIntakeForm(data);
 }
 
+/** What a client sends back for a form. `consent` is the tick that lets the
+ *  provider use the answers, health included; the server refuses without it. */
+export interface IntakeFormAnswers {
+  answers: Record<string, string>;
+  signature?: string | undefined;
+  consent: boolean;
+}
+
+/** Sends a form's answers. The server checks them against the form's own
+ *  questions; a refusal is a P0001 written for the client. */
 export async function submitIntakeFormAnswers(
   formId: string,
-  answers: Record<string, string>,
-  signature?: string,
+  { answers, signature, consent }: IntakeFormAnswers,
 ): Promise<void> {
-  const patch: Record<string, unknown> = {
-    answers,
-    status: "completed",
-    completed_at: new Date().toISOString(),
-  };
-  if (signature !== undefined) patch["client_signature"] = signature;
-  const { error } = await supabase
-    .from("booking_intake_forms")
-    .update(patch)
-    .eq("id", formId);
+  const { error } = await supabase.rpc("submit_intake_form", {
+    p_form_id: formId,
+    p_answers: toJson(answers),
+    p_signature: signature ?? null,
+    p_consent: consent,
+  });
   if (error) throw error;
   // DB trigger handle_intake_form_completed() fires on this UPDATE and notifies the provider.
 }
