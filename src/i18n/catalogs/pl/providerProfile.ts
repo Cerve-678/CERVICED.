@@ -923,6 +923,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.oliveGreenWithASoftPink': "Oliwkowa zieleń z delikatnym różem",
   'providerProfile.ui.darkChocolateWithASkyBlue': "Ciemna czekolada z błękitem nieba",
   'providerProfile.ui.paleLimeWithADeepPlum': "Blada limonka z głęboką śliwką",
+  'providerProfile.ui.vanillaCreamWithADustyPink': "Waniliowy krem z pudrowym różem",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Jedwabna mleczna biel z muśnięciem różu",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Ciepły owies w mleku, z delikatnym akcentem kakao",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Obsydianowa czerń nad bladoróżową stroną",
