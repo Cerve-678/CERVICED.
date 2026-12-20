@@ -113,9 +113,11 @@ const todaySchedule: Capability = {
     "today", "what's on", "whats on", "my day", "schedule", "agenda",
     "diary", "appointments", "bookings", "who's coming", "whos coming", "next client",
     // A named day is read off the message: "anyone booked in tomorrow".
+    "first appointment", "last appointment", "next appointment",
+    "first booking", "last booking", "next booking", "who's next", "whos next",
     "first client", "last client", "booked in", "who's in", "whos in",
   ],
-  async run({ now, entities }): Promise<CapabilityResult> {
+  async run({ now, entities, rawMessage }): Promise<CapabilityResult> {
     const ymd = entities.date?.value.ymd ?? dateToYMD(now);
     const label = entities.date?.value.label ?? "today";
 
@@ -132,7 +134,38 @@ const todaySchedule: Capability = {
       ? askChip("tomorrow", "What's on tomorrow?", "What's on tomorrow?")
       : askChip("today", "What's on today?", "What's on today?");
 
-    const rows = await getProviderBookingsByDate(profile.id, ymd);
+    const position = rawMessage.match(/\b(first|last|next) (?:client|appointment|booking)\b/i)?.[1]?.toLowerCase()
+      ?? (/\bwho[’']?s next\b/i.test(rawMessage) ? "next" : undefined);
+    const acrossDays = position === "next" && !entities.date;
+    const rows = acrossDays
+      ? await getProviderUpcomingBookings(profile.id, ymd, 50)
+      : await getProviderBookingsByDate(profile.id, ymd);
+    if (position) {
+      const eligible = rows.filter(row =>
+        row.status !== "cancelled" && row.status !== "no_show" && row.status !== "provider_no_show" &&
+        (position !== "next" || (row.status === "confirmed" && !startHasPassed(row, now))),
+      );
+      const booking = position === "last" ? eligible[eligible.length - 1] : eligible[0];
+      if (!booking) {
+        return {
+          text: acrossDays
+            ? "I can't see a confirmed appointment coming up."
+            : position === "next" ? `No more confirmed appointments ${label}.` : `No appointments ${label}.`,
+          suggestions: [otherDayChip, askChip("week", "Show my week", "How's my week looking?")],
+        };
+      }
+      const when = `${dayLabel(booking.booking_date)} at ${formatTime12(booking.booking_time)}`;
+      const status = booking.status === "pending" ? " (awaiting confirmation)" : "";
+      const duration = bookingMinutes(booking.booking_time, booking.end_time ?? null);
+      return {
+        text: `Your ${position} ${position === "next" ? "confirmed " : ""}booking is **${booking.customer_name ?? "Client"}** on **${when}**${status}.`,
+        card: {
+          title: booking.service_name_snapshot ?? "Booking",
+          rows: [{ title: booking.customer_name ?? "Client", detail: when, ...(duration ? { tag: `${duration} min` } : {}) }],
+        },
+        suggestions: [bookingChip(booking), otherDayChip, askChip("week", "Show my week", "How's my week looking?")],
+      };
+    }
     if (rows.length === 0) {
       return {
         text: `Nothing booked ${label}.`,
