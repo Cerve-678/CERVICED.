@@ -47,6 +47,9 @@ BEGIN
   PERFORM tests.refuses('SELECT public.admin_live(7, 50)', 'permission denied', 'nor can a visitor');
   PERFORM tests.sign_out();
 
+  -- Something that needs the owner, so "Needs you" has a row.
+  UPDATE public.users SET deletion_requested_at = now() WHERE id = v_client;
+
   -- The owner sees it, and the client is never named.
   PERFORM tests.sign_in(v_admin);
   v_feed := public.admin_live(7, 300);
@@ -54,6 +57,15 @@ BEGIN
 
   PERFORM tests.ok(jsonb_typeof(v_feed -> 'events') = 'array' AND jsonb_typeof(v_feed -> 'needs') = 'array' AND jsonb_typeof(v_feed -> 'today') = 'array',
     'an admin gets needs, today and events');
+  PERFORM tests.ok(
+    jsonb_array_length(v_feed -> 'needs') > 0
+    AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_feed -> 'needs') x
+                     WHERE jsonb_typeof(x) <> 'object' OR x ->> 'what' IS NULL OR (x ->> 'n')::int < 1),
+    'each thing that needs the owner comes back as a named row with its count');
+  PERFORM tests.ok(
+    NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_feed -> 'today') x WHERE x ->> 'metric' IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_feed -> 'events') x WHERE x ->> 'what' IS NULL),
+    'and so does every number for today and every event');
   PERFORM tests.ok(
     EXISTS (SELECT 1 FROM jsonb_array_elements(v_feed -> 'events') e
              WHERE e ->> 'what' = 'Payment received' AND e ->> 'area' = 'Money'),
