@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **187 files**
 - … +157 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **326 files**
+Curated: [[Availability & Slots]] · **328 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -50,7 +50,7 @@ Curated: [[Availability & Slots]] · **326 files**
 - `src/screens/provider/InfoRegScreen.tsx` _(100)_
 - `src/services/becca/capabilities/client.ts` _(97)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
-- `src/services/database/providers.ts` _(67)_
+- `src/services/database/providers.ts` _(69)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
@@ -58,8 +58,8 @@ Curated: [[Availability & Slots]] · **326 files**
 - `supabase/availability_v2.sql` _(54)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
+- `src/types/supabase.ts` _(50)_
 - `src/i18n/catalogs/en/discover.ts` _(47)_
-- `src/types/supabase.ts` _(47)_
 - `src/screens/client/CartScreen.tsx` _(45)_
 - `supabase/waitlist_holds.sql` _(43)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
@@ -71,7 +71,7 @@ Curated: [[Availability & Slots]] · **326 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +296 more
+- … +298 more
 
 ## Payments
 Curated: [[Payments]] · **294 files**
@@ -182,7 +182,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **137 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(46)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
-- `src/services/database/providers.ts` _(33)_
+- `src/services/database/providers.ts` _(35)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_
