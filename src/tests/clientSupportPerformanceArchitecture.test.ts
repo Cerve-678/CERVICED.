@@ -98,7 +98,7 @@ describe('client support screen performance contracts', () => {
     expect(source).toContain('}, 300);');
     expect(source).toContain('if (active) setResults(found)');
     expect(source).toContain('onChangeText={setQuery}');
-    expect(searchSection).toContain('sanitizeIlikeTerm(query.trim())');
+    expect(searchSection).toContain('sanitizeIlikeTerm(profileSearchText(query).trim())');
     expect(searchSection).not.toContain('ilike.%${query}%');
   });
 
