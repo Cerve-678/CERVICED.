@@ -26,6 +26,7 @@ import { ZebraStripes, zebraColours } from './heroes/ZebraHero';
 import { afterglowColours } from './heroes/AfterglowHero';
 import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
+import { stickerColours } from './heroes/StickerHero';
 import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
@@ -1534,6 +1535,13 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
           </View>
+        ) : style.hero === 'dieCutTop' ? (
+          // Sticker (Custom): a dark wall of photo tiles, the name as a white die-cut sticker, a tag in the second colour.
+          <View style={mini.dieCutHero}>
+            {[0, 1, 2].map(i => <View key={i} style={[mini.dieCutTile, { backgroundColor: blend(accent, '#2C2B2E', 0.35 + i * 0.12) }]} />)}
+            <Text style={mini.dieCutName} numberOfLines={1}>name</Text>
+            <View style={[mini.dieCutTag, { backgroundColor: stickerColours(accent, sheet).second }]} />
+          </View>
         ) : style.hero === 'pinstripeTop' ? (
           // Pinstripe: thin serif capitals beside a signature script, on a washed photo.
           <View style={[mini.pinstripeHero, { backgroundColor: withAlpha(pinstripeColours(accent, sheet).ink, 0.1) }]}>
@@ -2424,6 +2432,13 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
+  dieCutHero: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 60, backgroundColor: '#2C2B2E', overflow: 'hidden' },
+  dieCutTile: { flex: 1, alignSelf: 'stretch', margin: 1.5, borderRadius: 2 },
+  dieCutName: {
+    position: 'absolute', fontFamily: 'Jost-Light', fontSize: 24, lineHeight: 30, letterSpacing: -0.8, color: '#FFFFFF',
+    textShadowColor: '#8B8B92', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 3,
+  },
+  dieCutTag: { position: 'absolute', right: 8, bottom: 8, width: 26, height: 8, borderRadius: 4, transform: [{ rotate: '-3deg' }] },
   pinstripePair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   pinstripeCaps: { fontFamily: 'BodoniModa-Regular', fontSize: 15, lineHeight: 18, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
   pinstripeScript: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 17, lineHeight: 24, marginLeft: 0, paddingHorizontal: 3 },
