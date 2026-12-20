@@ -848,7 +848,6 @@ export const providerProfile = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Photos, add-ons, safety details and the full tag lists are edited with the rest of your profile.',
   'providerProfile.ui.pickEachColourYourself': 'Pick each colour yourself',
-  'providerProfile.ui.coloursMadeForThisStyle': 'Colours made for this style',
   'providerProfile.ui.policiesInfo': 'Policies & Info',
   'providerProfile.ui.policyPictures': 'Policy Pictures',
   'providerProfile.ui.powderBlueIntoApricotWithA':
@@ -905,6 +904,9 @@ export const providerProfile = {
     'The layout of your whole profile. Your colours and font stay as you set them.',
   'providerProfile.ui.theOriginalCervicedFonts': 'The original CERVICED fonts',
   'providerProfile.ui.whiskedMatchaIntoMilkyHoney': "Whisked matcha into milky honey, with a deep matcha accent",
+  'providerProfile.ui.marigoldYellowWithASoftBlack': "Marigold yellow with a soft black",
+  'providerProfile.ui.deepForestGreenWithABrightPink': "Deep forest green with a bright pink",
+  'providerProfile.ui.warmCreamWithADeepTeal': "Warm cream with a deep teal",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Silk milk with a kiss of rose",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Warm oat into milk, with a soft cocoa accent",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Obsidian black over a pale rose page",

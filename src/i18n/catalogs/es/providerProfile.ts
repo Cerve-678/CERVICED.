@@ -850,7 +850,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Las fotos, los extras, los datos de seguridad y las listas completas de etiquetas se editan con el resto de tu perfil.',
   'providerProfile.ui.pickEachColourYourself': 'Elige cada color tú mismo',
-  'providerProfile.ui.coloursMadeForThisStyle': 'Colores hechos para este estilo',
   'providerProfile.ui.policiesInfo': 'Políticas e info',
   'providerProfile.ui.policyPictures': 'Imágenes de políticas',
   'providerProfile.ui.powderBlueIntoApricotWithA':
@@ -908,6 +907,9 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'El diseño de todo tu perfil. Tus colores y tu tipografía se quedan como los configuraste.',
   'providerProfile.ui.theOriginalCervicedFonts': 'Las tipografías originales de CERVICED',
   'providerProfile.ui.whiskedMatchaIntoMilkyHoney': "Matcha batido sobre miel cremosa, con un acento de matcha intenso",
+  'providerProfile.ui.marigoldYellowWithASoftBlack': "Amarillo caléndula con un negro suave",
+  'providerProfile.ui.deepForestGreenWithABrightPink': "Verde bosque profundo con un rosa vivo",
+  'providerProfile.ui.warmCreamWithADeepTeal': "Crema cálida con un verde azulado profundo",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Blanco seda con un beso de rosa",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Avena cálida sobre leche, con un suave acento cacao",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Negro obsidiana sobre una página rosa pálido",

@@ -521,6 +521,12 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'blushnavy', name: 'Blush & Navy', get description() { return tr('providerProfile.ui.blushPinkWithAMidnightNavy'); }, from: '#DCB1C2', to: '#EFD6DF', accent: '#201B31', suggestedSheet: 'petal', collection: 'board' },
   { key: 'parchmentmauve', name: 'Parchment & Mauve', get description() { return tr('providerProfile.ui.blackCherryBarkWithSmokedMauve'); }, from: '#271118', to: '#3E2029', accent: '#68525C', suggestedSheet: 'oat', collection: 'board' },
   { key: 'plumombre', name: 'Plum Ombre', get description() { return tr('providerProfile.ui.darkMulberryIntoDustyRosePlum'); }, from: '#5A2638', to: '#8C4A60', accent: '#8C4A60', suggestedSheet: 'petal', collection: 'board' },
+  // 2026-12-20, owner: three more pairs for the board, the pale or bright
+  // colour as the base. Their pink (#FE9DCD) is deepened to #E8619F so it
+  // holds 3:1 as small text on the pale cards.
+  { key: 'marigoldblack', name: 'Marigold & Black', get description() { return tr('providerProfile.ui.marigoldYellowWithASoftBlack'); }, from: '#FFBE0B', to: '#FFD45E', accent: '#101010', suggestedSheet: 'butter', collection: 'board' },
+  { key: 'forestpink', name: 'Forest & Pink', get description() { return tr('providerProfile.ui.deepForestGreenWithABrightPink'); }, from: '#224F26', to: '#2E6434', accent: '#E8619F', suggestedSheet: 'milk', collection: 'board' },
+  { key: 'creamteal', name: 'Cream & Teal', get description() { return tr('providerProfile.ui.warmCreamWithADeepTeal'); }, from: '#F0EDE5', to: '#F8F6F1', accent: '#004643', suggestedSheet: 'ivory', collection: 'board' },
   { key: 'skincrimson', name: 'Skin & Crimson', get description() { return tr('providerProfile.ui.beautySkinNudeWithACrimsonBrown'); }, from: '#DDB9A2', to: '#EFD9CB', accent: '#652B29', suggestedSheet: 'shell', collection: 'luxe' },
   { key: 'champagnemocha', name: 'Champagne & Mocha', get description() { return tr('providerProfile.ui.champagneIntoWarmIvoryWithMocha'); }, from: '#D8C5A5', to: '#F4EFE7', accent: '#7E675A', suggestedSheet: 'ivory', collection: 'luxe' },
   { key: 'cashmerevelvet', name: 'Cashmere & Velvet', get description() { return tr('providerProfile.ui.afterHoursBrownIntoCrimsonVelvet'); }, from: '#220D0C', to: '#54140A', accent: '#7D6155', suggestedSheet: 'oat', collection: 'luxe' },

@@ -852,7 +852,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Les photos, options, informations de sécurité et listes complètes de tags se modifient avec le reste de votre profil.',
   'providerProfile.ui.pickEachColourYourself': 'Choisissez chaque couleur vous-même',
-  'providerProfile.ui.coloursMadeForThisStyle': 'Des couleurs faites pour ce style',
   'providerProfile.ui.policiesInfo': 'Politiques et infos',
   'providerProfile.ui.policyPictures': 'Images de politique',
   'providerProfile.ui.powderBlueIntoApricotWithA':
@@ -910,6 +909,9 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'La mise en page de tout votre profil. Vos couleurs et votre police restent telles que définies.',
   'providerProfile.ui.theOriginalCervicedFonts': "Les polices CERVICED d'origine",
   'providerProfile.ui.whiskedMatchaIntoMilkyHoney': "Matcha fouetté sur miel crémeux, avec un accent matcha profond",
+  'providerProfile.ui.marigoldYellowWithASoftBlack': "Jaune souci avec un noir doux",
+  'providerProfile.ui.deepForestGreenWithABrightPink': "Vert forêt profond avec un rose vif",
+  'providerProfile.ui.warmCreamWithADeepTeal': "Crème chaude avec un bleu canard profond",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Blanc soie avec un baiser de rose",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Avoine chaude sur lait, avec un doux accent cacao",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Noir obsidienne sur une page rose pâle",
