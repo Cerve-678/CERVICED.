@@ -57,7 +57,7 @@ describe('Cocoa opens in its own colours', () => {
     const own = PAGE_STYLES.filter(style => style.ownColours).map(style => style.key).sort();
     expect(own).toEqual([
       'afterDark', 'afterglow', 'arc', 'backdrop', 'bentoBox', 'blur', 'blush', 'bulletin', 'cocoa', 'collage',
-      'crossover', 'embossed', 'established', 'glam', 'glaze', 'haze', 'maison', 'mosaic', 'pinstripe', 'plush',
+      'crossover', 'embossed', 'established', 'glam', 'glaze', 'haze', 'maison', 'mosaic', 'parlour', 'pinstripe', 'plush',
       'reel', 'signpost', 'spotlight', 'statement', 'tonal', 'tornPaper', 'velvet', 'zebra', 'zine',
     ]);
   });

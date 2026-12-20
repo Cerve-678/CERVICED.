@@ -53,6 +53,7 @@ import { PlushHero } from "./heroes/PlushHero";
 import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
+import { ParlourHero } from "./heroes/ParlourHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
 import { ReelHero } from "./heroes/ReelHero";
@@ -2074,6 +2075,24 @@ function ProfileHeroLayoutBody({
           cutoutUri={cutoutUri}
           photoUri={photoUris?.[0]}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+        />
+      );
+
+    case "parlourTop":
+      // Parlour: the head of the page's one panel: their round photo, the
+      // name in tall light capitals, a flat Book now (heroes/ParlourHero).
+      return (
+        <ParlourHero
+          name={typedName}
+          phrase={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          portraitUri={portraitUri}
+          logo={renderLogo(96)}
           onBookNow={onBookNow}
           tick={tick}
           details={details}

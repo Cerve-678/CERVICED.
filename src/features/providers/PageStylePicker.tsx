@@ -26,6 +26,7 @@ import { ZebraStripes, zebraColours } from './heroes/ZebraHero';
 import { afterglowColours } from './heroes/AfterglowHero';
 import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
+import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { reelColours } from './heroes/ReelHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
@@ -235,6 +236,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   afterglow: { lead: 'booking', text: 'policies' },
   pinstripe: { lead: 'BOOKING', text: 'Policies' },
   zine: { lead: 'THE', text: 'MENU' },
+  parlour: { text: 'POLICIES' },
   reel: { lead: 'Recent', text: 'WORK' },
   spotlight: { lead: 'the', text: 'MENU' },
   backdrop: { text: 'SERVICES' },
@@ -498,6 +500,16 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.zineStrip, { backgroundColor: ZINE_PAPER }]}>
             <View style={[mini.bar, { flex: 1, backgroundColor: '#151517' }]} />
             <View style={[mini.zineSticker, { backgroundColor: z.second }]} />
+          </View>
+        );
+      }
+      case 'parlourRadios': {
+        // Parlour: a round button beside the name, as on a form.
+        const p = parlourColours(accent, sheet);
+        return (
+          <View style={mini.parlourRow}>
+            <View style={[mini.parlourRadio, { borderColor: p.accent, backgroundColor: p.dark ? p.dot : 'transparent' }]} />
+            <View style={[mini.bar, { flex: 1, backgroundColor: p.ink }]} />
           </View>
         );
       }
@@ -1047,6 +1059,9 @@ export const MiniProfile = React.memo(function MiniProfile({
           </Text>
         );
       }
+      case 'parlourCaps':
+        // Parlour: tall light capitals on the left.
+        return <Text style={[mini.parlourCaps, { color: parlourColours(accent, sheet).title }]} numberOfLines={1}>{heading.text}</Text>;
       case 'pinstripePair': {
         // Pinstripe: thin serif capitals, the script beside them, never crossing.
         const pin = pinstripeColours(accent, sheet);
@@ -1533,6 +1548,13 @@ export const MiniProfile = React.memo(function MiniProfile({
             <View style={[mini.zineDot, { backgroundColor: zineColours(accent, sheet).second }]} />
             <Text style={[mini.zineWelcome, { color: zineColours(accent, sheet).heavy }]} numberOfLines={1}>WELCOME TO</Text>
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
+          </View>
+        ) : style.hero === 'parlourTop' ? (
+          // Parlour: the panel's head: a round photo, the name in tall light capitals, a flat Book now.
+          <View style={[mini.parlourHero, { borderColor: parlourColours(accent, sheet).edge, backgroundColor: parlourColours(accent, sheet).panelFill }]}>
+            <View style={[mini.parlourPhoto, { backgroundColor: parlourColours(accent, sheet).edge }]} />
+            <Text style={[mini.parlourName, { color: parlourColours(accent, sheet).title }]} numberOfLines={1}>NAME</Text>
+            <View style={[mini.parlourBook, { backgroundColor: parlourColours(accent, sheet).button }]} />
           </View>
         ) : style.hero === 'pinstripeTop' ? (
           // Pinstripe: thin serif capitals beside a signature script, on a washed photo.
@@ -2424,6 +2446,13 @@ const mini = StyleSheet.create({
   zineDot: { position: 'absolute', right: -14, top: -14, width: 40, height: 40, borderRadius: 20, opacity: 0.55 },
   zineWelcome: { fontFamily: 'Anton-Regular', fontSize: 13, lineHeight: 17 },
   zineName: { fontFamily: 'Anton-Regular', fontSize: 22, lineHeight: 27, marginTop: -4 },
+  parlourRow: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 13 },
+  parlourRadio: { width: 9, height: 9, borderRadius: 4.5, borderWidth: 1 },
+  parlourCaps: { fontFamily: PARLOUR_CAPS, fontSize: 17, lineHeight: 20, letterSpacing: 0.3 },
+  parlourHero: { alignSelf: 'stretch', justifyContent: 'center', height: 70, paddingHorizontal: 8, borderWidth: 1, borderBottomWidth: 0 },
+  parlourPhoto: { width: 13, height: 13, borderRadius: 6.5 },
+  parlourName: { fontFamily: PARLOUR_CAPS, fontSize: 25, lineHeight: 28, letterSpacing: 0.5 },
+  parlourBook: { alignSelf: 'stretch', height: 9, marginTop: 2 },
   pinstripePair: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   pinstripeCaps: { fontFamily: 'BodoniModa-Regular', fontSize: 15, lineHeight: 18, transform: [{ scaleX: PINSTRIPE_SQUEEZE }] },
   pinstripeScript: { fontFamily: 'MonsieurLaDoulaise-Regular', fontSize: 17, lineHeight: 24, marginLeft: 0, paddingHorizontal: 3 },

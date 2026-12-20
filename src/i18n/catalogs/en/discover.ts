@@ -703,6 +703,7 @@ export const discover = {
   'discover.page.zineTheArtist': 'the artist',
   'discover.page.zineTagMe': 'Tag me',
   'discover.page.zineInYourSelfies': 'in your selfies',
+  'discover.page.parlourThankYou': 'Thank you for choosing me',
   'discover.page.pinstripeWelcome': 'Welcome to',
   'discover.page.pinstripeReadFirst': 'Please read all info before booking',
   'discover.page.pinstripeFinal': 'Final',
