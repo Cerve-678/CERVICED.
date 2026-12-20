@@ -6,7 +6,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface } from '../features/providers/ProfilePageStyle';
 import {
   AfterDarkAbout, AfterDarkBackdrop, AfterDarkGrid, AfterDarkHero, AfterDarkTagMe, AfterDarkTitle,
-  afterDarkColours, afterDarkLeadSize, afterDarkName, afterDarkScriptSize, afterDarkScriptWidth, AFTER_DARK_LINE_LETTERS, afterDarkTitleParts, afterDarkTrade,
+  afterDarkColours, afterDarkLeadSize, afterDarkName, afterDarkScriptSize, afterDarkScriptWidth, AFTER_DARK_LINE_LETTERS, afterDarkTitleParts, AFTER_DARK_TITLES, afterDarkTrade,
 } from '../features/providers/heroes/AfterDarkHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { heroTopPadding, HERO_GAP_UNDER_BUTTONS } from '../features/providers/page/heroTopPadding';
@@ -126,7 +126,15 @@ describe('After Dark (owner, 2026-12-17, after the dark "LASHED by …" Acuity p
     expect(afterDarkTitleParts('services', 'Menu')).toEqual(['', 'Menu']);
     const small = render(<AfterDarkTitle section="hours" custom={null} title="Hours" colours={DARK} small />);
     expect(small.getByText('Working')).toBeTruthy();
-    expect(small.getByText('hours')).toBeTruthy();
+    expect(small.getByText('Hours')).toBeTruthy();
+  });
+
+  it('starts every script word with a capital, and leaves a little space before Find Me (owner, 2026-12-20)', () => {
+    for (const [, script] of Object.values(AFTER_DARK_TITLES)) {
+      if (script) expect(script[0]).toBe(script[0]!.toUpperCase());
+    }
+    const find = render(<AfterDarkTitle section="contact" custom={null} title="Contact" colours={DARK} small />);
+    expect(StyleSheet.flatten(find.getByText('Find').props['style']).marginRight).toBeGreaterThan(0);
   });
 
   it('runs the script slightly over the last letter of the word before it (owner, 2026-12-20)', () => {

@@ -265,22 +265,27 @@ export function AfterDarkHero({
 /** After Dark's titles: a serif word, then a glowing script one. A Custom
  *  section's own name has its last word in the script. */
 export const AFTER_DARK_TITLES: Record<PageSectionKey, [string, string]> = {
-  about: ["About", "me"],
+  about: ["About", "Me"],
   policies: ["Booking", "Policy"],
   services: ["Signature", "Services"],
-  reviews: ["Kind", "words"],
-  hours: ["Working", "hours"],
-  contact: ["Find", "me"],
-  info: ["Good to", "know"],
-  portfolio: ["Recent", "work"],
-  specialities: ["My", "specialities"],
-  policyPages: ["Before you", "book"],
-  keyInfo: ["Key", "information"],
-  faq: ["Your", "questions"],
-  aftercare: ["Your", "aftercare"],
+  reviews: ["Kind", "Words"],
+  hours: ["Working", "Hours"],
+  contact: ["Find", "Me"],
+  info: ["Good to", "Know"],
+  portfolio: ["Recent", "Work"],
+  specialities: ["My", "Specialities"],
+  policyPages: ["Before you", "Book"],
+  keyInfo: ["Key", "Information"],
+  faq: ["Your", "Questions"],
+  aftercare: ["Your", "Aftercare"],
   custom: ["", ""],
-  disclaimer: ["The", "small print"],
+  disclaimer: ["The", "Small Print"],
 };
+
+/** Titles whose script word stands a little apart instead of running over
+ *  the word before it: Mea Culpa's capital M reaches back into "Find"
+ *  (owner, 2026-12-20). */
+const AFTER_DARK_SPACED: ReadonlySet<PageSectionKey> = new Set(["contact"]);
 
 /** The two parts of an After Dark title. */
 export function afterDarkTitleParts(section: PageSectionKey, custom: string | null): [string, string] {
@@ -318,7 +323,7 @@ export function AfterDarkTitle({
       style={[styles.title, small && styles.titleSmall, { justifyContent: align === "center" ? "center" : "flex-start" }]}
     >
       {serif ? (
-        <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }]}>{small ? serif : serif.toUpperCase()}</Text>
+        <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }, !custom && AFTER_DARK_SPACED.has(section) && styles.titleSerifSpaced]}>{small ? serif : serif.toUpperCase()}</Text>
       ) : null}
       {script ? (
         <Text style={withScriptRoomOnLine([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
@@ -496,6 +501,7 @@ const styles = StyleSheet.create({
   titleSerif: { fontFamily: AFTER_DARK_SERIF, fontSize: 30, lineHeight: 40, letterSpacing: 1.2, marginRight: -16 },
   titleScript: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 42, lineHeight: 52, paddingHorizontal: 4 },
   titleSerifSmall: { fontFamily: AFTER_DARK_SERIF, fontSize: 24, lineHeight: 32, marginRight: -12 },
+  titleSerifSpaced: { marginRight: 4 },
   titleScriptSmall: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 32, lineHeight: 40, paddingHorizontal: 3 },
   aboutRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   aboutSide: { flex: 1, minWidth: 0, alignItems: "center" },
