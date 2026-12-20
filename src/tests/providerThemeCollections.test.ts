@@ -60,6 +60,8 @@ describe('theme collections', () => {
     expect(base('olivepink')?.tokens.gradient[0]).toBe('#70794A');
     expect(base('chocolatesky')?.collection).toBe('board');
     expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
+    // First on the board, so they show without swiping.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(0, 3).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
   });
 
   it('has Forest & Pink fourth in Statement and Matcha & Ink last', () => {
