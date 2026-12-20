@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { coloursOnStyleSwitch, getPageStyle, type StyleColourPick } from '../constants/pageStyles';
+import { coloursOnStyleSwitch, getPageStyle, PAGE_STYLES, type StyleColourPick } from '../constants/pageStyles';
+import { contrastRatio, isDarkColor } from '../constants/providerThemes';
 
 // Cocoa opens in its own colours when picked (owner, 2026-12-14): a cream
 // page and top, a cocoa band glowing caramel. Leaving it untouched puts theirs back.
@@ -13,7 +14,8 @@ const theirs: StyleColourPick = {
 };
 const cocoa = getPageStyle('cocoa');
 const classic = getPageStyle('classic');
-const bulletin = getPageStyle('bulletin');
+const spa = getPageStyle('spa');
+const glam = getPageStyle('glam');
 
 describe('Cocoa opens in its own colours', () => {
   it('lays on the cream page and caramel glow when Cocoa is picked', () => {
@@ -24,7 +26,7 @@ describe('Cocoa opens in its own colours', () => {
 
   it('puts their colours back when they leave Cocoa without changing them', () => {
     const into = coloursOnStyleSwitch(classic, cocoa, theirs, null);
-    const out = coloursOnStyleSwitch(cocoa, bulletin, into.pick, into.kept);
+    const out = coloursOnStyleSwitch(cocoa, spa, into.pick, into.kept);
     expect(out.pick).toEqual(theirs);
     expect(out.kept).toBeNull();
   });
@@ -38,12 +40,37 @@ describe('Cocoa opens in its own colours', () => {
   });
 
   it('leaves colours alone between styles without their own', () => {
-    expect(coloursOnStyleSwitch(classic, bulletin, theirs, null)).toEqual({ pick: theirs, kept: null });
+    expect(coloursOnStyleSwitch(classic, spa, theirs, null)).toEqual({ pick: theirs, kept: null });
   });
 
-  it('only Cocoa brings its own colours', () => {
-    const own = ['classic', 'bulletin', 'mosaic', 'maison', 'cocoa'].filter(key => getPageStyle(key).ownColours);
-    expect(own).toEqual(['cocoa']);
+  it('keeps their colours when going from one style with its own to another', () => {
+    const intoCocoa = coloursOnStyleSwitch(classic, cocoa, theirs, null);
+    const intoGlam = coloursOnStyleSwitch(cocoa, glam, intoCocoa.pick, intoCocoa.kept);
+    expect(intoGlam.pick).toEqual({ themeChoice: 'custom', customBackdrop: '#FFFFFF', customCard: '#FFFFFF', customAccent: '#F1A7D3', sheetColor: '#FFFFFF' });
+    expect(intoGlam.kept).toEqual(theirs);
+    expect(coloursOnStyleSwitch(glam, classic, intoGlam.pick, intoGlam.kept).pick).toEqual(theirs);
+  });
+
+  // Owner, 2026-12-20: the styles whose mockups came in their own colours
+  // open in them, as Cocoa does.
+  it('the styles mocked in their own colours bring them', () => {
+    const own = PAGE_STYLES.filter(style => style.ownColours).map(style => style.key).sort();
+    expect(own).toEqual([
+      'afterDark', 'afterglow', 'arc', 'backdrop', 'bentoBox', 'blur', 'blush', 'bulletin', 'cocoa', 'collage',
+      'crossover', 'embossed', 'established', 'glam', 'glaze', 'haze', 'maison', 'mosaic', 'pinstripe', 'plush',
+      'reel', 'signpost', 'spotlight', 'statement', 'tonal', 'tornPaper', 'velvet', 'zebra', 'zine',
+    ]);
+  });
+
+  it('every own colour set is four full colours, with page words that read on the card and the page', () => {
+    for (const style of PAGE_STYLES) {
+      const own = style.ownColours;
+      if (!own) continue;
+      for (const colour of [own.backdrop, own.card, own.accent, own.sheet]) expect(colour).toMatch(/^#[0-9A-F]{6}$/);
+      const ink = isDarkColor(own.card) ? '#F2EDEA' : '#26201E';
+      expect(contrastRatio(ink, own.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(ink, own.sheet)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('Branding lays them on when a style is picked', () => {
