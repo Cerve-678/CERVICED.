@@ -8,6 +8,7 @@
 --            seabeautyldn (place, map point, hours, logo)
 --            Dr Rasha Clinic (hours, logo)
 --   renamed: "Hair by Kele" -> "hairbykele"
+--            "Dreameus Studios" -> "hairbyshope" (last statement below)
 -- Everything comes from each business's own booking page or website. Map points are the
 -- middle of the postcode district, never the full postcode. Left out on
 -- purpose: Dreameus Studios' two lessons for hairdressers, and Jaioux
@@ -173,3 +174,9 @@ DO $$ BEGIN
 END $$;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='aa80e817-5aee-5db9-b7e7-3567145a967f/directory/20261220-20540d3e21ea.png') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
 COMMIT;
+
+-- ------------------------------------------------------------
+-- Dreameus Studios goes by its Instagram name, as the product owner asked
+-- ------------------------------------------------------------
+UPDATE public.providers SET display_name = 'hairbyshope'
+ WHERE id = '7a01f05d-7f99-59e5-871f-789390f0114b' AND display_name = 'Dreameus Studios' AND is_claimed = false;
