@@ -34,7 +34,7 @@ function SitePage() {
     case 'provider':
       return <ProviderWebPage handle={page.handle} />;
     case 'booking':
-      return <ManageBookingPage bookingId={page.bookingId} linkKey={page.key} />;
+      return <ManageBookingPage bookingId={page.bookingId} linkKey={page.key} openForm={page.openForm} />;
     case 'pageStylePreview':
       return <PageStylePreview styleKey={page.styleKey} />;
     case 'notFound':
