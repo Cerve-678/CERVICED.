@@ -1,13 +1,13 @@
 // supabase/functions/send-booking-update-email/index.ts
 // Emails a client what the app tells them about a booking after it's made:
 // the address once it's shared, the reminder, a cancellation, a fee charged,
-// a refund, an Info Pack, and replies about moving it (new times offered, the
+// a refund, an Info Pack, a form to fill in, and replies about moving it (new times offered, the
 // ask turned down, the change lapsing, or the booking moved). Called by the
 // DATABASE
 // (queue_booking_update_email, on the notification row), not the app.
 //
 // Everything in these emails is read from the booking's own records (the
-// booking, booking_fee_charges, booking_refunds, booking_info_packs), never
+// booking, booking_fee_charges, booking_refunds, booking_info_packs, booking_intake_forms), never
 // from the notification's title or message: clients and providers can insert
 // notification rows, and a CERVICED email must not carry their words about
 // money. The row only says "look at this booking".
@@ -31,16 +31,17 @@ import {
   bookingCancelledEmail,
   bookingRescheduledEmail,
   feeChargedEmail,
+  formToFillInEmail,
   infoPackEmail,
   refundEmail,
   rescheduleUpdateEmail,
   type AppointmentWhere,
 } from '../_shared/emailTemplates.ts';
 import { replyWindowWords } from '../_shared/manageBookingState.ts';
-import { formatBookingRef, formatLongDate, formatTime12 } from '../_shared/bookingDates.ts';
+import { formatBookingRef, formatLongDate, formatTime12, formatUkMoment } from '../_shared/bookingDates.ts';
 import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
 import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
-import { manageBookingUrl } from '../_shared/manageLink.ts';
+import { bookingFormUrl, manageBookingUrl } from '../_shared/manageLink.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
 import { EMAILED_REMINDER_TIMING, dayBeforeReminderComing, londonToday, reminderIsDue, type ReminderTiming } from '../_shared/reminderEmailTiming.ts';
 import { serveWithReporting } from '../_shared/serveWithReporting.ts';
@@ -58,6 +59,7 @@ const EMAILED_TYPES = [
   'fee_charged',
   'payment_refunded',
   'info_pack_received',
+  'intake_form_received',
   'reschedule_request',
   'reschedule_provider_response',
   'reschedule_declined',
@@ -77,6 +79,7 @@ const STATUSES_FOR: Partial<Record<EmailedType, readonly string[]>> = {
   booking_reminder: ['confirmed', 'in_progress'],
   booking_cancelled: ['cancelled'],
   info_pack_received: ['pending', 'confirmed', 'in_progress'],
+  intake_form_received: ['pending', 'confirmed', 'in_progress'],
   // A reply about moving it only means something while the booking stands.
   reschedule_request: ['confirmed'],
   reschedule_provider_response: ['confirmed'],
@@ -158,11 +161,11 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
 
     // One email per booking for each kind (and each reminder timing, fee or
     // refund): only the first such row is emailed, so writing the row again
-    // by hand never sends a second one. Info Packs are claimed one by one
+    // by hand never sends a second one. Info Packs and forms are claimed
     // below instead, since a booking can have several.
     // A booking can be moved more than once, so a reschedule email is keyed
     // to the request's own state below instead.
-    if (type !== 'info_pack_received' && !RESCHEDULE_TYPES.includes(type)) {
+    if (type !== 'info_pack_received' && type !== 'intake_form_received' && !RESCHEDULE_TYPES.includes(type)) {
       const feeChargeId = notification.metadata?.fee_charge_id as string | undefined;
       const stripeRefundId = notification.metadata?.stripe_refund_id as string | undefined;
       if (type === 'fee_charged' && !feeChargeId) return json({ skipped: 'fee notification without a fee' });
@@ -342,6 +345,43 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
         if (releaseError) reportError(`[booking-update-email] releasing info pack ${pack.id} failed: ${releaseError.message}`);
       }
       return json({ sent, failed: packs.length - sent, type, resendIds });
+    }
+
+    if (type === 'intake_form_received') {
+      // Nowhere to fill it in without the link, so there's nothing to send.
+      if (!manageUrl) return json({ skipped: 'no booking link' });
+      // Claim every form still waiting: one email covers them all, and a
+      // second notification finds nothing left to send.
+      const { data: forms, error: claimError } = await supabase
+        .from('booking_intake_forms')
+        .update({ emailed_at: new Date().toISOString() })
+        .eq('booking_id', booking.id)
+        .eq('client_user_id', booking.user_id)
+        .eq('status', 'pending')
+        .is('emailed_at', null)
+        .select('id, due_at');
+      if (claimError) throw claimError;
+      if (!forms || forms.length === 0) return json({ skipped: 'no unsent form' });
+      const ids = forms.map(f => f.id as string).sort();
+      // The nearest deadline still ahead; a booking moved since can leave one
+      // in the past.
+      const due = forms.map(f => f.due_at as string | null)
+        .filter((at): at is string => !!at && Date.parse(at) > Date.now())
+        .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+      const mail = formToFillInEmail({
+        ...common,
+        formCount: forms.length,
+        dueBy: due ? formatUkMoment(due) : null,
+        formUrl: bookingFormUrl(manageUrl),
+      });
+      const res = await send(booking.customer_email, { ...mail, idempotencyKey: `forms-${ids.join('-')}`.slice(0, 256) }, type);
+      if (res.status !== 200) {
+        // Not sent: release them so the next notification can try again.
+        const { error: releaseError } = await supabase
+          .from('booking_intake_forms').update({ emailed_at: null }).in('id', ids);
+        if (releaseError) reportError(`[booking-update-email] releasing forms on ${booking.id} failed: ${releaseError.message}`);
+      }
+      return res;
     }
 
     const details = await appointmentDetails(supabase, booking);

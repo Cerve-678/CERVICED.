@@ -23,10 +23,11 @@ describe('parseSitePath', () => {
 
   it('opens a booking from its private link, keeping the key', () => {
     const id = '3f2a1c4e-0000-4000-8000-000000000001';
-    expect(parseSitePath(`/booking/${id}`, '?k=abc_DEF-123', false)).toEqual({ kind: 'booking', bookingId: id, key: 'abc_DEF-123' });
-    expect(parseSitePath(`/booking/${id.toUpperCase()}/`, '', false)).toEqual({ kind: 'booking', bookingId: id, key: null });
+    expect(parseSitePath(`/booking/${id}`, '?k=abc_DEF-123', false)).toEqual({ kind: 'booking', bookingId: id, key: 'abc_DEF-123', openForm: false });
+    expect(parseSitePath(`/booking/${id.toUpperCase()}/`, '', false)).toEqual({ kind: 'booking', bookingId: id, key: null, openForm: false });
     // A key that can't be one is dropped, not passed on.
-    expect(parseSitePath(`/booking/${id}`, '?k=<script>', false)).toEqual({ kind: 'booking', bookingId: id, key: null });
+    expect(parseSitePath(`/booking/${id}`, '?k=<script>', false)).toEqual({ kind: 'booking', bookingId: id, key: null, openForm: false });
+    expect(parseSitePath(`/booking/${id}`, '?k=abc&form=1', false)).toEqual({ kind: 'booking', bookingId: id, key: 'abc', openForm: true });
     expect(parseSitePath('/booking/not-a-booking', '?k=abc', false)).toEqual({ kind: 'notFound' });
     expect(parseSitePath(`/booking/${id}/cancel`, '', false)).toEqual({ kind: 'notFound' });
   });

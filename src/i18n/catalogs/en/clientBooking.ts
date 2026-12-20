@@ -434,6 +434,9 @@ export const clientBooking = {
   'clientBooking.intake.completedBanner': 'Completed — your provider has these answers',
   'clientBooking.intake.intro': 'Your provider needs this info before your appointment to give you the best possible service.',
   'clientBooking.intake.signaturePlaceholder': 'Type your full name…',
+  // HELD IN ENGLISH (health consent) — see DO_NOT_TRANSLATE.
+  'clientBooking.intake.consent': "I'm happy for {provider} to use my answers, including anything about my health, for this appointment.",
+  'clientBooking.intake.consentNeeded': 'Tick the box under the questions to send your answers.',
   'clientBooking.intake.submit': 'Submit Form',
   'clientBooking.intake.answerPlaceholder': 'Your answer…',
 //@@NEXT
@@ -557,6 +560,9 @@ export const clientBookingHeld: readonly (keyof typeof clientBooking)[] = [
   // Provider no-show report: it opens a refund request.
   'clientBooking.detail.providerNoShowSubRefund',
   'clientBooking.detail.noShowReportedRefund',
+  // What a client agrees to when they send a form's answers.
+  'clientBooking.intake.consent',
+  'clientBooking.intake.consentNeeded',
   // Liability disclaimer for bookings made off-app.
   'clientBooking.external.disclaimer',
   // Refund process / timing explanations.
