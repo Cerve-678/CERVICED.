@@ -370,7 +370,7 @@ function NotHereYetDesign({
             ) : null}
 
             <OpeningHours hours={hours} P={P} style={{ marginTop: 24 }} />
-            <ListingDetail title={tr('discover.listingPage.releaseDay')} text={provider.slotRelease} P={P} style={{ marginTop: 24 }} />
+            <ListingDetail title={tr('discover.listingPage.slotsOpen')} text={provider.slotRelease} P={P} style={{ marginTop: 24 }} />
             <ListingDetail title={tr('discover.page.hairTypes')} text={provider.hairTypes} P={P} style={{ marginTop: 24 }} />
 
             <NoticeCard text={listingNotice(hasLink)} P={P} style={{ marginTop: 20 }} />
@@ -517,7 +517,7 @@ function TabsDesign({ provider, P, isDarkMode, topInset, bottomPadding, hasLink,
                   </>
                 ) : null}
                 <OpeningHours hours={hours} P={P} style={{ marginTop: 18 }} />
-                <ListingDetail title={tr('discover.listingPage.releaseDay')} text={provider.slotRelease} P={P} style={{ marginTop: 18 }} />
+                <ListingDetail title={tr('discover.listingPage.slotsOpen')} text={provider.slotRelease} P={P} style={{ marginTop: 18 }} />
                 <ListingDetail title={tr('discover.page.hairTypes')} text={provider.hairTypes} P={P} style={{ marginTop: 18 }} />
               </>
             ) : null}

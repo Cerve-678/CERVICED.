@@ -343,7 +343,7 @@ export const discover = {
   'discover.listingPage.inTheirWords': 'In their words',
   'discover.listingPage.openingHours': 'Opening hours',
   'discover.listingPage.where': 'Where',
-  'discover.listingPage.releaseDay': 'Release day',
+  'discover.listingPage.slotsOpen': 'When slots open',
   'discover.listingPage.addOns': 'Add-ons',
   'discover.listingPage.tabMenu': 'Menu',
   'discover.listingPage.tabAbout': 'About',
