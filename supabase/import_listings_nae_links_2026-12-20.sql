@@ -10,13 +10,14 @@
 --            seabeautyldn (place, map point, hours, logo)
 --            Dr Rasha Clinic (hours, logo)
 --            LashArtisteUK (place, map point)
+--            aesthetics bysj (place, map point, hours, slot rule, logo, Instagram)
 --   renamed: "Hair by Kele" -> "hairbykele"
 --            "Dreameus Studios" -> "hairbyshope" (last statement below)
 -- Everything comes from each business's own booking page or website. Map points are the
 -- middle of the postcode district, never the full postcode. Left out on
 -- purpose: Dreameus Studios' two lessons for hairdressers, and Jaioux
 -- Clinic's Christmas offers, which nothing would take down afterwards.
--- Re-running changes nothing.
+-- Re-running changes nothing; the last part stops with a GUARD error instead.
 -- ============================================================
 
 UPDATE public.providers SET display_name = 'hairbykele'
@@ -289,3 +290,22 @@ COMMIT;
 UPDATE public.providers SET location_text = 'Queensbury, North West London', latitude = 51.593284, longitude = -0.285979
  WHERE id = 'ef1aef4a-5fa2-4b86-ad13-d8746bcdc8a3' AND is_claimed = false AND source = 'scraped'
    AND location_text IS NULL AND latitude IS NULL;
+
+-- ------------------------------------------------------------
+-- aesthetics bysj (a second run stops at its guard and changes nothing)
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- "aesthetics bysj" was already listed; place, hours, slot rule and logo are from its own booking page.
+-- The page names two Instagrams; the product owner chose @_bysj._
+DO $$ DECLARE n int; BEGIN
+  IF EXISTS (SELECT 1 FROM public.providers WHERE lower(instagram)='_bysj._' AND id<>'e0a11dc6-6589-45cd-bb43-1ddbe9101f8a') THEN RAISE EXCEPTION 'GUARD handle is taken'; END IF;
+  UPDATE public.providers SET location_text='Hackney Wick, East London', latitude=51.541404, longitude=-0.026579, instagram='_bysj._', logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/e0a11dc6-6589-45cd-bb43-1ddbe9101f8a/directory/20261220-b819e3f71f10.jpeg'
+   WHERE id='e0a11dc6-6589-45cd-bb43-1ddbe9101f8a' AND is_claimed=false AND source='scraped' AND is_active AND location_text='East London' AND latitude IS NULL AND logo_url IS NULL AND instagram='aesthetics_bysj';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'GUARD expected 1 row, got %', n; END IF;
+  INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+  VALUES ('e0a11dc6-6589-45cd-bb43-1ddbe9101f8a', ARRAY['Mon–Fri 10am–6pm','Sat 11am–7pm'], '20th of each month', NULL, NULL);
+END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='e0a11dc6-6589-45cd-bb43-1ddbe9101f8a/directory/20261220-b819e3f71f10.jpeg') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
+COMMIT;
