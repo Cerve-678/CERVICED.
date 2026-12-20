@@ -859,7 +859,6 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Zdjęcia, dodatki, informacje o bezpieczeństwie i pełne listy tagów edytujesz razem z resztą profilu.',
   'providerProfile.ui.pickEachColourYourself': 'Wybierz każdy kolor samodzielnie',
-  'providerProfile.ui.coloursMadeForThisStyle': 'Kolory stworzone dla tego stylu',
   'providerProfile.ui.policiesInfo': 'Zasady i informacje',
   'providerProfile.ui.policyPictures': 'Obrazy zasad',
   'providerProfile.ui.powderBlueIntoApricotWithA':
@@ -917,6 +916,9 @@ export const providerProfile: AreaCatalog<typeof en> = {
     'Układ całego profilu. Kolory i czcionka zostają takie, jak je ustawiono.',
   'providerProfile.ui.theOriginalCervicedFonts': 'Oryginalne czcionki CERVICED',
   'providerProfile.ui.whiskedMatchaIntoMilkyHoney': "Ubita matcha w mlecznym miodzie, z ciemnym akcentem matchy",
+  'providerProfile.ui.marigoldYellowWithASoftBlack': "Nagietkowa żółć z miękką czernią",
+  'providerProfile.ui.deepForestGreenWithABrightPink': "Głęboka leśna zieleń z jaskrawym różem",
+  'providerProfile.ui.warmCreamWithADeepTeal': "Ciepły krem z głębokim morskim",
   'providerProfile.ui.silkMilkWithAKissOfRose': "Jedwabna mleczna biel z muśnięciem różu",
   'providerProfile.ui.warmOatIntoMilkWithCocoa': "Ciepły owies w mleku, z delikatnym akcentem kakao",
   'providerProfile.ui.obsidianBlackOverAPaleRose': "Obsydianowa czerń nad bladoróżową stroną",
