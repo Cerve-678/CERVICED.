@@ -75,7 +75,7 @@ import { tr } from '../../i18n';
 import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { useTranslation } from '../../i18n';
 
-import { withScriptRoom } from './heroes/scriptRoom';
+import { withScriptRoom, withScriptRoomOnLine } from './heroes/scriptRoom';
 export interface PageStylePalette {
   /** Text and lines for content on a card. */
   text: string;
@@ -522,7 +522,7 @@ export function PageSectionHeading({
       const [lead, rest] = pair;
       return (
         <View {...a11y} accessible style={headingStyles.pairRow}>
-          {lead ? <Text style={withScriptRoom([headingStyles.script, { color: ink }])}>{lead}</Text> : null}
+          {lead ? <Text style={withScriptRoomOnLine([headingStyles.script, { color: ink }])}>{lead}</Text> : null}
           <Text style={[headingStyles.serif, { color: ink }]}>{rest}</Text>
         </View>
       );
@@ -536,7 +536,7 @@ export function PageSectionHeading({
           style={[headingStyles.capsRow, align === "center" && headingStyles.centerRow]}
         >
           {lead ? <Text style={[headingStyles.caps, { color: color ?? accent }]}>{lead.toUpperCase()}</Text> : null}
-          <Text style={withScriptRoom([headingStyles.capsScript, { color: color ?? accent }])}>{rest.toLowerCase()}</Text>
+          <Text style={withScriptRoomOnLine([headingStyles.capsScript, { color: color ?? accent }])}>{rest.toLowerCase()}</Text>
         </View>
       );
     }

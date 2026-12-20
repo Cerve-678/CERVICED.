@@ -31,7 +31,7 @@
 // taller than the font stands is drawn at the font's height, and what it had
 // to spare goes above and below the whole name: one line stays where it was.
 
-import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
+import { Platform, StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { PROVIDER_FONTS } from "../../../constants/providerFonts";
 
 /** Measured from each font file (fontTools, 2026-12-19), as shares of the size.
@@ -143,4 +143,19 @@ export function withScriptRoom(style: StyleProp<TextStyle>): StyleProp<TextStyle
     extra[`margin${edge}`] = margin - add;
   }
   return [style, extra as TextStyle];
+}
+
+/** withScriptRoom for a script word beside another text on one baseline
+ *  (alignItems "baseline"). A phone works out where a text's letters stand
+ *  without its own paddingTop, so the room above the loops dropped the word
+ *  below the line by that much (owner, 2026-12-20: After Dark's "Signature
+ *  Services"). This lifts it back and moves the same amount from the margin
+ *  below to the one above, so the row is as tall as it is on the website,
+ *  which counts the room itself. */
+export function withScriptRoomOnLine(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
+  const roomy = withScriptRoom(style);
+  if (roomy === style || Platform.OS === "web") return roomy;
+  const { paddingTop, marginTop, marginBottom } = StyleSheet.flatten(roomy) ?? {};
+  if (typeof paddingTop !== "number" || typeof marginTop !== "number" || typeof marginBottom !== "number") return roomy;
+  return [roomy, { marginTop: marginTop + paddingTop, marginBottom: marginBottom - paddingTop, transform: [{ translateY: -paddingTop }] }];
 }
