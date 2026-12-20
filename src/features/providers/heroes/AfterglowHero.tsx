@@ -36,7 +36,7 @@ import {
 } from "./afterglowType";
 
 export const AFTERGLOW_HEAVY = "LeagueSpartan-ExtraBold";
-export const AFTERGLOW_SCRIPT = "Sacramento_400Regular";
+export const AFTERGLOW_SCRIPT = "Allura-Regular";
 export const AFTERGLOW_BODY = "Jost-Regular";
 export const AFTERGLOW_BODY_MEDIUM = "Jost-Medium";
 

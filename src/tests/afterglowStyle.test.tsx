@@ -112,6 +112,13 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     }
   });
 
+  it('keeps a name of up to 11 letters on one line, and puts a longer one over two', () => {
+    for (const name of ['glow studio', 'nails by me', 'skin clinic', 'hair & nails']) {
+      expect(afterglowHeavyType(name, ROOM).lines).toEqual([name]);
+    }
+    expect(afterglowHeavyType('lashes and brows', ROOM).lines).toHaveLength(2);
+  });
+
   it('lowers their words but keeps a treatment written in capitals', () => {
     expect(afterglowLower('BIAB Infill')).toBe('BIAB infill');
     expect(afterglowLower('LED Facial')).toBe('LED facial');
@@ -156,8 +163,8 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
   it('has no Book where nothing can be booked, and keeps a person whole over what they do', () => {
     const hero = render(<AfterglowHero name="Amara Okafor" phrase="Nails" kicker="NAILS" location="" accent="#D6C09A" page="#463731" tick={null} details={null} />);
     expect(hero.queryByText('Book')).toBeNull();
-    expect(hero.getByText('Amara')).toBeTruthy();
-    expect(hero.getByText('Okafor')).toBeTruthy();
+    // 11 letters, so on one line.
+    expect(hero.getByText('Amara Okafor')).toBeTruthy();
     expect(hero.getAllByText('nail artist', all).length).toBeGreaterThan(0);
   });
 
