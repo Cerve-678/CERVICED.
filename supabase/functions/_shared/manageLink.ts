@@ -45,6 +45,11 @@ export async function manageBookingUrl(secret: string | null | undefined, bookin
   return `${MANAGE_BOOKING_PAGE}${bookingId}?k=${await manageLinkKey(secret, bookingId)}`;
 }
 
+/** The same link, opening on the booking's forms to fill in. */
+export function bookingFormUrl(manageUrl: string): string {
+  return `${manageUrl}&form=1`;
+}
+
 /** Whether `key` is this booking's key. Compared in constant time. */
 export async function isManageLinkKey(
   secret: string | null | undefined,

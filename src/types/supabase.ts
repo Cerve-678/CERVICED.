@@ -523,12 +523,14 @@ export type Database = {
       booking_intake_forms: {
         Row: {
           answers: Json | null
+          answers_consent_at: string | null
           booking_id: string
           client_signature: string | null
           client_user_id: string
           completed_at: string | null
           created_at: string | null
           due_at: string | null
+          emailed_at: string | null
           id: string
           library_form_id: string | null
           provider_id: string
@@ -541,12 +543,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answers?: Json | null
+          answers_consent_at?: string | null
           booking_id: string
           client_signature?: string | null
           client_user_id: string
           completed_at?: string | null
           created_at?: string | null
           due_at?: string | null
+          emailed_at?: string | null
           id?: string
           library_form_id?: string | null
           provider_id: string
@@ -558,12 +562,14 @@ export type Database = {
         }
         Update: {
           answers?: Json | null
+          answers_consent_at?: string | null
           booking_id?: string
           client_signature?: string | null
           client_user_id?: string
           completed_at?: string | null
           created_at?: string | null
           due_at?: string | null
+          emailed_at?: string | null
           id?: string
           library_form_id?: string | null
           provider_id?: string
@@ -7769,6 +7775,15 @@ export type Database = {
           p_limit: number | null
           p_user: string | null
           p_window: string | null
+        }
+        Returns: undefined
+      }
+      submit_intake_form: {
+        Args: {
+          p_answers: Json | null
+          p_consent: boolean | null
+          p_form_id: string | null
+          p_signature: string | null
         }
         Returns: undefined
       }

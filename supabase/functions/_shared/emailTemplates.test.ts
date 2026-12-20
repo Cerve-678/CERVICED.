@@ -23,6 +23,7 @@ import {
   BOOKING_EMAIL_APP_BENEFITS,
   bookingConfirmationEmail,
   bookingRescheduledEmail,
+  formToFillInEmail,
   clientHatAddedEmail,
   clientWelcomeEmail,
   refundEmail,
@@ -49,6 +50,7 @@ import {
   supportRequestEmail,
   waitlistSignupEmail,
 } from './emailTemplates.ts';
+import { formatUkMoment } from './bookingDates.ts';
 import { EMAILED_REMINDER_TIMING, dayBeforeReminderComing, londonToday, reminderIsDue } from './reminderEmailTiming.ts';
 
 /** No whitespace: firstNameOf() splits on it, so this survives whole. */
@@ -86,6 +88,12 @@ const every = () => [
     appointmentReminderEmail({
       providerName: HOSTILE, service: HOSTILE, date: HOSTILE, time: HOSTILE, daysAhead: 1,
       where: { kind: 'venue', address: HOSTILE }, dueAtAppointment: 10, instructions: HOSTILE,
+    }),
+  ],
+  [
+    'formToFillInEmail',
+    formToFillInEmail({
+      providerName: HOSTILE, service: HOSTILE, date: HOSTILE, time: HOSTILE, dueBy: HOSTILE, formUrl: `https://x.test/?k=${HOSTILE}`,
     }),
   ],
   [
@@ -655,6 +663,40 @@ describe('the reminder email', () => {
     const { html } = appointmentReminderEmail({ ...base, daysAhead: 1, where: { kind: 'mobile', address: '1 High St' } });
     expect(html).toContain('Amara Lash Studio comes to you at 1 High St');
     expect(html).not.toContain('Open in Maps');
+  });
+});
+
+describe('the email about a form to fill in', () => {
+  const base = {
+    providerName: 'Amara Lash Studio', service: 'Classic lash full set',
+    date: 'Wednesday, 6 January 2027', time: '2:30pm',
+    formUrl: 'https://www.cerviced.co/booking/1?k=2&form=1',
+  };
+
+  it('says who requires it, for which appointment, and by when', () => {
+    const { subject, html } = formToFillInEmail({ ...base, dueBy: 'Tuesday, 5 January 2027 at 2:30pm' });
+    expect(subject).toBe('A form from Amara Lash Studio for your Classic lash full set');
+    expect(html).toContain('Amara Lash Studio requires this form to be filled in before your appointment on Wednesday, 6 January 2027 at 2:30pm.');
+    expect(html).toContain('Please fill it in by Tuesday, 5 January 2027 at 2:30pm.');
+    expect(html).toContain('Fill in your form');
+    expect(html).toContain('href="https://www.cerviced.co/booking/1?k=2&amp;form=1"');
+  });
+
+  it('names no deadline when there isn’t one', () => {
+    expect(formToFillInEmail(base).html).not.toContain('Please fill');
+  });
+
+  it('covers several forms in one email', () => {
+    const { subject, html } = formToFillInEmail({ ...base, formCount: 2 });
+    expect(subject).toBe('2 forms from Amara Lash Studio for your Classic lash full set');
+    expect(html).toContain('requires these 2 forms to be filled in');
+    expect(html).toContain('Fill in your forms');
+  });
+
+  it('says a deadline in UK time, summer and winter', () => {
+    expect(formatUkMoment('2027-01-05T14:30:00Z')).toBe('Tuesday, 5 January 2027 at 2:30pm');
+    expect(formatUkMoment('2027-07-06T23:15:00Z')).toBe('Wednesday, 7 July 2027 at 12:15am');
+    expect(formatUkMoment('soon')).toBeNull();
   });
 });
 

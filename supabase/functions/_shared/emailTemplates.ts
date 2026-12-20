@@ -1662,6 +1662,48 @@ export function infoPackEmail(params: {
   };
 }
 
+/**
+ * The provider has a form for them to fill in. The button opens it on the
+ * booking page (manage-booking), so nobody needs the app. The form's name and
+ * questions stay out of the email: they can say something about health.
+ */
+export function formToFillInEmail(params: {
+  providerName: string;
+  service: string;
+  date: string;
+  time: string;
+  /** More than one form is waiting on this booking. */
+  formCount?: number;
+  /** "Tuesday, 5 January 2027 at 2:30pm", when the provider set a deadline
+   *  that's still ahead. */
+  dueBy?: string | null;
+  formUrl: string;
+}) {
+  const P = PLATINUM;
+  const e = {
+    providerName: esc(params.providerName),
+    service: esc(params.service),
+    date: esc(params.date),
+    time: esc(params.time),
+  };
+  const count = Math.max(1, params.formCount ?? 1);
+  const many = count > 1;
+  return {
+    subject: many
+      ? `${count} forms from ${params.providerName} for your ${params.service}`
+      : `A form from ${params.providerName} for your ${params.service}`,
+    html: letter(P, {
+      preview: `${e.providerName} needs ${many ? 'these' : 'this'} before your appointment.`,
+      content:
+        eyebrow(P, 'Before your appointment') +
+        headline(P, many ? 'Your forms to fill in' : 'Your form to fill in') +
+        lede(P, `${e.providerName} requires ${many ? `these ${count} forms` : 'this form'} to be filled in before your appointment on ${e.date} at ${e.time}.`) +
+        (params.dueBy ? lede(P, `Please fill ${many ? 'them' : 'it'} in by ${esc(params.dueBy)}.`) : '') +
+        button(P, esc(params.formUrl), many ? 'Fill in your forms' : 'Fill in your form'),
+    }),
+  };
+}
+
 export function appointmentReminderEmail(params: {
   providerName: string;
   service: string;

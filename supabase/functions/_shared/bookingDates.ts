@@ -22,6 +22,18 @@ export function formatTime12(value: string): string {
   return `${displayHour}:${minRaw ?? '00'}${suffix}`;
 }
 
+/** A moment as UK wall-clock words: "Tuesday, 5 January 2027 at 2:30pm". Null
+ *  when it can't be read. */
+export function formatUkMoment(iso: string): string | null {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return null;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(at);
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(at);
+  return `${formatLongDate(day)} at ${formatTime12(time)}`;
+}
+
 /** Same shape as the app's formatBookingRef: "CRV-" + the stored ref, else
  *  the first 8 hex characters of the id. */
 export function formatBookingRef(b: { booking_ref?: string | null; id: string }): string {
