@@ -11,9 +11,10 @@ LANGUAGE plpgsql AS $$
 DECLARE
   v_provider uuid := tests.make_provider();
 BEGIN
-  UPDATE public.providers SET auto_accept_bookings = true WHERE id = v_provider;
   UPDATE public.provider_availability_windows SET start_time = '09:00', end_time = '17:00'
    WHERE provider_id = v_provider;
+  -- Changing the hours re-checks go-live readiness, as make_provider() notes.
+  UPDATE public.providers SET auto_accept_bookings = true, has_gone_live = true WHERE id = v_provider;
   RETURN v_provider;
 END $$;
 
