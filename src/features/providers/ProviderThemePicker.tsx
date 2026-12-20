@@ -11,7 +11,7 @@ import {
 } from '../../constants/providerThemes';
 import ColourWheelPicker from './ColourWheelPicker';
 import { colourPartsFor, type ColourPart } from './colourParts';
-import type { PageStyle } from '../../constants/pageStyles';
+import { isStyleColourSet, type PageStyle } from '../../constants/pageStyles';
 import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -115,8 +115,55 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
     onColorsResolved?.(resolved);
   };
 
+  // The style's own sets (Parlour) lay all four colours on as their own.
+  const styleSets = pageStyle.colourSets ?? [];
+  const pickedStyleSet = styleSets.find(set => isStyleColourSet(value, set));
+  const customSelected = themeChoice === 'custom' && !pickedStyleSet;
+
   return (
     <View>
+      {styleSets.length > 0 && (
+        <View style={styles.collection}>
+          <View style={styles.collectionHead}>
+            {customLocked && <Ionicons name="lock-closed" size={10} color={subColor} />}
+            <Text style={[styles.collectionName, { color: textColor }]}>{pageStyle.name.toUpperCase()}</Text>
+            <Text style={[styles.collectionDesc, { color: subColor }]} numberOfLines={1}>{tr('providerProfile.ui.coloursMadeForThisStyle')}</Text>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
+            {styleSets.map(set => {
+              const { colours } = set;
+              const isSelected = pickedStyleSet?.key === set.key;
+              return (
+                <TouchableOpacity
+                  key={set.key}
+                  onPress={() => customLocked
+                    ? pressLocked()
+                    : select(
+                      { themeChoice: 'custom', customBackdrop: colours.backdrop, customCard: colours.card, customAccent: colours.accent, sheetColor: colours.sheet },
+                      { accent: colours.accent, backdrop: colours.backdrop }
+                    )}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={`${set.name}${customLocked ? ', locked' : ''}`}
+                  style={[
+                    styles.option,
+                    { borderColor: 'transparent' },
+                    isSelected && { borderColor: colours.accent },
+                    customLocked && styles.lockedOption,
+                  ]}
+                >
+                  <ThemeSwatch accent={colours.accent} gradient={[colours.backdrop, colours.card]} borderColor={borderColor} locked={customLocked} />
+                  <Text style={[styles.optionName, { color: isSelected ? textColor : subColor }]} numberOfLines={2}>
+                    {set.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+
       {/* Preset sets, one swipeable rail per collection */}
       {collections.map(collection => {
         const { themes } = collection;
@@ -185,17 +232,17 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
               )}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityState={{ selected: themeChoice === 'custom' }}
+            accessibilityState={{ selected: customSelected }}
             accessibilityLabel={customLocked ? tr('providerProfile.ui.customLocked') : tr('providerProfile.themePicker.custom')}
             style={[
               styles.option,
               { borderColor: 'transparent' },
-              themeChoice === 'custom' && { borderColor: customAccent },
+              customSelected && { borderColor: customAccent },
               customLocked && styles.lockedOption,
             ]}
           >
             <ThemeSwatch accent={customAccent} gradient={[customBackdrop, customCard]} borderColor={borderColor} locked={customLocked} />
-            <Text style={[styles.optionName, { color: themeChoice === 'custom' ? textColor : subColor }]} numberOfLines={1}>
+            <Text style={[styles.optionName, { color: customSelected ? textColor : subColor }]} numberOfLines={1}>
               {tr('providerProfile.themePicker.custom')}
             </Text>
           </TouchableOpacity>

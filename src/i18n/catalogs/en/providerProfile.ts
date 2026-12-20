@@ -848,6 +848,7 @@ export const providerProfile = {
   'providerProfile.ui.photosAddOnsSafetyDetailsAnd':
     'Photos, add-ons, safety details and the full tag lists are edited with the rest of your profile.',
   'providerProfile.ui.pickEachColourYourself': 'Pick each colour yourself',
+  'providerProfile.ui.coloursMadeForThisStyle': 'Colours made for this style',
   'providerProfile.ui.policiesInfo': 'Policies & Info',
   'providerProfile.ui.policyPictures': 'Policy Pictures',
   'providerProfile.ui.powderBlueIntoApricotWithA':
