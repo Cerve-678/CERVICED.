@@ -322,6 +322,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.listingPage.inTheirWords': 'En sus palabras',
   'discover.listingPage.openingHours': 'Horario',
   'discover.listingPage.where': 'Dónde',
+  'discover.listingPage.releaseDay': 'Día de apertura',
   'discover.listingPage.addOns': 'Extras',
   'discover.listingPage.tabMenu': 'Servicios',
   'discover.listingPage.tabAbout': 'Sobre',

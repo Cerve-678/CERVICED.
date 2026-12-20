@@ -2,8 +2,10 @@ import {
   listingAboutText,
   listingMenuReadDate,
   listingMenuSections,
+  listingHours,
   listingOpeningHoursRows,
   listingPageDesign,
+  listingPlaceLine,
   listingServiceDuration,
   listingServicePrice,
   listingSummaryLine,
@@ -118,5 +120,50 @@ describe('listingAboutText', () => {
     expect(listingAboutText('From their page', 'Imported')).toBe('From their page');
     expect(listingAboutText('  ', 'Imported')).toBe('Imported');
     expect(listingAboutText(null, null)).toBeNull();
+  });
+});
+
+describe('listingHours', () => {
+  it('draws the menu page\'s hours as day rows and ignores the sheet\'s words', () => {
+    const hours = listingHours(['Monday 09:00-17:00'], ['Mon–Sat 10am–6pm']);
+    expect(hours.rows.map(r => r.days)).toEqual(['Mon']);
+    expect(hours.ownWords).toEqual([]);
+  });
+
+  it('shows their own words as written when the menu page gave none', () => {
+    const hours = listingHours([], ['  Mon–Sat 10am–6pm ', 'Sun closed', '', 'Sun closed']);
+    expect(hours.rows).toEqual([]);
+    expect(hours.ownWords).toEqual(['Mon–Sat 10am–6pm', 'Sun closed']);
+  });
+
+  it('still draws rows when their own words are already day and times', () => {
+    const hours = listingHours([], ['Tuesday 10:00-18:00']);
+    expect(hours.rows.map(r => r.days)).toEqual(['Tue']);
+    expect(hours.ownWords).toEqual([]);
+  });
+
+  it('is empty when nobody gave any hours', () => {
+    expect(listingHours([], [])).toEqual({ rows: [], ownWords: [] });
+  });
+});
+
+describe('listingPlaceLine', () => {
+  it('adds the postcode district after the area', () => {
+    expect(listingPlaceLine('Edmonton, North London', 'N18')).toBe('Edmonton, North London · N18');
+  });
+
+  it('does not repeat a district the area already names', () => {
+    expect(listingPlaceLine('Tottenham N17', 'N17')).toBe('Tottenham N17');
+    expect(listingPlaceLine('tottenham, n17', 'N17')).toBe('tottenham, n17');
+  });
+
+  it('does not take a longer district for the one it has', () => {
+    expect(listingPlaceLine('London N1', 'N18')).toBe('London N1 · N18');
+  });
+
+  it('gives whichever part there is', () => {
+    expect(listingPlaceLine(null, 'N18')).toBe('N18');
+    expect(listingPlaceLine('  Croydon ', null)).toBe('Croydon');
+    expect(listingPlaceLine('  ', null)).toBeNull();
   });
 });

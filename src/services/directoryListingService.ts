@@ -3,6 +3,7 @@
 // listing page reads them — see src/features/providers/directoryListings.ts.
 import {
   getDirectoryListingDetail as dbGetDirectoryListingDetail,
+  getListingDetails as dbGetListingDetails,
   getListingMenu as dbGetListingMenu,
 } from './databaseService';
 
@@ -54,12 +55,25 @@ export interface DirectoryListingDetail {
   customServiceType: string | null;
   /** Null when no menu was read for them (Fresha and Booksy pages aren't). */
   menu: ListingMenu | null;
+  /** Their hours as their own page or bio words them ("Mon–Sat 10am–6pm").
+   *  The menu's own hours, when it has some, come first on the page. */
+  hoursInTheirWords: string[];
+  /** When they put new slots out, in their words ("15th monthly 7pm"). */
+  slotRelease: string | null;
+  /** Hair types they say they work with ("Locs, Braids"). */
+  hairTypes: string | null;
+  /** The postcode district only ("N18"), never the full postcode. */
+  postcodeDistrict: string | null;
 }
 
 /** The listing page's data for one listing, or null if there's no active
  *  listing with that id (it was claimed, taken down, or isn't one). */
 export async function getDirectoryListingDetail(id: string): Promise<DirectoryListingDetail | null> {
-  const [row, menu] = await Promise.all([dbGetDirectoryListingDetail(id), dbGetListingMenu(id)]);
+  const [row, menu, details] = await Promise.all([
+    dbGetDirectoryListingDetail(id),
+    dbGetListingMenu(id),
+    dbGetListingDetails(id),
+  ]);
   if (!row) return null;
   return {
     id: row.id,
@@ -92,5 +106,9 @@ export async function getDirectoryListingDetail(id: string): Promise<DirectoryLi
           })),
         }
       : null,
+    hoursInTheirWords: details?.opening_hours ?? [],
+    slotRelease: details?.slot_release ?? null,
+    hairTypes: details?.hair_types ?? null,
+    postcodeDistrict: details?.postcode_district ?? null,
   };
 }

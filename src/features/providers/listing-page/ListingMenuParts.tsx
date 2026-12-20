@@ -5,9 +5,9 @@ import type { AppTheme as ThemePalette } from '../../../constants/theme';
 import type { ListingMenu, ListingMenuService } from '../../../services/directoryListingService';
 import {
   listingMenuReadDate,
-  listingOpeningHoursRows,
   listingServiceDuration,
   listingServicePrice,
+  type ListingHoursRow,
   type ListingMenuSection,
 } from './listingPage';
 
@@ -155,21 +155,43 @@ export function PricesOnTheirPage({ P }: { P: ThemePalette }) {
   );
 }
 
-/** Opening hours as day runs and times; nothing at all when there are none. */
-export function OpeningHours({ lines, P, style }: { lines: string[]; P: ThemePalette; style?: object }) {
-  const rows = listingOpeningHoursRows(lines);
-  if (rows.length === 0) return null;
+/** Opening hours as day runs and times, or their own words line by line
+ *  (see listingHours); nothing at all when there are none. */
+export function OpeningHours({
+  hours, P, style,
+}: {
+  hours: { rows: ListingHoursRow[]; ownWords: string[] };
+  P: ThemePalette;
+  style?: object;
+}) {
+  if (hours.rows.length === 0 && hours.ownWords.length === 0) return null;
   return (
     <View style={style}>
       <Kicker text={tr('discover.listingPage.openingHours')} P={P} />
       <View style={styles.hoursGrid}>
-        {rows.map(row => (
+        {hours.rows.map(row => (
           <View key={row.days} style={styles.hoursRow}>
             <Text style={[styles.hoursDays, { color: P.sub }]}>{row.days}</Text>
             <Text style={[styles.hoursTimes, { color: P.text }]}>{row.times}</Text>
           </View>
         ))}
+        {hours.ownWords.map(line => (
+          <Text key={line} style={[styles.detailText, { color: P.text }]}>{line}</Text>
+        ))}
       </View>
+    </View>
+  );
+}
+
+/** A titled line in the listing's own words ("Release day", "Hair types");
+ *  nothing at all when they didn't say. */
+export function ListingDetail({ title, text, P, style }: { title: string; text: string | null; P: ThemePalette; style?: object }) {
+  const words = text?.trim();
+  if (!words) return null;
+  return (
+    <View style={style}>
+      <Kicker text={title} P={P} />
+      <Text style={[styles.detailText, { color: P.text, marginTop: 6 }]}>{words}</Text>
     </View>
   );
 }
@@ -232,6 +254,7 @@ const styles = StyleSheet.create({
   hoursRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 14 },
   hoursDays: { fontFamily: JURA, fontWeight: '500', fontSize: 13.5 },
   hoursTimes: { fontFamily: JURA, fontWeight: '700', fontSize: 13.5, textAlign: 'right', flexShrink: 1 },
+  detailText: { fontFamily: JURA, fontWeight: '500', fontSize: 14, lineHeight: 20 },
   addOnRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8 },
   addOnName: { fontFamily: JURA, fontWeight: '600', fontSize: 14.5, flex: 1 },
   addOnPrice: { fontFamily: BAKBAK, fontSize: 14 },
