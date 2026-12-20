@@ -5,7 +5,7 @@
 
 #generated
 
-**5808 functions** across **870 files**.
+**5828 functions** across **873 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -89,8 +89,9 @@
 - `achievementPresentation.ts` — **buildAchievementsView** · progressLabel · toItem
 - `AchievementSeal.tsx` — AchievementSeal
 
-### `src/features/admin/` (4)
+### `src/features/admin/` (5)
 - `dashboardPresentation.ts` — **buildProblemRows** · **describeDelta** · **formatCount** · **pounds** · **updatedLabel** · **weekLabel**
+- `livePresentation.ts` — dayKey · **filterLiveEvents** · **groupLiveEventsByDay** · **liveAmount** · **liveClock** · **liveDayTitle** · **liveEventKeys** · **liveEventLine** · **liveSince** · **liveTodayNote** · **liveTodayValue**
 - `moneyPresentation.ts` — day · **describeBankDispute** · **describeFailedPayout** · **describeOwed** · **describeRefundRequest** · **formatPence** · **nextPayoutRun** · **parsePounds**
 - `useIsCervicedAdmin.ts` — **useCervicedAdminStatus** · **useIsCervicedAdmin**
 - `useSignInAsAccount.ts` — **useSignInAsAccount**
@@ -633,11 +634,12 @@
 - `ServicesPricingScreen.tsx` — flash · handleSave · ServicesPricingScreen · toggleChip
 - `SetupChecklistScreen.tsx` — GroupCard · handleRow · SetupChecklistScreen
 
-### `src/screens/shared/` (14)
+### `src/screens/shared/` (15)
 - `AdminCreateAccountScreen.tsx` — AdminCreateAccountScreen · back · Field · handleCreate · resetForm · shareLogin · signInAsThem · startBlankProvider
 - `AdminCreatedAccountsScreen.tsx` — AccountCard · addDetails · AdminCreatedAccountsScreen · header · load · onRefresh · openProviderSide
 - `AdminDashboardScreen.tsx` — AdminDashboardScreen · deltaColor · go · load · onRefresh · problems · Row · StatTile · statusColors · ToolRow · WeeklyChart
 - `AdminListingNudgesScreen.tsx` — AdminListingNudgesScreen · header · load · NudgeCard · onRefresh · openInstagram
+- `AdminLiveScreen.tsx` — AdminLiveScreen · EventRow · header · load · onRefresh · sections · tick · toneColors
 - `AdminMoneyScreen.tsx` — AdminMoneyScreen · approve · assign · decline · disputeViews · failed · load · now · onRefresh · owed · pickedFor · QueuedPanel · RefundReview · refunds · retry · togglePick
 - `BeccaScreen.tsx` — beat · BeccaScreen · buildWelcomeMessage · chatAnimStyle · flushMiss · formatHeroDate · handleClearHistory · handleDeleteChat · handleHistorySheetChange · handleImagePick · handleInspirationPress · handleLoadChat · handleNewChat · handleProviderPress · handleSend · handleStopTyping · handleSuggestionPress · heroAnimStyle · historySnapPoints · isActiveTurn · persistResponse · refreshSessions · scheduleNextTick · sendMisses · showReveal · showSteps
 - `ChangePasswordScreen.tsx` — ChangePasswordScreen · handleSave
@@ -698,7 +700,7 @@
 ### `src/services/database/` (31)
 - `account.ts` — behind · **cancelAccountDeletionRequest** · **clearUserStorageFolder** · **createSavedCardSetup** · **createSocialProfileIfMissing** · **deleteClientAccountProfile** · **deleteProviderAccountProfile** · **endSavedSession** · fetchSavedCards · **forgetCachedReads** · **forgetSavedCards** · **getCachedSavedCards** · **getClientPointsBalance** · **getClientPointsHistory** · **getCurrentAccountDetailsPending** · **getCurrentAuthUserId** · **getCurrentUserStoredPushToken** · **getOwnProviderIds** · **getSessionUser** · **getSignedInAccount** · **invalidateOwnProviderIds** · **listSavedCards** · **ownProviderIdExclusion** · reachedServer · **refreshAuthSession** · **removePortfolioStorageObject** · **removeSavedCard** · **resendSignupOtp** · **runDevReset** · **sanitizeIlikeTerm** · **sendEmailSignInCode** · **sendPasswordReset** · **setAuthAutoRefresh** · **signInWithAppleIdToken** · **signInWithEmailPassword** · **signInWithGoogleIdToken** · **signOutCurrentSession** · **signOutOnThisDeviceOnly** · **signUpWithEmail** · **subscribeToAuthStateChanges** · **subscribeToNotificationInserts** · **subscribeToRescheduleRequestChanges** · **subscribeToUserBookingChanges** · summarizeAuthSession · **updateClientProfileFields** · **updateCurrentPassword** · **updatePasswordAndSignOut** · **upsertVerifiedUserProfile** · **verifyRecoveryOtp** · **verifySignupOtp**
 - `addressRelease.ts` — **getBookingAddressReleasedAt** · **getClientBookingsForAddressShare** · **getMyLastClientAddress** · **getMyProviderFullAddress** · **getProviderAddressPolicy** · **getProviderAddressPolicyByDisplayName** · **getPublicProviderAddress** · **hasMyProviderGoLiveAddress** · **releaseBookingAddress** · **setBookingClientAddress** · **setMyProviderFullAddress**
-- `adminMoney.ts` — **adminAddAccountDetails** · **adminCreateAccount** · **adminDeclineRefundRequest** · **adminOpenBlankAccount** · **adminRetryPayout** · **adminStartBlankProvider** · **applyCancellationRefund** · **assignBankDispute** · **completeMyBlankProviderDetails** · **getAdminBankDisputes** · **getAdminDashboardOverview** · **getAdminMoneyOverview** · **getProviderRefundState** · **getRefundRequestsForBooking** · invokeAdminAccountAction · **isCervicedAdmin** · **listAdminCreatedAccounts** · mapRefundRequest · **passRefundRequestToCerviced** · **requestBookingRefund** · toAccountLogin · toCreateAccountResult
+- `adminMoney.ts` — **adminAddAccountDetails** · **adminCreateAccount** · **adminDeclineRefundRequest** · **adminOpenBlankAccount** · **adminRetryPayout** · **adminStartBlankProvider** · **applyCancellationRefund** · **assignBankDispute** · **completeMyBlankProviderDetails** · **getAdminBankDisputes** · **getAdminDashboardOverview** · **getAdminLive** · **getAdminMoneyOverview** · **getProviderRefundState** · **getRefundRequestsForBooking** · invokeAdminAccountAction · **isCervicedAdmin** · **listAdminCreatedAccounts** · mapRefundRequest · **passRefundRequestToCerviced** · **requestBookingRefund** · toAccountLogin · toCreateAccountResult
 - `analytics.ts` — **getAdminListingNudges** · **getListingNudgeCount** · **getMyLinkOnlyDashboardExtras** · **getMyProviderDailyStats** · **getMyProviderSaverCount** · **recordProviderStat** · **trackUserInteraction**
 - `availability.ts` — **addProviderAvailabilityOverride** · **addProviderBlockedDate** · availabilityHorizonRange · **closeMySchedule** · fetchAvailabilityDateExceptionsRange · fetchAvailabilityProviderCore · fetchProviderBusySpansRange · **getAvailabilityDateBundle** · **getAvailabilityDateExceptions** · **getAvailabilityEmergencyPolicyRow** · getAvailabilityExceptionsHorizon · **getAvailabilityNoticeSettings** · **getAvailabilityProviderCore** · **getAvailabilityServiceBufferRows** · **getAvailabilityWeeklyScheduleRows** · **getBookableServiceIds** · **getMyProviderRelease** · **getMyScheduleClosure** · **getProviderAvailability** · **getProviderAvailabilityOverrides** · **getProviderAvailabilityWindows** · **getProviderBlockedDates** · **getProviderBookingHorizon** · **getProviderBusySpans** · getProviderBusySpansHorizon · **getProviderCancellationPolicy** · **getProviderCancellationPolicyById** · **getProviderClosureReason** · **getProviderSchedulingConstraints** · **getServicesOpenWithin** · **invalidateAvailabilityProviderCore** · **invalidateProviderAvailabilityRanges** · **isProviderTakingBookings** · **mapCancellationPolicyRow** · **mergeProviderAutomationSettings** · not · rangeWithinAvailabilityHorizon · **removeProviderAvailabilityOverride** · **removeProviderBlockedDate** · **reopenMySchedule** · **replaceProviderAvailabilityWindows** · request · **resolveActiveProviderIdByDisplayName** · **saveProviderWeeklySchedule** · selectProviderColumns · **updateProviderAutoAccept** · **updateProviderCancellationPolicy** · **updateProviderProfileSections** · **updateProviderRequestSettings** · **updateProviderScheduleSettings** · **upsertProviderAvailability** · was
 - `beautyProfile.ts` — **getClientBeautyProfileForBooking** · **getClientBeautyProfileForProvider** · **getMyClientNote** · **saveMyClientNote** · toClientBeautyProfile

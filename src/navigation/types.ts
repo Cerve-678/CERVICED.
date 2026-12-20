@@ -205,6 +205,8 @@ export type ProfileStackParamList = {
   AdminDashboard: undefined;
   /** Admin accounts only; reached from the admin dashboard. */
   AdminMoney: undefined;
+  /** Admin accounts only: everything happening on CERVICED, as it happens. */
+  AdminLive: undefined;
   /** Admin accounts only: open a ready-to-use account with no emails, or
    *  (addDetailsForUserId) give a blank provider account its owner's details. */
   AdminCreateAccount: { addDetailsForUserId?: string } | undefined;
@@ -441,6 +443,8 @@ export type ProviderAccountStackParamList = {
   AdminDashboard: undefined;
   /** Admin accounts only; reached from the admin dashboard. */
   AdminMoney: undefined;
+  /** Admin accounts only: everything happening on CERVICED, as it happens. */
+  AdminLive: undefined;
   /** Admin accounts only: open a ready-to-use account with no emails, or
    *  (addDetailsForUserId) give a blank provider account its owner's details. */
   AdminCreateAccount: { addDetailsForUserId?: string } | undefined;

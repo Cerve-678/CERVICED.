@@ -4527,6 +4527,7 @@ export type Database = {
           user_id: string | null
           vegan_cruelty_free: boolean
           walk_ins_welcome: boolean
+          went_live_at: string | null
           website: string | null
           whatsapp_number: string | null
           years_experience: number | null
@@ -4639,6 +4640,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -4750,6 +4752,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -6144,6 +6147,10 @@ export type Database = {
         }[]
       }
       admin_listing_nudges: { Args: { p_limit?: number | null }; Returns: Json }
+      admin_live: {
+        Args: { p_days?: number | null; p_limit?: number | null }
+        Returns: Json
+      }
       admin_money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_retry_payout: { Args: { p_payout_id: string | null }; Returns: undefined }
       admin_set_directory_listing_visibility: {

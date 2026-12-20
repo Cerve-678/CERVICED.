@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **333 files**
 - … +303 more
 
 ## Payments
-Curated: [[Payments]] · **296 files**
+Curated: [[Payments]] · **298 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,10 +105,10 @@ Curated: [[Payments]] · **296 files**
 - `src/i18n/catalogs/en/cart.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
-- … +266 more
+- … +268 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **585 files**
+Curated: [[Booking Flow]] · **588 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(617)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **585 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +555 more
+- … +558 more
 
 ## Notifications
 Curated: [[Notifications]] · **278 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **134 files**
 - … +104 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **332 files**
+Curated: [[Booking Flow]] · **333 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(393)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **332 files**
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
-- … +302 more
+- … +303 more
 
 ## Auth
 Curated: [[Contexts]] · **301 files**

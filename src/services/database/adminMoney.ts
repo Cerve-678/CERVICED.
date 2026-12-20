@@ -7,6 +7,7 @@ import type { RefundRequest, RefundRequestStatus } from "../../types/booking";
 import { cancellationNoticeHours } from "../../utils/policyDisplay";
 import type { AdminBankDispute, AdminMoneyOverview } from "../../types/adminMoney";
 import type { AdminDashboardOverview, AdminDashboardPeriod } from "../../types/adminDashboard";
+import type { AdminLive, AdminLiveDays } from "../../types/adminLive";
 import { fromJson } from "./json";
 
 // ── Admin Money screen (admin_users accounts only) ─────────────────────────
@@ -208,6 +209,18 @@ export async function getAdminDashboardOverview(days: AdminDashboardPeriod): Pro
     throw new Error('The dashboard came back in an unexpected shape.');
   }
   return overview as AdminDashboardOverview;
+}
+
+/** Admin → Live: what needs you, today's numbers and everything that happened
+ *  in the last `days`, newest first. Throws for a non-admin. */
+export async function getAdminLive(days: AdminLiveDays, limit = 600): Promise<AdminLive> {
+  const { data, error } = await supabase.rpc('admin_live', { p_days: days, p_limit: limit });
+  if (error) throw error;
+  const live = data as Partial<AdminLive> | null;
+  if (!live || !Array.isArray(live.needs) || !Array.isArray(live.today) || !Array.isArray(live.events)) {
+    throw new Error('The live feed came back in an unexpected shape.');
+  }
+  return live as AdminLive;
 }
 
 /** Puts a failed or waiting payout back as due now; the next release run sends it. */
