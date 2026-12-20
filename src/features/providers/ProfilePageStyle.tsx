@@ -786,7 +786,7 @@ export function PageSectionHeading({
         />
       );
     case "pinstripePair":
-      // Pinstripe: thin serif capitals over a signature script, never crossing.
+      // Pinstripe: thin serif capitals with a signature script beside them, never crossing.
       return <PinstripeTitle section={section} custom={custom} title={title} colours={pinstripeColours(palette.accent, palette.background)} />;
     case "afterglowPair":
       // Afterglow: a chunky word with glowing handwriting across its foot.

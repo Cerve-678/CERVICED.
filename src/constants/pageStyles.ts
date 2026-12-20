@@ -203,7 +203,7 @@ export type PageHeading =
   | 'signpostPair' // a heavy spaced word over big thin capitals ("BOOKING" / "POLICIES"), centred (Signpost)
   | 'reelPair' // a big script word laid over heavy capitals ("Booking" / "POLICIES"), or the capitals over the script ("OPENING" / "Hours"), centred (Reel)
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
-  | 'pinstripePair' // tall thin serif capitals over a signature script word, never crossing ("BOOKING" / "Policies"), centred (Pinstripe)
+  | 'pinstripePair' // tall thin serif capitals with a signature script word beside them on the same line, never crossing ("BOOKING Policies"), centred (Pinstripe)
   | 'afterglowPair' // a chunky lowercase word with glowing handwriting across its foot ("booking" / "policies"), centred (Afterglow)
   | 'zebraScript' // a script, centred ("Booking Policies"); Services' in heavy capitals (Zebra)
   | 'afterDarkPair' // a light serif word beside a glowing script one ("BOOKING Policy"), centred (After Dark)
@@ -403,7 +403,7 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
-  | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script under them, what they do and where, and a dashed Book pill (Pinstripe)
+  | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)
   | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
   | 'afterDarkTop' // their photo across the page fading into it, WELCOME TO MY PAGE, the name up to "by" in light serif capitals and the rest in a glowing script (After Dark)
@@ -1590,7 +1590,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // before booking" Acuity page; "not overlapping": the script sits under the
   // capitals): built from its mockup (heroes/PinstripeHero).
   {
-    key: 'pinstripe', name: 'Pinstripe', description: 'Fine pinstripes, your name in tall thin capitals over a signature script, a "please read before booking" strip, and your policies in three outlined boxes',
+    key: 'pinstripe', name: 'Pinstripe', description: 'Fine pinstripes, your name in tall thin capitals beside a signature script, a "please read before booking" strip, and your policies in three outlined boxes',
     heading: 'pinstripePair', cards: 'open', policies: 'pinstripeBoxes', logo: 'circle',
     hero: 'pinstripeTop', aboutInHero: false, barePage: true, pagePattern: 'pinstripes',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
