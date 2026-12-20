@@ -696,7 +696,7 @@ function ModalBody({
         </View>
       )}
 
-      {/* The photo stays fixed beneath the scrollable details. */}
+      {/* The photo and arrows stay fixed beneath the scrollable details. */}
       <Animated.View style={[styles.imageLayer, imageHeightStyle]}>
         <ImageCarousel
           images={images}
@@ -708,6 +708,21 @@ function ModalBody({
           onImageAspectRatio={handleImageAspectRatio}
           onIndexChange={selectImageIndex}
         />
+        {images.length > 1 && (
+          <View pointerEvents="none" style={[styles.carouselArrowRow, { bottom: CARD_OVERLAP }]}>
+            <View style={styles.carouselArrow}>
+              <Icon
+                name="chevron-right"
+                size={22}
+                color="#FFFFFF"
+                style={styles.carouselArrowLeftIcon}
+              />
+            </View>
+            <View style={styles.carouselArrow}>
+              <Icon name="chevron-right" size={22} color="#FFFFFF" />
+            </View>
+          </View>
+        )}
       </Animated.View>
       <GestureDetector gesture={sheetGesture}>
         <ScrollView
@@ -719,23 +734,7 @@ function ModalBody({
           alwaysBounceVertical
         >
           <GestureDetector gesture={photoGesture} touchAction="pan-y">
-            <Animated.View style={exposedImageStyle}>
-              {images.length > 1 && (
-                <View pointerEvents="none" style={styles.carouselArrowRow}>
-                  <View style={styles.carouselArrow}>
-                    <Icon
-                      name="chevron-right"
-                      size={22}
-                      color="#FFFFFF"
-                      style={styles.carouselArrowLeftIcon}
-                    />
-                  </View>
-                  <View style={styles.carouselArrow}>
-                    <Icon name="chevron-right" size={22} color="#FFFFFF" />
-                  </View>
-                </View>
-              )}
-            </Animated.View>
+            <Animated.View style={exposedImageStyle} />
           </GestureDetector>
           {/* paddingBottom lives on the card itself (not the ScrollView's
               content container) so the card's own background extends all the
@@ -1035,7 +1034,6 @@ const styles = StyleSheet.create({
   carouselArrowRow: {
     position: 'absolute',
     top: 0,
-    bottom: 0,
     left: 12,
     right: 12,
     flexDirection: 'row',
