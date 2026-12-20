@@ -50,6 +50,14 @@ describe('a misspelt business name', () => {
     expect(nearBusinessNames('simmo', [{ display_name: 'Hair by Simme' }, { display_name: 'Simmo Lashes' }]))
       .toEqual(['Simmo Lashes', 'Hair by Simme']);
   });
+  it('finds a joined name by its words in another order, ahead of everyone in the trade', () => {
+    const listing = (id: string, display_name: string) => ({ id, display_name, instagram: display_name, location_text: 'London',
+      service_category: 'HAIR', custom_service_type: 'Hair', logo_url: null, latitude: null, longitude: null });
+    const found = matchDirectory([listing('a', '12trimstreet'), listing('b', 'hairbysimmi')], directoryIntent('simmi hair'), new Set());
+    const scores = new Map(found.map(match => [match.row.id, match.relevance]));
+    expect(scores.get('b')).toBeGreaterThan(50);
+    expect(scores.get('a')).toBeLessThan(50);
+  });
   it('keeps to the place asked for', () => {
     expect(nearBusinessNames('himmo in Leeds', names)).toEqual([]);
     expect(nearBusinessNames('himmo in London', names)).toEqual(['hairbysimmi']);

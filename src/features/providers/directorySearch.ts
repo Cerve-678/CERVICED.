@@ -24,6 +24,10 @@ export function businessMatch(value: string, query: string): number {
   const target = tokenize(value);
   if (isTypoOf(flat, target.join(''))) return 3;
   if (words.every(w => target.some(t => t.startsWith(w)))) return 2;
+  // Many listings are one joined word, so "simmi hair" has to be found
+  // inside "hairbysimmi".
+  const joined = target.join('');
+  if (words.length > 1 && words.every(w => w.length >= 3 && joined.includes(w))) return 2;
   return words.every(w => target.some(t => isTypoOf(w, t))) ? 1 : 0;
 }
 
