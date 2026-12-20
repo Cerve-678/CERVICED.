@@ -43,3 +43,35 @@ BEGIN
     RAISE EXCEPTION 'expected 5 points and 4 taken down, got % and %', v_points, v_hidden;
   END IF;
 END $$;
+
+-- ------------------------------------------------------------
+-- Later the same day, on the owner's yes, after its own forced-rollback
+-- trial: 13 more listings taken down because the businesses are in the US,
+-- Canada or Jamaica. Listed 2,188 -> 2,175. Same undo: is_active = true.
+-- ------------------------------------------------------------
+DO $$
+DECLARE v_hidden int;
+BEGIN
+  UPDATE public.providers p SET is_active = false
+  FROM (VALUES
+    ('0023072c', 'lilys.artistry'),
+    ('00bc4155', 'NM Pure Beauty'),
+    ('630febb0', 'Cupcake Nail & Beauty Bar'),
+    ('4996006a', 'Glammed By Cece Artistry'),
+    ('33bafa94', 'Beauty & Bloom Aesthetics Inc'),
+    ('94982866', 'Glamxstyles'),
+    ('7c387672', 'Emily''s Beauty Touch'),
+    ('918bb54e', 'Royalty Glamour'),
+    ('dbd04e4f', 'BEAUTY STUDIO BY DINO LLC'),
+    ('f5b103e9', 'Casey Diehl Beauty'),
+    ('13d87365', 'Haute Hair Affair'),
+    ('bd6f8bb2', 'demetriasdollhousee'),
+    ('715e991a', 'gettothepointt')
+  ) AS v(id8, name)
+  WHERE left(p.id::text, 8) = v.id8 AND p.display_name = v.name
+    AND p.source = 'scraped' AND p.is_claimed = false AND p.is_active = true;
+  GET DIAGNOSTICS v_hidden = ROW_COUNT;
+  IF v_hidden <> 13 THEN
+    RAISE EXCEPTION 'expected 13 taken down, got %', v_hidden;
+  END IF;
+END $$;
