@@ -702,6 +702,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zineTheArtist': 'to ja',
   'discover.page.zineTagMe': 'Oznacz mnie',
   'discover.page.zineInYourSelfies': 'na swoich selfie',
+  'discover.page.parlourThankYou': 'Dziękuję, że mnie wybierasz',
   'discover.page.pinstripeWelcome': 'Witaj w',
   'discover.page.pinstripeReadFirst': 'Przeczytaj wszystko przed rezerwacją',
   'discover.page.pinstripeFinal': 'Ostatnie',
