@@ -405,7 +405,7 @@ END;
 $function$;
 
 INSERT INTO supabase_migrations.schema_migrations (version, name)
-VALUES ('20261220190000', 'before_you_book_questions')
+VALUES ('20261220200000', 'before_you_book_questions')
 ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

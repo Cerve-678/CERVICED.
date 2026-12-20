@@ -7,7 +7,7 @@
 //     if they wrote one)
 //   - ask:  one more question, which can carry rules of its own
 // Follow-ups go two deep at most. The database reads answers the same way
-// (read_before_booking_answers, migration 20261220190000) and refuses a
+// (read_before_booking_answers, migration 20261220200000) and refuses a
 // booking this file would refuse, so the two must stay in step.
 
 import type { AnswerRule, IntakeFormQuestion } from '../../services/databaseService';

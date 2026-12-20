@@ -471,7 +471,7 @@ answers onto the held booking. If it refuses, the app lets the hold go
 because the payment sheet only opens after it. It is the app that calls it:
 `create-payment-intent` doesn't check the answers were saved, so a client who
 bypassed the app could pay without answering. *Branch
-`feat/before-you-book-forms`, migration `20261220190000`, not applied.*
+`feat/before-you-book-forms`, migration `20261220200000`, not applied.*
 
 **Booking on the website (cerviced.co/@handle).** A client without the app
 books through the same server path: one service per checkout, signed in with an
