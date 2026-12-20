@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
@@ -22,6 +23,7 @@ import {
   GLAZE_WEB_TOP_WIDTH,
   GlazeMenuCard,
   GlazeTitle,
+  GlazeWordmark,
   glazeColours,
   glazeCutout,
   glazeFirstName,
@@ -336,5 +338,31 @@ describe('Glaze (owner, 2026-12-17, after a pink haircare shop page)', () => {
     // A standard iPhone, not the web page's 480.
     expect(GLAZE_WEB_TOP_WIDTH).toBeGreaterThanOrEqual(375);
     expect(GLAZE_WEB_TOP_WIDTH).toBeLessThanOrEqual(430);
+  });
+});
+
+describe('the big name on the website (owner, 2026-12-20: "the beginning letter and end letter get cut off in web")', () => {
+  const wordmark = (paint: { top?: string; foot?: string; solid?: string }) =>
+    JSON.stringify(render(<GlazeWordmark text="yasmin beauty" width={369} max={168} {...paint} />).toJSON());
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it('shows its gradient through the letters: Safari slices the ends off letters filled with one', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const drawn = wordmark({ top: '#F0D8E4', foot: '#D28DB0' });
+    expect(drawn).toContain('RNSVGClipPath');
+    expect(drawn).toContain('RNSVGRect');
+  });
+
+  it('keeps the font its own weight, where a browser would embolden a heading', () => {
+    const solid = { solid: '#6E1F3F' };
+    expect(wordmark(solid)).not.toContain('"fontWeight":"normal"');
+    jest.replaceProperty(Platform, 'OS', 'web');
+    expect(wordmark(solid)).toContain('"fontWeight":"normal"');
+  });
+
+  it('fills the letters themselves in the app, and wherever the name is one colour', () => {
+    expect(wordmark({ top: '#F0D8E4', foot: '#D28DB0' })).not.toContain('RNSVGClipPath');
+    jest.replaceProperty(Platform, 'OS', 'web');
+    expect(wordmark({ solid: '#6E1F3F' })).not.toContain('RNSVGClipPath');
   });
 });
