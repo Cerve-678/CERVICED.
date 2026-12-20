@@ -509,7 +509,11 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
-  // 2026-12-20, owner: #E8F9A2 and #5F0032, lime as the base, first on the
+  // 2026-12-20, owner: Vanilla Dust, #FFF1EB cream as the base with #FFCADA
+  // pink, first on the board. The pink is too pale for text (1.4:1 on the
+  // cards), so the accent is the same hue deepened to #CB4D73 (4.2:1).
+  { key: 'vanilladust', name: 'Vanilla Dust', get description() { return tr('providerProfile.ui.vanillaCreamWithADustyPink'); }, from: '#FFF1EB', to: '#FFF8F4', accent: '#CB4D73', suggestedSheet: 'blush', collection: 'board' },
+  // 2026-12-20, owner: #E8F9A2 and #5F0032, lime as the base, next on the
   // board. The plum is the owner's own, untouched: it is far past 3:1 on
   // every pale content area.
   { key: 'limeplum', name: 'Lime & Plum', get description() { return tr('providerProfile.ui.paleLimeWithADeepPlum'); }, from: '#E8F9A2', to: '#F2FCC8', accent: '#5F0032', suggestedSheet: 'butter', collection: 'board' },

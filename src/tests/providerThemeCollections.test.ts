@@ -61,16 +61,27 @@ describe('theme collections', () => {
     expect(base('chocolatesky')?.collection).toBe('board');
     expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
     // Near the front of the board, so they show without swiping.
-    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(1, 4).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(2, 5).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
   });
 
-  it('adds Lime & Plum first on the Palette Board, lime as the base', () => {
+  it('adds Vanilla Dust first on the Palette Board, cream as the base', () => {
+    // Owner, 2026-12-20: #FFF1EB and #FFCADA, cream as the base; the pink
+    // deepened so it reads as small text.
+    const theme = PROVIDER_THEMES.find(t => t.key === 'vanilladust');
+    expect(theme?.name).toBe('Vanilla Dust');
+    expect(theme?.collection).toBe('board');
+    expect(theme?.tokens.gradient[0]).toBe('#FFF1EB');
+    expect(resolveProviderTheme('vanilladust').accent).toBe('#CB4D73');
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[0]?.key).toBe('vanilladust');
+  });
+
+  it('adds Lime & Plum on the Palette Board, lime as the base', () => {
     // Owner, 2026-12-20: #E8F9A2 and #5F0032, lime as the base.
     const theme = PROVIDER_THEMES.find(t => t.key === 'limeplum');
     expect(theme?.collection).toBe('board');
     expect(theme?.tokens.gradient[0]).toBe('#E8F9A2');
     expect(resolveProviderTheme('limeplum').accent).toBe('#5F0032');
-    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[0]?.key).toBe('limeplum');
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[1]?.key).toBe('limeplum');
   });
 
   it('has Forest & Pink fourth in Statement and Matcha & Ink last', () => {
@@ -107,8 +118,8 @@ describe('theme collections', () => {
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
     // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20, then
     // Periwinkle & Wine, Olive & Pink and Chocolate & Sky the same day, then
-    // Lime & Plum.
-    expect(picked).toHaveLength(61);
+    // Lime & Plum and Vanilla Dust.
+    expect(picked).toHaveLength(62);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -163,7 +174,7 @@ describe('theme collections', () => {
     // and the three after them, which stay on the board.
     const added = ['marigoldblack', 'forestpink', 'creamteal'];
     const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(13);
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(14);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
