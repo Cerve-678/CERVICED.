@@ -3,6 +3,8 @@ import { matchesAnySpeciality } from '../utils/fuzzyMatch';
 import { textNamesCategory } from '../utils/searchQuery';
 import {
   listingMatchScore,
+  listingLocationRank,
+  mergeSearchListings,
   listingQueryTerms,
   filtersAllowDirectoryListings,
   listingMenuPhrases,
@@ -306,6 +308,16 @@ describe('listingMatchScore (Search orders listings best match first)', () => {
     // Any name match still beats sharing every service word.
     expect(score('donebydemz', [], 'mz')).toBeGreaterThan(score('Lash Lounge', ['Russian volume'], 'russian volume'));
   });
+  it('keeps an exact business name ahead of a prefix with a place and budget', () => {
+    const query = '@24looks in Manchester under £50';
+    expect(score('24looks', [], query)).toBeGreaterThan(score('24looks Studio', [], query));
+    expect(score('Manchester', [], 'in Manchester')).toBe(0);
+  });
+  it('ranks an exact Instagram handle even when the business trades under another name', () => {
+    const query = listingQueryTerms('face by jen')!;
+    expect(listingMatchScore('Studio J', [], query, 'face_by.jen'))
+      .toBeGreaterThan(listingMatchScore('Face By Jen Studio', [], query));
+  });
   it('counts the service words a listing shares, not the trade word', () => {
     expect(score('Lash Lounge', ['Russian volume', 'Classic lashes'], 'russian volume lashes in manchester')).toBe(2);
     expect(score('Lash Lounge', ['Classic lashes'], 'russian volume lashes')).toBe(0);
@@ -314,5 +326,19 @@ describe('listingMatchScore (Search orders listings best match first)', () => {
   it('has nothing to rank when only the trade or a place was typed', () => {
     expect(listingQueryTerms('lashes in liverpool')!.words).toEqual([]);
     expect(listingQueryTerms('   ')).toBeNull();
+  });
+});
+
+describe('finding businesses that have not joined yet', () => {
+  const live = [{ name: 'Face By Jen' }, { name: 'Generic Studio' }];
+  const listings = [{ name: 'Studio J', listingInstagram: 'face_by.jen' }, { name: 'Face By Jen London' }];
+  it('shows exact handles ahead of generic results, preserving a bookable exact tie', () => {
+    expect(mergeSearchListings(live, listings, listingQueryTerms('@facebyjen in London')))
+      .toEqual([live[0], listings[0], listings[1], live[1]]);
+    expect(mergeSearchListings(live, listings, null)).toEqual([...live, ...listings]);
+  });
+  it('prefers the requested neighbourhood to the wider city', () => {
+    const terms = listingQueryTerms('lashes in Hackney')!;
+    expect(listingLocationRank('Hackney, London', terms)).toBeLessThan(listingLocationRank('Chelsea, London', terms));
   });
 });

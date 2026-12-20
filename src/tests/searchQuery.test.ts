@@ -37,6 +37,14 @@ describe('search intent', () => {
     expect(parseSearchQuery('lashes 40 quid').maxPrice).toBe(40);
     expect(parseSearchQuery('£25.50 manicure').maxPrice).toBe(25.5);
   });
+  it('keeps punctuation and budget wording out of service and place filters', () => {
+    expect(parseSearchQuery('gel nails,Kent under 35 quid?')).toMatchObject({
+      serviceText: 'gel nails', locationTerms: expect.arrayContaining(['Kent', 'Maidstone']), maxPrice: 35,
+    });
+    expect(parseSearchQuery('lashes for 45 GBP in Leeds!')).toMatchObject({
+      serviceText: 'lashes', locationTerms: ['Leeds'], maxPrice: 45,
+    });
+  });
   it('never reads "near me" as a place called "me"', () => {
     for (const q of ['nails near me', 'nails nearby', 'nails close to me', 'lashes around me']) {
       expect(parseSearchQuery(q)).toMatchObject({ serviceText: expect.stringMatching(/^(nails|lashes)$/), locationTerms: [] });

@@ -58,7 +58,7 @@ it('does not turn wildcard-only input into a match-all query', async () => {
 it('uses the place itself for a location-only query', async () => {
   await searchProviders('near Manchester');
   const filters = mockCalls.filter(c => c.method === 'or').map(c => c.args[0]);
-  expect(filters).toContain('display_name.ilike.%Manchester%,about_text.ilike.%Manchester%,location_text.ilike.%Manchester%');
+  expect(filters).toEqual(['location_text.ilike.%Manchester%']);
   // No service words to rank, so the service search isn't asked.
   expect(mockCalls.some(c => c.method === 'rpc')).toBe(false);
 });
@@ -105,4 +105,26 @@ it('orders service matches by how well their best service matched', async () => 
   );
   mockRpcResponses.push({ data: [rankedRow('strong', 's1', 1), rankedRow('weak', 's2', 0.5)], error: null });
   expect((await searchProviders('acrylic nails')).map(p => p.id)).toEqual(['strong', 'weak']);
+});
+
+it('filters each candidate pool by place before limiting results', async () => {
+  await searchProvidersAndServices('nails in Manchester under 40 pounds');
+  const place = 'location_text.ilike.%Manchester%';
+  const filters = mockCalls.filter(c => c.method === 'or' && c.args[0] === place);
+  expect(filters.map(c => c.args)).toEqual([[place, { referencedTable: 'provider' }], [place], [place]]);
+  expect(mockCalls.find(c => c.method === 'rpc')?.args[1]).toMatchObject({
+    p_query: 'nails', p_locations: ['Manchester'], p_max_price: 40,
+  });
+});
+it('searches a typed handle without the @ and ranks the exact business first', async () => {
+  mockResponses.push({ data: [], error: null }, { data: [{ id: '1' }, { id: '2' }], error: null },
+    { data: [{ id: '1', display_name: 'Mz Studio' }, { id: '2', display_name: 'Mz' }], error: null });
+  expect((await searchProviders('@mz')).map(p => p.id)).toEqual(['2', '1']);
+  expect(mockCalls.some(c => c.method === 'or' && String(c.args[0]).includes('display_name.ilike.%mz%'))).toBe(true);
+});
+it('checks both business and service names for missing spaces', async () => {
+  await searchProviders('gelnails');
+  const filters = mockCalls.filter(c => c.method === 'or').map(c => c.args[0]);
+  expect(filters).toContainEqual(expect.stringContaining('display_name.imatch.'));
+  expect(filters).toContainEqual(expect.stringContaining('name.ilike.%gelnails%,description.ilike.%gelnails%,name.imatch.'));
 });

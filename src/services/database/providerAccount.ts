@@ -1,6 +1,8 @@
 // Database access: A provider's own account writes and claimable profiles.
 // Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
+import { spacingFilters } from "./spacingFilters";
+import { nameMatchTier, profileSearchText } from "../../utils/searchQuery";
 import { supabase } from "../../lib/supabase";
 import type { BusinessType, ServiceCategory } from "../../types/database";
 import type { AddressReleasePolicy } from "../../features/business-details/options";
@@ -267,7 +269,7 @@ export async function searchUnclaimedProviders(
 ): Promise<UnclaimedProviderSearchRow[]> {
   // Owners often type their handle with the @ — the imported handles are
   // stored without one.
-  const safeQuery = sanitizeIlikeTerm(query.trim()).replace(/^@+\s*/, "");
+  const safeQuery = sanitizeIlikeTerm(profileSearchText(query).trim()).replace(/^@+\s*/, "");
   if (safeQuery.length < 2) return [];
   const { data, error } = await supabase
     .from("providers")
@@ -278,13 +280,17 @@ export async function searchUnclaimedProviders(
     // A taken-down listing (is_active = false) mustn't be claimable either:
     // Search already hides it, and an old test row once showed up here.
     .eq("is_active", true)
-    .or(
+    .or([
       `display_name.ilike.%${safeQuery}%,location_text.ilike.%${safeQuery}%,instagram.ilike.%${safeQuery}%`,
-    )
+      ...spacingFilters([safeQuery], ["display_name", "instagram", "location_text"]),
+    ].join(","))
     .limit(20);
 
   if (error) throw error;
-  return data ?? [];
+  const rank = (row: UnclaimedProviderSearchRow) => Math.max(
+    nameMatchTier(row.display_name, safeQuery), nameMatchTier(row.instagram ?? "", safeQuery),
+  );
+  return (data ?? []).sort((a, b) => rank(b) - rank(a));
 }
 
 export interface UnclaimedProviderDetailRow extends UnclaimedProviderSearchRow {
