@@ -2095,6 +2095,7 @@ export default function ProviderMyProfileScreen({ navigation }: Props) {
           {/* The butterfly flies over the top, as clients see it. */}
           {providerData.backgroundImage ? null : (
             <ProfileHeroFrontMotion
+              contentArea={PP.bg}
               colors={providerData.hasCustomGradient ? providerData.gradient : [PP.hero, PP.bg]}
               motion={parseThemeKey(providerData.profileTheme).motion}
               ground={sheetY}

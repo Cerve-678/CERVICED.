@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import ProviderThemePicker, { type ThemeSelection } from '../features/providers/ProviderThemePicker';
 import ProviderFontPicker from '../features/providers/ProviderFontPicker';
+import { getPageStyle } from '../constants/pageStyles';
 import { LINK_ONLY_THEMES, PROVIDER_THEMES } from '../constants/providerThemes';
 import { LINK_ONLY_FONTS, PROVIDER_FONTS } from '../constants/providerFonts';
 
@@ -16,7 +17,7 @@ const selection: ThemeSelection = {
   customAccent: '#D98BA6',
   sheetColor: '#F5F1EC',
 };
-const colours = { textColor: '#000', subColor: '#777', borderColor: '#ccc' };
+const colours = { textColor: '#000', subColor: '#777', borderColor: '#ccc', pageStyle: getPageStyle('classic') };
 
 const freeTheme = PROVIDER_THEMES.find(t => t.key === 'blush')!;
 // In Classics, beside the free four, but still locked.
