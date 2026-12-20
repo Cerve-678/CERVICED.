@@ -175,11 +175,14 @@ export function FormSignature({
   );
 }
 
-/** The tick under the questions. Nothing is sent without it. */
+/** The tick under the questions. Nothing is sent without it. `label`
+ *  replaces the after-booking wording (the before-you-book questions say
+ *  more, as they're asked before the client has booked). */
 export function FormConsent({
-  providerName, value, onChange, P,
+  providerName, value, onChange, P, label,
 }: {
   providerName: string | null;
+  label?:   string;
   value:    boolean;
   onChange: (v: boolean) => void;
   P:        FormColours;
@@ -198,7 +201,7 @@ export function FormConsent({
         {value && <Ionicons name="checkmark" size={15} color={P.onAccent} />}
       </View>
       <Text style={[styles.consentText, { color: P.text }]}>
-        {tr('clientBooking.intake.consent', { provider: providerName ?? 'my provider' })}
+        {label ?? tr('clientBooking.intake.consent', { provider: providerName ?? 'my provider' })}
       </Text>
     </TouchableOpacity>
   );
