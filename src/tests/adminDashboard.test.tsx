@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import AdminDashboardScreen from '../screens/shared/AdminDashboardScreen';
 import { getAdminDashboardOverview } from '../services/databaseService';
 import { buildProblemRows, describeDelta, formatCount, pounds, weekLabel } from '../features/admin/dashboardPresentation';
@@ -102,6 +103,22 @@ describe('AdminDashboardScreen', () => {
     await waitFor(() => expect(ui.getByText('New sign-ups')).toBeTruthy());
     fireEvent.press(ui.getByRole('tab', { name: '7 DAYS' }));
     await waitFor(() => expect(getAdminDashboardOverview).toHaveBeenLastCalledWith(7));
+  });
+
+  test('Live opens in the app, and each web page opens in the browser', async () => {
+    const navigate = jest.fn();
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const ui = render(<AdminDashboardScreen navigation={{ goBack: jest.fn(), navigate }} />);
+    await waitFor(() => expect(ui.getByText('New sign-ups')).toBeTruthy());
+    fireEvent.press(ui.getByText('Live'));
+    expect(navigate).toHaveBeenCalledWith('AdminLive');
+    fireEvent.press(ui.getByText('Live on the web (Gmail account)'));
+    fireEvent.press(ui.getByText('Live on the web (iCloud account)'));
+    expect(open.mock.calls.map(c => c[0])).toEqual([
+      'https://claude.ai/artifact/Prr9nrbmCJuMiEBbS2dPie',
+      'https://claude.ai/artifact/C17amdJFcrmoEu9hRTXW8Y',
+    ]);
+    open.mockRestore();
   });
 
   test('a failed load says so and can be retried', async () => {

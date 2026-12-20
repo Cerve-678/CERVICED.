@@ -25,6 +25,24 @@ export const LIVE_FILTERS: Array<{ key: LiveFilter; label: string }> = [
   { key: 'problems', label: 'Problems only' },
 ];
 
+/**
+ * The owner's private "CERVICED live" pages in Claude: the same list as this
+ * screen, for a computer. Each opens only for the Claude account that made it,
+ * so there is one per account. Private pages, so nobody else gets in.
+ */
+export const LIVE_WEB_PAGES: Array<{ title: string; subtitle: string; url: string }> = [
+  {
+    title: 'Live on the web (Gmail account)',
+    subtitle: 'The same, on a computer. Opens in Claude when you are signed in with your Gmail account',
+    url: 'https://claude.ai/artifact/Prr9nrbmCJuMiEBbS2dPie',
+  },
+  {
+    title: 'Live on the web (iCloud account)',
+    subtitle: 'The same, on a computer. Opens in Claude when you are signed in with your iCloud account',
+    url: 'https://claude.ai/artifact/C17amdJFcrmoEu9hRTXW8Y',
+  },
+];
+
 /** How often the screen asks again while it's open. */
 export const LIVE_REFRESH_MS = 60_000;
 
