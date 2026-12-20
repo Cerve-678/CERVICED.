@@ -33,6 +33,7 @@ export interface ProviderProfileDataState {
   providerDbId: string | null;
   loading: boolean;
   loadFailed: boolean;
+  retryLoad: () => void;
   unclaimedProvider: DirectoryListingDetail | null;
   reviews: ProviderReviewItem[];
   reviewsLoading: boolean;
@@ -88,6 +89,11 @@ export function useProviderProfileData(
   const [loading, setLoading] = useState(!seed);
   const keepSeedRef = useRef(seed !== null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const previousSlugRef = useRef(providerSlug);
+  const retryLoad = useCallback(() => {
+    if (!loading) setRetryCount((count) => count + 1);
+  }, [loading]);
   const [unclaimedProvider, setUnclaimedProvider] =
     useState<DirectoryListingDetail | null>(null);
   const [reviews, setReviews] = useState<ProviderReviewItem[]>([]);
@@ -135,6 +141,8 @@ export function useProviderProfileData(
   );
 
   useEffect(() => {
+    const sameSlug = previousSlugRef.current === providerSlug;
+    previousSlugRef.current = providerSlug;
     profileGenerationRef.current += 1;
     portfolioRequestRef.current += 1;
     let cancelled = false;
@@ -146,9 +154,10 @@ export function useProviderProfileData(
       const cached = peekCachedProviderProfile(providerSlug);
       setProvider(cached ? mapProviderProfileData(cached) : null);
       setProviderDbId(cached?.id ?? null);
-      setLoading(!cached);
+      setLoading(sameSlug && retryCount > 0 ? true : !cached);
     }
-    setLoadFailed(false);
+    // Keep the error and its retry control visible while a retry is running.
+    if (!sameSlug) setLoadFailed(false);
     setUnclaimedProvider(null);
     setReviews([]);
     setReviewsLoading(true);
@@ -192,9 +201,11 @@ export function useProviderProfileData(
             ? await getDirectoryListingDetail(providerSlug)
             : null;
           if (!cancelled) setUnclaimedProvider(unclaimed);
+          if (!cancelled) setLoadFailed(false);
           return;
         }
 
+        setLoadFailed(false);
         setProvider(mapProviderProfileData(data));
         setProviderDbId(data.id);
         setLoading(false);
@@ -317,7 +328,7 @@ export function useProviderProfileData(
       profileGenerationRef.current += 1;
       portfolioRequestRef.current += 1;
     };
-  }, [providerSlug, loadPortfolio]);
+  }, [providerSlug, loadPortfolio, retryCount]);
 
   const loadAllReviews = useCallback(async (): Promise<void> => {
     if (!providerDbId || reviewsLoadedAll || reviewsLoading) return;
@@ -342,6 +353,7 @@ export function useProviderProfileData(
     providerDbId,
     loading,
     loadFailed,
+    retryLoad,
     unclaimedProvider,
     reviews,
     reviewsLoading,

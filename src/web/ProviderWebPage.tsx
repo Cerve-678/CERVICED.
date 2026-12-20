@@ -522,6 +522,7 @@ function ProviderWebPageContent({
               isLinkOnly={isLinkOnly}
               takingBookings={data.takingBookings}
               recommendHeart={null}
+              onWebsite
               bell={{ enabled: false, loading: false, canSave: false }}
               // The website shows no stars, and following a provider for
               // their updates happens in the app (owner, 2026-12-06).
