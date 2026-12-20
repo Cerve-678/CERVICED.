@@ -5,7 +5,7 @@
 
 #generated
 
-**5858 functions** across **876 files**.
+**5862 functions** across **876 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -324,7 +324,7 @@
 - `CalendarSyncCard.tsx` — **CalendarSyncCard** · openChooser · pick · refresh · save · stop · syncNow
 - `CategoryTabPill.tsx` — animatedStyle · handlePress · handlePressIn · handlePressOut · webPress
 - `CloseScheduleSection.tsx` — CloseScheduleSection · handleClose · handleReopen · keepBooking · loadUpcoming · onDateChange · openBooking · openSheet · reopensLabel · tomorrow
-- `colourParts.ts` — **colourPartsFor**
+- `colourParts.ts` — **colourPartsFor** · **spreadsColoursByRole**
 - `ColourWheelPicker.tsx` — ColourWheelPicker · commit · onBar · onHexText · onSquare
 - `contactOptions.ts` — **providerContactOptions**
 - `conversionSteps.ts` — **buildConversionSteps** · **countLeftToGoLive**
@@ -366,7 +366,7 @@
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
 - `ProfileHeroMotion.tsx` — Bokeh · BokehLight · Bubble · Bubbles · Butterfly · ease · **flightProgress** · Flow · Lava · LavaBlob · onLayout · ProfileHeroMotion · rgba · **seededRandoms** · SoftDisc · Sparkle · Star · useLoop
 - `profileMapper.ts` — **mapProviderProfileData**
-- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentOnPage** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · text · **usePourPalette** · **WaveEdge**
+- `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentOnPage** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · **bookByRole** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
 - `ProfileStylePreview.tsx` — aboutBody · categories · lines · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**

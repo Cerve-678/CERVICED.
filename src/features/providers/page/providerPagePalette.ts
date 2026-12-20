@@ -21,6 +21,7 @@ import {
   sheetInk,
 } from "../ProfilePageStyle";
 import { BUSINESS_TYPE_LABEL } from "../profilePresentation";
+import { spreadsColoursByRole } from "../colourParts";
 import type { ProviderProfileData } from "../profileTypes";
 import { resolveBlockOrder, sectionSlots } from "./sectionOrder";
 import { getPageStyle, policyPicturePlacement, withTitleFont } from "../../../constants/pageStyles";
@@ -115,6 +116,9 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     ? ["rgba(255,255,255,0.08)", "transparent"]
     : ["rgba(255,255,255,0.3)", "transparent"]
   ) as [string, string];
+  // Make-your-own colours on a page with no content card: Backdrop is the
+  // page, Card every box, Accent Book and the titles (colourParts).
+  const roleCard = spreadsColoursByRole(pageStyle, provider?.profileTheme) ? OP.card : null;
   const sectionPalette = {
     text: OP.text,
     sub: OP.sub,
@@ -130,6 +134,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     pageStyle,
     // The provider's own section names (Branding → Layout), for every heading.
     sectionTitles: provider?.sectionTitles ?? null,
+    roleCard,
   };
 
   // A style that draws sections straight on the page (Cover, Spa, Framed)
@@ -154,6 +159,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     card: OP.card,
     accent: adaptiveAccentColor,
     sheet: OP.bg,
+    roleCard,
   });
 
   // Hero info floats over the photo/gradient. Every theme always carries a

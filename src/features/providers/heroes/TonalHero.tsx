@@ -76,12 +76,14 @@ export interface TonalColours {
  * grey; here the provider's colour is the ink, moved until it reads at 4.5:1
  * on the card, and the cards are a small step from the page towards it.
  */
-export function tonalColours(accent: string, page: string): TonalColours {
+export function tonalColours(accent: string, page: string, ownCard?: string | null): TonalColours {
   const dark = isDarkColor(page);
   let card = blend(page, accent, dark ? 0.12 : 0.09);
   // A white accent on a white page (or black on black) would leave the cards
   // invisible: step them from the page instead.
   if (contrastRatio(card, page) < 1.06) card = blend(page, dark ? "#FFFFFF" : "#000000", dark ? 0.08 : 0.06);
+  // Make-your-own colours: the cards are their card colour (colourParts.spreadsColoursByRole).
+  if (ownCard) card = ownCard;
   const ink = accentOnSheet(accent, card, 4.5);
   const softCandidate = blend(ink, card, 0.3);
   const soft = contrastRatio(softCandidate, card) >= 3 ? softCandidate : ink;
