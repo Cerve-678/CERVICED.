@@ -13,6 +13,7 @@ import {
 import {
   View,
   Text,
+  ActivityIndicator,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -1019,6 +1020,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     providerDbId,
     loading,
     loadFailed,
+    retryLoad,
     unclaimedProvider,
     reviews,
     reviewsLoading,
@@ -3296,7 +3298,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     [pageIntro.revealsMove, pageIntro.revealEnabled, pageRevealKey, revealScrollY, screenHeight],
   );
 
-  if (loading || !provider) {
+  if (loading || !provider || (asOwnPreview && loadFailed)) {
     // Unclaimed row — render the minimal read-only card instead of the
     // full booking profile. Checked before "not found" since this is the
     // one case where !provider is expected, not an error.
@@ -3347,15 +3349,32 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         </>
       );
     }
-    // Show skeleton while loading, error text only when not found
-    if (!loading && !provider) {
+    if (loadFailed || !loading) {
       return (
         <View style={[styles.loading, { backgroundColor: OP.bg }]}>
-          <Text style={{ color: pageInk.sub, fontFamily: "Jura-VariableFont_wght" }}>
+          <Text style={{ color: pageInk.sub, fontFamily: "Jura-VariableFont_wght", textAlign: "center" }}>
             {loadFailed
               ? tr('discover.profile.loadFailed')
               : tr('discover.profile.notFound')}
           </Text>
+          {loadFailed && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={tr('common.tryAgain')}
+              disabled={loading}
+              onPress={retryLoad}
+              style={[styles.profileRetryButton, { borderColor: pageInk.sub }]}
+              testID="provider-profile-retry"
+            >
+              {loading ? (
+                <ActivityIndicator color={pageInk.text} testID="provider-profile-retry-spinner" />
+              ) : (
+                <Text style={{ color: pageInk.text, fontFamily: "Jura-VariableFont_wght", fontWeight: "700" }}>
+                  {tr('common.tryAgain')}
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
         </View>
       );
     }
@@ -4719,6 +4738,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  profileRetryButton: {
+    minWidth: 120,
+    minHeight: 44,
+    marginTop: 20,
+    paddingHorizontal: 20,
+    borderWidth: 1,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
   },
   providerInfoCenter: {
     alignItems: "center",
