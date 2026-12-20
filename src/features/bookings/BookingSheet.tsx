@@ -52,7 +52,7 @@ import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { durationWithAddOns, formatAddOnExtraTime, type ChosenAddOn } from './addOnTime';
 import { BeforeBookingQuestions } from '../intake-forms/BeforeBookingQuestions';
 import {
-  formsAskAboutPregnancy,
+  formsStopOnPregnancy,
   formsForService,
   readBeforeBookingAnswers,
   type BeforeBookingAnswers,
@@ -812,7 +812,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
             const read = readBeforeBookingAnswers(f.questions, beforeAnswers[f.id] ?? {});
             return [f.id, read.kind === 'ok' ? read.clean : {}];
           })),
-          asksAboutPregnancy: formsAskAboutPregnancy(beforeForms),
+          stopsOnPregnancy: formsStopOnPregnancy(beforeForms),
         }
       : null;
     onSubmit({
@@ -955,7 +955,6 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
                 consent={beforeConsent}
                 onConsent={setBeforeConsent}
                 providerName={providerDisplayName}
-                serviceName={service.name}
                 P={{
                   card: tokens.surface,
                   surface: tokens.bg,

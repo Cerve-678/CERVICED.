@@ -149,6 +149,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.paymentError.providerUnavailable": "Diese Anbieter:in hat die Online-Zahlungen noch nicht fertig eingerichtet. Bitte versuch es erneut, sobald die Stripe-Einrichtung abgeschlossen ist.",
   "cart.paymentError.checkoutExpired": "Deine Reservierung ist abgelaufen. Bitte prüfe deine Buchung und versuch es erneut.",
   "cart.paymentError.setupUnavailable": "Die Einrichtung des Stripe-Kontos ist nicht verfügbar. Bitte versuch es erneut oder kontaktiere den Support.",
+  "cart.paymentError.answerQuestions": "Diese:r Artist stellt vor der Buchung ein paar Fragen. Beantworte sie bitte und bezahle dann.",
   "cart.paymentError.sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
   "cart.methods.title": "Zahlungsmethoden",
   "cart.methods.setupFailed": "Die Karteneinrichtung konnte nicht geöffnet werden.",

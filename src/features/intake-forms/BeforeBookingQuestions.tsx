@@ -11,7 +11,7 @@ import { FormConsent, FormQuestion, type FormColours } from './FormFields';
 import { firstStop, shownQuestions, type BeforeBookingAnswers, type BeforeBookingForm } from './answerRules';
 
 export function BeforeBookingQuestions({
-  forms, answers, onAnswer, consent, onConsent, providerName, serviceName, P,
+  forms, answers, onAnswer, consent, onConsent, providerName, P,
 }: {
   forms: readonly BeforeBookingForm[];
   answers: BeforeBookingAnswers;
@@ -19,7 +19,6 @@ export function BeforeBookingQuestions({
   consent: boolean;
   onConsent: (v: boolean) => void;
   providerName: string;
-  serviceName: string;
   P: FormColours;
 }) {
   // Re-render when the language changes (the text below uses tr()).
@@ -56,13 +55,14 @@ export function BeforeBookingQuestions({
             <Ionicons name="hand-left-outline" size={18} color={P.text} />
             <Text style={[styles.stopTitle, { color: P.text }]}>{tr('clientBooking.askFirst.stopTitle')}</Text>
           </View>
-          <Text style={[styles.stopBody, { color: P.text }]}>
-            {tr('clientBooking.askFirst.stopBody', { provider: providerName, service: serviceName })}
-          </Text>
-          {!!stop.reason && (
-            <Text style={[styles.stopReason, { color: P.sub }]}>
+          {/* The provider's own reason, word for word; CERVICED's line only
+              when they left it empty (owner, 2026-12-20). */}
+          {stop.reason ? (
+            <Text style={[styles.stopReason, { color: P.text }]}>
               {tr('clientBooking.askFirst.stopReason', { provider: providerName, reason: stop.reason })}
             </Text>
+          ) : (
+            <Text style={[styles.stopBody, { color: P.text }]}>{tr('clientBooking.askFirst.stopBody')}</Text>
           )}
           <Text style={[styles.stopBody, { color: P.sub }]}>{tr('clientBooking.askFirst.stopChange')}</Text>
         </View>

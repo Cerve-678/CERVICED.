@@ -5,7 +5,7 @@
 
 #generated
 
-**5856 functions** across **876 files**.
+**5857 functions** across **876 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -218,7 +218,7 @@
 - `packTemplates.ts` — **allPackTemplates** · mentions · **packTemplatesFor** · **rankPackTemplates** · **servicesForTemplate** · t · words
 
 ### `src/features/intake-forms/` (9)
-- `answerRules.ts` — **beforeBookingEntries** · **firstStop** · **followUpProblem** · **formsAskAboutPregnancy** · **formsForService** · **pregnancyFlagStillShown** · **readBeforeBookingAnswers** · **ruleAnswers** · **ruleFor** · **shownQuestions** · **tidyRules** · validAnswer
+- `answerRules.ts` — **beforeBookingEntries** · canStop · **firstStop** · **followUpProblem** · **formsForService** · **formsStopOnPregnancy** · **pregnancyFlagStillShown** · **readBeforeBookingAnswers** · **ruleAnswers** · **ruleFor** · **shownQuestions** · **tidyRules** · validAnswer
 - `AnswerRulesEditor.tsx` — **AnswerRulesEditor** · FollowUpEditor · makeId · newFollowUp · pick · removeOption · setOption · setRule · setType · thenLabel · typeLabel
 - `BeforeBookingQuestions.tsx` — **BeforeBookingQuestions**
 - `formAnswers.ts` — **formAnswerProblem**

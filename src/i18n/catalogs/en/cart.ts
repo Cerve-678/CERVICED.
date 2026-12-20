@@ -159,6 +159,7 @@ export const cart = {
   "cart.paymentError.providerUnavailable": "This provider has not finished setting up online payments. Please try again once their Stripe setup is complete.",
   "cart.paymentError.checkoutExpired": "Your reservation has expired. Please review your booking and try again.",
   "cart.paymentError.setupUnavailable": "Stripe account setup is unavailable. Please try again or contact support.",
+  "cart.paymentError.answerQuestions": "This artist asks a few questions before you book. Please answer them, then pay.",
   "cart.paymentError.sessionExpired": "Your session has expired. Please sign in again.",
   // Payment methods (PaymentMethodsScreen)
   "cart.methods.title": "Payment Methods",

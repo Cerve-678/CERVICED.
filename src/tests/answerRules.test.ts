@@ -3,7 +3,7 @@ import {
   firstStop,
   followUpProblem,
   pregnancyFlagStillShown,
-  formsAskAboutPregnancy,
+  formsStopOnPregnancy,
   formsForService,
   readBeforeBookingAnswers,
   ruleAnswers,
@@ -11,6 +11,7 @@ import {
   tidyRules,
 } from '../features/intake-forms/answerRules';
 import type { IntakeFormQuestion } from '../services/databaseService';
+import { getPaymentRequestError } from '../utils/paymentRequestError';
 
 const pregnant: IntakeFormQuestion = {
   id: 'q1',
@@ -116,14 +117,31 @@ describe('before-you-book answer rules', () => {
     expect(formsForService(forms, 'p', 'Brows').map(f => f.id)).toEqual(['a']);
   });
 
-  it('knows when a form already asks about pregnancy, follow-ups included', () => {
-    expect(formsAskAboutPregnancy([{ questions: [pregnant] }])).toBe(true);
-    expect(formsAskAboutPregnancy([{ questions: [allergies] }])).toBe(false);
+  it('stands in for the pregnancy tick only when a pregnancy answer can stop the booking', () => {
+    expect(formsStopOnPregnancy([{ questions: [pregnant] }])).toBe(true);
+    expect(formsStopOnPregnancy([{ questions: [allergies] }])).toBe(false);
+    const allFine: IntakeFormQuestion = { id: 'p', type: 'yesno', label: 'Are you pregnant?', required: true };
+    expect(formsStopOnPregnancy([{ questions: [allFine] }])).toBe(false);
     const nested: IntakeFormQuestion = {
       id: 'x', type: 'yesno', label: 'Any health changes?', required: true,
+      rules: { Yes: { then: 'ask', followUp: {
+        id: 'y', type: 'yesno', label: 'Is it a pregnancy?', required: true, rules: { Yes: { then: 'stop' } },
+      } } },
+    };
+    expect(formsStopOnPregnancy([{ questions: [nested] }])).toBe(true);
+    const stopsDeeper: IntakeFormQuestion = {
+      id: 'z', type: 'yesno', label: 'Are you pregnant?', required: true,
+      rules: { Yes: { then: 'ask', followUp: {
+        id: 'w', type: 'choice', label: 'Which trimester?', required: true, options: ['First', 'Later'],
+        rules: { First: { then: 'stop' } },
+      } } },
+    };
+    expect(formsStopOnPregnancy([{ questions: [stopsDeeper] }])).toBe(true);
+    const nestedFine: IntakeFormQuestion = {
+      ...nested,
       rules: { Yes: { then: 'ask', followUp: { id: 'y', type: 'yesno', label: 'Is it a pregnancy?', required: true } } },
     };
-    expect(formsAskAboutPregnancy([{ questions: [nested] }])).toBe(true);
+    expect(formsStopOnPregnancy([{ questions: [nestedFine] }])).toBe(false);
   });
 
   it('asks for wording and options on every follow-up before saving', () => {
@@ -141,17 +159,37 @@ describe('before-you-book answer rules', () => {
   });
 
   it('sends each checkout line its own answers, and leaves out lines without any', () => {
-    const answers = { answers: { f1: { q1: 'No' } }, asksAboutPregnancy: true };
+    const answers = { answers: { f1: { q1: 'No' } }, stopsOnPregnancy: true };
     expect(beforeBookingEntries([
       { intent: { service_id: 's1', booking_date: '2026-12-24', booking_time: '10:00' }, beforeBooking: answers },
       { intent: { service_id: 's2', booking_date: '2026-12-24', booking_time: '11:00' } },
     ])).toEqual([{ service_id: 's1', booking_date: '2026-12-24', booking_time: '10:00', forms: { f1: { q1: 'No' } } }]);
   });
 
-  it('only drops the pregnancy flag at checkout when the questions asked about it', () => {
+  it('only drops the pregnancy flag at checkout when a pregnancy answer can stop the booking', () => {
     expect(pregnancyFlagStillShown(false, undefined)).toBe(true);
-    expect(pregnancyFlagStillShown(false, { answers: {}, asksAboutPregnancy: true })).toBe(false);
-    expect(pregnancyFlagStillShown(false, { answers: {}, asksAboutPregnancy: false })).toBe(true);
+    expect(pregnancyFlagStillShown(false, { answers: {}, stopsOnPregnancy: true })).toBe(false);
+    expect(pregnancyFlagStillShown(false, { answers: {}, stopsOnPregnancy: false })).toBe(true);
     expect(pregnancyFlagStillShown(true, undefined)).toBe(false);
+  });
+});
+
+describe('payment refused when the questions were skipped', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { readFileSync } = require('fs') as typeof import('fs');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { join } = require('path') as typeof import('path');
+  const CREATE = readFileSync(join(__dirname, '../../supabase/functions/create-payment-intent/index.ts'), 'utf8');
+
+  it('create-payment-intent checks the saved answers before Stripe is called', () => {
+    const check = CREATE.indexOf("code: 'before_booking_answers_required'");
+    expect(check).toBeGreaterThan(-1);
+    expect(CREATE.indexOf(".eq('asked_before_booking', true)")).toBeLessThan(check);
+    expect(check).toBeLessThan(CREATE.indexOf('stripe.paymentIntents.create'));
+  });
+
+  it('shows the client a plain line, not the server text', async () => {
+    const error = await getPaymentRequestError(null, { code: 'before_booking_answers_required' }, 'fallback');
+    expect(error.message).toBe('This artist asks a few questions before you book. Please answer them, then pay.');
   });
 });

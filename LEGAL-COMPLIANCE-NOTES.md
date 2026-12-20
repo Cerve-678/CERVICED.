@@ -1267,3 +1267,25 @@ the wording; no lawyer has seen either. To raise:
   are never shown on the page. Solicitor, for how far the signature counts.
 - **The booking page doesn't link the Privacy Policy** beside the tick. User,
   then solicitor.
+
+## 33. Questions asked before booking (2026-12-20)
+
+A provider can ask questions before a client books ("Are you pregnant?") and
+set an answer to stop the booking. Health answers are now saved onto a held
+booking straight after the time is held, before payment: a new place health
+data is stored. A hold that lapses unpaid is deleted with its answers; a paid
+booking keeps them, and neither side can change or delete them from the app.
+Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
+
+- The consent tick is a condition of booking with that provider. A solicitor
+  should say whether explicit consent is the right basis, given it isn't
+  freely refusable without losing the booking.
+- No Privacy Policy link at the tick (section 1), no way to withdraw consent
+  or delete answers (as section 32), and no stated retention period.
+- The tick doesn't say who else holds the answers (CERVICED, its hosting).
+- A booking can be refused on a health answer by the provider's own rule.
+  A person (the provider) sets the rule in advance; whether that counts as an
+  automated decision under UK GDPR is for a solicitor.
+- The stop line, "You can't go ahead with this booking as it doesn't meet the
+  requirements.", is the owner's wording; it doesn't say the requirements are
+  the provider's, so a client may read it as CERVICED refusing them.
