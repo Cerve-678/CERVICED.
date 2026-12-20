@@ -1687,7 +1687,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'parlourRadios', buttonShape: 'parlourLink', parlourPage: true,
     // The form it's after: cocoa with a latte.
-    ownColours: { backdrop: '#45362F', card: '#4C3D36', accent: '#E4CFB2', sheet: '#45362F' },
+    ownColours: { backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' },
   },
   // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
   // pages with zebra print): built from its mockup (heroes/ZebraHero).

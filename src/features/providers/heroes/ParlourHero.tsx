@@ -31,9 +31,9 @@ export const PARLOUR_CAPS = "CormorantGaramond-Light";
 export const PARLOUR_BODY = "Castoro-Regular";
 export const PARLOUR_ITALIC = "Castoro-Italic";
 
-/** The form it's after: cocoa with a latte. */
-export const PARLOUR_COCOA = "#45362F";
-export const PARLOUR_LATTE = "#E4CFB2";
+/** Opens in plum with blush (owner, 2026-12-20): the cocoa of the form it's after was too close to the Cocoa style's own brown. */
+export const PARLOUR_PLUM = "#3A2433";
+export const PARLOUR_BLUSH = "#E8C6D2";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -60,8 +60,8 @@ export interface ParlourColours {
 
 /** Parlour's colours from their colour and the page's. */
 export function parlourColours(accent: string, page: string): ParlourColours {
-  const ground = HEX.test(page) ? page : PARLOUR_COCOA;
-  const theirs = HEX.test(accent) ? accent : PARLOUR_LATTE;
+  const ground = HEX.test(page) ? page : PARLOUR_PLUM;
+  const theirs = HEX.test(accent) ? accent : PARLOUR_BLUSH;
   const dark = isDarkColor(ground);
   const lift = dark ? 0.035 : 0.5;
   const panel = blend(ground, "#FFFFFF", lift);

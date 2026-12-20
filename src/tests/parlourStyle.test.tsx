@@ -11,7 +11,7 @@ import {
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
 
-const COCOA = parlourColours('#E4CFB2', '#45362F');
+const PLUM = parlourColours('#E8C6D2', '#3A2433');
 
 describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake form; "go with 11")', () => {
   it('has its own top, titles, policies, rows, Book and photos, used by no other fixed style', () => {
@@ -29,8 +29,8 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
     expect(policiesBringOwnSurface(style)).toBe(true);
   });
 
-  it('opens cocoa with a latte, as the form it is after', () => {
-    expect(getPageStyle('parlour').ownColours).toEqual({ backdrop: '#45362F', card: '#4C3D36', accent: '#E4CFB2', sheet: '#45362F' });
+  it('opens in plum with blush, not the Cocoa style\'s brown (owner, 2026-12-20)', () => {
+    expect(getPageStyle('parlour').ownColours).toEqual({ backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' });
   });
 
   it('runs About, the services, the policies, their own lists, hours and contact, then the work', () => {
@@ -38,7 +38,7 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
   });
 
   it('has a hairline above every section, as its top runs into them on one panel', () => {
-    const palette = { accent: '#E4CFB2', background: '#45362F', pageStyle: getPageStyle('parlour') } as unknown as PageStylePalette;
+    const palette = { accent: '#E8C6D2', background: '#45362F', pageStyle: getPageStyle('parlour') } as unknown as PageStylePalette;
     for (const section of ['about', 'services', 'policies', 'portfolio'] as PageSectionKey[]) expect(showsDividerAbove(palette, section)).toBe(true);
   });
 
@@ -48,12 +48,12 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
 
   it('draws the panel as one: the top has the head, the sheet the sides and foot, in the same fill', () => {
     const { getByLabelText } = render(
-      <ParlourHero name="Lashes by Nia" phrase="" location="" accent="#E4CFB2" page="#45362F" logo={null} tick={null} details={null} />,
+      <ParlourHero name="Lashes by Nia" phrase="" location="" accent="#E8C6D2" page="#3A2433" logo={null} tick={null} details={null} />,
     );
     const head = StyleSheet.flatten(getByLabelText('Lashes by Nia').parent?.parent?.props['style']);
-    const sheet = parlourSheetStyle(COCOA);
-    expect(head).toMatchObject({ backgroundColor: COCOA.panelFill, borderColor: COCOA.edge, borderWidth: 1, borderBottomWidth: 0 });
-    expect(sheet).toMatchObject({ backgroundColor: COCOA.panelFill, borderColor: COCOA.edge, borderWidth: 1, borderTopWidth: 0 });
+    const sheet = parlourSheetStyle(PLUM);
+    expect(head).toMatchObject({ backgroundColor: PLUM.panelFill, borderColor: PLUM.edge, borderWidth: 1, borderBottomWidth: 0 });
+    expect(sheet).toMatchObject({ backgroundColor: PLUM.panelFill, borderColor: PLUM.edge, borderWidth: 1, borderTopWidth: 0 });
     expect(sheet.marginHorizontal).toBe(head.marginHorizontal);
     expect(sheet.paddingHorizontal).toBe(head.paddingHorizontal);
   });
@@ -73,7 +73,7 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
   it('draws the top: the name, what they do and where, and Book now', () => {
     const onBook = jest.fn();
     const { getByText, getByLabelText } = render(
-      <ParlourHero name="Lashes by Nia" phrase="Lash extensions" location="Hackney" accent="#E4CFB2" page="#45362F" logo={<Text>logo</Text>} onBookNow={onBook} tick={null} details={null} />,
+      <ParlourHero name="Lashes by Nia" phrase="Lash extensions" location="Hackney" accent="#E8C6D2" page="#3A2433" logo={<Text>logo</Text>} onBookNow={onBook} tick={null} details={null} />,
     );
     expect(getByLabelText('Lashes by Nia')).toBeTruthy();
     expect(StyleSheet.flatten(getByText('LASHES').props['style']).fontFamily).toBe(PARLOUR_CAPS);
@@ -84,7 +84,7 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
 
   it('shows their photo, or their logo without one, and no Book where nothing can be booked', () => {
     const top = (portraitUri: string | null) => (
-      <ParlourHero name="Glow" phrase="" location="" accent="#E4CFB2" page="#45362F" portraitUri={portraitUri} logo={<Text>logo</Text>} tick={null} details={null} />
+      <ParlourHero name="Glow" phrase="" location="" accent="#E8C6D2" page="#3A2433" portraitUri={portraitUri} logo={<Text>logo</Text>} tick={null} details={null} />
     );
     const { queryByText, rerender } = render(top(null));
     expect(queryByText('logo')).toBeTruthy();
@@ -95,7 +95,7 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
 
   it('titles its sections as the mockup, and uses the name they gave one', () => {
     const title = (section: PageSectionKey, usual: string, custom: string | null = null) => {
-      const { getByRole } = render(<ParlourTitle section={section} custom={custom} title={usual} colours={COCOA} />);
+      const { getByRole } = render(<ParlourTitle section={section} custom={custom} title={usual} colours={PLUM} />);
       return getByRole('header').props['children'];
     };
     expect(title('policies', 'Policies')).toBe('BOOKING POLICIES');
@@ -107,14 +107,14 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
 
   it('puts every policy beside a filled round button', () => {
     const rows = ['Deposit', 'Running late'].map(label => ({ label, value: `${label} words.` }));
-    const { getByText, getAllByTestId } = render(<ParlourPolicies rows={rows} colours={COCOA} />);
+    const { getByText, getAllByTestId } = render(<ParlourPolicies rows={rows} colours={PLUM} />);
     expect(getByText('Deposit words.')).toBeTruthy();
     expect(getAllByTestId('parlour-radio-filled', { includeHiddenElements: true })).toHaveLength(2);
   });
 
   it('reads in any colours they pick', () => {
-    for (const page of ['#45362F', '#EFE7DD', '#FFFFFF', '#141313', '#7A2B3A']) {
-      for (const accent of ['#E4CFB2', '#45362F', '#F2A7C3', '#FFFFFF', '#000000']) {
+    for (const page of ['#3A2433', '#45362F', '#EFE7DD', '#FFFFFF', '#141313', '#7A2B3A']) {
+      for (const accent of ['#E8C6D2', '#45362F', '#F2A7C3', '#FFFFFF', '#000000']) {
         const colours = parlourColours(accent, page);
         expect(contrastRatio(colours.ink, colours.panel)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(colours.soft, colours.panel)).toBeGreaterThanOrEqual(4.5);
@@ -127,11 +127,11 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
 
   it('ends with a thank-you, and their Instagram when they have one', () => {
     const onInstagram = jest.fn();
-    const { getByText, getByLabelText, queryByLabelText, rerender } = render(<ParlourThankYou handle="lashesbynia" colours={COCOA} onInstagram={onInstagram} />);
+    const { getByText, getByLabelText, queryByLabelText, rerender } = render(<ParlourThankYou handle="lashesbynia" colours={PLUM} onInstagram={onInstagram} />);
     expect(getByText('Thank you for choosing me')).toBeTruthy();
     fireEvent.press(getByLabelText('Instagram: @lashesbynia'));
     expect(onInstagram).toHaveBeenCalledTimes(1);
-    rerender(<ParlourThankYou handle="" colours={COCOA} onInstagram={onInstagram} />);
+    rerender(<ParlourThankYou handle="" colours={PLUM} onInstagram={onInstagram} />);
     expect(queryByLabelText(/Instagram/)).toBeNull();
   });
 });
