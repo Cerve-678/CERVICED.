@@ -5,7 +5,7 @@
 
 #generated
 
-**5774 functions** across **862 files**.
+**5768 functions** across **862 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -443,14 +443,14 @@
 - `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper
 - `StatementHero.tsx` — onLayout · **StatementAbout** · **statementArtistTitle** · **StatementHero** · **statementName** · **statementNameSize** · **statementTagline** · **StatementTitle** · upper
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
-- `StickerHero.tsx` — copy · **DieCut** · edgeDistances · inkOn · onLayout · ring · **stickerColours** · **StickerHero** · **StickerPolicies**
+- `StickerPolicies.tsx` — inkOn · **stickerColours** · **StickerPolicies**
 - `StudioHero.tsx` — push · **studioHeadline** · **StudioHero** · **studioWordmark**
 - `TonalHero.tsx` — fitSize · go · kickerWords · lower · onGiantLayout · onLayout · restingIndex · **TonalAbout** · **TonalCard** · **tonalCategoryWord** · **tonalColours** · **TonalDots** · **tonalFirstName** · **TonalFoot** · **tonalGiantType** · **tonalHeadline** · **TonalHero** · **TonalLooks** · **TonalPill** · **TonalTitle** · TonalTopPhotos
 - `TornHero.tsx` — next · TEAR_POINTS · **tornBand** · **TornEdge** · **TornHero** · **tornNameLines**
 - `useGlazeNextFree.ts` — **forgetGlazeNextFree** · **glazeFeatured** · **glazeImageUri** · **glazeNextFree** · **glazeWhen** · **useGlazeNextFree**
 - `VelvetHero.tsx` — **curtainColours** · metalBase · **VelvetCurtain** · **VelvetHero** · **velvetLineWidth** · **velvetMetal** · **velvetMetalInk** · **velvetNameStops** · **VelvetSheen**
 - `ZebraHero.tsx` — inkOn · onLayout · Tag · **ZebraAbout** · **ZebraBoxes** · **zebraColours** · **zebraHeavySize** · **ZebraHero** · **ZebraHoursRun** · **zebraName** · **ZebraPrep** · **ZebraQuestions** · **zebraScriptSize** · **ZebraStripes** · **ZebraThankYou** · **ZebraTitle**
-- `ZineHero.tsx` — Arrow · dots · **Halftone** · **halftoneDots** · HeavyLines · inkOn · onLayout · Stars · **TornPaper** · **tornPoints** · wrap · **ZineAbout** · **zineColours** · **zineHeavyLines** · **ZineHero** · **ZineMarker** · **ZineNotes** · **ZinePanel** · **zineSecond** · **ZineTagMe** · **ZineTitle** · **zineTitleParts**
+- `ZineHero.tsx` — Arrow · dots · Halftone · **halftoneDots** · HeavyLines · inkOn · onLayout · Stars · **TornPaper** · **tornPoints** · wrap · **ZineAbout** · **zineColours** · **zineHeavyLines** · **ZineHero** · **ZineMarker** · **ZineNotes** · **ZinePanel** · **zineSecond** · **ZineTagMe** · **ZineTitle** · **zineTitleParts**
 
 ### `src/features/providers/listing-page/` (3)
 - `ListingMenuParts.tsx` — **AddOns** · **Kicker** · **ListingDetail** · **MenuSections** · **NoticeCard** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage** · SectionHeader · ServiceRow · **SpecialityRows**

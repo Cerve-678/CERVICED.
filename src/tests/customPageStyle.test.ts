@@ -503,23 +503,21 @@ describe('Spa\'s treatments as Custom\'s Table (owner, 2026-12-19)', () => {
   });
 });
 
-describe('the Sticker top and Numbered Stickers policies, Custom only (owner, 2026-12-19: "stick top for customd its deposit section")', () => {
-  it('the Sticker top is a wall of photos on a bare page, in the picked name font, and saves', () => {
-    const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'sticker');
-    const style = customPageStyle(choices);
-    expect(style).toMatchObject({ hero: 'dieCutTop', barePage: true, nameFontPickable: true });
-    expect(heroUsesBrandFont(style)).toBe(true);
-    expect(heroPhotoPickLimit(style)).toBe(6);
-    expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
-  });
-
-  it('Numbered Stickers lay the policies, deposit among them, on die-cut stickers, and save', () => {
+describe('Numbered Stickers policies, Custom only (owner, 2026-12-19: "its deposit section")', () => {
+  it('lay the policies, deposit among them, on die-cut stickers, and save', () => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'policies', 'dieCut');
     expect(customPageStyle(choices).policies).toBe('dieCutNumbered');
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });
 
-  it('belongs to no fixed page style', () => {
-    expect(PAGE_STYLES.some(style => style.hero === 'dieCutTop' || style.policies === 'dieCutNumbered')).toBe(false);
+  it('belong to no fixed page style', () => {
+    expect(PAGE_STYLES.some(style => style.policies === 'dieCutNumbered')).toBe(false);
+  });
+
+  it('reads a page saved with the Sticker top, since removed (owner, 2026-12-20), back as the look\'s own top', () => {
+    const saved = parseCustomChoices('plain~prata~jura~0~sticker~open~dieCut~list~plain');
+    expect(saved.top).toBe(DEFAULT_CUSTOM_CHOICES.top);
+    // The rest of what they picked stays.
+    expect(saved.policies).toBe('dieCut');
   });
 });

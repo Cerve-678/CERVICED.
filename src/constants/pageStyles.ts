@@ -408,7 +408,6 @@ export type PageHero =
   | 'signpostTop' // their photo across the page, the name over its foot in thin wide capitals, what they do split by bars, an area pill over the photo's edge (Signpost)
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
-  | 'dieCutTop' // a wall of their photos behind the name cut out as a die-cut sticker, "@handle xoxo", a white book now ringed in their colour, their cut-out in the corner (Custom's Sticker top)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)
@@ -1713,7 +1712,6 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
     case 'zineTop': return 1; // Zine's photo in the collage, when there's no cut-out
-    case 'dieCutTop': return 6; // Sticker's wall of photos (Custom)
     case 'tonalTop': return 4; // Tonal's photos, which take turns under its dots, and swipe
     case 'blushSlides': return 4; // Blush's slides, one photo each after the welcome and the name
     case 'bulletinTop': return 2; // Bulletin's photo, and the round one when there's no portrait
@@ -1760,7 +1758,6 @@ export function heroPhotoSlotAspect(hero: PageHero, index: number, count: number
     case 'afterDarkTop': return 390 / 400; // After Dark's photo across the top
     case 'pinstripeTop': return 390 / 340; // Pinstripe's photo behind the name
     case 'zineTop': return 220 / 330; // Zine's arch in the collage
-    case 'dieCutTop': return 130 / 186; // a tile of Sticker's wall (Custom)
     case 'tonalTop': return 358 / 300; // Tonal's photo card, a step in from the sides
     case 'blushSlides': return 1; // Blush's square photos
     case 'bulletinTop': return index === 0 ? 200 / 124 : 1; // Bulletin's photo beside the round one
