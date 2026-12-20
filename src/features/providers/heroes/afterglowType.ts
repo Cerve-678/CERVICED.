@@ -3,9 +3,8 @@
 // Afterglow's lettering, measured: how a name splits into its chunky part and
 // its handwriting, how big each is set at a width, and where the handwriting
 // crosses the chunky word's foot. The letter widths are the real advances of
-// League Spartan ExtraBold and Allura, read from the font files with
-// fontTools on 2026-12-19. (Allura took over from Sacramento the same day, at
-// the owner's pick.) Kept apart from AfterglowHero so tests can check the
+// League Spartan ExtraBold and Sacramento, read from the font files with
+// fontTools on 2026-12-19. Kept apart from AfterglowHero so tests can check the
 // sums without drawing anything.
 
 const HEAVY_ADVANCE: Readonly<Record<string, number>> = {
@@ -18,12 +17,12 @@ const HEAVY_ADVANCE: Readonly<Record<string, number>> = {
 };
 
 const SCRIPT_ADVANCE: Readonly<Record<string, number>> = {
-  a: 0.453, b: 0.382, c: 0.312, d: 0.374, e: 0.319, f: 0.285, g: 0.415, h: 0.455, i: 0.226, j: 0.215, k: 0.344, l: 0.234, m: 0.583,
-  n: 0.404, o: 0.347, p: 0.369, q: 0.457, r: 0.314, s: 0.296, t: 0.226, u: 0.444, v: 0.314, w: 0.549, x: 0.409, y: 0.415, z: 0.421,
-  A: 0.847, B: 0.653, C: 0.534, D: 0.868, E: 0.716, F: 0.529, G: 0.798, H: 0.75, I: 0.43, J: 0.573, K: 0.558, L: 0.412, M: 1.095,
-  N: 0.784, O: 0.705, P: 0.538, Q: 0.669, R: 0.538, S: 0.591, T: 0.336, U: 0.526, V: 0.613, W: 0.975, X: 0.679, Y: 0.526, Z: 0.523,
-  "0": 0.549, "1": 0.312, "2": 0.583, "3": 0.54, "4": 0.469, "5": 0.546, "6": 0.516, "7": 0.416, "8": 0.49, "9": 0.497,
-  " ": 0.219, "&": 0.697, "'": 0.145, ".": 0.181, "-": 0.376,
+  a: 0.344, b: 0.378, c: 0.286, d: 0.365, e: 0.255, f: 0.222, g: 0.304, h: 0.375, i: 0.21, j: 0.166, k: 0.349, l: 0.245, m: 0.639,
+  n: 0.445, o: 0.316, p: 0.353, q: 0.304, r: 0.303, s: 0.254, t: 0.233, u: 0.35, v: 0.331, w: 0.463, x: 0.368, y: 0.307, z: 0.359,
+  A: 1.057, B: 1.152, C: 0.849, D: 1.022, E: 0.829, F: 1.082, G: 0.867, H: 1.184, I: 0.635, J: 0.565, K: 1.154, L: 0.901, M: 1.329,
+  N: 1.128, O: 0.773, P: 0.934, Q: 0.854, R: 1.012, S: 0.821, T: 0.877, U: 0.993, V: 1.035, W: 1.392, X: 0.982, Y: 1.014, Z: 0.911,
+  "0": 0.769, "1": 0.33, "2": 0.792, "3": 0.599, "4": 0.801, "5": 0.647, "6": 0.722, "7": 0.646, "8": 0.657, "9": 0.722,
+  " ": 0.22, "&": 0.543, "'": 0.122, ".": 0.18, "-": 0.366,
 };
 
 /** A letter neither table has (an accented one, say): about a wide lowercase. */
@@ -38,10 +37,9 @@ export const AFTERGLOW_HEAVY_LINE = 0.95;
 /** The baseline's place in that line, from its top. */
 const HEAVY_BASELINE = 0.715;
 
-/** The handwriting's line: Allura stands 1.25 of its size (0.8 above its
- *  baseline, 0.45 below), and the line's spare room splits above and below. */
-export const AFTERGLOW_SCRIPT_LINE = 1.3;
-const SCRIPT_BASELINE = 0.8 + (AFTERGLOW_SCRIPT_LINE - 1.25) / 2;
+/** The handwriting's line: Sacramento stands 1.46 of its size. */
+export const AFTERGLOW_SCRIPT_LINE = 1.5;
+const SCRIPT_BASELINE = 0.95;
 
 export function afterglowHeavyWidth(text: string, size: number): number {
   const letters = [...text];
@@ -183,9 +181,7 @@ export function afterglowHeavyType(text: string, width: number): { lines: string
 /** The handwriting's size under a chunky word of `heavySize`. */
 export function afterglowScriptSize(text: string, heavySize: number, width: number): number {
   if (!text) return 0;
-  // Allura's small letters stand 0.30 of its size against Sacramento's 0.24,
-  // so it's set a little smaller to look the same size.
-  const wanted = Math.min(80, Math.max(46, Math.round(heavySize * 0.7)));
+  const wanted = Math.min(92, Math.max(54, Math.round(heavySize * 0.8)));
   return Math.max(22, Math.min(wanted, Math.floor(width / Math.max(0.2, afterglowScriptWidth(text, 1)))));
 }
 
@@ -195,8 +191,7 @@ const TALL = /[A-ZÀ-Þbdfhkl]/;
 
 /** The margins that put the handwriting's line across the chunky word's foot. */
 export function afterglowCross(text: string, heavySize: number, scriptSize: number): { marginTop: number; marginBottom: number } {
-  // Allura's tall letters reach 0.60 of its size, its small ones 0.30.
-  const drop = TALL.test(text) ? 0.39 : 0.41;
+  const drop = TALL.test(text) ? 0.49 : 0.35;
   const fromBaseline = (HEAVY_BASELINE - AFTERGLOW_HEAVY_LINE) * heavySize;
   return {
     marginTop: Math.round(fromBaseline + (drop - SCRIPT_BASELINE) * scriptSize),
