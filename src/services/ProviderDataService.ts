@@ -12,6 +12,8 @@ export type Provider = {
   /** How the provider framed their circle logo, when the row carried it. */
   logoFraming?: LogoFraming | null;
   location?: string;
+  rating?: number;
+  reviewCount?: number;
   // Min/max price across the provider's active services — populated
   // separately from the base provider row (see databaseService's
   // getProviderPriceRanges), since a provider can offer many services at

@@ -5,7 +5,7 @@
 
 #generated
 
-**5768 functions** across **861 files**.
+**5773 functions** across **862 files**.
 
 ### `src/components/` (36)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -664,11 +664,12 @@
 - `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
-### `src/services/becca/` (16)
+### `src/services/becca/` (17)
 - `aiRuntime.ts` — **configureBeccaAI** · **getBeccaAIInterpreter**
 - `askNormaliser.ts` — **normalizeAsk** · repairReschedule
 - `askPlace.ts` — **askedPlacePhrase** · escapeRegExp · named · **narrowToPlace** · **nearestToPlace** · **placeInAsk** · **placeInAskOrLocations** · **relationToPlace** · sentenceCase
 - `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
+- `compareProviders.ts` — **compareProviders** · **comparisonIntent** · **providerList** · score · summary
 - `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
 - `entityResolver.ts` — byName · compactName · **containsPhrase** · dateEntity · day · label · lookupProviderByName · money · **nameInAsk** · nearestProviderNames · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveMoney** · **resolveProvider** · **resolveService** · resolveServiceFromMenus · **resolveTimeOfDay** · single
 - `listingMatches.ts` — **listingsFor**

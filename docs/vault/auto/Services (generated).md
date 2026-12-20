@@ -5,7 +5,7 @@
 
 #generated
 
-**77 service modules.** Curated overview: [[Services]].
+**78 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -48,6 +48,9 @@ _no named exports_
 
 ### `src/services/becca/clientNavigation.ts`
 `clientDestination` · `isClientNavigationAsk`
+
+### `src/services/becca/compareProviders.ts`
+`compareProviders` · `comparisonIntent` · `providerList`
 
 ### `src/services/becca/engine.ts`
 `chooseLayout` · `confirmToken` · `converse` · `isConfirmToken` · `respond`
