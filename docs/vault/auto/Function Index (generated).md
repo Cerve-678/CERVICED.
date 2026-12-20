@@ -5,7 +5,7 @@
 
 #generated
 
-**5861 functions** across **876 files**.
+**5863 functions** across **876 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -448,7 +448,7 @@
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
 - `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **reelScriptType** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · solid · Sprockets
-- `scriptRoom.ts` — edgeValue · **scriptLineLift** · **scriptRoom** · scriptSlack · **withScriptRoom**
+- `scriptRoom.ts` — edgeValue · **scriptLineLift** · **scriptRoom** · scriptSlack · **withScriptRoom** · **withScriptRoomOnLine**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SignpostHero.tsx` — fit · inkOn · onLayout · **SignpostAbout** · **signpostColours** · **SignpostHero** · **SignpostLine** · **signpostNameLines** · **SignpostPolicies** · **signpostSub** · **SignpostTitle**
 - `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper

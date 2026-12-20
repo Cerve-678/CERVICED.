@@ -33,7 +33,7 @@ import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/provid
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { withScriptRoom } from "./scriptRoom";
+import { withScriptRoom, withScriptRoomOnLine } from "./scriptRoom";
 
 export const AFTER_DARK_SERIF = "CormorantGaramond-Light";
 // Mea Culpa, for its big looping capitals (owner, 2026-12-20; it was Allura).
@@ -321,7 +321,7 @@ export function AfterDarkTitle({
         <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }]}>{small ? serif : serif.toUpperCase()}</Text>
       ) : null}
       {script ? (
-        <Text style={withScriptRoom([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
+        <Text style={withScriptRoomOnLine([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
       ) : null}
     </View>
   );
