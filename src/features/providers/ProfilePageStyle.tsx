@@ -55,6 +55,7 @@ import { PlushCells, PlushTitle, plushColours } from "./heroes/PlushHero";
 import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
+import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { StickerPolicies, stickerColours } from "./heroes/StickerPolicies";
@@ -811,6 +812,9 @@ export function PageSectionHeading({
     case "zineCaps":
       // Zine: heavy capitals, the last word in their colour.
       return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(palette.accent, palette.background)} />;
+    case "parlourCaps":
+      // Parlour: tall light capitals on the left.
+      return <ParlourTitle section={section} custom={custom} title={title} colours={parlourColours(palette.accent, palette.background)} />;
     case "pinstripePair":
       // Pinstripe: thin serif capitals with a signature script beside them, never crossing.
       return <PinstripeTitle section={section} custom={custom} title={title} colours={pinstripeColours(palette.accent, palette.background)} />;
@@ -1295,6 +1299,8 @@ interface PageSectionProps {
 export function showsDividerAbove(palette: PageStylePalette, section: PageSectionKey): boolean {
   const pageStyle = palette.pageStyle;
   if (!pageStyle?.divider) return false;
+  // Parlour: its top runs into the sections on one panel, so the first has a line above it too.
+  if (pageStyle.parlourPage) return true;
   const place = slotOf(palette, section);
   if (place === "about") return !!pageStyle.portfolioFirst;
   if (place === "portfolio") return !pageStyle.portfolioFirst;
@@ -2158,6 +2164,10 @@ export function serviceCardSurface(
     // Zine: no box of its own; the torn paper strip is drawn inside the card.
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 0, borderRadius: 0, marginBottom: 14, elevation: 0 };
   }
+  if (style.serviceLayout === "parlourRadios") {
+    // Parlour: rows straight on the panel, as on a form.
+    return { ...flat, backgroundColor: "transparent", borderRadius: 0, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "pinstripeRows") {
     // Pinstripe: an outlined box a shade paler than the page.
     const pin = pinstripeColours(colours.accent, colours.sheet);
@@ -2569,7 +2579,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2694,6 +2704,11 @@ function PolicyRowsLayout({
   if (layout === "zineNotes") {
     // Zine: notes two across, outlined and taped on.
     return <ZineNotes rows={rows} colours={zineColours(palette.accent, palette.background)} />;
+  }
+
+  if (layout === "parlourRadios") {
+    // Parlour: each beside a filled round button, as on a filled-in form.
+    return <ParlourPolicies rows={rows} colours={parlourColours(palette.accent, palette.background)} />;
   }
 
   if (layout === "pinstripeBoxes") {

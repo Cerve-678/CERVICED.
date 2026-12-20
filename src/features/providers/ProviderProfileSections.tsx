@@ -62,6 +62,7 @@ import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
+import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { PinstripeBand, PinstripeBox, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZINE_PAPER_INK, ZinePanel, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { ReelBox, ReelContactLine, ReelStrip, ReelTitle, reelColours } from "./heroes/ReelHero";
@@ -147,14 +148,16 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
   const palette = usePourPalette(rawPalette, "reviews");
   const ink = sectionInk(palette);
   // Desktop: the reviews read like a chat, each name lowercase in the accent.
+  // Parlour: in the form's own serif.
+  const parlour = !!palette.pageStyle?.parlourPage;
   const chat = palette.pageStyle?.cards === "window";
   return (
     <PageSection section="reviews" palette={palette}>
       {loading && reviews.length === 0 ? (
-        <Text style={[styles.bodyText, { color: ink.sub }]}>{tr('discover.profile.loadingReviews')}</Text>
+        <Text style={[styles.bodyText, { color: ink.sub }, parlour && styles.parlourWords]}>{tr('discover.profile.loadingReviews')}</Text>
       ) : null}
       {!loading && reviews.length === 0 ? (
-        <Text style={[styles.bodyText, { color: ink.sub }]}>{tr('discover.profile.noReviews')}</Text>
+        <Text style={[styles.bodyText, { color: ink.sub }, parlour && styles.parlourWords]}>{tr('discover.profile.noReviews')}</Text>
       ) : null}
       {reviews.slice(0, 5).map(review => (
         <View key={review.id} style={[styles.review, { borderBottomColor: ink.separator }]}>
@@ -173,7 +176,7 @@ export const ProviderReviewPreviewSection = React.memo(function ProviderReviewPr
             <Text style={[styles.reviewDate, { color: ink.sub }]}>{review.date}</Text>
           </View>
           {review.comment ? (
-            <Text style={[styles.bodyText, { color: ink.sub }]}>{review.comment}</Text>
+            <Text style={[styles.bodyText, { color: ink.sub }, parlour && styles.parlourWords]}>{review.comment}</Text>
           ) : null}
         </View>
       ))}
@@ -1197,6 +1200,65 @@ export const ProviderPinstripeHoursContact = React.memo(function ProviderPinstri
 });
 
 /**
+ * Parlour (owner, 2026-12-20): "Hours" and "Find me" as two columns on the
+ * panel, under one hairline. With no hours set the contact takes the row.
+ */
+export const ProviderParlourHoursContact = React.memo(function ProviderParlourHoursContact({
+  contact,
+  openingHours,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const colours = parlourColours(palette.accent, palette.background);
+  const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
+  const way = (key: string, text: string, label: string, onPress?: () => void) => {
+    const body = <Text style={[styles.parlourLine, { color: colours.ink }]}>{text}</Text>;
+    return onPress ? (
+      <TouchableOpacity key={key} onPress={onPress} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8 }} accessibilityRole="link" accessibilityLabel={`${label}: ${text}`}>{body}</TouchableOpacity>
+    ) : <View key={key}>{body}</View>;
+  };
+  return (
+    <View>
+      {palette.pageStyle?.divider ? <SectionDivider divider={palette.pageStyle.divider} accent={colours.accent} /> : null}
+      <View style={styles.parlourDuo}>
+        {runs.length > 0 ? (
+          <View style={styles.parlourColumn}>
+            <ParlourTitle section="hours" custom={ownSectionTitle(palette.sectionTitles, "hours")} title={sectionLabel(palette.sectionTitles, "hours")} colours={colours} small />
+            {runs.map(run => (
+              <View key={run.label}>
+                <Text style={[styles.parlourLine, styles.parlourDays, { color: colours.soft }]}>{run.label}</Text>
+                <Text style={[styles.parlourLine, { color: colours.ink }]}>{run.isOpen && run.hours ? run.hours : tr('discover.profile.closed')}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        <View style={styles.parlourColumn}>
+          <ParlourTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
+          {contactRowsOf(contact).map(row => way(
+            row.kind,
+            contactLineText(row),
+            row.label,
+            row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+          ))}
+          {way("message", tr('discover.page.hereInTheApp'), tr('discover.page.messageLabel'), onGetInTouch)}
+        </View>
+      </View>
+    </View>
+  );
+});
+
+/**
  * Zine (owner, 2026-12-19): "Opening Hours" and "Find me" side by side on a
  * torn panel of newsprint. With no hours set the contact takes the panel.
  */
@@ -1650,6 +1712,8 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
   const ink = sectionInk(palette);
   // Glaze: in its own thin letters, as every other line on its page is.
   const glaze = !!palette.pageStyle?.glazePage;
+  // Parlour: in the form's own serif.
+  const parlour = !!palette.pageStyle?.parlourPage;
   if (groups.length === 0 && !qualifications && !goodToKnow && !howToGetThere && venueItems.length === 0) return null;
   if (palette.pageStyle?.pinstripePage) {
     // Pinstripe: a band of their colour, each line centred in italic.
@@ -1675,11 +1739,11 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
         <BulletinFacts groups={groups} ink={ink.text} sub={ink.sub} page={isSolidHex(palette.background) ? palette.background : "#FFFFFF"} />
       ) : groups.map((group, index) => (
         <View key={group.label} style={[styles.infoBlock, index === 0 && styles.infoBlockFirst]}>
-          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{group.label}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel, parlour && styles.parlourLabel]}>{group.label}</Text>
           <View style={styles.chipRow}>
             {group.chips.map(chip => (
               <View key={chip} style={[styles.chip, { borderColor: `${palette.accent}55`, backgroundColor: `${palette.accent}18` }]}>
-                <Text style={[styles.chipText, { color: ink.text }, glaze && styles.glazeInfoText]}>{chip}</Text>
+                <Text style={[styles.chipText, { color: ink.text }, glaze && styles.glazeInfoText, parlour && styles.parlourLine]}>{chip}</Text>
               </View>
             ))}
           </View>
@@ -1687,25 +1751,25 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
       ))}
       {qualifications ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.qualifications')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{qualifications}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel, parlour && styles.parlourLabel]}>{tr('discover.profile.qualifications')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText, parlour && styles.parlourWords]}>{qualifications}</Text>
         </View>
       ) : null}
       {goodToKnow ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.goodToKnow')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{goodToKnow}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel, parlour && styles.parlourLabel]}>{tr('discover.profile.goodToKnow')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText, parlour && styles.parlourWords]}>{goodToKnow}</Text>
         </View>
       ) : null}
       {howToGetThere ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.howToGetThere')}</Text>
-          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText]}>{howToGetThere}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel, parlour && styles.parlourLabel]}>{tr('discover.profile.howToGetThere')}</Text>
+          <Text style={[styles.infoText, { color: ink.text }, glaze && styles.glazeInfoText, parlour && styles.parlourWords]}>{howToGetThere}</Text>
         </View>
       ) : null}
       {venueItems.length > 0 ? (
         <View style={styles.infoBlock}>
-          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel]}>{tr('discover.profile.venue')}</Text>
+          <Text style={[styles.infoLabel, { color: ink.sub }, glaze && styles.glazeInfoLabel, parlour && styles.parlourLabel]}>{tr('discover.profile.venue')}</Text>
           <FlatList
             data={venueItems}
             horizontal
@@ -1738,7 +1802,7 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
  *  capitals; anything else, and every other style, is the text as written. */
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
-  if (!items) return <Text style={[styles.infoText, { color: ink.text }]}>{text}</Text>;
+  if (!items) return <Text style={[styles.infoText, { color: ink.text }, palette.pageStyle?.parlourPage && styles.parlourWords]}>{text}</Text>;
   if (palette.pageStyle?.zebraPage) {
     // Zebra: outlined boxes two across, the words centred.
     return <ZebraPrep items={items} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
@@ -1823,15 +1887,15 @@ export const ProviderOwnSections = React.memo(function ProviderOwnSections({
                 key={`${index}-${item.question}`}
                 style={[styles.faqItem, index > 0 && [styles.faqItemNext, { borderTopColor: ink.separator }]]}
               >
-                <Text style={[styles.faqQuestion, { color: ink.text }]}>{item.question}</Text>
-                <Text style={[styles.infoText, { color: ink.sub }]}>{item.answer}</Text>
+                <Text style={[styles.faqQuestion, { color: ink.text }, own.pageStyle?.parlourPage && styles.parlourQuestion]}>{item.question}</Text>
+                <Text style={[styles.infoText, { color: ink.sub }, own.pageStyle?.parlourPage && styles.parlourAnswer]}>{item.answer}</Text>
               </View>
             ))
           ) : (
             <OwnSectionText text={sections[kind] ?? ""} palette={own} ink={ink} />
           )}
           {ownSectionByline(kind, providerName) ? (
-            <Text style={[styles.ownByline, { color: ink.sub }]}>{ownSectionByline(kind, providerName)}</Text>
+            <Text style={[styles.ownByline, { color: ink.sub }, own.pageStyle?.parlourPage && styles.parlourLabel]}>{ownSectionByline(kind, providerName)}</Text>
           ) : null}
         </PageSection>
       );
@@ -1959,6 +2023,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const cardPrints = palette.pageStyle?.photoLayout === "cardPrints";
   // Planner, and Custom's Paper Clips: two across with room round them, a silver paperclip on each.
   const paperClips = palette.pageStyle?.photoLayout === "paperClips";
+  // Parlour: two across as plain squares with a fine edge.
+  const squares = palette.pageStyle?.photoLayout === "squares";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";
@@ -2276,6 +2342,22 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             </View>
           ) : null}
         </View>
+      ) : squares ? (
+        <View style={styles.squareGrid}>
+          {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={[styles.squareTile, { backgroundColor: palette.separator, borderColor: pageInk.separator }]}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
+            >
+              <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+            </TouchableOpacity>
+          ))}
+        </View>
       ) : paperClips ? (
         <View style={styles.paperClipGrid}>
           {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
@@ -2518,6 +2600,16 @@ const styles = StyleSheet.create({
   glamPill: { alignSelf: "stretch", borderRadius: 999, paddingVertical: 6, paddingHorizontal: 10, alignItems: "center" },
   glamPillText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 0.4 },
   glamBar: { marginTop: 26 },
+  parlourDuo: { flexDirection: "row", gap: 16, marginBottom: 26 },
+  parlourColumn: { flex: 1, minWidth: 0, gap: 6 },
+  parlourLine: { fontFamily: PARLOUR_BODY, fontSize: 14, lineHeight: 21 },
+  parlourDays: { fontFamily: PARLOUR_ITALIC },
+  parlourWords: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 16, lineHeight: 24 },
+  parlourQuestion: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 18, lineHeight: 26 },
+  parlourAnswer: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 16, lineHeight: 24 },
+  parlourLabel: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 14, lineHeight: 20, textTransform: "none", letterSpacing: 0 },
+  squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  squareTile: { width: "48.8%", aspectRatio: 1, borderWidth: 1 },
   zineDuo: { flexDirection: "row", gap: 18 },
   zineColumn: { flex: 1, minWidth: 0, gap: 4 },
   zineLine: { fontFamily: "Jost-Regular", fontSize: 13, lineHeight: 19, color: ZINE_PAPER_INK },
