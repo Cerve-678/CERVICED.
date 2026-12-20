@@ -243,6 +243,8 @@ export const discover = {
   "discover.profile.ownCantSave": "You can't add your own profile to Your Providers.",
   "discover.profile.ownContact": "These are your own contact details — this is what a client taps to reach you.",
   "discover.profile.ownCantBook": "You can't book yourself.",
+  "discover.profile.previewEndTitle": "That's what your clients see",
+  "discover.profile.previewEnd": "Next, they pay in their cart. Nothing was booked: this is your preview.",
   "discover.profile.bookmarkFailed": "Failed to update bookmark",
   "discover.profile.waitlistSaveFailed": "Couldn't save — check your connection and try again.",
   "discover.profile.waitlistLeaveFailed": "Could not leave waitlist.",

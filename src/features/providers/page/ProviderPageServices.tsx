@@ -328,9 +328,10 @@ export interface ProviderPageServicesProps {
   /** The provider hasn't finished setting up payments, so there's no Book
    *  yet: says booking opens soon in its place. */
   onlineBookingPending?: boolean;
-  /** The owner's logo preview: the Book and waitlist buttons show, but the
-   *  page is only for looking at, so they don't respond (user, 2026-11-23). */
-  bookDisplayOnly?: boolean;
+  /** The owner's logo preview. Book always opens the booking sheet, even on a
+   *  service that reads Fully Booked, so they can see it as a client does
+   *  (user, 2026-12-20). The waitlist button only shows: joining is real. */
+  ownerPreview?: boolean;
   takingBookings: boolean;
   /** service.dbId → nothing bookable anywhere in the booking window. */
   serviceFullyBooked: Record<string, boolean>;
@@ -377,7 +378,7 @@ function ProviderPageServicesInner({
   onOpenImages,
   canBook,
   onlineBookingPending = false,
-  bookDisplayOnly = false,
+  ownerPreview = false,
   takingBookings,
   serviceFullyBooked,
   serviceNearTermAvailability,
@@ -1200,7 +1201,7 @@ function ProviderPageServicesInner({
 
                     return (
                       <TouchableOpacity
-                        disabled={fullyBooked || bookDisplayOnly}
+                        disabled={fullyBooked && !ownerPreview}
                         style={[
                           styles.bookButton,
                           squareButtons && styles.squareButton,
@@ -1254,7 +1255,7 @@ function ProviderPageServicesInner({
                           runAction(() => onBook(service));
                         }}
                         activeOpacity={0.8}
-                        accessibilityState={{ disabled: fullyBooked }}
+                        accessibilityState={{ disabled: fullyBooked && !ownerPreview }}
                         accessibilityRole={glazePlusButtons || zebraArrowButtons ? "button" : undefined}
                         accessibilityLabel={(glazePlusButtons || zebraArrowButtons) && !fullyBooked ? `${tr('discover.page.book')} ${service.name}, £${service.price}` : undefined}
                       >
@@ -1425,7 +1426,7 @@ function ProviderPageServicesInner({
                         onPress={() => {
                           runAction(() => onJoinWaitlist(service));
                         }}
-                        disabled={bookDisplayOnly}
+                        disabled={ownerPreview}
                         activeOpacity={0.7}
                       >
                         <Text
