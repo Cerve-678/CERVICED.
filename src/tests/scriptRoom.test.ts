@@ -130,7 +130,7 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
         // A script word inside a longer line takes no padding, so it is left to its line.
         if (/\bstyle=\{\w+\.(?:studioScript|script)\}/.test(tag) && file !== 'ProfilePageStyle.tsx') continue;
         const usesScript = [...keys].some(key => new RegExp(`\\b${key.replace('.', '\\.')}\\b`).test(tag)) || scriptFace.test(tag);
-        if (usesScript) expect(`${file}: ${tag}`).toContain('withScriptRoom(');
+        if (usesScript) expect(`${file}: ${tag}`).toMatch(/withScriptRoom(?:OnLine)?\(/);
       }
     }
     // Every Maison title in the picked font too, on the page and in its menu.

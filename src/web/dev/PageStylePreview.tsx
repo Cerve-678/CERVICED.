@@ -169,7 +169,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
           {palette.pageStyle.curtainPage ? <VelvetCurtain heroColour={palette.pageStyle.barePage ? palette.OP.bg : provider.hasCustomGradient ? provider.gradient[0] ?? palette.baseTheme.hero : palette.baseTheme.hero} /> : null}
           {palette.pageStyle.satinPage ? <SpotlightSatin colour={palette.OP.bg} /> : null}
           <ScrollView style={styles.flex}>
-            <ProfileHeroPageMotion colors={heroColours} motion={motion} ground={sheetTop} barePage={!!palette.pageStyle.barePage} pageColour={palette.OP.bg} />
+            <ProfileHeroPageMotion colors={heroColours} contentArea={palette.baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!palette.pageStyle.barePage} pageColour={palette.OP.bg} />
             <ProviderPageHero
               provider={provider}
               palette={palette}
@@ -188,7 +188,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
               onOpenLinkOnlyBooking={noop}
               onRecordStat={noop}
             />
-            <ProfileHeroFrontMotion colors={heroColours} motion={motion} ground={sheetTop} pageColour={palette.pageStyle.barePage ? palette.OP.bg : undefined} />
+            <ProfileHeroFrontMotion colors={heroColours} contentArea={palette.baseTheme.bg} motion={motion} ground={sheetTop} pageColour={palette.pageStyle.barePage ? palette.OP.bg : undefined} />
             <ProviderPageSheet
               onTopMeasured={onSheetTop}
               provider={provider}

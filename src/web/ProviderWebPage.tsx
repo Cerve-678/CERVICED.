@@ -511,6 +511,7 @@ function ProviderWebPageContent({
             {provider.backgroundImage ? null : (
               <ProfileHeroPageMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
+                contentArea={palette.baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 barePage={!!pageStyle.barePage}
@@ -551,6 +552,7 @@ function ProviderWebPageContent({
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg]}
+                contentArea={palette.baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 pageColour={pageStyle.barePage ? palette.OP.bg : undefined}

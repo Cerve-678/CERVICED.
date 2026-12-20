@@ -45,6 +45,8 @@ export function sheetInitialFrom(result: BookingSheetResult): NonNullable<Bookin
     notes: result.notes,
     isDepositOnly: result.isDepositOnly,
     emergencyRequest: result.emergencyRequest,
+    // The answers to the provider's before-booking questions, shown again.
+    ...(result.beforeBooking ? { beforeBooking: result.beforeBooking } : {}),
   };
 }
 

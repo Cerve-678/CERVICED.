@@ -523,12 +523,15 @@ export type Database = {
       booking_intake_forms: {
         Row: {
           answers: Json | null
+          answers_consent_at: string | null
+          asked_before_booking: boolean
           booking_id: string
           client_signature: string | null
           client_user_id: string
           completed_at: string | null
           created_at: string | null
           due_at: string | null
+          emailed_at: string | null
           id: string
           library_form_id: string | null
           provider_id: string
@@ -541,12 +544,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           answers?: Json | null
+          answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id: string
           client_signature?: string | null
           client_user_id: string
           completed_at?: string | null
           created_at?: string | null
           due_at?: string | null
+          emailed_at?: string | null
           id?: string
           library_form_id?: string | null
           provider_id: string
@@ -558,12 +564,15 @@ export type Database = {
         }
         Update: {
           answers?: Json | null
+          answers_consent_at?: string | null
+          asked_before_booking?: boolean
           booking_id?: string
           client_signature?: string | null
           client_user_id?: string
           completed_at?: string | null
           created_at?: string | null
           due_at?: string | null
+          emailed_at?: string | null
           id?: string
           library_form_id?: string | null
           provider_id?: string
@@ -3617,6 +3626,7 @@ export type Database = {
       }
       provider_form_library: {
         Row: {
+          ask_before_booking: boolean
           auto_send: boolean
           created_at: string | null
           deadline_hours: number | null
@@ -3632,6 +3642,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -3646,6 +3657,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          ask_before_booking?: boolean
           auto_send?: boolean
           created_at?: string | null
           deadline_hours?: number | null
@@ -4545,6 +4557,7 @@ export type Database = {
           user_id: string | null
           vegan_cruelty_free: boolean
           walk_ins_welcome: boolean
+          went_live_at: string | null
           website: string | null
           whatsapp_number: string | null
           years_experience: number | null
@@ -4657,6 +4670,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -4768,6 +4782,7 @@ export type Database = {
           user_id?: string | null
           vegan_cruelty_free?: boolean
           walk_ins_welcome?: boolean
+          went_live_at?: string | null
           website?: string | null
           whatsapp_number?: string | null
           years_experience?: number | null
@@ -6168,6 +6183,10 @@ export type Database = {
         }[]
       }
       admin_listing_nudges: { Args: { p_limit?: number | null }; Returns: Json }
+      admin_live: {
+        Args: { p_days?: number | null; p_limit?: number | null }
+        Returns: Json
+      }
       admin_money_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_retry_payout: { Args: { p_payout_id: string | null }; Returns: undefined }
       admin_set_directory_listing_visibility: {
@@ -6513,6 +6532,16 @@ export type Database = {
           phone: string
           preferred_contact_methods: string[]
           whatsapp_number: string
+        }[]
+      }
+      get_before_booking_forms: {
+        Args: { p_provider_ids: string[] }
+        Returns: {
+          id: string
+          provider_id: string
+          questions: Json
+          service_names: string[]
+          title: string
         }[]
       }
       get_booking_loyalty: {
@@ -7398,6 +7427,16 @@ export type Database = {
         Args: { p_entry_id?: string | null; p_slot_id: string | null }
         Returns: undefined
       }
+      provider_offer_reschedule_outside_hours: {
+        Args: {
+          p_answering_request: boolean | null
+          p_booking_id: string | null
+          p_cancel_if_declined: boolean | null
+          p_note: string | null
+          p_slots: Json | null
+        }
+        Returns: undefined
+      }
       provider_offer_waitlist_slot: {
         Args: {
           p_booking_date: string | null
@@ -7625,6 +7664,14 @@ export type Database = {
         Args: { p_provider_id: string; p_service: Json }
         Returns: string
       }
+      save_before_booking_answers: {
+        Args: {
+          p_answers: Json
+          p_checkout_batch_id: string
+          p_consent: boolean
+        }
+        Returns: undefined
+      }
       save_my_client_note: {
         Args: { p_client_id: string | null; p_note: string | null }
         Returns: string
@@ -7818,6 +7865,15 @@ export type Database = {
           p_limit: number | null
           p_user: string | null
           p_window: string | null
+        }
+        Returns: undefined
+      }
+      submit_intake_form: {
+        Args: {
+          p_answers: Json | null
+          p_consent: boolean | null
+          p_form_id: string | null
+          p_signature: string | null
         }
         Returns: undefined
       }

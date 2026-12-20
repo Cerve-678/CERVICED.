@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { getPageStyle } from '../constants/pageStyles';
 import ProviderThemePicker, { type ThemeSelection } from '../features/providers/ProviderThemePicker';
 
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
@@ -17,7 +18,7 @@ const custom: ThemeSelection = {
 // The app root has a GestureHandlerRootView; the colour square needs one here too.
 const renderPicker = (ui: React.ReactElement) => render(<GestureHandlerRootView>{ui}</GestureHandlerRootView>);
 
-const colours = { textColor: '#000', subColor: '#777', borderColor: '#ccc', sepColor: '#eee' };
+const colours = { textColor: '#000', subColor: '#777', borderColor: '#ccc', sepColor: '#eee', pageStyle: getPageStyle('classic') };
 
 describe('Branding → Custom colours', () => {
   it('sets whichever of the three colours is being edited from a photo swatch', () => {
@@ -53,6 +54,43 @@ describe('Branding → Custom colours', () => {
   it('hides the photo row when there are no photo colours and no way to choose one', () => {
     renderPicker(<ProviderThemePicker value={custom} onChange={jest.fn()} {...colours} />);
     expect(screen.queryByText('FROM YOUR PHOTOS')).toBeNull();
+  });
+});
+
+describe('Branding → Custom colours follow the page style', () => {
+  const tabs = () => ['Accent', 'Card', 'Backdrop', 'Content area'].filter(part => screen.queryByLabelText(`Edit ${part} colour`));
+
+  it('makes the content area any colour on a style that has one', () => {
+    const onChange = jest.fn();
+    renderPicker(<ProviderThemePicker value={custom} onChange={onChange} {...colours} photoColours={['#123456']} />);
+    expect(tabs()).toEqual(['Accent', 'Card', 'Backdrop', 'Content area']);
+    fireEvent.press(screen.getByLabelText('Edit Content area colour'));
+    fireEvent.press(screen.getByLabelText('Use #123456 from your photos'));
+    expect(onChange).toHaveBeenLastCalledWith({ ...custom, sheetColor: '#123456' });
+  });
+
+  it('drops the content area on a page without one, and keeps it in step with the page colour', () => {
+    const onChange = jest.fn();
+    renderPicker(<ProviderThemePicker value={custom} onChange={onChange} {...colours} pageStyle={getPageStyle('typeset')} photoColours={['#123456']} />);
+    expect(tabs()).toEqual(['Accent', 'Card', 'Backdrop']);
+    expect(screen.queryByText('CONTENT AREA')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Edit Backdrop colour'));
+    fireEvent.press(screen.getByLabelText('Use #123456 from your photos'));
+    expect(onChange).toHaveBeenLastCalledWith({ ...custom, customBackdrop: '#123456', sheetColor: '#123456' });
+  });
+
+  it('goes back to Accent when the style changes to one without the colour being edited', () => {
+    const onChange = jest.fn();
+    const picker = (key: 'classic' | 'typeset') => (
+      <GestureHandlerRootView>
+        <ProviderThemePicker value={custom} onChange={onChange} {...colours} pageStyle={getPageStyle(key)} photoColours={['#123456']} />
+      </GestureHandlerRootView>
+    );
+    const view = render(picker('classic'));
+    fireEvent.press(screen.getByLabelText('Edit Content area colour'));
+    view.rerender(picker('typeset'));
+    fireEvent.press(screen.getByLabelText('Use #123456 from your photos'));
+    expect(onChange).toHaveBeenLastCalledWith({ ...custom, customAccent: '#123456' });
   });
 });
 

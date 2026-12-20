@@ -43,6 +43,54 @@ describe('theme collections', () => {
     expect(resolveProviderTheme('greyblack').accent).toBe('#000000');
   });
 
+  it('puts Marigold & Black and Forest & Pink in Statement, and Cream & Teal in Atelier', () => {
+    const collectionOf = (key: string) => PROVIDER_THEMES.find(t => t.key === key)?.collection;
+    expect(collectionOf('marigoldblack')).toBe('statement');
+    expect(collectionOf('forestpink')).toBe('statement');
+    expect(collectionOf('creamteal')).toBe('atelier');
+  });
+
+  it('adds Periwinkle & Wine, Olive & Pink and Chocolate & Sky to the Palette Board on the owner\'s base colours', () => {
+    // Owner, 2026-12-20: the first colour of each pair is the base.
+    const base = (key: string) => PROVIDER_THEMES.find(t => t.key === key);
+    expect(base('periwinklewine')?.collection).toBe('board');
+    expect(base('periwinklewine')?.tokens.gradient[0]).toBe('#9FB1F5');
+    expect(resolveProviderTheme('periwinklewine').accent).toBe('#480B2D');
+    expect(base('olivepink')?.collection).toBe('board');
+    expect(base('olivepink')?.tokens.gradient[0]).toBe('#70794A');
+    expect(base('chocolatesky')?.collection).toBe('board');
+    expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
+    // Near the front of the board, so they show without swiping.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(2, 5).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
+  });
+
+  it('adds Vanilla Dust first on the Palette Board, cream as the base', () => {
+    // Owner, 2026-12-20: #FFF1EB and #FFCADA, cream as the base; the pink
+    // deepened so it reads as small text.
+    const theme = PROVIDER_THEMES.find(t => t.key === 'vanilladust');
+    expect(theme?.name).toBe('Vanilla Dust');
+    expect(theme?.collection).toBe('board');
+    expect(theme?.tokens.gradient[0]).toBe('#FFF1EB');
+    expect(resolveProviderTheme('vanilladust').accent).toBe('#CB4D73');
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[0]?.key).toBe('vanilladust');
+  });
+
+  it('adds Lime & Plum on the Palette Board, lime as the base', () => {
+    // Owner, 2026-12-20: #E8F9A2 and #5F0032, lime as the base.
+    const theme = PROVIDER_THEMES.find(t => t.key === 'limeplum');
+    expect(theme?.collection).toBe('board');
+    expect(theme?.tokens.gradient[0]).toBe('#E8F9A2');
+    expect(resolveProviderTheme('limeplum').accent).toBe('#5F0032');
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[1]?.key).toBe('limeplum');
+  });
+
+  it('has Forest & Pink fourth in Statement and Matcha & Ink last', () => {
+    // Owner, 2026-12-20: the two swapped places.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'statement').map(t => t.key)).toEqual([
+      'cobaltblush', 'cherrycocoa', 'cocoapink', 'forestpink', 'tangerinenavy', 'royalyellow', 'violetlime', 'marigoldblack', 'matchaink',
+    ]);
+  });
+
   it('puts every set in a collection the picker lists, with a content area that exists', () => {
     const collections = new Set(THEME_COLLECTIONS.map(c => c.key));
     const sheets = new Set(SHEET_OPTIONS.map(o => o.key));
@@ -68,11 +116,15 @@ describe('theme collections', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
     // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
-    expect(picked).toHaveLength(54);
+    // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20, then
+    // Periwinkle & Wine, Olive & Pink and Chocolate & Sky the same day, then
+    // Lime & Plum and Vanilla Dust.
+    expect(picked).toHaveLength(62);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
       'Royal Blue & Yellow', 'Violet & Lime',
+      'Marigold & Black', 'Forest & Pink', 'Cream & Teal',
     ]));
     const second = PROVIDER_THEMES.filter(t => t.collection === 'clean' || t.collection === 'gilded').map(t => t.name);
     expect(second).toEqual([
@@ -118,8 +170,11 @@ describe('theme collections', () => {
   });
 
   it('keeps the palette-board and Quiet Luxury sets (2026-12-01) readable on their hero and content area', () => {
-    const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe');
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(9);
+    // With the three pairs of 2026-12-20, which sit in Statement and Atelier,
+    // and the three after them, which stay on the board.
+    const added = ['marigoldblack', 'forestpink', 'creamteal'];
+    const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(14);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;

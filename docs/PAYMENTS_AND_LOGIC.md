@@ -460,6 +460,22 @@ booking. *Live since 16 November (`20261113210000`); the app part needs a new
 build. Before that the old path booked waitlist slots with £0 paid, though none
 ever was.*
 
+**Questions asked before booking.** When the provider asks questions before
+booking a service ("Are you pregnant?"), the client answers them in the booking
+sheet before any hold. Straight after `prepare_checkout` holds the time, the
+app and the website call `save_before_booking_answers`, which re-reads the
+provider's live questions, refuses an answer that means the treatment can't go
+ahead or a question left unanswered, needs the consent tick, and writes the
+answers onto the held booking. If it refuses, the app lets the hold go
+(`cancel_checkout`) and nothing is charged. Payment can't start before it,
+because the payment sheet only opens after it. `create-payment-intent` checks
+it too: a held booking whose provider asks questions before booking needs saved
+answers to every form that covers it, or the payment isn't started
+(`before_booking_answers_required`, 409), so going around the app can't skip
+them. Answers on a hold that lapses unpaid are deleted with it (owner,
+2026-12-20). *Migration `20261220200000` applied live 2026-12-20; app side
+merged in #1344; the payment check is on `feat/before-you-book-owner-calls`.*
+
 **Booking on the website (cerviced.co/@handle).** A client without the app
 books through the same server path: one service per checkout, signed in with an
 email code (a real CERVICED account), the same single policies tick

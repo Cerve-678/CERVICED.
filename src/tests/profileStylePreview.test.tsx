@@ -436,7 +436,7 @@ describe('the portfolio and pinned bar, as on the profile', () => {
   // at 0, and ignores their aspectRatio: the arches drew 0pt tall and the
   // portfolio vanished (the browser sizes them either way). The row must not
   // stretch them.
-  it.each(['posy', 'retreat', 'storefront'] as const)('keeps %s\'s arched photos from collapsing on a phone', key => {
+  it.each(['posy', 'retreat', 'storefront', 'parlour'] as const)('keeps %s\'s portfolio photos from collapsing on a phone', key => {
     renderPreview(key);
     const tile = screen.getAllByLabelText(/^Portfolio photo/)[0]!;
     expect(StyleSheet.flatten(tile.props['style']).aspectRatio).toBeGreaterThan(0);

@@ -10,28 +10,32 @@ import {
   isDarkColor,
 } from '../../constants/providerThemes';
 import ColourWheelPicker from './ColourWheelPicker';
+import { colourPartsFor, type ColourPart } from './colourParts';
+import type { PageStyle } from '../../constants/pageStyles';
+import type { TranslationKey } from '../../i18n/types';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 
-// The three colours Custom builds a set from, in the order they're offered.
-type CustomPart = 'accent' | 'card' | 'backdrop';
-const CUSTOM_PARTS: { key: CustomPart; label: string }[] = [
-  { key: 'accent', get label() { return tr('providerProfile.ui.accent'); } },
-  { key: 'card', get label() { return tr('providerProfile.opt.pay.card'); } },
-  { key: 'backdrop', get label() { return tr('providerProfile.ui.backdrop'); } },
-];
+const PART_LABELS: Readonly<Record<ColourPart, TranslationKey>> = {
+  accent: 'providerProfile.ui.accent',
+  card: 'providerProfile.opt.pay.card',
+  backdrop: 'providerProfile.ui.backdrop',
+  sheet: 'providerProfile.ui.contentArea',
+};
 
 export interface ThemeSelection {
   themeChoice: string;      // preset key or 'custom'
   customBackdrop: string;
   customCard: string;
   customAccent: string;
-  sheetColor: string;       // content-area colour (beige/blush)
+  sheetColor: string;       // content-area colour, any hex
 }
 
 interface ProviderThemePickerProps {
   value: ThemeSelection;
   onChange: (next: ThemeSelection) => void;
+  /** The page style they're on: Custom offers the colours it draws (colourParts). */
+  pageStyle: PageStyle;
   /** Called alongside onChange with the colours other form state may need. */
   onColorsResolved?: (colors: { accent: string; backdrop: string }) => void;
   textColor: string;
@@ -77,12 +81,15 @@ const ThemeSwatch: React.FC<{ accent: string; gradient: [string, string]; border
 );
 
 const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
-  value, onChange, onColorsResolved, textColor, subColor, borderColor, sepColor, unlockedThemes, onLockedPress,
+  value, onChange, pageStyle, onColorsResolved, textColor, subColor, borderColor, sepColor, unlockedThemes, onLockedPress,
   photoColours = [], photoColoursLoading = false, onChoosePhoto, onColourDraggingChange,
 }) => {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  const [editingPart, setEditingPart] = useState<CustomPart>('accent');
+  const [pickedPart, setPickedPart] = useState<ColourPart>('accent');
+  const parts = colourPartsFor(pageStyle);
+  // The style can change under the picker, taking the colour being edited with it.
+  const editingPart = parts.includes(pickedPart) ? pickedPart : 'accent';
   const { themeChoice, customBackdrop, customCard, customAccent, sheetColor } = value;
   const isUnlocked = (key: string) => !unlockedThemes || unlockedThemes.includes(key);
   const customLocked = !!unlockedThemes;
@@ -195,15 +202,19 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
         </View>
       </View>
 
-      {/* Custom builder: pick which of the three colours to set, then set it
+      {/* Custom builder: pick which of this style's colours to set, then set it
           from the provider's own photos, the shade square and hue bar, or a
           typed hex code. */}
       {themeChoice === 'custom' && !customLocked && (() => {
-        const partColour = { accent: customAccent, card: customCard, backdrop: customBackdrop };
+        const partColour = { accent: customAccent, card: customCard, backdrop: customBackdrop, sheet: sheetColor };
         const setPart = (hex: string) => {
           if (editingPart === 'accent') onChange({ ...value, customAccent: hex });
           else if (editingPart === 'card') onChange({ ...value, customCard: hex });
-          else onChange({ ...value, customBackdrop: hex });
+          else if (editingPart === 'sheet') onChange({ ...value, sheetColor: hex });
+          // With no content area the page is one colour, so the content area
+          // follows it: their loyalty card and My Profile draw with it, and
+          // it has no control of its own on this style.
+          else onChange({ ...value, customBackdrop: hex, ...(pageStyle.barePage ? { sheetColor: hex } : {}) });
           onColorsResolved?.({
             accent: editingPart === 'accent' ? hex : customAccent,
             backdrop: editingPart === 'backdrop' ? hex : customBackdrop,
@@ -212,20 +223,21 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
         return (
           <View style={[styles.customPanel, { borderTopColor: sepColor }]}>
             <View style={styles.partRow}>
-              {CUSTOM_PARTS.map(part => {
-                const active = editingPart === part.key;
+              {parts.map(part => {
+                const active = editingPart === part;
+                const label = tr(PART_LABELS[part]);
                 return (
                   <TouchableOpacity
-                    key={part.key}
-                    onPress={() => { Haptics.selectionAsync().catch(() => {}); setEditingPart(part.key); }}
-                    style={[styles.partChip, { borderColor: active ? textColor : borderColor }, active && styles.partChipOn]}
+                    key={part}
+                    onPress={() => { Haptics.selectionAsync().catch(() => {}); setPickedPart(part); }}
+                    style={[styles.partChip, { borderColor: active ? textColor : borderColor }, parts.length === 4 && styles.partChipHalf, active && styles.partChipOn]}
                     activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    accessibilityLabel={tr('providerProfile.ui.editColourA11y', { part: part.label })}
+                    accessibilityLabel={tr('providerProfile.ui.editColourA11y', { part: label })}
                   >
-                    <View style={[styles.partDot, { backgroundColor: partColour[part.key], borderColor }]} />
-                    <Text style={[styles.partLabel, { color: active ? textColor : subColor }]}>{part.label}</Text>
+                    <View style={[styles.partDot, { backgroundColor: partColour[part], borderColor }]} />
+                    <Text style={[styles.partLabel, { color: active ? textColor : subColor }]}>{label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -277,7 +289,9 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
         );
       })()}
 
-      {/* Content-area colour (the page behind the cards) */}
+      {/* Content-area colour (the page behind the cards). A style with no
+          content area never draws it, so the row isn't offered there. */}
+      {parts.includes('sheet') && (
       <View style={[styles.customPanel, { borderTopColor: sepColor }]}>
         <Text style={[styles.rowLabel, { color: subColor }]}>{tr('providerProfile.themePicker.contentArea')}</Text>
         <View style={styles.swatchRow}>
@@ -317,6 +331,7 @@ const ProviderThemePicker: React.FC<ProviderThemePickerProps> = ({
           })}
         </View>
       </View>
+      )}
     </View>
   );
 };
@@ -406,13 +421,16 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 8,
   },
+  // Three sit in one row; four go two by two, so "Content area" has room.
   partRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     marginBottom: 14,
   },
   partChip: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '30%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -421,6 +439,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  partChipHalf: { flexBasis: '45%' },
   partChipOn: { borderWidth: 2 },
   partDot: {
     width: 16,

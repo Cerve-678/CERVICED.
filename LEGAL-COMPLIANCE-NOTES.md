@@ -1246,3 +1246,52 @@ app's encrypted session storage. Sign-out, losing the hat, and account deletion
   acknowledge it. Solicitor.
 - **App Store privacy labels and Play Data Safety**: confirm the existing
   answers still hold (likely no new data type). User.
+
+## 32. Filling in a provider's form on the website (2026-12-20)
+
+A client without the app now gets an email with a link to fill in the
+provider's form on cerviced.co (extends §2). The owner approved the flow and
+the wording; no lawyer has seen either. To raise:
+
+- **The consent tick's wording is a draft**: "I'm happy for {provider} to use my
+  answers, including anything about my health, for this appointment." Whether
+  that is valid explicit consent for health data, names everyone who handles it
+  (CERVICED stores it), and says how to withdraw it. Solicitor.
+- **There is no way to withdraw the consent** or delete one form's answers,
+  short of deleting the account. User, then solicitor.
+- **Older app builds still send answers without the tick**, and forms answered
+  before this have none (`answers_consent_at` is NULL for both). Decide whether
+  to require a new build. User.
+- **The link in the email is the only proof of who's answering.** Anyone it is
+  forwarded to can fill the form in and sign it with a typed name. Sent answers
+  are never shown on the page. Solicitor, for how far the signature counts.
+- **The booking page doesn't link the Privacy Policy** beside the tick. User,
+  then solicitor.
+
+## 33. Questions asked before booking (2026-12-20)
+
+A provider can ask questions before a client books ("Are you pregnant?") and
+set an answer to stop the booking. Health answers are now saved onto a held
+booking straight after the time is held, before payment: a new place health
+data is stored. A hold that lapses unpaid is deleted with its answers; a paid
+booking keeps them, and neither side can change or delete them from the app.
+Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
+
+- The consent tick is a condition of booking with that provider. A solicitor
+  should say whether explicit consent is the right basis, given it isn't
+  freely refusable without losing the booking.
+- The tick (owner-approved 2026-12-20) reads: "I agree to share these
+  answers, including anything about my health, with {provider} so they can
+  decide whether they can do this treatment. CERVICED keeps them with my
+  booking, or deletes them if I don't book." A "Privacy Policy" link under it
+  opens cerviced.co/legal#privacy, but that page doesn't yet mention these
+  answers. It doesn't name CERVICED's hosting, and gives no retention period.
+- Clients can't withdraw consent or delete answers once booked (as section
+  32). Owner's call 2026-12-20: leave it; a client who asks is handled by
+  email, by hand.
+- A booking can be refused on a health answer by the provider's own rule.
+  A person (the provider) sets the rule in advance; whether that counts as an
+  automated decision under UK GDPR is for a solicitor.
+- The stop line names the provider (owner, 2026-12-20): "You can't go ahead
+  with this booking as it doesn't meet {provider}'s requirements.", so it
+  doesn't read as CERVICED refusing the client.

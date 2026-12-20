@@ -124,6 +124,7 @@ export function mapIntakeForm(d: any): IntakeForm {
     id: d.id,
     bookingId: d.booking_id,
     providerId: d.provider_id,
+    providerName: d.providers?.display_name ?? null,
     clientUserId: d.client_user_id,
     title: d.title,
     questions: d.questions ?? [],
@@ -135,6 +136,7 @@ export function mapIntakeForm(d: any): IntakeForm {
     clientSignature: d.client_signature ?? null,
     libraryFormId: d.library_form_id ?? null,
     dueAt: d.due_at ?? null,
+    askedBeforeBooking: d.asked_before_booking ?? false,
   };
 }
 

@@ -17,6 +17,7 @@ import LanguageRegionScreen from '../../../screens/shared/LanguageRegionScreen';
 import ReportProblemScreen from '../../../screens/shared/ReportProblemScreen';
 import AdminDashboardScreen from '../../../screens/shared/AdminDashboardScreen';
 import AdminMoneyScreen from '../../../screens/shared/AdminMoneyScreen';
+import AdminLiveScreen from '../../../screens/shared/AdminLiveScreen';
 import AdminCreateAccountScreen from '../../../screens/shared/AdminCreateAccountScreen';
 import AdminCreatedAccountsScreen from '../../../screens/shared/AdminCreatedAccountsScreen';
 import AdminListingNudgesScreen from '../../../screens/shared/AdminListingNudgesScreen';
@@ -306,6 +307,13 @@ export default function ProviderAccountNavigator() {
       <ProviderAccountStack.Screen
         name="AdminMoney"
         component={AdminMoneyScreen}
+        options={{ headerShown: false }}
+      />
+
+
+      <ProviderAccountStack.Screen
+        name="AdminLive"
+        component={AdminLiveScreen}
         options={{ headerShown: false }}
       />
 

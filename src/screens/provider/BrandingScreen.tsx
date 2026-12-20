@@ -81,7 +81,7 @@ import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../
 import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
 import { normalizePagePhotoPicks, pagePhotoSpots, withSpotPicks, type PagePhotoPicks, type PagePhotoSpot } from '../../features/providers/page/pagePhotoPicks';
 import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
-import { addPortfolioItem, getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, setPortfolioItemsInPortfolio, updateProviderBranding } from '../../services/databaseService';
+import { addPortfolioItem, deletePortfolioItem, getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, removePortfolioStorageObject, setPortfolioItemsInPortfolio, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
 import { HeroPhotoPicker } from '../../features/providers/HeroPhotoPicker';
 import { HeroPhotoAdjustRow } from '../../features/providers/HeroPhotoAdjust';
@@ -640,6 +640,51 @@ export default function BrandingScreen({ navigation }: any) {
       setAddingTopPhoto(false);
     }
   }, [userId, providerId, heroPickLimit]);
+  // The minus on a photo added in Your Photos (owner, 2026-12-20): removed
+  // straight away, like a portfolio photo, after asking. Then it's forgotten
+  // everywhere this screen holds it, so Save doesn't send it again.
+  const removeTopPhoto = useCallback((item: DbPortfolioItem) => {
+    const showsInPortfolio = inPortfolio[item.id] ?? true;
+    const portfolioCount = portfolioItems.length + Object.values(inPortfolio).filter(Boolean).length;
+    Alert.alert(
+      tr('providerProfile.portfolio.removeTitle'),
+      showsInPortfolio && portfolioCount <= 1 ? tr('providerProfile.portfolio.removeLastBody') : tr('providerProfile.portfolio.removeBody'),
+      [
+        { text: tr('common.cancel'), style: 'cancel' },
+        {
+          text: tr('common.remove'),
+          style: 'destructive',
+          onPress: async () => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+            try {
+              await deletePortfolioItem(item.id);
+            } catch (e) {
+              logger.error('[Branding] top photo remove failed:', e);
+              Alert.alert(tr('providerProfile.portfolio.removeFailedTitle'), toUserMessage(e, tr('providerProfile.portfolio.removeFailed'), 'BrandingScreen.removeTopPhoto'));
+              return;
+            }
+            const without = <T,>(held: Record<string, T>): Record<string, T> =>
+              Object.fromEntries(Object.entries(held).filter(([id]) => id !== item.id));
+            setAddedItems(prev => prev.filter(p => p.id !== item.id));
+            setTopOnlyItems(prev => prev.filter(p => p.id !== item.id));
+            setHeroPicked(prev => prev.filter(id => id !== item.id));
+            savedHeroPicked.current = savedHeroPicked.current.filter(id => id !== item.id);
+            setInPortfolio(prev => without(prev));
+            savedInPortfolio.current = without(savedInPortfolio.current);
+            setHeroFrames(prev => without(prev));
+            savedHeroFrames.current = without(savedHeroFrames.current);
+            // The file too, best effort, as Info & Reg does: the row is what counts.
+            const marker = '/portfolio/';
+            const at = item.image_url.indexOf(marker);
+            if (at !== -1) {
+              removePortfolioStorageObject(decodeURIComponent(item.image_url.slice(at + marker.length)))
+                .catch(e => logger.warn('[Branding] could not remove the photo file:', e));
+            }
+          },
+        },
+      ],
+    );
+  }, [inPortfolio, portfolioItems.length]);
   const toggleInPortfolio = useCallback((id: string, next: boolean) => {
     setInPortfolio(prev => ({ ...prev, [id]: next }));
   }, []);
@@ -802,6 +847,10 @@ export default function BrandingScreen({ navigation }: any) {
     setPageStyle(next);
   }, [pageStyle, customChoices, brandFont, themeChoice, customBackdrop, customCard, customAccent, sheetColor, handleThemeChange]);
 
+  // What the intro opens onto, as on the profile: with no content area the
+  // page is the backdrop colour.
+  const introPage = liveStyle.barePage ? gradient[0] ?? sheetColor : sheetColor;
+
   // The preview's words follow the backdrop's lead colour, so pale sets like
   // Oat Milk read in ink rather than shadowed white.
   const previewOnLight = !backgroundImage && !isDarkColor(gradient[0]);
@@ -893,6 +942,7 @@ export default function BrandingScreen({ navigation }: any) {
         adding={addingTopPhoto}
         inPortfolio={inPortfolio}
         onToggleInPortfolio={toggleInPortfolio}
+        onRemove={removeTopPhoto}
       />
       <HeroPhotoAdjustRow
         photos={shownHeroPhotos}
@@ -1328,8 +1378,8 @@ export default function BrandingScreen({ navigation }: any) {
               fontFamily={resolveProviderFontFamily(brandFont)}
               colours={{
                 hero: gradient[0] ?? sheetColor,
-                sheet: sheetColor,
-                nameWindow: nameWindowScreen(sheetColor, sheetInk(sheetColor).text, !!liveStyle.barePage),
+                sheet: introPage,
+                nameWindow: nameWindowScreen(introPage, sheetInk(introPage).text, !!liveStyle.barePage),
                 accent: accentColor,
               }}
               focusY={Dimensions.get('window').height * 0.32}
@@ -1462,6 +1512,7 @@ export default function BrandingScreen({ navigation }: any) {
                 <ProviderThemePicker
                   value={{ themeChoice, customBackdrop, customCard, customAccent, sheetColor }}
                   onChange={handleThemeChange}
+                  pageStyle={liveStyle}
                   textColor={P.text}
                   subColor={P.sub}
                   borderColor={P.border}

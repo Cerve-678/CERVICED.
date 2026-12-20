@@ -1061,13 +1061,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   const { top: safeTop } = useSafeAreaInsets();
   const headerBottom = asOwnPreview ? undefined : safeTop + NAV_BAR_HEIGHT;
   // The owner's logo preview shows the Book buttons as clients see them
-  // (user, 2026-11-22), for looking at only: they don't respond to a tap
-  // (user, 2026-11-23).
+  // (user, 2026-11-22), and they open the real booking sheet through to its
+  // last step (user, 2026-12-20). Nothing is added to a cart from there: see
+  // handleBookingSheetSubmit.
   // Booking needs the provider's Stripe setup finished: a booking can't be
   // paid for before then. Link-only providers take bookings on their own
   // site, so their Book stays. The owner's own preview shows Book either way
   // (user, 2026-12-02: "I can't see the book button" in the preview), since
-  // it's there to show how the page looks, and its Book can't be tapped.
+  // it's there to show how the page looks, and nothing can be booked from it.
   const onlineBookingOpen = provider ? provider.isLinkOnly || provider.takesOnlinePayment : false;
   const canBookNow = canBookProvider && onlineBookingOpen;
   const showBookButtons =
@@ -2493,11 +2494,24 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     [providerDbId, unclaimedProvider?.id, showAlert, showConfirm, navigation],
   );
 
+  // My Profile's logo preview: the provider goes through their own booking
+  // sheet as a client would. Skips the checks that are about a real client
+  // (their details, whether the diary is open), since nothing is booked.
+  const openSheetInOwnPreview = useCallback((service: ServiceData) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    setSelectedService(service);
+    setShowBookingSheet(true);
+  }, []);
+
   const handleQuickBook = useCallback(
     async (service: ServiceData, promo?: ClientPromotion) => {
       logger.log("Quick Book - Redirecting to checkout:", service.name);
       if (!provider) return;
 
+    if (asOwnPreview && !provider.isLinkOnly) {
+      openSheetInOwnPreview(service);
+      return;
+    }
     if (isOwnProvider) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
         () => {},
@@ -2616,6 +2630,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       showSuccessMessageWithAnimation,
       hideSuccessMessage,
       navigation,
+      asOwnPreview,
+      openSheetInOwnPreview,
       isOwnProvider,
       showAlert,
       openLinkOnlyBooking,
@@ -2705,6 +2721,10 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   );
 
   const handleBook = useCallback((service: ServiceData) => {
+    if (asOwnPreview) {
+      if (!tryOpenExternalBooking()) openSheetInOwnPreview(service);
+      return;
+    }
     // Every booking entry point funnels through one of these handlers, so
     // the own-profile block lives here as well as on the buttons — Explore's
     // "Book Now" deep link (route.params.openServiceId), an offer panel and
@@ -2734,7 +2754,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     };
     if (holdForDetails(openBookingSheet)) return;
     openBookingSheet();
-  }, [tryOpenExternalBooking, isOwnProvider, showAlert, refuseBookingAsProvider, takingBookings, closureReason, holdForDetails]);
+  }, [asOwnPreview, openSheetInOwnPreview, tryOpenExternalBooking, isOwnProvider, showAlert, refuseBookingAsProvider, takingBookings, closureReason, holdForDetails]);
 
   // Maison's Book this look: the photo's tagged service, through handleBook.
   // Glaze's menu card: picks a category, moving to the service type that holds
@@ -3039,6 +3059,14 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 
   const handleBookingSheetSubmit = useCallback(
     (service: ServiceData, result: BookingSheetResult) => {
+      // The owner's preview ends here: nothing reaches a cart. The sheet is a
+      // native modal, so it closes before the dialog opens.
+      if (asOwnPreview) {
+        setTimeout(() => {
+          showAlert(tr('discover.profile.previewEndTitle'), tr('discover.profile.previewEnd'), "center");
+        }, 400);
+        return;
+      }
       logger.log("BookingSheet submit - Adding to cart:", service.name, result);
       if (!provider) return;
 
@@ -3079,6 +3107,8 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           // Present only when the sheet's "scheduling conflict" confirmation
           // was accepted for this exact date/time.
           emergencyRequest: result.emergencyRequest,
+          // The provider's before-booking questions, answered in the sheet.
+          beforeBooking: result.beforeBooking,
         };
 
         // Add to cart context
@@ -3116,7 +3146,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         );
       }
     },
-    [provider, providerDbId, addToCart, showSuccessMessageWithAnimation],
+    [provider, providerDbId, addToCart, showSuccessMessageWithAnimation, asOwnPreview, showAlert],
   );
 
   // Submit from MultiBookingSheet — adds every scheduled item from the
@@ -3465,7 +3495,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     onOpenImages: openImageViewer,
     canBook: showBookButtons,
     onlineBookingPending: provider && !asOwnPreview ? !onlineBookingOpen : false,
-    bookDisplayOnly: asOwnPreview,
+    ownerPreview: asOwnPreview,
     takingBookings,
     serviceFullyBooked,
     serviceNearTermAvailability,
@@ -3624,6 +3654,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           // still routes here, not to MultiBookingSheet) — a normal direct
           // "Book" tap has nothing in this map, so `initial` is undefined.
           initial={bookingSheetInitial}
+          isOwnerPreview={asOwnPreview}
           onSubmit={(result) => selectedService && handleBookingSheetSubmit(selectedService, result)}
           adaptiveAccentColor={palette.bookingSheetAccent}
           backgroundColor={palette.bookingSheetColour}
@@ -4377,7 +4408,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             <TouchableOpacity
               style={[styles.pinnedBookButton, squareButtons && styles.squareButton, { backgroundColor: adaptiveAccentColor }]}
               onPress={pressPinnedBook}
-              disabled={asOwnPreview}
               activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={tr('discover.profile.bookWithA11y', { name: provider.displayName })}
@@ -4391,7 +4421,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                 Haptics.selectionAsync().catch(() => {});
                 setPinnedBookBarDismissed(true);
               }}
-              disabled={asOwnPreview}
               activeOpacity={0.6}
               hitSlop={8}
               accessibilityRole="button"
@@ -4436,6 +4465,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {provider.backgroundImage ? null : (
               <ProfileHeroPageMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 barePage={!!pageStyle.barePage}
@@ -4474,6 +4504,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             {provider.backgroundImage ? null : (
               <ProfileHeroFrontMotion
                 colors={provider.hasCustomGradient ? provider.gradient : [baseTheme.hero, baseTheme.bg]}
+                contentArea={baseTheme.bg}
                 motion={parseThemeKey(provider.profileTheme).motion}
                 ground={sheetTop}
                 below={headerBottom}

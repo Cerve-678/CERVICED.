@@ -509,6 +509,23 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
+  // 2026-12-20, owner: Vanilla Dust, #FFF1EB cream as the base with #FFCADA
+  // pink, first on the board. The pink is too pale for text (1.4:1 on the
+  // cards), so the accent is the same hue deepened to #CB4D73 (4.2:1).
+  { key: 'vanilladust', name: 'Vanilla Dust', get description() { return tr('providerProfile.ui.vanillaCreamWithADustyPink'); }, from: '#FFF1EB', to: '#FFF8F4', accent: '#CB4D73', suggestedSheet: 'blush', collection: 'board' },
+  // 2026-12-20, owner: #E8F9A2 and #5F0032, lime as the base, next on the
+  // board. The plum is the owner's own, untouched: it is far past 3:1 on
+  // every pale content area.
+  { key: 'limeplum', name: 'Lime & Plum', get description() { return tr('providerProfile.ui.paleLimeWithADeepPlum'); }, from: '#E8F9A2', to: '#F2FCC8', accent: '#5F0032', suggestedSheet: 'butter', collection: 'board' },
+  // 2026-12-20, owner: periwinkle, olive and chocolate as the base, next on
+  // the board so they show without swiping. The pink
+  // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so
+  // they hold 3:1 as small text on the cards and content area, which keeps
+  // the paler colour (Candy, Mist). The olive (#7A8450) is 8% deeper so white
+  // writing on it holds 4.5:1.
+  { key: 'periwinklewine', name: 'Periwinkle & Wine', get description() { return tr('providerProfile.ui.periwinkleBlueWithADeepWine'); }, from: '#9FB1F5', to: '#C3CEF8', accent: '#480B2D', suggestedSheet: 'mist', collection: 'board' },
+  { key: 'olivepink', name: 'Olive & Pink', get description() { return tr('providerProfile.ui.oliveGreenWithASoftPink'); }, from: '#70794A', to: '#626A40', accent: '#CC5683', suggestedSheet: 'candy', collection: 'board' },
+  { key: 'chocolatesky', name: 'Chocolate & Sky', get description() { return tr('providerProfile.ui.darkChocolateWithASkyBlue'); }, from: '#48261D', to: '#5E3528', accent: '#5590B5', suggestedSheet: 'mist', collection: 'board' },
   // 2026-12-01, the owner's palette board (hex codes from the pins; the
   // matcha, soft gloss, amber and dusty rose accents are darkened to stay 3:1
   // on the pale cards) and the Quiet Luxury palettes found on Pinterest.
@@ -538,6 +555,8 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   // hero with a true black accent for the buttons and small text (21:1 on the
   // pale cards). Same key, so anyone who picked it keeps it.
   { key: 'greyblack',     name: 'Grey & Black',      get description() { return tr('providerProfile.ui.softGreyWithABlackAccent'); },          from: '#BDBDC3', to: '#DEDEE2', accent: '#000000', suggestedSheet: 'mist',     collection: 'atelier' },
+  // 2026-12-20, owner: added on the Palette Board, then moved here the same day.
+  { key: 'creamteal', name: 'Cream & Teal', get description() { return tr('providerProfile.ui.warmCreamWithADeepTeal'); }, from: '#F0EDE5', to: '#F8F6F1', accent: '#004643', suggestedSheet: 'ivory', collection: 'atelier' },
   { key: 'blushcocoa',    name: 'Blush & Cocoa',     get description() { return tr('providerProfile.ui.softBlushPinkWithARich'); }, from: '#F2C9D5', to: '#FBE6EC', accent: '#6B3A2E', suggestedSheet: 'milk',     collection: 'sorbet' },
   { key: 'rosesage',      name: 'Rose & Sage',       get description() { return tr('providerProfile.ui.dustyRoseWithASoftSage'); },                       from: '#E6B3B9', to: '#F2D9D9', accent: '#66805F', suggestedSheet: 'blush',    collection: 'sorbet' },
   { key: 'powderapricot', name: 'Powder & Apricot',  get description() { return tr('providerProfile.ui.powderBlueIntoApricotWithA'); },      from: '#B9CFE3', to: '#F4D6BF', accent: '#B9643F', suggestedSheet: 'mist',     collection: 'sorbet' },
@@ -557,10 +576,15 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'cobaltblush',   name: 'Cobalt & Blush',    get description() { return tr('providerProfile.ui.electricCobaltWithARaspberryPink'); },             from: '#2747A0', to: '#4A68BE', accent: '#B8436A', suggestedSheet: 'blush',    collection: 'statement' },
   { key: 'cherrycocoa',   name: 'Cherry & Cocoa',    get description() { return tr('providerProfile.ui.glossyCherryWithADarkCocoa'); },                   from: '#A92536', to: '#D95A66', accent: '#3A211C', suggestedSheet: 'shell',    collection: 'statement' },
   { key: 'cocoapink',     name: 'Cocoa & Pink',      get description() { return tr('providerProfile.ui.darkChocolateWithAHotPink'); },      from: '#2B0B0A', to: '#4A1720', accent: '#B23A76', suggestedSheet: 'candy',    collection: 'statement' },
-  { key: 'matchaink',     name: 'Matcha & Ink',      get description() { return tr('providerProfile.ui.whiskedMatchaWithADeepInk'); },              from: '#7F9A6E', to: '#C3D0AE', accent: '#2C3527', suggestedSheet: 'sagemist', collection: 'statement' },
+  // 2026-12-20, owner: swapped places with Matcha & Ink. Their pink (#FE9DCD)
+  // is deepened to #E8619F so it holds 3:1 as small text on the pale cards.
+  { key: 'forestpink', name: 'Forest & Pink', get description() { return tr('providerProfile.ui.deepForestGreenWithABrightPink'); }, from: '#224F26', to: '#2E6434', accent: '#E8619F', suggestedSheet: 'milk', collection: 'statement' },
   { key: 'tangerinenavy', name: 'Tangerine & Navy',  get description() { return tr('providerProfile.ui.juicyTangerineWithACrispNavy'); },                 from: '#D9703A', to: '#EFA772', accent: '#1E2A4A', suggestedSheet: 'butter',   collection: 'statement' },
   { key: 'royalyellow',    name: 'Royal Blue & Yellow', get description() { return tr('providerProfile.ui.royalBlueWithAGoldenYellow'); },              from: '#2446A6', to: '#4167BC', accent: '#AA7600', suggestedSheet: 'butter',   collection: 'statement' },
   { key: 'violetlime',     name: 'Violet & Lime',     get description() { return tr('providerProfile.ui.electricVioletWithAFreshLime'); },                from: '#55339B', to: '#7851B0', accent: '#647A16', suggestedSheet: 'sagemist', collection: 'statement' },
+  // 2026-12-20, owner: added on the Palette Board, then moved here the same day.
+  { key: 'marigoldblack', name: 'Marigold & Black', get description() { return tr('providerProfile.ui.marigoldYellowWithASoftBlack'); }, from: '#FFBE0B', to: '#FFD45E', accent: '#101010', suggestedSheet: 'butter', collection: 'statement' },
+  { key: 'matchaink',     name: 'Matcha & Ink',      get description() { return tr('providerProfile.ui.whiskedMatchaWithADeepInk'); },              from: '#7F9A6E', to: '#C3D0AE', accent: '#2C3527', suggestedSheet: 'sagemist', collection: 'statement' },
   { key: 'milkglaze',     name: 'Milk Glaze',        get description() { return tr('providerProfile.ui.barelyThereOatIntoPureWhite'); }, from: '#F3EFEA', to: '#FFFFFF', accent: '#8A7766', suggestedSheet: 'milk',      collection: 'clean' },
   { key: 'glazedrose',    name: 'Glazed Rose',       get description() { return tr('providerProfile.ui.aSheerPinkGlazeOverWhite'); },    from: '#F1E4DE', to: '#FFFFFF', accent: '#9E6A66', suggestedSheet: 'shell',     collection: 'clean' },
   { key: 'coconutink',    name: 'Coconut & Ink',     get description() { return tr('providerProfile.ui.allWhiteWithANearBlack'); },                         from: '#FFFFFF', to: '#F1EEEA', accent: '#22201E', suggestedSheet: 'milk',      collection: 'clean' },

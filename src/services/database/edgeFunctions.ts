@@ -3,6 +3,7 @@
 // ../databaseService, never from this file directly.
 import { getPaymentRequestError } from "../../utils/paymentRequestError";
 import { supabase } from "../../lib/supabase";
+import type { IntakeForm, IntakeFormAnswers } from "./forms";
 import { getMyProviderProfile } from "./providers";
 
 // ── Edge Function adapters ─────────────────────────────────────────────────
@@ -703,7 +704,13 @@ export interface ManagedBooking {
   providerHandle: string | null;
   /** Moving it, as the app's reschedule screen does (manage-booking). */
   reschedule: ManagedReschedule;
+  /** The provider's forms still waiting for answers. Sent ones aren't listed:
+   *  the link can be forwarded, so it never shows what someone answered. */
+  forms: ManagedForm[];
 }
+
+/** A form to fill in on the booking page: its questions, never its answers. */
+export type ManagedForm = Pick<IntakeForm, 'id' | 'title' | 'questions' | 'requiresSignature' | 'dueAt'>;
 
 /** Where moving the booking stands, and whose diary to look in for times. */
 export type ManagedReschedule = {
@@ -723,10 +730,13 @@ export type ManagedReschedule = {
 export type ManageBookingProblem =
   | 'link_invalid' | 'link_expired' | 'cannot_cancel' | 'cannot_reschedule'
   /** The cancel needs the emailed code: none was given, it was wrong, or too many were asked for. */
-  | 'code_required' | 'code_invalid' | 'code_rate_limited';
+  | 'code_required' | 'code_invalid' | 'code_rate_limited'
+  /** The answers weren't taken; the message says why, for the client. */
+  | 'cannot_send_form';
 
 const MANAGE_BOOKING_PROBLEMS: readonly string[] = [
   'link_invalid', 'link_expired', 'cannot_cancel', 'cannot_reschedule', 'code_required', 'code_invalid', 'code_rate_limited',
+  'cannot_send_form',
 ];
 
 export class ManageBookingError extends Error {
@@ -739,10 +749,11 @@ export class ManageBookingError extends Error {
 async function manageBookingCall<T>(body: {
   bookingId: string;
   key: string | null;
-  action: 'view' | 'send_code' | 'cancel' | 'reschedule_ask' | 'reschedule_pick' | 'reschedule_decline';
+  action: 'view' | 'send_code' | 'cancel' | 'reschedule_ask' | 'reschedule_pick' | 'reschedule_decline' | 'form_submit';
   code?: string | undefined;
   date?: string;
   time?: string;
+  form?: { formId: string } & IntakeFormAnswers;
 }): Promise<T> {
   const { data, error } = await supabase.functions.invoke('manage-booking', {
     body: {
@@ -752,6 +763,7 @@ async function manageBookingCall<T>(body: {
       ...(body.code ? { code: body.code } : {}),
       ...(body.date ? { date: body.date } : {}),
       ...(body.time ? { time: body.time } : {}),
+      ...(body.form ?? {}),
     },
   });
   if (!error) return data as T;
@@ -806,4 +818,13 @@ export async function pickManagedBookingTime(bookingId: string, key: string | nu
 export async function declineManagedBookingTimes(bookingId: string, key: string | null): Promise<{ cancelled: boolean }> {
   const data = await manageBookingCall<{ cancelled?: unknown }>({ bookingId, key, action: 'reschedule_decline' });
   return { cancelled: data.cancelled === true };
+}
+
+/** Sends the answers to one of the booking's forms, as its client. */
+export async function sendManagedBookingForm(
+  bookingId: string,
+  key: string | null,
+  form: { formId: string } & IntakeFormAnswers,
+): Promise<void> {
+  await manageBookingCall<{ formSent: true }>({ bookingId, key, action: 'form_submit', form });
 }

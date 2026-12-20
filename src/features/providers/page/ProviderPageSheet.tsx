@@ -19,6 +19,7 @@ import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/Pl
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
 import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
+import { PARLOUR_BODY, ParlourThankYou, parlourColours, parlourSheetStyle } from "../heroes/ParlourHero";
 import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
 import { ZineAbout, ZineTagMe, zineColours } from "../heroes/ZineHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
@@ -87,6 +88,7 @@ import {
   ProviderAfterDarkHoursContact,
   ProviderZebraHoursContact,
   ProviderAfterglowHoursContact,
+  ProviderParlourHoursContact,
   ProviderPinstripeHoursContact,
   ProviderZineHoursContact,
   ProviderReelHoursContact,
@@ -301,7 +303,7 @@ function ProviderPageSheetInner({
   // Tonal: every part on a soft card in a wash of their colour; its looks
   // card takes their name for its title and their Instagram for its pill.
   const tonalPage = !!pageStyle.tonalPage;
-  const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg) : null;
+  const tonal = tonalPage ? tonalColours(adaptiveAccentColor, OP.bg, sectionPalette.roleCard) : null;
   const tonalLooks = useMemo(() => {
     if (!tonalPage) return undefined;
     const instagram = contactDetails.instagram;
@@ -916,11 +918,12 @@ function ProviderPageSheetInner({
                 ) : !pageStyle.aboutInHero ? (
                   <View ref={aboutCardRef} collapsable={false}>
                     <PageSection section="about" palette={aboutPalette}>
-                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
+                      {/* Parlour has their photo at the top of the page already. */}
+                      <AboutWithPortrait uri={pageStyle.parlourPage ? null : provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
                         <ExpandableAboutText
                           text={provider.aboutText}
                           translate
-                          textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
+                          textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, pageStyle.parlourPage && [styles.parlourAboutText, { color: sectionInk(aboutPalette).text }], bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
                           linkStyle={styles.moreButton}
                           linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
                           onCollapse={onAboutCollapse}
@@ -1219,6 +1222,16 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.parlourPage ? (
+              // Parlour: "Hours" and "Find me" as two columns under one hairline.
+              <ProviderParlourHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.pinstripePage ? (
               // Pinstripe: "Opening Hours" and "Get in Touch" in two outlined boxes.
               <ProviderPinstripeHoursContact
@@ -1483,6 +1496,8 @@ function ProviderPageSheetInner({
         veilTheme ? (pageStyle.bareVeil ? styles.contentSheetBare : styles.contentSheetGlass) : null,
         // Typeset and Serenade: no content area; sections sit on the background colour.
         pageStyle.barePage ? styles.contentSheetBare : null,
+        // Parlour: the sides and foot of the one panel the top starts.
+        pageStyle.parlourPage ? parlourSheetStyle(parlourColours(adaptiveAccentColor, OP.bg)) : null,
         // Artist: the whole content inside one tall double-lined ring.
         pageStyle.cards === "oval" ? ovalSheetStyle() : null,
         // Torn Paper: a torn top, not rounded corners.
@@ -1592,6 +1607,15 @@ function ProviderPageSheetInner({
           photoUri={selfiePhotos[0]}
           handle={instagramHandle(provider.instagram ?? "")}
           colours={pinstripeColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Parlour: "Thank you for choosing me", and their Instagram. */}
+      {pageStyle.parlourPage ? (
+        <ParlourThankYou
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={parlourColours(adaptiveAccentColor, OP.bg)}
           onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
         />
       ) : null}
@@ -1736,6 +1760,7 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  parlourAboutText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 16, lineHeight: 25 },
   zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
   afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },

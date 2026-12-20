@@ -12,6 +12,7 @@ import {
   DASHBOARD_PERIODS, buildProblemRows, describeDelta, formatCount, pounds, updatedLabel, weekLabel,
   type DeltaView, type ProblemSeverity,
 } from '../../features/admin/dashboardPresentation';
+import { LIVE_WEB_PAGES } from '../../features/admin/livePresentation';
 import type { AdminDashboardOverview, AdminDashboardPeriod } from '../../types/adminDashboard';
 import { logger } from '../../utils/logger';
 
@@ -90,7 +91,7 @@ export default function AdminDashboardScreen({ navigation }: any) {
     ? describeDelta(data.money.paid_in_pence, data.money.paid_in_prev_pence, span, { format: pounds })
     : null;
 
-  const go = (route: 'AdminMoney' | 'AdminCreateAccount' | 'AdminCreatedAccounts' | 'AdminListingNudges' | 'DevSettings') => {
+  const go = (route: 'AdminLive' | 'AdminMoney' | 'AdminCreateAccount' | 'AdminCreatedAccounts' | 'AdminListingNudges' | 'DevSettings') => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     navigation.navigate(route);
   };
@@ -267,6 +268,19 @@ export default function AdminDashboardScreen({ navigation }: any) {
             {/* ── Tools ───────────────────────────────────────────────── */}
             <Text style={[styles.section, { color: P.sub }]}>TOOLS</Text>
             <View style={card}>
+              <ToolRow P={P} icon="pulse-outline" title="Live" subtitle="Payments, bookings, emails, sign-ups and more as they happen, and what needs you"
+                onPress={() => go('AdminLive')} />
+              {LIVE_WEB_PAGES.map(page => (
+                <React.Fragment key={page.url}>
+                  <View style={[styles.sep, { backgroundColor: P.sep }]} />
+                  <ToolRow P={P} icon="desktop-outline" title={page.title} subtitle={page.subtitle}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                      Linking.openURL(page.url).catch(err => logger.error('[AdminDashboard] open live page failed:', err));
+                    }} />
+                </React.Fragment>
+              ))}
+              <View style={[styles.sep, { backgroundColor: P.sep }]} />
               <ToolRow P={P} icon="cash-outline" title="Money" subtitle="Failed payments, money owed, refund requests"
                 badge={moneyBadge} onPress={() => go('AdminMoney')} />
               <View style={[styles.sep, { backgroundColor: P.sep }]} />

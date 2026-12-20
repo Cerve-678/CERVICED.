@@ -2,6 +2,7 @@
 // Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
 import { bookingsHoldingForm, formProblem, type SentFormRow } from "../../features/intake-forms/sendForms";
+import type { BeforeBookingAnswers, BeforeBookingForm } from "../../features/intake-forms/answerRules";
 import { supabase } from "../../lib/supabase";
 import { getSessionUser } from "./account";
 import { getMyProviderProfile } from "./providers";
@@ -24,12 +25,23 @@ export interface IntakeFormQuestion {
    *  short heading ("Cancellation & Booking Policy"). Unused by every other
    *  type. */
   body?: string;
+  /** Before-booking forms only (yes/no and choice questions): what each
+   *  answer leads to. An answer with no rule is fine. See
+   *  features/intake-forms/answerRules.ts. */
+  rules?: Record<string, AnswerRule>;
 }
+
+/** What one answer to a before-booking question leads to. */
+export type AnswerRule =
+  | { then: "stop"; reason?: string }
+  | { then: "ask"; followUp: IntakeFormQuestion };
 
 export interface IntakeForm {
   id: string;
   bookingId: string;
   providerId: string;
+  /** Only read with a single form (getIntakeFormById); null elsewhere. */
+  providerName: string | null;
   clientUserId: string;
   title: string;
   questions: IntakeFormQuestion[];
@@ -43,6 +55,8 @@ export interface IntakeForm {
   /** When the client should have it filled in by (null = no deadline).
    *  Stamped server-side from the saved form's deadlineHours. */
   dueAt: string | null;
+  /** Answered in the booking sheet before the client paid, not sent after. */
+  askedBeforeBooking: boolean;
 }
 
 // ── Library forms (saved to provider's form library, not yet sent) ───────────
@@ -62,6 +76,9 @@ export interface LibraryForm {
   /** Hours before the appointment the client should fill it in by
    *  (null = no deadline). See features/intake-forms/formDeadline.ts. */
   deadlineHours: number | null;
+  /** Asked in the booking sheet before the client pays: questions that decide
+   *  whether the treatment can go ahead. Never also autoSend or isTerms. */
+  askBeforeBooking: boolean;
   sentCount: number;
   createdAt: string;
 }
@@ -173,6 +190,55 @@ export async function getProviderTerms(
   return { title: row.title, body: row.body };
 }
 
+/** The forms these providers ask before booking, as a client (or the website,
+ *  signed out) reads them. Goes through get_before_booking_forms: the library
+ *  table is owner-only, and the RPC returns before-booking forms of live,
+ *  active providers only. Empty when none of them asks anything. */
+export async function getBeforeBookingForms(
+  providerIds: string[],
+): Promise<BeforeBookingForm[]> {
+  const ids = [...new Set(providerIds)].slice(0, 50);
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.rpc("get_before_booking_forms", {
+    p_provider_ids: ids,
+  });
+  if (error) throw error;
+  return (data ?? []).map(row => ({
+    id: row.id,
+    providerId: row.provider_id,
+    title: row.title,
+    questions: fromJson<IntakeFormQuestion[] | null>(row.questions) ?? [],
+    serviceNames: row.service_names ?? [],
+  }));
+}
+
+/** One held booking's before-booking answers, named as prepare_checkout was
+ *  sent the booking (it doesn't hand back the held rows' ids). */
+export interface BeforeBookingAnswersEntry {
+  service_id: string;
+  booking_date: string;
+  booking_time: string;
+  forms: BeforeBookingAnswers;
+}
+
+/** Writes the client's before-booking answers onto the bookings
+ *  prepareCheckout just held, before any payment. The server re-reads the
+ *  provider's live questions; a refusal is a P0001 written for the client, and
+ *  the caller releases the hold. `consent` is the tick that lets the provider
+ *  use the answers, health included. */
+export async function saveBeforeBookingAnswers(
+  checkoutBatchId: string,
+  entries: BeforeBookingAnswersEntry[],
+  consent: boolean,
+): Promise<void> {
+  const { error } = await supabase.rpc("save_before_booking_answers", {
+    p_checkout_batch_id: checkoutBatchId,
+    p_answers: toJson(entries),
+    p_consent: consent,
+  });
+  if (error) throw error;
+}
+
 export async function saveFormToLibrary(params: {
   title: string;
   questions: IntakeFormQuestion[];
@@ -181,6 +247,7 @@ export async function saveFormToLibrary(params: {
   requiresSignature: boolean;
   isTerms?: boolean;
   deadlineHours?: number | null;
+  askBeforeBooking?: boolean;
 }): Promise<LibraryForm> {
   const provider = await getMyProviderProfile();
   if (!provider) throw new Error("No provider profile");
@@ -195,6 +262,7 @@ export async function saveFormToLibrary(params: {
       requires_signature: params.requiresSignature,
       is_terms: params.isTerms ?? false,
       deadline_hours: params.deadlineHours ?? null,
+      ask_before_booking: params.askBeforeBooking ?? false,
     })
     .select()
     .single();
@@ -212,6 +280,7 @@ export async function updateLibraryForm(
     requiresSignature: boolean;
     isTerms: boolean;
     deadlineHours: number | null;
+    askBeforeBooking: boolean;
   }>,
 ): Promise<void> {
   const patch: Record<string, unknown> = {};
@@ -225,6 +294,8 @@ export async function updateLibraryForm(
   if (params.isTerms !== undefined) patch["is_terms"] = params.isTerms;
   if (params.deadlineHours !== undefined)
     patch["deadline_hours"] = params.deadlineHours;
+  if (params.askBeforeBooking !== undefined)
+    patch["ask_before_booking"] = params.askBeforeBooking;
   patch["updated_at"] = new Date().toISOString();
   const { error } = await supabase
     .from("provider_form_library")
@@ -386,6 +457,7 @@ function mapLibraryForm(d: any): LibraryForm {
     requiresSignature: d.requires_signature ?? false,
     isTerms: d.is_terms ?? false,
     deadlineHours: d.deadline_hours ?? null,
+    askBeforeBooking: d.ask_before_booking ?? false,
     sentCount: d.sent_count ?? 0,
     createdAt: d.created_at,
   };
@@ -417,23 +489,6 @@ export async function createIntakeForm(
   return mapIntakeForm(data);
 }
 
-export async function getIntakeFormByBooking(
-  bookingId: string,
-): Promise<IntakeForm | null> {
-  const { data, error } = await supabase
-    .from("booking_intake_forms")
-    .select("*")
-    .eq("booking_id", bookingId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  // Throws rather than returning null: null means "no form on this booking",
-  // and the provider's booking detail offers to send one when it sees that.
-  if (error) throw error;
-  return data ? mapIntakeForm(data) : null;
-}
-
 /** Every form sent for one booking, oldest first (provider booking detail
  *  shows each one's sent/received state, not just the latest). */
 export async function getIntakeFormsByBooking(
@@ -454,7 +509,7 @@ export async function getIntakeFormById(
 ): Promise<IntakeForm | null> {
   const { data, error } = await supabase
     .from("booking_intake_forms")
-    .select("*")
+    .select("*, providers(display_name)")
     .eq("id", formId)
     .single();
 
@@ -462,21 +517,26 @@ export async function getIntakeFormById(
   return mapIntakeForm(data);
 }
 
+/** What a client sends back for a form. `consent` is the tick that lets the
+ *  provider use the answers, health included; the server refuses without it. */
+export interface IntakeFormAnswers {
+  answers: Record<string, string>;
+  signature?: string | undefined;
+  consent: boolean;
+}
+
+/** Sends a form's answers. The server checks them against the form's own
+ *  questions; a refusal is a P0001 written for the client. */
 export async function submitIntakeFormAnswers(
   formId: string,
-  answers: Record<string, string>,
-  signature?: string,
+  { answers, signature, consent }: IntakeFormAnswers,
 ): Promise<void> {
-  const patch: Record<string, unknown> = {
-    answers,
-    status: "completed",
-    completed_at: new Date().toISOString(),
-  };
-  if (signature !== undefined) patch["client_signature"] = signature;
-  const { error } = await supabase
-    .from("booking_intake_forms")
-    .update(patch)
-    .eq("id", formId);
+  const { error } = await supabase.rpc("submit_intake_form", {
+    p_form_id: formId,
+    p_answers: toJson(answers),
+    p_signature: signature ?? null,
+    p_consent: consent,
+  });
   if (error) throw error;
   // DB trigger handle_intake_form_completed() fires on this UPDATE and notifies the provider.
 }

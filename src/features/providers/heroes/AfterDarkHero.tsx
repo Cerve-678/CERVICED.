@@ -33,7 +33,7 @@ import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/provid
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { withScriptRoom } from "./scriptRoom";
+import { withScriptRoom, withScriptRoomOnLine } from "./scriptRoom";
 
 export const AFTER_DARK_SERIF = "CormorantGaramond-Light";
 // Mea Culpa, for its big looping capitals (owner, 2026-12-20; it was Allura).
@@ -265,22 +265,27 @@ export function AfterDarkHero({
 /** After Dark's titles: a serif word, then a glowing script one. A Custom
  *  section's own name has its last word in the script. */
 export const AFTER_DARK_TITLES: Record<PageSectionKey, [string, string]> = {
-  about: ["About", "me"],
+  about: ["About", "Me"],
   policies: ["Booking", "Policy"],
   services: ["Signature", "Services"],
-  reviews: ["Kind", "words"],
-  hours: ["Working", "hours"],
-  contact: ["Find", "me"],
-  info: ["Good to", "know"],
-  portfolio: ["Recent", "work"],
-  specialities: ["My", "specialities"],
-  policyPages: ["Before you", "book"],
-  keyInfo: ["Key", "information"],
-  faq: ["Your", "questions"],
-  aftercare: ["Your", "aftercare"],
+  reviews: ["Kind", "Words"],
+  hours: ["Working", "Hours"],
+  contact: ["Find", "Me"],
+  info: ["Good to", "Know"],
+  portfolio: ["Recent", "Work"],
+  specialities: ["My", "Specialities"],
+  policyPages: ["Before you", "Book"],
+  keyInfo: ["Key", "Information"],
+  faq: ["Your", "Questions"],
+  aftercare: ["Your", "Aftercare"],
   custom: ["", ""],
-  disclaimer: ["The", "small print"],
+  disclaimer: ["The", "Small Print"],
 };
+
+/** Titles whose script word stands a little apart instead of running over
+ *  the word before it: Mea Culpa's capital M reaches back into "Find"
+ *  (owner, 2026-12-20). */
+const AFTER_DARK_SPACED: ReadonlySet<PageSectionKey> = new Set(["contact"]);
 
 /** The two parts of an After Dark title. */
 export function afterDarkTitleParts(section: PageSectionKey, custom: string | null): [string, string] {
@@ -318,10 +323,10 @@ export function AfterDarkTitle({
       style={[styles.title, small && styles.titleSmall, { justifyContent: align === "center" ? "center" : "flex-start" }]}
     >
       {serif ? (
-        <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }]}>{small ? serif : serif.toUpperCase()}</Text>
+        <Text style={[small ? styles.titleSerifSmall : styles.titleSerif, { color: colours.ink }, !custom && AFTER_DARK_SPACED.has(section) && styles.titleSerifSpaced]}>{small ? serif : serif.toUpperCase()}</Text>
       ) : null}
       {script ? (
-        <Text style={withScriptRoom([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
+        <Text style={withScriptRoomOnLine([small ? styles.titleScriptSmall : styles.titleScript, { color: colours.script }, glowShadow(colours.glow, 8)])}>{script}</Text>
       ) : null}
     </View>
   );
@@ -399,10 +404,13 @@ export interface AfterDarkPolicyRow {
 
 /** The policies two across, split by fine rules, each icon in a fine circle
  *  over its name in small capitals and its words in soft capitals. */
-export function AfterDarkGrid({ rows, colours }: { rows: readonly AfterDarkPolicyRow[]; colours: AfterDarkColours }) {
+export function AfterDarkGrid({ rows, colours: drawn, fill }: { rows: readonly AfterDarkPolicyRow[]; colours: AfterDarkColours; fill?: string | null | undefined }) {
   const lastRowStart = rows.length - (rows.length % 2 === 0 ? 2 : 1);
+  // Make-your-own colours: the panel is their card colour, its words and lines read on it.
+  const onFill = fill ? (isDarkColor(fill) ? "#FFFFFF" : "#1E1A18") : null;
+  const colours = fill && onFill ? { ...drawn, ink: onFill, soft: isDarkColor(fill) ? "#D9D2CD" : "#4A423E", rule: withAlpha(onFill, 0.3) } : drawn;
   return (
-    <View style={[styles.grid, { backgroundColor: withAlpha(colours.ground, isDarkColor(colours.ground) ? 0.35 : 0.6) }]}>
+    <View style={[styles.grid, { backgroundColor: fill ?? withAlpha(colours.ground, isDarkColor(colours.ground) ? 0.35 : 0.6) }]}>
       {rows.map((row, index) => (
         <View
           key={row.label}
@@ -487,9 +495,13 @@ const styles = StyleSheet.create({
   details: { paddingHorizontal: 18, paddingTop: 10, alignItems: "center" },
   title: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6, marginBottom: 18 },
   titleSmall: { columnGap: 4, marginBottom: 12 },
-  titleSerif: { fontFamily: AFTER_DARK_SERIF, fontSize: 30, lineHeight: 40, letterSpacing: 1.2 },
+  // Pulled in so the script runs over the end of the word (owner, 2026-12-20).
+  // On the serif word, not the script: a long title that wraps keeps its
+  // script inside the page.
+  titleSerif: { fontFamily: AFTER_DARK_SERIF, fontSize: 30, lineHeight: 40, letterSpacing: 1.2, marginRight: -16 },
   titleScript: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 42, lineHeight: 52, paddingHorizontal: 4 },
-  titleSerifSmall: { fontFamily: AFTER_DARK_SERIF, fontSize: 24, lineHeight: 32 },
+  titleSerifSmall: { fontFamily: AFTER_DARK_SERIF, fontSize: 24, lineHeight: 32, marginRight: -12 },
+  titleSerifSpaced: { marginRight: 4 },
   titleScriptSmall: { fontFamily: AFTER_DARK_SCRIPT, fontSize: 32, lineHeight: 40, paddingHorizontal: 3 },
   aboutRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   aboutSide: { flex: 1, minWidth: 0, alignItems: "center" },

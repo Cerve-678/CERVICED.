@@ -178,6 +178,12 @@ Built: see `docs/PAYMENTS_AND_LOGIC.md` section 1.3 (5% of what's charged + 40p,
 
 ## Intake Form During Checkout
 
+> **Built 2026-12-20 as "before-you-book questions"** (branch
+> `feat/before-you-book-forms`, see `APP_STATE.md`): a form set to "Before
+> they book" is asked in the booking sheet, not the cart, and its answers can
+> stop the booking. The plan below is kept for its reasoning; the names it
+> uses (`getIntakeFormByBooking`, `intake_form_responses`) are not the code's.
+
 ### What it means
 
 Some providers need information from clients before an appointment. A lash tech might ask about eye sensitivity. An aesthetics provider might ask about medical history. A brow artist might ask whether the client has had microblading before.

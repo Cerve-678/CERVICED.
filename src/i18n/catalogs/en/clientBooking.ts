@@ -434,8 +434,23 @@ export const clientBooking = {
   'clientBooking.intake.completedBanner': 'Completed — your provider has these answers',
   'clientBooking.intake.intro': 'Your provider needs this info before your appointment to give you the best possible service.',
   'clientBooking.intake.signaturePlaceholder': 'Type your full name…',
+  // HELD IN ENGLISH (health consent) — see DO_NOT_TRANSLATE.
+  'clientBooking.intake.consent': "I'm happy for {provider} to use my answers, including anything about my health, for this appointment.",
+  'clientBooking.intake.consentNeeded': 'Tick the box under the questions to send your answers.',
   'clientBooking.intake.submit': 'Submit Form',
   'clientBooking.intake.answerPlaceholder': 'Your answer…',
+  // HELD IN ENGLISH (health): whether a treatment can go ahead.
+  "clientBooking.askFirst.title": "Before you book",
+  "clientBooking.askFirst.intro": "{provider} asks these first, as they affect whether the treatment can go ahead.",
+  "clientBooking.askFirst.stopTitle": "This one can't go ahead",
+  "clientBooking.askFirst.stopBody": "You can't go ahead with this booking as it doesn't meet {provider}'s requirements.",
+  "clientBooking.askFirst.stopReason": "{provider} says: “{reason}”",
+  "clientBooking.askFirst.stopChange": "If you tapped the wrong answer, change it above.",
+  "clientBooking.askFirst.cantContinue": "You can't book this one",
+  "clientBooking.askFirst.tickFirst": "Tick the box to continue",
+  "clientBooking.askFirst.answerFirst": "Answer the questions first",
+  "clientBooking.askFirst.consent": "I agree to share these answers, including anything about my health, with {provider} so they can decide whether they can do this treatment. CERVICED keeps them with my booking, or deletes them if I don't book.",
+  "clientBooking.askFirst.privacy": "Privacy Policy",
 //@@NEXT
   'clientBooking.sheet.descriptionA11y': '{service}, {price}. Service description',
   'clientBooking.sheet.hideDescription': 'Hide the service description',
@@ -557,6 +572,21 @@ export const clientBookingHeld: readonly (keyof typeof clientBooking)[] = [
   // Provider no-show report: it opens a refund request.
   'clientBooking.detail.providerNoShowSubRefund',
   'clientBooking.detail.noShowReportedRefund',
+  // What a client agrees to when they send a form's answers.
+  'clientBooking.intake.consent',
+  'clientBooking.intake.consentNeeded',
+  // Before-booking questions: whether a treatment can go ahead (health).
+  'clientBooking.askFirst.title',
+  'clientBooking.askFirst.intro',
+  'clientBooking.askFirst.stopTitle',
+  'clientBooking.askFirst.stopBody',
+  'clientBooking.askFirst.stopReason',
+  'clientBooking.askFirst.stopChange',
+  'clientBooking.askFirst.cantContinue',
+  'clientBooking.askFirst.tickFirst',
+  'clientBooking.askFirst.answerFirst',
+  'clientBooking.askFirst.consent',
+  'clientBooking.askFirst.privacy',
   // Liability disclaimer for bookings made off-app.
   'clientBooking.external.disclaimer',
   // Refund process / timing explanations.

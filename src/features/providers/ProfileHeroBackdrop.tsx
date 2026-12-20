@@ -50,19 +50,21 @@ const SHEEN_SELF_LIGHT_ON_DARK = 0.16;
 
 /** True when the hero's second colour is just a content-area colour: a custom
  *  set (saved as backdrop → content area) or a set without a two-tone
- *  gradient of its own. Those have one real colour, not two. */
-function secondColourIsContentArea(to: string): boolean {
+ *  gradient of its own. Those have one real colour, not two. The page's own
+ *  content area counts whatever it is, now that Custom can pick any colour
+ *  for it (2026-12-20) and not only a swatch from the list. */
+function secondColourIsContentArea(to: string, contentArea?: string): boolean {
   const hex = to.toUpperCase();
-  return SHEET_OPTIONS.some(option => option.color.toUpperCase() === hex);
+  return hex === contentArea?.toUpperCase() || SHEET_OPTIONS.some(option => option.color.toUpperCase() === hex);
 }
 
 /** Sheen's colours: the first colour at both corners, the second either side
  *  of a lighter band through the middle. When the second colour is only the
  *  content area, the band runs across the first colour instead, lifted a
  *  little toward white. Exported so the test can pin it. */
-export function sheenColors(from: string, to: string): [string, string, string, string, string] {
+export function sheenColors(from: string, to: string, contentArea?: string): [string, string, string, string, string] {
   const dark = isDarkColor(from);
-  if (secondColourIsContentArea(to) && from.toUpperCase() !== to.toUpperCase()) {
+  if (secondColourIsContentArea(to, contentArea) && from.toUpperCase() !== to.toUpperCase()) {
     const edge = blend(from, '#FFFFFF', SHEEN_SELF_EDGE);
     const light = blend(from, '#FFFFFF', dark ? SHEEN_SELF_LIGHT_ON_DARK : SHEEN_SELF_LIGHT_ON_PALE);
     return [from, edge, light, edge, from];
@@ -76,9 +78,9 @@ export function sheenColors(from: string, to: string): [string, string, string, 
  *  the same as the first, a stripe, band or half of the pale page colour
  *  would sit under the name, so they use the first colour lifted toward
  *  white instead, the way Sheen does. Exported so the test can pin it. */
-export function finishSecondColour(from: string, to: string): string {
+export function finishSecondColour(from: string, to: string, contentArea?: string): string {
   const same = from.toUpperCase() === to.toUpperCase();
-  if (!same && !secondColourIsContentArea(to)) return to;
+  if (!same && !secondColourIsContentArea(to, contentArea)) return to;
   return blend(from, '#FFFFFF', isDarkColor(from) ? 0.3 : 0.4);
 }
 
@@ -243,7 +245,7 @@ export default function ProfileHeroBackdrop({
     return <FinishBackdrop {...props} ground={ground} />;
   }
   const from = props.colors[0] ?? '#000000';
-  const second = finishSecondColour(from, props.colors[1] ?? from);
+  const second = finishSecondColour(from, props.colors[1] ?? from, props.contentArea);
   return (
     <View style={[props.style, styles.clip]}>
       <FinishBackdrop {...props} ground={ground} style={StyleSheet.absoluteFill} />
@@ -257,9 +259,11 @@ export default function ProfileHeroBackdrop({
  *  view straight after the page's top, so it scrolls away with it and the
  *  sheet still covers it. It never takes a tap. Draws nothing for the other
  *  motions, or before the sheet has been measured. */
-export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, pageColour }: {
+export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, pageColour, contentArea }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
+  /** The saved content-area colour, as the backdrop is given. */
+  contentArea: string;
   /** The page's own colour where it covers the backdrop (barePage): the
    *  cartoons take their outline and their Zs from what's behind them. */
   pageColour?: string | undefined;
@@ -276,7 +280,7 @@ export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, page
   const band = ground - below;
   if (band <= 0) return null;
   const from = colors[0] ?? '#000000';
-  const second = finishSecondColour(from, colors[1] ?? from);
+  const second = finishSecondColour(from, colors[1] ?? from, contentArea);
   return (
     <View style={[styles.front, { top: below, height: band }]} pointerEvents="none">
       <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={band} inkOn={pageColour} />
@@ -291,9 +295,11 @@ export function ProfileHeroFrontMotion({ colors, motion, ground, below = 0, page
  *  a motion fixed behind the page would carry on behind every section.
  *  Draws nothing on any other page, for a motion that goes in front, or
  *  before the sheet has been measured. */
-export function ProfileHeroPageMotion({ colors, motion, ground, barePage, pageColour }: {
+export function ProfileHeroPageMotion({ colors, motion, ground, barePage, pageColour, contentArea }: {
   /** The same colours the backdrop is drawn in. */
   colors: readonly string[];
+  /** The saved content-area colour, as the backdrop is given. */
+  contentArea: string;
   motion: HeroMotion | undefined;
   /** Where the content sheet starts (useSheetTop). */
   ground: number | undefined;
@@ -303,7 +309,7 @@ export function ProfileHeroPageMotion({ colors, motion, ground, barePage, pageCo
 }) {
   if (!motionDrawsOverPage(motion, barePage) || !motion || ground === undefined || ground <= 0) return null;
   const from = colors[0] ?? '#000000';
-  const second = finishSecondColour(from, colors[1] ?? from);
+  const second = finishSecondColour(from, colors[1] ?? from, contentArea);
   return (
     <View style={[styles.front, { height: ground }]} pointerEvents="none">
       <ProfileHeroMotion motion={motion} from={from} second={second} light={finishLight(from, second)} ground={ground} inkOn={pageColour} />
@@ -349,7 +355,7 @@ function FinishBackdrop({
   const HH = H * share;
   // Svg ids are global on the web page, and the Branding row draws many of these.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const second = finishSecondColour(from, to);
+  const second = finishSecondColour(from, to, contentArea);
   const light = finishLight(from, second);
   // Drawn in measured points, stretched to fit until the first layout.
   const svgBox = { width: '100%', height: '100%', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none' } as const;
@@ -377,7 +383,7 @@ function FinishBackdrop({
   if (finish === 'sheen') {
     return (
       <LinearGradient
-        colors={sheenColors(from, to)}
+        colors={sheenColors(from, to, contentArea)}
         locations={[0, 0.36, 0.5, 0.64, 1]}
         start={{ x: 0, y: 0.15 * share }}
         end={{ x: 1, y: 0.85 * share }}

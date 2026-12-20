@@ -425,6 +425,7 @@ export {
   respondToRescheduleRequest,
   confirmRescheduleOwnBooking,
   upsertProviderRescheduleRequest,
+  providerOfferRescheduleOutsideHours,
   rejectRescheduleRequest,
   declineRescheduleOffer,
   providerInitiateGroupReschedule,
@@ -457,6 +458,8 @@ export {
   saveMyProviderTermsText,
   hasMyProviderTermsForm,
   getProviderTerms,
+  getBeforeBookingForms,
+  saveBeforeBookingAnswers,
   saveFormToLibrary,
   updateLibraryForm,
   deleteLibraryForm,
@@ -464,7 +467,6 @@ export {
   sendLibraryFormToBookings,
   getBookingIdsWithLibraryForm,
   createIntakeForm,
-  getIntakeFormByBooking,
   getIntakeFormsByBooking,
   getIntakeFormById,
   submitIntakeFormAnswers,
@@ -473,6 +475,9 @@ export {
 } from "./database/forms";
 export type {
   IntakeFormQuestion,
+  AnswerRule,
+  BeforeBookingAnswersEntry,
+  IntakeFormAnswers,
   IntakeForm,
   LibraryForm,
 } from "./database/forms";
@@ -657,6 +662,7 @@ export {
   askToMoveManagedBooking,
   pickManagedBookingTime,
   declineManagedBookingTimes,
+  sendManagedBookingForm,
   ManageBookingError,
   chargeBookingFee,
   cancelBookingFeeRequest,
@@ -692,6 +698,7 @@ export type {
   RequestCardHold,
   ManagedBooking,
   ManagedReschedule,
+  ManagedForm,
   ManageBookingProblem,
 } from "./database/edgeFunctions";
 export {
@@ -748,6 +755,7 @@ export {
   getAdminMoneyOverview,
   getAdminDashboardOverview,
   adminRetryPayout,
+  getAdminLive,
   getAdminBankDisputes,
   assignBankDispute,
   adminDeclineRefundRequest,

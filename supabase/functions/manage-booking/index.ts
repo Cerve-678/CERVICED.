@@ -1,6 +1,7 @@
 // supabase/functions/manage-booking/index.ts
 // The website's booking page (www.cerviced.co/booking/<id>): shows a client
-// their booking and lets them move or cancel it, without the app.
+// their booking and lets them move or cancel it, or fill in the provider's
+// form, without the app.
 //
 // CALLER: anyone, so verify_jwt is off (supabase/config.toml). Access is the
 // caller's to prove, one of two ways:
@@ -85,7 +86,7 @@ function isRealDate(value: unknown): value is string {
     && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
 }
 
-const ACTIONS = ['view', 'send_code', 'cancel', 'reschedule_ask', 'reschedule_pick', 'reschedule_decline'] as const;
+const ACTIONS = ['view', 'send_code', 'cancel', 'reschedule_ask', 'reschedule_pick', 'reschedule_decline', 'form_submit'] as const;
 type Action = typeof ACTIONS[number];
 
 /** A reschedule function's own refusal (P0001) is written for clients; an
@@ -168,7 +169,8 @@ serveWithReporting('manage-booking', async (req: Request) => {
   if (req.method !== 'POST') return json({ code: 'bad_request' }, 405);
 
   try {
-    let body: { bookingId?: unknown; key?: unknown; action?: unknown; code?: unknown; date?: unknown; time?: unknown };
+    let body: { bookingId?: unknown; key?: unknown; action?: unknown; code?: unknown; date?: unknown; time?: unknown;
+      formId?: unknown; answers?: unknown; signature?: unknown; consent?: unknown };
     try {
       body = await req.json();
     } catch {
@@ -274,6 +276,32 @@ serveWithReporting('manage-booking', async (req: Request) => {
       return json({ cancelled: true });
     }
 
+    // ── Filling in the provider's form ──
+    // The database checks the answers against the form's own questions. What
+    // was answered is never sent back here: the link can be forwarded, and the
+    // answers can be about health.
+    if (action === 'form_submit') {
+      const formId = typeof body.formId === 'string' ? body.formId.toLowerCase() : '';
+      const answers = body.answers;
+      if (!UUID.test(formId) || typeof answers !== 'object' || answers === null || Array.isArray(answers)) {
+        return json({ code: 'bad_request' }, 400);
+      }
+      const { error: formError } = await admin.rpc('submit_intake_form_as_client', {
+        p_booking_id: booking.id,
+        p_user_id: booking.user_id,
+        p_form_id: formId,
+        p_answers: answers,
+        p_signature: typeof body.signature === 'string' ? body.signature : null,
+        p_consent: body.consent === true,
+      });
+      if (formError) {
+        // The function's own refusal (P0001) is written for the client.
+        if (formError.code === 'P0001') return json({ code: 'cannot_send_form', message: formError.message }, 409);
+        throw formError;
+      }
+      return json({ formSent: true });
+    }
+
     // ── Moving it ──
     const { data: requestRow, error: requestError } = await admin
       .from('booking_reschedule_requests')
@@ -359,6 +387,21 @@ serveWithReporting('manage-booking', async (req: Request) => {
       if (address) location = { kind: 'venue', address };
     }
 
+    // Forms still waiting for answers, questions only. Sent ones aren't listed.
+    let forms: { id: string; title: string; questions: unknown; requires_signature: boolean; due_at: string | null }[] = [];
+    if (['pending', 'confirmed', 'in_progress'].includes(booking.status)) {
+      const { data: formRows, error: formsError } = await admin
+        .from('booking_intake_forms')
+        .select('id, title, questions, requires_signature, due_at')
+        .eq('booking_id', booking.id)
+        .eq('client_user_id', booking.user_id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true })
+        .limit(20);
+      if (formsError) throw formsError;
+      forms = formRows ?? [];
+    }
+
     const { data: addOns, error: addOnsError } = await admin
       .from('booking_add_ons').select('price_snapshot').eq('booking_id', booking.id).limit(50);
     if (addOnsError) throw addOnsError;
@@ -391,6 +434,13 @@ serveWithReporting('manage-booking', async (req: Request) => {
         serviceId: booking.service_id,
         sameMonth: (provider?.booking_policies as Record<string, unknown> | null)?.['rescheduleWithin'] === 'same_month',
       },
+      forms: forms.map(f => ({
+        id: f.id,
+        title: f.title,
+        questions: Array.isArray(f.questions) ? f.questions : [],
+        requiresSignature: f.requires_signature,
+        dueAt: f.due_at,
+      })),
       // Their page, where the provider's cancellation policy is, for a live
       // provider only (client-facing provider reads are has_gone_live only).
       providerHandle: provider?.has_gone_live === true && provider.slug ? provider.slug : null,
