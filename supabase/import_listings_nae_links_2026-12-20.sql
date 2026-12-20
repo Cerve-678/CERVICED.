@@ -17,7 +17,7 @@
 --            melvacalashes (Chiswick -> Hounslow West, map point, hours, slot rule)
 --            prihairuk (hours)
 --            Aaliyah The GOAT (London -> E5, map point, hours, slot rule, logo)
---            braidedbynicks (hours, logo, link to the whole menu)
+--            braidedbynicks (Romford, map point, hours, logo, link to the whole menu)
 --            Arewa UK (place, map point)
 --            aesthetics bysj (place, map point, hours, slot rule, logo, Instagram)
 --   renamed: "Hair by Kele" -> "hairbykele"
@@ -668,6 +668,21 @@ SELECT p.id, ARRAY['Tue 9am–6:30pm','Fri–Sat 9am–6:30pm'], NULL, NULL, 'CM
 DO $$ BEGIN
   IF (SELECT count(*) FROM public.listing_services WHERE provider_id='8fd67f35-e2aa-5a39-ac33-501b4cd2759d')<>13 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_menus m ON m.provider_id=p.id JOIN public.listing_details d ON d.provider_id=p.id
     WHERE p.id='8fd67f35-e2aa-5a39-ac33-501b4cd2759d' AND p.is_active AND p.latitude IS NOT NULL AND p.logo_url IS NOT NULL AND d.postcode_district='CM1') THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- braidedbynicks' area, once the owner had confirmed it
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- braidedbynicks' page says both RM2 and Hackney Wick; the product owner confirmed Romford. Map point is the middle of RM2.
+UPDATE public.providers SET location_text='Romford, East London', latitude=51.584299, longitude=0.203407
+ WHERE id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND is_claimed=false AND source='scraped' AND is_active AND location_text IS NULL AND latitude IS NULL;
+UPDATE public.listing_details d SET postcode_district='RM2' FROM public.providers p
+ WHERE d.provider_id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND p.id=d.provider_id AND p.is_claimed=false AND d.postcode_district IS NULL;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='be6ec51b-37e7-4d9f-ae6a-ed3a78a0baa7' AND p.is_active AND p.is_claimed=false AND p.location_text='Romford, East London' AND p.latitude=51.584299 AND d.postcode_district='RM2') THEN RAISE EXCEPTION 'GUARD'; END IF;
 END $$;
 COMMIT;
 
