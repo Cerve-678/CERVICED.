@@ -183,7 +183,7 @@ export function OpeningHours({
   );
 }
 
-/** A titled line in the listing's own words ("Release day", "Hair types");
+/** A titled line in the listing's own words ("When slots open", "Hair types");
  *  nothing at all when they didn't say. */
 export function ListingDetail({ title, text, P, style }: { title: string; text: string | null; P: ThemePalette; style?: object }) {
   const words = text?.trim();

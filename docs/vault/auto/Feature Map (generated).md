@@ -59,7 +59,7 @@ Curated: [[Availability & Slots]] · **329 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
 - `src/types/supabase.ts` _(50)_
-- `src/i18n/catalogs/en/discover.ts` _(47)_
+- `src/i18n/catalogs/en/discover.ts` _(49)_
 - `src/screens/client/CartScreen.tsx` _(45)_
 - `supabase/waitlist_holds.sql` _(43)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
