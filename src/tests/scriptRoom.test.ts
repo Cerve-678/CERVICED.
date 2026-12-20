@@ -114,7 +114,7 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     expect(lines.length).toBeGreaterThan(10);
     for (const line of lines) expect(line).toContain('withScriptRoom(');
     // Every Text the page styles draw in a handwritten face of their own.
-    const scriptFace = /fontFamily:\s*(?:['"](?:GreatVibes_400Regular|PinyonScript_400Regular|Sacramento_400Regular|Allura-Regular|Parisienne-Regular|MsMadi-Regular|MrsSaintDelafield-Regular|Italianno-Regular|MonsieurLaDoulaise-Regular|Ephesis-Regular|Lobster_400Regular)['"]|(?:REEL_SCRIPT|AFTER_DARK_SCRIPT|GLAM_NAME_FONT|ZEBRA_SCRIPT|PLUSH_SIGN|AFTERGLOW_SCRIPT|PINSTRIPE_SCRIPT)\b)/;
+    const scriptFace = /fontFamily:\s*(?:['"](?:GreatVibes_400Regular|PinyonScript_400Regular|Sacramento_400Regular|Allura-Regular|MeaCulpa-Regular|Parisienne-Regular|MsMadi-Regular|MrsSaintDelafield-Regular|Italianno-Regular|MonsieurLaDoulaise-Regular|Ephesis-Regular|Lobster_400Regular)['"]|(?:REEL_SCRIPT|AFTER_DARK_SCRIPT|GLAM_NAME_FONT|ZEBRA_SCRIPT|PLUSH_SIGN|AFTERGLOW_SCRIPT|PINSTRIPE_SCRIPT)\b)/;
     for (const file of ['PageStylePicker.tsx', 'ProfilePageStyle.tsx', 'ProfileHero.tsx', 'heroes/ZebraHero.tsx', 'heroes/AfterDarkHero.tsx', 'heroes/SpotlightHero.tsx', 'heroes/PlushHero.tsx', 'heroes/AfterglowHero.tsx', 'heroes/PinstripeHero.tsx', 'page/SelfieSignOff.tsx']) {
       const source = readFileSync(join(dir, file), 'utf8');
       // Keys as sheet.key, so a plain style in one sheet isn't taken for a script one in another.
