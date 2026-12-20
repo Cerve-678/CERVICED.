@@ -47,7 +47,7 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { glamLine } from './heroes/GlamHero';
 
-import { withScriptRoom } from './heroes/scriptRoom';
+import { withScriptRoom, withScriptRoomOnLine } from './heroes/scriptRoom';
 interface Props {
   value: PageStyleKey;
   onChange: (key: PageStyleKey) => void;
@@ -917,7 +917,7 @@ export const MiniProfile = React.memo(function MiniProfile({
       case 'scriptPair':
         return (
           <View style={mini.pair}>
-            <Text style={withScriptRoom([mini.script, { color: ink }])}>{heading.lead}</Text>
+            <Text style={withScriptRoomOnLine([mini.script, { color: ink }])}>{heading.lead}</Text>
             <Text style={[mini.serif, { color: ink }]}>{heading.text}</Text>
           </View>
         );
@@ -925,7 +925,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <View style={mini.pairLeft}>
             <Text style={[mini.caps, { color: accent }]}>{heading.lead}</Text>
-            <Text style={withScriptRoom([mini.capsScript, { color: accent }])}>{heading.text}</Text>
+            <Text style={withScriptRoomOnLine([mini.capsScript, { color: accent }])}>{heading.text}</Text>
           </View>
         );
       case 'spacedCaps':
@@ -1081,7 +1081,7 @@ export const MiniProfile = React.memo(function MiniProfile({
         return (
           <View style={mini.afterDarkTitle}>
             <Text style={[mini.afterDarkSerif, { color: ink }]} numberOfLines={1}>{(heading.lead ?? '').toUpperCase()}</Text>
-            <Text style={withScriptRoom([mini.afterDarkScript, { color: dark.script, textShadowColor: dark.glow }])} numberOfLines={1}>{heading.text}</Text>
+            <Text style={withScriptRoomOnLine([mini.afterDarkScript, { color: dark.script, textShadowColor: dark.glow }])} numberOfLines={1}>{heading.text}</Text>
           </View>
         );
       }

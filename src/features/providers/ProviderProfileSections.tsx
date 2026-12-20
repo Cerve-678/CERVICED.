@@ -2611,7 +2611,9 @@ const styles = StyleSheet.create({
   parlourQuestion: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 18, lineHeight: 26 },
   parlourAnswer: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 16, lineHeight: 24 },
   parlourLabel: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 14, lineHeight: 20, textTransform: "none", letterSpacing: 0 },
-  squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
+  // Parlour: alignItems must not be the default stretch, or every photo draws
+  // flat on a phone and the portfolio vanishes (see archGrid below).
+  squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", rowGap: 8 },
   squareTile: { width: "48.8%", aspectRatio: 1, borderWidth: 1 },
   zineDuo: { flexDirection: "row", gap: 18 },
   zineColumn: { flex: 1, minWidth: 0, gap: 4 },
