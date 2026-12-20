@@ -5,6 +5,7 @@
 --   new:     Dreameus Studios (@hairbyshope), Jaioux Clinic (@jaiouxclinic)
 --   back on: nelashairuk (off since 8 Dec only for having no booking link)
 --   filled:  ciasminkss (place, map point, hours, slot rule)
+--            seabeautyldn (place, map point, hours, logo)
 --   renamed: "Hair by Kele" -> "hairbykele"
 -- Everything comes from each business's own booking page. Map points are the
 -- middle of the postcode district, never the full postcode. Left out on
@@ -134,4 +135,21 @@ DO $$ DECLARE r jsonb; BEGIN r := jsonb_build_object('listings',(SELECT jsonb_ag
   IF (r->>'menus')::int<>2 OR (r->>'services')::int<>68 OR (r->>'details')::int<>2 OR (SELECT count(*) FROM public.providers WHERE id IN ('52cd04cf-f979-532a-b501-b34ae213df32','0a365d81-28ec-4362-bd03-eb0c7da0a9e0') AND is_active AND latitude IS NOT NULL AND location_text IN ('South West London','Lewisham, South London'))<>2
   THEN RAISE EXCEPTION 'GUARD %', r; END IF;
 END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- seabeautyldn
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- seabeautyldn was already listed; its own page says "Ley Street, Ilford IG1, East London"
+UPDATE public.providers SET location_text='Ilford, East London', latitude=51.559461, longitude=0.07343, logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/15644567-cb2c-4ae2-9654-53c485cf4b1f/directory/20261220-1ebb0578776e.jpeg'
+ WHERE id='15644567-cb2c-4ae2-9654-53c485cf4b1f' AND is_claimed=false AND source='scraped' AND is_active AND location_text='East London' AND latitude IS NULL AND logo_url IS NULL;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Mon–Fri 10am–6pm','Sat–Sun 11am–5pm'], NULL, NULL, 'IG1' FROM public.providers p
+ WHERE p.id='15644567-cb2c-4ae2-9654-53c485cf4b1f' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ DECLARE r jsonb; BEGIN r := (SELECT jsonb_build_object('name',p.display_name,'place',p.location_text,'lat',p.latitude,'lng',p.longitude,'logo',p.logo_url,'hours',d.opening_hours,'district',d.postcode_district,'services',(SELECT count(*) FROM public.listing_services s WHERE s.provider_id=p.id),'listed',(SELECT count(*) FROM public.providers WHERE source='scraped' AND NOT is_claimed AND is_active)) FROM public.providers p LEFT JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='15644567-cb2c-4ae2-9654-53c485cf4b1f');
+  IF r->>'place'<>'Ilford, East London' OR r->>'logo' IS DISTINCT FROM 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/15644567-cb2c-4ae2-9654-53c485cf4b1f/directory/20261220-1ebb0578776e.jpeg' OR r->>'district' IS DISTINCT FROM 'IG1' THEN RAISE EXCEPTION 'GUARD %', r; END IF;
+END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='15644567-cb2c-4ae2-9654-53c485cf4b1f/directory/20261220-1ebb0578776e.jpeg') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
 COMMIT;
