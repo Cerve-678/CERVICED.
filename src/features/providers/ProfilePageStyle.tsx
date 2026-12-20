@@ -99,6 +99,10 @@ export interface PageStylePalette {
    *  mapped to the section whose place it holds, so a style whose colours
    *  step down the page colours it by its place. Missing: the style's order. */
   sectionSlots?: Partial<Record<PageSectionKey, PageSectionKey>>;
+  /** Make-your-own colours on a page with no content card: the card colour,
+   *  which every box takes (colourParts.spreadsColoursByRole). Missing: the
+   *  style colours its boxes its own way. */
+  roleCard?: string | null;
   /** The provider's own names for their sections (page/sectionTitles.ts).
    *  Missing: the style's own headings. */
   sectionTitles?: SectionTitles | null;
@@ -231,6 +235,30 @@ export function accentOnPage(style: PageStyle, accent: string, page: string): st
   if (style.barePage) return accentOnSheet(accent, page, 3);
   const lost = servicesSitOnPage(style) && contrastRatio(accent, page) < ACCENT_LOST_BELOW;
   return lost ? accentOnSheet(accent, page, 3) : accent;
+}
+
+/** Book with make-your-own colours on a page with no content card
+ *  (colourParts.spreadsColoursByRole): the accent, whatever the style drew it
+ *  in. A filled Book is filled with it and its word reads on it; an outlined
+ *  or underlined one is lined with it; a word alone is written in it, lifted
+ *  until it reads on `ground`, what the Book sits on. */
+export function bookByRole(button: StyleProp<ViewStyle>, accent: string, ground: string): { button: ViewStyle; ink: string } {
+  const drawn = StyleSheet.flatten(button) ?? {};
+  if (isSolidHex(drawn.backgroundColor)) return { button: { backgroundColor: accent }, ink: onAccentInk(accent).text };
+  const line = isSolidHex(accent) && isSolidHex(ground) ? accentOnSheet(accent, ground, 3) : accent;
+  return {
+    button: { ...(drawn.borderColor ? { borderColor: line } : null), ...(drawn.borderBottomColor ? { borderBottomColor: line } : null) },
+    ink: line,
+  };
+}
+
+/** A style's box colours with make-your-own colours on a page with no
+ *  content card: the box is the card colour, its words read on it
+ *  (colourParts.spreadsColoursByRole). With no `roleCard`, as the style drew them. */
+export function inRoleBoxes<T extends { card: string; ink: string; soft: string }>(colours: T, roleCard: string | null | undefined): T {
+  if (!roleCard || !isSolidHex(roleCard)) return colours;
+  const ink = readableInk(roleCard);
+  return { ...colours, card: roleCard, ink: ink.text, soft: ink.sub };
 }
 
 /** Sheer's see-through box on the content area: a hairline and a faint wash, never a solid card. */
@@ -475,10 +503,12 @@ export function PageSectionHeading({
   // no lead-in, so each style below draws the lead only when there is one.
   const pair: [string, string] = custom ? customHeadingPair(custom) : headingPair(section, style?.key);
   const words = pair.filter(Boolean).join(" ");
-  const ink = color ?? sheetInk(palette.background).text;
   // The accent as it reads on the same ground as the ink (a brown accent on
   // the Brown content area, a gold one on Milk).
   const accent = accentColor ?? (isSolidHex(palette.accent) && isSolidHex(palette.background) ? accentOnSheet(palette.accent, palette.background, 3) : palette.accent);
+  // Make-your-own colours on a page with no content card: every title is
+  // the accent (colourParts.spreadsColoursByRole).
+  const ink = color ?? (palette.roleCard ? accent : sheetInk(palette.background).text);
   const a11y = { accessibilityRole: "header" as const, accessibilityLabel: title };
 
   switch (style?.heading) {
@@ -777,10 +807,10 @@ export function PageSectionHeading({
       return <SignpostTitle section={section} custom={custom} title={title} ink={ink} />;
     case "tonalLower":
       // Tonal: bold lowercase, centred, in the one ink every word uses.
-      return <TonalTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background).ink : ink} />;
+      return <TonalTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? tonalColours(palette.accent, palette.background, palette.roleCard).ink : ink} />;
     case "glazeTitle":
       // Glaze: light geometric type on the left, a word or two leaning in italic.
-      return <GlazeTitle section={section} custom={custom} title={title} ink={isSolidHex(palette.accent) && isSolidHex(palette.background) ? glazeColours(palette.accent, palette.background).ink : ink} />;
+      return <GlazeTitle section={section} custom={custom} title={title} ink={!palette.roleCard && isSolidHex(palette.accent) && isSolidHex(palette.background) ? glazeColours(palette.accent, palette.background).ink : ink} />;
     case "maisonSerif":
       // Maison: a light Garamond title on the left, like a shop's collection.
       return <MaisonTitle section={section} custom={custom} title={title} ink={ink} fontKey={palette.pageStyle?.titleFontKey} />;
@@ -817,7 +847,7 @@ export function PageSectionHeading({
       return <ParlourTitle section={section} custom={custom} title={title} colours={parlourColours(palette.accent, palette.background)} />;
     case "pinstripePair":
       // Pinstripe: thin serif capitals with a signature script beside them, never crossing.
-      return <PinstripeTitle section={section} custom={custom} title={title} colours={pinstripeColours(palette.accent, palette.background)} />;
+      return <PinstripeTitle section={section} custom={custom} title={title} colours={palette.roleCard ? { ...pinstripeColours(palette.accent, palette.background), ink, script: ink } : pinstripeColours(palette.accent, palette.background)} />;
     case "afterglowPair":
       // Afterglow: a chunky word with glowing handwriting across its foot.
       return <AfterglowTitle section={section} custom={custom} title={title} colours={afterglowColours(palette.accent, palette.background)} />;
@@ -2061,6 +2091,16 @@ export const GLAM_SERVICE_RADIUS = 22;
 
 export function serviceCardSurface(
   style: PageStyle,
+  colours: { card: string; accent: string; sheet: string; roleCard?: string | null },
+): ViewStyle | null {
+  const drawn = styleServiceCardSurface(style, colours);
+  // Make-your-own colours on a page with no content card: every filled
+  // service box is the card colour (colourParts.spreadsColoursByRole).
+  return colours.roleCard && drawn && isSolidHex(drawn.backgroundColor) ? { ...drawn, backgroundColor: colours.roleCard } : drawn;
+}
+
+function styleServiceCardSurface(
+  style: PageStyle,
   colours: { card: string; accent: string; sheet: string },
 ): ViewStyle | null {
   const flat = { borderWidth: 0, shadowOpacity: 0 } as const;
@@ -2713,7 +2753,7 @@ function PolicyRowsLayout({
 
   if (layout === "pinstripeBoxes") {
     // Pinstripe: three outlined boxes, any more under "FINAL Policies".
-    return <PinstripePolicies rows={rows} colours={pinstripeColours(palette.accent, palette.background)} />;
+    return <PinstripePolicies rows={rows} colours={inRoleBoxes(pinstripeColours(palette.accent, palette.background), palette.roleCard)} />;
   }
 
   if (layout === "afterglowPlain") {
@@ -2723,12 +2763,12 @@ function PolicyRowsLayout({
 
   if (layout === "zebraBoxes") {
     // Zebra: boxes two across, each icon on a small square of their colour.
-    return <ZebraBoxes rows={rows} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
+    return <ZebraBoxes rows={rows} colours={inRoleBoxes(zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7"), palette.roleCard)} />;
   }
 
   if (layout === "afterDarkGrid") {
     // After Dark: two across, split by fine rules, each icon in a fine circle.
-    return <AfterDarkGrid rows={rows} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} />;
+    return <AfterDarkGrid rows={rows} colours={afterDarkColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#0A0909")} fill={palette.roleCard} />;
   }
 
   if (layout === "plushCells") {
@@ -2807,7 +2847,7 @@ function PolicyRowsLayout({
 
   if (layout === "signposts") {
     // Signpost: each policy under a cream pill on a long line, swapping sides.
-    return <SignpostPolicies rows={rows} accent={isSolidHex(palette.accent) ? palette.accent : "#978672"} page={isSolidHex(palette.background) ? palette.background : "#978672"} sub={ink.sub} />;
+    return <SignpostPolicies rows={rows} accent={isSolidHex(palette.accent) ? palette.accent : "#978672"} page={isSolidHex(palette.background) ? palette.background : "#978672"} sub={ink.sub} ownCard={palette.roleCard} />;
   }
 
   if (layout === "blurLines") {
@@ -3361,7 +3401,7 @@ function PolicyRowsLayout({
     // Tonal: rhode's ruled rows in bold lowercase, the open one in the ink
     // and the rest softer, on the card its section sits on.
     if (isSolidHex(palette.background) && isSolidHex(palette.accent)) {
-      const tone = tonalColours(palette.accent, palette.background);
+      const tone = tonalColours(palette.accent, palette.background, palette.roleCard);
       return <AccordionPolicies rows={rows} ink={{ text: tone.ink, sub: tone.ink }} closedInk={tone.soft} separator={tone.rule} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;
     }
     return <AccordionPolicies rows={rows} ink={ink} separator={page.separator} labelStyle={policyStyles.tonalLabel} labelCase="lower" />;

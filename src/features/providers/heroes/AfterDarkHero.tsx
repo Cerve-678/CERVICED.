@@ -399,10 +399,13 @@ export interface AfterDarkPolicyRow {
 
 /** The policies two across, split by fine rules, each icon in a fine circle
  *  over its name in small capitals and its words in soft capitals. */
-export function AfterDarkGrid({ rows, colours }: { rows: readonly AfterDarkPolicyRow[]; colours: AfterDarkColours }) {
+export function AfterDarkGrid({ rows, colours: drawn, fill }: { rows: readonly AfterDarkPolicyRow[]; colours: AfterDarkColours; fill?: string | null | undefined }) {
   const lastRowStart = rows.length - (rows.length % 2 === 0 ? 2 : 1);
+  // Make-your-own colours: the panel is their card colour, its words and lines read on it.
+  const onFill = fill ? (isDarkColor(fill) ? "#FFFFFF" : "#1E1A18") : null;
+  const colours = fill && onFill ? { ...drawn, ink: onFill, soft: isDarkColor(fill) ? "#D9D2CD" : "#4A423E", rule: withAlpha(onFill, 0.3) } : drawn;
   return (
-    <View style={[styles.grid, { backgroundColor: withAlpha(colours.ground, isDarkColor(colours.ground) ? 0.35 : 0.6) }]}>
+    <View style={[styles.grid, { backgroundColor: fill ?? withAlpha(colours.ground, isDarkColor(colours.ground) ? 0.35 : 0.6) }]}>
       {rows.map((row, index) => (
         <View
           key={row.label}
