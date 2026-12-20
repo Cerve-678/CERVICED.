@@ -178,7 +178,7 @@
 - `StripePaymentSheet.tsx` — handleClose · handlePayment · lateCancelFees · showCards · timestamp · visitFees
 
 ### `src/features/explore/` (4)
-- `ImageDetailModal.tsx` — cancelPendingCarouselFrame · carouselPanResponder · closeThen · handleBookmark · handleBookNow · handleImageAspectRatio · handleSheetScroll · handleViewProfile · **ImageDetailModal** · initialImageIndex · ModalBody · onMomentumScrollEnd · rememberActivePhoto · runPendingNavigation · selectImageIndex · trackCarouselOffset
+- `ImageDetailModal.tsx` — cancelPendingCarouselFrame · closeThen · createPhotoGestures · handleBookmark · handleBookNow · handleImageAspectRatio · handleViewProfile · **ImageDetailModal** · initialImageIndex · ModalBody · onMomentumScrollEnd · rememberActivePhoto · runPendingNavigation · selectImageIndex · showPage · trackCarouselOffset
 - `MasonryGrid.tsx` — and · columns · **columnWindow** · component · **masonryColumnsForWidth** · MasonryGridInner · moveWindowTo · type
 - `moreLikeThis.ts` — **buildMoreLikeThis**
 - `PortfolioCard.tsx` — handleBookmark · PortfolioCardInner
