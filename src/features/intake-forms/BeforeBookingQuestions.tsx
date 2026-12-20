@@ -4,9 +4,10 @@
 // can't go ahead, a card saying so in place of the tick.
 
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { tr, useTranslation } from '../../i18n';
+import { openLegalPage } from '../../utils/legalPage';
 import { FormConsent, FormQuestion, type FormColours } from './FormFields';
 import { firstStop, shownQuestions, type BeforeBookingAnswers, type BeforeBookingForm } from './answerRules';
 
@@ -62,12 +63,29 @@ export function BeforeBookingQuestions({
               {tr('clientBooking.askFirst.stopReason', { provider: providerName, reason: stop.reason })}
             </Text>
           ) : (
-            <Text style={[styles.stopBody, { color: P.text }]}>{tr('clientBooking.askFirst.stopBody')}</Text>
+            <Text style={[styles.stopBody, { color: P.text }]}>{tr('clientBooking.askFirst.stopBody', { provider: providerName })}</Text>
           )}
           <Text style={[styles.stopBody, { color: P.sub }]}>{tr('clientBooking.askFirst.stopChange')}</Text>
         </View>
       ) : (
-        <FormConsent providerName={providerName} value={consent} onChange={onConsent} P={P} />
+        <>
+          <FormConsent
+            providerName={providerName}
+            label={tr('clientBooking.askFirst.consent', { provider: providerName })}
+            value={consent}
+            onChange={onConsent}
+            P={P}
+          />
+          <TouchableOpacity
+            onPress={() => openLegalPage('privacy')}
+            activeOpacity={0.7}
+            accessibilityRole="link"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.privacyLink}
+          >
+            <Text style={[styles.privacyText, { color: P.sub }]}>{tr('clientBooking.askFirst.privacy')}</Text>
+          </TouchableOpacity>
+        </>
       )}
     </View>
   );
@@ -82,4 +100,6 @@ const styles = StyleSheet.create({
   stopTitle: { fontSize: 16, fontWeight: '700' },
   stopBody: { fontSize: 14, lineHeight: 20 },
   stopReason: { fontSize: 14, lineHeight: 20, fontStyle: 'italic' },
+  privacyLink: { alignSelf: 'flex-start', marginTop: 6 },
+  privacyText: { fontSize: 13, textDecorationLine: 'underline' },
 });

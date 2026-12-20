@@ -1280,12 +1280,18 @@ Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
 - The consent tick is a condition of booking with that provider. A solicitor
   should say whether explicit consent is the right basis, given it isn't
   freely refusable without losing the booking.
-- No Privacy Policy link at the tick (section 1), no way to withdraw consent
-  or delete answers (as section 32), and no stated retention period.
-- The tick doesn't say who else holds the answers (CERVICED, its hosting).
+- The tick (owner-approved 2026-12-20) reads: "I agree to share these
+  answers, including anything about my health, with {provider} so they can
+  decide whether they can do this treatment. CERVICED keeps them with my
+  booking, or deletes them if I don't book." A "Privacy Policy" link under it
+  opens cerviced.co/legal#privacy, but that page doesn't yet mention these
+  answers. It doesn't name CERVICED's hosting, and gives no retention period.
+- Clients can't withdraw consent or delete answers once booked (as section
+  32). Owner's call 2026-12-20: leave it; a client who asks is handled by
+  email, by hand.
 - A booking can be refused on a health answer by the provider's own rule.
   A person (the provider) sets the rule in advance; whether that counts as an
   automated decision under UK GDPR is for a solicitor.
-- The stop line, "You can't go ahead with this booking as it doesn't meet the
-  requirements.", is the owner's wording; it doesn't say the requirements are
-  the provider's, so a client may read it as CERVICED refusing them.
+- The stop line names the provider (owner, 2026-12-20): "You can't go ahead
+  with this booking as it doesn't meet {provider}'s requirements.", so it
+  doesn't read as CERVICED refusing the client.
