@@ -132,7 +132,7 @@ function ProviderWebPageContent({
   );
   useBrowserChromeColour(heroTop, isDarkColor(heroTop));
   const isLinkOnly = provider.isLinkOnly;
-  const { work: workPortfolio, venue: venuePortfolio } = data.portfolio;
+  const { work: workPortfolio, venue: venuePortfolio, topOnly: topOnlyPortfolio } = data.portfolio;
 
   // ── Price list: the same type → category → first six as the app ──────────
   // Kept as what was picked and checked against the current catalogue, since
@@ -164,7 +164,11 @@ function ProviderWebPageContent({
 
   // ── Hero photos: the style's picks and captions, as the app shows them ───
   const heroPickLimit = heroPhotoPickLimit(pageStyle);
-  const heroPhotoItems = useMemo(() => heroPhotosForPage(workPortfolio, heroPickLimit), [workPortfolio, heroPickLimit]);
+  // A photo added for the top only shows there when picked (heroPhotos).
+  const heroPhotoItems = useMemo(
+    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit),
+    [topOnlyPortfolio, workPortfolio, heroPickLimit],
+  );
   const heroPhotoUris = useMemo(() => heroPhotoItems.map(item => item.image_url), [heroPhotoItems]);
   const heroPhotoCaptions = useMemo(() => heroPhotoItems.map(item => item.caption ?? ''), [heroPhotoItems]);
   const heroPhotoFrames = useMemo(() => heroPhotoFramesOf(heroPhotoItems), [heroPhotoItems]);

@@ -2301,6 +2301,8 @@ interface PreviewModalProps {
   providerData: ProviderRegistrationData;
   accentColor: string;
   portfolio: DbPortfolioItem[];
+  /** Photos added for the top of their page only, which the top shows when picked. */
+  topOnlyPhotos: DbPortfolioItem[];
   venuePhotos: DbPortfolioItem[];
   /** A link-only provider's clients see a different profile — Book on their
    *  own page, specialities instead of a price list, no ratings or reviews —
@@ -2315,6 +2317,7 @@ const PreviewModalInner: React.FC<PreviewModalProps> = ({
   providerData,
   accentColor,
   portfolio,
+  topOnlyPhotos,
   venuePhotos,
   isLinkOnly,
   specialities,
@@ -2549,7 +2552,7 @@ const PreviewModalInner: React.FC<PreviewModalProps> = ({
   if (!isLinkOnly) {
     const pageStyleKey = parseThemeKey(providerData.profileTheme).pageStyle;
     const pickLimit = heroPhotoPickLimit(getPageStyle(pageStyleKey));
-    const heroItems = heroPhotosForPage(portfolio, pickLimit);
+    const heroItems = heroPhotosForPage([...topOnlyPhotos, ...portfolio], pickLimit);
     const heroUris = heroItems.map(item => item.image_url);
     // A full-screen preview drawn once per open, so not memoized (this sits below an early return).
     const heroFrames = heroPhotoFramesOf(heroItems);
@@ -3542,6 +3545,8 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
   // ── Portfolio (client work gallery shown on the public profile) ───────────
   const [providerDbId, setProviderDbId] = useState<string | null>(null);
   const [portfolioItems, setPortfolioItems] = useState<DbPortfolioItem[]>([]);
+  // Added in Branding for the top only: the preview's top shows them when picked.
+  const [topOnlyPhotos, setTopOnlyPhotos] = useState<DbPortfolioItem[]>([]);
   const [portfolioLoading, setPortfolioLoading] = useState(true);
   const [portfolioUploading, setPortfolioUploading] = useState(false);
   const [venuePhotoUploading, setVenuePhotoUploading] = useState(false);
@@ -3584,7 +3589,10 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
     // includeVenue: the Address step's grid is where venue shots are managed,
     // so this screen is the other caller that needs both halves.
     getProviderPortfolio(providerDbId, { includeVenue: true })
-      .then(({ work, venue }) => setPortfolioItems([...work, ...venue]))
+      .then(({ work, venue, topOnly }) => {
+        setPortfolioItems([...work, ...venue]);
+        setTopOnlyPhotos(topOnly);
+      })
       .catch(() => {})
       .finally(() => setPortfolioLoading(false));
   }, [providerDbId]);
@@ -4867,6 +4875,7 @@ const InfoRegScreen: React.FC<InfoRegScreenProps> = ({ navigation }) => {
           providerData={providerData}
           accentColor={adaptiveAccentColor}
           portfolio={workPhotos}
+          topOnlyPhotos={topOnlyPhotos}
           venuePhotos={venuePhotos}
           isLinkOnly={isLinkOnly}
           specialities={previewSpecialities}

@@ -2851,6 +2851,7 @@ export type Database = {
           id: string
           image_url: string
           is_featured: boolean | null
+          in_portfolio: boolean
           occasion_tags: string[] | null
           price: number | null
           provider_id: string
@@ -2872,6 +2873,7 @@ export type Database = {
           id?: string
           image_url: string
           is_featured?: boolean | null
+          in_portfolio?: boolean
           occasion_tags?: string[] | null
           price?: number | null
           provider_id: string
@@ -2892,6 +2894,7 @@ export type Database = {
           id?: string
           image_url?: string
           is_featured?: boolean | null
+          in_portfolio?: boolean
           occasion_tags?: string[] | null
           price?: number | null
           provider_id?: string

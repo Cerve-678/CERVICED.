@@ -28,7 +28,7 @@ function toPortfolioItems(rows: readonly Record<string, unknown>[] | null): DbPo
 const PORTFOLIO_VENUE_LIMIT = 12;
 
 const PORTFOLIO_ITEM_COLUMNS =
-  "id, provider_id, service_id, image_url, caption, category, tags, price, aspect_ratio, is_featured, hero_order, hero_frame, created_at, vibe_tags, occasion_tags, trend_names, hair_type_shown, skin_tone_shown";
+  "id, provider_id, service_id, image_url, caption, category, tags, price, aspect_ratio, is_featured, in_portfolio, hero_order, hero_frame, created_at, vibe_tags, occasion_tags, trend_names, hair_type_shown, skin_tone_shown";
 
 /**
  * One provider's photos, already separated into the work gallery and the
@@ -52,8 +52,8 @@ const PORTFOLIO_ITEM_COLUMNS =
  * `category <> 'venue'` is NULL rather than true for those, so a bare .neq()
  * would drop them.
  */
-/** How many photos of their work a provider has: venue photos excluded, the
- *  same split getProviderPortfolio's `work` uses. The setup checklist's
+/** How many photos of their work a provider has: venue photos and top-only
+ *  photos excluded, the same split getProviderPortfolio's `work` uses. The setup checklist's
  *  portfolio row reads this so the page and My Profile (which counts `work`)
  *  agree. */
 export async function countProviderWorkPortfolioItems(providerId: string): Promise<number> {
@@ -61,6 +61,7 @@ export async function countProviderWorkPortfolioItems(providerId: string): Promi
     .from("portfolio_items")
     .select("id", { count: "exact", head: true })
     .eq("provider_id", providerId)
+    .eq("in_portfolio", true)
     .or(`category.is.null,category.neq.${VENUE_PORTFOLIO_CATEGORY}`);
   if (error) throw error;
   return count ?? 0;
@@ -69,7 +70,7 @@ export async function countProviderWorkPortfolioItems(providerId: string): Promi
 export async function getProviderPortfolio(
   providerId: string,
   options?: { includeVenue?: boolean },
-): Promise<{ work: DbPortfolioItem[]; venue: DbPortfolioItem[] }> {
+): Promise<ProviderPortfolio> {
   const workQuery = supabase
     .from("portfolio_items")
     .select(PORTFOLIO_ITEM_COLUMNS)
@@ -82,7 +83,7 @@ export async function getProviderPortfolio(
   if (!options?.includeVenue) {
     const { data, error } = await workQuery;
     if (error) throw error;
-    return { work: toPortfolioItems(data), venue: [] };
+    return { ...splitTopOnly(toPortfolioItems(data)), venue: [] };
   }
 
   const [workResult, venueResult] = await Promise.all([
@@ -99,8 +100,23 @@ export async function getProviderPortfolio(
   if (workResult.error) throw workResult.error;
   if (venueResult.error) throw venueResult.error;
   return {
-    work: toPortfolioItems(workResult.data),
+    ...splitTopOnly(toPortfolioItems(workResult.data)),
     venue: toPortfolioItems(venueResult.data),
+  };
+}
+
+/** A provider's photos: their portfolio (`work`), their venue shots, and the
+ *  photos they added for the top of their page only (`topOnly`,
+ *  in_portfolio = false), which only the top and Branding's picker use. */
+export type ProviderPortfolio = { work: DbPortfolioItem[]; venue: DbPortfolioItem[]; topOnly: DbPortfolioItem[] };
+
+/** The work query's rows split into their portfolio and the top-only photos.
+ *  Split here rather than in SQL so they stay one query: a provider has a few
+ *  top-only photos at most (the top shows four). */
+function splitTopOnly(rows: DbPortfolioItem[]): { work: DbPortfolioItem[]; topOnly: DbPortfolioItem[] } {
+  return {
+    work: rows.filter(item => item.in_portfolio !== false),
+    topOnly: rows.filter(item => item.in_portfolio === false),
   };
 }
 
@@ -207,6 +223,33 @@ export async function setHeroPhotoFrames(
   if (failed?.error) throw failed.error;
 }
 
+/**
+ * Branding → Your Photos: whether each photo also shows in their portfolio
+ * (portfolio_items.in_portfolio; "Also show it in my portfolio"). Two batched
+ * updates at most, one for each value. The provider's own rows only: RLS
+ * portfolio_owner_all, and the provider_id filter.
+ */
+export async function setPortfolioItemsInPortfolio(
+  providerId: string,
+  changes: Readonly<Record<string, boolean>>,
+): Promise<void> {
+  const shown = Object.keys(changes).filter(id => changes[id]);
+  const hidden = Object.keys(changes).filter(id => !changes[id]);
+  const results = await Promise.all(
+    ([[shown, true], [hidden, false]] as const)
+      .filter(([ids]) => ids.length > 0)
+      .map(([ids, value]) =>
+        supabase
+          .from("portfolio_items")
+          .update({ in_portfolio: value })
+          .eq("provider_id", providerId)
+          .in("id", ids),
+      ),
+  );
+  const failed = results.find(result => result.error);
+  if (failed?.error) throw failed.error;
+}
+
 /** Delete a portfolio item by id */
 export async function deletePortfolioItem(id: string): Promise<void> {
   const { error } = await supabase
@@ -248,6 +291,8 @@ export async function getExplorePortfolioItems(
     .select(EXPLORE_PORTFOLIO_SELECT)
     .eq("provider.is_active", true)
     .eq("provider.has_gone_live", true)
+    // A photo kept for the top of their page only stays out of here.
+    .eq("in_portfolio", true)
     .or(`category.is.null,category.neq.${VENUE_PORTFOLIO_CATEGORY}`)
     .order("created_at", { ascending: false });
 
@@ -284,6 +329,8 @@ export async function getPortfolioItems(
     )
     .eq("provider.is_active", true)
     .eq("provider.has_gone_live", true)
+    // A photo kept for the top of their page only stays out of here.
+    .eq("in_portfolio", true)
     // Venue/workspace shots are excluded from Explore's discovery feed and
     // Becca's inspiration search. getProviderPortfolio() (the provider
     // profile's own Portfolio grid) is deliberately NOT filtered — that is
@@ -330,6 +377,8 @@ export async function searchPortfolio(
     )
     .eq("provider.is_active", true)
     .eq("provider.has_gone_live", true)
+    // A photo kept for the top of their page only stays out of here.
+    .eq("in_portfolio", true)
     // Unlike getPortfolioItems (the passive discovery/inspiration feed),
     // this is an explicit text search — a provider's own work is allowed
     // to turn up here (see ownProviderIdExclusion).
@@ -412,6 +461,8 @@ export async function getDiscoverFeedTotal(category?: string): Promise<number> {
     .select("id, provider: providers!inner ( id )", { count: "exact", head: true })
     .eq("provider.is_active", true)
     .eq("provider.has_gone_live", true)
+    // A photo kept for the top of their page only stays out of here.
+    .eq("in_portfolio", true)
     .or(`category.is.null,category.neq.${VENUE_PORTFOLIO_CATEGORY}`);
   let imageQuery = supabase
     .from("service_images")
@@ -502,6 +553,8 @@ export async function getSavedPortfolioDetails(ids: string[]): Promise<{
           .in("id", portfolioIds)
           .eq("provider.is_active", true)
           .eq("provider.has_gone_live", true)
+          // A photo kept for the top of their page only stays out of here.
+          .eq("in_portfolio", true)
           // Same venue exclusion as getPortfolioItems: this is the Favourites
           // tab of the same Explore feed, so a legacy saved id pointing at a
           // venue shot must not put one back into a browse surface it can no

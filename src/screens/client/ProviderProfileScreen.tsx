@@ -1422,7 +1422,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // already excludes them from the discovery feed. The two halves arrive
   // already separated by getProviderPortfolio's own SQL, each with its own
   // row cap, so there is nothing left to divide here.
-  const { work: workPortfolio, venue: venuePortfolio } = portfolio;
+  const { work: workPortfolio, venue: venuePortfolio, topOnly: topOnlyPortfolio } = portfolio;
   // A profile route can stay mounted while the provider adds photos elsewhere.
   // Refresh its gallery whenever the viewer returns to it after the first visit.
   const portfolioFocusedId = useRef<string | null>(null);
@@ -1436,8 +1436,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // Bow, which has nothing to pick, keeps its newest photo.
   const heroPickLimit = heroPhotoPickLimit(pageStyle);
   const heroPhotoItems = useMemo(
-    () => heroPhotosForPage(workPortfolio, heroPickLimit),
-    [heroPickLimit, workPortfolio],
+    // A photo added for the top only shows there when picked (heroPhotos).
+    () => heroPhotosForPage([...topOnlyPortfolio, ...workPortfolio], heroPickLimit),
+    [heroPickLimit, topOnlyPortfolio, workPortfolio],
   );
   const heroPhotoUris = useMemo(() => heroPhotoItems.map((item) => item.image_url), [heroPhotoItems]);
   const heroPhotoCaptions = useMemo(() => heroPhotoItems.map((item) => item.caption ?? ""), [heroPhotoItems]);
