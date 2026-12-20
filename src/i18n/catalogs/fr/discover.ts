@@ -221,6 +221,8 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.profile.ownCantSave": "Vous ne pouvez pas ajouter votre propre profil à Vos professionnels.",
   "discover.profile.ownContact": "Ce sont vos propres coordonnées — c'est ce qu'un client touche pour vous contacter.",
   "discover.profile.ownCantBook": "Vous ne pouvez pas réserver chez vous-même.",
+  "discover.profile.previewEndTitle": "C'est ce que voient vos clients",
+  "discover.profile.previewEnd": "Ensuite, ils paient dans leur panier. Rien n'a été réservé : c'est votre aperçu.",
   "discover.profile.bookmarkFailed": "Impossible de mettre à jour l'enregistrement",
   "discover.profile.waitlistSaveFailed": "Enregistrement impossible — vérifiez votre connexion et réessayez.",
   "discover.profile.waitlistLeaveFailed": "Impossible de quitter la liste d'attente.",

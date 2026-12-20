@@ -217,6 +217,11 @@ export interface BookingSheetProps {
   /** The last step's button in mode="add". The app adds to its Cart; the
    *  website has no cart and goes straight on to paying (src/web). */
   submitLabel?: string;
+  /** The provider going through their own sheet from My Profile's logo
+   *  preview. They see what a client sees, except that having no free time
+   *  (no hours set yet, or fully booked) doesn't stop them reaching the last
+   *  step. The caller's onSubmit must not book or add anything. */
+  isOwnerPreview?: boolean;
   /** How the sheet comes and goes (default slide). The website passes 'none'
    *  when it swaps this sheet for its checkout, or back, so one full-screen
    *  sheet replaces the other in place instead of sliding over the page. */
@@ -242,6 +247,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   initial,
   consultationRequired,
   submitLabel,
+  isOwnerPreview = false,
   animationType = 'slide',
   onShow,
   onSubmit,
@@ -626,7 +632,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
     // date/time can be cleared after the client has already moved past that
     // step, which would otherwise leave an enabled "Add to Cart" that
     // silently does nothing because handleSubmit's own guard rejects it.
-    if (step === 'when' || step === 'confirm') {
+    if (!isOwnerPreview && (step === 'when' || step === 'confirm')) {
       if (!selectedDate || !selectedTime) return t('clientBooking.sheet.chooseDateTime');
       if (consultationScheduleMissing) return t('clientBooking.sheet.chooseConsultationTime');
     }
@@ -634,7 +640,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
     // the button rather than routing back to an earlier step.
     if (step === 'confirm' && providerTermsGateUnmet) return t('clientBooking.sheet.agreeToTerms');
     return null;
-  }, [step, selectedDate, selectedTime, consultationScheduleMissing, providerTermsGateUnmet, t]);
+  }, [step, selectedDate, selectedTime, consultationScheduleMissing, providerTermsGateUnmet, isOwnerPreview, t]);
 
   // Whether handleSubmit's own requirements are met right now, regardless of
   // which step is showing — used by the edit-mode "Done" shortcut so a
@@ -711,7 +717,7 @@ export const BookingSheet: React.FC<BookingSheetProps> = ({
   // way forward. It sends them back to "when" instead. (Terms, by contrast,
   // IS fixable right here, so that one stays disabled as normal.)
   const schedulingFixableElsewhere =
-    step === 'confirm' && (!selectedDate || !selectedTime || consultationScheduleMissing);
+    !isOwnerPreview && step === 'confirm' && (!selectedDate || !selectedTime || consultationScheduleMissing);
 
   const handleSubmit = useCallback(() => {
     if (!service) return;

@@ -221,6 +221,8 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.profile.ownCantSave": "Du kannst dein eigenes Profil nicht zu „Deine Anbieter:innen“ hinzufügen.",
   "discover.profile.ownContact": "Das sind deine eigenen Kontaktdaten – darauf tippen Kund:innen, um dich zu erreichen.",
   "discover.profile.ownCantBook": "Du kannst dich nicht selbst buchen.",
+  "discover.profile.previewEndTitle": "Das sehen deine Kund:innen",
+  "discover.profile.previewEnd": "Als Nächstes bezahlen sie im Warenkorb. Es wurde nichts gebucht: Das ist deine Vorschau.",
   "discover.profile.bookmarkFailed": "Speichern konnte nicht aktualisiert werden",
   "discover.profile.waitlistSaveFailed": "Nicht gespeichert – prüfe deine Verbindung und versuch es erneut.",
   "discover.profile.waitlistLeaveFailed": "Warteliste konnte nicht verlassen werden.",
