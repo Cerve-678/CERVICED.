@@ -424,6 +424,7 @@ export {
   respondToRescheduleRequest,
   confirmRescheduleOwnBooking,
   upsertProviderRescheduleRequest,
+  providerOfferRescheduleOutsideHours,
   rejectRescheduleRequest,
   declineRescheduleOffer,
   providerInitiateGroupReschedule,

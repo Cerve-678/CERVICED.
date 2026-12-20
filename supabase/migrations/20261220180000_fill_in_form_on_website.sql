@@ -194,7 +194,7 @@ CREATE TRIGGER queue_booking_update_email_trigger
   EXECUTE FUNCTION public.queue_booking_update_email();
 
 INSERT INTO supabase_migrations.schema_migrations (version, name)
-VALUES ('20261220170000', 'fill_in_form_on_website')
+VALUES ('20261220180000', 'fill_in_form_on_website')
 ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

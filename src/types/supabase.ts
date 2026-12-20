@@ -7359,6 +7359,16 @@ export type Database = {
         Args: { p_entry_id?: string | null; p_slot_id: string | null }
         Returns: undefined
       }
+      provider_offer_reschedule_outside_hours: {
+        Args: {
+          p_answering_request: boolean | null
+          p_booking_id: string | null
+          p_cancel_if_declined: boolean | null
+          p_note: string | null
+          p_slots: Json | null
+        }
+        Returns: undefined
+      }
       provider_offer_waitlist_slot: {
         Args: {
           p_booking_date: string | null
