@@ -8,7 +8,7 @@ import {
   AfterglowAbout, AfterglowHero, AfterglowPolicies, AfterglowThankYou, AfterglowTitle, AfterglowWork, afterglowColours, afterglowTitleParts,
 } from '../features/providers/heroes/AfterglowHero';
 import {
-  afterglowHeavyType, afterglowHeavyWidth, afterglowIsPerson, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth,
+  afterglowBeside, afterglowHeavyType, afterglowHeavyWidth, afterglowIsPerson, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth, afterglowTitleScript,
 } from '../features/providers/heroes/afterglowType';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -175,6 +175,23 @@ describe('Afterglow (owner, 2026-12-19, after the cocoa Acuity page with glowing
     const title = render(<AfterglowTitle section="services" custom={null} title="Services" colours={COCOA} />);
     expect(title.getByText('my')).toBeTruthy();
     expect(title.getByLabelText('Services')).toBeTruthy();
+    // The handwriting starts with a capital (owner, 2026-12-20).
+    expect(title.getAllByText('Services', all).length).toBeGreaterThan(0);
+    expect(title.queryAllByText('services', all)).toHaveLength(0);
+  });
+
+  it('puts a title on one line, the handwriting slightly over the chunky word', () => {
+    expect(afterglowTitleScript('policies')).toBe('Policies');
+    expect(afterglowTitleScript('')).toBe('');
+    const beside = afterglowBeside('booking', 'Policies', 320, 60)!;
+    // Both fit the room together, the handwriting tucked back a little.
+    expect(afterglowHeavyWidth('booking', beside.heavySize) + afterglowScriptWidth('Policies', beside.scriptSize) - beside.tuck).toBeLessThanOrEqual(320);
+    expect(beside.tuck).toBeGreaterThan(0);
+    expect(beside.tuck).toBeLessThan(beside.scriptSize * 0.1);
+    // The columns' smaller titles fit too.
+    expect(afterglowBeside('open', 'Hours', 150, 46)).not.toBeNull();
+    // A renamed section too long for one line keeps the handwriting across its foot.
+    expect(afterglowBeside('everything you need to know before', 'Booking', 150, 46)).toBeNull();
   });
 
   it('meets the person beside their portrait and signs it, and says "about me" for a business', () => {
