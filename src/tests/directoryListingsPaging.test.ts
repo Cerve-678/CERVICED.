@@ -7,27 +7,44 @@ const mockRanges: [number, number][] = [];
 const mockOr = jest.fn();
 let mockTotal = 0;
 let mockError: Error | null = null;
+/** Whether the server reports a total (it does when asked for one). */
+let mockCounts = true;
+let mockInFlight = 0;
+let mockMostInFlight = 0;
+let mockAskedForCount = 0;
 
 type MockChain = {
-  select: () => MockChain;
+  select: (columns: string, options?: { count?: string }) => MockChain;
   eq: () => MockChain;
   order: () => MockChain;
   or: (filter: string) => MockChain;
-  range: (from: number, to: number) => Promise<{ data: { id: string }[] | null; error: Error | null }>;
+  range: (from: number, to: number) => Promise<{ data: { id: string }[] | null; error: Error | null; count: number | null }>;
 };
 
 jest.mock('../lib/supabase', () => {
+  let counting = false;
   const chain: MockChain = {
-    select: () => chain,
+    select: (_columns: string, options?: { count?: string }) => {
+      counting = options?.count === 'exact';
+      if (counting) mockAskedForCount += 1;
+      return chain;
+    },
     eq: () => chain,
     order: () => chain,
     or: (filter: string) => { mockOr(filter); return chain; },
     range: (from: number, to: number) => {
       mockRanges.push([from, to]);
-      if (mockError) return Promise.resolve({ data: null, error: mockError });
-      const end = Math.min(to + 1, mockTotal);
-      const data = from >= end ? [] : Array.from({ length: end - from }, (_, i) => ({ id: `l${from + i}` }));
-      return Promise.resolve({ data, error: null });
+      const count = counting && mockCounts ? mockTotal : null;
+      mockInFlight += 1;
+      mockMostInFlight = Math.max(mockMostInFlight, mockInFlight);
+      // Answers on a later tick, like the network, so requests can overlap.
+      return new Promise((resolve) => setTimeout(() => {
+        mockInFlight -= 1;
+        if (mockError) return resolve({ data: null, error: mockError, count: null });
+        const end = Math.min(to + 1, mockTotal);
+        const data = from >= end ? [] : Array.from({ length: end - from }, (_, i) => ({ id: `l${from + i}` }));
+        resolve({ data, error: null, count });
+      }, 0));
     },
   };
   return { supabase: { from: () => chain }, clearCachedReads: jest.fn(), forgetCachedReads: jest.fn() };
@@ -41,6 +58,10 @@ describe('getDirectoryListings', () => {
     mockOr.mockReset();
     mockTotal = 0;
     mockError = null;
+    mockCounts = true;
+    mockInFlight = 0;
+    mockMostInFlight = 0;
+    mockAskedForCount = 0;
   });
 
   it('returns every listing, not the first 200', async () => {
@@ -50,11 +71,22 @@ describe('getDirectoryListings', () => {
     expect(mockRanges).toEqual([[0, 999]]);
   });
 
-  it('keeps reading pages until one comes back short', async () => {
+  it('reads the pages after the first all at once, in order', async () => {
     mockTotal = 2350;
     const rows = await getDirectoryListings('');
     expect(rows).toHaveLength(2350);
-    expect(new Set(rows.map((r) => r.id)).size).toBe(2350);
+    expect(rows.map((r) => r.id)).toEqual(Array.from({ length: 2350 }, (_, i) => `l${i}`));
+    expect(mockRanges).toEqual([[0, 999], [1000, 1999], [2000, 2349]]);
+    // Only the first page asks for the total; pages two and three overlap.
+    expect(mockAskedForCount).toBe(1);
+    expect(mockMostInFlight).toBe(2);
+  });
+
+  it('keeps reading pages until one comes back short when no total comes back', async () => {
+    mockTotal = 2350;
+    mockCounts = false;
+    const rows = await getDirectoryListings('');
+    expect(rows).toHaveLength(2350);
     expect(mockRanges).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
   });
 
