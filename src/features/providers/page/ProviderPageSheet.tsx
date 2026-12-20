@@ -18,6 +18,9 @@ import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
+import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
+import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
+import { ZineAbout, ZineTagMe, zineColours } from "../heroes/ZineHero";
 import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
 import { ArcGhostName } from "../heroes/ArcHero";
@@ -31,6 +34,7 @@ import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazeP
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
+import { pickedSpotPhotos, spotPhotos } from "./pagePhotoPicks";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
 import { BulletinThankYou } from "../heroes/BulletinHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
@@ -82,6 +86,9 @@ import {
   ProviderPlushHoursContact,
   ProviderAfterDarkHoursContact,
   ProviderZebraHoursContact,
+  ProviderAfterglowHoursContact,
+  ProviderPinstripeHoursContact,
+  ProviderZineHoursContact,
   ProviderReelHoursContact,
   ProviderBlurContact,
   ProviderMaisonFoot,
@@ -256,10 +263,27 @@ function ProviderPageSheetInner({
     return all.length ? all.reduce((low, service) => (service.price < low.price ? service : low)) : null;
   }, [pour, provider.categories]);
 
-  // Outline's sign-off: the first two work photos, in the portfolio's order.
-  const selfiePhotos = useMemo(
+  // The photo spots below the top (page/pagePhotoPicks): each takes the
+  // provider's picks first, then the first two work photos in the
+  // portfolio's order, as every spot did before it could be picked.
+  const firstTwoPhotos = useMemo(
     () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
     [workPortfolio],
+  );
+  const photoPicks = provider.pagePhotoPicks;
+  // The "Tag me" foot on every style that has one.
+  const selfiePhotos = useMemo(
+    () => spotPhotos(workPortfolio, photoPicks, "tagMe", firstTwoPhotos).slice(0, 2),
+    [workPortfolio, photoPicks, firstTwoPhotos],
+  );
+  // After Dark's two taped photos by the About, and the one behind its policies.
+  const aboutPhotos = useMemo(
+    () => spotPhotos(workPortfolio, photoPicks, "about", firstTwoPhotos).slice(0, 2),
+    [workPortfolio, photoPicks, firstTwoPhotos],
+  );
+  const policiesPhoto = useMemo(
+    () => pickedSpotPhotos(workPortfolio, photoPicks, "policies")[0] ?? firstTwoPhotos[1] ?? firstTwoPhotos[0],
+    [workPortfolio, photoPicks, firstTwoPhotos],
   );
   // The sign-off on a banded style (Latte, Torn Paper) is the last band: the
   // pour's deepest shade, so the page still ends on its foot whatever order
@@ -326,6 +350,20 @@ function ProviderPageSheetInner({
     const own = [...(glazeService.images ?? []), glazeService.image].map(glazeImageUri).filter((uri): uri is string => !!uri);
     return [...new Set([...own, ...glazePhotos])].slice(0, 5);
   }, [glazeService, glazePhotos]);
+  // The phone beside Glaze's menu: their picks for it, then their work from
+  // the second photo on; and its "Tag me" photo, picked or the seventh.
+  const glazeMenuPicks = useMemo(
+    () => (glazePage ? pickedSpotPhotos(workPortfolio, photoPicks, "menu") : []),
+    [glazePage, workPortfolio, photoPicks],
+  );
+  const glazeMenuPhotos = useMemo(
+    () => (glazeMenuPicks.length > 0 ? [...new Set([...glazeMenuPicks, ...glazePhotos.slice(1)])] : glazePhotos.slice(1)),
+    [glazeMenuPicks, glazePhotos],
+  );
+  const glazeTagMePhoto = useMemo(
+    () => pickedSpotPhotos(workPortfolio, photoPicks, "tagMe")[0] ?? glazePhotos[6] ?? glazePhotos[0],
+    [workPortfolio, photoPicks, glazePhotos],
+  );
   const glazeCategories = useMemo<GlazeCategory[]>(() => {
     if (!glazePage || isLinkOnly) return [];
     return Object.entries(provider.categories)
@@ -336,9 +374,12 @@ function ProviderPageSheetInner({
         count: services.length,
         uri: services.map(service => glazeImageUri(service.image)).find((uri): uri is string => !!uri) ?? null,
       }))
-      // A category with no photo of its own shows one of their work photos.
-      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
-  }, [glazePage, isLinkOnly, provider.categories, glazePhotos]);
+      // A category with no photo of its own shows one of the photos picked
+      // for beside the menu, or else one of their work photos.
+      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category
+        : glazeMenuPicks.length > 0 ? { ...category, uri: glazeMenuPicks[index % glazeMenuPicks.length] ?? null }
+          : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
+  }, [glazePage, isLinkOnly, provider.categories, glazePhotos, glazeMenuPicks]);
   const facts = useMemo(() => {
     if (!maison) return [];
     const deposit = checkoutDeposit;
@@ -669,7 +710,7 @@ function ProviderPageSheetInner({
                     ) : null}
                     <GlazeMenuCard
                       categories={glazeCategories}
-                      photoUris={glazePhotos.slice(1)}
+                      photoUris={glazeMenuPhotos}
                       onSelect={(category) => {
                         onPickCategory?.(category);
                         onScrollToSection(servicesSectionRef.current);
@@ -737,6 +778,39 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
+                ) : pageStyle.zinePage ? (
+                  // Zine: their words in an outlined round box, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <ZineAbout colours={zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}>
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.zineAboutText, { color: zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }]}
+                        linkStyle={styles.moreButton}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </ZineAbout>
+                  </View>
+                ) : pageStyle.afterglowPage ? (
+                  // Afterglow: their portrait on two tilted cards beside "Meet
+                  // Nia" and their words, signed, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <AfterglowAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      colours={afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.afterglowAboutText, { color: afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </AfterglowAbout>
+                  </View>
                 ) : pageStyle.zebraPage ? (
                   // Zebra: "MEET YOUR" over what they do in a script and their
                   // words, beside their portrait in an arch, with no title above.
@@ -764,7 +838,7 @@ function ProviderPageSheetInner({
                   <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
                     <AfterDarkAbout
                       kicker={palette.heroKicker}
-                      photos={selfiePhotos}
+                      photos={aboutPhotos}
                       colours={afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
                     >
                       <ExpandableAboutText
@@ -887,7 +961,7 @@ function ProviderPageSheetInner({
                         // Glaze: the rows on the pale card, the title inside it.
                         return (
                           <GlazeCard colour={glaze.card} style={styles.glazePolicies}>
-                            <PageSection section="policies" palette={policiesPalette} bare>
+                            <PageSection section="policies" palette={policiesPalette} bare style={styles.glazePoliciesWords}>
                               <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
                               {footer({ text: glaze.ink, sub: glaze.soft })}
                             </PageSection>
@@ -898,7 +972,7 @@ function ProviderPageSheetInner({
                         // After Dark: the grid over one of their photos faded into the page.
                         const colours = afterDarkColours(adaptiveAccentColor, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg);
                         return (
-                          <AfterDarkBackdrop uri={selfiePhotos[1] ?? selfiePhotos[0]} colours={colours}>
+                          <AfterDarkBackdrop uri={policiesPhoto} colours={colours}>
                             <PageSection section="policies" palette={policiesPalette} bare>
                               <StyledPolicyList rows={rows} palette={policiesPalette} ink={{ text: colours.ink, sub: colours.soft }} />
                               {footer({ text: colours.ink, sub: colours.soft })}
@@ -1083,7 +1157,7 @@ function ProviderPageSheetInner({
         {instagramHandle(provider.instagram ?? "") ? (
           <GlazeTagMe
             handle={instagramHandle(provider.instagram ?? "")}
-            photoUri={glazePhotos[6] ?? glazePhotos[0]}
+            photoUri={glazeTagMePhoto}
             colours={glaze}
             onOpen={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
           />
@@ -1128,6 +1202,36 @@ function ProviderPageSheetInner({
       pageStyle.reelPage ? (
               // Reel: the hours and the ways in, each in a box outlined in their colour.
               <ProviderReelHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.zinePage ? (
+              // Zine: "Opening Hours" and "Find me" on a torn panel of newsprint.
+              <ProviderZineHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.pinstripePage ? (
+              // Pinstripe: "Opening Hours" and "Get in Touch" in two outlined boxes.
+              <ProviderPinstripeHoursContact
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
+            ) : pageStyle.afterglowPage ? (
+              // Afterglow: "open hours" and "find me" as two centred columns.
+              <ProviderAfterglowHoursContact
                 contact={contactDetails}
                 openingHours={openingHoursLoading ? null : openingHours}
                 palette={orderedPalette}
@@ -1447,6 +1551,9 @@ function ProviderPageSheetInner({
           their policy pictures as one story circle; a tap opens them full
           screen, one page at a time. Classic keeps the round button on
           the About card. */}
+      {/* Pinstripe: "PLEASE READ ALL INFO BEFORE BOOKING" on a strip of their colour, straight under the top. */}
+      {pageStyle.pinstripePage ? <PinstripeReadFirst colours={pinstripeColours(adaptiveAccentColor, OP.bg)} /> : null}
+
       {pageStyle.key !== "classic" && policyPlacement === "top" && policyPages.length > 0 ? (
         <View ref={policyPagesRef} collapsable={false}>
           <PolicyStoryRings
@@ -1476,6 +1583,34 @@ function ProviderPageSheetInner({
           ink={sheetInk(OP.bg).text}
           sub={sheetInk(OP.bg).sub}
           onChooseService={() => onScrollToSection(servicesSectionRef.current)}
+        />
+      ) : null}
+
+      {/* Pinstripe: "THANK YOU for Reading" over one of their photos fading up, and their Instagram. */}
+      {pageStyle.pinstripePage ? (
+        <PinstripeThankYou
+          photoUri={selfiePhotos[0]}
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={pinstripeColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}
+      {pageStyle.zinePage && instagramHandle(provider.instagram ?? "") ? (
+        <ZineTagMe
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={zineColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
+        />
+      ) : null}
+
+      {/* Afterglow: "thank you", and with their Instagram a line asking to be tagged. */}
+      {pageStyle.afterglowPage && !isLinkOnly ? (
+        <AfterglowThankYou
+          handle={instagramHandle(provider.instagram ?? "")}
+          colours={afterglowColours(adaptiveAccentColor, OP.bg)}
+          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
         />
       ) : null}
 
@@ -1583,7 +1718,9 @@ const styles = StyleSheet.create({
   maisonFacts: { marginBottom: 26 },
   tonalAbout: { marginBottom: 22 },
   glazeAbout: { gap: 10, marginBottom: 22 },
-  glazePolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12, marginBottom: 22 },
+  glazePolicies: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 12, marginBottom: 22 },
+  // The card's own padding is the gap under the last row.
+  glazePoliciesWords: { marginBottom: 0 },
   glazeReviews: { gap: 10, marginBottom: 22 },
   glazeClosed: { fontSize: 13, marginBottom: 10, paddingHorizontal: 4 },
   tonalReadMore: { marginTop: 10 },
@@ -1599,6 +1736,8 @@ const styles = StyleSheet.create({
   bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
+  afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },

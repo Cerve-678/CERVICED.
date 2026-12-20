@@ -5,7 +5,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { PageSectionHeading, policiesBringOwnSurface, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import { ProviderPortfolioSection } from '../features/providers/ProviderProfileSections';
 import { styleBlockOrder } from '../features/providers/page/sectionOrder';
-import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
+import { HERO_TOP_PADDING, WEB_HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
 import { TonalPhotoPager } from '../features/providers/page/ProviderPageServices';
 import {
   TONAL_RADIUS,
@@ -64,6 +64,9 @@ describe('Tonal (owner, 2026-12-11, after rhodeskin.com)', () => {
   it('starts its name card clear of the back and share buttons', () => {
     expect(heroTopPadding('tonalTop', true, 120)).toBe(136);
     expect(heroTopPadding('tonalTop', true, undefined)).toBe(HERO_TOP_PADDING);
+    // The website has nothing over the page, so every top starts higher there.
+    expect(heroTopPadding('tonalTop', true, undefined, true)).toBe(WEB_HERO_TOP_PADDING);
+    expect(heroTopPadding('stacked', false, 120, true)).toBeLessThan(HERO_TOP_PADDING);
   });
 
   it('keeps every word readable on its cards, and the cards a step from the page, light or dark', () => {

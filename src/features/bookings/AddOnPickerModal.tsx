@@ -99,7 +99,7 @@ export const AddOnPickerModal: React.FC<AddOnPickerModalProps> = ({
           <View style={[styles.header, { borderBottomColor: tokens.border }]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.headerTitle, { color: tokens.text }]} numberOfLines={1}>{t('clientBooking.addOns.title')}</Text>
-              <Text style={[styles.headerSubtitle, { color: tokens.sub }]} numberOfLines={1}>{serviceName}</Text>
+              <Text style={[styles.headerSubtitle, { color: tokens.sub }]} numberOfLines={2}>{serviceName}</Text>
             </View>
             <TouchableOpacity
               style={[styles.closeButton, { backgroundColor: accentColor }]}
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   addOnName: { fontSize: 14, fontWeight: '600' },
   addOnDescription: { fontSize: 12, marginTop: 2 },
   addOnPrice: { fontSize: 13, fontWeight: '700' },
-  addOnPriceColumn: { alignItems: 'flex-end', marginRight: 10 },
+  addOnPriceColumn: { alignItems: 'flex-end', marginLeft: 12, marginRight: 10 },
   addOnTime: { fontSize: 11, fontWeight: '600', marginTop: 2 },
   checkbox: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   checkmark: { fontSize: 12, fontWeight: '700' },

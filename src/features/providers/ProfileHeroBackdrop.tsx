@@ -9,6 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { blend, isDarkColor, SHEET_OPTIONS, type HeroFinish, type HeroMotion } from '../../constants/providerThemes';
 import ProfileHeroMotion from './ProfileHeroMotion';
+import { ovalGradient } from './ovalGradient';
 
 /** Where Split's hard edge falls along the diagonal. */
 const SPLIT_AT = 0.58;
@@ -362,7 +363,7 @@ function FinishBackdrop({
       <View style={[style, { backgroundColor: from }]}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
           <Defs>
-            <RadialGradient id="heroGlow" cx="85%" cy="8%" rx="90%" ry="70%" fx="85%" fy="8%">
+            <RadialGradient id="heroGlow" {...ovalGradient({ cx: 0.85, cy: 0.08, rx: 0.9, ry: 0.7 })}>
               <Stop offset="0" stopColor={to} stopOpacity={GLOW_STRENGTH} />
               <Stop offset="1" stopColor={to} stopOpacity={0} />
             </RadialGradient>

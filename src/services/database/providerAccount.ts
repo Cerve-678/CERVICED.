@@ -6,6 +6,7 @@ import type { BusinessType, ServiceCategory } from "../../types/database";
 import type { AddressReleasePolicy } from "../../features/business-details/options";
 import type { PageBlockKey } from "../../features/providers/page/sectionOrder";
 import type { SectionTitles } from "../../features/providers/page/sectionTitles";
+import type { PagePhotoPicks } from "../../features/providers/page/pagePhotoPicks";
 import { invalidateOwnProviderIds, sanitizeIlikeTerm } from "./account";
 
 // ─────────────────────────────────────────────────────────
@@ -24,6 +25,8 @@ export async function updateProviderBranding(
     section_order: PageBlockKey[] | null;
     /** Branding → Layout: the provider's own section names; null keeps the style's headings. */
     section_titles: SectionTitles | null;
+    /** Preview → Options: the photos picked for each spot below the top; null fills them as usual. */
+    page_photo_picks: PagePhotoPicks | null;
     brand_font: string | null;
     /** Branding → A photo of you; null removes it. */
     portrait_url: string | null;

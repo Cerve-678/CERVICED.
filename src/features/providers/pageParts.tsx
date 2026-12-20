@@ -13,6 +13,7 @@ import Svg, { Circle, Defs, Ellipse, Path, Pattern, RadialGradient, Rect, Stop }
 
 import type { PagePattern as PagePatternKey, SectionDivider as SectionDividerKey } from "../../constants/pageStyles";
 import { withAlpha } from "../../constants/providerThemes";
+import { ovalGradient } from "./ovalGradient";
 
 /** The small mark between two sections, centred, in the accent. */
 export function SectionDivider({ divider, accent }: { divider: SectionDividerKey; accent: string }) {
@@ -66,6 +67,9 @@ export function SectionDivider({ divider, accent }: { divider: SectionDividerKey
   }
 }
 
+/** How far down the page the Glow pattern's wash reaches. */
+const GLOW_REACH = 560;
+
 /** How strong each pattern's ink is on a pale page and on a dark one. */
 const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   gingham: { pale: 0.06, dark: 0.08 },
@@ -75,6 +79,8 @@ const PATTERN_ALPHA: Record<PagePatternKey, { pale: number; dark: number }> = {
   osGrid: { pale: 0.12, dark: 0.08 },
   columns: { pale: 0.07, dark: 0.07 },
   marble: { pale: 0.07, dark: 0.06 },
+  pinstripes: { pale: 0.05, dark: 0.045 },
+  chalk: { pale: 0.09, dark: 0.08 },
 };
 
 /**
@@ -96,7 +102,7 @@ export function PagePattern({
   const alpha = PATTERN_ALPHA[pattern];
   const strength = onDark ? alpha.dark : alpha.pale;
   // Arc's column lines and Blur's marble are in the page's ink, not the accent.
-  const pageInk = pattern === "columns" || pattern === "marble";
+  const pageInk = pattern === "columns" || pattern === "marble" || pattern === "pinstripes" || pattern === "chalk";
   const ink = withAlpha(pageInk ? (onDark ? "#FFFFFF" : "#000000") : accent, strength);
   const solid = onDark ? "#FFFFFF" : "#000000";
   return (
@@ -130,6 +136,18 @@ export function PagePattern({
             <Pattern id={id} patternUnits="userSpaceOnUse" width={60} height={10} x={20}>
               <Rect x={0} y={0} width={1} height={10} fill={ink} />
             </Pattern>
+          ) : pattern === "pinstripes" ? (
+            // A fine line down the page every 22pt (Pinstripe).
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={22} height={10}>
+              <Rect x={0} y={0} width={1} height={10} fill={ink} />
+            </Pattern>
+          ) : pattern === "chalk" ? (
+            // A fine uneven grain of dots, like chalk dust on a blackboard (Zine).
+            <Pattern id={id} patternUnits="userSpaceOnUse" width={9} height={9}>
+              <Circle cx={1.5} cy={1.5} r={0.8} fill={ink} />
+              <Circle cx={6} cy={5.5} r={0.6} fill={ink} />
+              <Circle cx={3.5} cy={7.5} r={0.45} fill={ink} />
+            </Pattern>
           ) : pattern === "marble" ? (
             // Soft smudges and a few fine veins wandering down a 360 by 520
             // tile, so the page reads as pale marble rather than a print (Blur).
@@ -151,14 +169,15 @@ export function PagePattern({
             </>
           ) : pattern === "glow" ? (
             // One soft wash from the top left, gone a screen or so down: sized
-            // in points, not by the sheet, which runs the whole page long.
-            <RadialGradient id={id} cx="15%" cy={0} rx="120%" ry={560} fx="15%" fy={0} gradientUnits="userSpaceOnUse">
+            // in points (the Rect below), not by the sheet, which runs the
+            // whole page long.
+            <RadialGradient id={id} {...ovalGradient({ cx: 0.15, cy: 0, rx: 1.2, ry: 1 })}>
               <Stop offset="0" stopColor={accent} stopOpacity={strength} />
               <Stop offset="1" stopColor={accent} stopOpacity={0} />
             </RadialGradient>
           ) : null}
         </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
+        <Rect x={0} y={0} width="100%" height={pattern === "glow" ? GLOW_REACH : "100%"} fill={`url(#${id})`} />
       </Svg>
     </View>
   );

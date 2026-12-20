@@ -36,6 +36,7 @@ import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -203,7 +204,7 @@ export function SoftFocusHero({
         <View style={soft.logo}>{renderLogo(118)}</View>
         <View style={soft.text}>
           <View style={soft.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[soft.name, { color: ink }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.55}>
+            <Text style={[soft.name, { color: ink }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
               {letterName(name, "upper", nameCase)}
             </Text>
             {tick}
@@ -275,7 +276,7 @@ export function HushHero({
       {top ? <Text style={[hush.top, { color: heroSub }, shadow]} numberOfLines={2}>{top}</Text> : null}
       <View style={hush.logo}>{renderLogo(66)}</View>
       <View style={hush.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={withScriptRoom([hush.name, nameStyle, { color: heroText }, shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([hush.name, nameStyle, { color: heroText }, shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "lower", nameCase)}
         </Text>
         {tick}
@@ -330,7 +331,7 @@ export function StripesHero({
         <PearlRing diameter={64} pearl={7} count={20} onDark={isDarkColor(strong)} />
       </View>
       <View style={stripes.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[stripes.name, { color: ink.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={[stripes.name, { color: ink.text }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "upper", nameCase)}
         </Text>
         {tick}
@@ -394,7 +395,7 @@ export function BowHero({
       </View>
       <View style={bow.logo}>{renderLogo(76)}</View>
       <View style={bow.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[bow.name, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={[bow.name, { color: heroText }, shadow]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {name}
         </Text>
         {tick}

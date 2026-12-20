@@ -1,24 +1,27 @@
 /**
- * Branding's full Preview: the provider's page as clients will see it, with
- * the page styles in a column down the right edge (owner, 2026-12-06; no bar
- * along the bottom, 2026-12-07). BrandingScreen supplies the page; nothing
- * here saves.
+ * Branding's full Preview: the provider's page as clients will see it, the
+ * page styles in a column down the right edge, and along the bottom the style
+ * it's on with its Options, a drawer of the Layout settings that change the
+ * page behind it (owner, 2026-12-06; taken out 2026-12-07, back as mockup C
+ * "Arrange it here" 2026-12-19). BrandingScreen supplies the page and the
+ * settings; nothing here saves.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, FlatList, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, FlatList, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { MiniProfile } from './PageStylePicker';
-import { PAGE_STYLES, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
+import { PAGE_STYLES, getPageStyle, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';
 
-// The column of styles down the right edge is RAIL_WIDTH wide, and stops
-// RAIL_BOTTOM above the screen's foot, clear of Riviera's pinned Book bar.
+// The full preview's furniture. The column of styles down the right edge is
+// RAIL_WIDTH wide; the bar along the bottom (the style it's on, and Options)
+// shows BAR_HEIGHT above the home indicator while the drawer is down.
 const RAIL_WIDTH = 80;
-const RAIL_BOTTOM = 112;
 const RAIL_THUMB = 62;
+export const PREVIEW_BAR_HEIGHT = 84;
 // MiniProfile draws at 116 × 180; the column shows it scaled to RAIL_THUMB wide.
 const MINI_WIDTH = 116;
 const MINI_HEIGHT = 180;
@@ -29,7 +32,7 @@ const RAIL_GAP = 10;
 const RAIL_NAME_HEIGHT = 18;
 const RAIL_ITEM_HEIGHT = RAIL_GAP + RAIL_THUMB_HEIGHT + RAIL_NAME_HEIGHT;
 
-/** The Branding screen's own colours, for the column. */
+/** The Branding screen's own colours, for the column, the bar and the drawer. */
 export interface BrandingPreviewPalette {
   bg: string;
   surface: string;
@@ -39,8 +42,9 @@ export interface BrandingPreviewPalette {
   border: string;
 }
 
-/** The full preview: the page as clients will see it, with the page styles
- *  in a column down the side (owner, 2026-12-06). */
+/** The full preview: the page as clients will see it, the page styles in a
+ *  column down the side, and along the bottom the style it's on with its
+ *  Options, a drawer of the Layout settings that change the page behind it. */
 export function BrandingPreviewFrame({
   children,
   onClose,
@@ -49,17 +53,23 @@ export function BrandingPreviewFrame({
   isLocked,
   onLockedPress,
   renderBar,
+  options,
+  optionsScrollEnabled = true,
   palette: P,
   thumb,
 }: {
   children: React.ReactNode;
   onClose: () => void;
-  /** Replaces the column (Custom's Tap Your Page panel). */
+  /** Replaces the column and the bar (Custom's Tap Your Page panel). */
   renderBar?: ((bottomInset: number) => React.ReactNode) | undefined;
   pageStyle: PageStyleKey;
   onPickStyle: (key: PageStyleKey) => void;
   isLocked: (key: PageStyleKey) => boolean;
   onLockedPress: () => void;
+  /** What the Options drawer holds: the Layout tab's own settings. */
+  options: React.ReactNode;
+  /** Off while a setting in the drawer is being dragged (Order of your page). */
+  optionsScrollEnabled?: boolean;
   palette: BrandingPreviewPalette;
   /** What each style's little page is drawn with. */
   thumb: { gradient: readonly string[]; accent: string; sheet: string; cardColour: string; backgroundImage: string | null };
@@ -69,17 +79,33 @@ export function BrandingPreviewFrame({
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const [railShown, setRailShown] = useState(true);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  // The drawer's settings mount the first time it opens, not with the preview.
+  const [optionsMounted, setOptionsMounted] = useState(false);
   const [rail] = useState(() => new Animated.Value(1));
+  const [drawer] = useState(() => new Animated.Value(0));
+  // The drawer has the settings; the column steps aside while it's up.
+  const railVisible = railShown && !optionsOpen;
   useEffect(() => {
-    Animated.timing(rail, { toValue: railShown ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [railShown, rail]);
+    Animated.timing(rail, { toValue: railVisible ? 1 : 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [railVisible, rail]);
+  useEffect(() => {
+    Animated.timing(drawer, { toValue: optionsOpen ? 1 : 0, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [optionsOpen, drawer]);
 
+  const barHeight = PREVIEW_BAR_HEIGHT + insets.bottom;
+  // Up, it leaves more than half the page in view (owner, 2026-12-19: "a
+  // little lower" than the 62% it opened to, then 52%, then lower again).
+  const drawerHeight = Math.round(screenHeight * 0.45);
   const railTop = insets.top + 64;
-  const railBottom = Math.max(RAIL_BOTTOM, insets.bottom + 12);
+  const railBottom = barHeight + 12;
   const railViewport = screenHeight - railTop - railBottom;
+  const drawerY = drawer.interpolate({ inputRange: [0, 1], outputRange: [drawerHeight - barHeight, 0] });
   const railX = rail.interpolate({ inputRange: [0, 1], outputRange: [RAIL_WIDTH, 0] });
 
+  const style = getPageStyle(pageStyle);
   const pickedIndex = PAGE_STYLES.findIndex(s => s.key === pageStyle);
+  const position = pickedIndex + 1;
 
   // The column opens on the style they picked and a style tapped later slides
   // to the middle. Only the styles near the screen are drawn.
@@ -130,9 +156,30 @@ export function BrandingPreviewFrame({
     );
   }, [pageStyle, isLocked, onLockedPress, onPickStyle, P, thumb.gradient, thumb.accent, thumb.sheet, thumb.cardColour, thumb.backgroundImage]);
 
+  const toggleOptions = () => {
+    Haptics.selectionAsync().catch(() => {});
+    setOptionsMounted(true);
+    setOptionsOpen(open => !open);
+  };
+
   return (
     <View style={previewStyles.root}>
       {children}
+      {/* With the drawer up, a tap anywhere on the page puts it back down
+          (owner, 2026-12-19). Clear, so the page still shows each change;
+          under the close button, which still closes the Preview. */}
+      {optionsOpen && !renderBar ? (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setOptionsOpen(false);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={tr('providerProfile.ui.previewOptionsDown')}
+          testID="preview-options-scrim"
+        />
+      ) : null}
       <TouchableOpacity
         style={[previewStyles.close, { top: insets.top + 10 }]}
         onPress={() => {
@@ -159,7 +206,7 @@ export function BrandingPreviewFrame({
               previewStyles.rail,
               { top: railTop, bottom: railBottom, backgroundColor: withAlpha(P.card, 0.94), transform: [{ translateX: railX }] },
             ]}
-            pointerEvents={railShown ? 'auto' : 'none'}
+            pointerEvents={railVisible ? 'auto' : 'none'}
           >
             <FlatList
               ref={railRef}
@@ -178,7 +225,8 @@ export function BrandingPreviewFrame({
           </Animated.View>
           {/* Tucks the column away, to see the whole page. */}
           <Animated.View
-            style={[previewStyles.railTab, { top: railTop + railViewport / 2 - 30, backgroundColor: withAlpha(P.card, 0.94), transform: [{ translateX: railX }] }]}
+            style={[previewStyles.railTab, { top: railTop + railViewport / 2 - 30, backgroundColor: withAlpha(P.card, 0.94), opacity: optionsOpen ? 0 : 1, transform: [{ translateX: railX }] }]}
+            pointerEvents={optionsOpen ? 'none' : 'auto'}
           >
             <TouchableOpacity
               style={previewStyles.railTabButton}
@@ -193,6 +241,48 @@ export function BrandingPreviewFrame({
             >
               <Ionicons name={railShown ? 'chevron-forward' : 'chevron-back'} size={16} color={P.text} />
             </TouchableOpacity>
+          </Animated.View>
+
+          {/* The style it's on, big, and Options: pulls up the Layout settings. */}
+          <Animated.View
+            style={[previewStyles.drawer, { height: drawerHeight, backgroundColor: P.bg, transform: [{ translateY: drawerY }] }]}
+          >
+            <TouchableOpacity
+              onPress={toggleOptions}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: optionsOpen }}
+              accessibilityLabel={`${style.name}, ${tr('providerProfile.ui.previewOptions')}`}
+            >
+              <View style={[previewStyles.handle, { backgroundColor: P.border }]} />
+              <View style={previewStyles.barRow}>
+                <View style={previewStyles.barName}>
+                  <Text style={[previewStyles.barTitle, { color: P.text }]} numberOfLines={1}>{style.name}</Text>
+                  {position > 0 ? (
+                    <Text style={[previewStyles.barPosition, { color: P.sub }]}>
+                      {tr('providerProfile.ui.previewStylePosition', { position, total: PAGE_STYLES.length })}
+                    </Text>
+                  ) : null}
+                </View>
+                <View style={[previewStyles.optionsButton, { backgroundColor: P.surface }]}>
+                  <Text style={[previewStyles.optionsText, { color: P.text }]}>{tr('providerProfile.ui.previewOptions')}</Text>
+                  <Ionicons name={optionsOpen ? 'chevron-down' : 'chevron-up'} size={13} color={P.text} />
+                </View>
+              </View>
+            </TouchableOpacity>
+            <ScrollView
+              // Tucked away, the settings are off screen: keep screen readers
+              // and stray touches out of them until the drawer is up.
+              pointerEvents={optionsOpen ? 'auto' : 'none'}
+              importantForAccessibility={optionsOpen ? 'auto' : 'no-hide-descendants'}
+              accessibilityElementsHidden={!optionsOpen}
+              scrollEnabled={optionsScrollEnabled}
+              style={[previewStyles.drawerBody, { borderTopColor: P.border }]}
+              contentContainerStyle={[previewStyles.drawerContent, { paddingBottom: insets.bottom + 24 }]}
+              showsVerticalScrollIndicator={false}
+            >
+              {optionsMounted ? options : null}
+            </ScrollView>
           </Animated.View>
         </>
       )}
@@ -263,4 +353,26 @@ const previewStyles = StyleSheet.create({
     borderBottomLeftRadius: 12,
   },
   railTabButton: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  drawer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    shadowColor: '#000',
+    shadowOpacity: 0.22,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: -6 },
+    elevation: 12,
+  },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 10, marginBottom: 8 },
+  barRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: PREVIEW_BAR_HEIGHT - 23, gap: 12 },
+  barName: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  barTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 24, flexShrink: 1 },
+  barPosition: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 12 },
+  optionsButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderRadius: 100 },
+  optionsText: { fontFamily: 'BakbakOne-Regular', fontSize: 13 },
+  drawerBody: { flex: 1, borderTopWidth: StyleSheet.hairlineWidth },
+  drawerContent: { paddingHorizontal: 20, paddingTop: 4 },
 });

@@ -110,7 +110,10 @@ const SERIF_ADVANCE = 0.72;
 export function afterDarkScriptSize(text: string, width: number): number {
   const room = Math.max(0, width - 28);
   if (!text || room <= 0) return 80;
-  return Math.max(40, Math.min(80, Math.floor(room / (text.length * SCRIPT_ADVANCE))));
+  // A long name wraps at 40, but one word longer than the line comes down to it.
+  const longest = Math.max(...text.split(/\s+/).map(word => word.length));
+  const least = Math.min(40, Math.floor(room / (longest * SCRIPT_ADVANCE)));
+  return Math.max(least, Math.min(80, Math.floor(room / (text.length * SCRIPT_ADVANCE))));
 }
 
 /** The serif lead's size: up to 42, smaller for a long one. */

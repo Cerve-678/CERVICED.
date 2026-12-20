@@ -79,6 +79,7 @@ import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
 import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
 import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
+import { normalizePagePhotoPicks, pagePhotoSpots, withSpotPicks, type PagePhotoPicks, type PagePhotoSpot } from '../../features/providers/page/pagePhotoPicks';
 import { SectionOrderCard } from '../../features/providers/SectionOrderCard';
 import { getMyProviderBranding, getProviderPortfolio, mergeProviderAutomationSettings, setHeroPhotoFrames, setHeroPortfolioPhotos, updateProviderBranding } from '../../services/databaseService';
 import type { DbPortfolioItem, HeroPhotoFrame } from '../../types/database';
@@ -214,6 +215,8 @@ export default function BrandingScreen({ navigation }: any) {
   const [sectionOrder, setSectionOrder]     = useState<PageBlockKey[] | null>(null);
   // Branding → Layout: the provider's own names for their sections (✎ on each row).
   const [ownSectionNames, setOwnSectionNames] = useState<SectionTitles | null>(null);
+  // Preview → Options: the photos picked for the spots below the top.
+  const [pagePhotoPicks, setPagePhotoPicks] = useState<PagePhotoPicks | null>(null);
   // While a section row is carried, the screen holds still under the finger.
   const [sectionDragging, setSectionDragging] = useState(false);
   // A link-only page has no Reviews and shows Specialities for its prices.
@@ -352,6 +355,7 @@ export default function BrandingScreen({ navigation }: any) {
           setPageReveal(savedReveal);
           setSectionOrder(normalizeSectionOrder(data.section_order));
           setOwnSectionNames(normalizeSectionTitles(data.section_titles));
+          setPagePhotoPicks(normalizePagePhotoPicks(data.page_photo_picks));
           setSheetColor(sheet);
           setHeroFinish(finish);
           setHeroMotion(savedMotion);
@@ -629,6 +633,7 @@ export default function BrandingScreen({ navigation }: any) {
         profile_theme: resolvedProfileTheme,
         section_order: sectionOrder,
         section_titles: ownSectionNames,
+        page_photo_picks: pagePhotoPicks,
         brand_font: brandFont,
       });
       // The picked photos live on the portfolio rows, so they save on their own.
@@ -670,7 +675,7 @@ export default function BrandingScreen({ navigation }: any) {
     } finally {
       setSaving(false);
     }
-  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, brandFont, heroPicked, heroFrames, portraitUrl, cutoutUrl, navigation]);
+  }, [providerId, userId, accentColor, backgroundImage, themeChoice, customBackdrop, customCard, customAccent, sheetColor, heroFinish, heroMotion, cardShape, pageStyle, policyLook, customChoices, monogramLetters, styleExtra, nameCase, selfies, pageIntro, pageReveal, sectionOrder, ownSectionNames, pagePhotoPicks, brandFont, heroPicked, heroFrames, portraitUrl, cutoutUrl, navigation]);
 
   // The style on screen, and its sections in the order the provider has
   // dragged them (or the style's own), for the order card and the preview.
@@ -741,7 +746,8 @@ export default function BrandingScreen({ navigation }: any) {
   const previewInk = previewOnLight ? '#26201E' : '#FFFFFF';
   const accentInk = isDarkColor(accentColor) ? '#FFFFFF' : '#1B2740';
 
-  // The Layout tab's settings.
+  // The Layout tab's settings, as elements both the tab and the full
+  // Preview's Options drawer render, so the two never drift apart.
   const portraitSection = (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A photo of you</Text>
@@ -772,13 +778,13 @@ export default function BrandingScreen({ navigation }: any) {
       </View>
     </View>
   );
-  // Glaze's top only (Glaze, or Custom with its top): the cut-out that
-  // stands in front of their name.
-  const cutoutSection = liveStyle.hero === 'glazeTop' ? (
+  // Glaze's top and Zine's (or Custom with Glaze's top): the cut-out that
+  // stands in front of their name, or is stuck onto Zine's collage.
+  const cutoutSection = liveStyle.hero === 'glazeTop' || liveStyle.hero === 'zineTop' ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
       <Text style={[styles.sectionTitle, { color: P.text }]}>A cut-out of you</Text>
       <Text style={[styles.sectionSub, { color: P.sub }]}>
-        Glaze stands you in front of your name. On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. Without one, your name stands on its own.
+        {liveStyle.hero === 'zineTop' ? 'Zine sticks you onto its collage with a white edge, like a sticker.' : 'Glaze stands you in front of your name.'} On iPhone, open a photo of you in Photos, press and hold yourself until you lift out, tap Share, then Save Image, and add that photo here. {liveStyle.hero === 'zineTop' ? 'Without one, the first of Your Photos goes there instead.' : 'Without one, your name stands on its own.'}
       </Text>
       <View style={styles.portraitRow}>
         <TouchableOpacity onPress={chooseCutout} activeOpacity={0.8} disabled={uploadingCutout} accessibilityRole="button" accessibilityLabel={cutoutUrl ? 'Change your cut-out' : 'Add a cut-out of you'}>
@@ -831,6 +837,34 @@ export default function BrandingScreen({ navigation }: any) {
         subColor={P.sub}
         borderColor={P.border}
       />
+    </View>
+  ) : null;
+  // The photo spots further down this style (After Dark's About, Glaze's
+  // menu, every "Tag me" foot), each picked like the top's. In the
+  // Preview's Options drawer only (owner, 2026-12-19).
+  const photoSpots = pagePhotoSpots(getPageStyle(pageStyle, customChoices), selfies);
+  const pagePhotosSection = photoSpots.length > 0 && portfolioItems.length > 0 ? (
+    <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
+      <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.pagePhotos.title')}</Text>
+      <Text style={[styles.sectionSub, { color: P.sub }]}>
+        {tr('providerProfile.pagePhotos.sub', { style: getPageStyle(pageStyle).name })}
+      </Text>
+      {photoSpots.map(({ spot, count }) => (
+        <View key={spot} style={styles.photoSpot}>
+          <Text style={[styles.photoSpotTitle, { color: P.text }]}>{tr(PHOTO_SPOT_LABEL[spot])}</Text>
+          <Text style={[styles.photoSpotHint, { color: P.sub }]}>
+            {`${tr(PHOTO_SPOT_HINT[spot])} ${count === 1 ? tr('providerProfile.pagePhotos.pickOne') : tr('providerProfile.pagePhotos.pickUpTo', { count })}`}
+          </Text>
+          <HeroPhotoPicker
+            items={portfolioItems}
+            picked={(pagePhotoPicks?.[spot] ?? []).slice(0, count)}
+            onChange={ids => setPagePhotoPicks(prev => withSpotPicks(prev, spot, ids))}
+            limit={count}
+            accent={accentColor}
+            subColor={P.sub}
+          />
+        </View>
+      ))}
     </View>
   ) : null;
   // How their uploaded policy pages sit in the profile. Templates only:
@@ -986,6 +1020,22 @@ export default function BrandingScreen({ navigation }: any) {
     </View>
             </View>
   ) : null;
+  const sectionOrderSection = (
+    <SectionOrderCard
+      order={liveSectionOrder}
+      hasSavedOrder={sectionOrder !== null}
+      style={liveStyle}
+      policyPlacement={policyPicturePlacement(policyLook)}
+      isLinkOnly={isLinkOnly}
+      styleName={liveStyle.name}
+      colours={P}
+      onChange={setSectionOrder}
+      onReset={() => setSectionOrder(null)}
+      titles={ownSectionNames}
+      onChangeTitles={setOwnSectionNames}
+      onDraggingChange={setSectionDragging}
+    />
+  );
   // The selfie sign-off at the foot of the page, on every style, off to
   // start with (owner, 2026-12-08: "can be optional", then "all layouts").
   const selfieSignOffSection = (
@@ -1132,6 +1182,29 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
+            // Mockup C "Arrange it here" (owner, 2026-12-19): only what sets
+            // out the page (the picked style's own first, cut-out included),
+            // not the sign-off or the intro and reveal, in a drawer that
+            // changes the page behind it.
+            options={(
+              <>
+                {cutoutSection || heroPhotosSection || pagePhotosSection || sectionTitlesSection ? (
+                  <Text style={[styles.drawerOverline, { color: P.sub }]}>
+                    {tr('providerProfile.ui.previewOptionsFor', { style: liveStyle.name })}
+                  </Text>
+                ) : null}
+                {cutoutSection}
+                {heroPhotosSection}
+                {pagePhotosSection}
+                {sectionTitlesSection}
+                <Text style={[styles.drawerOverline, { color: P.sub }]}>{tr('providerProfile.ui.previewForEveryStyle')}</Text>
+                {sectionOrderSection}
+                {portraitSection}
+                {policyPicturesSection}
+                {cardShapeSection}
+              </>
+            )}
+            optionsScrollEnabled={!sectionDragging}
             renderBar={tapPart ? bottomInset => (
               <CustomTapPanel
                 part={tapPart}
@@ -1170,10 +1243,12 @@ export default function BrandingScreen({ navigation }: any) {
               rating={previewRating}
               sectionOrder={sectionOrder}
               sectionTitles={ownSectionNames}
+              // Clears the Options bar along the preview's foot.
+              pinnedBarBottom={tapPart ? 40 : 120}
               editParts={tapPart ? { active: tapPart, onPress: setTapPart, accent: accentColor } : undefined}
             >
-              {/* Room for the taller Tap Your Page panel. */}
-              {tapPart ? <View style={{ height: 150 }} /> : null}
+              {/* Room for the Options bar, or the taller Tap Your Page panel. */}
+              <View style={{ height: tapPart ? 150 : 90 }} />
             </ProfileStylePreview>
           </BrandingPreviewFrame>
           {/* Page Intro's "Watch it": the intro plays over the full preview. */}
@@ -1300,20 +1375,7 @@ export default function BrandingScreen({ navigation }: any) {
               {heroPhotosSection}
               {sectionTitlesSection}
 
-              <SectionOrderCard
-                order={liveSectionOrder}
-                hasSavedOrder={sectionOrder !== null}
-                style={liveStyle}
-                policyPlacement={policyPicturePlacement(policyLook)}
-                isLinkOnly={isLinkOnly}
-                styleName={liveStyle.name}
-                colours={P}
-                onChange={setSectionOrder}
-                onReset={() => setSectionOrder(null)}
-                titles={ownSectionNames}
-                onChangeTitles={setOwnSectionNames}
-                onDraggingChange={setSectionDragging}
-              />
+              {sectionOrderSection}
 
               {portraitSection}
               {cutoutSection}
@@ -1719,7 +1781,24 @@ const BRAND_FONT_STYLE_NAMES = (() => {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
 })();
 
+// Each photo spot's name and where it sits, in the Options drawer.
+const PHOTO_SPOT_LABEL = {
+  tagMe: 'providerProfile.pagePhotos.tagMe',
+  about: 'providerProfile.pagePhotos.about',
+  policies: 'providerProfile.pagePhotos.policies',
+  menu: 'providerProfile.pagePhotos.menu',
+} as const satisfies Record<PagePhotoSpot, TranslationKey>;
+const PHOTO_SPOT_HINT = {
+  tagMe: 'providerProfile.pagePhotos.tagMeHint',
+  about: 'providerProfile.pagePhotos.aboutHint',
+  policies: 'providerProfile.pagePhotos.policiesHint',
+  menu: 'providerProfile.pagePhotos.menuHint',
+} as const satisfies Record<PagePhotoSpot, TranslationKey>;
+
 const styles = StyleSheet.create({
+  photoSpot: { marginTop: 14 },
+  photoSpotTitle: { fontSize: 14, fontWeight: '600', marginBottom: 2 },
+  photoSpotHint: { fontSize: 12, lineHeight: 16, marginBottom: 8 },
   // Business Name Font on a style that letters the name itself.
   fontOff: { opacity: 0.4 },
   bg:      { flex: 1 },
@@ -1985,6 +2064,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Headings inside the full Preview's Options drawer.
+  drawerOverline: { fontFamily: 'BakbakOne-Regular', fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
   saveBtnText: {
     fontFamily: 'BakbakOne-Regular',
     fontSize: 15,

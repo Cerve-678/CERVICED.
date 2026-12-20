@@ -23,6 +23,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { withAlpha } from '../../constants/providerThemes';
 import type { ProviderAddOnAppliesTo } from '../../types/database';
 import {
+  ADD_ON_DESCRIPTION_LIMIT,
   newAddOnKey,
   ruleCovers,
   servicesWithAddOn,
@@ -217,7 +218,7 @@ export function AddOnEditorModal<S extends AddOnServiceRef>({
           <View style={styles.headerRow}>
             <View style={styles.headerText}>
               <Text style={[styles.eyebrow, { color: palette.sub }]}>{item ? 'EDIT ADD-ON' : 'NEW ADD-ON'}</Text>
-              <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+              <Text style={[styles.title, { color: palette.text }]} numberOfLines={2}>
                 {name.trim() || (item ? 'Edit add-on' : 'New add-on')}
               </Text>
             </View>
@@ -280,10 +281,15 @@ export function AddOnEditorModal<S extends AddOnServiceRef>({
                 onChangeText={setDescription}
                 placeholder={tr('providerBusiness.newp.eGSafeRemovalOfYour')}
                 placeholderTextColor={palette.sub}
-                maxLength={300}
+                maxLength={ADD_ON_DESCRIPTION_LIMIT}
                 multiline
                 style={[styles.input, styles.multiline, field]}
               />
+              {/* The box stops taking letters at the limit, so say where it is:
+                  descriptions were being saved cut off mid-word. */}
+              <Text style={[styles.hint, styles.count, { color: description.length >= ADD_ON_DESCRIPTION_LIMIT ? palette.accent : palette.sub }]}>
+                {tr('clientBooking.sheet.notes.count', { count: description.length, max: ADD_ON_DESCRIPTION_LIMIT })}
+              </Text>
             </View>
 
             <View style={[styles.rule, { backgroundColor: palette.border }]} />
@@ -364,7 +370,7 @@ export function AddOnEditorModal<S extends AddOnServiceRef>({
                             >
                               <TickBox on={on} palette={palette} />
                               <View style={styles.listText}>
-                                <Text style={[styles.rowName, { color: palette.text }]} numberOfLines={1}>{service.name || 'Untitled service'}</Text>
+                                <Text style={[styles.rowName, { color: palette.text }]}>{service.name || 'Untitled service'}</Text>
                               </View>
                             </TouchableOpacity>
                           );
@@ -414,8 +420,8 @@ export function AddOnEditorModal<S extends AddOnServiceRef>({
                 <Text style={[styles.label, { color: palette.sub }]}>{tr('providerBusiness.newp.clientsSee')}</Text>
                 <View style={styles.previewRow}>
                   <View style={styles.listText}>
-                    <Text style={[styles.rowName, { color: palette.text }]} numberOfLines={1}>{preview.name}</Text>
-                    {preview.description ? <Text style={[styles.rowMeta, { color: palette.sub }]} numberOfLines={1}>{preview.description}</Text> : null}
+                    <Text style={[styles.rowName, { color: palette.text }]}>{preview.name}</Text>
+                    {preview.description ? <Text style={[styles.rowMeta, { color: palette.sub }]} numberOfLines={2}>{preview.description}</Text> : null}
                   </View>
                   <View style={styles.previewPriceCol}>
                     <Text style={[styles.previewPrice, { color: palette.accent }]}>+{preview.price}</Text>
@@ -468,6 +474,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: ADD_ON_FONTS.body, fontWeight: '800', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase' },
   hint: { fontFamily: ADD_ON_FONTS.body, fontWeight: '800', fontSize: 11, lineHeight: 17 },
   centre: { textAlign: 'center' },
+  count: { textAlign: 'right' },
   input: {
     fontFamily: ADD_ON_FONTS.body,
     fontWeight: '600',

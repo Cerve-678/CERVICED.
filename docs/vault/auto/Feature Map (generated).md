@@ -40,7 +40,7 @@ Curated: [[Address Release]] · **187 files**
 - … +157 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **327 files**
+Curated: [[Availability & Slots]] · **329 files**
 - `src/services/AvailabilityService.ts` _(312)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -50,7 +50,7 @@ Curated: [[Availability & Slots]] · **327 files**
 - `src/screens/provider/InfoRegScreen.tsx` _(100)_
 - `src/services/becca/capabilities/client.ts` _(97)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(82)_
-- `src/services/database/providers.ts` _(67)_
+- `src/services/database/providers.ts` _(69)_
 - `src/screens/client/HomeScreen.tsx` _(65)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(62)_
 - `src/features/providers/TodayScheduleCards.tsx` _(58)_
@@ -58,8 +58,8 @@ Curated: [[Availability & Slots]] · **327 files**
 - `supabase/availability_v2.sql` _(54)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(53)_
 - `src/contexts/BookingContext.tsx` _(52)_
+- `src/types/supabase.ts` _(50)_
 - `src/i18n/catalogs/en/discover.ts` _(47)_
-- `src/types/supabase.ts` _(47)_
 - `src/screens/client/CartScreen.tsx` _(45)_
 - `supabase/waitlist_holds.sql` _(43)_
 - `src/screens/client/RescheduleScreen.tsx` _(41)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **327 files**
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
 - `src/types/database.ts` _(29)_
-- … +297 more
+- … +299 more
 
 ## Payments
-Curated: [[Payments]] · **290 files**
+Curated: [[Payments]] · **294 files**
 - `src/screens/client/CartScreen.tsx` _(324)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
 - `src/features/cart/StripePaymentSheet.tsx` _(179)_
@@ -88,6 +88,7 @@ Curated: [[Payments]] · **290 files**
 - `src/features/bookings/MultiBookingSheet.tsx` _(104)_
 - `src/web/WebPaymentStep.tsx` _(98)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
+- `src/features/providers/heroes/PinstripeHero.tsx` _(92)_
 - `src/services/database/checkout.ts` _(91)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/es/providerBusiness.ts` _(74)_
@@ -98,17 +99,16 @@ Curated: [[Payments]] · **290 files**
 - `src/services/database/edgeFunctions.ts` _(65)_
 - `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
+- `src/features/providers/PageStylePicker.tsx` _(60)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/i18n/catalogs/en/cart.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
-- `src/i18n/catalogs/en/clientBooking.ts` _(47)_
-- `src/screens/client/BookingsScreen.tsx` _(47)_
-- `src/utils/policyDisplay.ts` _(43)_
-- … +260 more
+- `src/constants/pageStyles.ts` _(50)_
+- … +264 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **576 files**
+Curated: [[Booking Flow]] · **580 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(608)_
@@ -139,10 +139,10 @@ Curated: [[Booking Flow]] · **576 files**
 - `src/web/WebPaymentStep.tsx` _(118)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +546 more
+- … +550 more
 
 ## Notifications
-Curated: [[Notifications]] · **277 files**
+Curated: [[Notifications]] · **278 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **277 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +247 more
+- … +248 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **137 files**
@@ -182,7 +182,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **137 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(46)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
-- `src/services/database/providers.ts` _(33)_
+- `src/services/database/providers.ts` _(35)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_

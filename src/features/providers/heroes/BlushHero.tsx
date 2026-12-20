@@ -34,6 +34,7 @@ import { atLightness, blend, contrastRatio, fromHsl, isDarkColor, stepLightness,
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { nameLines } from "./nameLines";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -147,7 +148,7 @@ export function BlushHero({
       <View style={[styles.block, { backgroundColor: colours.block }]}>
         <View style={styles.mark} accessible accessibilityRole="header" accessibilityLabel={name}>
           <View style={styles.markRow}>
-            <Text style={[styles.markBig, { color: "#FFFFFF" }]} numberOfLines={1}>{mark.big}</Text>
+            <Text style={[styles.markBig, { color: "#FFFFFF" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{mark.big}</Text>
             {tick}
           </View>
           {mark.small ? <Text style={[styles.markSmall, { color: "#FFFFFF" }]} numberOfLines={1}>{mark.small}</Text> : null}
@@ -178,7 +179,7 @@ export function BlushHero({
               <Text style={styles.swipe}>{tr("discover.page.blushSwipe").toUpperCase()}</Text>
             </View>
             <View style={[styles.slide, slide]}>
-              <Text style={[styles.name, { textShadowColor: withAlpha(colours.card, 0.35) }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <Text style={[styles.name, { textShadowColor: withAlpha(colours.card, 0.35) }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {letterName(name, "upper", nameCase)}
               </Text>
               {location ? <Text style={[styles.tagline, { color: colours.card }]} numberOfLines={1}>{location.toUpperCase()}</Text> : null}
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
   block: { alignSelf: "stretch", paddingTop: 22, paddingBottom: 18, alignItems: "center" },
   mark: { alignItems: "center" },
   markRow: { flexDirection: "row", alignItems: "center" },
-  markBig: { fontFamily: "Archivo-ExtraBold", fontSize: 24, lineHeight: 30, letterSpacing: -0.8 },
+  markBig: { flexShrink: 1, fontFamily: "Archivo-ExtraBold", fontSize: 24, lineHeight: 30, letterSpacing: -0.8 },
   markSmall: { fontFamily: "Montserrat-Medium", fontSize: 8, lineHeight: 11, letterSpacing: 4, paddingLeft: 4 },
   stageRow: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", marginTop: 16, paddingHorizontal: 6 },
   stage: { flex: 1, height: 170 },

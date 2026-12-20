@@ -848,6 +848,35 @@ export async function getListingMenu(
   };
 }
 
+export interface ListingDetailsRow {
+  opening_hours: string[];
+  slot_release: string | null;
+  hair_types: string | null;
+  postcode_district: string | null;
+}
+
+/**
+ * A directory listing's own details for its listing page: hours, release
+ * day, hair types and postcode district, in the business's own words (see
+ * supabase/migrations/20261220100000_listing_details.sql). Null when none were
+ * recorded.
+ *
+ * Listing exception to the has_gone_live rule: a listing never goes live, so
+ * there's no has_gone_live filter here. The policy
+ * listing_details_read_live_listings returns only unclaimed, active listings'
+ * details (the same rule as listing_menus), and the page reaches this only
+ * after getDirectoryListingDetail found the listing.
+ */
+export async function getListingDetails(providerId: string): Promise<ListingDetailsRow | null> {
+  const { data, error } = await supabase
+    .from("listing_details")
+    .select("opening_hours, slot_release, hair_types, postcode_district")
+    .eq("provider_id", providerId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as ListingDetailsRow | null;
+}
+
 /** Listings per request. PostgREST returns at most 1000 rows per call. */
 const DIRECTORY_LISTING_PAGE = 1000;
 /** Hard ceiling across all pages, so a runaway import can't pull a table.
@@ -878,10 +907,10 @@ export async function getDirectoryListings(
   // late in the alphabet) never showed and the result count stopped at 200.
   // Search filters listings by city on the phone, so it needs them all for
   // its count to be right; the screen still draws them a batch at a time.
-  const build = () => {
+  const build = (withTotal: boolean) => {
     let listingQuery = supabase
       .from("providers")
-      .select(DIRECTORY_LISTING_SELECT)
+      .select(DIRECTORY_LISTING_SELECT, withTotal ? { count: "exact" } : undefined)
       .eq("is_claimed", false)
       .eq("source", "scraped")
       .eq("is_active", true)
@@ -939,18 +968,40 @@ export async function getDirectoryListings(
     }
   }
 
-  const rows: DirectoryListingRow[] = [];
-  while (rows.length < DIRECTORY_LISTING_CEILING) {
-    let page = build();
+  const readPage = async (from: number, to: number, withTotal: boolean) => {
+    let page = build(withTotal);
     if (textOr) page = page.or(textOr);
     if (locationOr) page = page.or(locationOr);
-    const from = rows.length;
-    const to = Math.min(from + DIRECTORY_LISTING_PAGE, DIRECTORY_LISTING_CEILING) - 1;
-    const { data, error } = await page.range(from, to);
+    const { data, error, count } = await page.range(from, to);
     if (error) throw error;
-    const batch = (data ?? []) as DirectoryListingRow[];
-    rows.push(...batch);
-    if (batch.length < to - from + 1) break;
+    return { batch: (data ?? []) as DirectoryListingRow[], total: count ?? null };
+  };
+
+  // The first page also asks how many match, so every page after it can be
+  // asked for at once: 2,192 listings (2026-12-20) are three pages, and one
+  // after another they took about 0.6 s against about 0.27 s together.
+  const firstTo = Math.min(DIRECTORY_LISTING_PAGE, DIRECTORY_LISTING_CEILING) - 1;
+  const first = await readPage(0, firstTo, true);
+  const rows: DirectoryListingRow[] = [...first.batch];
+  if (first.batch.length === firstTo + 1) {
+    if (first.total != null) {
+      const end = Math.min(first.total, DIRECTORY_LISTING_CEILING);
+      const starts: number[] = [];
+      for (let from = rows.length; from < end; from += DIRECTORY_LISTING_PAGE) starts.push(from);
+      const pages = await Promise.all(
+        starts.map((from) => readPage(from, Math.min(from + DIRECTORY_LISTING_PAGE, end) - 1, false)),
+      );
+      for (const page of pages) rows.push(...page.batch);
+    } else {
+      // No total came back: one page at a time until one comes back short.
+      while (rows.length < DIRECTORY_LISTING_CEILING) {
+        const from = rows.length;
+        const to = Math.min(from + DIRECTORY_LISTING_PAGE, DIRECTORY_LISTING_CEILING) - 1;
+        const { batch } = await readPage(from, to, false);
+        rows.push(...batch);
+        if (batch.length < to - from + 1) break;
+      }
+    }
   }
   if (category && category !== "ALL") {
     return rows.filter((r) => r.service_category === category || textNamesCategory(r.custom_service_type, category));
@@ -1050,6 +1101,7 @@ const PROVIDER_PROFILE_PUBLIC_FIELDS = `
   profile_theme,
   section_order,
   section_titles,
+  page_photo_picks,
   brand_font,
   phone,
   email,
@@ -1642,6 +1694,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
   profile_theme: string | null;
   section_order: string[] | null;
   section_titles: Record<string, string> | null;
+  page_photo_picks: Record<string, string[]> | null;
   brand_font: string | null;
   logo_url: string | null;
   portrait_url: string | null;
@@ -1652,7 +1705,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
   // colours from the logo.
   const { data, error } = await supabase
     .from("providers")
-    .select("id, gradient, accent_color, background_image_url, profile_theme, section_order, section_titles, brand_font, logo_url, portrait_url, cutout_url")
+    .select("id, gradient, accent_color, background_image_url, profile_theme, section_order, section_titles, page_photo_picks, brand_font, logo_url, portrait_url, cutout_url")
     .eq("user_id", userId)
     .order("is_active", { ascending: false })
     .order("created_at", { ascending: true })
@@ -1667,6 +1720,7 @@ export async function getProviderBrandingByUserId(userId: string): Promise<{
     profile_theme: string | null;
     section_order: string[] | null;
     section_titles: Record<string, string> | null;
+    page_photo_picks: Record<string, string[]> | null;
     brand_font: string | null;
     logo_url: string | null;
     portrait_url: string | null;

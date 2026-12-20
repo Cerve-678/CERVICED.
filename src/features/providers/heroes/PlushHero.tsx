@@ -342,12 +342,12 @@ export function PlushAbout({
         </View>
       ) : null}
       <View style={styles.aboutSide}>
-        <Text accessibilityRole="header" style={[styles.meet, { color: ink }]}>
+        <Text accessibilityRole="header" style={[styles.meet, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
           {`${tr("discover.page.plushMeet").toUpperCase()} `}
           <Text style={[styles.meetName, { color: colours.text }]}>{first.toUpperCase()}</Text>
         </Text>
         <View style={styles.aboutText}>{children}</View>
-        <Text style={withScriptRoom([styles.sign, { color: ink }])} numberOfLines={1}>{tr("discover.page.plushYours", { name: first })}</Text>
+        <Text style={withScriptRoom([styles.sign, { color: ink }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{tr("discover.page.plushYours", { name: first })}</Text>
       </View>
     </View>
   );

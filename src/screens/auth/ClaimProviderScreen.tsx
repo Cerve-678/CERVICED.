@@ -18,7 +18,6 @@ import {
   View,
 } from 'react-native';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
-import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -26,6 +25,7 @@ import { useRegistration } from '../../contexts/RegistrationContext';
 import { ThemedBackground } from '../../components/ThemedBackground';
 import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
+import { ListingLogo } from '../../components/ListingLogo';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { RootStackParamList } from '../../navigation/types';
 import {
@@ -258,7 +258,7 @@ export default function ClaimProviderScreen({ navigation, route }: Props) {
                     disabled={isBusy}
                   >
                     {item.logoUrl ? (
-                      <Image source={{ uri: item.logoUrl }} style={styles.resultLogo} />
+                      <ListingLogo uri={item.logoUrl} name={item.displayName} fill style={styles.resultLogo} />
                     ) : (
                       <ListingInitialBadge name={item.displayName} dark={isDarkMode} fontSize={20} style={styles.resultLogo} />
                     )}

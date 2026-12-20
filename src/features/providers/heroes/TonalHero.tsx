@@ -349,7 +349,7 @@ export function TonalLooks({
   return (
     <TonalCard colour={colours.card} style={styles.looksCard}>
       <View style={styles.looksHead}>
-        <Text accessibilityRole="header" style={[styles.looksTitle, { color: colours.ink }]} numberOfLines={1}>{title}</Text>
+        <Text accessibilityRole="header" style={[styles.looksTitle, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
         {onSeeAll ? (
           <TouchableOpacity onPress={onSeeAll} activeOpacity={0.75} hitSlop={10} accessibilityRole="button">
             <Text style={[styles.pillText, { color: colours.ink }]}>{`${tr("common.seeAll")} ${looks.length}`}</Text>
@@ -577,7 +577,7 @@ export function TonalFoot({
         accessibilityLabel={tr("discover.page.messageLabel")}
         style={[styles.box, { backgroundColor: colours.chip }]}
       >
-        <Text style={[styles.boxAsk, { color: colours.ink }]} numberOfLines={1}>
+        <Text style={[styles.boxAsk, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
           {first ? tr("discover.page.tonalAskAnything", { name: first }) : tr("discover.page.messageLabel")}
         </Text>
         <View style={[styles.boxGo, { borderLeftColor: colours.rule }]}>

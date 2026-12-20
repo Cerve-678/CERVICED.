@@ -15,6 +15,7 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-na
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { withScriptRoom } from "./scriptRoom";
+import { nameLines } from "./nameLines";
 
 /** How far the wall reaches up behind the profile's top padding. */
 const WALL_REACH = 140;
@@ -54,6 +55,7 @@ export function GlowText({
   strength = 1,
   halos = [34, 16],
   numberOfLines,
+  adjustsFontSizeToFit,
 }: {
   children: string;
   style: StyleProp<TextStyle>;
@@ -64,6 +66,8 @@ export function GlowText({
   /** The halo layers' blur radii, widest first: more layers glow brighter. */
   halos?: number[];
   numberOfLines?: number;
+  /** Shrinks the words, and their glow with them, to fit their lines. */
+  adjustsFontSizeToFit?: boolean;
 }) {
   const flat = StyleSheet.flatten(style) ?? {};
   const basePad = (side: unknown, axis: unknown): number =>
@@ -92,6 +96,7 @@ export function GlowText({
           },
         ]}
         numberOfLines={numberOfLines}
+        adjustsFontSizeToFit={adjustsFontSizeToFit}
         accessible={false}
         importantForAccessibility="no"
       >
@@ -100,9 +105,9 @@ export function GlowText({
     );
   };
   return (
-    <View>
+    <View style={styles.glowStack}>
       {halos.map(layer)}
-      <Text style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines}>
+      <Text style={[style, { color: tube, textShadowColor: glow, textShadowRadius: 7 * strength, textShadowOffset: { width: 0, height: 0 } }]} numberOfLines={numberOfLines} adjustsFontSizeToFit={adjustsFontSizeToFit}>
         {children}
       </Text>
     </View>
@@ -144,7 +149,7 @@ export function NeonHero({
       </View>
       {renderLogo(52)}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow}>
-        <GlowText style={withScriptRoom([styles.name, pickedNameStyle, styles.nameRoom])} tube={tube} glow={glow} numberOfLines={2}>
+        <GlowText style={withScriptRoom([styles.name, pickedNameStyle, styles.nameRoom])} tube={tube} glow={glow} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit>
           {name}
         </GlowText>
         {tick}
@@ -181,6 +186,8 @@ const styles = StyleSheet.create({
   // overflow visible: on the web a one-line Text clips to its box, which cut
   // the halo off square round a swashy script ("Meet"). The halos are only
   // decoration, so nothing of theirs needs clipping.
+  // Beside a tick, a long name gives way rather than pushing past the page.
+  glowStack: { flexShrink: 1 },
   glowLayer: { position: "absolute", left: 0, right: 0, top: 0, overflow: "visible", textShadowOffset: { width: 0, height: 0 } },
   tube: {
     width: 130,

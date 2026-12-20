@@ -2030,6 +2030,42 @@ export type Database = {
           },
         ]
       }
+      listing_details: {
+        Row: {
+          hair_types: string | null
+          opening_hours: string[]
+          postcode_district: string | null
+          provider_id: string
+          slot_release: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          hair_types?: string | null
+          opening_hours?: string[]
+          postcode_district?: string | null
+          provider_id: string
+          slot_release?: string | null
+          updated_at?: string
+        }
+        Update: {
+          hair_types?: string | null
+          opening_hours?: string[]
+          postcode_district?: string | null
+          provider_id?: string
+          slot_release?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_details_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_menus: {
         Row: {
           about: string | null
@@ -4454,6 +4490,7 @@ export type Database = {
           search_vector: unknown
           section_order: string[] | null
           section_titles: Json | null
+          page_photo_picks: Json | null
           service_categories: string[]
           service_category: string
           service_category_changed_at: string | null
@@ -4565,6 +4602,7 @@ export type Database = {
           search_vector?: unknown
           section_order?: string[] | null
           section_titles?: Json | null
+          page_photo_picks?: Json | null
           service_categories?: string[]
           service_category: string
           service_category_changed_at?: string | null
@@ -4675,6 +4713,7 @@ export type Database = {
           search_vector?: unknown
           section_order?: string[] | null
           section_titles?: Json | null
+          page_photo_picks?: Json | null
           service_categories?: string[]
           service_category?: string
           service_category_changed_at?: string | null

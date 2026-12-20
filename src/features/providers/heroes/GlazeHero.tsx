@@ -47,7 +47,7 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { GLAZE_WORD_PITCH, GLAZE_WORD_TRACKING, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+import { GLAZE_SPACING, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -178,6 +178,9 @@ export function GlazeWordmark({
   const { lines, size } = glazeWordType(text, width, max);
   if (lines.length === 0 || size <= 0) return null;
   const height = glazeWordHeight(size, lines.length, text);
+  // On the website the spacing after the last letter counts towards the line's
+  // middle, so the letters themselves are centred by moving on half of it.
+  const middle = Platform.OS === "web" ? width / 2 + (GLAZE_SPACING.tracking * size) / 2 : width / 2;
   return (
     <Svg width={width} height={height} pointerEvents="none">
       {solid ? null : (
@@ -189,16 +192,16 @@ export function GlazeWordmark({
         </Defs>
       )}
       <SvgText
-        x={width / 2}
+        x={middle}
         y={Math.round(size * glazeWordAscent(text))}
         textAnchor="middle"
         fontFamily={GLAZE_NAME}
         fontSize={size}
-        letterSpacing={GLAZE_WORD_TRACKING * size}
+        letterSpacing={GLAZE_SPACING.tracking * size}
         fill={solid ?? `url(#${id})`}
       >
         {lines.map((line, index) => (
-          <TSpan key={`${index}-${line}`} x={width / 2} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
+          <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
             {line}
           </TSpan>
         ))}
@@ -295,6 +298,10 @@ const NEXT_ROW = 74;
  *  web draws the top at a standard iPhone's width, centred, as the app does. */
 export const GLAZE_WEB_TOP_WIDTH = 393;
 
+/** The space either side of the name: 6 in the app, 12 on the website, where
+ *  it ran to the edge (owner, 2026-12-19). */
+const WORD_SIDE = Platform.OS === "web" ? 12 : 6;
+
 /** The wordmark's biggest size, as a share of the width (168 on 390). */
 const WORD_MAX_SHARE = 168 / 390;
 
@@ -333,7 +340,7 @@ export function GlazeHero({
   const [width, setWidth] = useState(0);
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
   const word = letterName(name.trim(), "lower", nameCase);
-  const type = width > 0 ? glazeWordType(word, width - 12, width * WORD_MAX_SHARE) : null;
+  const type = width > 0 ? glazeWordType(word, width - WORD_SIDE * 2, width * WORD_MAX_SHARE) : null;
   const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
   const cutout = glazeCutout(cutoutUri);
   // With no cut-out the next free time gets its own row under the name, so it
@@ -361,7 +368,7 @@ export function GlazeHero({
     <View style={styles.wrap}>
       <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {type ? <GlazeWordmark text={word} width={width - 12} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
+          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
         </View>
         {cutout && width > 0 ? (
           <View
@@ -392,7 +399,7 @@ export function GlazeHero({
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={`${tr("discover.page.glazeNextFree")}: ${next.when}. ${next.service}`}
-            style={[styles.next, !cutout && width > 0 && { top: Math.round(18 + wordHeight + 16), bottom: undefined, left: Math.round((width - NEXT_WIDTH) / 2) }, { backgroundColor: colours.white }]}
+            style={[styles.next, !cutout && width > 0 && { top: Math.round(18 + wordHeight + 16), bottom: "auto", left: Math.round((width - NEXT_WIDTH) / 2) }, { backgroundColor: colours.white }]}
           >
             <View style={[styles.nextThumb, { backgroundColor: colours.tile }]}>
               {next.uri ? <Image source={{ uri: next.uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /> : null}
@@ -745,7 +752,7 @@ export function GlazeBoard({
       <View style={styles.boardHead}>
         <Text accessibilityRole="header" accessibilityLabel={title ?? PAGE_SECTION_TITLES.portfolio} style={[styles.boardTitle, { color: colours.ink }]}>{title ?? tr("discover.page.glazeMoodboard")}</Text>
         {first ? (
-          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1}>
+          <Text style={[styles.boardSub, { color: colours.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {tr("discover.page.glazeLooksBy")} <Text style={styles.titleItalic}>{first}</Text>
           </Text>
         ) : null}
@@ -984,7 +991,7 @@ export function GlazeBand({
       ))}
       <View style={styles.bandShade} pointerEvents="none" />
       <View style={styles.bandWords}>
-        <Text style={styles.bandService} numberOfLines={2}>{`${service}.`}</Text>
+        <Text style={styles.bandService} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{`${service}.`}</Text>
         {when ? <Text style={[styles.bandService, styles.bandWhen]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{`${when}.`}</Text> : null}
         {detail ? <Text style={styles.bandDetail}>{detail}</Text> : null}
         {onBook ? (
@@ -1102,7 +1109,7 @@ const styles = StyleSheet.create({
   wrap: { width: "100%" },
   stage: { width: "100%", minHeight: 240 },
   stageWeb: { maxWidth: GLAZE_WEB_TOP_WIDTH, alignSelf: "center" },
-  word: { position: "absolute", left: 6, right: 6, top: 18, alignItems: "center" },
+  word: { position: "absolute", left: WORD_SIDE, right: WORD_SIDE, top: 18, alignItems: "center" },
   cutout: { position: "absolute", bottom: 0 },
   next: {
     position: "absolute", left: 14, bottom: 26, width: NEXT_WIDTH, flexDirection: "row", alignItems: "center", gap: 9,
@@ -1143,7 +1150,7 @@ const styles = StyleSheet.create({
   tab: { flexDirection: "row", alignItems: "flex-start", minHeight: 44 },
   tabText: { fontFamily: GLAZE_LIGHT, fontSize: 27, lineHeight: 40 },
   tabDegree: { fontFamily: GLAZE_LIGHT, fontSize: 13, lineHeight: 19, marginLeft: 1, marginTop: 2 },
-  dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16, marginBottom: 18 },
+  dots: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 5, marginTop: 16 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   dotOn: { width: 16 },
   about: { paddingHorizontal: 18, paddingVertical: 22 },
