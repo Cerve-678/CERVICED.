@@ -6,8 +6,9 @@
 --   back on: nelashairuk (off since 8 Dec only for having no booking link)
 --   filled:  ciasminkss (place, map point, hours, slot rule)
 --            seabeautyldn (place, map point, hours, logo)
+--            Dr Rasha Clinic (hours, logo)
 --   renamed: "Hair by Kele" -> "hairbykele"
--- Everything comes from each business's own booking page. Map points are the
+-- Everything comes from each business's own booking page or website. Map points are the
 -- middle of the postcode district, never the full postcode. Left out on
 -- purpose: Dreameus Studios' two lessons for hairdressers, and Jaioux
 -- Clinic's Christmas offers, which nothing would take down afterwards.
@@ -152,4 +153,23 @@ DO $$ DECLARE r jsonb; BEGIN r := (SELECT jsonb_build_object('name',p.display_na
   IF r->>'place'<>'Ilford, East London' OR r->>'logo' IS DISTINCT FROM 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/15644567-cb2c-4ae2-9654-53c485cf4b1f/directory/20261220-1ebb0578776e.jpeg' OR r->>'district' IS DISTINCT FROM 'IG1' THEN RAISE EXCEPTION 'GUARD %', r; END IF;
 END $$;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='15644567-cb2c-4ae2-9654-53c485cf4b1f/directory/20261220-1ebb0578776e.jpeg') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- Dr Rasha Clinic
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+-- Dr Rasha Clinic was already listed; hours and emblem from its own website (drrashaclinic.com)
+UPDATE public.providers SET logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/aa80e817-5aee-5db9-b7e7-3567145a967f/directory/20261220-20540d3e21ea.png'
+ WHERE id='aa80e817-5aee-5db9-b7e7-3567145a967f' AND is_claimed=false AND source='scraped' AND is_active AND logo_url IS NULL;
+UPDATE public.listing_details SET opening_hours=ARRAY['Mon 9am–7pm','Tue 9am–8pm','Wed 9am–7pm','Thu 9am–8pm','Fri–Sat 9am–7pm','Sun closed']
+ WHERE provider_id='aa80e817-5aee-5db9-b7e7-3567145a967f' AND cardinality(opening_hours)=0
+   AND EXISTS (SELECT 1 FROM public.providers p WHERE p.id='aa80e817-5aee-5db9-b7e7-3567145a967f' AND p.is_claimed=false);
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id
+    WHERE p.id='aa80e817-5aee-5db9-b7e7-3567145a967f' AND p.logo_url='https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/aa80e817-5aee-5db9-b7e7-3567145a967f/directory/20261220-20540d3e21ea.png' AND cardinality(d.opening_hours)=6 AND d.postcode_district='SW3')
+  THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id='provider-logos' AND name='aa80e817-5aee-5db9-b7e7-3567145a967f/directory/20261220-20540d3e21ea.png') THEN RAISE EXCEPTION 'logo is not uploaded yet'; END IF; END $$;
 COMMIT;
