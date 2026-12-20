@@ -10,10 +10,10 @@ import {
   FlatList,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  PanResponder,
   Platform,
   AccessibilityInfo,
 } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import type { ScrollViewInstance } from 'react-native';
 // expo-image instead of RN's Image — see PortfolioCard.tsx for why (Explore's
 // masonry grid is unvirtualized, so caching matters more here than elsewhere).
@@ -380,6 +380,43 @@ interface ModalBodyProps {
   handleBookNow: () => void;
 }
 
+function createPhotoGestures(
+  activeImageIndex: number,
+  imageCount: number,
+  screenWidth: number,
+  showPage: (page: number) => void,
+  trackCarouselOffset: (offset: number) => void,
+) {
+  // Only claim horizontal drags on the exposed photo. Vertical movement
+  // releases the native sheet scroll before any carousel offset changes.
+  const pan = Gesture.Pan()
+    .enabled(imageCount > 1)
+    .activeOffsetX([-8, 8])
+    .failOffsetY([-8, 8])
+    .runOnJS(true)
+    .onUpdate(({ translationX }) => {
+      const offset = activeImageIndex * screenWidth - translationX;
+      trackCarouselOffset(Math.max(0, Math.min((imageCount - 1) * screenWidth, offset)));
+    })
+    .onEnd(({ translationX, velocityX }, success) => {
+      const swipe = Math.abs(translationX) >= screenWidth * 0.045 || Math.abs(velocityX) >= 100;
+      showPage(activeImageIndex - (success && swipe ? Math.sign(translationX || velocityX) : 0));
+    });
+
+  const tap = Gesture.Tap()
+    .enabled(imageCount > 1)
+    .maxDistance(8)
+    .runOnJS(true)
+    .onEnd(({ x }, success) => {
+      if (success) showPage(activeImageIndex + (x < screenWidth / 2 ? -1 : 1));
+    });
+
+  return {
+    photoGesture: Gesture.Race(pan, tap),
+    sheetGesture: Gesture.Native().requireExternalGestureToFail(pan),
+  };
+}
+
 function ModalBody({
   visible,
   item,
@@ -415,7 +452,6 @@ function ModalBody({
   }, [item.id, images.length]);
   const [activeImageIndex, setActiveImageIndex] = useState(initialImageIndex);
   const { isPortfolioSaved } = useBookmarkStore();
-  const [isSheetAtImageEdge, setIsSheetAtImageEdge] = useState(true);
   const [loadedImageRatios, setLoadedImageRatios] = useState<
     Record<string, number>
   >({});
@@ -489,7 +525,6 @@ function ModalBody({
     [item.id],
   );
   const carouselRef = useRef<CarouselController | null>(null);
-  const panStartOffsetRef = useRef(0);
   const pendingCarouselOffsetRef = useRef<number | null>(null);
   const carouselFrameRef = useRef<number | null>(null);
 
@@ -502,7 +537,7 @@ function ModalBody({
   }, []);
 
   const trackCarouselOffset = useCallback((offset: number) => {
-    // PanResponder can emit more move events than the display can paint.
+    // Pan gestures can emit more move events than the display can paint.
     // Coalescing them to one native FlatList update per frame keeps the image
     // attached to the finger without flooding the JS/native bridge.
     pendingCarouselOffsetRef.current = offset;
@@ -542,76 +577,20 @@ function ModalBody({
     useCollectionsStore.getState().rememberPhotos([{ id: activeSavedItemId, uri }]);
   };
 
-  const handleSheetScroll = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      // Once details cover the image area, give the sheet full control of
-      // vertical drags. Otherwise the carousel overlay would trap a pull-down.
-      const nextIsAtImageEdge = event.nativeEvent.contentOffset.y <= 1;
-      setIsSheetAtImageEdge((current) =>
-        current === nextIsAtImageEdge ? current : nextIsAtImageEdge,
-      );
-    },
-    [],
-  );
+  const showPage = useCallback((index: number) => {
+    cancelPendingCarouselFrame();
+    const page = Math.max(0, Math.min(images.length - 1, index));
+    selectImageIndex(page);
+    carouselRef.current?.scrollToOffset(page * screenWidth, true);
+  }, [cancelPendingCarouselFrame, images.length, screenWidth, selectImageIndex]);
 
-  const carouselPanResponder = useMemo(
-    () =>
-      PanResponder.create({
-        // This transparent surface covers only the exposed image, never the
-        // card, so it can own a gallery gesture without affecting card scroll.
-        // This view sits above the card so it must claim the touch from the
-        // start; waiting for a move lets the overlapping ScrollView consume
-        // the gesture before the carousel ever sees it.
-        // This layer also owns left/right taps, so it must take the gesture
-        // from its start. A tap changes photo by side; a drag still follows
-        // the finger through the carousel below.
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: () => {
-          cancelPendingCarouselFrame();
-          panStartOffsetRef.current = activeImageIndexRef.current * screenWidth;
-        },
-        onPanResponderMove: (_, gesture) => {
-          const maxOffset = (images.length - 1) * screenWidth;
-          const offset = Math.max(
-            0,
-            Math.min(maxOffset, panStartOffsetRef.current - gesture.dx),
-          );
-          trackCarouselOffset(offset);
-        },
-        onPanResponderRelease: (_, gesture) => {
-          cancelPendingCarouselFrame();
-          const maxIndex = images.length - 1;
-          // Keep left/right taps, but make a short horizontal drag or a light
-          // flick enough to change photos. The previous threshold felt sticky
-          // on a phone because it needed almost a tenth of the screen width.
-          const isDeliberateSwipe =
-            Math.abs(gesture.dx) >= screenWidth * 0.045 ||
-            Math.abs(gesture.vx) >= 0.1;
-          const startIndex = Math.round(panStartOffsetRef.current / screenWidth);
-          const isTap = Math.abs(gesture.dx) < 8 && Math.abs(gesture.dy) < 8;
-          const rawIndex = isTap
-            ? startIndex + (gesture.x0 < screenWidth / 2 ? -1 : 1)
-            : isDeliberateSwipe
-              ? startIndex + (gesture.dx < 0 ? 1 : -1)
-              : startIndex;
-          const nextIndex = Math.max(0, Math.min(maxIndex, rawIndex));
-          selectImageIndex(nextIndex);
-          carouselRef.current?.scrollToOffset(nextIndex * screenWidth, true);
-        },
-        onPanResponderTerminate: () => {
-          cancelPendingCarouselFrame();
-          carouselRef.current?.scrollToOffset(
-            activeImageIndexRef.current * screenWidth,
-            true,
-          );
-        },
-      }),
-    [cancelPendingCarouselFrame, images.length, selectImageIndex, trackCarouselOffset, screenWidth],
+  const { photoGesture, sheetGesture } = useMemo(
+    () => createPhotoGestures(activeImageIndex, images.length, screenWidth, showPage, trackCarouselOffset),
+    [activeImageIndex, images.length, screenWidth, showPage, trackCarouselOffset],
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: P.bg }]}>
+    <GestureHandlerRootView style={[styles.container, { backgroundColor: P.bg }]}>
       {/* Close button */}
       <TouchableOpacity
         style={[styles.closeButton, { top: insets.top + 12 }]}
@@ -717,9 +696,7 @@ function ModalBody({
         </View>
       )}
 
-      {/* The image stays fixed behind the scrollable details sheet. `box-none`
-          lets the exposed photo area pass touches through to the carousel,
-          while the sheet remains a normal vertical ScrollView. */}
+      {/* The photo stays fixed beneath the scrollable details. */}
       <Animated.View style={[styles.imageLayer, imageHeightStyle]}>
         <ImageCarousel
           images={images}
@@ -732,296 +709,280 @@ function ModalBody({
           onIndexChange={selectImageIndex}
         />
       </Animated.View>
-      {images.length > 1 && (
-        <>
-          <Animated.View
+      <GestureDetector gesture={sheetGesture}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.cardScroll}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainer}
+          bounces
+          alwaysBounceVertical
+        >
+          <GestureDetector gesture={photoGesture} touchAction="pan-y">
+            <Animated.View style={exposedImageStyle}>
+              {images.length > 1 && (
+                <View pointerEvents="none" style={styles.carouselArrowRow}>
+                  <View style={styles.carouselArrow}>
+                    <Icon
+                      name="chevron-right"
+                      size={22}
+                      color="#FFFFFF"
+                      style={styles.carouselArrowLeftIcon}
+                    />
+                  </View>
+                  <View style={styles.carouselArrow}>
+                    <Icon name="chevron-right" size={22} color="#FFFFFF" />
+                  </View>
+                </View>
+              )}
+            </Animated.View>
+          </GestureDetector>
+          {/* paddingBottom lives on the card itself (not the ScrollView's
+              content container) so the card's own background extends all the
+              way to the bottom of the safe area. */}
+          <View
             style={[
-              styles.carouselTapZones,
-              exposedImageStyle,
-            ]}
-            pointerEvents={isSheetAtImageEdge ? 'auto' : 'none'}
-            {...carouselPanResponder.panHandlers}
-          />
-          {/* Visual cue only — the full exposed image remains the swipe/tap
-              target, so these never steal the gesture. */}
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.carouselArrowRow,
-              exposedImageStyle,
+              styles.infoCard,
+              {
+                backgroundColor: P.card,
+                paddingBottom: insets.bottom + 24,
+              },
             ]}
           >
-            <View style={styles.carouselArrow}>
-              <Icon
-                name="chevron-right"
-                size={22}
-                color="#FFFFFF"
-                style={styles.carouselArrowLeftIcon}
-              />
-            </View>
-            <View style={styles.carouselArrow}>
-              <Icon name="chevron-right" size={22} color="#FFFFFF" />
-            </View>
-          </Animated.View>
-        </>
-      )}
-      <ScrollView
-        ref={scrollRef}
-        style={styles.cardScroll}
-        pointerEvents="box-none"
-        showsVerticalScrollIndicator={false}
-        onScroll={handleSheetScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={styles.contentContainer}
-        bounces
-        alwaysBounceVertical
-      >
-        <Animated.View pointerEvents="none" style={exposedImageStyle} />
-        {/* paddingBottom lives on the card itself (not the ScrollView's
-            content container) so the card's own background extends all the
-            way to the bottom of the safe area. */}
-        <View
-          style={[
-            styles.infoCard,
-            {
-              backgroundColor: P.card,
-              paddingBottom: insets.bottom + 24,
-            },
-          ]}
-        >
-          {/* Provider row — tapping it opens the profile, so this row
-              covers what the old separate "View Profile" button did
-              without adding a second button that led somewhere very
-              similar to Book Now. */}
-          {hasProvider && (
-            <TouchableOpacity
-              style={styles.providerRow}
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-                  () => {},
-                );
-                handleViewProfile();
-              }}
-              activeOpacity={0.5}
-            >
-              {item.providerLogoUri ? (
-                <LogoCircle
-                  uri={item.providerLogoUri}
-                  framing={item.providerLogoFraming}
-                  style={[
-                    styles.providerLogo,
-                    { backgroundColor: P.surface },
-                  ]}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.providerLogo,
-                    { backgroundColor: P.surface },
-                  ]}
-                />
-              )}
-              <View style={styles.providerInfo}>
-                <Text style={[styles.providerName, { color: P.text }]}>
-                  {item.providerName}
-                </Text>
-                {item.providerRating != null && (
-                  <View style={styles.ratingRow}>
-                    <TabIcon name="star" size={12} color="#FFD700" />
-                    <Text style={[styles.ratingText, { color: P.text }]}>
-                      {item.providerRating}
-                    </Text>
-                    {item.providerReviewCount != null && (
-                      <Text
-                        style={[
-                          styles.reviewCount,
-                          { color: P.sub },
-                        ]}
-                      >
-                        ({item.providerReviewCount})
-                      </Text>
-                    )}
-                  </View>
-                )}
-              </View>
-              <View
-                style={[
-                  styles.categoryChip,
-                  { backgroundColor: P.secondary },
-                ]}
-              >
-                <Text style={[styles.categoryText, { color: '#3F1E36' }]}>
-                  {item.category}
-                </Text>
-              </View>
-              <Icon
-                name="chevron-right"
-                size={16}
-                color={P.sub}
-                style={styles.providerChevron}
-              />
-            </TouchableOpacity>
-          )}
-
-          {/* Primary action — label/icon/haptic depend on what this card
-              actually is: a specific bookable service goes straight to
-              Book Now, a bare portfolio or provider photo has nothing
-              specific to book yet, so it goes to View Profile instead
-              (in addition to the provider row above also doing that). */}
-          {hasProvider && (
-            <View style={styles.actionsRow}>
+            {/* Provider row — tapping it opens the profile, so this row
+                covers what the old separate "View Profile" button did
+                without adding a second button that led somewhere very
+                similar to Book Now. */}
+            {hasProvider && (
               <TouchableOpacity
-                style={styles.actionButton}
+                style={styles.providerRow}
                 onPress={() => {
-                  Haptics.impactAsync(
-                    isBookableService
-                      ? Haptics.ImpactFeedbackStyle.Heavy
-                      : Haptics.ImpactFeedbackStyle.Medium,
-                  ).catch(() => {});
-                  if (isBookableService) handleBookNow();
-                  else handleViewProfile();
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+                    () => {},
+                  );
+                  handleViewProfile();
                 }}
-                activeOpacity={0.75}
+                activeOpacity={0.5}
               >
-                <View
-                  style={[
-                    styles.bookNowInner,
-                    { backgroundColor: P.accent },
-                  ]}
-                >
-                  <TabIcon
-                    name={isBookableService ? 'basket-shopping' : 'user'}
-                    size={14}
-                    color={P.onAccent}
+                {item.providerLogoUri ? (
+                  <LogoCircle
+                    uri={item.providerLogoUri}
+                    framing={item.providerLogoFraming}
+                    style={[
+                      styles.providerLogo,
+                      { backgroundColor: P.surface },
+                    ]}
                   />
-                  <Text style={[styles.bookNowText, { color: P.onAccent }]}>
-                    {isBookableService ? t('discover.image.bookNow') : t('discover.image.viewProfile')}
+                ) : (
+                  <View
+                    style={[
+                      styles.providerLogo,
+                      { backgroundColor: P.surface },
+                    ]}
+                  />
+                )}
+                <View style={styles.providerInfo}>
+                  <Text style={[styles.providerName, { color: P.text }]}>
+                    {item.providerName}
                   </Text>
+                  {item.providerRating != null && (
+                    <View style={styles.ratingRow}>
+                      <TabIcon name="star" size={12} color="#FFD700" />
+                      <Text style={[styles.ratingText, { color: P.text }]}>
+                        {item.providerRating}
+                      </Text>
+                      {item.providerReviewCount != null && (
+                        <Text
+                          style={[
+                            styles.reviewCount,
+                            { color: P.sub },
+                          ]}
+                        >
+                          ({item.providerReviewCount})
+                        </Text>
+                      )}
+                    </View>
+                  )}
                 </View>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {(hasProvider || item.serviceName != null || item.price != null) && (
-            <View style={[styles.divider, { backgroundColor: P.border }]} />
-          )}
-
-          {/* Service name and price share a row so price reads as directly
-              attached to the service it's for, with description as
-              supporting text below both — this now comes before "More Like
-              This" so the actual service being viewed is described first. */}
-          {(item.serviceName || item.price) && (
-            <View style={styles.nameRow}>
-              {item.serviceName && (
-                <Text
-                  style={[styles.serviceName, { color: P.text }]}
-                  numberOfLines={2}
-                >
-                  {item.serviceName}
-                </Text>
-              )}
-              {item.price && (
-                <Text style={[styles.price, { color: P.accentText }]}>
-                  {item.price}
-                </Text>
-              )}
-            </View>
-          )}
-
-          {item.caption && (
-            <Text style={[styles.caption, { color: P.text }]}>
-              {item.caption}
-            </Text>
-          )}
-
-          {/* Tags */}
-          {item.tags && item.tags.length > 0 && (
-            <View style={styles.tagsRow}>
-              {item.tags.slice(0, 5).map((tag) => (
                 <View
-                  key={tag}
                   style={[
-                    styles.tag,
+                    styles.categoryChip,
                     { backgroundColor: P.secondary },
                   ]}
                 >
-                  <Text style={[styles.tagText, { color: '#3F1E36' }]}>
-                    #{tag}
+                  <Text style={[styles.categoryText, { color: '#3F1E36' }]}>
+                    {item.category}
                   </Text>
                 </View>
-              ))}
-            </View>
-          )}
+                <Icon
+                  name="chevron-right"
+                  size={16}
+                  color={P.sub}
+                  style={styles.providerChevron}
+                />
+              </TouchableOpacity>
+            )}
 
-          {/* More Like This — after the service's own details rather than
-              before them, so the thing the user actually opened is
-              described first. Recommendations are category-strict and
-              provider-balanced; service names make exact matches clear. */}
-          {moreLikeThis.length > 0 && (
-            <>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  { color: P.text, marginTop: spacing.md },
-                ]}
-              >
-                {moreLikeThisIsFallback
-                  ? t('discover.image.youMightLike')
-                  : t('discover.image.moreLikeThis')}
-              </Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.moreLikeThisRow}
-              >
-                {moreLikeThis.map((si) => (
-                  <TouchableOpacity
-                    key={si.id}
-                    style={styles.moreLikeThisCard}
-                    onPress={() => {
-                      Haptics.impactAsync(
-                        Haptics.ImpactFeedbackStyle.Light,
-                      ).catch(() => {});
-                      onSelectItem?.(si);
-                    }}
-                    activeOpacity={0.5}
+            {/* Primary action — label/icon/haptic depend on what this card
+                actually is: a specific bookable service goes straight to
+                Book Now, a bare portfolio or provider photo has nothing
+                specific to book yet, so it goes to View Profile instead
+                (in addition to the provider row above also doing that). */}
+            {hasProvider && (
+              <View style={styles.actionsRow}>
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={() => {
+                    Haptics.impactAsync(
+                      isBookableService
+                        ? Haptics.ImpactFeedbackStyle.Heavy
+                        : Haptics.ImpactFeedbackStyle.Medium,
+                    ).catch(() => {});
+                    if (isBookableService) handleBookNow();
+                    else handleViewProfile();
+                  }}
+                  activeOpacity={0.75}
+                >
+                  <View
+                    style={[
+                      styles.bookNowInner,
+                      { backgroundColor: P.accent },
+                    ]}
                   >
-                    <Image
-                      source={{ uri: (si.image as { uri: string }).uri }}
-                      style={[
-                        styles.moreLikeThisImage,
-                        { backgroundColor: P.surface },
-                      ]}
-                      contentFit="cover"
-                      transition={0}
+                    <TabIcon
+                      name={isBookableService ? 'basket-shopping' : 'user'}
+                      size={14}
+                      color={P.onAccent}
                     />
-                    {si.providerName && (
-                      <Text
-                        style={[
-                          styles.moreLikeThisProvider,
-                          { color: P.sub },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {si.providerName}
-                      </Text>
-                    )}
-                    {si.serviceName && (
-                      <Text
-                        style={[styles.moreLikeThisService, { color: P.text }]}
-                        numberOfLines={1}
-                      >
-                        {si.serviceName}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
+                    <Text style={[styles.bookNowText, { color: P.onAccent }]}>
+                      {isBookableService ? t('discover.image.bookNow') : t('discover.image.viewProfile')}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {(hasProvider || item.serviceName != null || item.price != null) && (
+              <View style={[styles.divider, { backgroundColor: P.border }]} />
+            )}
+
+            {/* Service name and price share a row so price reads as directly
+                attached to the service it's for, with description as
+                supporting text below both — this now comes before "More Like
+                This" so the actual service being viewed is described first. */}
+            {(item.serviceName || item.price) && (
+              <View style={styles.nameRow}>
+                {item.serviceName && (
+                  <Text
+                    style={[styles.serviceName, { color: P.text }]}
+                    numberOfLines={2}
+                  >
+                    {item.serviceName}
+                  </Text>
+                )}
+                {item.price && (
+                  <Text style={[styles.price, { color: P.accentText }]}>
+                    {item.price}
+                  </Text>
+                )}
+              </View>
+            )}
+
+            {item.caption && (
+              <Text style={[styles.caption, { color: P.text }]}>
+                {item.caption}
+              </Text>
+            )}
+
+            {/* Tags */}
+            {item.tags && item.tags.length > 0 && (
+              <View style={styles.tagsRow}>
+                {item.tags.slice(0, 5).map((tag) => (
+                  <View
+                    key={tag}
+                    style={[
+                      styles.tag,
+                      { backgroundColor: P.secondary },
+                    ]}
+                  >
+                    <Text style={[styles.tagText, { color: '#3F1E36' }]}>
+                      #{tag}
+                    </Text>
+                  </View>
                 ))}
-              </ScrollView>
-            </>
-          )}
-        </View>
-      </ScrollView>
-    </View>
+              </View>
+            )}
+
+            {/* More Like This — after the service's own details rather than
+                before them, so the thing the user actually opened is
+                described first. Recommendations are category-strict and
+                provider-balanced; service names make exact matches clear. */}
+            {moreLikeThis.length > 0 && (
+              <>
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: P.text, marginTop: spacing.md },
+                  ]}
+                >
+                  {moreLikeThisIsFallback
+                    ? t('discover.image.youMightLike')
+                    : t('discover.image.moreLikeThis')}
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.moreLikeThisRow}
+                >
+                  {moreLikeThis.map((si) => (
+                    <TouchableOpacity
+                      key={si.id}
+                      style={styles.moreLikeThisCard}
+                      onPress={() => {
+                        Haptics.impactAsync(
+                          Haptics.ImpactFeedbackStyle.Light,
+                        ).catch(() => {});
+                        onSelectItem?.(si);
+                      }}
+                      activeOpacity={0.5}
+                    >
+                      <Image
+                        source={{ uri: (si.image as { uri: string }).uri }}
+                        style={[
+                          styles.moreLikeThisImage,
+                          { backgroundColor: P.surface },
+                        ]}
+                        contentFit="cover"
+                        transition={0}
+                      />
+                      {si.providerName && (
+                        <Text
+                          style={[
+                            styles.moreLikeThisProvider,
+                            { color: P.sub },
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {si.providerName}
+                        </Text>
+                      )}
+                      {si.serviceName && (
+                        <Text
+                          style={[styles.moreLikeThisService, { color: P.text }]}
+                          numberOfLines={1}
+                        >
+                          {si.serviceName}
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </>
+            )}
+          </View>
+        </ScrollView>
+      </GestureDetector>
+    </GestureHandlerRootView>
   );
 }
 
@@ -1071,20 +1032,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
-  // Invisible, dedicated hit areas above the exposed part of the image. They
-  // deliberately stop at the card overlap so the card's vertical scrolling
-  // and its original visual stacking remain untouched.
-  carouselTapZones: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    zIndex: 5,
-  },
   carouselArrowRow: {
     position: 'absolute',
     top: 0,
+    bottom: 0,
     left: 12,
     right: 12,
     flexDirection: 'row',
@@ -1105,8 +1056,6 @@ const styles = StyleSheet.create({
   carouselArrowLeftIcon: {
     transform: [{ scaleX: -1 }],
   },
-  // This stays above the image visually, but box-none lets taps in its empty
-  // top padding fall through to the carousel's native FlatList.
   cardScroll: {
     ...StyleSheet.absoluteFill,
   },
