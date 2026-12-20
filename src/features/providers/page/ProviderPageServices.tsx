@@ -124,7 +124,7 @@ const MultiImagePill: React.FC<{
   }, [images.length, activeIdx]);
 
   return (
-    <View style={{ alignItems: "center", marginRight: noGap ? 0 : narrow ? 9 : 15, marginBottom: noGap ? 10 : 0 }}>
+    <View style={{ alignItems: "center", marginRight: noGap ? 0 : narrow ? 9 : 15, paddingBottom: noGap ? 10 : 0 }}>
       <View style={containerStyle}>
         <ScrollView
           horizontal
@@ -150,7 +150,9 @@ const MultiImagePill: React.FC<{
         </ScrollView>
       </View>
       {images.length > 1 && (
-        <View style={{ flexDirection: "row", gap: 3, marginTop: 5 }}>
+        // On a tile the dots sit in the gap under the photo, not below it, or
+        // this card's words drop beneath the next card's (owner, 2026-12-20).
+        <View testID="photo-dots" style={[{ flexDirection: "row", gap: 3 }, noGap ? { position: "absolute", bottom: 3 } : { marginTop: 5 }]}>
           {dotWindow.map((i) => (
             <View
               key={i}
@@ -811,7 +813,7 @@ function ProviderPageServicesInner({
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             {serviceZine ? <TornPaper shape="strip" fill={ZINE_PAPER} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceParlour && parlour ? (
                   // Parlour: the round button books too, like the word under the price.
                   // Hidden from screen readers, which have Book itself.
@@ -1065,7 +1067,7 @@ function ProviderPageServicesInner({
                   ) : null}
                   <ServiceDescription
                     textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : undefined}
-                    linkStyle={serviceGlaze ? styles.glazeSeeMore : undefined}
+                    linkStyle={serviceGlaze ? styles.glazeSeeMore : serviceAfterDark ? styles.afterDarkSeeMore : undefined}
                     fontStyle={bodyFont}
                     text={service.description ?? ""}
                     expanded={expandedServiceIds.has(service.id)}
@@ -1119,7 +1121,7 @@ function ProviderPageServicesInner({
                     </View>
                   )}
                   {serviceColumns || serviceCocoa ? null : (
-                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails]}>
+                  <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails, serviceAfterDark && styles.afterDarkDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
                     <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], servicePinstripe && styles.pinstripeLength, serviceZine && styles.zineLength, serviceParlour && [styles.parlourLength, { color: parlour?.soft ?? TV.sub }], serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
                       {serviceGallery
@@ -1859,6 +1861,11 @@ const styles = StyleSheet.create({
   serviceNameZebra: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 12, lineHeight: 16, letterSpacing: 0.2 },
   zebraLength: { fontFamily: "Montserrat-Medium", fontSize: 10.5, lineHeight: 14 },
   zebraArrowButton: { backgroundColor: "transparent", borderWidth: 0, minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", shadowOpacity: 0, elevation: 0 },
+  // The length, price and BOOK sit at the foot of the card, so they line up
+  // across a row whatever the names and descriptions over them run to.
+  afterDarkItem: { flexGrow: 1 },
+  afterDarkDetails: { marginTop: "auto", paddingTop: 4 },
+  afterDarkSeeMore: { textAlign: "center" },
   serviceNameAfterDark: { fontFamily: "CormorantGaramond-Light", fontWeight: "400", fontSize: 15, lineHeight: 20, letterSpacing: 0.9, textAlign: "center" },
   afterDarkLength: { fontFamily: "Jost-Regular", fontSize: 9, lineHeight: 13, letterSpacing: 1, textAlign: "center" },
   afterDarkLineButton: { backgroundColor: "transparent", borderWidth: 0, borderBottomWidth: 1, borderRadius: 0, minHeight: 40, paddingHorizontal: 18, shadowOpacity: 0, elevation: 0 },
