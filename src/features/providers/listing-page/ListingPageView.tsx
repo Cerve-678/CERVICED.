@@ -28,12 +28,13 @@ import {
   listingSpecialities,
   type ListingLink,
 } from '../directoryListings';
-import { listingAboutText, listingMenuSections, listingOpeningHoursRows, listingPageDesign, listingSummaryLine } from './listingPage';
+import { listingAboutText, listingHours, listingMenuSections, listingPageDesign, listingPlaceLine, listingSummaryLine } from './listingPage';
 import {
   AddOns,
   Kicker,
   MenuSections,
   NoticeCard,
+  ListingDetail,
   OpeningHours,
   PriceNote,
   PricesOnTheirPage,
@@ -279,7 +280,12 @@ function NotHereYetDesign({
   const specialities = useMemo(() => listingSpecialities(provider.customServiceType), [provider.customServiceType]);
   const about = listingAboutText(menu?.about, provider.aboutText);
   const kind = listingServiceKind(provider.customServiceType, provider.serviceCategory);
-  const line = listingSummaryLine([listingCategoryLabel(provider.serviceCategory), kind, provider.locationText]);
+  const place = listingPlaceLine(provider.locationText, provider.postcodeDistrict);
+  const line = listingSummaryLine([listingCategoryLabel(provider.serviceCategory), kind, place]);
+  const hours = useMemo(
+    () => listingHours(menu?.openingHours ?? [], provider.hoursInTheirWords),
+    [menu, provider.hoursInTheirWords],
+  );
   const longName = provider.displayName.length > 20;
 
   return (
@@ -363,7 +369,9 @@ function NotHereYetDesign({
               </>
             ) : null}
 
-            <OpeningHours lines={menu?.openingHours ?? []} P={P} style={{ marginTop: 24 }} />
+            <OpeningHours hours={hours} P={P} style={{ marginTop: 24 }} />
+            <ListingDetail title={tr('discover.listingPage.releaseDay')} text={provider.slotRelease} P={P} style={{ marginTop: 24 }} />
+            <ListingDetail title={tr('discover.page.hairTypes')} text={provider.hairTypes} P={P} style={{ marginTop: 24 }} />
 
             <NoticeCard text={listingNotice(hasLink)} P={P} style={{ marginTop: 20 }} />
           </View>
@@ -386,8 +394,17 @@ function TabsDesign({ provider, P, isDarkMode, topInset, bottomPadding, hasLink,
   const kind = listingServiceKind(provider.customServiceType, provider.serviceCategory);
   const subLine = listingSummaryLine([listingCategoryLabel(provider.serviceCategory), kind]);
   const longName = provider.displayName.length > 20;
-  const hoursLines = menu?.openingHours ?? [];
-  const hasInfo = !!provider.locationText || listingOpeningHoursRows(hoursLines).length > 0;
+  const place = listingPlaceLine(provider.locationText, provider.postcodeDistrict);
+  const hours = useMemo(
+    () => listingHours(menu?.openingHours ?? [], provider.hoursInTheirWords),
+    [menu, provider.hoursInTheirWords],
+  );
+  const hasInfo =
+    !!place ||
+    hours.rows.length > 0 ||
+    hours.ownWords.length > 0 ||
+    !!provider.slotRelease?.trim() ||
+    !!provider.hairTypes?.trim();
   const tabs: ListingTab[] = hasInfo ? ['menu', 'about', 'info'] : ['menu', 'about'];
   const [tab, setTab] = useState<ListingTab>('menu');
   const tabLabel: Record<ListingTab, string> = {
@@ -433,10 +450,10 @@ function TabsDesign({ provider, P, isDarkMode, topInset, bottomPadding, hasLink,
             </View>
           </View>
 
-          {provider.locationText ? (
+          {place ? (
             <View style={styles.chips}>
               <View style={[styles.chip, { backgroundColor: P.surface }]}>
-                <Text style={[styles.chipText, { color: P.sub }]}>{provider.locationText}</Text>
+                <Text style={[styles.chipText, { color: P.sub }]}>{place}</Text>
               </View>
             </View>
           ) : null}
@@ -493,13 +510,15 @@ function TabsDesign({ provider, P, isDarkMode, topInset, bottomPadding, hasLink,
 
             {tab === 'info' ? (
               <>
-                {provider.locationText ? (
+                {place ? (
                   <>
                     <Kicker text={tr('discover.listingPage.where')} P={P} style={{ marginTop: 18 }} />
-                    <Text style={[styles.where, { color: P.text }]}>{provider.locationText}</Text>
+                    <Text style={[styles.where, { color: P.text }]}>{place}</Text>
                   </>
                 ) : null}
-                <OpeningHours lines={hoursLines} P={P} style={{ marginTop: 18 }} />
+                <OpeningHours hours={hours} P={P} style={{ marginTop: 18 }} />
+                <ListingDetail title={tr('discover.listingPage.releaseDay')} text={provider.slotRelease} P={P} style={{ marginTop: 18 }} />
+                <ListingDetail title={tr('discover.page.hairTypes')} text={provider.hairTypes} P={P} style={{ marginTop: 18 }} />
               </>
             ) : null}
           </View>

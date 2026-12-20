@@ -74,6 +74,7 @@ export {
   getListingIdsMatchingMenu,
   getDirectoryListingDetail,
   getListingMenu,
+  getListingDetails,
   logSearchEvent,
   getProviderProfilePreviewBySlug,
   getProviderBySlug,
@@ -111,6 +112,7 @@ export type {
   DirectoryListingDetailRow,
   ListingMenuRow,
   ListingServiceRow,
+  ListingDetailsRow,
 } from "./database/providers";
 export {
   getProviderPortfolio,

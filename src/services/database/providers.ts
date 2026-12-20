@@ -848,6 +848,35 @@ export async function getListingMenu(
   };
 }
 
+export interface ListingDetailsRow {
+  opening_hours: string[];
+  slot_release: string | null;
+  hair_types: string | null;
+  postcode_district: string | null;
+}
+
+/**
+ * A directory listing's own details for its listing page: hours, release
+ * day, hair types and postcode district, in the business's own words (see
+ * supabase/migrations/20261220100000_listing_details.sql). Null when none were
+ * recorded.
+ *
+ * Listing exception to the has_gone_live rule: a listing never goes live, so
+ * there's no has_gone_live filter here. The policy
+ * listing_details_read_live_listings returns only unclaimed, active listings'
+ * details (the same rule as listing_menus), and the page reaches this only
+ * after getDirectoryListingDetail found the listing.
+ */
+export async function getListingDetails(providerId: string): Promise<ListingDetailsRow | null> {
+  const { data, error } = await supabase
+    .from("listing_details")
+    .select("opening_hours, slot_release, hair_types, postcode_district")
+    .eq("provider_id", providerId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as ListingDetailsRow | null;
+}
+
 /** Listings per request. PostgREST returns at most 1000 rows per call. */
 const DIRECTORY_LISTING_PAGE = 1000;
 /** Hard ceiling across all pages, so a runaway import can't pull a table.

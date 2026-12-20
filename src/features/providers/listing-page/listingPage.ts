@@ -114,6 +114,36 @@ export function listingOpeningHoursRows(lines: string[]): ListingHoursRow[] {
   return rows;
 }
 
+/** A listing's hours: day rows when either source is in "Monday 09:00-17:00"
+ *  form (their menu page wins), otherwise their own words as they wrote them
+ *  ("Mon–Sat 10am–6pm"), one per line and never reworded. */
+export function listingHours(menuLines: string[], ownLines: string[]): { rows: ListingHoursRow[]; ownWords: string[] } {
+  const fromMenu = listingOpeningHoursRows(menuLines);
+  if (fromMenu.length > 0) return { rows: fromMenu, ownWords: [] };
+  const fromOwn = listingOpeningHoursRows(ownLines);
+  if (fromOwn.length > 0) return { rows: fromOwn, ownWords: [] };
+  const seen = new Set<string>();
+  const ownWords: string[] = [];
+  for (const line of ownLines) {
+    const text = line.trim();
+    if (!text || seen.has(text.toLowerCase())) continue;
+    seen.add(text.toLowerCase());
+    ownWords.push(text);
+  }
+  return { rows: [], ownWords };
+}
+
+/** The area and its postcode district ("Edmonton, North London · N18"),
+ *  without naming the district twice when the area already has it. */
+export function listingPlaceLine(locationText: string | null | undefined, district: string | null | undefined): string | null {
+  const area = locationText?.trim() || null;
+  const code = district?.trim().toUpperCase() || null;
+  if (!code) return area;
+  if (!area) return code;
+  const named = new RegExp(`(^|[^A-Z0-9])${code}([^A-Z0-9]|$)`).test(area.toUpperCase());
+  return named ? area : `${area} · ${code}`;
+}
+
 /** Category, kind of work and area in one line, without repeating a part
  *  ("Hair · Wigs · Croydon", never "Nails · Nails"). */
 export function listingSummaryLine(parts: (string | null | undefined)[]): string {

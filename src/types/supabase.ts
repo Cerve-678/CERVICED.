@@ -2030,6 +2030,42 @@ export type Database = {
           },
         ]
       }
+      listing_details: {
+        Row: {
+          hair_types: string | null
+          opening_hours: string[]
+          postcode_district: string | null
+          provider_id: string
+          slot_release: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          hair_types?: string | null
+          opening_hours?: string[]
+          postcode_district?: string | null
+          provider_id: string
+          slot_release?: string | null
+          updated_at?: string
+        }
+        Update: {
+          hair_types?: string | null
+          opening_hours?: string[]
+          postcode_district?: string | null
+          provider_id?: string
+          slot_release?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_details_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: true
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_menus: {
         Row: {
           about: string | null
