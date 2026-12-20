@@ -39,8 +39,9 @@ describe('See all on the portfolio (owner, 2026-12-19: some page styles had none
     }
   });
 
-  it('keeps the centred titles of Zebra and Reel alone on their row, the link under the photos', () => {
-    for (const key of ['zebra', 'reel', 'afterglow', 'pinstripe'] as const) {
+  // Parlour too: beside the link, "Recent Work" broke onto two lines on a phone (owner, 2026-12-20).
+  it('keeps the centred titles and Parlour\'s tall capitals alone on their row, the link under the photos', () => {
+    for (const key of ['zebra', 'reel', 'afterglow', 'pinstripe', 'parlour'] as const) {
       const root = section(getPageStyle(key), 12);
       const heading = root.getByTestId('portfolio-styled-heading');
       expect(StyleSheet.flatten(heading.props['style'])).toMatchObject({ flexGrow: 1 });
