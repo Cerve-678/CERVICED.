@@ -78,6 +78,9 @@ describe('room round a name in a handwritten script (owner, 2026-12-10: "the N e
     }
     // Monsieur La Doulaise's swash runs a whole size past its letter.
     expect(scriptRoom('MonsieurLaDoulaise-Regular', 100)!.across).toBeGreaterThanOrEqual(102);
+    // Ballet's f sweeps back further still, and Mea Culpa's N runs past its width.
+    expect(scriptRoom('Ballet-Regular', 100)!.across).toBeGreaterThanOrEqual(149);
+    expect(scriptRoom('MeaCulpa-Regular', 100)!.across).toBeGreaterThanOrEqual(64);
   });
 
   it('draws the scrolled header name itself in a script, with room, and leaves other fonts to the phone (owner, 2026-12-19)', () => {

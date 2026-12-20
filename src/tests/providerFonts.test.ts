@@ -28,10 +28,10 @@ describe('provider fonts', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('carries the owner’s fifteen picks, the six from the Acuity templates and Archivo alongside the original nine', () => {
-    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(22);
+  it('carries the owner’s fifteen picks, the six from the Acuity templates, Archivo, Ballet and Mea Culpa alongside the original nine', () => {
+    expect(PROVIDER_FONTS.filter(f => f.collection !== 'classics')).toHaveLength(24);
     expect(PROVIDER_FONTS.map(f => f.key)).toEqual(expect.arrayContaining([
-      'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage', 'archivo',
+      'bodoni-moda', 'cormorant', 'cormorant-italic', 'allura', 'parisienne', 'bricolage', 'archivo', 'ballet', 'mea-culpa',
     ]));
     expect(PROVIDER_FONTS.filter(f => f.collection === 'classics')).toHaveLength(9);
   });
@@ -59,5 +59,7 @@ describe('the business name line height', () => {
     expect(resolveProviderNameLineHeight('sacramento', 39)).toBeGreaterThanOrEqual(39 * 1.7);
     expect(resolveProviderNameLineHeight('lobster', 30)).toBeGreaterThanOrEqual(30 * 1.55);
     expect(resolveProviderNameLineHeight('allura', 36)).toBeGreaterThanOrEqual(36 * 1.7);
+    // Ballet stands 1.9 of its size tall; a shorter line cuts its tops off on an iPhone.
+    expect(resolveProviderNameLineHeight('ballet', 30)).toBeGreaterThanOrEqual(57);
   });
 });
