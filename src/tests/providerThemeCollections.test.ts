@@ -50,6 +50,18 @@ describe('theme collections', () => {
     expect(collectionOf('creamteal')).toBe('atelier');
   });
 
+  it('adds Periwinkle & Wine, Olive & Pink and Chocolate & Sky to the Palette Board on the owner\'s base colours', () => {
+    // Owner, 2026-12-20: the first colour of each pair is the base.
+    const base = (key: string) => PROVIDER_THEMES.find(t => t.key === key);
+    expect(base('periwinklewine')?.collection).toBe('board');
+    expect(base('periwinklewine')?.tokens.gradient[0]).toBe('#9FB1F5');
+    expect(resolveProviderTheme('periwinklewine').accent).toBe('#480B2D');
+    expect(base('olivepink')?.collection).toBe('board');
+    expect(base('olivepink')?.tokens.gradient[0]).toBe('#70794A');
+    expect(base('chocolatesky')?.collection).toBe('board');
+    expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
+  });
+
   it('has Forest & Pink fourth in Statement and Matcha & Ink last', () => {
     // Owner, 2026-12-20: the two swapped places.
     expect(PROVIDER_THEMES.filter(t => t.collection === 'statement').map(t => t.key)).toEqual([
@@ -82,8 +94,9 @@ describe('theme collections', () => {
     const picked = PROVIDER_THEMES.filter(t => t.collection !== 'classics').map(t => t.name);
     // Owner, 2026-12-02: Charcoal & Mauve and Black Cherry removed, and
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
-    // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20.
-    expect(picked).toHaveLength(57);
+    // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20, then
+    // Periwinkle & Wine, Olive & Pink and Chocolate & Sky the same day.
+    expect(picked).toHaveLength(60);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -134,10 +147,11 @@ describe('theme collections', () => {
   });
 
   it('keeps the palette-board and Quiet Luxury sets (2026-12-01) readable on their hero and content area', () => {
-    // With the three pairs of 2026-12-20, which sit in Statement and Atelier.
+    // With the three pairs of 2026-12-20, which sit in Statement and Atelier,
+    // and the three after them, which stay on the board.
     const added = ['marigoldblack', 'forestpink', 'creamteal'];
     const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(9);
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(12);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
