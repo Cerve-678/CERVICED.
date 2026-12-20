@@ -44,6 +44,7 @@ import { serviceDescriptionsMatch, type ExpectedServiceDescription } from '../fe
 import { normalizeSectionOrder, type PageBlockKey } from '../features/providers/page/sectionOrder';
 import { normalizeSectionTitles, type SectionTitles } from '../features/providers/page/sectionTitles';
 import type { DbProvider, BusinessType, LogoFraming, ProviderBookingMode } from '../types/database';
+import { menuPositions } from '../features/provider-registration/menuPositions';
 import {
   reconcileAddressReleasePolicy,
   type AddressReleasePolicy,
@@ -784,9 +785,18 @@ export async function saveOneServiceToSupabase(
   providerId: string,
   data: Pick<ProviderRegistrationData, 'categoryServiceTypes' | 'categoryDescriptions' | 'providerService'>,
   categoryName: string,
-  sortOrder: number,
   svc: ServiceData,
 ): Promise<{ dbId: string; images: ServiceImageDraft[] }> {
+  // Only this row is written, so it can't take a number from the editor's
+  // current menu: the other rows still hold the numbers of the last Publish,
+  // and a match would tie with another category's first service and shuffle
+  // the categories (see menuPositions). A saved service keeps its number; a
+  // new one goes after the provider's last service, which is also where it
+  // sits in its category. Publish renumbers the whole menu.
+  const stored = await getProviderServicePositions(providerId);
+  const own = svc.dbId ? stored.find(row => row.id === svc.dbId) : undefined;
+  const sortOrder = own?.sort_order
+    ?? stored.reduce((max, row) => Math.max(max, row.sort_order ?? -1), -1) + 1;
   const payload = await buildServicePayload(userId, data, categoryName, sortOrder, svc);
   const dbId = await saveProviderServiceRow(providerId, payload);
   // The stored photo addresses, so the next save doesn't upload them again.
@@ -1099,11 +1109,14 @@ export async function saveProviderToSupabase(
   // delete + reinsert in one transaction. If any insert fails, it ALL rolls
   // back and the provider's existing services are untouched (previously a
   // mid-save failure wiped services — see supabase/replace_provider_services.sql).
+  // sort_order is the service's place in the whole menu, not just in its
+  // category: it's the only thing that remembers the category order.
   const servicesPayload: (Record<string, unknown> & ExpectedServiceDescription)[] = [];
+  const positions = menuPositions(data.categories);
   for (const [categoryName, services] of Object.entries(data.categories)) {
-    for (let sortOrder = 0; sortOrder < services.length; sortOrder++) {
-      const svc = services[sortOrder];
+    for (const svc of services) {
       if (!svc) continue;
+      const sortOrder = positions.get(svc) ?? 0;
       servicesPayload.push(await buildServicePayload(userId, data, categoryName, sortOrder, svc));
     }
   }
@@ -1136,7 +1149,7 @@ export async function saveProviderToSupabase(
   // 5a. Add-ons. Saved after the catalogue so services created in this save
   // already have ids, which is what an add-on ticked on (or off) a single
   // service is stored against. New services are matched back by category and
-  // position, the same two values the payload above wrote. Skipped entirely
+  // menu position, the same two values the payload above wrote. Skipped entirely
   // when the list never loaded, so a failed read can't wipe it.
   if (data.addOnLibrary) {
     try {
@@ -1148,8 +1161,9 @@ export async function saveProviderToSupabase(
           idAt.set(`${row.category_name}\u0000${row.sort_order}`, row.id);
         }
       }
+      const positions = menuPositions(data.categories);
       const items = buildAddOnSaveItems(library, data.categories, (svc, categoryName) =>
-        svc.dbId ?? idAt.get(`${categoryName}\u0000${(data.categories[categoryName] ?? []).indexOf(svc)}`) ?? null,
+        svc.dbId ?? idAt.get(`${categoryName}\u0000${positions.get(svc) ?? -1}`) ?? null,
       );
       await replaceProviderAddOns(providerId, items);
     } catch (error) {
