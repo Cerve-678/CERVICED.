@@ -36,7 +36,7 @@ export interface ParsedSearchQuery {
 // "under £50", "for £70", "£35", "budget of £100", "70 pounds", "40 quid".
 // Every form is read as a ceiling: a client who says "for £70" isn't shown a
 // £90 service.
-const PRICE = /(?:\b(?:under|below|less than|max(?:imum)?|up to|upto|for|around|about|budget(?: of)?)\s*)?£\s?(\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(?:pounds|quid|gbp)\b/i;
+const PRICE = /(?:\b(?:under|below|less than|max(?:imum)?|up to|upto|for|around|about|budget(?: of)?)\s*)?(?:£\s?(\d+(?:\.\d+)?)|\b(\d+(?:\.\d+)?)\s*(?:pounds?|quid|gbp)\b)/i;
 
 function takePrice(query: string): { rest: string; maxPrice: number | null } {
   const m = PRICE.exec(query);
@@ -122,6 +122,11 @@ const IMPLICIT_AREAS = [...AREA_CITIES.keys()].filter(area => area.length >= 6);
 const CITY_SHORT_NAMES = UK_CITIES
   .map(city => city.split(/\s+upon\s+|-upon-|-on-|\s+on\s+/i)[0]!)
   .filter((short, i) => short !== UK_CITIES[i] && short.length >= 4);
+
+// Build once, longest first so "Newcastle upon Tyne" wins over "Tyne".
+const IMPLICIT_PLACES = [...new Set([
+  ...UK_CITIES, ...CITY_SHORT_NAMES, ...IMPLICIT_AREAS, ...COUNTY_TOWNS_BY_KEY.keys(),
+].map(place => place.toLowerCase()))].sort((a, b) => b.length - a.length);
 
 /** "weat" → "west": one slip in a compass word, never in a place name. */
 function fixCompassTypo(word: string): string {
@@ -291,10 +296,16 @@ function detectCategory(query: string): ServiceCategory | null {
   return null;
 }
 
+/** Only profile links identify a business. Drop shared-link tracking parameters. */
+export function profileSearchText(raw: string): string {
+  const match = /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([a-z0-9._]{1,30})\/?(?:[?#].*)?$/i.exec(raw.trim());
+  return match && !/^(?:p|reels?|stories|explore|accounts|direct)$/i.test(match[1]!) ? '@' + match[1] : raw;
+}
+
 export function parseSearchQuery(raw: string): ParsedSearchQuery {
-  const original = raw.trim().replace(/\s+/g, ' ');
+  const original = profileSearchText(raw).trim().replace(/\s+/g, ' ');
   const { rest: priced, maxPrice } = takePrice(original);
-  const q = priced.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim();
+  const q = priced.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim().replace(/[?!.,]+$/, '').trim();
 
   let lastMatch: RegExpExecArray | null = null;
   let m: RegExpExecArray | null;
@@ -306,12 +317,10 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
   // normal final service word is never misread as a location.
   // Areas count the same way ("braids hackney"), and a search that is only an
   // area of any length is a place ("soho").
-  const endsWithPlace = (place: string) => q.toLowerCase().endsWith(place.toLowerCase())
-    && (q.length === place.length || /\s/.test(q.charAt(q.length - place.length - 1)));
-  const place = lastMatch ? null : [...UK_CITIES, ...CITY_SHORT_NAMES, ...IMPLICIT_AREAS]
-    .sort((a, b) => b.length - a.length)
-    .find(endsWithPlace)
-    ?? (AREA_CITIES.has(q.toLowerCase()) || COUNTY_TOWNS_BY_KEY.has(q.toLowerCase()) ? q : undefined);
+  const lower = q.toLowerCase();
+  const place = lastMatch ? null : IMPLICIT_PLACES.find(candidate =>
+    lower.endsWith(candidate) && (q.length === candidate.length || /[\s,]/.test(q.charAt(q.length - candidate.length - 1)))
+  ) ?? (AREA_CITIES.has(lower) ? q : undefined);
   // "acrylic nails south london": the compass word belongs to the place.
   const before = place ? q.slice(0, q.length - place.length).trim().split(' ').pop() ?? '' : '';
   const compass = place && COMPASS_WORDS.includes(fixCompassTypo(before).toLowerCase()) ? before : '';
@@ -322,7 +331,7 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
     : implicitCity ? q.slice(q.length - implicitCity.length) : null;
   const serviceText = (lastMatch
     ? q.slice(0, lastMatch.index)
-    : implicitCity ? q.slice(0, q.length - implicitCity.length) : q).trim();
+    : implicitCity ? q.slice(0, q.length - implicitCity.length) : q).trim().replace(/,+$/, '').trim();
 
   const serviceTerms = serviceText
     .split(/,|&|\band\b/i)

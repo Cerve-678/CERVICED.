@@ -105,6 +105,17 @@ describe('getDirectoryListings', () => {
     expect(mockOr.mock.calls[0]?.[0]).toContain('display_name.ilike.%braids%');
   });
 
+  it('matches joined and spaced names, handles and treatments for unclaimed listings', async () => {
+    await getDirectoryListings('@facebyjen');
+    await getDirectoryListings('face by jen');
+    for (const column of ['display_name', 'instagram', 'custom_service_type']) {
+      const patterns = mockOr.mock.calls.map(([filter]) =>
+        filter.split(',').find((part: string) => part.startsWith(column + '.imatch.')));
+      expect(patterns[0]).toBeDefined();
+      expect(patterns[0]).toBe(patterns[1]);
+    }
+  });
+
   it('finds a category in the imported service type too', async () => {
     mockTotal = 10;
     await getDirectoryListings('', 'LASHES');

@@ -100,9 +100,12 @@ export function tokensSimilar(a: string, b: string): boolean {
  * Optimal-string-alignment distance: Levenshtein, plus two neighbouring
  * letters swapped counting as ONE edit rather than two. Swaps are the most
  * common typing slip ("cancle", "appoitnment"), so for reading typed asks
- * they have to be cheap.
+ * they have to be cheap. `swapCost` prices one letter typed for another, for
+ * a caller that wants some slips cheaper than others; it is 1 by default.
  */
-export function typoDistance(a: string, b: string): number {
+export function typoDistance(
+  a: string, b: string, swapCost: (typed: string, meant: string) => number = () => 1,
+): number {
   if (a === b) return 0;
   const m = a.length;
   const n = b.length;
@@ -115,7 +118,7 @@ export function typoDistance(a: string, b: string): number {
   for (let i = 1; i <= m; i++) {
     const row: number[] = [i];
     for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const cost = a[i - 1] === b[j - 1] ? 0 : swapCost(a[i - 1]!, b[j - 1]!);
       let d = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         d = Math.min(d, prev2[j - 2]! + 1);

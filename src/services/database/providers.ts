@@ -1,6 +1,7 @@
 // Database access: Provider listings, profiles and the personalised home feed.
 // Part of the database layer. Screens and other code import from
 // ../databaseService, never from this file directly.
+import { spacingFilters } from "./spacingFilters";
 import { overridesFromDate } from "../../utils/dateUtils";
 import { supabase } from "../../lib/supabase";
 import type { DbProvider, DbProviderAvailability, DbProviderAvailabilityOverride, DbProviderAvailabilityWindow, DbProviderBlockedDate, LogoFraming, ProviderBookingMode, ProviderWithServices, PublicProviderSummary } from "../../types/database";
@@ -463,7 +464,7 @@ export interface ServiceSearchResult {
 }
 
 export interface MarketplaceSearchResult {
-  providers: PublicProviderSummary[];
+  providers: (PublicProviderSummary & { instagram?: string | null })[];
   services: ServiceSearchResult[];
   /** The query as the server read it after fixing typos ("frsnch tip" →
    *  "french tip"); null when nothing needed correcting. */
@@ -521,30 +522,31 @@ export async function searchProvidersAndServices(
   const empty: MarketplaceSearchResult = { providers: [], services: [], correctedQuery: null };
 
   const parsed = parseSearchQuery(q);
-  // Falls back to the whole query when no location preposition was found,
-  // so a bare "south london" (no "in") still gets tried as free text below.
-  const textTerms = (
-    parsed.serviceTerms.length ? parsed.serviceTerms : (parsed.locationTerms.length ? parsed.locationTerms : [q])
-  ).map(sanitizeIlikeTerm).filter(Boolean);
+  const textTerms = parsed.serviceTerms.map(t => sanitizeIlikeTerm(t).replace(/^@+\s*/, "")).filter(Boolean);
   const locationTerms = parsed.locationTerms.map(sanitizeIlikeTerm).filter(Boolean);
-  if (!textTerms.length) return empty;
+  if (!textTerms.length && (!locationTerms.length || parsed.serviceTerms.length)) return empty;
+  const locationOr = locationTerms.map(t => `location_text.ilike.%${t}%`).join(",");
 
-  const serviceOr = textTerms
-    .map((t) => `name.ilike.%${t}%,description.ilike.%${t}%`)
-    .join(",");
-  // location_text is included here too (not just in the dedicated filter
-  // below) so a query with no "in/near" preposition still matches on it.
-  // A business name typed apart ("face by jen" for FacebyJen) only matches
-  // with the spaces taken out.
-  const compactTerms = textTerms
-    .map((t) => t.replace(/\s+/g, ""))
-    .filter((t, i) => t.length >= 5 && t !== textTerms[i]);
+  // Scope each candidate pool before its limit. A busy category can fill
+  // every slot with providers outside the requested city otherwise.
+  const candidates = () => {
+    let pool = supabase.from("providers").select("id")
+      .eq("is_active", true).eq("has_gone_live", true);
+    if (locationOr) pool = pool.or(locationOr);
+    if (category && category !== "ALL") pool = pool.overlaps("service_categories", [category]);
+    return pool;
+  };
+
+  const serviceOr = [
+    ...textTerms.map(t => `name.ilike.%${t}%,description.ilike.%${t}%`),
+    ...spacingFilters(textTerms, ["name"]),
+  ].join(",");
   const nameOr = [
     ...textTerms.map(
       (t) =>
-        `display_name.ilike.%${t}%,about_text.ilike.%${t}%,location_text.ilike.%${t}%`,
+        `display_name.ilike.%${t}%,instagram.ilike.%${t}%,about_text.ilike.%${t}%,location_text.ilike.%${t}%`,
     ),
-    ...compactTerms.map((t) => `display_name.ilike.%${t}%`),
+    ...spacingFilters(textTerms, ["display_name", "instagram"]),
   ].join(",");
 
   // A detected category hint only broadens recall when the caller hasn't
@@ -557,6 +559,18 @@ export async function searchProvidersAndServices(
   // A location-only query ("near Manchester") has no service words to rank.
   const serviceText = parsed.serviceTerms.length ? parsed.serviceText : "";
 
+  const matchingServices = () => {
+    const pool = supabase.from("services")
+      .select("provider_id, provider:providers!inner(id)")
+      .eq("is_active", true)
+      .eq("provider.is_active", true)
+      .eq("provider.has_gone_live", true)
+      .or(serviceOr);
+    if (locationOr) pool.or(locationOr, { referencedTable: "provider" });
+    if (category && category !== "ALL") pool.overlaps("provider.service_categories", [category]);
+    return pool.limit(limit);
+  };
+
   // None of these lookups depend on each other's result, so run them
   // together instead of waiting on one before starting the next.
   const [
@@ -565,33 +579,12 @@ export async function searchProvidersAndServices(
     { data: categoryMatches, error: categoryError },
     { data: rankedServices, error: rankedError },
   ] = await Promise.all([
-    // 1. Provider IDs where a service name or description matches
-    supabase
-      .from("services")
-      .select("provider_id")
-      .eq("is_active", true)
-      .or(serviceOr)
-      .limit(limit),
-    // 2. Provider IDs where display_name, about_text, or location matches.
-    // Live providers only, like step 4: unclaimed directory listings are
-    // readable rows too, and hundreds of them matching "london" or "hair"
-    // would fill this capped id list and push real providers out of it.
-    supabase
-      .from("providers")
-      .select("id")
-      .eq("is_active", true)
-      .eq("has_gone_live", true)
-      .or(nameOr)
-      .limit(limit),
-    // 3. Provider IDs in the detected category, if any (live only, as above)
+    serviceText
+      ? matchingServices()
+      : Promise.resolve({ data: [] as { provider_id: string }[], error: null }),
+    (nameOr ? candidates().or(nameOr) : candidates()).limit(limit),
     categoryHint
-      ? supabase
-          .from("providers")
-          .select("id")
-          .eq("is_active", true)
-          .eq("has_gone_live", true)
-          .overlaps("service_categories", [categoryHint])
-          .limit(limit)
+      ? candidates().overlaps("service_categories", [categoryHint]).limit(limit)
       : Promise.resolve({ data: [] as { id: string }[], error: null }),
     // 4. Ranked, typo-tolerant service matches (has_gone_live-gated in SQL)
     serviceText
@@ -647,7 +640,7 @@ export async function searchProvidersAndServices(
   // 5. Fetch those providers, applying the explicit location + category filters
   let providerQuery = supabase
     .from("providers")
-    .select(PUBLIC_PROVIDER_SUMMARY_SELECT)
+    .select(`${PUBLIC_PROVIDER_SUMMARY_SELECT}, instagram`)
     .in("id", allIds)
     .eq("is_active", true)
     .eq("has_gone_live", true)
@@ -662,11 +655,7 @@ export async function searchProvidersAndServices(
     providerQuery = providerQuery.overlaps("service_categories", [category]);
   }
 
-  if (locationTerms.length) {
-    providerQuery = providerQuery.or(
-      locationTerms.map((t) => `location_text.ilike.%${t}%`).join(","),
-    );
-  }
+  if (locationOr) providerQuery = providerQuery.or(locationOr);
 
   const { data, error } = await providerQuery;
   if (error) throw error;
@@ -676,16 +665,10 @@ export async function searchProvidersAndServices(
   const serviceIdSet = new Set(serviceIds);
   const nameIdSet = new Set(nameIds);
   const normalizedQuery = parsed.serviceText.toLowerCase();
-  const compactQuery = normalizedQuery.replace(/\s+/g, "");
-  const relevance = (provider: PublicProviderSummary): number => {
-    const name = provider.display_name.toLowerCase();
-    const compactName = name.replace(/\s+/g, "");
-    if (normalizedQuery && (name === normalizedQuery || compactName === compactQuery)) return 4;
-    // A name (or one of its words) starting with the search before one only
-    // holding it, so "mz" puts Mz Beauty above Amzz Hair.
-    if (normalizedQuery && nameMatchTier(provider.display_name, normalizedQuery) >= 2) return 3.5;
-    if (normalizedQuery && (name.includes(normalizedQuery)
-      || (compactQuery.length >= 5 && compactName.includes(compactQuery)))) return 3;
+  const relevance = (provider: MarketplaceSearchResult["providers"][number]): number => {
+    const tier = Math.max(nameMatchTier(provider.display_name, normalizedQuery),
+      nameMatchTier(provider.instagram ?? "", normalizedQuery));
+    if (tier) return 2.5 + tier * 0.5;
     const ranked = bestServiceRank.get(provider.id);
     if (ranked !== undefined) return 2 + Math.min(ranked, 1) * 0.5;
     if (serviceIdSet.has(provider.id)) return 2;
@@ -746,6 +729,7 @@ export async function searchProviders(
 }
 
 export interface DirectoryListingRow {
+  instagram: string | null;
   id: string;
   display_name: string;
   service_category: string;
@@ -764,12 +748,11 @@ export interface DirectoryListingRow {
 
 export interface DirectoryListingDetailRow extends DirectoryListingRow {
   about_text: string | null;
-  instagram: string | null;
   website: string | null;
 }
 
 const DIRECTORY_LISTING_SELECT =
-  "id, display_name, service_category, location_text, logo_url, custom_service_type, latitude, longitude";
+  "id, display_name, service_category, location_text, logo_url, custom_service_type, latitude, longitude, instagram";
 
 /**
  * One directory listing for the read-only listing page a client opens from
@@ -782,7 +765,7 @@ export async function getDirectoryListingDetail(
 ): Promise<DirectoryListingDetailRow | null> {
   const { data, error } = await supabase
     .from("providers")
-    .select(`${DIRECTORY_LISTING_SELECT}, about_text, instagram, website`)
+    .select(`${DIRECTORY_LISTING_SELECT}, about_text, website`)
     .eq("id", id)
     .eq("is_claimed", false)
     .eq("source", "scraped")
@@ -945,11 +928,9 @@ export async function getDirectoryListings(
     const parsed = parseSearchQuery(q);
     // Handles are stored without the @ people often type.
     const clean = (term: string): string => sanitizeIlikeTerm(term).replace(/^@+\s*/, "");
-    const textTerms = (
-      parsed.serviceTerms.length ? parsed.serviceTerms : (parsed.locationTerms.length ? parsed.locationTerms : [q])
-    ).map(clean).filter(Boolean);
+    const textTerms = parsed.serviceTerms.map(clean).filter(Boolean);
     const locationTerms = parsed.locationTerms.map(clean).filter(Boolean);
-    if (!textTerms.length) return [];
+    if (!textTerms.length && (!locationTerms.length || parsed.serviceTerms.length)) return [];
 
     const terms = textTerms.flatMap((t) => [
       `display_name.ilike.%${t}%`,
@@ -957,6 +938,7 @@ export async function getDirectoryListings(
       `custom_service_type.ilike.%${t}%`,
       `location_text.ilike.%${t}%`,
     ]);
+    terms.push(...spacingFilters(textTerms, ["display_name", "instagram", "custom_service_type"]));
     // Same category broadening as searchProviders: "lash tech" finds every
     // LASHES listing, not only ones with the words in their name.
     if (parsed.categoryHint && (!category || category === "ALL")) {

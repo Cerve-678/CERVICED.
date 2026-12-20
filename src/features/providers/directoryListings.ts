@@ -9,7 +9,7 @@ import { specialityWordLists, tokenize, tokensSimilar } from '../../utils/fuzzyM
 /**
  * Directory listings: businesses imported from public directories that
  * haven't joined CERVICED (providers.is_claimed = false). Clients find them
- * in Search as "Not on CERVICED yet" cards, after every bookable provider,
+ * in Search as "Not on CERVICED yet" cards,
  * and each opens a read-only listing page whose buttons go to the business's
  * own page and Instagram. Nothing about them is bookable in the app, so they
  * carry no logo, rating or availability. Many have the service menu read
@@ -81,6 +81,7 @@ export function listingSpecialities(customServiceType: string | null | undefined
 export interface ListingQueryTerms {
   /** The search with spaces, "@" and punctuation gone: "24looks". */
   compact: string;
+  locations: string[];
   /** Service words that say what kind of thing, not the trade itself:
    *  "russian", "volume" from "russian volume lashes". */
   words: string[];
@@ -100,9 +101,10 @@ const NAME_MATCH_SCORE = { 1: 100, 2: 110, 3: 120 } as const;
 export function listingQueryTerms(query: string): ListingQueryTerms | null {
   const typed = query.trim();
   if (!typed) return null;
-  const compact = typed.toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const words = tokenize(parseSearchQuery(typed).serviceText).filter(w => w.length >= 3 && !TRADE_WORDS.has(w));
-  return { compact, words };
+  const { serviceText, locationTerms } = parseSearchQuery(typed);
+  const compact = serviceText.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const words = tokenize(serviceText).filter(w => w.length >= 3 && !TRADE_WORDS.has(w));
+  return { compact, words, locations: locationTerms.map(place => place.toLowerCase()) };
 }
 
 /**
@@ -114,12 +116,39 @@ export function listingQueryTerms(query: string): ListingQueryTerms | null {
  * specialities share, allowing for plurals and small typos ("russain
  * volume" still finds Russian volume).
  */
-export function listingMatchScore(name: string, specialities: string[], terms: ListingQueryTerms): number {
-  const tier = nameMatchTier(name, terms.compact);
+export function listingMatchScore(name: string, specialities: string[], terms: ListingQueryTerms, instagram?: string | null): number {
+  const nameTier = nameMatchTier(name, terms.compact);
+  const handleTier = instagram ? nameMatchTier(instagram, terms.compact) : 0;
+  const tier = nameTier > handleTier ? nameTier : handleTier;
   if (tier) return NAME_MATCH_SCORE[tier];
   if (!terms.words.length) return 0;
   const hay = [name, ...specialities].flatMap(tokenize);
   return terms.words.filter(w => hay.some(h => tokensSimilar(h, w))).length;
+}
+
+/** Break relevance ties in favour of the requested area before its wider city. */
+export function listingLocationRank(location: string, terms: ListingQueryTerms): number {
+  const lower = location.toLowerCase();
+  const index = terms.locations.findIndex(place => lower.includes(place));
+  return index < 0 ? terms.locations.length : index;
+}
+
+/** Merge by evidence in Recommended only. Stable ordering preserves
+ * the provider's service rank and favours bookable results on ties. */
+export function mergeSearchListings<T extends {
+  name: string; listingInstagram?: string | null; listingRelevance?: number; providerId?: string;
+}>(
+  providers: T[], listings: T[], terms: ListingQueryTerms | null, serviceMatches = new Set<string>(),
+): T[] {
+  if (!listings.length) return providers;
+  if (!terms?.compact) return [...providers, ...listings];
+  const ranked = [...providers, ...listings].map(card => {
+    const tier = Math.max(nameMatchTier(card.name, terms.compact),
+      nameMatchTier(card.listingInstagram ?? '', terms.compact));
+    const evidence = card.listingRelevance ?? (card.providerId && serviceMatches.has(card.providerId) ? 40 : 0);
+    return { card, rank: tier ? 3 + tier : evidence >= 50 ? 3 : evidence >= 40 ? 2 : evidence >= 30 ? 1 : 0 };
+  });
+  return ranked.sort((a, b) => b.rank - a.rank).map(item => item.card);
 }
 
 /** The import's wording for things Search's Speciality chips name another
