@@ -27,15 +27,16 @@ export function listingInitial(name: string): string {
 
 /**
  * Whether listings can show under the current Search filters: the ones a
- * link-only provider can (category, speciality, area), plus Price, which a
- * listing's menu answers. Speciality, price, city and distance are then
- * judged card by card: speciality against its parsed specialities
- * (listingSpecialities) or its menu, price against its menu (a listing with
- * no menu drops out, like a provider with no prices), area against its text
- * and map point.
+ * link-only provider can (category, speciality, area), plus Price, Who It's
+ * For and Hair Type, which a listing's menu answers (listingMenuFacets.ts).
+ * Those are then judged card by card: speciality against its parsed
+ * specialities (listingSpecialities) or its menu, price, audience and hair
+ * type against its menu (a listing with no menu drops out, like a provider
+ * with no prices), area against its text and map point. Rating,
+ * availability and how they work stay artists-on-CERVICED only.
  */
 export function filtersAllowDirectoryListings(filters: LinkOnlyFilterInput): boolean {
-  const { priceRange: _priceRange, ...rest } = filters;
+  const { priceRange: _priceRange, audience: _audience, hairType: _hairType, ...rest } = filters;
   return filtersAllowLinkOnly(rest);
 }
 

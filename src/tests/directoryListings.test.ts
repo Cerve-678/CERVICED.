@@ -54,8 +54,14 @@ describe('filtersAllowDirectoryListings', () => {
     expect(filtersAllowDirectoryListings({ priceRange: { min: 0, max: 30 } })).toBe(true);
   });
 
+  it('keeps them under Who It\'s For and Hair Type, which their menus answer', () => {
+    expect(filtersAllowDirectoryListings({ audience: 'men' })).toBe(true);
+    expect(filtersAllowDirectoryListings({ hairType: '4C' })).toBe(true);
+  });
+
   it.each([
     ['rating', { rating: 4 }],
+    ['walk-ins', { walkInsWelcome: true }],
     ['availability', { availableOnly: true }],
     ['rating with a price band', { rating: 4, priceRange: { min: 0, max: 30 } }],
   ])('drops them once a %s filter is on', (_label, filters) => {
