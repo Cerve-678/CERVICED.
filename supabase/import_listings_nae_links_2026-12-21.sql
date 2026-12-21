@@ -1,5 +1,5 @@
 -- ============================================================
--- CERVICED: a booking link the product owner sent, 2026-12-21
+-- CERVICED: booking links the product owner sent, 2026-12-21 (Jaiistyledit new; Glambymaurella filled, at the end)
 -- new: Jaiistyledit (@jaiistyledit_), hair by Jaheem, New Cross SE14
 -- Link, menu (32 services in 8 sections, 46 add-ons) and logo are from Jaiistyledit's
 -- own Acuity page (owner 36388808, linked from jaiistyledit.com). Hours, the £30 deposit and
@@ -49,5 +49,30 @@ DO $$ BEGIN
     SELECT 1 FROM public.providers p JOIN public.listing_menus m ON m.provider_id=p.id JOIN public.listing_details d ON d.provider_id=p.id
     WHERE p.id='ba8a7071-60b7-5f42-b8ce-56539481fc95' AND p.is_active AND p.is_claimed=false AND p.latitude IS NOT NULL AND p.logo_url IS NOT NULL AND d.postcode_district='SE14')
   THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- Glambymaurella (@glambymaurella), already listed: the owner sent its booking page.
+-- The link pointed at one appointment; it now opens the whole menu. The slot rule
+-- ("released on the 15th of every month at 8pm") and SW2 are from that page.
+-- Its Acuity logo is three face photos, so it is held back and the initial shows.
+-- Re-running changes nothing; the guard stops it instead.
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+DO $$ DECLARE n int; BEGIN
+  UPDATE public.providers
+     SET website = 'https://glambymaurella.as.me/schedule/f9ecdc5e',
+         external_booking_url = 'https://glambymaurella.as.me/schedule/f9ecdc5e',
+         source_url = 'https://glambymaurella.as.me/schedule/f9ecdc5e'
+   WHERE id = '3c63b75a-da18-45ef-9b2c-fb6c661d8e23' AND is_claimed = false AND source = 'scraped' AND is_active
+     AND external_booking_url = 'https://app.acuityscheduling.com/schedule/f9ecdc5e/appointment/8470890/calendar/2619954';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'GUARD expected 1 row, got %', n; END IF;
+  INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+  VALUES ('3c63b75a-da18-45ef-9b2c-fb6c661d8e23', ARRAY[]::text[], '15th monthly 20:00', NULL, 'SW2')
+  ON CONFLICT (provider_id) DO UPDATE SET slot_release = EXCLUDED.slot_release, postcode_district = EXCLUDED.postcode_district
+   WHERE public.listing_details.slot_release IS NULL AND public.listing_details.postcode_district IS NULL;
 END $$;
 COMMIT;
