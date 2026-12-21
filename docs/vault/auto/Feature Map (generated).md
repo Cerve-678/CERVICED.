@@ -108,7 +108,7 @@ Curated: [[Payments]] · **301 files**
 - … +271 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **594 files**
+Curated: [[Booking Flow]] · **595 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(630)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **594 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +564 more
+- … +565 more
 
 ## Notifications
 Curated: [[Notifications]] · **278 files**
@@ -244,7 +244,7 @@ Curated: [[Booking Flow]] · **136 files**
 - … +106 more
 
 ## Reschedule / cancel
-Curated: [[Booking Flow]] · **333 files**
+Curated: [[Booking Flow]] · **334 files**
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(394)_
 - `src/contexts/BookingContext.tsx` _(345)_
 - `src/screens/client/BookingDetailScreen.tsx` _(256)_
@@ -275,7 +275,7 @@ Curated: [[Booking Flow]] · **333 files**
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
 - `supabase/fix_client_reliability_tracking.sql` _(56)_
-- … +303 more
+- … +304 more
 
 ## Auth
 Curated: [[Contexts]] · **301 files**

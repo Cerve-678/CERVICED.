@@ -188,6 +188,7 @@ const ProviderRail = React.memo(function ProviderRail({
           blurStyle={blurStyle}
           logoSlot={logoSlot}
           subLine={item.isListing ? tr('discover.notOnCerviced') : undefined}
+          wholeLogo={item.isListing}
         />
       )}
       showsHorizontalScrollIndicator={false}
@@ -1353,6 +1354,7 @@ export default function HomeScreen() {
                 style={styles.gridCard}
                 blurStyle={styles.gridCardBlur}
                 subLine={provider.isListing ? tr('discover.notOnCerviced') : undefined}
+                wholeLogo={provider.isListing}
               />
             </View>
           ))}
@@ -1370,6 +1372,7 @@ export default function HomeScreen() {
               provider={provider}
               onPress={() => navigateToProvider(provider)}
               subLine={provider.isListing ? tr('discover.notOnCerviced') : undefined}
+              wholeLogo={provider.isListing}
               style={styles.brandCard}
               blurStyle={styles.brandCardBlur} logoSlot="small"
             />
