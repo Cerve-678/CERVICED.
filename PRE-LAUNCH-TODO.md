@@ -1665,7 +1665,7 @@ Live data was read with SELECTs only; counts and ids only, no personal data.
   works and nearly nobody is told.
 - **Where:** `supabase/functions/send-push-notification/index.ts:163-166`
   (`birthday_greeting` and `post_appt_check_in` mapped to `promotions`;
-  `DEFAULT_PREFS.promotions = false` at ~line 252). Writers:
+  `DEFAULT_PREFS.promotions = false` at line 221). Writers:
   `process_birthday_greetings`, `process_post_appt_check_ins` (live).
   The bell exemption (`BELL_COVERED_TYPES`) only covers `announcement` and
   `promotion`. The provider's copy (`providerBusiness.automations.birthdaySub`) promises
