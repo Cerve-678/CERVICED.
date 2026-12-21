@@ -1647,3 +1647,66 @@ Close the ones that have been overtaken rather than leaving them open.
 | #767 | 2026-11-25 | feat(becca): understand the everyday ways people ask for everything she can already do |
 | #779 | 2026-11-25 | refactor(search): hide the bottom nav on Search the same way every other single screen does |
 | #855 | 2026-11-30 | fix(booking): deposit button shows the booking's price when the deposit is bigger |
+
+## 37. Weekly audit findings - Notifications, push, emails, reminders, cron (2026-12-21)
+
+Area picked: ISO week 52, 52 mod 8 = 4, so notifications / push / emails /
+reminders / cron jobs. All 40 live cron jobs ran clean for the last 3 days, and
+every notification type the cron functions write is allowed by
+`notifications_type_check`. The two gaps below are about wiring, not crashes.
+Live data was read with SELECTs only; counts and ids only, no personal data.
+
+### 37a. A provider's birthday message and check-in never buzz a client's phone by default
+
+- **What's wrong:** A provider can switch on "birthday greeting" and "post-appointment
+  check-in" in Automations. The client gets the message in the Notifications list,
+  but the phone push is filtered through the client's "Offers & Promotions"
+  switch, which is **off by default**. So the provider's automation looks like it
+  works and nearly nobody is told.
+- **Where:** `supabase/functions/send-push-notification/index.ts:163-166`
+  (`birthday_greeting` and `post_appt_check_in` mapped to `promotions`;
+  `DEFAULT_PREFS.promotions = false` at ~line 252). Writers:
+  `process_birthday_greetings`, `process_post_appt_check_ins` (live).
+  The bell exemption (`BELL_COVERED_TYPES`) only covers `announcement` and
+  `promotion`. The provider's copy (`providerBusiness.automations.birthdaySub`) promises
+  a message with no mention of this. The client switch says "Deals from providers
+  you've booked", which is not what a birthday or a "how are you getting on" is.
+- **Scenario:** Provider turns on the birthday greeting. A client who booked them
+  and has not touched notification settings has a birthday. A `birthday_greeting` row
+  is written, the push function reads `promotions` as false and returns
+  `preference_off`. Live check: all 6 existing `birthday_greeting` /
+  `post_appt_check_in` rows belong to clients with that switch off or unset (6 of 6).
+  By contrast `rebooking_nudge`, the sibling automation, is mapped to
+  `bookingReminder` (default on) and does push.
+- **Affects:** Clients (never told) and providers (an automation that mostly does nothing).
+- **Fix:** Map the two types to a switch that is on by default, or treat them like the
+  bell types for clients who booked that provider. Needs the owner's decision: it is
+  a marketing-message consent question (PECR/opt-in), not just a mapping change.
+  Confidence: high on the behaviour, the "right" default is the owner's call.
+
+### 37b. Three reminder settings sit in the database that nothing in the app can change
+
+- **What's wrong:** The server decides who gets reminder rows with
+  `users.reminder_enabled`, `users.pending_warning_enabled` and
+  `providers.reminder_notifications_enabled`. No screen, service or function ever
+  writes them (grep of `src/` and `supabase/functions/`, plus a scan of all live
+  public functions, finds only readers). The switches people actually see
+  ("Appointment Reminders" for clients and providers) write
+  `users.notification_preferences` instead, and only stop the phone push.
+- **Where:** readers: `process_client_appointment_reminders`,
+  `process_provider_24hr_reminders`, `process_provider_unaccepted_booking_reminders`,
+  `process_provider_unread_message_reminders`, `process_provider_intake_form_reminders`,
+  `process_pending_booking_warnings` (live); emails: `send-booking-confirmation/index.ts:149,193`
+  and `send-booking-update-email/index.ts:240,253`. Writers of the real switch:
+  `src/services/database/notifications.ts:295`.
+- **Scenario:** A client turns "Appointment Reminders" off. Their reminder rows are
+  still created (the push is just muted), and the booking email still tells them a
+  day-before reminder is coming, because it reads `reminder_enabled`, which is
+  true for everyone (0 rows off, 0 provider rows off, 0 saved pref rows off today).
+  The provider side is the same: "Appointment Reminders" off mutes the push, while the
+  "unaccepted booking" and "24h" jobs keep writing rows by the other column.
+- **Affects:** Clients and providers; today only copy accuracy, since nobody has
+  switched anything off yet.
+- **Fix:** Pick one home for each setting. Either make the app switch also set the
+  column the server reads, or make the server and emails read `notification_preferences`.
+  Then drop the unused columns.
