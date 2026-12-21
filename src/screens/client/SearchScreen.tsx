@@ -36,10 +36,10 @@ import TabIcon from '../../components/TabIcon';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
-import { cleanSearch, discoveryIntent, inBounds, placeSuggestions, searchableHistory, type SearchBounds } from '../../features/providers/discovery';
+import { cleanSearch, discoveryIntent, placeSuggestions, searchableHistory } from '../../features/providers/discovery';
 import { constrainDiscovery } from '../../features/providers/discoveryConstraints';
 import { useSearchHistory } from '../../features/providers/useSearchHistory';
-import { SearchChoices, SearchMap, type Suggestion } from '../../features/providers/SearchTools';
+import { SearchChoices, type Suggestion } from '../../features/providers/SearchTools';
 import { discoverBusinesses, type DiscoveryHit, type DirectoryListingRow, type FacetService, type ProviderAvailabilityStatus, type ServiceSearchResult, forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
 import { formatDurationMinutes } from '../../utils/dateUtils';
 import type { PublicProviderSummary, BusinessType } from '../../types/database';
@@ -690,10 +690,6 @@ export default function SearchScreen({ navigation, route }: Props) {
   // query already in hand (e.g. from Home's search bar).
   const [searchQuery, setSearchQuery]     = useState(() => cleanSearch(route?.params?.initialQuery ?? ''));
   const { history, remember, clear } = useSearchHistory(user?.id);
-  const [showMap,setShowMap] = useState(false);
-  const [area,setArea] = useState<SearchBounds|null>(null);
-  const [within,setWithin] = useState('');
-  const [refining,setRefining] = useState(false);
   const [searchNote,setSearchNote] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const { loadListingCards, nearNames } = useListingSearch();
@@ -1448,13 +1444,9 @@ export default function SearchScreen({ navigation, route }: Props) {
       list.sort((a, b) => (a.distanceMiles ?? Infinity) - (b.distanceMiles ?? Infinity));
     }
 
-    const merged=mergeSearchListings(list, filtersAllowDirectoryListings(activeFilters) ? visibleListings : [],
+    return mergeSearchListings(list, filtersAllowDirectoryListings(activeFilters) ? visibleListings : [],
       activeFilters.sortBy === 'recommended' ? listingTerms : null, new Set(serviceResults.map(service => service.providerId)));
-    const needle=normalizeTerm(within);
-    return merged.filter(p=>(!area || inBounds(p,area)) && (!needle ||
-      normalizeTerm([p.name,p.listingInstagram,p.location,p.service,...p.specialties,p.discoveryHit?.match_label,
-        ...serviceResults.filter(s=>s.providerId===p.providerId).map(s=>s.name)].join(' ')).includes(needle)));
-  }, [area, within, providersWithSpecialties, visibleListings, listingTerms, serviceResults, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
+  }, [providersWithSpecialties, visibleListings, listingTerms, serviceResults, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
 
   // "In search" on a link-only provider's Analytics. Counted once per provider
   // per search (query + category), and only once the result set has settled —
@@ -1466,7 +1458,7 @@ export default function SearchScreen({ navigation, route }: Props) {
   useEffect(()=>{
     const query=searchableHistory(searchQuery);
     const category=CATEGORY_CODE_MAP[selectedFilter];
-    const key=JSON.stringify([user?.id,query,selectedFilter,activeFilters,area,within]);
+    const key=JSON.stringify([user?.id,query,selectedFilter,activeFilters]);
     if(!query) loggedSearch.current='';
     if(!resultsSettled || !query || providersError || key===loggedSearch.current) return;
     const timer=setTimeout(()=>{
@@ -1476,7 +1468,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       void userLearningService.trackSearch(query,category).catch(error=>logger.error('[Search] tracking failed',error));
     },650);
     return ()=>clearTimeout(timer);
-  },[resultsSettled,searchQuery,selectedFilter,activeFilters,area,within,providersError,filteredProviders.length,remember,user?.id]);
+  },[resultsSettled,searchQuery,selectedFilter,activeFilters,providersError,filteredProviders.length,remember,user?.id]);
   useEffect(() => {
     if (!resultsSettled) return;
     const searchKey = `${searchQuery.trim().toLowerCase()}|${selectedFilter}`;
@@ -1535,9 +1527,6 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   const resetFilters = useCallback(() => {
     if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setArea(null);
-    setWithin('');
-    setRefining(false);
     setActiveFilters(DEFAULT_FILTER_OPTIONS);
   }, []);
 
@@ -1981,17 +1970,6 @@ export default function SearchScreen({ navigation, route }: Props) {
         <SearchChoices groups={groups} clear={!searchQuery && searchFocused ? clear : undefined} choose={value=>{
           setSearchQuery(value); setSearchFocused(false); Keyboard.dismiss();
         }}/>
-        <View style={styles.searchActions}>
-          <TouchableOpacity accessibilityRole="button" onPress={()=>{Keyboard.dismiss();setShowMap(!showMap);}}>
-            <Text style={{color:P.accent}}>{showMap?'Hide map':'Map'}</Text>
-          </TouchableOpacity>
-          {!!area && <TouchableOpacity onPress={()=>setArea(null)}><Text style={{color:P.accent}}>Clear area ×</Text></TouchableOpacity>}
-          <TouchableOpacity accessibilityRole="button" onPress={()=>{setRefining(!refining);setWithin('');}}>
-            <Text style={{color:P.accent}}>{refining?'Clear refinement ×':'Search within results'}</Text>
-          </TouchableOpacity>
-        </View>
-        {refining && <TextInput autoFocus value={within} onChangeText={setWithin} placeholder="Name, treatment or area"
-          placeholderTextColor={P.sub} accessibilityLabel="Search within results" style={{padding:10,color:P.text,backgroundColor:P.card}}/>}
         {!!searchNote && !providersLoading && <Text style={{color:P.sub}}>{searchNote}</Text>}
       </View>
 
@@ -2360,7 +2338,6 @@ export default function SearchScreen({ navigation, route }: Props) {
         </View>
       </Modal>
 
-      {showMap && <SearchMap cards={providersLoading ? [] : filteredProviders} apply={setArea} open={handleProviderPress} center={userCoords}/>}
       {/* ── Results area — wraps the FlatList. ── */}
       <ReAnimated.View style={[{ flex: 1 }, resultsAnimatedStyle]}>
 
@@ -2634,7 +2611,6 @@ const styles = StyleSheet.create({
   },
 
   // Search
-  searchActions:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingTop:9,flexWrap:'wrap',gap:6},
   searchWrap: {
     paddingHorizontal: 16,
     paddingTop: 12,
