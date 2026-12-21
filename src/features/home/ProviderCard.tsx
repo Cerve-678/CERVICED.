@@ -19,10 +19,14 @@ interface ProviderCardProps {
   /** The line under the name, in place of the service ("Not on CERVICED yet"
    *  on a listing). */
   subLine?: string | undefined;
+  /** Show the whole logo, over a blurred copy of itself, instead of filling
+   *  the card. For listings, whose logos are mostly small square profile
+   *  pictures that blur when stretched across a wide card (owner, 2026-12-21). */
+  wholeLogo?: boolean | undefined;
 }
 
 /** Compact provider card used by every Home discovery section. */
-export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot, subLine }) => {
+export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot, subLine, wholeLogo }) => {
   const { palette: P } = useTheme();
   // The framing a provider set for this card shape in Info Reg. Without it
   // the logo fills the card, exactly as before framing existed.
@@ -37,6 +41,11 @@ export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style,
             slot={logoSlot}
             style={{ borderRadius: LOGO_CARD_SIZES[logoSlot].radius }}
           />
+        ) : provider.logo && wholeLogo ? (
+          <>
+            <Image source={provider.logo} style={styles.providerImage} contentFit="cover" blurRadius={18} transition={0} />
+            <Image source={provider.logo} style={styles.providerImage} contentFit="contain" transition={0} />
+          </>
         ) : provider.logo ? <Image source={provider.logo} style={styles.providerImage} contentFit="cover" transition={0} /> : (
           <View style={[styles.placeholderCard, { backgroundColor: P.surface }]}><Text style={[styles.placeholderText, { color: P.sub }]}>{provider.service}</Text></View>
         )}

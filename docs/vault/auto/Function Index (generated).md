@@ -5,7 +5,7 @@
 
 #generated
 
-**5896 functions** across **884 files**.
+**5901 functions** across **886 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -310,7 +310,7 @@
 - `unpublishedServices.ts` — **keepUnpublishedServices** · photosStillHere · **readUnpublishedServices** · **unpublishedServicesOf** · **withUnpublishedServices**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (90)
+### `src/features/providers/` (92)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
@@ -352,6 +352,7 @@
 - `linkOnlyAnalytics.ts` — **bookTapRatio** · **lastSevenDaysOfBookTaps** · **sumLinkOnlyStats**
 - `linkOnlyDashboard.ts` — **buildProfileStrength** · **busiestBookTapLine** · **compactTime** · **compareWeeks** · **greetingFor** · **joinNudgeBarCount** · **remainingStepsLine** · strengthCopy · **todayHoursLabel** · **trendLabel**
 - `linkOnlySearch.ts` — **filtersAllowLinkOnly**
+- `listingMenuFacets.ts` — **listingAudiencePhrases** · **listingHairTypePhrases**
 - `LogoZoomViewer.tsx` — close · **LogoZoomViewer**
 - `ManageScheduleRows.tsx` — **ManageScheduleRows**
 - `myProfileTour.ts` — **myProfileTourSteps**
@@ -395,6 +396,7 @@
 - `todaySchedule.ts` — **bookingCardsLead** · **buildTodaySchedule** · dayRows · lengthOf · **minutesOfDay** · needsPatchTest · **shortClientName** · todosFrom
 - `TodayScheduleCards.tsx` — handleScrollEnd · money · plural · shortDayLabel · slotTag · tap · timeOf · **TodayBookingCards** · **TodaySummaryCard** · todoLine · todoText
 - `useDescriptionTopics.ts` — **useDescriptionTopics**
+- `useListingMenuMatch.ts` — **useListingMenuMatch**
 - `useProviderLogoFraming.ts` — flush · isFresh · **useProviderLogoFraming**
 - `useProviderProfileData.ts` — loadAllReviews · loadPortfolio · reloadPortfolio · retryLoad · **useProviderProfileData**
 - `useSearchHistory.ts` — clear · prepend · remember · **useSearchHistory** · warn
@@ -601,7 +603,7 @@
 - `ProviderChatScreen.tsx` — heartFailed · initConversation · measureKeyboardArea · nextBooking · onAddressSendFailed · onCardSent · onPromptPress · openBooking · openService · ownSections · policyRows · postMessage · ProviderChatScreen · renderMessage · sendMessage · shareableServices
 - `ProviderProfileScreen.tsx` — additionalInfo · bookingSheetInitial · closeImageViewer · closeOffersPanel · closeWaitlistModal · closeWaitlistTicket · confirmAndPayFromTicket · contactDetails · contactOptions · continueToLinkOnlyBooking · formatDate · handleAboutCollapse · handleAddOnPickerDone · handleBook · handleBookingSheetSubmit · handleBookLook · handleBookmarkToggle · handleBookOffer · handleBookSelected · handleConfirmLeave · handleContactLink · handleCopyCode · handleDidYouBookSubmit · handleGetInTouch · handleJoinNudge · handleJoinWaitlist · handleLeaveWaitlist · handleMultiBookingSheetSubmit · handleNotificationToggle · handleOpenDatePicker · handleOpenReviews · handlePickCategory · handlePublicContactLink · handleQuickBook · handleScroll · handleShare · handleViewCart · heroBell · heroPhotoCaptions · heroPhotoFrames · heroPhotoItems · heroPhotoUris · hideSuccessMessage · introPhotos · jumpTargets · jumpToServices · leaveFromTicket · loadWaitlistMap · notificationColors · notificationMessage · openAllServices · openBookingSheet · openCart · openFullLogo · openHeroPhoto · openImageViewer · openLinkOnlyBooking · openListingPageThenAsk · openOffersPanel · openPageThenAskDidYouBook · openPolicyImage · openSheetInOwnPreview · openSheets · openWaitlistJoin · openWaitlistTicket · passFromTicket · policyPages · pressPinnedBook · ProfileStatusBar · ProviderProfileScreen · ProviderProfileSkeleton · recordStat · refuseBookingAsProvider · renderImageViewerOverlay · renderSelectionBar · renderServiceCategoryBlock · savedPolicyEdges · saveWaitlistDates · scaleStyle · scrollToSection · selectedServicesFlat · selectedTotal · serviceBlockProps · serviceCountsByType · showAllFor · showRightNotification · showSuccessMessageWithAnimation · sidePanelWidth · slideStyle · ticketPlace · ticketService · toggleSelectMode · toggleServiceExpanded · toggleServiceSelected · tryOpenExternalBooking
 - `RescheduleScreen.tsx` — booking · customPickerSeed · dateToTimeHHMM · formatDisplayDate · groupSiblings · handleCustomDateChange · handleCustomTimeChange · handleDateSelect · handleDecline · handleSubmit · handleTimeSelect · hoursUntilBooking · maxPickerDate · minPickerDate · monthLabel · openCustomDatePicker · probeWindowLabel · providerRespondedDates · RescheduleScreen · shownDateOptions · withDisplayDates
-- `SearchScreen.tsx` — activeFilterChips · add · alternatives · clearFilter · description · filteredProviders · formatPriceRange · handleEndReached · handleFilterPress · handleProviderPress · handleRefresh · handleSearchChange · handleServicePress · handleServiceProviderPress · items · keyOf · listingMenuPhraseList · listingMilesById · listingSpecialityMatchIds · listingTerms · loadListingCards · loadResults · mapDbToCardData · mapListingToCardData · nearNames · providerRatings · providersWithAvailability · providersWithDistance · providersWithPriceRange · providersWithSpecialties · queryMatchedServiceIds · renderHeader · resetFilters · resultRows · run · SearchScreen · serviceFacetById · serviceIdsKey · serviceMatchByProviderId · specialityMatchIds · specialityOptions · suggestions · titleCaseSpeciality · updateCityFilter · updateFilter · updateSpecialtyFilter · useListingSearch · visibleListings · visibleRows · visibleServices
+- `SearchScreen.tsx` — activeFilterChips · add · alternatives · clearFilter · description · filteredProviders · formatPriceRange · handleEndReached · handleFilterPress · handleProviderPress · handleRefresh · handleSearchChange · handleServicePress · handleServiceProviderPress · items · keyOf · listingAudiencePhraseList · listingHairPhraseList · listingMenuPhraseList · listingMilesById · listingSpecialityMatchIds · listingTerms · loadListingCards · loadResults · mapDbToCardData · mapListingToCardData · nearNames · providerRatings · providersWithAvailability · providersWithDistance · providersWithPriceRange · providersWithSpecialties · queryMatchedServiceIds · renderHeader · resetFilters · resultRows · run · SearchScreen · serviceFacetById · serviceIdsKey · serviceMatchByProviderId · specialityMatchIds · specialityOptions · suggestions · titleCaseSpeciality · updateCityFilter · updateFilter · updateSpecialtyFilter · useListingSearch · visibleListings · visibleRows · visibleServices
 - `UserProfileScreen.tsx` — handleBiometricToggle · handleLogout · UserProfileScreen
 
 ### `src/screens/provider/` (35)
