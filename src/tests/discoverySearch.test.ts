@@ -1,7 +1,6 @@
 import {
   cleanSearch,
   discoveryIntent,
-  inBounds,
   placeSuggestions,
   searchableHistory,
 } from '../features/providers/discovery';
@@ -35,12 +34,6 @@ it('strips tracking information from booking links and excludes links from recen
     expect(searchableHistory(query)).toBe('');
   }
   expect(searchableHistory('email@example.com')).toBe('');
-});
-it('keeps map results inside the selected bounds and never treats missing coordinates as zero', () => {
-  const area = { latitude: 51.5, longitude: 0, latitudeDelta: 0.1, longitudeDelta: 0.1 };
-  expect(inBounds({ latitude: 51.51, longitude: 0 }, area)).toBe(true);
-  expect(inBounds({ latitude: 51.51, longitude: null }, area)).toBe(false);
-  expect(inBounds({ latitude: 51.8, longitude: 0 }, area)).toBe(false);
 });
 it('uses learning only to break relevance ties', () => {
   const a = { name: 'One', discoveryHit: { boost: false, match_kind: 'profile' } };

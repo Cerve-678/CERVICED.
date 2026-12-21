@@ -60,21 +60,7 @@ export function discoveryIntent(input: string, now = new Date()) {
   };
 }
 
-export type SearchBounds = {
-  latitude: number;
-  longitude: number;
-  latitudeDelta: number;
-  longitudeDelta: number;
-};
 export type Point = { latitude: number | null; longitude: number | null };
-export function inBounds(card: Point, area: SearchBounds) {
-  return (
-    card.latitude != null &&
-    card.longitude != null &&
-    Math.abs(card.latitude - area.latitude) <= area.latitudeDelta / 2 &&
-    Math.abs(card.longitude - area.longitude) <= area.longitudeDelta / 2
-  );
-}
 
 export function placeSuggestions(query: string) {
   const match = /^(.*?\b(?:in|near|around|close to)\s+)?([^,]+)$/i.exec(query.trim());

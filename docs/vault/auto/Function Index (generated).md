@@ -5,7 +5,7 @@
 
 #generated
 
-**5891 functions** across **884 files**.
+**5889 functions** across **884 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
@@ -335,7 +335,7 @@
 - `DidYouBookSheet.tsx` — chip · days · defaultTime · **DidYouBookSheet** · handlePickerChange · handleSubmit · hhmm · startOfToday
 - `directoryListings.ts` — **filtersAllowDirectoryListings** · is · **listingAsksDidYouBook** · **listingCategoryLabel** · **listingDidYouBookServices** · **listingInitial** · **listingInstagramUrl** · **listingLink** · **listingLocationRank** · **listingMatchScore** · **listingMenuPhrases** · **listingNotice** · **listingNudgeLine** · **listingQueryTerms** · **listingServiceKind** · **listingSpecialities** · **listingSpecialityMatchText** · **listingViewerCanSave** · **mergeSearchListings** · same
 - `directorySearch.ts` — add · **businessMatch** · **directoryIntent** · letterSlip · **matchDirectory** · nameParts · **nearBusinessNames** · **searchSuggestions** · variants
-- `discovery.ts` — **cleanSearch** · **discoveryIntent** · **inBounds** · **placeSuggestions** · **searchableHistory**
+- `discovery.ts` — **cleanSearch** · **discoveryIntent** · **placeSuggestions** · **searchableHistory**
 - `discoveryConstraints.ts` — **constrainDiscovery**
 - `ExpandableAboutText.tsx` — **ExpandableAboutText** · link · **revealIfScrolledPast** · toggle
 - `externalBookingLink.ts` — **displayExternalBookingUrl** · **normalizeExternalBookingUrl** · **openExternalBookingPage** · **waitUntilBackFromBrowser**
@@ -384,7 +384,7 @@
 - `scheduleClosure.ts` — **canCloseSchedule** · **closureReasonForClient** · **unansweredBookingCount**
 - `SearchGuideSheet.tsx` — GuideRow · GuideSection · SearchGuideSheet
 - `searchResultsLayout.ts` — **highlightSearchTerms** · isWordChar · pushServices · **scatterServicesBetweenProviders**
-- `SearchTools.tsx` — **SearchChoices** · **SearchMap**
+- `SearchTools.tsx` — **SearchChoices**
 - `SectionNameSheet.tsx` — save · **SectionNameSheet**
 - `SectionOrderCard.tsx` — **draggableRows** · hiddenRows · movable · namingSections · onReorder · **orderAfterDrag** · pencil · pinned · pinnedRows · rowLabel · **SectionOrderCard**
 - `ServiceBookingCharts.tsx` — MostBookedCard · onLayout · ServiceBookingCharts · ticks · TrendCard · xFor · yFor
