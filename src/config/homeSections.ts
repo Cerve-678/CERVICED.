@@ -31,6 +31,15 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     maxCollapsed: 7,
   },
   {
+    id: 'artists-to-know',
+    title: 'ARTISTS TO KNOW',
+    // Directory listings with is_featured on (picked on live, 2026-12-21),
+    // each card marked "Not on CERVICED yet" and opening its listing page.
+    dataKey: 'artistsToKnow',
+    cardStyle: 'round',
+    showWhen: (_u, data) => (data.artistsToKnow?.length ?? 0) > 0,
+  },
+  {
     id: 'trending',
     title: 'TRENDING THIS WEEK',
     dataKey: 'trending',
@@ -90,13 +99,13 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     },
   },
   {
-    id: 'artists-to-know',
-    title: 'ARTISTS TO KNOW',
-    // Directory listings with is_featured on (picked on live, 2026-12-21),
-    // each card marked "Not on CERVICED yet" and opening its listing page.
-    dataKey: 'artistsToKnow',
+    id: 'treatment-rows',
+    title: 'FRONTALS / LIP FILLERS / ACRYLICS',
+    // One row per treatment: directory listings whose menu offers it, each
+    // marked "Not on CERVICED yet" (owner's picks, 2026-12-21). See
+    // HomeScreen.tsx's HOME_TREATMENT_ROWS; a row with nothing in it hides.
+    dataKey: 'treatmentRows',
     cardStyle: 'round',
-    showWhen: (_u, data) => (data.artistsToKnow?.length ?? 0) > 0,
   },
   {
     id: 'recently-viewed',

@@ -804,6 +804,75 @@ export async function getFeaturedListings(
   return (data ?? []) as DirectoryListingRow[];
 }
 
+/** The treatments Home has a row for (owner's picks, 2026-12-21). */
+export type HomeTreatment = "frontals" | "lipFillers" | "acrylics";
+
+/**
+ * What a listing's menu has to say for it to count as offering the
+ * treatment, as listing_ids_matching_menu phrases (every word of one phrase
+ * must start a word in a service's name or section).
+ */
+const HOME_TREATMENT_PHRASES: Record<HomeTreatment, string[][]> = {
+  frontals: [["frontal"]],
+  lipFillers: [["lip", "filler"]],
+  acrylics: [["acrylic"]],
+};
+
+/** Most listings one treatment row reads; Home shows a shuffled slice of them. */
+export const TREATMENT_LISTING_LIMIT = 60;
+
+/** Ids sent to the listing read: more than it returns, as some have no logo. */
+const TREATMENT_ID_SAMPLE = 100;
+
+/**
+ * Directory listings whose menu offers one of Home's treatments, for its row
+ * on Home: each card is marked "Not on CERVICED yet". Two reads: the ids from
+ * listing_ids_matching_menu (the function Search's Speciality filter uses;
+ * listing_services RLS only covers live, unclaimed listings), then a random
+ * sample of them, so a big row like frontals isn't the same cards each visit.
+ *
+ * Listing exception to the has_gone_live rule, scoped like
+ * getFeaturedListings (`is_claimed = false`, `source = 'scraped'`,
+ * `is_active = true`). Only listings with a logo, so the row isn't blank
+ * circles.
+ */
+export async function getTreatmentListings(
+  treatment: HomeTreatment,
+  limit: number = TREATMENT_LISTING_LIMIT,
+  random: () => number = Math.random,
+): Promise<DirectoryListingRow[]> {
+  const { data: ids, error: idsError } = await supabase.rpc("listing_ids_matching_menu", {
+    p_phrases: HOME_TREATMENT_PHRASES[treatment],
+    p_price_min: null,
+    p_price_max: null,
+  });
+  if (idsError) throw idsError;
+  const sample = sampleIds((ids ?? []) as string[], TREATMENT_ID_SAMPLE, random);
+  if (sample.length === 0) return [];
+  const { data, error } = await supabase
+    .from("providers")
+    .select(DIRECTORY_LISTING_SELECT)
+    .in("id", sample)
+    .eq("is_claimed", false)
+    .eq("source", "scraped")
+    .eq("is_active", true)
+    .not("logo_url", "is", null)
+    .limit(Math.min(Math.max(limit, 1), TREATMENT_LISTING_LIMIT));
+  if (error) throw error;
+  return (data ?? []) as DirectoryListingRow[];
+}
+
+/** Up to `size` of `ids`, picked at random (partial Fisher-Yates). */
+export function sampleIds(ids: readonly string[], size: number, random: () => number): string[] {
+  const pool = [...ids];
+  const take = Math.min(size, pool.length);
+  for (let i = 0; i < take; i++) {
+    const j = i + Math.floor(random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  }
+  return pool.slice(0, take);
+}
+
 export interface ListingMenuRow {
   source_system: string;
   read_at: string;
