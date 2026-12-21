@@ -59,6 +59,8 @@ import { ListingInitialBadge } from '../../components/ListingInitialBadge';
 import { ListingLogo } from '../../components/ListingLogo';
 import { highlightSearchTerms, scatterServicesBetweenProviders, type SearchResultRow } from '../../features/providers/searchResultsLayout';
 import { logger } from '../../utils/logger';
+import { listingAudiencePhrases, listingHairTypePhrases } from '../../features/providers/listingMenuFacets';
+import { useListingMenuMatch } from '../../features/providers/useListingMenuMatch';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { cityFilterKeys, matchesCityFilter } from '../../utils/providerCity';
 import SearchGuideSheet, { AVAILABILITY_INFO } from '../../features/providers/SearchGuideSheet';
@@ -1037,6 +1039,13 @@ export default function SearchScreen({ navigation, route }: Props) {
   // blink out and back; a failed answer counts as none.
   const listingMenuMatchIds = listingMenuKey && listingMenuMatch ? listingMenuMatch.ids : null;
 
+  // Who It's For and Hair Type, answered from listings' menus too (owner,
+  // 2026-12-21), each its own read so the two filters narrow together.
+  const listingAudiencePhraseList = useMemo(() => listingAudiencePhrases(activeFilters.audience), [activeFilters.audience]);
+  const listingHairPhraseList = useMemo(() => listingHairTypePhrases(activeFilters.hairType), [activeFilters.hairType]);
+  const listingAudienceIds = useListingMenuMatch(listingAudiencePhraseList, 'audience');
+  const listingHairTypeIds = useListingMenuMatch(listingHairPhraseList, 'hair type');
+
   const listingTerms = useMemo(() => listingQueryTerms(searchQuery), [searchQuery]);
 
   const visibleListings = useMemo(() => {
@@ -1047,6 +1056,8 @@ export default function SearchScreen({ navigation, route }: Props) {
     const named: ProviderCardData[] = [];
     for (const l of listingData) {
       if (cities.length && !matchesCityFilter(cities, l.cityKeys)) continue;
+      if (listingAudienceIds && !listingAudienceIds.has(l.id)) continue;
+      if (listingHairTypeIds && !listingHairTypeIds.has(l.id)) continue;
       if (listingPriceBand) {
         // A price can only come from the menu, and the menu answer already
         // holds any chosen speciality on the same service.
@@ -1072,7 +1083,7 @@ export default function SearchScreen({ navigation, route }: Props) {
         || score.get(b.id)! - score.get(a.id)! || place.get(a.id)! - place.get(b.id)!);
     }
     return out;
-  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingMenuMatchIds, listingPriceBand, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter]);
+  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingMenuMatchIds, listingPriceBand, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter, listingAudienceIds, listingHairTypeIds]);
 
   // Real availability status per provider slug, AND (when the hair-type
   // filter is active) whether each provider matches it, resolved via ONE
