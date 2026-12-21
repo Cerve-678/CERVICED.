@@ -182,7 +182,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **139 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(47)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
-- `src/services/database/providers.ts` _(36)_
+- `src/services/database/providers.ts` _(37)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_

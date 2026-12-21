@@ -1295,3 +1295,25 @@ Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
 - The stop line names the provider (owner, 2026-12-20): "You can't go ahead
   with this booking as it doesn't meet {provider}'s requirements.", so it
   doesn't read as CERVICED refusing the client.
+
+## 34. Listings promoted on Home: Artists to know and treatment rows (2026-12-21)
+
+Home now shows "Not on CERVICED yet" listings in its own sections, not only
+when a client searches: ARTISTS TO KNOW (listings the owner flagged
+`is_featured`) and one row each for FRONTALS, LIP FILLERS and ACRYLICS
+(listings whose read service menu offers it). Clients can also bookmark a
+listing; a business that later claims it keeps those clients as savers
+(owner's decision, 2026-12-21). To raise, not resolved:
+
+- **Lip fillers on the first screen.** Dermal fillers are an injectable
+  treatment and ASA/CAP rules restrict how they are promoted (and bar
+  targeting under-18s); Home has no age check. The owner chose to show the
+  row; a lawyer should confirm the row's wording and placement are allowed.
+- **Promotion versus being findable.** §29 covered listing businesses in
+  Search. Featuring them on Home (their logo, often their own photo) is a
+  bigger step for businesses that haven't agreed to it: lawful basis,
+  Article 14 notice and the takedown route should cover it.
+- **"ARTISTS TO KNOW" reads as a recommendation**; the owner picked it
+  after that was raised.
+- **Listing bookmarks** are new personal data (a client's link to a business
+  not on the app) that the Privacy Policy doesn't mention yet.

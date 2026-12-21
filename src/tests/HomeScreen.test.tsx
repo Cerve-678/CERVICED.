@@ -65,6 +65,7 @@ jest.mock('../services/databaseService', () => ({
   getTopRatedProviders: jest.fn(() => new Promise(() => {})),
   getTrendingProviders: jest.fn(() => new Promise(() => {})),
   getFeaturedListings: jest.fn(async () => []),
+  getTreatmentListings: jest.fn(async () => []),
   getBookmarkedListings: jest.fn(async () => []),
   getDiscoverServices: jest.fn(() => new Promise(() => {})),
   getProviderIdsByServiceAudience: jest.fn(() => new Promise(() => {})),
@@ -99,6 +100,25 @@ describe('HomeScreen', () => {
     await waitFor(() => expect(screen.getByText('ARTISTS TO KNOW')).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByText('Listed Lashes')).toBeTruthy();
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
+  });
+
+  it('shows a row for each treatment that has listings, and hides the rest', async () => {
+    const { getTreatmentListings } = jest.requireMock('../services/databaseService');
+    getTreatmentListings.mockImplementation(async (treatment: string) => treatment === 'frontals' ? [{
+      id: 'listing-2', display_name: 'Frontal Studio', service_category: 'HAIR', location_text: 'Peckham',
+      logo_url: 'https://example.com/l.png', custom_service_type: null, latitude: null, longitude: null, instagram: null,
+    }] : []);
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(screen.getByText('FRONTALS')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('Frontal Studio')).toBeTruthy();
+    expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
+    expect(screen.queryByText('LIP FILLERS')).toBeNull();
+    expect(screen.queryByText('ACRYLICS')).toBeNull();
+    expect(getTreatmentListings.mock.calls.map((call: unknown[]) => call[0])).toEqual(
+      expect.arrayContaining(['frontals', 'lipFillers', 'acrylics']),
+    );
+    getTreatmentListings.mockImplementation(async () => []);
   });
 
   it('holds the sections back until its reads land, instead of showing them one at a time', async () => {

@@ -43,7 +43,7 @@ import { resolveClientLocation, savePhoneLocationChoice } from '../../services/c
 import { geocodeUkPlace } from '../../services/ukGeocode';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
-import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getFeaturedListings, getBookmarkedListings, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo, type DirectoryListingRow } from '../../services/databaseService';
+import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getFeaturedListings, getTreatmentListings, getBookmarkedListings, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo, type DirectoryListingRow, type HomeTreatment } from '../../services/databaseService';
 import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServiceWithProvider } from '../../types/database';
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
@@ -205,6 +205,16 @@ const DEFAULT_NEARBY_RADIUS_MILES = 10;
 // Longest Recommended waits for its personalised order before showing the
 // plain one. Ranking is a local read, normally done well inside this.
 const RECOMMENDED_RANK_WAIT_MS = 400;
+
+/** Home's treatment rows, in the order they show (owner's picks, 2026-12-21). */
+const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0] }[] = [
+  { treatment: 'frontals', titleKey: 'discover.home.frontals' },
+  { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers' },
+  { treatment: 'acrylics', titleKey: 'discover.home.acrylics' },
+];
+const EMPTY_TREATMENT_ROWS: Record<HomeTreatment, Provider[]> = { frontals: [], lipFillers: [], acrylics: [] };
+/** Cards one treatment row shows, picked at random from what it read. */
+const TREATMENT_ROW_SIZE = 15;
 
 const RoundProviderRail = React.memo(function RoundProviderRail({
   providers,
@@ -483,6 +493,7 @@ export default function HomeScreen() {
   // Listings picked for Home (is_featured on live), and the listings this
   // client has bookmarked, which join Your Providers.
   const [artistsToKnow,      setArtistsToKnow]      = useState<Provider[]>([]);
+  const [treatmentRows,      setTreatmentRows]      = useState<Record<HomeTreatment, Provider[]>>(EMPTY_TREATMENT_ROWS);
   const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
   // A new order for these three browse rails each time the client comes
   // back, applied only once Home is fully hidden so a card never jumps in
@@ -703,6 +714,24 @@ export default function HomeScreen() {
         const artistsRead = getFeaturedListings()
           .then(data => { if (!railsCancelled) setArtistsToKnow(shuffle(data.map(mapListingToCard))); })
           .catch(error => logger.warn('[Home] artists to know could not be read', error));
+        // The treatment rows (frontals, lip fillers, acrylics) are listings
+        // too, so like Artists to know they sit outside railReads and the
+        // snapshot. A row that fails to read just doesn't show.
+        const treatmentReads = Promise.all(HOME_TREATMENT_ROWS.map(row =>
+          getTreatmentListings(row.treatment)
+            .then(data => shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE))
+            .catch(error => {
+              logger.warn(`[Home] ${row.treatment} listings could not be read`, error);
+              return [] as Provider[];
+            }),
+        )).then(rows => {
+          if (railsCancelled) return;
+          setTreatmentRows({
+            frontals: rows[0] ?? [],
+            lipFillers: rows[1] ?? [],
+            acrylics: rows[2] ?? [],
+          });
+        });
         const railReads = await Promise.allSettled([
           getNewProviders(15).then(data => setNewProviders(settleRail(shuffle(data.map(mapDbProvider))))),
           getTopRatedProviders(15).then(data => setTopRated(settleRail(shuffle(data.map(mapDbProvider))))),
@@ -714,7 +743,7 @@ export default function HomeScreen() {
           // reshuffle whenever Home is covered — useReshuffleWhenHidden.)
           getTrendingProviders(15).then(data => setTrending(settleRail(shuffle(data.map(mapDbProvider))))),
         ]);
-        await artistsRead;
+        await Promise.all([artistsRead, treatmentReads]);
         if (railsCancelled) return;
         markHomePart('rails');
         // Save only after a launch where every list was read fresh. A failed
@@ -2022,6 +2051,17 @@ export default function HomeScreen() {
             </View>
             )}
 
+            {/* § config-driven — see src/config/homeSections.ts (id: 'artists-to-know') */}
+            {/* ARTISTS TO KNOW: picked listings, each marked Not on CERVICED yet */}
+            {homeReady && artistsToKnow.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
+                </View>
+                <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+              </View>
+            )}
+
             {/* § config-driven — see src/config/homeSections.ts (id: 'trending') */}
             {/* TRENDING THIS WEEK */}
             {homeReady && trending.length > 0 && (
@@ -2055,16 +2095,16 @@ export default function HomeScreen() {
               </View>
             )}
 
-            {/* § config-driven — see src/config/homeSections.ts (id: 'artists-to-know') */}
-            {/* ARTISTS TO KNOW: picked listings, each marked Not on CERVICED yet */}
-            {homeReady && artistsToKnow.length > 0 && (
-              <View style={styles.section}>
+            {/* § config-driven — see src/config/homeSections.ts (id: 'treatment-rows') */}
+            {/* FRONTALS / LIP FILLERS / ACRYLICS: listings whose menu offers it, each marked Not on CERVICED yet */}
+            {homeReady && HOME_TREATMENT_ROWS.map(row => treatmentRows[row.treatment].length > 0 && (
+              <View key={row.treatment} style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr(row.titleKey)}</Text>
                 </View>
-                <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+                <RoundProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
               </View>
-            )}
+            ))}
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'recently-viewed') */}
             {/* RECENTLY VIEWED */}
