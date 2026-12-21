@@ -806,9 +806,12 @@ export async function getFeaturedListings(
 
 /**
  * The treatments Home reads listings for (owner's picks, 2026-12-21): a row
- * each for the first three, and locMaintenance fills Male services.
+ * each, except locMaintenance, which fills Male services, and kids, which
+ * fills Kids services.
  */
-export type HomeTreatment = "frontals" | "lipFillers" | "acrylics" | "locMaintenance";
+export type HomeTreatment =
+  | "frontals" | "wigInstalls" | "knotless" | "naturalHair" | "lipFillers" | "acrylics"
+  | "lashExtensions" | "microblading" | "locMaintenance" | "kids";
 
 /**
  * What a listing's menu has to say for it to count as offering the
@@ -819,6 +822,14 @@ const HOME_TREATMENT_PHRASES: Record<HomeTreatment, string[][]> = {
   frontals: [["frontal"]],
   lipFillers: [["lip", "filler"]],
   acrylics: [["acrylic"]],
+  wigInstalls: [["wig", "install"]],
+  knotless: [["knotless"]],
+  naturalHair: [["natural", "hair"]],
+  lashExtensions: [["lash", "extension"], ["eyelash", "extension"]],
+  microblading: [["microblad"]],
+  // Not "girl" ("It Girl infill") or "junior" ("junior stylist"); see
+  // features/providers/listingMenuFacets.ts, which Search's Kids filter uses.
+  kids: [["kids"], ["child"], ["toddler"], ["boys"]],
   // Loc upkeep only: faux, soft, invisible and butterfly locs are mostly
   // women's protective styles, so plain "locs" would fill Male services with them.
   locMaintenance: [["retwist"], ["loc", "re", "twist"], ["starter", "loc"], ["interlock"], ["loc", "maintenance"]],
@@ -847,13 +858,8 @@ export async function getTreatmentListings(
   limit: number = TREATMENT_LISTING_LIMIT,
   random: () => number = Math.random,
 ): Promise<DirectoryListingRow[]> {
-  const { data: ids, error: idsError } = await supabase.rpc("listing_ids_matching_menu", {
-    p_phrases: HOME_TREATMENT_PHRASES[treatment],
-    p_price_min: null,
-    p_price_max: null,
-  });
-  if (idsError) throw idsError;
-  const sample = sampleIds((ids ?? []) as string[], TREATMENT_ID_SAMPLE, random);
+  const ids = await getTreatmentListingIds(treatment);
+  const sample = sampleIds(ids, TREATMENT_ID_SAMPLE, random);
   if (sample.length === 0) return [];
   const { data, error } = await supabase
     .from("providers")
@@ -864,6 +870,67 @@ export async function getTreatmentListings(
     .eq("is_active", true)
     .not("logo_url", "is", null)
     .limit(Math.min(Math.max(limit, 1), TREATMENT_LISTING_LIMIT));
+  if (error) throw error;
+  return (data ?? []) as DirectoryListingRow[];
+}
+
+/**
+ * How long a treatment's listing ids are kept. The menus are an import that
+ * changes only when it's re-run, and the matching read takes 1–2.5s over
+ * every service, so Home asking for ten rows on each visit would load the
+ * database for no new answer.
+ */
+const TREATMENT_IDS_TTL_MS = 6 * 60 * 60 * 1000;
+const treatmentIdsCache = new Map<HomeTreatment, { at: number; ids: Promise<string[]> }>();
+
+async function getTreatmentListingIds(treatment: HomeTreatment): Promise<string[]> {
+  const cached = treatmentIdsCache.get(treatment);
+  if (cached && Date.now() - cached.at < TREATMENT_IDS_TTL_MS) return cached.ids;
+  const ids = (async () => {
+    const { data, error } = await supabase.rpc("listing_ids_matching_menu", {
+      p_phrases: HOME_TREATMENT_PHRASES[treatment],
+      p_price_min: null,
+      p_price_max: null,
+    });
+    if (error) throw error;
+    return (data ?? []) as string[];
+  })();
+  treatmentIdsCache.set(treatment, { at: Date.now(), ids });
+  // A failed read isn't kept, so the next visit asks again.
+  ids.catch(() => treatmentIdsCache.delete(treatment));
+  return ids;
+}
+
+/** Most listings one area row reads, before Home keeps the ones in range. */
+export const AREA_LISTING_LIMIT = 200;
+
+/**
+ * Directory listings with a map point inside a box around a place, for
+ * Home's area row (owner, 2026-12-21: "east london providers"). Home then
+ * keeps the ones within the area's radius. Listing exception to the
+ * has_gone_live rule, scoped like getFeaturedListings; only listings with a
+ * logo.
+ */
+export async function getListingsNear(
+  latitude: number,
+  longitude: number,
+  radiusMiles: number,
+  limit: number = AREA_LISTING_LIMIT,
+): Promise<DirectoryListingRow[]> {
+  const latSpan = radiusMiles / 69;
+  const lngSpan = radiusMiles / (69 * Math.max(Math.cos((latitude * Math.PI) / 180), 0.1));
+  const { data, error } = await supabase
+    .from("providers")
+    .select(DIRECTORY_LISTING_SELECT)
+    .eq("is_claimed", false)
+    .eq("source", "scraped")
+    .eq("is_active", true)
+    .not("logo_url", "is", null)
+    .gte("latitude", latitude - latSpan)
+    .lte("latitude", latitude + latSpan)
+    .gte("longitude", longitude - lngSpan)
+    .lte("longitude", longitude + lngSpan)
+    .limit(Math.min(Math.max(limit, 1), AREA_LISTING_LIMIT));
   if (error) throw error;
   return (data ?? []) as DirectoryListingRow[];
 }

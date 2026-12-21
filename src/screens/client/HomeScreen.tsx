@@ -43,11 +43,12 @@ import { resolveClientLocation, savePhoneLocationChoice } from '../../services/c
 import { geocodeUkPlace } from '../../services/ukGeocode';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
-import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getFeaturedListings, getTreatmentListings, getBookmarkedListings, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo, type DirectoryListingRow, type HomeTreatment } from '../../services/databaseService';
+import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getFeaturedListings, getTreatmentListings, getListingsNear, getBookmarkedListings, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo, type DirectoryListingRow, type HomeTreatment } from '../../services/databaseService';
 import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServiceWithProvider } from '../../types/database';
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
+import { areaFor, isInArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
@@ -210,10 +211,18 @@ const RECOMMENDED_RANK_WAIT_MS = 400;
 /** Home's treatment rows, in the order they show (owner's picks, 2026-12-21). */
 const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0] }[] = [
   { treatment: 'frontals', titleKey: 'discover.home.frontals' },
+  { treatment: 'wigInstalls', titleKey: 'discover.home.wigInstalls' },
+  { treatment: 'knotless', titleKey: 'discover.home.knotless' },
+  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair' },
   { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers' },
   { treatment: 'acrylics', titleKey: 'discover.home.acrylics' },
+  { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions' },
+  { treatment: 'microblading', titleKey: 'discover.home.microblading' },
 ];
-const EMPTY_TREATMENT_ROWS: Record<HomeTreatment, Provider[]> = { frontals: [], lipFillers: [], acrylics: [], locMaintenance: [] };
+/** Every treatment Home reads: the rows above, plus the listings that fill
+ *  Male services (loc maintenance) and Kids services. */
+const HOME_TREATMENTS: readonly HomeTreatment[] = [...HOME_TREATMENT_ROWS.map(row => row.treatment), 'locMaintenance', 'kids'];
+const EMPTY_TREATMENT_ROWS = Object.fromEntries(HOME_TREATMENTS.map(t => [t, [] as Provider[]])) as Record<HomeTreatment, Provider[]>;
 /** Cards one treatment row shows, picked at random from what it read. */
 const TREATMENT_ROW_SIZE = 15;
 
@@ -495,6 +504,7 @@ export default function HomeScreen() {
   // client has bookmarked, which join Your Providers.
   const [artistsToKnow,      setArtistsToKnow]      = useState<Provider[]>([]);
   const [treatmentRows,      setTreatmentRows]      = useState<Record<HomeTreatment, Provider[]>>(EMPTY_TREATMENT_ROWS);
+  const [areaListings,       setAreaListings]       = useState<Provider[]>([]);
   const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
   // A new order for these three browse rails each time the client comes
   // back, applied only once Home is fully hidden so a card never jumps in
@@ -715,27 +725,21 @@ export default function HomeScreen() {
         const artistsRead = getFeaturedListings()
           .then(data => { if (!railsCancelled) setArtistsToKnow(shuffle(data.map(mapListingToCard))); })
           .catch(error => logger.warn('[Home] artists to know could not be read', error));
-        // The treatment rows (frontals, lip fillers, acrylics) are listings
-        // too, so like Artists to know they sit outside railReads and the
-        // snapshot. A row that fails to read just doesn't show.
-        // Male services gets the loc maintenance listings the same way
-        // (owner, 2026-12-21: no artist on CERVICED offers men's services yet).
-        const treatmentReads = Promise.all([...HOME_TREATMENT_ROWS, { treatment: 'locMaintenance' as const }].map(row =>
-          getTreatmentListings(row.treatment)
-            .then(data => shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE))
-            .catch(error => {
-              logger.warn(`[Home] ${row.treatment} listings could not be read`, error);
-              return [] as Provider[];
-            }),
-        )).then(rows => {
-          if (railsCancelled) return;
-          setTreatmentRows({
-            frontals: rows[0] ?? [],
-            lipFillers: rows[1] ?? [],
-            acrylics: rows[2] ?? [],
-            locMaintenance: rows[3] ?? [],
-          });
-        });
+        // The treatment rows (frontals, wig installs, ...) are listings too,
+        // so like Artists to know they sit outside railReads and the
+        // snapshot. A row that fails to read just doesn't show. Male and Kids
+        // services get their listings the same way (owner, 2026-12-21: no
+        // artist on CERVICED offers them yet). They sit below the fold, so
+        // the rails don't wait for them: each row comes in as it lands.
+        for (const treatment of HOME_TREATMENTS) {
+          getTreatmentListings(treatment)
+            .then(data => {
+              if (railsCancelled) return;
+              const cards = shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
+              setTreatmentRows(previous => ({ ...previous, [treatment]: cards }));
+            })
+            .catch(error => logger.warn(`[Home] ${treatment} listings could not be read`, error));
+        }
         const railReads = await Promise.allSettled([
           getNewProviders(15).then(data => setNewProviders(settleRail(shuffle(data.map(mapDbProvider))))),
           getTopRatedProviders(15).then(data => setTopRated(settleRail(shuffle(data.map(mapDbProvider))))),
@@ -747,7 +751,7 @@ export default function HomeScreen() {
           // reshuffle whenever Home is covered — useReshuffleWhenHidden.)
           getTrendingProviders(15).then(data => setTrending(settleRail(shuffle(data.map(mapDbProvider))))),
         ]);
-        await Promise.all([artistsRead, treatmentReads]);
+        await artistsRead;
         if (railsCancelled) return;
         markHomePart('rails');
         // Save only after a launch where every list was read fresh. A failed
@@ -1081,9 +1085,29 @@ export default function HomeScreen() {
   }, [providersData.maleProviders, treatmentRows.locMaintenance]);
 
   // Memoize kids providers display list to prevent unnecessary rerenders
+  // The client's own area (East London, Manchester...) and the listings on
+  // the map inside it, each marked Not on CERVICED yet (owner, 2026-12-21).
+  // Read again only when the client lands in a different area.
+  const homeArea = useMemo(() => areaFor(userCoords), [userCoords]);
+  useEffect(() => {
+    if (!homeArea) { setAreaListings([]); return; }
+    let cancelled = false;
+    getListingsNear(homeArea.latitude, homeArea.longitude, homeArea.radiusMiles)
+      .then(rows => {
+        if (cancelled) return;
+        setAreaListings(shuffle(rows.filter(row => isInArea(homeArea, row)).map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE));
+      })
+      .catch(error => {
+        logger.warn('[Home] area listings could not be read', error);
+        if (!cancelled) setAreaListings([]);
+      });
+    return () => { cancelled = true; };
+  }, [homeArea]);
+
+  // Artists on CERVICED first, then listings offering kids' services.
   const kidsProvidersDisplay = useMemo(() => {
-    return providersData.kidsProviders.slice(0, 15);
-  }, [providersData.kidsProviders]);
+    return [...providersData.kidsProviders, ...treatmentRows.kids].slice(0, 15);
+  }, [providersData.kidsProviders, treatmentRows.kids]);
 
   // Phase 5.2 — profile-aware POSITIONING for MALE and KIDS sections (not
   // visibility — a service tagged for an audience should stay discoverable
@@ -1096,12 +1120,12 @@ export default function HomeScreen() {
     return config?.showWhen?.(user, { ...providersData, maleProviders: maleProvidersDisplay }) ?? true;
   }, [user, providersData, maleProvidersDisplay]);
 
-  const hasKidsSectionData = providersData.kidsProviders.length > 0;
+  const hasKidsSectionData = kidsProvidersDisplay.length > 0;
   // § config-driven — see src/config/homeSections.ts (id: 'kids-services')
   const kidsSectionRelevant = useMemo(() => {
     const config = HOME_SECTIONS.find(s => s.id === 'kids-services');
-    return config?.showWhen?.(user, providersData) ?? true;
-  }, [user, providersData]);
+    return config?.showWhen?.(user, { ...providersData, kidsProviders: kidsProvidersDisplay }) ?? true;
+  }, [user, providersData, kidsProvidersDisplay]);
 
   const serviceProviders = useMemo(() => {
     if (!selectedService) return { left: [], right: [] };
@@ -1437,6 +1461,8 @@ export default function HomeScreen() {
                 onPress={() => navigateToProvider(provider)}
                 style={styles.gridCard}
                 blurStyle={styles.gridCardBlur}
+                subLine={provider.isListing ? tr('discover.notOnCerviced') : undefined}
+                wholeLogo={provider.isListing}
               />
             </View>
           ))}
@@ -2069,6 +2095,17 @@ export default function HomeScreen() {
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
                 </View>
                 <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+              </View>
+            )}
+
+            {/* § config-driven — see src/config/homeSections.ts (id: 'home-area') */}
+            {/* The client's own area, e.g. EAST LONDON: listings on the map inside it */}
+            {homeReady && homeArea && areaListings.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{homeArea.title}</Text>
+                </View>
+                <RoundProviderRail providers={areaListings} keyPrefix={homeArea.key} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
               </View>
             )}
 

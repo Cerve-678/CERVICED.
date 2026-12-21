@@ -66,6 +66,7 @@ jest.mock('../services/databaseService', () => ({
   getTrendingProviders: jest.fn(() => new Promise(() => {})),
   getFeaturedListings: jest.fn(async () => []),
   getTreatmentListings: jest.fn(async () => []),
+  getListingsNear: jest.fn(async () => []),
   getBookmarkedListings: jest.fn(async () => []),
   getDiscoverServices: jest.fn(() => new Promise(() => {})),
   getProviderIdsByServiceAudience: jest.fn(() => new Promise(() => {})),
@@ -132,6 +133,19 @@ describe('HomeScreen', () => {
     await waitFor(() => expect(screen.getByText('Retwist Room')).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByText('MALE SERVICES')).toBeTruthy();
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
+    getTreatmentListings.mockImplementation(async () => []);
+  });
+
+  it('fills Kids services with listings that offer kids\' services', async () => {
+    const { getTreatmentListings } = jest.requireMock('../services/databaseService');
+    getTreatmentListings.mockImplementation(async (treatment: string) => treatment === 'kids' ? [{
+      id: 'listing-4', display_name: 'Little Braids', service_category: 'HAIR', location_text: 'Ilford',
+      logo_url: 'https://example.com/k.png', custom_service_type: null, latitude: null, longitude: null, instagram: null,
+    }] : []);
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(screen.getByText('Little Braids')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('KIDS SERVICES')).toBeTruthy();
     getTreatmentListings.mockImplementation(async () => []);
   });
 

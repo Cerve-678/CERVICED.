@@ -40,6 +40,14 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     showWhen: (_u, data) => (data.artistsToKnow?.length ?? 0) > 0,
   },
   {
+    id: 'home-area',
+    title: 'EAST LONDON / NORTH LONDON / ... (the client\'s own area)',
+    // Listings on the map inside the area the client is in (owner,
+    // 2026-12-21); see src/features/home/homeAreas.ts. Hidden outside them.
+    dataKey: 'areaListings',
+    cardStyle: 'round',
+  },
+  {
     id: 'trending',
     title: 'TRENDING THIS WEEK',
     dataKey: 'trending',
@@ -100,7 +108,7 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
   },
   {
     id: 'treatment-rows',
-    title: 'FRONTALS / LIP FILLERS / ACRYLICS',
+    title: 'FRONTALS / WIG INSTALLS / KNOTLESS / NATURAL HAIR / LIP FILLERS / ACRYLICS / LASH EXTENSIONS / MICROBLADING',
     // One row per treatment: directory listings whose menu offers it, each
     // marked "Not on CERVICED yet" (owner's picks, 2026-12-21). See
     // HomeScreen.tsx's HOME_TREATMENT_ROWS; a row with nothing in it hides.
