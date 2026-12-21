@@ -60,19 +60,21 @@ describe('theme collections', () => {
     expect(base('olivepink')?.tokens.gradient[0]).toBe('#70794A');
     expect(base('chocolatesky')?.collection).toBe('board');
     expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
-    // Near the front of the board, so they show without swiping.
-    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(1, 4).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
+    // First on the board, so they show without swiping.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(0, 3).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
   });
 
-  it('adds Vanilla Dust first on the Palette Board, cream as the base', () => {
+  it('has Vanilla Dust in Atelier between Linen & Ink and Mushroom, cream as the base', () => {
     // Owner, 2026-12-20: #FFF1EB and #FFCADA, cream as the base; the pink
-    // deepened so it reads as small text.
+    // deepened so it reads as small text. Moved off the Palette Board to
+    // Atelier on 2026-12-21.
     const theme = PROVIDER_THEMES.find(t => t.key === 'vanilladust');
     expect(theme?.name).toBe('Vanilla Dust');
-    expect(theme?.collection).toBe('board');
+    expect(theme?.collection).toBe('atelier');
     expect(theme?.tokens.gradient[0]).toBe('#FFF1EB');
     expect(resolveProviderTheme('vanilladust').accent).toBe('#CB4D73');
-    expect(PROVIDER_THEMES.filter(t => t.collection === 'board')[0]?.key).toBe('vanilladust');
+    const atelier = PROVIDER_THEMES.filter(t => t.collection === 'atelier').map(t => t.key);
+    expect(atelier.slice(atelier.indexOf('linenink'), atelier.indexOf('linenink') + 3)).toEqual(['linenink', 'vanilladust', 'mushroom']);
   });
 
   it('no longer offers Lime & Plum, and draws a saved one as the default', () => {
@@ -167,11 +169,11 @@ describe('theme collections', () => {
   });
 
   it('keeps the palette-board and Quiet Luxury sets (2026-12-01) readable on their hero and content area', () => {
-    // With the three pairs of 2026-12-20, which sit in Statement and Atelier,
+    // With the three pairs of 2026-12-20 and Vanilla Dust, which sit in Statement and Atelier,
     // and the three after them, which stay on the board.
-    const added = ['marigoldblack', 'forestpink', 'creamteal'];
+    const added = ['marigoldblack', 'forestpink', 'creamteal', 'vanilladust'];
     const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(13);
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(12);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;

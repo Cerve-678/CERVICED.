@@ -509,11 +509,7 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
-  // 2026-12-20, owner: Vanilla Dust, #FFF1EB cream as the base with #FFCADA
-  // pink, first on the board. The pink is too pale for text (1.4:1 on the
-  // cards), so the accent is the same hue deepened to #CB4D73 (4.2:1).
-  { key: 'vanilladust', name: 'Vanilla Dust', get description() { return tr('providerProfile.ui.vanillaCreamWithADustyPink'); }, from: '#FFF1EB', to: '#FFF8F4', accent: '#CB4D73', suggestedSheet: 'blush', collection: 'board' },
-  // 2026-12-20, owner: periwinkle, olive and chocolate as the base, next on
+  // 2026-12-20, owner: periwinkle, olive and chocolate as the base, first on
   // the board so they show without swiping. The pink
   // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so
   // they hold 3:1 as small text on the cards and content area, which keeps
@@ -544,6 +540,11 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'oatmilk',       name: 'Oat Milk',          get description() { return tr('providerProfile.ui.toastedOatIntoSteamedMilkWith'); }, from: '#D8C6AF', to: '#EFE3D3', accent: '#7A5A43', suggestedSheet: 'ivory',    collection: 'atelier' },
   { key: 'cashmere',      name: 'Cashmere',          get description() { return tr('providerProfile.ui.warmGreigeIntoSoftCamelWith'); },      from: '#C9B2A3', to: '#E9DCD1', accent: '#8C5647', suggestedSheet: 'shell',    collection: 'atelier' },
   { key: 'linenink',      name: 'Linen & Ink',       get description() { return tr('providerProfile.ui.paleLinenWithANearBlack'); },                  from: '#E4DED3', to: '#F3EFE8', accent: '#23262E', suggestedSheet: 'beige',    collection: 'atelier' },
+  // 2026-12-20, owner: Vanilla Dust, #FFF1EB cream as the base with #FFCADA
+  // pink; first on the Palette Board, then moved here between Linen & Ink
+  // and Mushroom (2026-12-21). The pink is too pale for text (1.4:1 on the
+  // cards), so the accent is the same hue deepened to #CB4D73 (4.2:1).
+  { key: 'vanilladust',   name: 'Vanilla Dust',      get description() { return tr('providerProfile.ui.vanillaCreamWithADustyPink'); },        from: '#FFF1EB', to: '#FFF8F4', accent: '#CB4D73', suggestedSheet: 'blush',    collection: 'atelier' },
   { key: 'mushroom',      name: 'Mushroom',          get description() { return tr('providerProfile.ui.earthyTaupeIntoStoneWithA'); },         from: '#9C8F84', to: '#CFC5BA', accent: '#4A403A', suggestedSheet: 'oat',      collection: 'atelier' },
   { key: 'ivoryoxblood',   name: 'Ivory & Oxblood',  get description() { return tr('providerProfile.ui.warmIvoryWithARichOxblood'); },                 from: '#EDE3D9', to: '#F9F4EC', accent: '#772F3D', suggestedSheet: 'ivory',    collection: 'atelier' },
   { key: 'cocoacream',     name: 'Cocoa & Cream',    get description() { return tr('providerProfile.ui.deepCocoaAboveAWarmCream'); },           from: '#3C302D', to: '#6A514A', accent: '#79543B', suggestedSheet: 'ivory',    collection: 'atelier' },
