@@ -212,7 +212,7 @@ const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parame
   { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers' },
   { treatment: 'acrylics', titleKey: 'discover.home.acrylics' },
 ];
-const EMPTY_TREATMENT_ROWS: Record<HomeTreatment, Provider[]> = { frontals: [], lipFillers: [], acrylics: [] };
+const EMPTY_TREATMENT_ROWS: Record<HomeTreatment, Provider[]> = { frontals: [], lipFillers: [], acrylics: [], locMaintenance: [] };
 /** Cards one treatment row shows, picked at random from what it read. */
 const TREATMENT_ROW_SIZE = 15;
 
@@ -717,7 +717,9 @@ export default function HomeScreen() {
         // The treatment rows (frontals, lip fillers, acrylics) are listings
         // too, so like Artists to know they sit outside railReads and the
         // snapshot. A row that fails to read just doesn't show.
-        const treatmentReads = Promise.all(HOME_TREATMENT_ROWS.map(row =>
+        // Male services gets the loc maintenance listings the same way
+        // (owner, 2026-12-21: no artist on CERVICED offers men's services yet).
+        const treatmentReads = Promise.all([...HOME_TREATMENT_ROWS, { treatment: 'locMaintenance' as const }].map(row =>
           getTreatmentListings(row.treatment)
             .then(data => shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE))
             .catch(error => {
@@ -730,6 +732,7 @@ export default function HomeScreen() {
             frontals: rows[0] ?? [],
             lipFillers: rows[1] ?? [],
             acrylics: rows[2] ?? [],
+            locMaintenance: rows[3] ?? [],
           });
         });
         const railReads = await Promise.allSettled([
@@ -1070,9 +1073,11 @@ export default function HomeScreen() {
   // Memoize male providers display list to prevent unnecessary rerenders —
   // every row across the home screen caps at 15, so collapsed vs "View All"
   // is purely a layout difference (horizontal row vs grid) now, not a count one.
+  // Artists on CERVICED first, then listings offering loc maintenance, each
+  // marked Not on CERVICED yet.
   const maleProvidersDisplay = useMemo(() => {
-    return providersData.maleProviders.slice(0, 15);
-  }, [providersData.maleProviders]);
+    return [...providersData.maleProviders, ...treatmentRows.locMaintenance].slice(0, 15);
+  }, [providersData.maleProviders, treatmentRows.locMaintenance]);
 
   // Memoize kids providers display list to prevent unnecessary rerenders
   const kidsProvidersDisplay = useMemo(() => {
@@ -1083,12 +1088,12 @@ export default function HomeScreen() {
   // visibility — a service tagged for an audience should stay discoverable
   // by everyone, just deprioritized for viewers it isn't aimed at). See the
   // updated comment on homeSections.ts's showWhen for the full rationale.
-  const hasMaleSectionData = providersData.maleProviders.length > 0;
+  const hasMaleSectionData = maleProvidersDisplay.length > 0;
   // § config-driven — see src/config/homeSections.ts (id: 'male-services')
   const maleSectionRelevant = useMemo(() => {
     const config = HOME_SECTIONS.find(s => s.id === 'male-services');
-    return config?.showWhen?.(user, providersData) ?? true;
-  }, [user, providersData]);
+    return config?.showWhen?.(user, { ...providersData, maleProviders: maleProvidersDisplay }) ?? true;
+  }, [user, providersData, maleProvidersDisplay]);
 
   const hasKidsSectionData = providersData.kidsProviders.length > 0;
   // § config-driven — see src/config/homeSections.ts (id: 'kids-services')
@@ -1347,6 +1352,7 @@ export default function HomeScreen() {
                 onPress={() => navigateToProvider(provider)}
                 style={styles.gridCard}
                 blurStyle={styles.gridCardBlur}
+                subLine={provider.isListing ? tr('discover.notOnCerviced') : undefined}
               />
             </View>
           ))}
@@ -1363,6 +1369,7 @@ export default function HomeScreen() {
               key={`male-${provider.id}`}
               provider={provider}
               onPress={() => navigateToProvider(provider)}
+              subLine={provider.isListing ? tr('discover.notOnCerviced') : undefined}
               style={styles.brandCard}
               blurStyle={styles.brandCardBlur} logoSlot="small"
             />

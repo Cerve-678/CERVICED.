@@ -804,8 +804,11 @@ export async function getFeaturedListings(
   return (data ?? []) as DirectoryListingRow[];
 }
 
-/** The treatments Home has a row for (owner's picks, 2026-12-21). */
-export type HomeTreatment = "frontals" | "lipFillers" | "acrylics";
+/**
+ * The treatments Home reads listings for (owner's picks, 2026-12-21): a row
+ * each for the first three, and locMaintenance fills Male services.
+ */
+export type HomeTreatment = "frontals" | "lipFillers" | "acrylics" | "locMaintenance";
 
 /**
  * What a listing's menu has to say for it to count as offering the
@@ -816,6 +819,9 @@ const HOME_TREATMENT_PHRASES: Record<HomeTreatment, string[][]> = {
   frontals: [["frontal"]],
   lipFillers: [["lip", "filler"]],
   acrylics: [["acrylic"]],
+  // Loc upkeep only: faux, soft, invisible and butterfly locs are mostly
+  // women's protective styles, so plain "locs" would fill Male services with them.
+  locMaintenance: [["retwist"], ["loc", "re", "twist"], ["starter", "loc"], ["interlock"], ["loc", "maintenance"]],
 };
 
 /** Most listings one treatment row reads; Home shows a shuffled slice of them. */

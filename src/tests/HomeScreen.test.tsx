@@ -121,6 +121,20 @@ describe('HomeScreen', () => {
     getTreatmentListings.mockImplementation(async () => []);
   });
 
+  it('fills Male services with loc maintenance listings, marked Not on CERVICED yet', async () => {
+    const { getTreatmentListings } = jest.requireMock('../services/databaseService');
+    getTreatmentListings.mockImplementation(async (treatment: string) => treatment === 'locMaintenance' ? [{
+      id: 'listing-3', display_name: 'Retwist Room', service_category: 'HAIR', location_text: 'Brixton',
+      logo_url: 'https://example.com/r.png', custom_service_type: null, latitude: null, longitude: null, instagram: null,
+    }] : []);
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(screen.getByText('Retwist Room')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('MALE SERVICES')).toBeTruthy();
+    expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
+    getTreatmentListings.mockImplementation(async () => []);
+  });
+
   it('holds the sections back until its reads land, instead of showing them one at a time', async () => {
     render(<HomeScreen />);
     // The provider list has landed, but the rails and ranking haven't, so
