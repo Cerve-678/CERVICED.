@@ -6,7 +6,7 @@ import type { PublicProviderSummary } from "../../types/database";
 import { type CircleRow, groupCircleRows } from "../../features/social/presentation";
 import type { CircleByProvider, ContactMatch, FollowStatus, PeopleListKind, PersonListEntry, PersonSummary, ProviderSharing, SocialSettings, SocialSettingsUpdate } from "../../features/social/types";
 import { getSessionUser } from "./account";
-import { DEFAULT_PROVIDER_QUERY_LIMIT, PUBLIC_PROVIDER_SUMMARY_SELECT } from "./providers";
+import { DEFAULT_PROVIDER_QUERY_LIMIT, DIRECTORY_LISTING_SELECT, PUBLIC_PROVIDER_SUMMARY_SELECT, type DirectoryListingRow } from "./providers";
 import { fromJson } from "./json";
 
 // ─────────────────────────────────────────────────────────
@@ -27,6 +27,32 @@ export async function getBookmarkedProviders(): Promise<PublicProviderSummary[]>
   return (data ?? [])
     .map((row) => row.provider)
     .filter(Boolean) as unknown as PublicProviderSummary[];
+}
+
+/**
+ * The "Not on CERVICED yet" listings the current user has bookmarked, newest
+ * first. Kept apart from getBookmarkedProviders, which Becca and the saver
+ * counts read as live, bookable providers only.
+ *
+ * Listing exception to the has_gone_live rule: scoped like
+ * getDirectoryListings (`is_claimed = false`, `source = 'scraped'`,
+ * `is_active = true`). Once a listing is claimed and goes live, the same
+ * bookmark comes back through getBookmarkedProviders instead.
+ */
+export async function getBookmarkedListings(): Promise<DirectoryListingRow[]> {
+  const { data, error } = await supabase
+    .from("bookmarks")
+    .select(`provider: providers!inner (${DIRECTORY_LISTING_SELECT})`)
+    .eq("provider.is_claimed", false)
+    .eq("provider.source", "scraped")
+    .eq("provider.is_active", true)
+    .order("created_at", { ascending: false })
+    .limit(DEFAULT_PROVIDER_QUERY_LIMIT);
+
+  if (error) throw error;
+  return (data ?? [])
+    .map((row) => row.provider)
+    .filter(Boolean) as unknown as DirectoryListingRow[];
 }
 
 export const UUID_RE =

@@ -43,7 +43,7 @@ import { resolveClientLocation, savePhoneLocationChoice } from '../../services/c
 import { geocodeUkPlace } from '../../services/ukGeocode';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
-import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo } from '../../services/databaseService';
+import { getOwnProviderIds, getProviders, getActivePromotions, getNewProviders, getTopRatedProviders, getTrendingProviders, getFeaturedListings, getBookmarkedListings, getDiscoverServices, getProviderIdsByServiceAudience, getProvidersAvailability, prefetchProviderBySlug, type ProviderAvailabilityInfo, type DirectoryListingRow } from '../../services/databaseService';
 import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServiceWithProvider } from '../../types/database';
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
@@ -119,6 +119,28 @@ interface Provider {
   latitude: number | null;
   longitude: number | null;
   distanceKm?: number; // populated by nearbyProviders when the user's location is known
+  /** A "Not on CERVICED yet" listing, not a live provider: its card says so
+   *  and opens its listing page (by id; a listing has no live profile). */
+  isListing?: boolean;
+}
+
+/** A directory listing as a Home card: Artists to know, and listings a client
+ *  has bookmarked into Your Providers. */
+function mapListingToCard(row: DirectoryListingRow): Provider {
+  return {
+    id: row.id,
+    slug: row.id,
+    name: row.display_name,
+    service: row.service_category,
+    logo: row.logo_url ? { uri: row.logo_url } : null,
+    logoFraming: null,
+    rating: 0,
+    priceTier: null,
+    businessType: null,
+    latitude: row.latitude,
+    longitude: row.longitude,
+    isListing: true,
+  };
 }
 
 // Home should become useful as soon as its first rail is ready. The rest of
@@ -165,6 +187,7 @@ const ProviderRail = React.memo(function ProviderRail({
           style={cardStyle}
           blurStyle={blurStyle}
           logoSlot={logoSlot}
+          subLine={item.isListing ? tr('discover.notOnCerviced') : undefined}
         />
       )}
       showsHorizontalScrollIndicator={false}
@@ -218,7 +241,10 @@ const RoundProviderRail = React.memo(function RoundProviderRail({
             {item.logo?.uri ? <LogoCircle uri={item.logo.uri} framing={item.logoFraming} style={styles.roundCardImage} /> : null}
           </View>
           <Text style={[styles.roundCardName, { color: text }]} numberOfLines={1}>{item.name}</Text>
-          {sub && item.distanceKm != null ? (
+          {item.isListing && sub ? (
+            <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
+          ) : null}
+          {sub && !item.isListing && item.distanceKm != null ? (
             <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{formatMiles(item.distanceKm)}</Text>
           ) : null}
         </TouchableOpacity>
@@ -454,6 +480,10 @@ export default function HomeScreen() {
   const [topRated,        setTopRated]        = useState<Provider[]>([]);
   const [recentlyViewed,  setRecentlyViewed]  = useState<Provider[]>([]);
   const [trending,        setTrending]        = useState<Provider[]>([]);
+  // Listings picked for Home (is_featured on live), and the listings this
+  // client has bookmarked, which join Your Providers.
+  const [artistsToKnow,      setArtistsToKnow]      = useState<Provider[]>([]);
+  const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
   // A new order for these three browse rails each time the client comes
   // back, applied only once Home is fully hidden so a card never jumps in
   // view. See useReshuffleWhenHidden.
@@ -667,6 +697,12 @@ export default function HomeScreen() {
         // Provider-based secondary rails first. They do not compete with
         // the primary list, and keeping this group separate from service
         // discovery avoids another burst of joined services queries.
+        // Artists to know is read beside the rails so it arrives with them,
+        // but kept out of railReads: it isn't in the saved snapshot, so a
+        // failed read shouldn't stop the snapshot being saved.
+        const artistsRead = getFeaturedListings()
+          .then(data => { if (!railsCancelled) setArtistsToKnow(shuffle(data.map(mapListingToCard))); })
+          .catch(error => logger.warn('[Home] artists to know could not be read', error));
         const railReads = await Promise.allSettled([
           getNewProviders(15).then(data => setNewProviders(settleRail(shuffle(data.map(mapDbProvider))))),
           getTopRatedProviders(15).then(data => setTopRated(settleRail(shuffle(data.map(mapDbProvider))))),
@@ -678,6 +714,7 @@ export default function HomeScreen() {
           // reshuffle whenever Home is covered — useReshuffleWhenHidden.)
           getTrendingProviders(15).then(data => setTrending(settleRail(shuffle(data.map(mapDbProvider))))),
         ]);
+        await artistsRead;
         if (railsCancelled) return;
         markHomePart('rails');
         // Save only after a launch where every list was read fresh. A failed
@@ -775,6 +812,20 @@ export default function HomeScreen() {
     return () => { locationRunCancelled = true; };
   }, [user?.id, accountArea]);
 
+  // The listings this client has bookmarked. Read again when the bookmarks
+  // change, since one saved on a listing page isn't among the cards Home has.
+  useEffect(() => {
+    if (!user?.id) {
+      setBookmarkedListings([]);
+      return;
+    }
+    let cancelled = false;
+    getBookmarkedListings()
+      .then(rows => { if (!cancelled) setBookmarkedListings(rows.map(mapListingToCard)); })
+      .catch(error => logger.warn('[Home] bookmarked listings could not be read', error));
+    return () => { cancelled = true; };
+  }, [user?.id, bookmarkedIds]);
+
   // Update provider data whenever bookmarkedIds or liveProviders changes
   useEffect(() => {
     let cancelled = false;
@@ -782,6 +833,9 @@ export default function HomeScreen() {
       try {
         // Get bookmarked providers from store — cross-reference against live providers
         const bookmarkedProviders = liveProviders.filter(p => bookmarkedIds.includes(p.id));
+        // Bookmarked listings follow the live providers; filtered by the
+        // store's ids so taking a bookmark off shows at once.
+        const savedListings = bookmarkedListings.filter(p => bookmarkedIds.includes(p.id));
 
         const yourProviderIds = new Set(bookmarkedProviders.map(p => p.id));
         const defaultRecommended = recommendationCandidates.filter(p => !yourProviderIds.has(p.id));
@@ -795,7 +849,7 @@ export default function HomeScreen() {
         // plain order is used after RECOMMENDED_RANK_WAIT_MS.
         setProvidersData(previous => ({
           ...previous,
-          yourProviders: bookmarkedProviders.length > 0 ? bookmarkedProviders : [],
+          yourProviders: [...bookmarkedProviders, ...savedListings],
           // Bookmarking or un-bookmarking moves a provider out of or back into
           // Recommended now, not after ranking.
           recommended: previous.recommended.length > 0
@@ -859,7 +913,7 @@ export default function HomeScreen() {
 
     updateProviderData();
     return () => { cancelled = true; };
-  }, [bookmarkedIds, liveProviders, recommendationCandidates, maleServiceProviderIds, kidsServiceProviderIds, markHomePart]); // React to bookmark changes, live data updates, and audience-tagged services resolving
+  }, [bookmarkedIds, bookmarkedListings, liveProviders, recommendationCandidates, maleServiceProviderIds, kidsServiceProviderIds, markHomePart]); // React to bookmark changes, live data updates, and audience-tagged services resolving
 
   // One batched, server-side slot calculation for Home. It uses the exact
   // schedule, notice, duration, buffer and live-booking rules used by Search.
@@ -1116,6 +1170,12 @@ export default function HomeScreen() {
       // Haptic feedback
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
+      // A listing opens its listing page by id, and has no live profile to
+      // prefetch (the same as Search's listing cards).
+      if (provider.isListing) {
+        navigation.navigate('ProviderProfile', { providerId: provider.id, source: 'home' });
+        return;
+      }
       // The 'view' interaction is tracked once, by ProviderProfileScreen itself
       // on load — tracking it again here double-counted every visit.
       prefetchProviderBySlug(provider.slug);
@@ -1992,6 +2052,17 @@ export default function HomeScreen() {
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.topRated')}</Text>
                 </View>
                 <ProviderRail providers={topRated} keyPrefix="toprated" onProviderPress={navigateToProvider} cardStyle={styles.providerCard} blurStyle={styles.providerBlur} logoSlot="large" />
+              </View>
+            )}
+
+            {/* § config-driven — see src/config/homeSections.ts (id: 'artists-to-know') */}
+            {/* ARTISTS TO KNOW: picked listings, each marked Not on CERVICED yet */}
+            {homeReady && artistsToKnow.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
+                </View>
+                <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
               </View>
             )}
 

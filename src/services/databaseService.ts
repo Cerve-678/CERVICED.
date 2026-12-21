@@ -73,6 +73,7 @@ export {
   getDirectoryListings,
   getListingIdsMatchingMenu,
   getDirectoryListingDetail,
+  getFeaturedListings,
   getListingMenu,
   getListingDetails,
   logSearchEvent,
@@ -212,6 +213,7 @@ export type {
 } from "./database/services";
 export {
   getBookmarkedProviders,
+  getBookmarkedListings,
   addBookmark,
   removeBookmark,
   isProviderBookmarked,

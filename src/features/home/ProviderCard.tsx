@@ -16,10 +16,13 @@ interface ProviderCardProps {
    *  (brandCardBlur) or large (providerBlur) Home card. Cards of any other
    *  shape fill and centre the logo. */
   logoSlot?: LogoCardSlot;
+  /** The line under the name, in place of the service ("Not on CERVICED yet"
+   *  on a listing). */
+  subLine?: string | undefined;
 }
 
 /** Compact provider card used by every Home discovery section. */
-export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot }) => {
+export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot, subLine }) => {
   const { palette: P } = useTheme();
   // The framing a provider set for this card shape in Info Reg. Without it
   // the logo fills the card, exactly as before framing existed.
@@ -46,7 +49,7 @@ export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style,
         />
       </View>
       <Text style={[styles.providerCardName, { color: P.text }]} numberOfLines={1}>{provider.name}</Text>
-      <Text style={[styles.providerCardSub, { color: P.sub }]} numberOfLines={1}>{provider.service}</Text>
+      <Text style={[styles.providerCardSub, { color: P.sub }]} numberOfLines={1}>{subLine ?? provider.service}</Text>
     </TouchableOpacity>
   );
 });
