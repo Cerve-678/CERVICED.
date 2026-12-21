@@ -40,12 +40,12 @@ Curated: [[Address Release]] · **189 files**
 - … +159 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **333 files**
+Curated: [[Availability & Slots]] · **336 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
 - `src/screens/provider/AddBookingScreen.tsx` _(156)_
-- `src/screens/client/SearchScreen.tsx` _(115)_
+- `src/screens/client/SearchScreen.tsx` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
 - `src/screens/provider/InfoRegScreen.tsx` _(100)_
 - `src/services/becca/capabilities/client.ts` _(97)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **333 files**
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
-- … +303 more
+- … +306 more
 
 ## Payments
-Curated: [[Payments]] · **299 files**
+Curated: [[Payments]] · **301 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,20 +105,20 @@ Curated: [[Payments]] · **299 files**
 - `src/features/cart/pricing.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
-- … +269 more
+- … +271 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **591 files**
+Curated: [[Booking Flow]] · **594 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(668)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(626)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(630)_
 - `src/screens/client/CartScreen.tsx` _(584)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
-- `src/types/supabase.ts` _(312)_
+- `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
-- `src/services/becca/capabilities/provider.ts` _(255)_
+- `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/database/bookings.ts` _(234)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
@@ -128,18 +128,18 @@ Curated: [[Booking Flow]] · **591 files**
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(153)_
-- `src/services/becca/engine.ts` _(148)_
+- `src/services/becca/engine.ts` _(152)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(142)_
 - `supabase/waitlist_holds.sql` _(134)_
+- `src/services/database/services.ts` _(127)_
 - `src/web/WebPaymentStep.tsx` _(126)_
 - `src/features/cart/StripePaymentSheet.tsx` _(125)_
 - `supabase/phase1_schema.sql` _(125)_
-- `src/services/database/services.ts` _(124)_
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +561 more
+- … +564 more
 
 ## Notifications
 Curated: [[Notifications]] · **278 files**
@@ -176,7 +176,7 @@ Curated: [[Notifications]] · **278 files**
 - … +248 more
 
 ## Provider onboarding
-Curated: [[Provider Onboarding & Go-Live]] · **138 files**
+Curated: [[Provider Onboarding & Go-Live]] · **139 files**
 - `src/features/providers/goLiveStatus.ts` _(89)_
 - `src/screens/provider/ProviderMyProfileScreen.tsx` _(55)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
@@ -207,10 +207,10 @@ Curated: [[Provider Onboarding & Go-Live]] · **138 files**
 - `src/services/becca/capabilities/client.ts` _(7)_
 - `src/services/database/bookings.ts` _(7)_
 - `src/services/database/notifications.ts` _(6)_
-- … +108 more
+- … +109 more
 
 ## Waitlist
-Curated: [[Booking Flow]] · **134 files**
+Curated: [[Booking Flow]] · **136 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(274)_
 - `src/screens/client/BookingsScreen.tsx` _(189)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
@@ -226,8 +226,8 @@ Curated: [[Booking Flow]] · **134 files**
 - `src/i18n/catalogs/es/providerBookings.ts` _(36)_
 - `src/i18n/catalogs/fr/providerBookings.ts` _(36)_
 - `src/i18n/catalogs/pl/providerBookings.ts` _(36)_
+- `src/services/becca/capabilities/provider.ts` _(36)_
 - `src/features/bookings/WaitlistTicket.tsx` _(35)_
-- `src/services/becca/capabilities/provider.ts` _(35)_
 - `supabase/fix_waitlist_selection_method_hook.sql` _(35)_
 - `supabase/waitlist_automation_settings.sql` _(32)_
 - `src/i18n/catalogs/de/clientBooking.ts` _(31)_
@@ -241,7 +241,7 @@ Curated: [[Booking Flow]] · **134 files**
 - `supabase/waitlist_schema.sql` _(20)_
 - `src/features/bookings/useWaitlistHoldActions.ts` _(19)_
 - `supabase/booking_flow_fixes.sql` _(19)_
-- … +104 more
+- … +106 more
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **333 files**
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **301 files**
 - … +271 more
 
 ## Becca / AI
-Curated: [[Services]] · **107 files**
+Curated: [[Services]] · **109 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(68)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -325,8 +325,8 @@ Curated: [[Services]] · **107 files**
 - `src/services/becca/types.ts` _(43)_
 - `src/navigation/provider/tabs/ProviderBeccaNavigator.tsx` _(40)_
 - `src/services/database/becca.ts` _(39)_
+- `src/navigation/types.ts` _(28)_
 - `src/services/beccaStorageService.ts` _(28)_
-- `src/navigation/types.ts` _(24)_
 - `src/services/becca/smallTalk.ts` _(24)_
 - `src/screens/provider/LinkOnlyHomeScreen.tsx` _(22)_
 - `src/navigation/client/tabs/BeccaNavigator.tsx` _(21)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **107 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- … +77 more
+- … +79 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **153 files**

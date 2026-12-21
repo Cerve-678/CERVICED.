@@ -73,7 +73,8 @@ describe('client screen performance contracts', () => {
     );
 
     expect(inputHandler).not.toContain('trackSearch');
-    expect(source).toContain('userLearningService.trackSearch(q, catCode)');
+    expect(source).toContain('userLearningService.trackSearch(query,category)');
+    expect(source).toMatch(/setTimeout\(\(\)=>\{[^]*?trackSearch\(query,category\)[^]*?},650\)/);
     expect(source).toContain('const ProviderCard = memo');
     expect(source).toContain('initialNumToRender={6}');
     expect(source).toContain('maxToRenderPerBatch={6}');

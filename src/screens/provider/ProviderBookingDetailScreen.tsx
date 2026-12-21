@@ -84,6 +84,7 @@ import {
   ProviderInfoPackRow,
   ProviderAddressPolicy,
   getProviderBookingTip,
+  getManualBookingCollection,
 } from '../../services/databaseService';
 import { formatTipAmount, providerTipNote, type ProviderBookingTip } from '../../features/provider-bookings/tipPresentation';
 import type { DbBooking, DbBookingRescheduleRequest } from '../../types/database';
@@ -198,6 +199,15 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
   // can only be judged "no longer open" once we know there's genuinely no open
   // request — before that, dbReschedule is null simply because it's loading.
   const [rescheduleLookup, setRescheduleLookup] = useState<'loading' | 'done' | 'failed'>('loading');
+  const [collection, setCollection] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setCollection(null);
+    if (bookingId) void getManualBookingCollection(bookingId)
+      .then(value => { if (active) setCollection(value); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [bookingId]);
   // `status` is a MAPPED BookingStatus, never a raw DB string — it is merged
   // straight into booking.status, which the screen compares against
   // BookingStatus members. Typed as such so a raw 'confirmed' can't slip in.
@@ -2115,7 +2125,12 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                     distinguishes "nothing paid through the app yet" (a
                     manual booking) from "a genuine remaining balance after a
                     real deposit" so the two don't read the same. */}
-                {(booking.remainingBalance ?? 0) > 0 && (
+                {collection && (
+                  <Row label="Collection at booking (your record)"
+                    value={collection === 'full' ? 'Paid in full' : collection === 'partial' ? 'Part paid' : 'Not collected'}
+                    textColor={P.text} divColor={rowDiv} />
+                )}
+                {(!collection || collection === 'none') && (booking.remainingBalance ?? 0) > 0 && (
                   <Row
                     label={(booking.amountPaid ?? 0) > 0 ? tr('providerBookings.detail.payment.balanceDue') : tr('providerBookings.detail.payment.collectInPerson')}
                     value={`£${(booking.remainingBalance ?? 0).toFixed(2)}`}

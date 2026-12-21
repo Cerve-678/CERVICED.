@@ -488,6 +488,7 @@ export interface ConversationContext {
   /** Entities resolved on the previous turn, available for reuse. */
   entities: EntityBag;
   /** What Becca answered last, so "the first one" knows what list it means. */
+  manualBooking?: import("./manualBooking").ManualBookingDraft;
   lastCapabilityId?: string;
   /** Provider setting just located, for "how do I change this?" follow-ups. */
   lastNavigationAsk?: string;

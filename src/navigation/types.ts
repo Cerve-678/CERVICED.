@@ -125,7 +125,7 @@ export type ProviderBeccaStackParamList = {
   // Mirrors how the client BeccaNavigator already owns its own destinations.
   ProviderSchedule: undefined;
   Scheduling: undefined;
-  AddBooking: undefined;
+  AddBooking: import("../services/becca/manualBooking").ManualBookingDraft | undefined;
   Clientele: undefined;
   ProviderInbox:
     | { initialFilter?: "enquiries" | "messages" | "unread" }
@@ -268,7 +268,7 @@ export type ProviderHomeStackParamList = {
   BeccaStack: NavigatorScreenParams<ProviderBeccaStackParamList> | undefined;
   ProviderSchedule: undefined;
   BookingHistory: { initialTab?: 'history' | 'todo' } | undefined;
-  AddBooking: undefined;
+  AddBooking: import("../services/becca/manualBooking").ManualBookingDraft | undefined;
   // Reachable from the Calendar tab's profile quick-actions. Registered here
   // (as well as on the Profile stack) so those actions PUSH instead of jumping
   // to the Profile tab root — a cross-tab jump left these at the root of a
@@ -371,7 +371,7 @@ export type ProviderServicesStackParamList = {
   Communications: undefined;
   // Pushed from the dashboard's saved-by-clients tile, same reasoning.
   Analytics: undefined;
-  AddBooking: undefined;
+  AddBooking: import("../services/becca/manualBooking").ManualBookingDraft | undefined;
 };
 
 // Provider Account Stack (settings for provider users)
@@ -397,7 +397,7 @@ export type ProviderAccountStackParamList = {
   InfoPacks: undefined;
   Clientele: undefined;
   ProviderSchedule: undefined;
-  AddBooking: undefined;
+  AddBooking: import("../services/becca/manualBooking").ManualBookingDraft | undefined;
   BookingDetail: { bookingId: string; booking?: any; groupSiblings?: any[] };
   ProviderIntakeForm:
     | {

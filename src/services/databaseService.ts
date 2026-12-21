@@ -178,6 +178,7 @@ export {
   getMyPromotionManagerCore,
   prepareCheckout,
   cancelCheckout,
+  getManualBookingCollection,
   providerCreateManualBooking,
   providerAddNewClientBooking,
   markScheduledNotifSent,
@@ -773,3 +774,7 @@ export type {
   AdminCreatedAccount,
   ProviderRefundState,
 } from "./database/adminMoney";
+
+export { addClientContact, getUnbookedContacts, removeClientContact, type ClientContact } from "./database/clientContacts";
+
+export { discoverBusinesses, recordDiscoveryAction, type DiscoveryHit } from './database/discovery';

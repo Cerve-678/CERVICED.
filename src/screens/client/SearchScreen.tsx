@@ -36,8 +36,11 @@ import TabIcon from '../../components/TabIcon';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
-import { forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
-import type { DirectoryListingRow, FacetService, ProviderAvailabilityStatus, ServiceSearchResult } from '../../services/databaseService';
+import { cleanSearch, discoveryIntent, inBounds, placeSuggestions, searchableHistory, type SearchBounds } from '../../features/providers/discovery';
+import { constrainDiscovery } from '../../features/providers/discoveryConstraints';
+import { useSearchHistory } from '../../features/providers/useSearchHistory';
+import { SearchChoices, SearchMap, type Suggestion } from '../../features/providers/SearchTools';
+import { discoverBusinesses, type DiscoveryHit, type DirectoryListingRow, type FacetService, type ProviderAvailabilityStatus, type ServiceSearchResult, forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
 import { formatDurationMinutes } from '../../utils/dateUtils';
 import type { PublicProviderSummary, BusinessType } from '../../types/database';
 import { BUSINESS_TYPE_OPTS, SPECIALTIES_MAP, ALL_SPECIALTIES } from '../../features/business-details/options';
@@ -50,7 +53,7 @@ import { SpecialityMultiSelect } from '../../components/SpecialityMultiSelect';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
 import { businessMatch, directoryIntent, matchDirectory, nearBusinessNames, searchSuggestions } from '../../features/providers/directorySearch';
-import { parseSearchQuery, profileSearchText } from '../../utils/searchQuery';
+import { parseSearchQuery } from '../../utils/searchQuery';
 import { filtersAllowDirectoryListings, listingLocationRank, mergeSearchListings, listingMatchScore, listingMenuPhrases, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
 import { ListingLogo } from '../../components/ListingLogo';
@@ -104,6 +107,7 @@ interface ProviderCardData {
   listingCategory: string | null;
   listingInstagram?: string | null;
   listingRelevance?: number;
+  discoveryHit?: DiscoveryHit | undefined;
   /** What the Speciality filter matches a listing against: every
    *  speciality read from its service type (the card shows the first few)
    *  plus the app's name for any worded differently. Empty for providers,
@@ -372,7 +376,7 @@ function mapListingToCardData(l: DirectoryListingRow): ProviderCardData {
 // `nearNames` reads the same rows for the businesses a misspelt name may mean.
 function useListingSearch() {
   const cache = useRef<{ category: string | undefined; until: number; rows: Promise<DirectoryListingRow[]> } | null>(null);
-  const loadListingCards = useCallback(async (query: string, category?: string, refresh = false): Promise<ProviderCardData[]> => {
+  const loadListingCards = useCallback(async (query: string, index: ReturnType<typeof discoverBusinesses>, category?: string, refresh = false): Promise<ProviderCardData[]> => {
     const intent = directoryIntent(query);
     if (refresh || !cache.current || cache.current.category !== category || cache.current.until < Date.now()) {
       cache.current = { category, until: Date.now() + 60000, rows: getDirectoryListings('', category) };
@@ -380,7 +384,7 @@ function useListingSearch() {
     const current = cache.current;
     const ceiling = intent.parsed.maxPrice;
     try {
-      const [rows, ids] = await Promise.all([
+      const [rows, ids, {hits}] = await Promise.all([
         current.rows,
         intent.phrases.length || ceiling
           ? getListingIdsMatchingMenu(intent.phrases, ceiling ? { min: 0, max: ceiling } : null)
@@ -389,11 +393,17 @@ function useListingSearch() {
               return new Set<string>();
             })
           : new Set<string>(),
+        index,
       ]);
       if (!query) return rows.map(mapListingToCardData);
-      return matchDirectory(rows, intent, ids, category).map(({ row, relevance }) => ({
-        ...mapListingToCardData(row), listingRelevance: relevance,
-      }));
+      const matches = new Map(matchDirectory(rows, intent, ids, category).map(m=>[m.row.id,m.relevance]));
+      return rows.flatMap(row => {
+        const hit = hits.get(row.id);
+        const score = matches.get(row.id);
+        if (!hit && score == null) return [];
+        return [{ ...mapListingToCardData(row), discoveryHit:hit,
+          listingRelevance: Math.max(score ?? 0, hit?.match_kind === 'alias' ? 55 : hit ? 40 : 0) }];
+      });
     } catch (error) {
       if (cache.current === current) cache.current = null;
       logger.error('[Search] directory listings failed to load:', error);
@@ -455,7 +465,12 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
           </View>
 
           <View style={styles.specialtiesSlot}>
-            {provider.isListing && provider.listingInstagram && !provider.specialties.length ? (
+            {provider.discoveryHit?.match_label ? (
+              <Text style={[styles.specialtiesText,{color:P.sub}]} numberOfLines={2}>
+                {provider.discoveryHit.match_kind==='alias' ? 'Also known as ' : ''}{provider.discoveryHit.match_label}
+                {provider.discoveryHit.amount != null ? ' · from £'+provider.discoveryHit.amount : ''}
+              </Text>
+            ) : provider.isListing && provider.listingInstagram ? (
               <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={1}>
                 @{provider.listingInstagram.replace(/^@/, '')}
               </Text>
@@ -673,7 +688,13 @@ export default function SearchScreen({ navigation, route }: Props) {
   // scoped fetch landed a beat later, which is what caused badges (and the
   // whole grid) to visibly wipe and re-pop when Search was opened with a
   // query already in hand (e.g. from Home's search bar).
-  const [searchQuery, setSearchQuery]     = useState(() => profileSearchText(route?.params?.initialQuery ?? ''));
+  const [searchQuery, setSearchQuery]     = useState(() => cleanSearch(route?.params?.initialQuery ?? ''));
+  const { history, remember, clear } = useSearchHistory(user?.id);
+  const [showMap,setShowMap] = useState(false);
+  const [area,setArea] = useState<SearchBounds|null>(null);
+  const [within,setWithin] = useState('');
+  const [refining,setRefining] = useState(false);
+  const [searchNote,setSearchNote] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const { loadListingCards, nearNames } = useListingSearch();
   // Kept with the search they were worked out for, so they never sit under
@@ -833,7 +854,7 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   // Route param search query
   React.useEffect(() => {
-    if (route?.params?.initialQuery) setSearchQuery(profileSearchText(route.params.initialQuery));
+    if (route?.params?.initialQuery) setSearchQuery(cleanSearch(route.params.initialQuery));
   }, [route?.params?.initialQuery]);
 
   // A mounted Search route can receive new params (for example, tapping a
@@ -872,6 +893,36 @@ export default function SearchScreen({ navigation, route }: Props) {
     return () => { cancelled = true; };
   }, [accountArea]));
 
+  const loadResults = useCallback(async (q:string, catCode:string|undefined, requestId:number, refresh=false) => {
+    const intent = discoveryIntent(q);
+    const index = discoverBusinesses(intent,catCode);
+    const [result, listings, extra] = await Promise.all([
+      intent.link ? {providers:[],services:[],correctedQuery:null} : searchProvidersAndServices(intent.query,catCode),
+      loadListingCards(intent.query,index,catCode,refresh), index,
+    ]);
+    const unique = new Map([...result.providers,...extra.providers].map(p=>[p.id,p]));
+    const affordable=new Set(result.services.filter(s=>s.price!=null && s.price <= (intent.ceiling ?? Infinity)).map(s=>s.providerId));
+    if(intent.ceiling) for(const id of unique.keys()) if(!affordable.has(id) && !extra.hits.has(id)) unique.delete(id);
+    const live = [...unique.values()].map(p=>({...mapDbToCardData(p),discoveryHit:extra.hits.get(p.id)}));
+    const all = [...live,...listings].filter(card=>!intent.link || extra.hits.has(card.providerId));
+    const {matched,services,note} = await constrainDiscovery(intent,all,result.services,
+      ()=>requestId===providerRequestIdRef.current);
+    if (requestId!==providerRequestIdRef.current) return;
+    setSearchNote(note);
+    setProviderData(matched.filter(c=>!c.isListing));
+    setListingData(matched.filter(c=>c.isListing));
+    setServiceResults(services);
+    setCorrectedQuery(intent.link ? null : result.correctedQuery);
+    setNearNameMatches(null);
+    const {serviceText} = parseSearchQuery(intent.query);
+    const named = matched.some(c=>[c.name,c.listingInstagram].some(name=>name && businessMatch(name,serviceText)));
+    if (serviceText && !named && !result.correctedQuery && !intent.link) {
+      nearNames(intent.query,catCode)
+        .then(names=>{if(requestId===providerRequestIdRef.current) setNearNameMatches({query:q,names});})
+        .catch(error=>logger.error('[Search] near names failed:',error));
+    }
+  },[loadListingCards,mapDbToCardData,nearNames]);
+
   // Debounced server search — fires when query or category changes. Also
   // covers the initial mount fetch (no query yet) — selectedFilter is
   // already resolved from the route param above, so this single effect is
@@ -885,41 +936,14 @@ export default function SearchScreen({ navigation, route }: Props) {
     const requestId = ++providerRequestIdRef.current;
     setProvidersLoading(true);
     setProvidersError(null);
+    setSearchNote('');
     setRefreshing(false);
     const run = async () => {
       setProvidersLoading(true);
       setProvidersError(null);
       try {
         const q = searchQuery.trim();
-        const [result, listings] = await Promise.all([
-          searchProvidersAndServices(q, catCode),
-          loadListingCards(q, catCode),
-        ]);
-        if (requestId !== providerRequestIdRef.current) return;
-        setProviderData(result.providers.map(mapDbToCardData));
-        setServiceResults(result.services);
-        setCorrectedQuery(result.correctedQuery);
-        setListingData(listings);
-        const { serviceText } = parseSearchQuery(q);
-        const named = [...result.providers.map(p => [p.display_name, p.instagram]), ...listings.map(l => [l.name, l.listingInstagram])]
-          .some(names => names.some(name => name && businessMatch(name, serviceText)));
-        if (serviceText && !named && !result.correctedQuery) {
-          nearNames(q, catCode)
-            .then(names => { if (requestId === providerRequestIdRef.current) setNearNameMatches({ query: q, names }); })
-            .catch(error => logger.error('[Search] near names failed:', error));
-        }
-        if (q) {
-          // Zero-result searches are valuable learning signals too.
-          logSearchEvent({
-            query: q,
-            resultsCount: result.providers.length + listings.length,
-            ...(catCode && { categoryFilter: catCode }),
-            ...(user?.id && { userId: user.id }),
-          });
-          void userLearningService.trackSearch(q, catCode).catch((error) =>
-            logger.error('[Search] trackSearch failed:', error),
-          );
-        }
+        await loadResults(q,catCode,requestId);
       } catch (err) {
         if (requestId !== providerRequestIdRef.current) return;
         logger.error('[Search] search failed:', err);
@@ -945,7 +969,7 @@ export default function SearchScreen({ navigation, route }: Props) {
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       ++requestIds.current;
     };
-  }, [searchQuery, selectedFilter, loadListingCards, nearNames, mapDbToCardData, user?.id]);
+  }, [searchQuery, selectedFilter, loadResults]);
 
   // Distance is derived separately from the raw fetch, since it depends on
   // userCoords resolving (async, and possibly after providerData already
@@ -1424,10 +1448,13 @@ export default function SearchScreen({ navigation, route }: Props) {
       list.sort((a, b) => (a.distanceMiles ?? Infinity) - (b.distanceMiles ?? Infinity));
     }
 
-    if (!filtersAllowDirectoryListings(activeFilters)) return list;
-    return mergeSearchListings(list, visibleListings, activeFilters.sortBy === 'recommended' ? listingTerms : null,
-      new Set(serviceResults.map(service => service.providerId)));
-  }, [providersWithSpecialties, visibleListings, listingTerms, serviceResults, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
+    const merged=mergeSearchListings(list, filtersAllowDirectoryListings(activeFilters) ? visibleListings : [],
+      activeFilters.sortBy === 'recommended' ? listingTerms : null, new Set(serviceResults.map(service => service.providerId)));
+    const needle=normalizeTerm(within);
+    return merged.filter(p=>(!area || inBounds(p,area)) && (!needle ||
+      normalizeTerm([p.name,p.listingInstagram,p.location,p.service,...p.specialties,p.discoveryHit?.match_label,
+        ...serviceResults.filter(s=>s.providerId===p.providerId).map(s=>s.name)].join(' ')).includes(needle)));
+  }, [area, within, providersWithSpecialties, visibleListings, listingTerms, serviceResults, activeFilters, availabilityLoading, serviceCriteria, serviceMatchByProviderId, hairTypeMatchIds, specialityMatchIds]);
 
   // "In search" on a link-only provider's Analytics. Counted once per provider
   // per search (query + category), and only once the result set has settled —
@@ -1435,6 +1462,21 @@ export default function SearchScreen({ navigation, route }: Props) {
   // not count again. The server also counts each viewer once a day.
   const countedAppearancesRef = useRef<{ searchKey: string; ids: Set<string> }>({ searchKey: '', ids: new Set() });
   const resultsSettled = !availabilityLoading && !priceRangeLoading && !providersLoading;
+  const loggedSearch=useRef('');
+  useEffect(()=>{
+    const query=searchableHistory(searchQuery);
+    const category=CATEGORY_CODE_MAP[selectedFilter];
+    const key=JSON.stringify([user?.id,query,selectedFilter,activeFilters,area,within]);
+    if(!query) loggedSearch.current='';
+    if(!resultsSettled || !query || providersError || key===loggedSearch.current) return;
+    const timer=setTimeout(()=>{
+      loggedSearch.current=key;
+      remember(searchQuery);
+      void logSearchEvent({query, resultsCount:filteredProviders.length,...(category && {categoryFilter:category}),...(user?.id && {userId:user.id})});
+      void userLearningService.trackSearch(query,category).catch(error=>logger.error('[Search] tracking failed',error));
+    },650);
+    return ()=>clearTimeout(timer);
+  },[resultsSettled,searchQuery,selectedFilter,activeFilters,area,within,providersError,filteredProviders.length,remember,user?.id]);
   useEffect(() => {
     if (!resultsSettled) return;
     const searchKey = `${searchQuery.trim().toLowerCase()}|${selectedFilter}`;
@@ -1493,6 +1535,9 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   const resetFilters = useCallback(() => {
     if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setArea(null);
+    setWithin('');
+    setRefining(false);
     setActiveFilters(DEFAULT_FILTER_OPTIONS);
   }, []);
 
@@ -1505,7 +1550,7 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   // ── Search input handler ─────────────────────────────────────────────────────
   const handleSearchChange = useCallback((text: string) => {
-    setSearchQuery(profileSearchText(text));
+    setSearchQuery(cleanSearch(text));
   }, []);
 
   // ── Tracked filter chip selection ───────────────────────────────────────────
@@ -1530,18 +1575,8 @@ export default function SearchScreen({ navigation, route }: Props) {
     const requestId = ++providerRequestIdRef.current;
     const catCode = selectedFilter !== 'All' ? CATEGORY_CODE_MAP[selectedFilter] : undefined;
     const q = searchQuery.trim();
-    Promise.all([
-      searchProvidersAndServices(q, catCode),
-      loadListingCards(q, catCode, true),
-    ])
-      .then(([result, listings]) => {
-        if (requestId !== providerRequestIdRef.current) return;
-        setProviderData(result.providers.map(mapDbToCardData));
-        setServiceResults(result.services);
-        setCorrectedQuery(result.correctedQuery);
-        setListingData(listings);
-        setProvidersError(null);
-      })
+    setProvidersError(null);
+    loadResults(q,catCode,requestId,true)
       .catch((err) => {
         if (requestId !== providerRequestIdRef.current) return;
         logger.error('[Search] refresh failed:', err);
@@ -1557,7 +1592,7 @@ export default function SearchScreen({ navigation, route }: Props) {
           setProvidersLoading(false);
         }
       });
-  }, [searchQuery, selectedFilter, loadListingCards, mapDbToCardData]);
+  }, [searchQuery, selectedFilter, loadResults]);
 
   const handleProviderPress = useCallback((provider: ProviderCardData) => {
     if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1565,21 +1600,23 @@ export default function SearchScreen({ navigation, route }: Props) {
     // on load — tracking it again here double-counted every visit.
     // A listing has no live profile to prefetch: ProviderProfile finds no
     // provider for its uuid and shows the listing page instead.
+    remember(searchQuery,provider);
     if (!provider.isListing) prefetchProviderBySlug(provider.id);
     navigation.navigate('ProviderProfile', { providerId: provider.id, source: 'search' });
-  }, [navigation]);
+  }, [navigation,remember,searchQuery]);
 
   // Opens the provider on that exact service's booking sheet — the same
   // openServiceId deep link Explore's "Book Now" uses.
   const handleServicePress = useCallback((service: ServiceSearchResult) => {
     if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    remember(searchQuery,{name:service.providerName,providerId:service.providerId});
     prefetchProviderBySlug(service.providerSlug);
     navigation.navigate('ProviderProfile', {
       providerId: service.providerSlug,
       source: 'search',
       openServiceId: service.serviceId,
     });
-  }, [navigation]);
+  }, [navigation,remember,searchQuery]);
 
   // Service cards obey the filters too: only from providers still in the grid
   // (rating, distance, city…), each card itself passing price/audience/skin
@@ -1615,9 +1652,10 @@ export default function SearchScreen({ navigation, route }: Props) {
   // booking sheet the rest of the card opens.
   const handleServiceProviderPress = useCallback((service: ServiceSearchResult) => {
     if (Platform.OS === 'ios') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    remember(searchQuery,{name:service.providerName,providerId:service.providerId});
     prefetchProviderBySlug(service.providerSlug);
     navigation.navigate('ProviderProfile', { providerId: service.providerSlug, source: 'search' });
-  }, [navigation]);
+  }, [navigation,remember,searchQuery]);
 
   // Each service card's photo — the search RPC returns none, so they're
   // fetched in one batch once the services are known. A card shows the
@@ -1646,6 +1684,48 @@ export default function SearchScreen({ navigation, route }: Props) {
       nearNameMatches?.query === searchQuery.trim() ? nearNameMatches.names : []) : [],
   [searchFocused, providersLoading, searchQuery, filteredProviders, visibleServices, nearNameMatches]);
 
+  const groups = useMemo<[string,Suggestion[]][]>(()=>{
+    if (!searchQuery.trim()) {
+      const items=(values:string[])=>values.map(label=>({label,query:label}));
+      return searchFocused ? [['Recent searches',items(history.terms)],['Recently viewed',items(history.viewed)]] : [];
+    }
+    const treatments = new Set(visibleServices.map(s=>s.name));
+    const services = suggestions.filter(s=>treatments.has(s.label));
+    if(searchFocused && !providersLoading){
+      const {locationPhrase,maxPrice}=parseSearchQuery(searchQuery);
+      for(const card of filteredProviders){
+        const hit=card.discoveryHit;
+        if(services.length>=4) break;
+        if(!hit?.match_label || !['service','menu'].includes(hit.match_kind)) continue;
+        const label=hit.match_label;
+        if(!services.some(s=>s.label===label)) services.push({label,query:label+
+          (locationPhrase?' in '+locationPhrase:'')+(maxPrice?' under £'+maxPrice:'')});
+      }
+    }
+    const businesses = suggestions.filter(s=>!treatments.has(s.label));
+    const places = searchFocused ? placeSuggestions(searchQuery) : [];
+    const correction=nearNameMatches?.query===searchQuery.trim() && nearNameMatches.names.length;
+    const first = filteredProviders[0];
+    const related:Suggestion[]=[];
+    if(!providersLoading && first && (first.isListing || first.availability==='none') &&
+       (businessMatch(first.name,searchQuery)>=4 || businessMatch(first.listingInstagram ?? '',searchQuery)>=4)){
+      const category=first.service==='MUA'?'makeup':first.service.toLowerCase();
+      const place=first.location.split(',')[0]?.trim();
+      if(place && place!=='London') related.push({label:category+' in '+place,query:category+' in '+place});
+      if(category!==searchQuery.toLowerCase()) related.push({label:category,query:category});
+    }
+    return [[correction?'Did you mean?':'Businesses',businesses],['Treatments',services],['Places',places],['Similar businesses',related]];
+  },[searchQuery,searchFocused,history,visibleServices,suggestions,nearNameMatches,filteredProviders,providersLoading]);
+
+  const alternatives = useMemo(()=>{
+    if(!searchQuery || providersLoading || providersError || filteredProviders.length) return [];
+    const {serviceText,locationPhrase,categoryHint}=parseSearchQuery(searchQuery);
+    const choices=new Set<string>();
+    if(locationPhrase && serviceText) choices.add(serviceText);
+    if(categoryHint) choices.add((categoryHint==='MUA'?'makeup':categoryHint.toLowerCase())+(locationPhrase?' in '+locationPhrase:''));
+    if(discoveryIntent(searchQuery).date) choices.add(discoveryIntent(searchQuery).query);
+    return [...choices].filter(q=>q && q.toLowerCase()!==searchQuery.toLowerCase());
+  },[searchQuery,providersLoading,providersError,filteredProviders.length]);
   const highlightQuery = correctedQuery ?? searchQuery;
 
   // Provider rows with matching services scattered between them, two after
@@ -1898,23 +1978,21 @@ export default function SearchScreen({ navigation, route }: Props) {
             </TouchableOpacity>
           )}
         </ReAnimated.View>
-        {suggestions.length > 0 && (
-          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.suggestions}>
-            {suggestions.map(item => (
-              <TouchableOpacity key={item.label} accessibilityRole="button"
-                style={[styles.activeChip, { borderColor: P.sep, backgroundColor: P.card }]}
-                onPress={() => {
-                  setSearchQuery(item.query);
-                  setSearchFocused(false);
-                  Keyboard.dismiss();
-                }}>
-                <Ionicons name="search-outline" size={14} color={P.sub} />
-                <Text numberOfLines={1} style={[styles.suggestionLabel, { color: P.text }]}>{item.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        )}
+        <SearchChoices groups={groups} clear={!searchQuery && searchFocused ? clear : undefined} choose={value=>{
+          setSearchQuery(value); setSearchFocused(false); Keyboard.dismiss();
+        }}/>
+        <View style={styles.searchActions}>
+          <TouchableOpacity accessibilityRole="button" onPress={()=>{Keyboard.dismiss();setShowMap(!showMap);}}>
+            <Text style={{color:P.accent}}>{showMap?'Hide map':'Map'}</Text>
+          </TouchableOpacity>
+          {!!area && <TouchableOpacity onPress={()=>setArea(null)}><Text style={{color:P.accent}}>Clear area ×</Text></TouchableOpacity>}
+          <TouchableOpacity accessibilityRole="button" onPress={()=>{setRefining(!refining);setWithin('');}}>
+            <Text style={{color:P.accent}}>{refining?'Clear refinement ×':'Search within results'}</Text>
+          </TouchableOpacity>
+        </View>
+        {refining && <TextInput autoFocus value={within} onChangeText={setWithin} placeholder="Name, treatment or area"
+          placeholderTextColor={P.sub} accessibilityLabel="Search within results" style={{padding:10,color:P.text,backgroundColor:P.card}}/>}
+        {!!searchNote && !providersLoading && <Text style={{color:P.sub}}>{searchNote}</Text>}
       </View>
 
       {/* ── Category pills — always visible below the search bar, never
@@ -2282,6 +2360,7 @@ export default function SearchScreen({ navigation, route }: Props) {
         </View>
       </Modal>
 
+      {showMap && <SearchMap cards={providersLoading ? [] : filteredProviders} apply={setArea} open={handleProviderPress} center={userCoords}/>}
       {/* ── Results area — wraps the FlatList. ── */}
       <ReAnimated.View style={[{ flex: 1 }, resultsAnimatedStyle]}>
 
@@ -2336,6 +2415,9 @@ export default function SearchScreen({ navigation, route }: Props) {
                       ? `No one matches ${activeFilterChips.map(c => c.label).join(' · ')}`
                       : 'Try a different search term or category')}
                 </Text>
+                {alternatives.map(q=><TouchableOpacity key={q} accessibilityRole="button" onPress={()=>setSearchQuery(q)} style={styles.emptyClearBtn}>
+                  <Text style={{color:P.accent}}>Try “{q}”</Text>
+                </TouchableOpacity>)}
                 {providersError && (
                   <TouchableOpacity accessibilityRole="button" onPress={handleRefresh} style={styles.emptyClearBtn}>
                     <Text style={[styles.emptyClearText, { color: P.accent }]}>{tr('common.tryAgain')}</Text>
@@ -2552,8 +2634,7 @@ const styles = StyleSheet.create({
   },
 
   // Search
-  suggestions: { gap: 8, paddingTop: 8 },
-  suggestionLabel: { marginLeft: 6, maxWidth: 210, fontSize: 14 },
+  searchActions:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingTop:9,flexWrap:'wrap',gap:6},
   searchWrap: {
     paddingHorizontal: 16,
     paddingTop: 12,

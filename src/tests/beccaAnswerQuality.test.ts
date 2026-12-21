@@ -85,6 +85,7 @@ jest.mock("../services/databaseService", () => {
       { booking_date: "2026-11-03" }, { booking_date: "2026-11-03" }, { booking_date: "2026-11-05" },
     ], []),
     getProviderWaitlist: on([{ status: "waiting", user_name_snapshot: "Amira", service_name_snapshot: "Lash Lift" }], []),
+    getUnbookedContacts: jest.fn(async () => []),
     getProviderClientele: on([
       { customer_name: "Sarah", last_booking_date: "2026-08-01" }, { customer_name: "Jo", last_booking_date: "2026-10-25" },
     ], []),

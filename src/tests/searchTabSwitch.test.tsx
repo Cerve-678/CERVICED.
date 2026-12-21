@@ -36,6 +36,8 @@ jest.mock('../services/databaseService', () => {
       services: [],
       correctedQuery: null,
     })),
+    discoverBusinesses: jest.fn(async () => ({hits:new Map(),providers:[]})),
+    recordDiscoveryAction: jest.fn(async () => undefined),
     getDirectoryListings: jest.fn(async () => []),
     getListingIdsMatchingMenu: jest.fn(async () => new Set()),
     logSearchEvent: jest.fn(),

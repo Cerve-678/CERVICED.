@@ -5,7 +5,7 @@
 
 #generated
 
-**78 service modules.** Curated overview: [[Services]].
+**82 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -46,6 +46,9 @@ _no named exports_
 ### `src/services/becca/capabilities/shared.ts`
 `askChip` · `chip` · `dayLabel` · `money` · `navChip` · `NEAR_ME_RE` · `oneOf` · `possessive` · `providerFromDb` · `providerWords` · `resolveProviderDbId` · `serviceWords` · `sortByProximity`
 
+### `src/services/becca/clientContact.ts`
+`isContactRequest` · `parseClientContact`
+
 ### `src/services/becca/clientNavigation.ts`
 `clientDestination` · `isClientNavigationAsk`
 
@@ -60,6 +63,9 @@ _no named exports_
 
 ### `src/services/becca/listingMatches.ts`
 `listingsFor`
+
+### `src/services/becca/manualBooking.ts`
+`bookingReply`
 
 ### `src/services/becca/matcher.ts`
 `understand`
@@ -130,6 +136,12 @@ _no named exports_
 ### `src/services/database/checkout.ts`
 `cancelOwnBooking` · `disputeNoShow` · `getProviderCheckoutMetadata` · `getProviderDepositPoliciesByDisplayNames` · `markProviderNoShow` · `providerCancelGroupBooking` · `providerCancelOwnBooking` · `updateBookingStatus` · `updateGroupBookingStatus`
 
+### `src/services/database/clientContacts.ts`
+`addClientContact` · `getUnbookedContacts` · `removeClientContact`
+
+### `src/services/database/discovery.ts`
+`discoverBusinesses` · `recordDiscoveryAction`
+
 ### `src/services/database/edgeFunctions.ts`
 `acceptCheckoutFees` · `askToMoveManagedBooking` · `cancelBookingFeeRequest` · `cancelManagedBooking` · `chargeBookingFee` · `confirmBookingFeePayment` · `createCheckoutPaymentIntent` · `declineManagedBookingTimes` · `disputeBookingFee` · `extractProviderProfileFromUrl` · `finalizeCheckoutPaymentIntent` · `getBookingFeeCharges` · `getBookingFeeTerms` · `getCheckoutFees` · `getCheckoutHoldPlan` · `getCheckoutOutcome` · `getFeeChargeCandidates` · `getManagedBooking` · `getMyBookingLateCancelFee` · `getMyRequestCardHolds` · `invokeBeccaAi` · `invokeSendAccountEmail` · `invokeSendSupportRequest` · `keepDisputedBookingFee` · `lookupPostcodeAddress` · `lookupPostcodeAddresses` · `pickManagedBookingTime` · `refundBookingFee` · `reportContent` · `requestCardHoldStep` · `revokeAppleSignIn` · `sendManagedBookingCode` · `sendManagedBookingForm` · `startBookingFeePayment`
 
@@ -182,7 +194,7 @@ _no named exports_
 `confirmBookingTipPayment` · `getBookingReviewStates` · `getBookingTip` · `getMyProviderReviews` · `getProviderBookingTip` · `getProviderReviews` · `hasReviewedBooking` · `startBookingTipPayment` · `submitReview`
 
 ### `src/services/database/services.ts`
-`cancelCheckout` · `cancelScheduledAnnouncement` · `countProviderPortfolioItems` · `countProviderServices` · `createMyService` · `getClientBookingHistory` · `getClientReliabilityStats` · `getClientReliabilityStatsBatch` · `getMyAnnouncementFollowers` · `getMyEarlierCheckoutPayments` · `getMyPromotionManagerCore` · `getMyServiceCatalogue` · `getProviderClientele` · `getRebookableService` · `getServiceDescriptionHistory` · `getServiceDurationsByIds` · `getServiceSafetyFlags` · `markScheduledNotifSent` · `prepareCheckout` · `providerAddNewClientBooking` · `providerCreateManualBooking` · `queueScheduledAnnouncement` · `saveServiceDescriptionDraft` · `sendAnnouncement` · `sendPromotionNotificationsToClients` · `sendPromoToClient` · `sendProviderClientNotifications` · `sendRebookPrompt` · `setMyServiceActive` · `updateMyService`
+`cancelCheckout` · `cancelScheduledAnnouncement` · `countProviderPortfolioItems` · `countProviderServices` · `createMyService` · `getClientBookingHistory` · `getClientReliabilityStats` · `getClientReliabilityStatsBatch` · `getManualBookingCollection` · `getMyAnnouncementFollowers` · `getMyEarlierCheckoutPayments` · `getMyPromotionManagerCore` · `getMyServiceCatalogue` · `getProviderClientele` · `getRebookableService` · `getServiceDescriptionHistory` · `getServiceDurationsByIds` · `getServiceSafetyFlags` · `markScheduledNotifSent` · `prepareCheckout` · `providerAddNewClientBooking` · `providerCreateManualBooking` · `queueScheduledAnnouncement` · `saveServiceDescriptionDraft` · `sendAnnouncement` · `sendPromotionNotificationsToClients` · `sendPromoToClient` · `sendProviderClientNotifications` · `sendRebookPrompt` · `setMyServiceActive` · `updateMyService`
 
 ### `src/services/database/social.ts`
 `addBookmark` · `blockPerson` · `CIRCLE_BATCH_LIMIT` · `CONTACT_HASH_BATCH_LIMIT` · `getBookmarkedProviders` · `getCircleForProviders` · `getMyFollowerCount` · `getMyPeople` · `getMyProviderSharing` · `getMyRecommendedProviders` · `getMySocialSettings` · `getProviderFollowerCount` · `isProviderBookmarked` · `isUuid` · `markWhereIGoNoticeSeen` · `matchContactHashes` · `removeBookmark` · `removeFollower` · `requestFollow` · `respondFollowRequest` · `setProviderFollowNotify` · `setProviderHidden` · `setProviderRecommendation` · `unblockPerson` · `unfollowPerson` · `updateMySocialSettings` · `UUID_RE`
