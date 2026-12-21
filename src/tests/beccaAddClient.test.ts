@@ -17,7 +17,7 @@ test("a provider can give details on the next turn and explicitly confirm once",
   const review = await respond({ ...provider, conversation: first.context, message: details });
   expect(review.content).toContain("Amélie O’Neil");
   expect(addClientContact).not.toHaveBeenCalled();
-  const token = review.suggestions![0].data!.message!;
+  const token = review.suggestions![0]!.data!.message!;
   const result = await respond({ ...provider, message: token });
   expect(result.content).toContain("Saved");
   await respond({ ...provider, message: token });
@@ -29,8 +29,8 @@ test("a provider can give details on the next turn and explicitly confirm once",
 
 test.each(["cancel", "switch", "client"])("prevents writes on %s", async mode => {
   const review = await respond({ ...provider, message });
-  const token = review.suggestions![0].data!.message!;
-  if (mode === "cancel") await respond({ ...provider, message: review.suggestions![1].data!.message! });
+  const token = review.suggestions![0]!.data!.message!;
+  if (mode === "cancel") await respond({ ...provider, message: review.suggestions![1]!.data!.message! });
   await respond({ ...provider, message: token, userId: mode === "switch" ? "other" : "owner",
     hat: mode === "client" ? "client" : "provider" });
   expect(addClientContact).not.toHaveBeenCalled();
@@ -45,7 +45,7 @@ test("invalid contact details cannot be saved", async () => {
 test("a duplicate is left alone", async () => {
   jest.mocked(addClientContact).mockResolvedValueOnce(false);
   const review = await respond({ ...provider, message });
-  const result = await respond({ ...provider, message: review.suggestions![0].data!.message! });
+  const result = await respond({ ...provider, message: review.suggestions![0]!.data!.message! });
   expect(result.content).toContain("already in Clientele");
 });
 
@@ -58,7 +58,7 @@ test.each([["no", "none"], ["Part paid", "partial"], ["Paid in full", "full"]])(
   const time = await converse({ ...provider, now, message: "2:30 pm", conversation: date.context });
   expect(time.message.content).toContain("collected payment");
   const end = await converse({ ...provider, now, message: answer, conversation: time.context });
-  expect(end.message.suggestions![0].data).toMatchObject({
+  expect(end.message.suggestions![0]!.data).toMatchObject({
     screen: "addBooking", params: { date: "2026-12-21", time: "14:30", collection },
   });
 });

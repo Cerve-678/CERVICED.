@@ -1,6 +1,6 @@
 # Marketplace search
 
-Apply the reviewed marketplace_discovery_index migration before releasing the app. The index uses the existing pg_trgm extension in extensions. Build the six indexes during a quiet window since the initial builds take write locks. The app falls back to the existing menu and provider searches when the RPC is unavailable. Pasted booking links, historical names, imported descriptions and shared ranking signals need the migration. Rebuild both native apps for speech recognition. Older builds can type or use keyboard dictation.
+Apply the reviewed marketplace_discovery_index migration before releasing the app. The index uses the existing pg_trgm extension in extensions. Build the six indexes during a quiet window since the initial builds take write locks. The app falls back to the existing menu and provider searches when the RPC is unavailable. Pasted booking links, historical names, imported descriptions and shared ranking signals need the migration.
 
 ## Data and matching
 
@@ -29,7 +29,7 @@ The report covers 30 days. A miss means no visible results after filters and can
 1. In staging, search for a renamed live business and an unclaimed listing with a treatment present only in its menu description. Check the visible price and the View action.
 2. Hide the listing. Refresh search and confirm neither the listing nor its aliases return. Check the search as a guest and as a signed-in client.
 3. Compare a date search with the booking picker. Try a fully booked day and a request-only slot.
-4. On iOS and Android test microphone access granted and denied, keyboard fallback, moving the map, clearing the area and changing account.
+4. On iOS and Android test moving the map, clearing the area and changing account.
 5. Check the report after a zero-result query, a reword, an open and a confirmed test booking.
 
 ## Repeat the isolated SQL smoke test

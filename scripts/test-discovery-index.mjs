@@ -1,3 +1,5 @@
+// pglite is installed into a throwaway folder at run time (see docs/marketplace-search.md), never into this repo.
+/* eslint-disable import/no-unresolved */
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import fs from 'node:fs';

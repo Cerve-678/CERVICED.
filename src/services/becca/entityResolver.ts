@@ -734,7 +734,7 @@ const SENTENCE_OPENERS = new Set([
   "can", "could", "would", "i", "my", "is", "are", "do", "does", "the",
   "hi", "hey", "hello", "becca", "please", "help", "any", "give", "tell",
   "rebook", "rebooking", "reschedule", "change", "move", "browse", "which",
-  "compare", "cheapest", "highest", "most", "sort",
+  "compare", "cheapest", "highest", "most", "sort", "paid", "part", "not", "add",
 ]);
 
 // "who does lip filler", "is there anyone that does facials", "where can i

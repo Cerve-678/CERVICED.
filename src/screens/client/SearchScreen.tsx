@@ -39,7 +39,7 @@ import { resolveClientLocation } from '../../services/clientLocationService';
 import { cleanSearch, discoveryIntent, inBounds, placeSuggestions, searchableHistory, type SearchBounds } from '../../features/providers/discovery';
 import { constrainDiscovery } from '../../features/providers/discoveryConstraints';
 import { useSearchHistory } from '../../features/providers/useSearchHistory';
-import { SearchChoices, SearchMap, VoiceSearch, type Suggestion } from '../../features/providers/SearchTools';
+import { SearchChoices, SearchMap, type Suggestion } from '../../features/providers/SearchTools';
 import { discoverBusinesses, type DiscoveryHit, type DirectoryListingRow, type FacetService, type ProviderAvailabilityStatus, type ServiceSearchResult, forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
 import { formatDurationMinutes } from '../../utils/dateUtils';
 import type { PublicProviderSummary, BusinessType } from '../../types/database';
@@ -1965,7 +1965,6 @@ export default function SearchScreen({ navigation, route }: Props) {
             autoCapitalize="none"
             returnKeyType="done"
           />
-          <VoiceSearch onText={handleSearchChange}/>
           {searchQuery.length > 0 && (
             <TouchableOpacity
               onPress={() => {
