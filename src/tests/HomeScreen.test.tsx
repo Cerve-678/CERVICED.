@@ -64,6 +64,8 @@ jest.mock('../services/databaseService', () => ({
   getProviders: jest.fn(async () => [{ id: 'salon-1', slug: 'test-salon', display_name: 'Test Salon', service_category: 'HAIR' }]),
   getTopRatedProviders: jest.fn(() => new Promise(() => {})),
   getTrendingProviders: jest.fn(() => new Promise(() => {})),
+  getFeaturedListings: jest.fn(async () => []),
+  getBookmarkedListings: jest.fn(async () => []),
   getDiscoverServices: jest.fn(() => new Promise(() => {})),
   getProviderIdsByServiceAudience: jest.fn(() => new Promise(() => {})),
   getUnreadNotificationCount: jest.fn(() => new Promise(() => {})),
@@ -84,6 +86,19 @@ describe('HomeScreen', () => {
     // Personalisation stays pending; the provider rails must still populate,
     // once Home stops holding them (HOME_REVEAL_MAX_WAIT_MS).
     await waitFor(() => expect(screen.getAllByText('Test Salon').length).toBeGreaterThan(0), { timeout: 4000 });
+  });
+
+  it('shows the picked listings under Artists to know, each marked Not on CERVICED yet', async () => {
+    const { getFeaturedListings } = jest.requireMock('../services/databaseService');
+    getFeaturedListings.mockResolvedValueOnce([{
+      id: 'listing-1', display_name: 'Listed Lashes', service_category: 'LASHES', location_text: 'Hackney',
+      logo_url: null, custom_service_type: null, latitude: null, longitude: null, instagram: null,
+    }]);
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(screen.getByText('ARTISTS TO KNOW')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('Listed Lashes')).toBeTruthy();
+    expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
   });
 
   it('holds the sections back until its reads land, instead of showing them one at a time', async () => {

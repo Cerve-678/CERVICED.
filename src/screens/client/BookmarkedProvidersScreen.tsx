@@ -22,7 +22,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { HomeStackParamList } from '../../navigation/types';
 import { useBooking, BookingStatus } from '../../contexts/BookingContext';
 import { useBookmarkStore } from '../../stores/useBookmarkStore';
-import { getBookmarkedProviders, removeBookmark as dbRemoveBookmark, getProviderIdsWithActivePromotions } from '../../services/databaseService';
+import { getBookmarkedProviders, getBookmarkedListings, removeBookmark as dbRemoveBookmark, getProviderIdsWithActivePromotions, type DirectoryListingRow } from '../../services/databaseService';
 import type { PublicProviderSummary } from '../../types/database';
 import Icon from '../../components/IconLibrary';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -52,6 +52,8 @@ interface Provider {
   logo: any;
   location: string;
   rating: number;
+  /** A "Not on CERVICED yet" listing: no rating, opens its listing page. */
+  isListing?: boolean;
 }
 
 function mapDbProvider(p: PublicProviderSummary): Provider {
@@ -63,6 +65,19 @@ function mapDbProvider(p: PublicProviderSummary): Provider {
     logo: p.logo_url ? { uri: p.logo_url } : null,
     location: p.location_text ?? '',
     rating: p.rating,
+  };
+}
+
+function mapListing(row: DirectoryListingRow): Provider {
+  return {
+    id: row.id,
+    slug: row.id,
+    name: row.display_name,
+    service: row.service_category,
+    logo: row.logo_url ? { uri: row.logo_url } : null,
+    location: row.location_text ?? '',
+    rating: 0,
+    isListing: true,
   };
 }
 
@@ -109,7 +124,7 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
   const { bookings } = useBooking();
   const [loading, setLoading] = useState(true);
   const [selectedService, setSelectedService] = useState<ServiceType>('ALL');
-  const [liveProviders, setLiveProviders] = useState<Provider[]>([]);
+  const [savedProviders, setSavedProviders] = useState<Provider[]>([]);
   const [providerIdsWithOffers, setProviderIdsWithOffers] = useState<Set<string>>(new Set());
 
   // Category-pill (service tabs) entrance — matches the fade+slide-up every
@@ -137,9 +152,9 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
 
   const filteredProviders = useMemo(
     () => selectedService === 'ALL'
-      ? liveProviders
-      : liveProviders.filter(p => p.service === selectedService),
-    [liveProviders, selectedService],
+      ? savedProviders
+      : savedProviders.filter(p => p.service === selectedService),
+    [savedProviders, selectedService],
   );
 
   const handleServicePress = useCallback((service: ServiceType) => {
@@ -162,9 +177,9 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
         // A title is never interactive, so it should never take touches.
         <View style={styles.headerTitleRow} pointerEvents="none">
           <Text style={[styles.screenTitle, { color: P.text }]}>{tr('discover.saved.title')}</Text>
-          {liveProviders.length > 0 && (
+          {savedProviders.length > 0 && (
             <View style={[styles.countBadge, { backgroundColor: P.surface, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
-              <Text style={[styles.countBadgeText, { color: P.sub }]}>{liveProviders.length}</Text>
+              <Text style={[styles.countBadgeText, { color: P.sub }]}>{savedProviders.length}</Text>
             </View>
           )}
         </View>
@@ -183,18 +198,23 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
       // positioned View over the top of the screen for no reason. Leaving it
       // unset with headerTransparent already gives a transparent bar.
     });
-  }, [navigation, P, liveProviders.length]);
+  }, [navigation, P, savedProviders.length]);
 
   useFocusEffect(
     useCallback(() => {
       const load = async () => {
         try {
           setLoading(true);
-          const [, supabaseData] = await Promise.all([
+          const [, supabaseData, listingData] = await Promise.all([
             loadBookmarks(),
             getBookmarkedProviders(),
+            // A listing failing to load shouldn't take the live ones with it.
+            getBookmarkedListings().catch(error => {
+              logger.warn('Failed to load bookmarked listings:', error);
+              return [] as DirectoryListingRow[];
+            }),
           ]);
-          setLiveProviders(supabaseData.map(mapDbProvider));
+          setSavedProviders([...supabaseData.map(mapDbProvider), ...listingData.map(mapListing)]);
           setLoading(false);
           void getProviderIdsWithActivePromotions()
             .then(ids => setProviderIdsWithOffers(new Set(ids)))
@@ -212,7 +232,7 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
   const handleRemoveBookmark = useCallback(async (provider: Provider) => {
     try {
       await dbRemoveBookmark(provider.id).catch(() => {});
-      setLiveProviders(prev => prev.filter(p => p.id !== provider.id));
+      setSavedProviders(prev => prev.filter(p => p.id !== provider.id));
       await removeBookmark(provider.id);
     } catch (error) {
       logger.error('Failed to remove bookmark:', error);
@@ -220,7 +240,8 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
   }, [removeBookmark]);
 
   const handleViewProfile = useCallback((provider: Provider) => {
-    navigation.navigate('ProviderProfile', { providerId: provider.slug });
+    // A listing opens its listing page by id, as Search's listing cards do.
+    navigation.navigate('ProviderProfile', { providerId: provider.isListing ? provider.id : provider.slug });
   }, [navigation]);
 
   // Two columns on a phone, more as the screen widens (an iPad, or one turned
@@ -249,14 +270,14 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
           <Icon name="bookmark" size={26} color={P.accentText} />
         </View>
         <Text style={[styles.emptyTitle, { color: P.text }]}>
-          {liveProviders.length === 0 ? tr('discover.saved.emptyTitle') : tr('discover.saved.emptyFiltered', { service: selectedService })}
+          {savedProviders.length === 0 ? tr('discover.saved.emptyTitle') : tr('discover.saved.emptyFiltered', { service: selectedService })}
         </Text>
         <Text style={[styles.emptySubtitle, { color: P.sub }]}>
-          {liveProviders.length === 0
+          {savedProviders.length === 0
             ? tr('discover.saved.emptySub')
             : tr('discover.saved.emptyFilteredSub', { service: selectedService.toLowerCase() })}
         </Text>
-        {liveProviders.length === 0 ? (
+        {savedProviders.length === 0 ? (
           <TouchableOpacity
             style={[styles.exploreButton, { backgroundColor: P.accent }]}
             onPress={() => navigation.goBack()}
@@ -267,7 +288,7 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
         ) : null}
       </View>
     </View>
-  ), [P, liveProviders.length, navigation, selectedService]);
+  ), [P, savedProviders.length, navigation, selectedService]);
 
   if (loading) {
     return (
@@ -297,7 +318,7 @@ export default function BookmarkedProvidersScreen({ navigation }: Props) {
             { opacity: tabsFadeAnim, transform: [{ translateY: tabsSlideAnim }] },
           ]}
         >
-          {liveProviders.length > 0 && (
+          {savedProviders.length > 0 && (
             <SlidingTabs
               tabs={SERVICE_TABS}
               activeKey={selectedService}
@@ -391,10 +412,16 @@ const BookmarkGridCard = React.memo(function BookmarkGridCard({ provider, index,
           {/* Floating top row */}
           <View style={styles.topRow}>
             <View style={styles.topLeftChips}>
-              <View style={styles.ratingChip}>
-                <Icon name="star" size={9} color="#FFC94D" />
-                <Text style={styles.ratingChipText}>{provider.rating}</Text>
-              </View>
+              {provider.isListing ? (
+                <View style={styles.ratingChip}>
+                  <Text style={styles.ratingChipText} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
+                </View>
+              ) : (
+                <View style={styles.ratingChip}>
+                  <Icon name="star" size={9} color="#FFC94D" />
+                  <Text style={styles.ratingChipText}>{provider.rating}</Text>
+                </View>
+              )}
               {hasOffer && (
                 <View style={[styles.offerChip, { backgroundColor: P.accent }]}>
                   <Text style={[styles.offerChipText, { color: P.onAccent }]}>{tr('discover.offers.offerBadge')}</Text>

@@ -177,6 +177,7 @@ export const discover = {
   "discover.home.trending": "TRENDING THIS WEEK",
   "discover.home.newOn": "NEW ON CERVICED",
   "discover.home.topRated": "TOP RATED",
+  "discover.home.artistsToKnow": "ARTISTS TO KNOW",
   "discover.home.recentlyViewed": "RECENTLY VIEWED",
   "discover.home.browseByProvider": "BROWSE BY PROVIDER",
   "discover.home.nearYou": "NEAR YOU",

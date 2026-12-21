@@ -147,7 +147,7 @@ Curated: [[Notifications]] · **278 files**
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
 - `src/services/database/notifications.ts` _(119)_
-- `src/screens/client/ProviderProfileScreen.tsx` _(104)_
+- `src/screens/client/ProviderProfileScreen.tsx` _(108)_
 - `supabase/notification_recipient_role.sql` _(91)_
 - `src/screens/provider/ProviderPromotionsScreen.tsx` _(86)_
 - `supabase/provider_reminder_jobs.sql` _(86)_
@@ -182,7 +182,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **139 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(47)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
-- `src/services/database/providers.ts` _(35)_
+- `src/services/database/providers.ts` _(36)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_
@@ -312,7 +312,7 @@ Curated: [[Contexts]] · **301 files**
 - … +271 more
 
 ## Becca / AI
-Curated: [[Services]] · **109 files**
+Curated: [[Services]] · **110 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
 - `src/services/becca/engine.ts` _(68)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
@@ -343,7 +343,7 @@ Curated: [[Services]] · **109 files**
 - `src/i18n/catalogs/es/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/fr/clientAccount.ts` _(12)_
 - `src/i18n/catalogs/en/settings.ts` _(11)_
-- … +79 more
+- … +80 more
 
 ## Cart & checkout
 Curated: [[Payments]] · **153 files**

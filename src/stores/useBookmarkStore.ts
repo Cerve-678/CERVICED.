@@ -4,6 +4,7 @@ import {
   addBookmark as dbAddBookmark,
   removeBookmark as dbRemoveBookmark,
   getBookmarkedProviders,
+  getBookmarkedListings,
   getSavedPortfolioIds,
   savePortfolioItemToDb,
   unsavePortfolioItemFromDb,
@@ -59,10 +60,24 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
 
   loadBookmarks: async () => {
     try {
-      // Try Supabase first, fall back to AsyncStorage
-      const dbProviders = await getBookmarkedProviders().catch(() => null);
-      if (dbProviders && dbProviders.length > 0) {
-        const ids = dbProviders.map(p => p.id);
+      // Try Supabase first, fall back to AsyncStorage. Live providers and
+      // "Not on CERVICED yet" listings are both bookmarks, read apart.
+      const [dbProviders, dbListings] = await Promise.all([
+        getBookmarkedProviders().catch(error => {
+          logger.warn('Bookmarked providers could not be read:', error);
+          return null;
+        }),
+        getBookmarkedListings().catch(error => {
+          logger.warn('Bookmarked listings could not be read:', error);
+          return null;
+        }),
+      ]);
+      const dbRows = [...(dbProviders ?? []), ...(dbListings ?? [])];
+      if (dbRows.length > 0) {
+        const ids = dbRows.map(p => p.id);
+        // One read failing mustn't drop that half's bookmarks: keep the ids
+        // already held until a read that works says otherwise.
+        if (dbProviders === null || dbListings === null) ids.push(...get().bookmarkedIds);
         const unique = [...new Set(ids)];
         set({ bookmarkedIds: unique });
         await storage.setItem(STORAGE_KEYS.BOOKMARKED_VIDEOS, unique);

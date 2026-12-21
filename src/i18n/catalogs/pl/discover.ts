@@ -169,6 +169,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.home.trending": "POPULARNE W TYM TYGODNIU",
   "discover.home.newOn": "NOWI W CERVICED",
   "discover.home.topRated": "NAJLEPIEJ OCENIANI",
+  "discover.home.artistsToKnow": "ARTYŚCI, KTÓRYCH WARTO ZNAĆ",
   "discover.home.recentlyViewed": "OSTATNIO OGLĄDANE",
   "discover.home.browseByProvider": "PRZEGLĄDAJ WEDŁUG SPECJALISTY",
   "discover.home.nearYou": "W POBLIŻU",

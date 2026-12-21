@@ -90,6 +90,15 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     },
   },
   {
+    id: 'artists-to-know',
+    title: 'ARTISTS TO KNOW',
+    // Directory listings with is_featured on (picked on live, 2026-12-21),
+    // each card marked "Not on CERVICED yet" and opening its listing page.
+    dataKey: 'artistsToKnow',
+    cardStyle: 'round',
+    showWhen: (_u, data) => (data.artistsToKnow?.length ?? 0) > 0,
+  },
+  {
     id: 'recently-viewed',
     title: 'RECENTLY VIEWED',
     dataKey: 'recentlyViewed',

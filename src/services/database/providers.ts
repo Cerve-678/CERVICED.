@@ -751,7 +751,7 @@ export interface DirectoryListingDetailRow extends DirectoryListingRow {
   website: string | null;
 }
 
-const DIRECTORY_LISTING_SELECT =
+export const DIRECTORY_LISTING_SELECT =
   "id, display_name, service_category, location_text, logo_url, custom_service_type, latitude, longitude, instagram";
 
 /**
@@ -773,6 +773,35 @@ export async function getDirectoryListingDetail(
     .maybeSingle();
   if (error) throw error;
   return data as DirectoryListingDetailRow | null;
+}
+
+/** Most listings Home's "Artists to know" shows at once. */
+export const FEATURED_LISTING_LIMIT = 20;
+
+/**
+ * The directory listings picked for Home's "Artists to know" section: the
+ * ones with is_featured switched on (owner's picks, 2026-12-21; change the
+ * flag on live to add or take one off, no build needed).
+ *
+ * Listing exception to the has_gone_live rule: a listing never goes live, so
+ * it's scoped the same way as getDirectoryListings instead (`is_claimed =
+ * false`, `source = 'scraped'`, `is_active = true`), and each card is marked
+ * "Not on CERVICED yet". A listing that's claimed drops out of here.
+ */
+export async function getFeaturedListings(
+  limit: number = FEATURED_LISTING_LIMIT,
+): Promise<DirectoryListingRow[]> {
+  const { data, error } = await supabase
+    .from("providers")
+    .select(DIRECTORY_LISTING_SELECT)
+    .eq("is_claimed", false)
+    .eq("source", "scraped")
+    .eq("is_active", true)
+    .eq("is_featured", true)
+    .order("display_name")
+    .limit(Math.min(Math.max(limit, 1), FEATURED_LISTING_LIMIT));
+  if (error) throw error;
+  return (data ?? []) as DirectoryListingRow[];
 }
 
 export interface ListingMenuRow {

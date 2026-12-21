@@ -1085,6 +1085,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   // provider row), so who's signed in comes from the session.
   const listingViewerId = currentUserId ?? session?.user?.id ?? null;
   const listingCanSave = listingViewerCanSave(listingViewerId, hatState.active);
+  // A "Not on CERVICED yet" listing can be bookmarked too (owner, 2026-12-21):
+  // the same bookmarks row, keyed by the listing's own id, since a listing has
+  // no providerDbId. It then shows in Your Providers marked as a listing.
+  const isListingPage = !loading && !provider && unclaimedProvider != null;
+  const bookmarkTargetId = isListingPage ? unclaimedProvider.id : (providerDbId ?? providerId);
+  const canBookmarkHere = isListingPage ? listingCanSave : canSaveProvider;
 
   // Link-only provider (booking_mode 'external'): Book opens their own page,
   // and there's no price list, rating or reviews on this profile.
@@ -1845,10 +1851,10 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   }, []);
 
   // Get real-time bookmark status from store
-  const providerIsBookmarked = isBookmarkedFn(providerDbId ?? providerId);
+  const providerIsBookmarked = isBookmarkedFn(bookmarkTargetId);
 
   const handleBookmarkToggle = useCallback(async () => {
-    if (isBookmarkLoading || !canSaveProvider) return;
+    if (isBookmarkLoading || !canBookmarkHere) return;
     // Saving yourself to "Your Providers" is the bookmark equivalent of
     // booking yourself — the list is for providers you want to come back to
     // as a client, and your own profile is always one tap away in provider
@@ -1870,7 +1876,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
 
     try {
       if (providerIsBookmarked) {
-        await removeBookmark(providerDbId ?? providerId);
+        await removeBookmark(bookmarkTargetId);
         logger.log("Bookmark removed:", providerId);
         setNotificationMessageType("bookmark"); // BOOKMARK MESSAGE TYPE
 
@@ -1895,7 +1901,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
           setShowNotification(false);
         });
       } else {
-        await addBookmark(providerDbId ?? providerId);
+        await addBookmark(bookmarkTargetId);
         logger.log("Provider bookmarked:", providerId);
         setNotificationMessageType("bookmark"); // BOOKMARK MESSAGE TYPE
 
@@ -1929,9 +1935,9 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
   }, [
     providerIsBookmarked,
     isBookmarkLoading,
-    canSaveProvider,
+    canBookmarkHere,
     providerId,
-    providerDbId,
+    bookmarkTargetId,
     addBookmark,
     removeBookmark,
     slideRightAnimation,
@@ -2219,16 +2225,38 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     }
     // A "Not on CERVICED yet" listing: the native back only, white over the
     // tabs design's dark band, the app's own text colour on the other design,
-    // which has no band. Bookmark and Share need a real provider, so a
-    // listing shows neither rather than two buttons that do nothing.
+    // which has no band. Bookmark, for a signed-in client, puts it in Your
+    // Providers; Share needs a real provider page, so a listing has none.
     if (!provider && unclaimedProvider) {
+      const listingInk = listingPageDesign(unclaimedProvider.id) === "tabs" ? "#FFFFFF" : appPalette.text;
       navigation.setOptions({
         headerShown: true,
         headerTransparent: true,
-        headerTintColor: listingPageDesign(unclaimedProvider.id) === "tabs" ? "#FFFFFF" : appPalette.text,
+        headerTintColor: listingInk,
         headerBackButtonDisplayMode: 'minimal',
         headerTitle: "",
-        headerRight: () => null,
+        headerRight: () => (canBookmarkHere ? (
+          <View style={styles.navHeaderActions}>
+            <TouchableOpacity
+              style={[
+                styles.headerActionButton,
+                providerIsBookmarked && styles.headerActionButtonActive,
+              ]}
+              onPress={handleBookmarkToggle}
+              activeOpacity={0.7}
+              disabled={isBookmarkLoading}
+              accessibilityLabel={
+                providerIsBookmarked ? tr('discover.profile.removeBookmarkA11y') : tr('discover.profile.bookmarkA11y')
+              }
+              accessibilityRole="button"
+            >
+              <BookmarkIcon
+                size={18}
+                color={providerIsBookmarked ? appPalette.accent : listingInk}
+              />
+            </TouchableOpacity>
+          </View>
+        ) : null),
         headerBackground: () => null,
       });
       return;
@@ -2325,6 +2353,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     adaptiveAccentColor,
     handleBookmarkToggle,
     canSaveProvider,
+    canBookmarkHere,
     handleShare,
     OP.bg,
     pageInk.text,
@@ -2333,6 +2362,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     asOwnPreview,
     unclaimedProvider,
     appPalette.text,
+    appPalette.accent,
   ]);
   const handleScroll = useCallback(
     (event: any) => {
@@ -3376,6 +3406,15 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
             onClose={() => setDidYouBookVisible(false)}
           />
         )}
+        {/* "Added to / Removed from Your Providers" after the bookmark. */}
+        <NotificationAlert
+          isVisible={showNotification}
+          message={notificationMessage}
+          isBookmark
+          onHide={() => setShowNotification(false)}
+          slideAnimation={slideRightAnimation}
+          isActive={providerIsBookmarked}
+        />
         <DialogHost />
         </>
       );
