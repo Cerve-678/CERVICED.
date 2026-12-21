@@ -1,6 +1,6 @@
 -- ============================================================
 -- CERVICED: a booking link the product owner sent, 2026-12-21
--- new: Jaiistyledit (@jaiistyledit_), hair by Jaheem, Unit C, Kender Street, New Cross SE14
+-- new: Jaiistyledit (@jaiistyledit_), hair by Jaheem, New Cross SE14
 -- Link, menu (32 services in 8 sections, 46 add-ons) and logo are from Jaiistyledit's
 -- own Acuity page (owner 36388808, linked from jaiistyledit.com). Hours, the £30 deposit and
 -- the 20th 8pm release are from jaiistyledit.com. Map point is the middle of SE14, never the
