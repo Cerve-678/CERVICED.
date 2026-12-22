@@ -142,7 +142,7 @@ Curated: [[Booking Flow]] · **598 files**
 - … +568 more
 
 ## Notifications
-Curated: [[Notifications]] · **278 files**
+Curated: [[Notifications]] · **280 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(441)_
 - `src/screens/shared/NotificationsScreen.tsx` _(424)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(140)_
@@ -173,7 +173,7 @@ Curated: [[Notifications]] · **278 files**
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(29)_
 - `supabase/fix_group_booking_notification_dedup.sql` _(29)_
 - `supabase/phase1_schema.sql` _(29)_
-- … +248 more
+- … +250 more
 
 ## Provider onboarding
 Curated: [[Provider Onboarding & Go-Live]] · **139 files**
