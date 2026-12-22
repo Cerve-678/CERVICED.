@@ -208,6 +208,10 @@ const ProviderRail = React.memo(function ProviderRail({
 });
 
 const DEFAULT_NEARBY_RADIUS_MILES = 10;
+/** Near you's providers: three screens of its two-row rail (six at a time). */
+const NEAR_YOU_SIZE = 18;
+/** Home's page padding either side (styles.scrollContent), which Near you's columns fit inside. */
+const NEAR_YOU_PAGE_PADDING = 32;
 
 // Longest Recommended waits for its personalised order before showing the
 // plain one. Ranking is a local read, normally done well inside this.
@@ -318,18 +322,103 @@ const RoundProviderRail = React.memo(function RoundProviderRail({
       windowSize={5}
       removeClippedSubviews={Platform.OS === 'android'}
       renderItem={({ item }) => (
-        <TouchableOpacity style={styles.roundCard} onPress={() => onProviderPress(item)} activeOpacity={0.7}>
-          <View style={[styles.roundCardBlur, { backgroundColor: surface, borderColor: border, borderWidth: StyleSheet.hairlineWidth }]}>
-            {item.logo?.uri ? <LogoCircle uri={item.logo.uri} framing={item.logoFraming} style={styles.roundCardImage} /> : null}
-          </View>
-          <Text style={[styles.roundCardName, { color: text }]} numberOfLines={1}>{item.name}</Text>
-          {item.isListing && sub ? (
-            <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
-          ) : null}
-          {sub && !item.isListing && item.distanceKm != null ? (
-            <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{formatMiles(item.distanceKm)}</Text>
-          ) : null}
-        </TouchableOpacity>
+        <RoundCard provider={item} onPress={onProviderPress} surface={surface} border={border} text={text} sub={sub} />
+      )}
+    />
+  );
+});
+
+interface RoundCardColours {
+  surface: string;
+  border: string;
+  text: string;
+  /** Pass to show each provider's distance under their name. */
+  sub?: string | undefined;
+}
+
+/** One round logo with its name under it, as the round rails draw it. */
+function RoundCard({
+  provider,
+  onPress,
+  surface,
+  border,
+  text,
+  sub,
+  size,
+}: RoundCardColours & {
+  provider: Provider;
+  onPress: (provider: Provider) => void;
+  /** Circle size; the rails' own 100 when left out. */
+  size?: number;
+}) {
+  const sized = size != null ? { width: size, height: size, borderRadius: size / 2 } : null;
+  return (
+    <TouchableOpacity style={[styles.roundCard, size != null && { width: size }]} onPress={() => onPress(provider)} activeOpacity={0.7}>
+      <View style={[styles.roundCardBlur, sized, { backgroundColor: surface, borderColor: border, borderWidth: StyleSheet.hairlineWidth }]}>
+        {provider.logo?.uri ? <LogoCircle uri={provider.logo.uri} framing={provider.logoFraming} style={[styles.roundCardImage, sized && { borderRadius: sized.borderRadius }]} /> : null}
+      </View>
+      <Text style={[styles.roundCardName, { color: text }]} numberOfLines={1}>{provider.name}</Text>
+      {provider.isListing && sub ? (
+        <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
+      ) : null}
+      {sub && !provider.isListing && provider.distanceKm != null ? (
+        <Text style={[styles.roundCardDistance, { color: sub }]} numberOfLines={1}>{formatMiles(provider.distanceKm)}</Text>
+      ) : null}
+    </TouchableOpacity>
+  );
+}
+
+/** Gap between round-card columns, as the one-row rails space them. */
+const ROUND_COLUMN_GAP = 15;
+/** How much of the fourth column shows at the edge, so the row reads as one to swipe. */
+const ROUND_COLUMN_PEEK = 28;
+
+/**
+ * Near you as two rows of round logos, swiped sideways a column at a time:
+ * three columns, so six providers, fit the page at once, with the next
+ * column showing at the edge (owner, 2026-12-22). The circles size to the
+ * screen so the three columns always fit.
+ */
+const TwoRowRoundRail = React.memo(function TwoRowRoundRail({
+  providers,
+  keyPrefix,
+  onProviderPress,
+  width,
+  surface,
+  border,
+  text,
+  sub,
+}: RoundCardColours & {
+  providers: Provider[];
+  keyPrefix: string;
+  onProviderPress: (provider: Provider) => void;
+  /** The page's content width, which three columns and the peek share. */
+  width: number;
+}) {
+  const size = Math.floor((width - ROUND_COLUMN_PEEK) / 3 - ROUND_COLUMN_GAP);
+  const columns = useMemo(() => {
+    const out: Provider[][] = [];
+    for (let i = 0; i < providers.length; i += 2) out.push(providers.slice(i, i + 2));
+    return out;
+  }, [providers]);
+  return (
+    <FlatList
+      horizontal
+      data={columns}
+      // A column is keyed by its top provider, never by its place in the row.
+      keyExtractor={column => `${keyPrefix}-${column[0]!.id}`}
+      showsHorizontalScrollIndicator={false}
+      style={styles.categoryScroll}
+      initialNumToRender={4}
+      maxToRenderPerBatch={4}
+      windowSize={5}
+      removeClippedSubviews={Platform.OS === 'android'}
+      renderItem={({ item: column }) => (
+        <View style={[styles.roundColumn, { marginRight: ROUND_COLUMN_GAP }]}>
+          {column.map(provider => (
+            <RoundCard key={provider.id} provider={provider} onPress={onProviderPress} size={size} surface={surface} border={border} text={text} sub={sub} />
+          ))}
+        </View>
       )}
     />
   );
@@ -2435,7 +2524,7 @@ export default function HomeScreen() {
                   </Text>
                 </TouchableOpacity>
               ) : (
-                <RoundProviderRail providers={nearbyProviders.slice(0, 15)} keyPrefix="near" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+                <TwoRowRoundRail providers={nearbyProviders.slice(0, NEAR_YOU_SIZE)} keyPrefix="near" onProviderPress={navigateToProvider} width={screenW - NEAR_YOU_PAGE_PADDING} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
               )}
             </View>
 
@@ -2881,6 +2970,8 @@ const styles = StyleSheet.create({
     marginRight: 15,
     width: 100,
   },
+  // Near you's column of two round cards.
+  roundColumn: { gap: 14 },
   roundCardBlur: {
     width: 100,
     height: 100,
