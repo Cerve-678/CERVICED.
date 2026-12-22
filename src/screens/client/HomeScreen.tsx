@@ -48,7 +48,7 @@ import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServic
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
-import { areaFor, isInArea } from '../../features/home/homeAreas';
+import { HOME_AREAS, areaFor, isInArea, type HomeArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
@@ -209,16 +209,26 @@ const DEFAULT_NEARBY_RADIUS_MILES = 10;
 const RECOMMENDED_RANK_WAIT_MS = 400;
 
 /** Home's treatment rows, in the order they show (owner's picks, 2026-12-21).
- *  Acrylics and Microblading use the rectangle cards, the rest the round ones. */
+ *  Natural hair, Acrylics and Microblading use the small rectangle cards, the rest the round ones. */
 const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0]; card: 'round' | 'rectangle' }[] = [
   { treatment: 'frontalsAndWigs', titleKey: 'discover.home.frontalsAndWigs', card: 'round' },
   { treatment: 'braids', titleKey: 'discover.home.braids', card: 'round' },
-  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair', card: 'round' },
+  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair', card: 'rectangle' },
   { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers', card: 'round' },
   { treatment: 'acrylics', titleKey: 'discover.home.acrylics', card: 'rectangle' },
   { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions', card: 'round' },
   { treatment: 'microblading', titleKey: 'discover.home.microblading', card: 'rectangle' },
 ];
+/** Where each London area row sits, spread down the whole page rather than
+ *  in one run (owner, 2026-12-22: South under Braids, the rest apart). A
+ *  treatment key puts it after that treatment row. */
+type AreaSpot = HomeTreatment | 'after-new' | 'after-recently-viewed';
+const AREA_ROW_SPOT: Readonly<Record<string, AreaSpot>> = {
+  'east-london': 'after-new',
+  'south-london': 'braids',
+  'north-london': 'microblading',
+  'west-london': 'after-recently-viewed',
+};
 /** Every treatment Home reads: the rows above, plus the listings that fill
  *  Male services (loc maintenance) and Kids services. */
 const HOME_TREATMENTS: readonly HomeTreatment[] = [...HOME_TREATMENT_ROWS.map(row => row.treatment), 'locMaintenance', 'kids'];
@@ -504,7 +514,7 @@ export default function HomeScreen() {
   // client has bookmarked, which join Your Providers.
   const [artistsToKnow,      setArtistsToKnow]      = useState<Provider[]>([]);
   const [treatmentRows,      setTreatmentRows]      = useState<Record<HomeTreatment, Provider[]>>(EMPTY_TREATMENT_ROWS);
-  const [areaListings,       setAreaListings]       = useState<Provider[]>([]);
+  const [areaListings,       setAreaListings]       = useState<Record<string, Provider[]>>({});
   const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
   // A new order for these three browse rails each time the client comes
   // back, applied only once Home is fully hidden so a card never jumps in
@@ -1085,24 +1095,45 @@ export default function HomeScreen() {
   }, [providersData.maleProviders, treatmentRows.locMaintenance]);
 
   // Memoize kids providers display list to prevent unnecessary rerenders
-  // The client's own area (East London, Manchester...) and the listings on
-  // the map inside it, each marked Not on CERVICED yet (owner, 2026-12-21).
-  // Read again only when the client lands in a different area.
+  // The client's own area (East London, Manchester...) shows near the top,
+  // and East, South, North and West London show to everyone further down,
+  // each after a treatment row (owner, 2026-12-22: "add south london, north
+  // london, west london", "south can be under braids"). Listings on the map
+  // inside each area, marked Not on CERVICED yet. The own area isn't shown
+  // twice.
   const homeArea = useMemo(() => areaFor(userCoords), [userCoords]);
-  useEffect(() => {
-    if (!homeArea) { setAreaListings([]); return; }
-    let cancelled = false;
-    getListingsNear(homeArea.latitude, homeArea.longitude, homeArea.radiusMiles)
-      .then(rows => {
-        if (cancelled) return;
-        setAreaListings(shuffle(rows.filter(row => isInArea(homeArea, row)).map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE));
-      })
-      .catch(error => {
-        logger.warn('[Home] area listings could not be read', error);
-        if (!cancelled) setAreaListings([]);
-      });
-    return () => { cancelled = true; };
+  const areasToRead = useMemo<HomeArea[]>(() => {
+    const fixed = HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key]);
+    return homeArea && !AREA_ROW_SPOT[homeArea.key] ? [homeArea, ...fixed] : fixed;
   }, [homeArea]);
+  useEffect(() => {
+    let cancelled = false;
+    for (const area of areasToRead) {
+      getListingsNear(area.latitude, area.longitude, area.radiusMiles)
+        .then(rows => {
+          if (cancelled) return;
+          const cards = shuffle(rows.filter(row => isInArea(area, row)).map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
+          setAreaListings(previous => ({ ...previous, [area.key]: cards }));
+        })
+        .catch(error => logger.warn(`[Home] ${area.key} listings could not be read`, error));
+    }
+    return () => { cancelled = true; };
+  }, [areasToRead]);
+  // The London rows placed at one spot; the client's own area isn't repeated.
+  const renderAreaRowsAt = (spot: AreaSpot) =>
+    HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key] === spot && area.key !== homeArea?.key).map(renderAreaRow);
+  const renderAreaRow = (area: HomeArea) => {
+    const cards = areaListings[area.key] ?? [];
+    if (cards.length === 0) return null;
+    return (
+      <View key={`area-${area.key}`} style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: P.text }]}>{area.title}</Text>
+        </View>
+        <RoundProviderRail providers={cards} keyPrefix={area.key} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+      </View>
+    );
+  };
 
   // Artists on CERVICED first, then listings offering kids' services.
   const kidsProvidersDisplay = useMemo(() => {
@@ -2100,14 +2131,7 @@ export default function HomeScreen() {
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'home-area') */}
             {/* The client's own area, e.g. EAST LONDON: listings on the map inside it */}
-            {homeReady && homeArea && areaListings.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{homeArea.title}</Text>
-                </View>
-                <RoundProviderRail providers={areaListings} keyPrefix={homeArea.key} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
-              </View>
-            )}
+            {homeReady && homeArea && renderAreaRow(homeArea)}
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'trending') */}
             {/* TRENDING THIS WEEK */}
@@ -2131,6 +2155,8 @@ export default function HomeScreen() {
               </View>
             )}
 
+            {homeReady && renderAreaRowsAt('after-new')}
+
             {/* § config-driven — see src/config/homeSections.ts (id: 'top-rated') */}
             {/* TOP RATED */}
             {homeReady && topRated.length > 0 && (
@@ -2144,8 +2170,10 @@ export default function HomeScreen() {
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'treatment-rows') */}
             {/* FRONTALS / LIP FILLERS / ACRYLICS: listings whose menu offers it, each marked Not on CERVICED yet */}
-            {homeReady && HOME_TREATMENT_ROWS.map(row => treatmentRows[row.treatment].length > 0 && (
-              <View key={row.treatment} style={styles.section}>
+            {homeReady && HOME_TREATMENT_ROWS.map(row => (
+              <React.Fragment key={row.treatment}>
+              {treatmentRows[row.treatment].length > 0 && (
+              <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr(row.titleKey)}</Text>
                 </View>
@@ -2155,6 +2183,9 @@ export default function HomeScreen() {
                   <RoundProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
                 )}
               </View>
+              )}
+              {renderAreaRowsAt(row.treatment)}
+              </React.Fragment>
             ))}
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'recently-viewed') */}
@@ -2167,6 +2198,8 @@ export default function HomeScreen() {
                 <RoundProviderRail providers={recentlyViewed} keyPrefix="recent" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
               </View>
             )}
+
+            {homeReady && renderAreaRowsAt('after-recently-viewed')}
 
             {/* AVAILABLE THIS WEEK — directly under Recently viewed */}
             {homeReady && availableThisWeekProviders.length > 0 && (

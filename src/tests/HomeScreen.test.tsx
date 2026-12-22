@@ -149,6 +149,21 @@ describe('HomeScreen', () => {
     getTreatmentListings.mockImplementation(async () => []);
   });
 
+  it('shows the London area rows to everyone, with listings on the map inside each', async () => {
+    const { getListingsNear } = jest.requireMock('../services/databaseService');
+    getListingsNear.mockImplementation(async (latitude: number) => latitude < 51.5 ? [{
+      id: 'listing-5', display_name: 'Peckham Plaits', service_category: 'HAIR', location_text: 'Peckham',
+      logo_url: 'https://example.com/p.png', custom_service_type: null, latitude: 51.474, longitude: -0.069, instagram: null,
+    }] : []);
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(screen.getByText('SOUTH LONDON')).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText('Peckham Plaits')).toBeTruthy();
+    // Areas with nothing inside them don't show.
+    expect(screen.queryByText('NORTH LONDON')).toBeNull();
+    getListingsNear.mockImplementation(async () => []);
+  });
+
   it('holds the sections back until its reads land, instead of showing them one at a time', async () => {
     render(<HomeScreen />);
     // The provider list has landed, but the rails and ranking haven't, so
