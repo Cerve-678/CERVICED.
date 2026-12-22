@@ -1,4 +1,5 @@
-import { __formatAddressForTest as formatAddress } from '../components/AddressPicker';
+import { __formatAddressForTest as formatAddress, keepWhatWasTyped } from '../components/AddressPicker';
+import { asUkQuery } from '../services/ukGeocode';
 
 type Geo = Parameters<typeof formatAddress>[0];
 const geo = (parts: Partial<Geo>): Geo => ({
@@ -45,5 +46,84 @@ describe('formatAddress', () => {
   it('still drops empty components rather than leaving stray commas', () => {
     expect(formatAddress(geo({ name: '5 High Street', city: 'Manchester', country: 'UK' })))
       .toBe('5 High Street, Manchester, UK');
+  });
+});
+
+// Search turns the typed address into coordinates, then reverse-geocodes them
+// to show a full address. The reverse lookup snaps to the nearest door the
+// map knows: a provider typed "30 Bramble Walk" and could only pick "26
+// Bramble Walk", which is what got saved. On the same street, the number the
+// provider typed wins.
+describe('keepWhatWasTyped', () => {
+  it('keeps the typed number when the map snapped to a neighbour', () => {
+    const snapped = geo({
+      name: '26 Bramble Walk', streetNumber: '26', street: 'Bramble Walk',
+      city: 'London', postalCode: 'AB1 2CD',
+    });
+    expect(formatAddress(keepWhatWasTyped(snapped, '30 Bramble Walk, London, AB1 2CD')))
+      .toBe('30 Bramble Walk, London, AB1 2CD');
+  });
+
+  it('matches the street whatever the case and apostrophes', () => {
+    const snapped = geo({ name: "26 Bramble's Walk", streetNumber: '26', street: "Bramble's Walk", city: 'London' });
+    expect(formatAddress(keepWhatWasTyped(snapped, '30a brambles walk london')))
+      .toBe("30A Bramble's Walk, London");
+  });
+
+  it('adds the typed number when the map had none', () => {
+    const bare = geo({ name: 'Bramble Walk', street: 'Bramble Walk', city: 'London' });
+    expect(formatAddress(keepWhatWasTyped(bare, '30 Bramble Walk')))
+      .toBe('30 Bramble Walk, London');
+  });
+
+  it('keeps a flat typed before the number', () => {
+    const snapped = geo({ name: '26 Bramble Walk', streetNumber: '26', street: 'Bramble Walk', city: 'London' });
+    expect(formatAddress(keepWhatWasTyped(snapped, 'Flat 2, 30 Bramble Walk')))
+      .toBe('Flat 2, 30 Bramble Walk, London');
+  });
+
+  it('does not repeat a building name the map already has', () => {
+    const snapped = geo({ name: 'Wellspring House', streetNumber: '11', street: 'Seagull Lane', city: 'London' });
+    expect(formatAddress(keepWhatWasTyped(snapped, 'Wellspring House, 13 Seagull Lane')))
+      .toBe('Wellspring House 13 Seagull Lane, London');
+  });
+
+  it('keeps the full postcode typed on the same street', () => {
+    const snapped = geo({ name: '26 Bramble Walk', streetNumber: '26', street: 'Bramble Walk', city: 'London', postalCode: 'AB1 2CF' });
+    expect(formatAddress(keepWhatWasTyped(snapped, '30 Bramble Walk ab12cd')))
+      .toBe('30 Bramble Walk, London, AB1 2CD');
+  });
+
+  it('fills in a postcode the map only gave half of', () => {
+    const vague = geo({ name: 'Bramble Walk', street: 'Bramble Walk', city: 'London', postalCode: 'AB1' });
+    expect(keepWhatWasTyped(vague, 'Bramble Walk, AB1 2CD').postalCode).toBe('AB1 2CD');
+  });
+
+  it('leaves another street\'s full postcode alone', () => {
+    const other = geo({ name: '4 High Road', streetNumber: '4', street: 'High Road', city: 'London', postalCode: 'N22 6BH' });
+    expect(keepWhatWasTyped(other, '30 Bramble Walk, AB1 2CD')).toBe(other);
+  });
+
+  it('keeps a building name in front', () => {
+    const snapped = geo({ name: 'Wellspring House', streetNumber: '11', street: 'Seagull Lane', city: 'London' });
+    expect(formatAddress(keepWhatWasTyped(snapped, '13 Seagull Lane')))
+      .toBe('Wellspring House 13 Seagull Lane, London');
+  });
+
+  it('leaves a result on a different street alone', () => {
+    const other = geo({ name: '26 Bramble Walk', streetNumber: '26', street: 'Bramble Walk', city: 'London' });
+    expect(keepWhatWasTyped(other, '30 High Road, London')).toBe(other);
+  });
+
+  it('does not read a postcode digit as a house number', () => {
+    const snapped = geo({ name: '26 Bramble Walk', streetNumber: '26', street: 'Bramble Walk', city: 'London', postalCode: 'AB1 2CD' });
+    expect(keepWhatWasTyped(snapped, 'Bramble Walk, AB1 2CD')).toBe(snapped);
+  });
+});
+
+describe('asUkQuery', () => {
+  it('asks for a typed address in the UK, once', () => {
+    expect(asUkQuery('30 Bramble Walk, AB1 2CD')).toBe('30 Bramble Walk, AB1 2CD, UK');
+    expect(asUkQuery('30 Bramble Walk, London, England')).toBe('30 Bramble Walk, London, England');
   });
 });

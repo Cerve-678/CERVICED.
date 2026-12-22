@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../i18n';
+import { asUkQuery, isInUk } from '../services/ukGeocode';
 
 export type AddressSelection = {
   address: string;
@@ -61,6 +62,72 @@ function formatAddress(result: Location.LocationGeocodedAddress): string {
 
 export const __formatAddressForTest = formatAddress;
 
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// "Bramble Walk" and "Bramble's Walk" are the same street: every letter may be
+// followed by an apostrophe, and any run of spaces matches any other.
+function streetPattern(street: string): string {
+  return street.replace(/['’‘`]/g, '').trim().split(/\s+/)
+    .map(word => [...word].map(ch => escapeRegExp(ch) + (/[a-z]/i.test(ch) ? "['’‘`]?" : '')).join(''))
+    .join('\\s+');
+}
+
+const UK_POSTCODE = /\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/i;
+
+const loose = (text: string): string =>
+  text.toLowerCase().replace(/['’‘`]/g, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Search geocodes the typed address to coordinates, then reverse-geocodes
+ * those to show a full address. The reverse lookup answers with the nearest
+ * door the map knows, so "30 Bramble Walk" came back (and was saved) as "26
+ * Bramble Walk", a typed flat number vanished, and the postcode became the
+ * neighbour's or just "AB1". The coordinates are right; the words are the
+ * map's guess. So when the result is on the street the provider typed, their
+ * house number and anything they wrote before it (a flat, a building) win,
+ * and a full postcode they typed beats a partial or different one. A result
+ * on another street is left as the map gave it.
+ */
+export function keepWhatWasTyped(
+  result: Location.LocationGeocodedAddress,
+  query: string,
+): Location.LocationGeocodedAddress {
+  let next = result;
+  const street = (result.street ?? '').trim();
+  const onStreet = street
+    ? query.match(new RegExp(`(^|[\\s,])(\\d+[a-z]?)\\s+${streetPattern(street)}(?=$|[\\s,])`, 'i'))
+    : null;
+
+  const [, lead = '', number] = onStreet ?? [];
+  if (onStreet && onStreet.index !== undefined && number) {
+    const typed = number.toUpperCase();
+    const line = `${typed} ${street}`;
+    const name = (result.name ?? '').trim();
+    const oldLine = result.streetNumber ? `${result.streetNumber} ${street}` : '';
+    let nextName: string | null = oldLine && name.toLowerCase().includes(oldLine.toLowerCase())
+      ? name.replace(new RegExp(escapeRegExp(oldLine), 'i'), line)
+      // A name that is only the street (or the old number) would otherwise
+      // lead the new line as if it were a building: "Bramble Walk 30 Bramble Walk".
+      : !name || loose(name) === loose(street) || name === result.streetNumber
+        ? null
+        : name;
+    const before = query.slice(0, onStreet.index + lead.length).replace(/[\s,]+$/, '').trim();
+    if (before && !loose(nextName ?? '').includes(loose(before))) {
+      nextName = `${before}, ${nextName ?? line}`;
+    }
+    next = { ...next, streetNumber: typed, name: nextName };
+  }
+
+  const typedPostcode = query.match(UK_POSTCODE);
+  if (typedPostcode) {
+    const full = `${typedPostcode[1] ?? ''} ${typedPostcode[2] ?? ''}`.toUpperCase();
+    const mapped = (result.postalCode ?? '').toUpperCase().replace(/\s+/g, ' ').trim();
+    const partial = !mapped || (!UK_POSTCODE.test(mapped) && full.startsWith(`${mapped} `));
+    if (mapped !== full && (onStreet || partial)) next = { ...next, postalCode: full };
+  }
+  return next;
+}
+
 /**
  * Native address search backed by Expo's geocoder. It deliberately saves the
  * selected, formatted street address rather than the provider's public area.
@@ -84,7 +151,9 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
     }
     setSearching(true);
     try {
-      const matches = await Location.geocodeAsync(trimmed);
+      // Asked as a UK address, and anything the geocoder still places abroad
+      // dropped: Publish would only refuse it later.
+      const matches = (await Location.geocodeAsync(asUkQuery(trimmed))).filter(isInUk);
       // geocodeAsync gives coordinates only. Reverse-geocode each match so the
       // provider selects a complete formatted address, not their search text.
       const reverseMatches = await Promise.all(
@@ -95,7 +164,7 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
       );
       const formatted = reverseMatches
         .map(([address], index) => {
-          const label = address ? formatAddress(address) : '';
+          const label = address ? formatAddress(keepWhatWasTyped(address, trimmed)) : '';
           const match = matches[index];
           return label && match
             ? { address: label, coordinates: { latitude: match.latitude, longitude: match.longitude }, key: label }

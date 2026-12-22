@@ -5,10 +5,10 @@
 
 #generated
 
-**5930 functions** across **888 files**.
+**5933 functions** across **888 files**.
 
 ### `src/components/` (37)
-- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
+- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · search · selectAddress · streetPattern
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
@@ -680,7 +680,7 @@
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
 - `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**
-- `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
+- `ukGeocode.ts` — **asUkQuery** · **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
 ### `src/services/becca/` (19)
