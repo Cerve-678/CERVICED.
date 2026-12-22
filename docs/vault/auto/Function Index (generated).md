@@ -5,7 +5,7 @@
 
 #generated
 
-**5947 functions** across **888 files**.
+**5934 functions** across **888 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -311,7 +311,7 @@
 - `unpublishedServices.ts` — **keepUnpublishedServices** · photosStillHere · **readUnpublishedServices** · **unpublishedServicesOf** · **withUnpublishedServices**
 - `useVerticalDragReorder.ts` — applyPosition · clearHold · endDrag · getItemStyle · makeResponder · of · onItemLayout · responders · **swapOrderForDrag** · **useVerticalDragReorder**
 
-### `src/features/providers/` (92)
+### `src/features/providers/` (91)
 - `aboutPreview.ts` — **aboutPreview**
 - `additionalInfo.ts` — **additionalInfoGroups** · **goodToKnowText** · **howToGetThere**
 - `announcementAudience.ts` — **interestedRecipientIds**
@@ -349,7 +349,6 @@
 - `HeroPhotoPicker.tsx` — **HeroPhotoPicker** · slotOf · ticked
 - `heroPhotos.ts` — **heroPhotos** · **heroPhotosForPage** · **markHeroPicks** · **savedHeroPicks** · **toggleHeroPhotoPick**
 - `inboxFilters.ts` — **filterInboxConversations** · **hasInboxFilters** · matchesDate · startOfDay
-- `JoinNudgeBar.tsx` — expand
 - `linkOnlyAnalytics.ts` — **bookTapRatio** · **lastSevenDaysOfBookTaps** · **sumLinkOnlyStats**
 - `linkOnlyDashboard.ts` — **buildProfileStrength** · **busiestBookTapLine** · **compactTime** · **compareWeeks** · **greetingFor** · **joinNudgeBarCount** · **remainingStepsLine** · strengthCopy · **todayHoursLabel** · **trendLabel**
 - `linkOnlySearch.ts` — **filtersAllowLinkOnly**
@@ -471,9 +470,9 @@
 - `ZineHero.tsx` — Arrow · dots · Halftone · **halftoneDots** · HeavyLines · inkOn · onLayout · Stars · **TornPaper** · **tornPoints** · wrap · **ZineAbout** · **zineColours** · **zineHeavyLines** · **ZineHero** · **ZineMarker** · **ZineNotes** · **ZinePanel** · **zineSecond** · **ZineTagMe** · **ZineTitle** · **zineTitleParts**
 
 ### `src/features/providers/listing-page/` (4)
-- `ListingMenuParts.tsx` — **AddOns** · **Kicker** · **ListingDetail** · **MenuSections** · **NoticeCard** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage** · SectionHeader · ServiceRow · **SpecialityRows**
-- `listingPage.ts` — flush · **listingAboutText** · **listingHours** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPageDesign** · **listingPlaceLine** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
-- `ListingPageView.tsx` — hours · ListingActions · **ListingPageView** · NotHereYetDesign · nudge · openInstagram · openLink · sections · specialities · TabsDesign
+- `ListingMenuParts.tsx` — Kicker · **ListingDetail** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage**
+- `listingPage.ts` — flush · **listingAboutText** · **listingHours** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPlaceLine** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
+- `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/page/` (19)

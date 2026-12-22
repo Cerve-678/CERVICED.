@@ -146,7 +146,6 @@ import {
   listingViewerCanSave,
 } from "../../features/providers/directoryListings";
 import { ListingPageView } from "../../features/providers/listing-page/ListingPageView";
-import { listingPageDesign } from "../../features/providers/listing-page/listingPage";
 import { JoinNudgeBar } from "../../features/providers/JoinNudgeBar";
 import { additionalInfoGroups, goodToKnowText, howToGetThere } from "../../features/providers/additionalInfo";
 import { WAITLIST_HOLD_MINUTES } from "../../constants/waitlist";
@@ -2226,12 +2225,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
       navigation.setOptions({ headerShown: false });
       return;
     }
-    // A "Not on CERVICED yet" listing: the native back only, white over the
-    // tabs design's dark band, the app's own text colour on the other design,
-    // which has no band. Bookmark, for a signed-in client, puts it in Your
-    // Providers; Share needs a real provider page, so a listing has none.
+    // A "Not on CERVICED yet" listing: the native back only, in the app's own
+    // text colour (the ticket page has no band behind the header). Bookmark,
+    // for a signed-in client, puts it in Your Providers; Share needs a real
+    // provider page, so a listing has none.
     if (!provider && unclaimedProvider) {
-      const listingInk = listingPageDesign(unclaimedProvider.id) === "tabs" ? "#FFFFFF" : appPalette.text;
+      const listingInk = appPalette.text;
       navigation.setOptions({
         headerShown: true,
         headerTransparent: true,

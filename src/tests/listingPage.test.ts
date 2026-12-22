@@ -4,7 +4,6 @@ import {
   listingMenuSections,
   listingHours,
   listingOpeningHoursRows,
-  listingPageDesign,
   listingPlaceLine,
   listingServiceDuration,
   listingServicePrice,
@@ -15,22 +14,6 @@ import type { ListingMenuService } from '../services/directoryListingService';
 const service = (over: Partial<ListingMenuService>): ListingMenuService => ({
   position: 0, section: null, name: 'Service', description: null, price: null, priceFrom: false, priceText: null, durationMin: null,
   ...over,
-});
-
-describe('listingPageDesign', () => {
-  it('always gives the same listing the same design', () => {
-    const id = 'ad8eaa41-531b-4810-9813-e51662197bad';
-    expect(listingPageDesign(id)).toBe(listingPageDesign(id));
-  });
-
-  it('uses all three designs across listings, about a third each', () => {
-    const ids = Array.from({ length: 300 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
-    for (const design of ['notHereYet', 'tabs', 'ticket'] as const) {
-      const count = ids.filter(id => listingPageDesign(id) === design).length;
-      expect(count).toBeGreaterThan(60);
-      expect(count).toBeLessThan(140);
-    }
-  });
 });
 
 describe('listingMenuSections', () => {
