@@ -173,9 +173,26 @@ export function firstNameOf(name: string | null | undefined): string | null {
  * provider can choose to override. Read from the database guard's words.
  */
 export function isOutsideHoursRefusal(error: unknown): boolean {
+  return ownRuleRefused(error) === "hours";
+}
+
+/** A provider's own diary rule that they can choose to go past. */
+export type OwnRule = "hours" | "window" | "notice";
+
+/**
+ * Which of the provider's own rules refused a time they picked: their hours
+ * (or a service's latest start), their booking window or their minimum
+ * notice. Read from the bookings check's words; null for any other refusal.
+ * The words are written about "this provider", for a client, so a provider is
+ * never shown them as they are.
+ */
+export function ownRuleRefused(error: unknown): OwnRule | null {
   const e = error as { code?: unknown; message?: unknown } | null;
-  if (e?.code !== "P0001" || typeof e.message !== "string") return false;
-  return /outside the provider's working hours|has to start by/i.test(e.message);
+  if (e?.code !== "P0001" || typeof e.message !== "string") return null;
+  if (/outside the provider's working hours|has to start by/i.test(e.message)) return "hours";
+  if (/outside this provider's booking window/i.test(e.message)) return "window";
+  if (/minimum notice/i.test(e.message)) return "notice";
+  return null;
 }
 
 /**

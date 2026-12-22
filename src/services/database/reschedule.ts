@@ -185,11 +185,13 @@ export async function upsertProviderRescheduleRequest(params: {
   if (error) throw error;
 }
 
-/** Provider offers new times after saying yes to them being outside their own
- *  working hours: the same offer as respondToRescheduleRequest (answering the
- *  client's request) or upsertProviderRescheduleRequest (their own idea), with
- *  only the hours check let go. Clashes, blocked dates and closed days are
- *  still refused. See 20261220170000_reschedule_outside_hours.sql. */
+/** Provider offers new times after saying yes to going past their own rules:
+ *  the same offer as respondToRescheduleRequest (answering the client's
+ *  request) or upsertProviderRescheduleRequest (their own idea), with their
+ *  working hours, booking window and minimum notice let go. Clashes, blocked
+ *  dates and closed days are still refused. See
+ *  20261220170000_reschedule_outside_hours.sql and
+ *  20261222120000_provider_offers_past_window_and_notice.sql. */
 export async function providerOfferRescheduleOutsideHours(offer: {
   bookingId: string;
   slots: { date: string; times: string[] }[];

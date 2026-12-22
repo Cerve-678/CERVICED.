@@ -44,7 +44,7 @@ Curated: [[Availability & Slots]] · **338 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
-- `src/screens/provider/AddBookingScreen.tsx` _(156)_
+- `src/screens/provider/AddBookingScreen.tsx` _(157)_
 - `src/screens/client/SearchScreen.tsx` _(116)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(106)_
 - `src/screens/provider/InfoRegScreen.tsx` _(100)_
@@ -108,10 +108,10 @@ Curated: [[Payments]] · **301 files**
 - … +271 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **596 files**
+Curated: [[Booking Flow]] · **597 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(630)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(632)_
 - `src/screens/client/CartScreen.tsx` _(584)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **596 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +566 more
+- … +567 more
 
 ## Notifications
 Curated: [[Notifications]] · **278 files**
@@ -210,7 +210,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **139 files**
 - … +109 more
 
 ## Waitlist
-Curated: [[Booking Flow]] · **136 files**
+Curated: [[Booking Flow]] · **137 files**
 - `src/screens/client/ProviderProfileScreen.tsx` _(274)_
 - `src/screens/client/BookingsScreen.tsx` _(189)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(129)_
@@ -241,7 +241,7 @@ Curated: [[Booking Flow]] · **136 files**
 - `supabase/waitlist_schema.sql` _(20)_
 - `src/features/bookings/useWaitlistHoldActions.ts` _(19)_
 - `supabase/booking_flow_fixes.sql` _(19)_
-- … +106 more
+- … +107 more
 
 ## Reschedule / cancel
 Curated: [[Booking Flow]] · **334 files**
@@ -271,10 +271,10 @@ Curated: [[Booking Flow]] · **334 files**
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
 - `src/screens/shared/NotificationsScreen.tsx` _(63)_
 - `src/features/cart/StripePaymentSheet.tsx` _(61)_
+- `src/i18n/catalogs/en/providerBookings.ts` _(60)_
 - `src/services/bookingService.ts` _(60)_
 - `src/screens/client/BookingsScreen.tsx` _(59)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(59)_
-- `supabase/fix_client_reliability_tracking.sql` _(56)_
 - … +304 more
 
 ## Auth
