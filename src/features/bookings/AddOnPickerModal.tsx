@@ -3,7 +3,7 @@
 // checks a service (with add-ons) into a multi-service selection on
 // ProviderProfileScreen, and reused inside MultiBookingSheet as the way to
 // edit an already-made pick without leaving the sheet. Multi-select inside,
-// "Done" commits the picks. Same overlay/sheet sizing as BookingSheet and
+// "Done", ✕ or a tap above the sheet commits the picks. Same overlay/sheet sizing as BookingSheet and
 // MultiBookingSheet (flex: 1, marginTop: 100) so every booking-flow modal
 // reads as the same size of thing, not a small popup among full sheets.
 //
@@ -20,6 +20,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Modal, StyleSheet } from 'react-native';
 import { SafeAreaView } from '../../components/SafeArea';
+import { SheetBackdrop } from '../../components/SheetBackdrop';
 import * as Haptics from 'expo-haptics';
 import { isDarkColor } from '../../constants/providerThemes';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
@@ -92,8 +93,10 @@ export const AddOnPickerModal: React.FC<AddOnPickerModalProps> = ({
 
   const total = selected.reduce((sum, a) => sum + a.price, 0);
 
+  // A tap above the sheet closes it the way ✕ does: the picks so far stay.
   const content = (
     <View style={styles.overlay}>
+      <SheetBackdrop onClose={() => onDone(selected)} />
       <View style={[styles.sheet, { backgroundColor: tokens.bg, paddingBottom: bottomInset + 16 }]}>
         <SafeAreaView style={styles.container}>
           <View style={[styles.header, { borderBottomColor: tokens.border }]}>
