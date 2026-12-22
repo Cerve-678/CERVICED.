@@ -1,11 +1,14 @@
 -- ============================================================
 -- CERVICED: booking links the product owner sent one by one, 2026-12-22
 -- APPLIED to the live database on 2026-12-22, each part after its own
--- forced-rollback trial. Listed 2,187 -> 2,191.
+-- forced-rollback trial. Listed 2,187 -> 2,191 by these (another session added listings the same day).
 --   new:     GlambyT (@_glambyt_; makeup, Birmingham)
 --            PRESSED&LINKS (@pressedandlinkss; hair, Camberwell SE5)
 --            House Of MB (@houseofmbuk; locs, braids & wigs, SE2 & Birmingham)
 --            GGalore (@ggalore; wigs, Bermondsey SE16)
+--            Renstouch (@renstouch; hair, South East London, no map point)
+--   back on: slayedbybailey (booking link, Surrey Quays fixed to South East London SE16,
+--              logo, slot rule)
 --   filled:  lacegurulondon (LACE Guru logo; South Croydon -> Clapham Junction,
 --              South West London, SW11, as its own page says)
 --            GlamByDebs (SE15 map point, 20th monthly 18:00)
@@ -228,5 +231,99 @@ WHERE p.id='a6542959-53f5-4109-b147-9f018fce138a' AND p.is_claimed=false AND p.i
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.listing_details WHERE provider_id='a6542959-53f5-4109-b147-9f018fce138a' AND slot_release='15th monthly 18:00')
   OR NOT EXISTS (SELECT 1 FROM public.providers WHERE id='ac403934-809b-4d79-b010-32a17dcb25a9' AND logo_url IS NOT NULL) THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- Renstouch (new; renstouch.co.uk books through this Acuity page)
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 3. new listings; skips any whose id, slug, Instagram or link is already here
+INSERT INTO public.providers
+  (id, slug, display_name, service_category, service_categories, custom_service_type, location_text, business_type,
+   instagram, website, external_booking_url, booking_mode, source_url, source, source_site, logo_url,
+   is_active, is_claimed, scraped_at, scraped_fields)
+SELECT v.id::uuid, v.slug, v.name, v.category, v.categories, v.label, v.location, v.business_type,
+       v.instagram, v.link, v.link, 'external', v.link, 'scraped', 'beautyproviderssheet', v.logo_url,
+       TRUE, FALSE, NOW(), v.scraped_fields
+FROM (VALUES
+('bddaea41-8845-5740-b99e-f5cf9d022d36','renstouch-hair','Renstouch','HAIR',ARRAY['HAIR'],'Hair: sew-ins, ponytails, half up half down & updos','South East London',NULL,'renstouch','https://renstouch.as.me/schedule/267b25b6','https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/bddaea41-8845-5740-b99e-f5cf9d022d36/directory/20261222-ba4c8bb2c621.jpeg',ARRAY['display_name','service_category','location_text','instagram','website'])
+) AS v(id, slug, name, category, categories, label, location, business_type, instagram, link, logo_url, scraped_fields)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.providers p
+  WHERE p.id = v.id::uuid OR p.slug = v.slug OR p.website = v.link OR p.external_booking_url = v.link
+     OR lower(p.instagram) = v.instagram);
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261222-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+
+-- Renstouch: "based in SE London" and "new slots are released on the 15th of each month at 9pm", from renstouch.co.uk/pages/book
+-- (its booking page embeds this Acuity page); no postcode given, so no map point. Not the one-to-one class.
+INSERT INTO public.listing_menus (provider_id, source_system, source_url, read_at, about, opening_hours, add_ons, currency, service_count, price_min, price_max)
+SELECT m.* FROM jsonb_to_recordset('[{"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "source_system": "acuity", "source_url": "https://renstouch.as.me/schedule/267b25b6", "read_at": "2026-12-22T19:10:10Z", "about": null, "opening_hours": [], "add_ons": [{"name": "Additional 2 Bridesmaids", "price": 160.0, "duration_min": 180}, {"name": "Additional Bridesmaid", "price": 80.0, "duration_min": 90}, {"name": "After 6pm", "price": 15.0, "duration_min": null}, {"name": "All back Pony - High | Mid", "price": 0.0, "duration_min": null}, {"name": "Bank Holiday", "price": 20.0, "duration_min": null}, {"name": "Blunt Cut", "price": 5.0, "duration_min": 5}, {"name": "Curls & Layers", "price": 15.0, "duration_min": 30}, {"name": "Customise Style", "price": 10.0, "duration_min": 15}, {"name": "Early morning start (6am)", "price": 50.0, "duration_min": 180}, {"name": "Express Que", "price": 40.0, "duration_min": null}, {"name": "Extra Length (20\")", "price": 40.0, "duration_min": null}, {"name": "Extra Length (4 x 26\")", "price": 140.0, "duration_min": null}, {"name": "Hair Upgrade - Raw Indian Curly", "price": 60.0, "duration_min": null}, {"name": "Hair Upgrade - Raw Vietnamese Straight", "price": 60.0, "duration_min": null}, {"name": "Jet Black Colour", "price": 25.0, "duration_min": null}, {"name": "Saturday or Sunday Premium", "price": 15.0, "duration_min": null}, {"name": "Travel Fee (Outside of London - No more than 2hrs)", "price": 120.0, "duration_min": 120}, {"name": "Travel Fee (within London)", "price": 75.0, "duration_min": 60}, {"name": "Virtual Class", "price": 0.0, "duration_min": null}], "currency": "GBP", "service_count": 7, "price_min": 90.0, "price_max": 500.0}]'::jsonb) AS m(provider_id uuid, source_system text, source_url text, read_at timestamptz, about text, opening_hours text[], add_ons jsonb, currency text, service_count int, price_min numeric, price_max numeric)
+JOIN public.providers p ON p.id=m.provider_id AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+INSERT INTO public.listing_services (provider_id, position, section, name, description, price, price_from, price_text, deposit, duration_min)
+SELECT s.* FROM jsonb_to_recordset('[{"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 0, "section": "Hair Included Services", "name": "Traditional Sew in *Hair Included*", "description": "A full traditional sew-in using premium hair, customised to your desired style.\nThis service includes:\n- 4 bundles of Virgin hair (20” 1B)\n- Middle, side and flip-over style\n- Braiddown\n- Traditional sew-in installation\n- Leave-out blending\n- Layered cut/shaping\n- Curls or bouncy finish\nEnhance your look with add-ons for extra length or upgraded hair. \nCan’t find the lengths you’re looking for? Book a hair appointment and purchase bundles separately via our website.", "price": 500.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 165}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 1, "section": "Hair Included Services", "name": "Classic Ponytail *Hair included*", "description": "Middle or no parting (all-back) styles. Clean, sleek finish.\nIncludes:\n– 2 bundles of premium Virgin hair (16\")\n– Press\n– Sleek moulding\n– Ponytail or bun attachment\n– Renstouch customisation & finish of your choice\nWant a fringe or something else?\nAdd \"Customise Style\" to your booking\nCan’t find what you’re looking for? Book a hair appointment and purchase bundles separately via the site.", "price": 250.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 105}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 2, "section": "Hair Included Services", "name": "Soft Updo *Hair Included*", "description": "Pin up styles\n* To be styled on the day of your event\nIncludes:\n– 1 bundle of Premium virgin hair (18\")\n– Clip-in install\n– Straightening/extensions prep\n– Full pin-up style\nCan’t find what you’re looking for? Book a hair appointment and purchase bundles separately via the site.", "price": 180.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 105}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 3, "section": "Style Menu", "name": "Traditional Sew in", "description": "This service includes:\n- Braid foundation\n- Traditional sew-in installation (no versatile sewins)\n- Leave-out blending\n- Layered cut/shaping\n- Curls or bouncy finish\nYou will need:\n- 2 (more natural) - 4 (full, best if you want layers and curls) bundles of Human hair only \n(No synthetic bundles for this style) (please choose the texture of your choice)", "price": 160.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 165}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 4, "section": "Style Menu", "name": "Classic Half Up + Half Down", "description": "Traditional all back half-up styles with or without leave-out. \nIncludes:\n– Braid down\n– Weave install (partial)\n– Straightening & moulding\n– Ponytail or bun styling (your choice)\nBring:\n– 3 bundles (human or synthetic, texture of your choice)\nHalf-up styles with customisations - V part, middle part, fringe, bangs or swoops etc. add \"Customise style\" to your booking", "price": 100.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 135}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 5, "section": "Style Menu", "name": "Classic Ponytail or Bun", "description": "Middle or no parting (all-back) styles. Clean, sleek finish.\nIncludes:\n– Press\n– Sleek moulding\n– Ponytail or bun attachment\n– Renstouch Finish of your choice\nBring:\n– 1–2 human hair bundles \n– 1 pack pre-stretched Expressions (for ninja buns /braided ponytails)\n– Tracks for fringe or bangs if required\nWant a fringe or something else?\nAdd \"Customise Style\" to your booking", "price": 90.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 105}, {"provider_id": "bddaea41-8845-5740-b99e-f5cf9d022d36", "position": 6, "section": "Style Menu", "name": "Soft Updo", "description": "Pin up styles \n*To be styled on the day of your event\nIncludes:\n– Straightening/extensions prep\n– Full pin-up style\nYou will need: \n- 18\" bundle or clip in human hair bundles", "price": 90.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 105}]'::jsonb) AS s(provider_id uuid, position int, section text, name text, description text, price numeric, price_from boolean, price_text text, deposit numeric, duration_min int)
+WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id=s.provider_id) ON CONFLICT (provider_id, position) DO NOTHING;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY[]::text[], '15th monthly 21:00', NULL, NULL FROM public.providers p WHERE p.id='bddaea41-8845-5740-b99e-f5cf9d022d36' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.listing_services WHERE provider_id='bddaea41-8845-5740-b99e-f5cf9d022d36')<>7 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id WHERE p.id='bddaea41-8845-5740-b99e-f5cf9d022d36' AND p.is_active AND p.logo_url IS NOT NULL AND d.slot_release='15th monthly 21:00') THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- slayedbybailey (back on: off since 8 Dec only for having no booking link)
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 1. back on, with the booking link the sheet now has
+UPDATE public.providers p
+SET website = v.link, external_booking_url = v.link, booking_mode = 'external',
+    logo_url = COALESCE(p.logo_url, v.logo_url), is_active = TRUE
+FROM (VALUES
+('8704785e-ec3d-4f88-afb9-1b58b64eb220','https://app.acuityscheduling.com/schedule/99e02953','https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/8704785e-ec3d-4f88-afb9-1b58b64eb220/directory/20261222-3ccc6777b411.jpeg')
+) AS v(id, link, logo_url)
+WHERE p.id = v.id::uuid AND p.is_claimed = FALSE AND p.is_active = FALSE;
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261222-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+
+-- slayedbybailey: "Based in South East London – Surrey Quays, providing only WIG SERVICES" and "Appointments are released
+-- on the 20th of each month @ 9PM", from the picture on their booking page (the listing said North London). Not the masterclasses.
+UPDATE public.providers SET location_text='Surrey Quays, South East London', latitude=51.496567, longitude=-0.053142
+ WHERE id='8704785e-ec3d-4f88-afb9-1b58b64eb220' AND is_claimed=false AND source='scraped' AND location_text='Surrey Quays, North London';
+INSERT INTO public.listing_menus (provider_id, source_system, source_url, read_at, about, opening_hours, add_ons, currency, service_count, price_min, price_max)
+SELECT m.* FROM jsonb_to_recordset('[{"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "source_system": "acuity", "source_url": "https://app.acuityscheduling.com/schedule/99e02953", "read_at": "2026-12-22T19:11:16Z", "about": null, "opening_hours": [], "add_ons": [{"name": "Asymmetrical bob", "price": 15.0, "duration_min": 10}, {"name": "BLACK FRONTAL/CLOSURE DYING", "price": 35.0, "duration_min": null}, {"name": "BLACK HAIR DYING ONLY (frontal/closure + 3 bundles)", "price": 85.0, "duration_min": null}, {"name": "Blunt cut", "price": 10.0, "duration_min": 10}, {"name": "Bob cut", "price": 15.0, "duration_min": 10}, {"name": "Cainrows", "price": 15.0, "duration_min": 30}, {"name": "Crimps", "price": 20.0, "duration_min": 45}, {"name": "Curling", "price": 15.0, "duration_min": 20}, {"name": "Extra Bundle", "price": 15.0, "duration_min": null}, {"name": "Fringe", "price": 10.0, "duration_min": 20}, {"name": "Half Up /Half Down", "price": 15.0, "duration_min": 20}, {"name": "Layers", "price": 20.0, "duration_min": null}, {"name": "MON or SAT Appointment", "price": 30.0, "duration_min": null}, {"name": "Pony tail", "price": 10.0, "duration_min": null}, {"name": "Straighting of hair", "price": 30.0, "duration_min": null}, {"name": "Up Do w/ Curling", "price": 15.0, "duration_min": 20}], "currency": "GBP", "service_count": 7, "price_min": 75.0, "price_max": 190.0}]'::jsonb) AS m(provider_id uuid, source_system text, source_url text, read_at timestamptz, about text, opening_hours text[], add_ons jsonb, currency text, service_count int, price_min numeric, price_max numeric)
+JOIN public.providers p ON p.id=m.provider_id AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+INSERT INTO public.listing_services (provider_id, position, section, name, description, price, price_from, price_text, deposit, duration_min)
+SELECT s.* FROM jsonb_to_recordset('[{"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 0, "section": "Bookings", "name": "Lace frontal unit", "description": "* Bleaching of knots and customisation is included\n*Hair is not provided\n* please provide a fresh uncut frontal \n*Frontal and bundles are to be sent 5 DAYS before your appointment\n*Wigs will now be constructed on your head at your appointment to assure it fits correctly.", "price": 190.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 1, "section": "Bookings", "name": "Lace replacement (only for frontals/closures installed my be)", "description": "customisation , bleaching of knots and styling is included", "price": 135.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 2, "section": "Bookings", "name": "Customisation of PRE BOUGHT ready made units", "description": "*includes bleaching of knots , customisation and installation\n*hair must be sent 5 days before your appointment\n* The unit must be FACTORY MADE not constructed by another stylist.", "price": 140.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 3, "section": "Bookings", "name": "Maintenance Service (ONLY WIGS MADE OR CUSTOMISED BY ME)", "description": "* RETURNING CLIENTS ONLY\n*Frontal & Closure wig re-glue and styling", "price": 115.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 90}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 4, "section": "Bookings", "name": "Mini Frontal unit (4x4,5x5, 6x6, 7x7)", "description": "Bleaching of knots and customisation is included .\n*Closure and Bundles must be sent 5 DAYS before your appointment. \n*Wigs will now be constructed on your head at your appointment to assure it fits correctly.", "price": 165.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 150}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 5, "section": "Bookings", "name": "Frontal Ponytail", "description": "* This service requires your Hair to be straightened, or select this as add on.\n* This service only uses ONE frontal - NO 360 wigs or two frontal installations are accepted.\n* Bleaching of frontal knots and customisation is included\n*Hair is not provided.\n*Frontal are to be sent 5 DAYS before your appointment.", "price": 160.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 120}, {"provider_id": "8704785e-ec3d-4f88-afb9-1b58b64eb220", "position": 6, "section": "Bookings", "name": "Dream Wig Installation", "description": "Purchase of the ‘Dream Wig’ is required to book this service, please place your order on our website before booking a slot or your appointment may be cancelled.", "price": 75.0, "price_from": false, "price_text": null, "deposit": null, "duration_min": 90}]'::jsonb) AS s(provider_id uuid, position int, section text, name text, description text, price numeric, price_from boolean, price_text text, deposit numeric, duration_min int)
+WHERE EXISTS (SELECT 1 FROM public.listing_menus lm WHERE lm.provider_id=s.provider_id) ON CONFLICT (provider_id, position) DO NOTHING;
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY[]::text[], '20th monthly 21:00', NULL, 'SE16' FROM public.providers p WHERE p.id='8704785e-ec3d-4f88-afb9-1b58b64eb220' AND p.is_claimed=false AND p.is_active ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.listing_services WHERE provider_id='8704785e-ec3d-4f88-afb9-1b58b64eb220')<>7 OR NOT EXISTS (SELECT 1 FROM public.providers p JOIN public.listing_details d ON d.provider_id=p.id
+    WHERE p.id='8704785e-ec3d-4f88-afb9-1b58b64eb220' AND p.is_active AND p.latitude IS NOT NULL AND p.logo_url IS NOT NULL AND p.location_text='Surrey Quays, South East London' AND d.slot_release='20th monthly 21:00') THEN RAISE EXCEPTION 'GUARD'; END IF;
 END $$;
 COMMIT;

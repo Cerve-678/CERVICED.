@@ -91,6 +91,7 @@ Curated: [[Payments]] · **301 files**
 - `src/features/bookings/paymentPresentation.ts` _(94)_
 - `src/features/providers/heroes/PinstripeHero.tsx` _(92)_
 - `src/services/database/checkout.ts` _(91)_
+- `supabase/import_listings_nae_links_2026-12-22.sql` _(79)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/es/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_
@@ -100,7 +101,6 @@ Curated: [[Payments]] · **301 files**
 - `src/services/database/edgeFunctions.ts` _(65)_
 - `src/types/database.ts` _(63)_
 - `src/services/becca/capabilities/client.ts` _(61)_
-- `supabase/import_listings_nae_links_2026-12-22.sql` _(61)_
 - `src/features/providers/PageStylePicker.tsx` _(60)_
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
