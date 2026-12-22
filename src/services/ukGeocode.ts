@@ -14,6 +14,14 @@ export function isInUk({ latitude, longitude }: Coords): boolean {
     && longitude >= UK_BOUNDS.minLng && longitude <= UK_BOUNDS.maxLng;
 }
 
+/** A typed place or address, asked for as somewhere in the UK. */
+export function asUkQuery(place: string): string {
+  const trimmed = place.trim();
+  return /\b(uk|united kingdom|england|scotland|wales|northern ireland)\s*$/i.test(trimmed)
+    ? trimmed
+    : `${trimmed}, UK`;
+}
+
 /**
  * Geocode a UK place name, or null if it can't be found in the UK. The
  * geocoder answers bare names with the most famous match anywhere, which put
@@ -23,10 +31,7 @@ export function isInUk({ latitude, longitude }: Coords): boolean {
 export async function geocodeUkPlace(place: string): Promise<Coords | null> {
   const trimmed = place.trim();
   if (!trimmed) return null;
-  const query = /\b(uk|united kingdom|england|scotland|wales|northern ireland)\s*$/i.test(trimmed)
-    ? trimmed
-    : `${trimmed}, UK`;
-  const matches = await Location.geocodeAsync(query);
+  const matches = await Location.geocodeAsync(asUkQuery(trimmed));
   const match = matches.find(m => isInUk(m));
   return match ? { latitude: match.latitude, longitude: match.longitude } : null;
 }

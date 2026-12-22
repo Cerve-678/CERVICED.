@@ -251,7 +251,7 @@ _no named exports_
 `forgetToursSeenOnDevice` · `recordTourSeen` · `resolveTourForUser`
 
 ### `src/services/ukGeocode.ts`
-`geocodeUkPlace` · `isInUk` · `UK_BOUNDS`
+`asUkQuery` · `geocodeUkPlace` · `isInUk` · `UK_BOUNDS`
 
 ### `src/services/userLearningService.ts`
 _no named exports_
