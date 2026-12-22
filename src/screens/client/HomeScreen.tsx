@@ -227,12 +227,13 @@ const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parame
 /** Where each London area row sits, spread down the whole page rather than
  *  in one run (owner, 2026-12-22: South under Braids, the rest apart). A
  *  treatment key puts it after that treatment row. */
-type AreaSpot = HomeTreatment | 'after-new' | 'after-recently-viewed';
+type AreaSpot = HomeTreatment | 'after-new' | 'between-male-kids';
 const AREA_ROW_SPOT: Readonly<Record<string, AreaSpot>> = {
   'east-london': 'after-new',
   'south-london': 'braids',
   'north-london': 'microblading',
-  'west-london': 'after-recently-viewed',
+  // Between Male services and Kids services (owner, 2026-12-22).
+  'west-london': 'between-male-kids',
 };
 /** Every treatment Home reads: the rows above, plus the listings that fill
  *  Male services (loc maintenance) and Kids services. */
@@ -1253,6 +1254,12 @@ export default function HomeScreen() {
     const config = HOME_SECTIONS.find(s => s.id === 'kids-services');
     return config?.showWhen?.(user, { ...providersData, kidsProviders: kidsProvidersDisplay }) ?? true;
   }, [user, providersData, kidsProvidersDisplay]);
+  // The West London row follows the Male section to whichever slot it's in,
+  // so it sits between Male and Kids; with no Male section it goes just
+  // before Kids, and with neither it keeps the early slot.
+  const westLondonEarly = hasMaleSectionData
+    ? maleSectionRelevant
+    : !hasKidsSectionData || kidsSectionRelevant;
 
   const serviceProviders = useMemo(() => {
     if (!selectedService) return { left: [], right: [] };
@@ -2295,7 +2302,6 @@ export default function HomeScreen() {
               </View>
             )}
 
-            {homeReady && renderAreaRowsAt('after-recently-viewed')}
 
             {/* AVAILABLE THIS WEEK — directly under Recently viewed */}
             {homeReady && availableThisWeekProviders.length > 0 && (
@@ -2474,6 +2480,10 @@ export default function HomeScreen() {
                 to just above Book Again (see below), never hidden outright. */}
             {hasMaleSectionData && maleSectionRelevant && renderMaleSection()}
 
+            {/* West London sits between Male and Kids: wherever Male renders,
+                or just before Kids when there's no Male section. */}
+            {homeReady && westLondonEarly && renderAreaRowsAt('between-male-kids')}
+
             {/* § config-driven — see src/config/homeSections.ts (id: 'kids-services') — same rule as above. */}
             {hasKidsSectionData && kidsSectionRelevant && renderKidsSection()}
 
@@ -2533,6 +2543,7 @@ export default function HomeScreen() {
                 pushed to the bottom of the feed rather than sitting in the
                 early slot. */}
             {hasMaleSectionData && !maleSectionRelevant && renderMaleSection()}
+            {homeReady && !westLondonEarly && renderAreaRowsAt('between-male-kids')}
             {hasKidsSectionData && !kidsSectionRelevant && renderKidsSection()}
 
             {/* Book Again Section - Only show if user has previous bookings */}
