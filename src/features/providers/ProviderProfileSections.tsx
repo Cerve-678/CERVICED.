@@ -61,6 +61,7 @@ import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
+import { BillboardCards, billboardColours } from "./heroes/BillboardHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { PinstripeBand, PinstripeBox, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
@@ -1803,6 +1804,10 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }, palette.pageStyle?.parlourPage && styles.parlourWords]}>{text}</Text>;
+  if (palette.pageStyle?.billboardPage) {
+    // Billboard: white cards on the grey band, the words centred.
+    return <BillboardCards items={items} colours={billboardColours(palette.accent, isSolidHex(palette.pourSheet ?? palette.background) ? palette.pourSheet ?? palette.background : "#ECEAE6")} />;
+  }
   if (palette.pageStyle?.zebraPage) {
     // Zebra: outlined boxes two across, the words centred.
     return <ZebraPrep items={items} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
@@ -2074,8 +2079,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   // swiping, so they get See all too (owner, 2026-12-19).
   const swipes = swipe || spotlightRail || maisonLooks || tonalLooks || reelStrip || tiltCards;
   const inlineLimit = swipes ? SWIPE_GLANCE_LIMIT : glazeBoard ? GLAZE_BOARD_LIMIT : portfolioWall ? PORTFOLIO_WALL_LIMIT : feature ? FEATURE_PHOTO_LIMIT : capsules ? CAPSULE_PHOTO_LIMIT : stairs ? STAIR_PHOTOS.length : arcPhotos ? ARC_PHOTO_LIMIT : blurTiles ? BLUR_TILE_LIMIT : INLINE_PORTFOLIO_LIMIT;
-  // Reel's, Zebra's, Afterglow's and Pinstripe's titles are centred across the whole row.
-  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript" || palette.pageStyle?.heading === "afterglowPair" || palette.pageStyle?.heading === "pinstripePair";
+  // Reel's, Zebra's, Billboard's, Afterglow's and Pinstripe's titles are centred across the whole row.
+  const centredTitle = palette.pageStyle?.heading === "reelPair" || palette.pageStyle?.heading === "zebraScript" || palette.pageStyle?.heading === "billboardCaps" || palette.pageStyle?.heading === "afterglowPair" || palette.pageStyle?.heading === "pinstripePair";
   const seeAll = items.length > inlineLimit ? (
     <TouchableOpacity onPress={() => setShowAll(true)} hitSlop={10} accessibilityRole="button">
       <Text style={[styles.portfolioSeeAll, { color: pageLinkColor }, glazeBoard && styles.glazeInfoText]}>{tr('common.seeAll')} {items.length}</Text>

@@ -28,6 +28,7 @@ import { PINSTRIPE_SQUEEZE, pinstripeColours } from './heroes/PinstripeHero';
 import { ZINE_PAPER, zineColours } from './heroes/ZineHero';
 import { PARLOUR_CAPS, parlourColours } from './heroes/ParlourHero';
 import { reelColours } from './heroes/ReelHero';
+import { BILLBOARD_HEAVY, billboardColours } from './heroes/BillboardHero';
 import { blushColours, blushFilled } from './heroes/BlushHero';
 import { BowGlyph, ribbonColours, stripeColours } from './heroes/demureOrnaments';
 import { neonColours, neonWallColour } from './heroes/NeonHero';
@@ -233,6 +234,7 @@ const MINI_HEADING: Record<PageStyleKey, { lead?: string; text: string }> = {
   plush: { lead: 'Booking', text: 'policies' },
   afterDark: { lead: 'Booking', text: 'Policy' },
   zebra: { text: 'Questions' },
+  billboard: { text: 'SERVICES' },
   afterglow: { lead: 'booking', text: 'policies' },
   pinstripe: { lead: 'BOOKING', text: 'Policies' },
   zine: { lead: 'THE', text: 'MENU' },
@@ -1170,6 +1172,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={withScriptRoom([mini.crossScript, { color: accent }])}>{heading.lead}</Text>
           </View>
         );
+      case 'billboardCaps':
+        // Billboard: heavy capitals, centred.
+        return <Text style={[mini.billboardTitle, { color: billboardColours(accent, sheet).ink }]} numberOfLines={1}>{heading.text}</Text>;
       case 'heavyCaps':
         // Collage: heavy wide caps, centred.
         return <Text style={[mini.collageTitle, { color: ink }]}>{heading.text}</Text>;
@@ -1561,6 +1566,19 @@ export const MiniProfile = React.memo(function MiniProfile({
           <View style={[mini.pinstripeHero, { backgroundColor: withAlpha(pinstripeColours(accent, sheet).ink, 0.1) }]}>
             <Text style={[mini.pinstripeName, { color: pinstripeColours(accent, sheet).ink }]} numberOfLines={1}>NAME BY</Text>
             <Text style={withScriptRoom([mini.pinstripeBy, { color: pinstripeColours(accent, sheet).script }])} numberOfLines={1}>You</Text>
+          </View>
+        ) : style.hero === 'billboardTop' ? (
+          // Billboard: a grey strip, the name in heavy white capitals, a black Book, a figure on the right over a second strip.
+          <View style={mini.billboardHero}>
+            <View style={[mini.billboardStrip, { backgroundColor: billboardColours(accent, sheet).band }]} />
+            <View style={mini.billboardStage}>
+              <View style={mini.billboardWords}>
+                <Text style={[mini.billboardName, { textShadowColor: 'rgba(43,42,40,0.4)' }]} numberOfLines={1}>NAME</Text>
+                <View style={[mini.billboardBook, { backgroundColor: billboardColours(accent, sheet).pill }]} />
+              </View>
+              <View style={[mini.billboardFigure, { backgroundColor: billboardColours(accent, sheet).slot }]} />
+            </View>
+            <View style={[mini.billboardStrip, { backgroundColor: billboardColours(accent, sheet).band }]} />
           </View>
         ) : style.hero === 'zebraTop' ? (
           // Zebra: a paper card on zebra print, the first word heavy, the rest in a script.
@@ -2463,6 +2481,14 @@ const mini = StyleSheet.create({
   zebraTitle: { fontFamily: 'Italianno-Regular', fontSize: 20, lineHeight: 24, paddingHorizontal: 3, textAlign: 'center' },
   zebraRow: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 12, borderWidth: 1, borderRadius: 2, paddingHorizontal: 4 },
   zebraArrow: { fontSize: 8, lineHeight: 10 },
+  billboardTitle: { fontFamily: BILLBOARD_HEAVY, fontSize: 17, lineHeight: 19, letterSpacing: 0.3, textAlign: 'center', alignSelf: 'stretch' },
+  billboardHero: { alignSelf: 'stretch', height: 70, justifyContent: 'space-between' },
+  billboardStrip: { height: 7 },
+  billboardStage: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 6 },
+  billboardWords: { flex: 1, justifyContent: 'center', alignSelf: 'center' },
+  billboardName: { fontFamily: BILLBOARD_HEAVY, fontSize: 20, lineHeight: 21, color: '#FFFFFF', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  billboardBook: { width: 30, height: 8, borderRadius: 2, marginTop: 3 },
+  billboardFigure: { width: 20, height: 44, borderTopLeftRadius: 10, borderTopRightRadius: 10, marginRight: 6, marginBottom: -7 },
   zebraHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center', overflow: 'hidden' },
   zebraCard: { paddingHorizontal: 10, paddingVertical: 3, alignItems: 'center' },
   zebraHeavy: { fontFamily: 'Archivo-ExtraBold', fontSize: 18, lineHeight: 21, letterSpacing: -0.6 },
