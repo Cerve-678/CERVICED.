@@ -88,12 +88,13 @@ const styles = StyleSheet.create({
     width: FIELD.width,
     borderRadius: RADIUS,
     shadowColor: '#B87E92',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 3,
+    // Kept light (owner, 2026-12-22: "too much shadow").
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 1,
   },
-  shadowDark: { shadowColor: '#000000', shadowOpacity: 0.4 },
+  shadowDark: { shadowColor: '#000000', shadowOpacity: 0.22 },
   card: {
     width: FIELD.width,
     borderRadius: RADIUS,
