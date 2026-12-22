@@ -45,7 +45,7 @@ describe('Zigzag and Table services in Custom (owner, 2026-12-10: "can i get 9 a
 
   it('Table has no photos and puts its headings over the list once', () => {
     // Table's lines share their columns with Letter Board's (serviceColumns).
-    expect(list).toMatch(/serviceSignpost \|\| serviceColumns;/);
+    expect(list).toMatch(/const serviceNoPhoto = [^;]*\bserviceColumns\b/);
     expect(list).toMatch(/const serviceColumns = serviceTable \|\| serviceBoard\b/);
     expect(list).toContain("{tr('discover.page.tableService')}");
     expect(list).toContain("{tr('discover.page.tableTime')}");

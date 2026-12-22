@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **194 files**
+Curated: [[Address Release]] · **195 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **194 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +164 more
+- … +165 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **343 files**
@@ -104,7 +104,7 @@ Curated: [[Payments]] · **303 files**
 - `src/features/providers/PageStylePicker.tsx` _(60)_
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/features/providers/goLiveStatus.ts` _(52)_
+- `src/constants/pageStyles.ts` _(52)_
 - … +273 more
 
 ## Booking flow

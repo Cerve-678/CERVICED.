@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
-import { BillboardTabs, billboardColours } from "../heroes/BillboardHero";
+import { BILLBOARD_PLAIN, BillboardTabs, billboardColours } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
 import { afterglowLower } from "../heroes/afterglowType";
@@ -506,6 +506,10 @@ function ProviderPageServicesInner({
   // Zine: torn paper strips tilting in turn, no photo, the name in heavy
   // capitals over its length and price, a round sticker to book.
   const serviceZine = pageStyle.serviceLayout === "zineStrips";
+  // Billboard (musebylove): each service on a white panel under a fine rule, its
+  // name in bold, "1 hour @ £130" under it, the whole description, then its
+  // photo big and centred; the square Book at the top right.
+  const serviceBillboard = pageStyle.serviceLayout === "billboardList";
   const zineStickerButtons = pageStyle.buttonShape === "zineSticker";
   const zine = serviceZine || zineStickerButtons ? zineColours(adaptiveAccentColor, OP.bg) : null;
   const afterglowPillButtons = pageStyle.buttonShape === "afterglowPill";
@@ -601,7 +605,7 @@ function ProviderPageServicesInner({
     () => (serviceBackdrop ? backdropRowSplit((provider.categoriesByType[selectedServiceType] ?? provider.categories)[selectedCategory] ?? services) : []),
     [serviceBackdrop, provider.categoriesByType, provider.categories, selectedServiceType, selectedCategory, services],
   );
-  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe || serviceZine || serviceParlour || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns;
+  const serviceNoPhoto = serviceMenu || servicePills || serviceCapsNames || serviceTagged || serviceSpecs || serviceContents || serviceSlots || serviceSteps || serviceOsRows || serviceWorks || serviceInkRows || serviceStatement || serviceReel || serviceGlam || serviceSatin || serviceGallery || serviceHaze || serviceBento || serviceArc || serviceBlur || serviceMaison || serviceBlush || servicePlush || serviceZebra || serviceAfterglow || servicePinstripe || serviceZine || serviceParlour || serviceTonal || serviceGlaze || serviceBulletin || serviceSignpost || serviceColumns || serviceBillboard;
   const serviceStacked = serviceTwoUp || servicePhotoCards;
   // Maison's category cards: each category's count and its first service photo.
   const maisonCategories = useMemo((): MaisonCategory[] => {
@@ -816,7 +820,7 @@ function ProviderPageServicesInner({
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             {serviceZine ? <TornPaper shape="strip" fill={ZINE_PAPER} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, serviceBillboard && styles.billboardItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceParlour && parlour ? (
                   // Parlour: the round button books too, like the word under the price.
                   // Hidden from screen readers, which have Book itself.
@@ -1046,7 +1050,7 @@ function ProviderPageServicesInner({
                       <Text style={[styles.servicePrice, styles.menuPrice, { color: TV.text }, bodyFont]}>£{service.price}</Text>
                     </View>
                   ) : (
-                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceZine && styles.serviceNameZine, serviceParlour && styles.serviceNameParlour, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
+                  <Text style={[styles.serviceName, { color: TV.text }, bodyFont, serviceSpotlight && styles.serviceNameSpotlight, serviceSpecs && styles.serviceNameSpec, serviceLooks && styles.serviceNameLook, serviceContents && styles.serviceNameContents, serviceSteps && styles.serviceNameStep, serviceOsRows && styles.serviceNameOs, serviceWorks && styles.serviceNameWorks, serviceInkRows && styles.serviceNameInk, serviceStatement && styles.serviceNameStatement, serviceZebra && styles.serviceNameZebra, serviceBillboard && styles.serviceNameBillboard, serviceAfterglow && [styles.serviceNameAfterglow, { color: afterglow?.heavy ?? TV.text }], servicePinstripe && styles.serviceNamePinstripe, serviceZine && styles.serviceNameZine, serviceParlour && styles.serviceNameParlour, serviceAfterDark && styles.serviceNameAfterDark, serviceReel && styles.serviceNameReel, serviceGlam && styles.serviceNameGlam, serviceBento && [styles.serviceNameBento, { color: bento.title }], serviceArc && styles.serviceNameArc, serviceSatin && styles.serviceNameSatin, serviceBackdrop && styles.serviceNameBackdrop, serviceGallery && styles.serviceNameGallery, serviceZigzag && styles.serviceNameZigzag, serviceTable && styles.serviceNameTable, serviceBoard && styles.boardName, serviceMosaic && styles.serviceNameMosaic, serviceCocoa && [styles.serviceNameCocoa, serviceIndex % 2 === 1 && styles.cocoaTextRight], serviceBulletin && styles.serviceNameBulletin, serviceBlush && styles.serviceNameBlush, servicePlush && styles.serviceNamePlush]}>
                     {serviceSpotlight || serviceSpecs || serviceLooks || serviceInkRows || serviceStatement || serviceReel || serviceArc || serviceBento || serviceBoard || serviceMosaic || serviceCocoa || serviceBlush || servicePlush || serviceAfterDark || serviceZebra || servicePinstripe || serviceZine ? service.name.toUpperCase() : serviceAfterglow ? afterglowLower(service.name) : service.name}
                   </Text>
                   )}
@@ -1068,6 +1072,14 @@ function ProviderPageServicesInner({
                       <Text style={[styles.cocoaLength, { color: TV.sub }]}>{`  ${service.duration.toUpperCase()}`}</Text>
                     </Text>
                   ) : null}
+                  {serviceBillboard ? (
+                    // Billboard: as on the page it's after, "1 hour @ £130".
+                    <Text style={[styles.billboardLength, { color: TV.text }, bodyFont]}>{`${service.duration} @ £${service.price}`}</Text>
+                  ) : null}
+                  {serviceBillboard ? (
+                    // Billboard: the whole description, as written.
+                    service.description ? <Text style={[styles.serviceDescription, styles.billboardDescription, { color: TV.sub }, bodyFont]}>{service.description}</Text> : null
+                  ) : (
                   <ServiceDescription
                     textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : undefined}
                     linkStyle={serviceGlaze ? styles.glazeSeeMore : serviceAfterDark ? styles.afterDarkSeeMore : undefined}
@@ -1078,6 +1090,7 @@ function ProviderPageServicesInner({
                     textColor={TV.sub}
                     linkColor={TV.text}
                   />
+                  )}
 
                   {/* Treatment Safety — plain text, no box/border — only shown
                     when the provider actually filled this in (real
@@ -1123,7 +1136,7 @@ function ProviderPageServicesInner({
                       )}
                     </View>
                   )}
-                  {serviceColumns || serviceCocoa ? null : (
+                  {serviceColumns || serviceCocoa || serviceBillboard ? null : (
                   <View style={[styles.serviceDetails, pageStyle.hero === "nameLine" && styles.nameLineServiceDetails, (serviceWorks || serviceGallery) && styles.worksDetails, (serviceBlush || servicePlush || serviceAfterDark) && styles.blushDetails, serviceAfterDark && styles.afterDarkDetails]}>
                     {serviceSlots || ((serviceSignpost || serviceMosaic || serviceGlaze) && canBook) ? null : (
                     <Text numberOfLines={1} style={[styles.serviceDuration, { color: TV.sub }, bodyFont, serviceSpecs && styles.specText, serviceContents && styles.contentsText, serviceGallery && styles.galleryLength, (serviceStatement || serviceGlam || serviceReel) && styles.statementLength, serviceAfterDark && styles.afterDarkLength, serviceZebra && styles.zebraLength, serviceAfterglow && [styles.afterglowLength, { color: TV.text }], servicePinstripe && styles.pinstripeLength, serviceZine && styles.zineLength, serviceParlour && [styles.parlourLength, { color: parlour?.soft ?? TV.sub }], serviceBulletin && styles.bulletinLength, serviceBlush && styles.blushLength, servicePlush && styles.plushLength, serviceMaison && styles.maisonLength, serviceTonal && [styles.tonalLength, tonal && { color: tonal.ink }]]}>
@@ -1486,6 +1499,22 @@ function ProviderPageServicesInner({
                 {serviceCocoa ? <View style={[styles.cocoaRule, { backgroundColor: withAlpha(TV.sub, 0.35) }, serviceIndex % 2 === 1 && styles.cocoaRuleRight]} /> : null}
                 </ZigzagColumn>
               </View>
+              {serviceBillboard ? (() => {
+                // Billboard: the service's photo big and centred under its words.
+                const imgSrc = service.images?.[0] ?? service.image;
+                if (!imgSrc) return null;
+                return (
+                  <TouchableOpacity
+                    style={styles.billboardPhoto}
+                    onPress={() => onOpenImages(service.images?.length ? service.images : [imgSrc], 0)}
+                    activeOpacity={0.9}
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel={`${service.name} photo`}
+                  >
+                    <Image source={imgSrc} style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(TV.sub, 0.12) }]} contentFit="cover" transition={0} recyclingKey={`${service.id}-billboard`} />
+                  </TouchableOpacity>
+                );
+              })() : null}
             </View>
           </ServiceCardShell>
           );
@@ -1630,7 +1659,7 @@ function ProviderPageServicesInner({
 
       {/* Services List */}
       <View
-        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, (narrowRows || (serviceColumns && screenWidth < NARROW_COLUMNS_SCREEN)) && styles.narrowList, flush]}
+        style={[styles.categoryServicesContainer, serviceTwoUp && !serviceBackdrop && styles.serviceTilesGrid, serviceArc && styles.arcPlansGrid, (narrowRows || (serviceColumns && screenWidth < NARROW_COLUMNS_SCREEN)) && styles.narrowList, serviceBillboard && styles.billboardPanel, flush]}
         onLayout={serviceStacked || serviceZigzag ? (e) => onListWidth(e.nativeEvent.layout.width) : undefined}
       >
         {serviceGlaze
@@ -2070,6 +2099,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 15,
   },
+  // Billboard: the services joined into one white panel as wide as the tabs.
+  billboardPanel: { gap: 0, paddingHorizontal: 0 },
+  billboardItem: { alignItems: "flex-start", paddingHorizontal: 18, paddingTop: 22, paddingBottom: 18 },
+  serviceNameBillboard: { fontFamily: BILLBOARD_PLAIN, fontWeight: "700", fontSize: 17, lineHeight: 22, letterSpacing: 0 },
+  billboardLength: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 14, lineHeight: 19, marginTop: 4 },
+  billboardDescription: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 14, lineHeight: 20, marginTop: 10 },
+  billboardPhoto: { alignSelf: "center", width: "56%", aspectRatio: 4 / 5, marginBottom: 24, overflow: "hidden" },
   serviceItemCard: {
     borderRadius: 26,
     borderWidth: StyleSheet.hairlineWidth,
