@@ -50,7 +50,7 @@ import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServic
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
-import { HOME_AREAS, areaFor, isInArea, type HomeArea } from '../../features/home/homeAreas';
+import { HOME_AREAS, areaFor, betweenMaleKidsSlot, isInArea, type HomeArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
@@ -1325,12 +1325,12 @@ export default function HomeScreen() {
     const config = HOME_SECTIONS.find(s => s.id === 'kids-services');
     return config?.showWhen?.(user, { ...providersData, kidsProviders: kidsProvidersDisplay }) ?? true;
   }, [user, providersData, kidsProvidersDisplay]);
-  // The West London row follows the Male section to whichever slot it's in,
-  // so it sits between Male and Kids; with no Male section it goes just
-  // before Kids, and with neither it keeps the early slot.
-  const westLondonEarly = hasMaleSectionData
-    ? maleSectionRelevant
-    : !hasKidsSectionData || kidsSectionRelevant;
+  // The West London row goes between Male and Kids, wherever each of them is.
+  const westLondonSlot = betweenMaleKidsSlot(
+    { shown: hasMaleSectionData, early: maleSectionRelevant },
+    { shown: hasKidsSectionData, early: kidsSectionRelevant },
+  );
+  const westLondonBeforeEarlyKids = westLondonSlot === 'afterEarlyMale' || westLondonSlot === 'beforeEarlyKids' || westLondonSlot === 'early';
 
   const serviceProviders = useMemo(() => {
     if (!selectedService) return { left: [], right: [] };
@@ -2577,12 +2577,15 @@ export default function HomeScreen() {
                 to just above Book Again (see below), never hidden outright. */}
             {hasMaleSectionData && maleSectionRelevant && renderMaleSection()}
 
-            {/* West London sits between Male and Kids: wherever Male renders,
-                or just before Kids when there's no Male section. */}
-            {homeReady && westLondonEarly && renderAreaRowsAt('between-male-kids')}
+            {/* West London sits between Male and Kids (betweenMaleKidsSlot):
+                here when Male is early, or there's no Male section... */}
+            {homeReady && westLondonBeforeEarlyKids && renderAreaRowsAt('between-male-kids')}
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'kids-services') — same rule as above. */}
             {hasKidsSectionData && kidsSectionRelevant && renderKidsSection()}
+
+            {/* ...here, after Kids, when Kids is early and Male is at the foot of the page. */}
+            {homeReady && westLondonSlot === 'afterEarlyKids' && renderAreaRowsAt('between-male-kids')}
 
             {/* Current Offers Section — only rendered when there are live promotions.
                 Temporarily pulled entirely via OFFERS_ENABLED, see FUTURE_LOGIC.md. */}
@@ -2640,7 +2643,7 @@ export default function HomeScreen() {
                 pushed to the bottom of the feed rather than sitting in the
                 early slot. */}
             {hasMaleSectionData && !maleSectionRelevant && renderMaleSection()}
-            {homeReady && !westLondonEarly && renderAreaRowsAt('between-male-kids')}
+            {homeReady && (westLondonSlot === 'afterLateMale' || westLondonSlot === 'beforeLateKids') && renderAreaRowsAt('between-male-kids')}
             {hasKidsSectionData && !kidsSectionRelevant && renderKidsSection()}
 
             {/* Book Again Section - Only show if user has previous bookings */}
