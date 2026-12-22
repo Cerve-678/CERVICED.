@@ -27,18 +27,62 @@ interface RequestBody {
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-/** A failure on Ideal Postcodes' side: say which, without the address. */
-async function upstreamFailure(response: Response, step: string): Promise<Response> {
-  let code: unknown = null;
+// Each kind of failure is reported once per running instance: an outage
+// would otherwise send one alert per letter typed.
+const reported = new Set<string>();
+function reportOnce(message: string): void {
+  if (reported.has(message)) return;
+  reported.add(message);
+  reportError(message);
+}
+
+/**
+ * Fetch from Ideal Postcodes, or null if the request never got an answer.
+ * The URL carries the key and the typed address, and a network error's
+ * message repeats the URL, so the error itself is never passed on: only the
+ * step and the error's kind.
+ */
+async function callIdeal(url: string, step: string): Promise<Response | null> {
   try {
-    code = (await response.json())?.code;
-  } catch {
-    code = null;
+    return await fetch(url, { signal: AbortSignal.timeout(8000) });
+  } catch (error) {
+    reportOnce(`[find-address-by-postcode] ${step} got no answer: ${error instanceof Error ? error.name : 'unknown'}`);
+    return null;
   }
-  // 401 bad key, 402 out of credit, 429 too many: all mean the lookup is down
-  // for everyone until someone acts, so they go to Sentry.
-  reportError(`[find-address-by-postcode] ${step} failed: HTTP ${response.status}, code ${String(code)}`);
+}
+
+/** A failure on Ideal Postcodes' side: say which, without the address. */
+async function upstreamFailure(response: Response | null, step: string): Promise<Response> {
+  if (response) {
+    let code: unknown = null;
+    try {
+      code = (await response.json())?.code;
+    } catch {
+      code = null;
+    }
+    // 401 bad key, 402 out of credit, 429 too many: all mean the lookup is
+    // down for everyone until someone acts, so they go to Sentry.
+    reportOnce(`[find-address-by-postcode] ${step} failed: HTTP ${response.status}, code ${String(code)}`);
+  }
   return json({ error: 'Address lookup unavailable' }, 503);
+}
+
+// Picking an address is a paid lookup, so one account can pick at most
+// RESOLVES_PER_HOUR in an hour on this instance. Real people pick one or two;
+// this only stops a loop. The hard ceiling is the prepaid credit (and any
+// daily limit set on the key) at Ideal Postcodes.
+const RESOLVES_PER_HOUR = 30;
+const resolvesByUser = new Map<string, number[]>();
+function overResolveLimit(userId: string): boolean {
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  const recent = (resolvesByUser.get(userId) ?? []).filter(at => at > hourAgo);
+  if (recent.length >= RESOLVES_PER_HOUR) {
+    resolvesByUser.set(userId, recent);
+    return true;
+  }
+  recent.push(Date.now());
+  resolvesByUser.set(userId, recent);
+  return false;
 }
 
 serveWithReporting('find-address-by-postcode', async (req) => {
@@ -69,11 +113,13 @@ serveWithReporting('find-address-by-postcode', async (req) => {
   if (typeof body.addressId === 'string') {
     const addressId = body.addressId.trim();
     if (!ADDRESS_ID_PATTERN.test(addressId)) return json({ error: 'Invalid address' }, 400);
-    const response = await fetch(
+    if (overResolveLimit(user.id)) return json({ error: 'Too many address lookups' }, 429);
+    const response = await callIdeal(
       `${API}/autocomplete/addresses/${encodeURIComponent(addressId)}/gbr?api_key=${encodeURIComponent(API_KEY)}`,
+      'resolve',
     );
-    if (response.status === 404) return json({ error: 'Address not found' }, 404);
-    if (!response.ok) return upstreamFailure(response, 'resolve');
+    if (response?.status === 404) return json({ error: 'Address not found' }, 404);
+    if (!response?.ok) return upstreamFailure(response, 'resolve');
     const resolved = toResolvedAddress((await response.json())?.result ?? {});
     if (!resolved) return json({ error: 'Address not found' }, 404);
     return json({ address: resolved });
@@ -81,9 +127,10 @@ serveWithReporting('find-address-by-postcode', async (req) => {
 
   const query = typeof body.query === 'string' ? body.query.trim() : '';
   if (query.length < 3 || query.length > 200) return json({ suggestions: [] });
-  const response = await fetch(
+  const response = await callIdeal(
     `${API}/autocomplete/addresses?api_key=${encodeURIComponent(API_KEY)}&context=gbr&limit=10&query=${encodeURIComponent(query)}`,
+    'suggest',
   );
-  if (!response.ok) return upstreamFailure(response, 'suggest');
+  if (!response?.ok) return upstreamFailure(response, 'suggest');
   return json({ suggestions: toSuggestions((await response.json())?.result?.hits) });
 });
