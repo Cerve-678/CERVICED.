@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,14 +14,23 @@ import { useTheme } from '../../contexts/ThemeContext';
  * a fact line (area · distance, whichever are known) sit over a dark fade at
  * the bottom. Used by Home's area rows (East, South, North, West London and
  * the client's own area).
+ *
+ * The round logo is 84pt (owner, 2026-12-22: "make the circle logos bigger";
+ * it was 56). It sits a fixed distance below the badge rather than at a
+ * percentage of the height, so it clears the badge in the rail and in the
+ * taller See more grid alike. A wide wordmark (some listings' logos are
+ * 600×153 banners) is shown whole on white instead of cropped to its middle
+ * letters.
  */
 
 export const LISTING_TILE_WIDTH = 150;
-export const LISTING_TILE_HEIGHT = 176;
+export const LISTING_TILE_HEIGHT = 184;
 
 const BAKBAK = 'BakbakOne-Regular';
 const JURA = 'Jura-VariableFont_wght';
-const LOGO = 56;
+const LOGO = 84;
+/** Wider than this and a logo is a wordmark, shown whole rather than cropped. */
+const WORDMARK_ASPECT = 1.3;
 
 interface Props {
   name: string;
@@ -34,6 +43,7 @@ interface Props {
 
 export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fact, onPress, style }) {
   const { palette: P } = useTheme();
+  const [wordmark, setWordmark] = useState(false);
   return (
     <TouchableOpacity
       style={[styles.tile, { backgroundColor: P.surface }, style]}
@@ -47,7 +57,13 @@ export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fac
           <Image source={{ uri: logoUri }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={22} transition={0} />
           <View style={[StyleSheet.absoluteFill, styles.wash]} />
           <View style={styles.logoRing}>
-            <Image source={{ uri: logoUri }} style={styles.logo} contentFit="cover" transition={0} />
+            <Image
+              source={{ uri: logoUri }}
+              style={styles.logo}
+              contentFit={wordmark ? 'contain' : 'cover'}
+              transition={0}
+              onLoad={event => setWordmark(event.source.width / Math.max(event.source.height, 1) > WORDMARK_ASPECT)}
+            />
           </View>
         </>
       ) : null}
@@ -79,12 +95,11 @@ const styles = StyleSheet.create({
   wash: { backgroundColor: 'rgba(255,255,255,0.14)' },
   logoRing: {
     position: 'absolute',
-    top: '40%',
+    top: 36,
     left: '50%',
     width: LOGO,
     height: LOGO,
     marginLeft: -LOGO / 2,
-    marginTop: -LOGO / 2,
     borderRadius: LOGO / 2,
     borderWidth: 3,
     borderColor: 'rgba(255,255,255,0.85)',
