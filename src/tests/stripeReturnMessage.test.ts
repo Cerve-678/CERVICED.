@@ -2,7 +2,7 @@ import { stripeReturnMessage } from '../features/payments/stripeReturnMessage';
 
 test('connected: says so and names the bank it pays into', () => {
   expect(stripeReturnMessage({ connected: true, payoutsEnabled: true, detailsSubmitted: true, bankAccount: { bankName: 'Monzo', last4: '4821' } })).toEqual({
-    title: "You're set up to get paid",
+    title: "You're set up to get paid!",
     message: 'Your bank is connected through Stripe. Payouts go to Monzo ending 4821. Your booking payments and paydays show here from now on.',
   });
   expect(stripeReturnMessage({ connected: true, payoutsEnabled: true, detailsSubmitted: true, bankAccount: { bankName: null, last4: '0001' } }).message)

@@ -7,7 +7,7 @@ export function stripeReturnMessage(status: ConnectStatus): { title: string; mes
     const bank = status.bankAccount;
     const where = bank ? ` Payouts go to ${bank.bankName ?? 'your bank'} ending ${bank.last4}.` : '';
     return {
-      title: "You're set up to get paid",
+      title: "You're set up to get paid!",
       message: `Your bank is connected through Stripe.${where} Your booking payments and paydays show here from now on.`,
     };
   }
