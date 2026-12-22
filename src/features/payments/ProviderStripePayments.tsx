@@ -180,7 +180,8 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
     if (!account || !announceReturn.current) return;
     announceReturn.current = false;
     const { title, message } = stripeReturnMessage(account);
-    showAlert(title, message);
+    // Centred on screen, not a bottom sheet (owner, 2026-12-22).
+    showAlert(title, message, 'center');
   }, [account, showAlert]);
   const chooseSchedule = async (choice: PayoutScheduleChoice) => {
     if (scheduleSaving) return;
