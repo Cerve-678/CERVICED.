@@ -187,6 +187,7 @@ export function scoreToConfidence(score: number): Confidence {
 
 export type EntityKind =
   | "provider"
+  | "listing"
   | "booking"
   | "service"
   | "date"
@@ -227,6 +228,12 @@ export interface AmbiguousEntity<K extends EntityKind = EntityKind> {
 /** Everything the resolver pulled out of one message. */
 export interface EntityBag {
   provider?: ResolvedEntity<"provider", ProviderRef>;
+  /**
+   * A business not on CERVICED yet (a directory listing), named where no
+   * live provider has that name. Never both: a provider name always wins,
+   * and the engine never carries one over the other.
+   */
+  listing?: ResolvedEntity<"listing", ListingRef>;
   booking?: ResolvedEntity<"booking", ConfirmedBooking>;
   service?: ResolvedEntity<"service", ServiceRef>;
   date?: ResolvedEntity<"date", DateRef>;
@@ -241,6 +248,14 @@ export interface ProviderRef {
   slug: string;
   /** Real UUID, when known. Needed for id-keyed queries. */
   dbId?: string;
+  displayName: string;
+}
+
+/** A directory listing ("Not on CERVICED yet"). It can't be booked here, so
+ *  it is never a ProviderRef and no booking capability can take one. */
+export interface ListingRef {
+  /** The listing's uuid: its page opens from it (ProviderProfile). */
+  id: string;
   displayName: string;
 }
 
@@ -398,6 +413,12 @@ export interface Capability {
    */
   answersBare?: EntityKind;
   /**
+   * Only in contention when this entity resolved. For a capability whose
+   * phrases are another's too ("reviews", "hours"), so that with nothing
+   * named it doesn't tie with the one that should ask "which provider?".
+   */
+  onlyWith?: EntityKind;
+  /**
    * Optional veto, checked against the raw message before scoring.
    *
    * For the case where two capabilities share vocabulary but differ by a
@@ -541,7 +562,7 @@ export interface AwaitedDetail {
   /** The capability to run once the detail arrives. */
   capabilityId: string;
   /** The detail asked for. */
-  kind: "booking" | "service" | "provider" | "date";
+  kind: "booking" | "service" | "provider" | "listing" | "date";
   /** What the original question already established, minus ambiguity. */
   entities: EntityBag;
 }

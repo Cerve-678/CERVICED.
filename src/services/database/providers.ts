@@ -775,6 +775,40 @@ export async function getDirectoryListingDetail(
   return data as DirectoryListingDetailRow | null;
 }
 
+/** Most listings one name lookup returns; Becca asks which past one. */
+const LISTING_NAME_LOOKUP_LIMIT = 10;
+
+/**
+ * Directory listings whose name or Instagram handle has `name` in it, spaces
+ * or not ("jaii styled it" finds Jaiistyledit), for Becca to tell a client
+ * about one. Only the listing's card columns; its page has the rest
+ * (directoryListingService.getDirectoryListingDetail).
+ *
+ * Listing exception to the has_gone_live rule: a listing never goes live, so
+ * it's scoped the same way as getDirectoryListings (`is_claimed = false`,
+ * `source = 'scraped'`, `is_active = true`).
+ */
+export async function findDirectoryListingsByName(name: string): Promise<DirectoryListingRow[]> {
+  const term = sanitizeIlikeTerm(name).replace(/^@+\s*/, "");
+  if (term.length < 2) return [];
+  const filters = [
+    `display_name.ilike.%${term}%`,
+    `instagram.ilike.%${term}%`,
+    ...spacingFilters([term], ["display_name", "instagram"]),
+  ];
+  const { data, error } = await supabase
+    .from("providers")
+    .select(DIRECTORY_LISTING_SELECT)
+    .eq("is_claimed", false)
+    .eq("source", "scraped")
+    .eq("is_active", true)
+    .or(filters.join(","))
+    .order("display_name", { ascending: true })
+    .limit(LISTING_NAME_LOOKUP_LIMIT);
+  if (error) throw error;
+  return (data ?? []) as DirectoryListingRow[];
+}
+
 /** Most listings Home's "Artists to know" shows at once. */
 export const FEATURED_LISTING_LIMIT = 20;
 
