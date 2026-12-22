@@ -31,6 +31,13 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     maxCollapsed: 7,
   },
   {
+    id: 'trending',
+    title: 'TRENDING THIS WEEK',
+    dataKey: 'trending',
+    cardStyle: 'provider',
+    showWhen: (_u, data) => (data.trending?.length ?? 0) > 0,
+  },
+  {
     id: 'artists-to-know',
     title: 'ARTISTS TO KNOW',
     // Directory listings with is_featured on (picked on live, 2026-12-21),
@@ -50,13 +57,6 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     cardStyle: 'round',
   },
   {
-    id: 'trending',
-    title: 'TRENDING THIS WEEK',
-    dataKey: 'trending',
-    cardStyle: 'provider',
-    showWhen: (_u, data) => (data.trending?.length ?? 0) > 0,
-  },
-  {
     id: 'new-providers',
     title: 'NEW ON CERVICED',
     dataKey: 'newProviders',
@@ -69,6 +69,13 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     dataKey: 'topRated',
     cardStyle: 'provider',
     showWhen: (_u, data) => (data.topRated?.length ?? 0) > 0,
+  },
+  {
+    id: 'recently-viewed',
+    title: 'RECENTLY VIEWED',
+    dataKey: 'recentlyViewed',
+    cardStyle: 'round',
+    showWhen: (_u, data) => (data.recentlyViewed?.length ?? 0) > 0,
   },
   {
     id: 'male-services',
@@ -116,12 +123,5 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     // HomeScreen.tsx's HOME_TREATMENT_ROWS; a row with nothing in it hides.
     dataKey: 'treatmentRows',
     cardStyle: 'round',
-  },
-  {
-    id: 'recently-viewed',
-    title: 'RECENTLY VIEWED',
-    dataKey: 'recentlyViewed',
-    cardStyle: 'round',
-    showWhen: (_u, data) => (data.recentlyViewed?.length ?? 0) > 0,
   },
 ];
