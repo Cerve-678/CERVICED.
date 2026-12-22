@@ -240,6 +240,7 @@ function ProviderPageHeroInner({
         sheetColour={sheetColour}
         bandWords={bandWords}
         glazeNext={glazeNext}
+        releaseDay={provider.scheduleReleaseDay}
         onOpenHeroPhoto={onOpenHeroPhoto}
         rating={showRating && !isLinkOnly && Number(provider.rating) > 0 ? String(provider.rating) : null}
         ratingHidden={!showRating}

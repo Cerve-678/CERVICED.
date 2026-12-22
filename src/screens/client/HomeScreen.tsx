@@ -60,6 +60,10 @@ import { CoachMarkTour, CoachMarkStep } from '../../components/CoachMarkTour';
 import { useCircleMoment } from '../../features/social/useCircleMoment';
 import { RecommendHomeCard } from '../../features/social/RecommendHomeCard';
 import { ComingUpRail } from '../../features/home/ComingUpRail';
+import { MaintenancePillRail } from '../../features/home/MaintenancePillRail';
+import { maintenancePillCards } from '../../features/home/maintenancePills';
+import { useMaintenanceSummary } from '../../features/maintenance/useMaintenanceSummary';
+import { navigateNested } from '../../navigation/rootNavigate';
 import { bookingsCountBadge, comingUpCards } from '../../features/home/comingUp';
 import { WhereIGoIntroSheet } from '../../features/social/WhereIGoIntroSheet';
 import { semanticColors } from '../../features/maintenance/ui';
@@ -1493,6 +1497,19 @@ export default function HomeScreen() {
     navigation.navigate('Bookings', { openBookingId: bookingId });
   }, [navigation]);
 
+  // Maintenance pills under Your Providers: what needs the client first, then
+  // what's next. Read the same way as the Profile tab's "N due" badge.
+  const maintenanceSummary = useMaintenanceSummary(Boolean(user?.id));
+  const maintenancePills = useMemo(() => maintenancePillCards(maintenanceSummary.upNext), [maintenanceSummary.upNext]);
+  const openMaintenance = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true });
+  }, []);
+  const openMaintenanceItem = useCallback((itemId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId });
+  }, []);
+
   // In HomeScreen.tsx
   const navigateToBookmarks = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1810,6 +1827,19 @@ export default function HomeScreen() {
             </View>
 
             <ProviderRail providers={providersData.yourProviders.slice(0, 15)} keyPrefix="your" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
+          </View>
+        )}
+
+        {/* Maintenance: one pill per reminder, side by side (features/home/maintenancePills.ts). */}
+        {!selectedService && maintenancePills.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('maintenance.title').toUpperCase()}</Text>
+              <TouchableOpacity onPress={openMaintenance} activeOpacity={0.7}>
+                <Text style={[styles.viewAll, { color: P.sub }]}>{tr('discover.home.viewAll')}</Text>
+              </TouchableOpacity>
+            </View>
+            <MaintenancePillRail cards={maintenancePills} onPillPress={openMaintenanceItem} P={P} />
           </View>
         )}
 

@@ -10,6 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
+import { BillboardTabs, billboardColours } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
 import { afterglowLower } from "../heroes/afterglowType";
@@ -512,6 +513,8 @@ function ProviderPageServicesInner({
   // Zebra: outlined rows on paper, no photo, the name in heavy capitals over
   // its length and price, an arrow at the end.
   const serviceZebra = pageStyle.serviceLayout === "zebraRows";
+  // Billboard: the menu's categories as ink pills two across.
+  const billboard = pageStyle.billboardPage ? billboardColours(adaptiveAccentColor, OP.bg) : null;
   const zebraArrowButtons = pageStyle.buttonShape === "zebraArrow";
   const afterDarkLineButtons = pageStyle.buttonShape === "afterDarkLine";
   // Blur: rows over a fine rule, the name heavy with its price on the right.
@@ -1549,6 +1552,10 @@ function ProviderPageServicesInner({
           colours={maisonColours(adaptiveAccentColor, OP.bg)}
           fontKey={pageStyle.titleFontKey}
         />
+      ) : billboard && categoryNames.length > 0 ? (
+        <View style={flush}>
+          <BillboardTabs categories={categoryNames} selected={selectedCategory} onSelect={onSelectCategory} colours={billboard} />
+        </View>
       ) : glaze && categoryNames.length > 0 ? (
         // Glaze: thin words with a degree mark, the picked one in the ink.
         <GlazeTabs categories={categoryNames} selected={selectedCategory} onSelect={onSelectCategory} colours={glaze} />

@@ -33,7 +33,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { dobToParts } from '../../utils/dateUtils';
 import { openLegalPage } from '../../utils/legalPage';
 import { openAboutPage } from '../../utils/aboutPage';
-import { useMaintenanceDueCount } from '../../features/maintenance/useMaintenanceDueCount';
+import { useMaintenanceSummary } from '../../features/maintenance/useMaintenanceSummary';
 import { useUnreadNotificationCount } from '../../features/notifications/useUnreadNotificationCount';
 import { useBeautyProfileTodo } from '../../features/beauty-profile/useBeautyProfileTodo';
 import { TodoMark } from '../../components/TodoMark';
@@ -101,7 +101,7 @@ export default function UserProfileScreen({ navigation }: any) {
   // Unread notifications waiting in the *other* (provider) hat, so a dual-role
   // user sees a signal on the switch control instead of missing them silently.
   const providerUnread = useUnreadNotificationCount('provider', hatState.owned.provider);
-  const maintenanceDue = useMaintenanceDueCount(isLoggedIn);
+  const maintenanceDue = useMaintenanceSummary(isLoggedIn);
   const beautyTodo = useBeautyProfileTodo(isLoggedIn);
   // Same list as the Activity Centre on Bookings, so the two never disagree.
   const activityNeedsYou = useClientActivity().activity.needsYou.length;

@@ -212,6 +212,23 @@ export function landingStubs(groups: MaintenanceGroups, limit = 3): PresentedIte
   return [...first, ...later].slice(0, limit);
 }
 
+/** Home's maintenance pills, at most HOME_MAINTENANCE_MAX: what needs the
+ *  client first, then what's coming up, each by due date (the landing's
+ *  order). Booked items are left out — Home's Coming up row already shows the
+ *  booking — and so is anything with no date. */
+export const HOME_MAINTENANCE_MAX = 4;
+
+export function homeMaintenanceItems(
+  items: readonly MaintenanceItem[],
+  todayYMD: string,
+  coverage: UpcomingCoverage = NO_COVERAGE,
+): PresentedItem[] {
+  const groups = groupMaintenanceItems(items, todayYMD, coverage);
+  return landingStubs(groups, items.length)
+    .filter(p => p.view.state !== 'booked' && p.view.state !== 'unscheduled')
+    .slice(0, HOME_MAINTENANCE_MAX);
+}
+
 // ── Your rhythm ──────────────────────────────────────────────────────────────
 
 /** How far Snooze moves an item. Its push cycle restarts on the new date
