@@ -9,13 +9,22 @@
 import type { ConfirmedBooking } from "../../types/booking";
 import { BookingStatus } from "../../types/booking";
 import { dateToYMD, formatShortDate, DAY_NAMES_FULL } from "../../utils/dateUtils";
-import { searchProviders, getBookmarkedProviders, getProviders, searchProvidersAndServices } from "../databaseService";
+import {
+  searchProviders,
+  getBookmarkedProviders,
+  getProviders,
+  searchProvidersAndServices,
+  findDirectoryListingsByName,
+  getDirectoryListings,
+  type DirectoryListingRow,
+} from "../databaseService";
 import { parseSearchQuery } from "../../utils/searchQuery";
 import { typoDistance } from "../../utils/fuzzyMatch";
 import type {
   AmbiguousEntity,
   DateRef,
   EntityBag,
+  ListingRef,
   MoneyRef,
   ProviderRef,
   ResolvedEntity,
@@ -478,79 +487,8 @@ export async function resolveProvider(
     }
   }
 
-  // Otherwise try likely names. Capitalised words remain useful, but people
-  // do not reliably capitalise names in chat ("i'm looking for lola studio").
-  // Pull the object of an explicit provider-search phrase as a second,
-  // multi-word candidate so natural lowercase requests reach the same live,
-  // has_gone_live-gated database lookup.
-  //
-  // A place is never a provider's name: "lash techs in Ealing" searched
-  // "Ealing", which matched the one provider based there (an aesthetician),
-  // and "nail techs in London" matched so many it asked which one was meant.
-  const placeWords = new Set(placeInAsk(message)?.label.toLowerCase().split(/\s+/) ?? []);
-  const candidates = (message.match(/\b[A-Z][a-zA-Z'’&]{2,}\b/g) ?? []).filter(
-    (w) => !SENTENCE_OPENERS.has(w.toLowerCase().replace(/['’]s$/, "")) && !placeWords.has(w.toLowerCase()),
-  );
-  const searchObject = message.match(
-    /\b(?:looking for|search(?:ing)? for|find(?: me)?|show me)\s+([^?!.,]{2,80})/i,
-  )?.[1];
-  // "find me a nail tech in Ealing": the place clause goes, leaving the
-  // service, which the check below then recognises as not a name.
-  const namedSearch = (placeWords.size > 0 ? searchObject?.replace(/\s+(?:in|near|around|close to)\s+.*$/i, "") : searchObject)
-    ?.trim()
-    .replace(/^(?:a|an|the)\s+/i, "")
-    .replace(/^(?:provider\s+)?(?:called|named)\s+/i, "")
-    .replace(/^(?:provider|beautician|stylist|salon)\s+/i, "")
-    .replace(/\s+(?:provider|beautician|stylist|salon)$/i, "")
-    .trim();
-  const genericSearchTerms = new Set([
-    "someone", "anyone", "provider", "beautician", "stylist", "salon",
-    "nail", "nails", "hair", "makeup", "lashes", "brows", "aesthetics",
-  ]);
-  if (
-    namedSearch &&
-    namedSearch.split(/\s+/).length <= 6 &&
-    !genericSearchTerms.has(namedSearch.toLowerCase()) &&
-    namedSearch.toLowerCase() !== service?.sourceText.toLowerCase()
-  ) {
-    candidates.push(namedSearch);
-  }
-
-  // "what does reeslashess offer", "how much does lola studio charge",
-  // "kai brows menu": the words in the name's place, typed in any case. Only
-  // ever matched against providers' NAMES (see byName below), never their
-  // menus, so "what does a lash lift do" can't turn into a provider.
-  const askedName = nameInAsk(message);
-  if (
-    askedName &&
-    !genericSearchTerms.has(askedName.toLowerCase()) &&
-    askedName.toLowerCase() !== service?.sourceText.toLowerCase()
-  ) {
-    candidates.push(askedName);
-  }
-
-  // Becca just asked "Which provider do you mean?", so the reply itself is
-  // the name — typed in lower case or not. Tried FIRST: searching "Lola" on
-  // its own can match several providers when "Lola Studio" was typed, which
-  // sent a tapped "Lola Studio" option straight back to "which did you mean?".
-  if (options.expectingProvider) {
-    const reply = message
-      .trim()
-      .replace(/[?!.,]+$/g, "")
-      .replace(/^(?:it'?s|its|the one called|called)\s+/i, "")
-      .replace(/\s+please$/i, "")
-      .trim();
-    if (
-      reply.length >= 2 &&
-      !genericSearchTerms.has(reply.toLowerCase()) &&
-      reply.toLowerCase() !== service?.sourceText.toLowerCase()
-    ) {
-      candidates.unshift(reply);
-    }
-  }
-
-  const uniqueCandidates = [...new Set(candidates.map((value) => value.trim()).filter(Boolean))];
-  for (const cand of uniqueCandidates) {
+  const { candidates, askedName } = nameCandidates(message, service, options);
+  for (const cand of candidates) {
     try {
       const found = await searchProviders(cand);
       // searchProviders also matches menus and about text. For a name read
@@ -592,7 +530,7 @@ export async function resolveProvider(
 
   // Nothing has that name exactly, so it may be misspelt: "reesselashes"
   // for Reeslashess. Read against every live provider's name.
-  if (askedName && !genericSearchTerms.has(askedName.toLowerCase())) {
+  if (askedName) {
     try {
       const near = nearestProviderNames(askedName, await getProviders());
       if (near.length === 1 && near[0]) {
@@ -630,6 +568,205 @@ export async function resolveProvider(
   return {};
 }
 
+// ==================== LISTING ====================
+
+/**
+ * A business not on CERVICED yet, named where no live provider has that
+ * name: "what does jaiistyledit offer", "tell me about Nails by Sarah". Run
+ * only after resolveProvider found nobody, so a live provider's name always
+ * wins.
+ *
+ * How sure the name has to be depends on where it came from:
+ *  - from a name frame ("what does X offer") or the reply to "which one?",
+ *    the listing's name or handle has to contain it, and a misspelling is
+ *    read against every listing's name, as for providers;
+ *  - from a capitalised word or "find X", it has to BE the name or handle
+ *    ("Knotless" finds no listing called "Knotless Queen"), so a treatment
+ *    word is never mistaken for a business.
+ * A name that's also the treatment asked about ("tell me about lash lifts")
+ * has to be the whole name too.
+ */
+export async function resolveListing(
+  message: string,
+  service?: ResolvedEntity<"service", ServiceRef>,
+  options: ResolveOptions = {},
+): Promise<{
+  resolved?: ResolvedEntity<"listing", ListingRef>;
+  ambiguous?: AmbiguousEntity<"listing">;
+}> {
+  const { candidates, askedName, reply } = nameCandidates(message, service, options);
+  const treatment = service ? compactName(service.value.specific ?? service.sourceText) : "";
+  // One read per candidate, together; then judged in order, first fit wins.
+  const reads = await Promise.all(
+    candidates.map(async (cand): Promise<DirectoryListingRow[] | null> => {
+      try {
+        return await findDirectoryListingsByName(cand);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  for (const [i, cand] of candidates.entries()) {
+    // A failed read is the same as a failed provider lookup: nothing
+    // resolved, and the capability degrades.
+    const rows = reads[i];
+    if (!rows) continue;
+    const explicit = cand === askedName || cand === reply;
+    const strict = !explicit || (treatment.length > 0 && compactName(cand).includes(treatment));
+    const same = rows.filter((r) => sameListingName(r, cand));
+    const hits = strict ? same : rows.filter((r) => listingByName(r, cand));
+    const pick = same.length === 1 ? same : hits;
+    if (pick.length === 1 && pick[0]) return { resolved: listingEntity(pick[0], cand, 0.85) };
+    if (pick.length > 1) {
+      return {
+        ambiguous: {
+          kind: "listing",
+          sourceText: cand,
+          candidates: pick.slice(0, 4).map((r) => listingEntity(r, cand, 0.5)),
+        },
+      };
+    }
+  }
+
+  // Misspelt: "jaistyledit" for Jaiistyledit. Read against every listing's
+  // name, the way nearestProviderNames reads live providers'.
+  const typed = reply ?? askedName;
+  // Short words are never compared (nearestProviderNames needs five letters),
+  // so they don't cost a read of every listing.
+  if (
+    typed &&
+    compactName(typed).length >= 5 &&
+    !(treatment.length > 0 && compactName(typed).includes(treatment))
+  ) {
+    try {
+      const near = nearestProviderNames(typed, await getDirectoryListings(""));
+      if (near.length === 1 && near[0]) return { resolved: listingEntity(near[0], typed, 0.75) };
+      if (near.length > 1) {
+        return {
+          ambiguous: {
+            kind: "listing",
+            sourceText: typed,
+            candidates: near.slice(0, 4).map((r) => listingEntity(r, typed, 0.5)),
+          },
+        };
+      }
+    } catch {
+      // As above.
+    }
+  }
+  return {};
+}
+
+function listingEntity(r: DirectoryListingRow, sourceText: string, confidence: number): ResolvedEntity<"listing", ListingRef> {
+  return {
+    kind: "listing",
+    value: { id: r.id, displayName: r.display_name },
+    confidence,
+    sourceText,
+    label: r.display_name,
+  };
+}
+
+/** Is `typed` the listing's whole name or Instagram handle, spaces aside? */
+function sameListingName(r: DirectoryListingRow, typed: string): boolean {
+  const t = compactName(typed.replace(/^@+/, ""));
+  return t.length >= 3 && (compactName(r.display_name) === t || compactName(r.instagram ?? "") === t);
+}
+
+/** Is `typed` part of the listing's name or Instagram handle? */
+function listingByName(r: DirectoryListingRow, typed: string): boolean {
+  return byName(r.display_name, typed) || byName(r.instagram ?? "", typed.replace(/^@+/, ""));
+}
+
+/** Words that sit where a name goes but are never one: a provider search
+ *  for them would return a category, not a person. */
+const GENERIC_SEARCH_TERMS = new Set([
+  "someone", "anyone", "provider", "beautician", "stylist", "salon",
+  "nail", "nails", "hair", "makeup", "lashes", "brows", "aesthetics",
+]);
+
+/**
+ * The words in a message that might be a provider's (or a listing's) name,
+ * in the order to try them, plus the two that come from an unmistakable name
+ * frame: the name in "what does X offer" (`askedName`) and the whole reply to
+ * "Which provider do you mean?" (`reply`).
+ */
+function nameCandidates(
+  message: string,
+  service: ResolvedEntity<"service", ServiceRef> | undefined,
+  options: ResolveOptions,
+): { candidates: string[]; askedName?: string; reply?: string } {
+  // Capitalised words remain useful, but people
+  // do not reliably capitalise names in chat ("i'm looking for lola studio").
+  // Pull the object of an explicit provider-search phrase as a second,
+  // multi-word candidate so natural lowercase requests reach the same live,
+  // has_gone_live-gated database lookup.
+  //
+  // A place is never a provider's name: "lash techs in Ealing" searched
+  // "Ealing", which matched the one provider based there (an aesthetician),
+  // and "nail techs in London" matched so many it asked which one was meant.
+  const placeWords = new Set(placeInAsk(message)?.label.toLowerCase().split(/\s+/) ?? []);
+  const candidates = (message.match(/\b[A-Z][a-zA-Z'’&]{2,}\b/g) ?? []).filter(
+    (w) => !SENTENCE_OPENERS.has(w.toLowerCase().replace(/['’]s$/, "")) && !placeWords.has(w.toLowerCase()),
+  );
+  const searchObject = message.match(
+    /\b(?:looking for|search(?:ing)? for|find(?: me)?|show me)\s+([^?!.,]{2,80})/i,
+  )?.[1];
+  // "find me a nail tech in Ealing": the place clause goes, leaving the
+  // service, which the check below then recognises as not a name.
+  const namedSearch = (placeWords.size > 0 ? searchObject?.replace(/\s+(?:in|near|around|close to)\s+.*$/i, "") : searchObject)
+    ?.trim()
+    .replace(/^(?:a|an|the)\s+/i, "")
+    .replace(/^(?:provider\s+)?(?:called|named)\s+/i, "")
+    .replace(/^(?:provider|beautician|stylist|salon)\s+/i, "")
+    .replace(/\s+(?:provider|beautician|stylist|salon)$/i, "")
+    .trim();
+  const genericSearchTerms = GENERIC_SEARCH_TERMS;
+  if (
+    namedSearch &&
+    namedSearch.split(/\s+/).length <= 6 &&
+    !genericSearchTerms.has(namedSearch.toLowerCase()) &&
+    namedSearch.toLowerCase() !== service?.sourceText.toLowerCase()
+  ) {
+    candidates.push(namedSearch);
+  }
+
+  // "what does reeslashess offer", "how much does lola studio charge",
+  // "kai brows menu": the words in the name's place, typed in any case. Only
+  // ever matched against providers' NAMES (see byName below), never their
+  // menus, so "what does a lash lift do" can't turn into a provider.
+  const asked = nameInAsk(message);
+  const askedName = asked && !genericSearchTerms.has(asked.toLowerCase()) ? asked : undefined;
+  if (askedName && askedName.toLowerCase() !== service?.sourceText.toLowerCase()) {
+    candidates.push(askedName);
+  }
+
+  // Becca just asked "Which provider do you mean?", so the reply itself is
+  // the name — typed in lower case or not. Tried FIRST: searching "Lola" on
+  // its own can match several providers when "Lola Studio" was typed, which
+  // sent a tapped "Lola Studio" option straight back to "which did you mean?".
+  let reply: string | undefined;
+  if (options.expectingProvider) {
+    const typed = message
+      .trim()
+      .replace(/[?!.,]+$/g, "")
+      .replace(/^(?:it'?s|its|the one called|called)\s+/i, "")
+      .replace(/\s+please$/i, "")
+      .trim();
+    if (
+      typed.length >= 2 &&
+      !genericSearchTerms.has(typed.toLowerCase()) &&
+      typed.toLowerCase() !== service?.sourceText.toLowerCase()
+    ) {
+      candidates.unshift(typed);
+      reply = typed;
+    }
+  }
+
+  const unique = [...new Set(candidates.map((value) => value.trim()).filter(Boolean))];
+  return { candidates: unique, ...(askedName ? { askedName } : {}), ...(reply ? { reply } : {}) };
+}
+
 /** Letters and digits only, lower case: "Lola Studio" → "lolastudio". */
 function compactName(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -650,24 +787,57 @@ const NOT_A_NAME = new Set([
 ]);
 
 /**
- * The name in "what does X offer", "what services does X have", "how much
- * does X charge", "X's menu", "X prices". Lower case or not, with a stray
- * article dropped ("what does reeslashess a offer"). Undefined when there's
- * no such frame or the words are a pronoun.
+ * The ways people ask about one business by name, with the name in the
+ * first group. Tried in order; the first that fits wins.
+ */
+const NAME_FRAMES: RegExp[] = [
+  // "what does X offer", "how much does X charge", "what services does X have"
+  /\b(?:what|how much)\s+(?:services?\s+|treatments?\s+)?(?:does|do|did|is|are)\s+(.{2,60}?)\s+(?:offer|offering|do|doing|have|charge|charging|cost|sell|provide|on offer)\b/i,
+  // "what are X's hours", "what's X's instagram"
+  /\bwhat(?:'s|’s| is| are)\s+(.{2,60}?)(?:'s|’s)\s+(?:opening hours|opening times|hours|instagram|insta|website|address|location|menu|prices|price list|services|rates)$/i,
+  // "X's menu", "X prices", "X opening hours", "X instagram"
+  /^(.{3,60}?)(?:'s|’s)?\s+(?:menu|prices|price list|services|rates|opening hours|opening times|hours|instagram|insta|website|location)$/i,
+  // "tell me about X", "what do you know about X", "more info on X"
+  /\b(?:tell me (?:more )?about|what do you know about|(?:more )?(?:info|information|details) (?:on|about)|anything (?:on|about))\s+(.{2,60})$/i,
+  // "where is X", "where's X based"
+  /\b(?:where(?:'s|’s| is| are)|whereabouts is)\s+(.{2,60}?)(?:\s+(?:based|located|from))?$/i,
+  // "when is X open", "when does X open"
+  /\bwhen(?:'s|’s| is| are| does| do)\s+(.{2,60}?)\s+open$/i,
+  // "is X on CERVICED", "can I book X on here"
+  /\b(?:is|are)\s+(.{2,60}?)\s+(?:on cerviced|on here|on the app|bookable)\b/i,
+  // "how do I book X", "can I book with X"
+  /\b(?:how (?:do|can) i|can i|where (?:do|can) i)\s+book(?:\s+in)?(?:\s+with|\s+at)?\s+(.{2,60})$/i,
+  // "who is X"
+  /^who(?:'s|’s| is| are)\s+(.{2,60})$/i,
+];
+
+/** A name never starts with these: "where is my booking", "can I book for
+ *  Saturday", "who is free tomorrow", and "what are their hours" read
+ *  whole by the "X hours" frame. */
+const NOT_A_NAME_START =
+  /^(?:my|your|our|their|his|her|for|on|in|at|to|this|next|tomorrow|today|tonight|free|available|open|best|good|near|nearest|closest|cheapest|someone|anyone|somebody|anybody|what|whats|what's|how|when|where|who|which|why|do|does|can|could|is|are|i|i'm|im|show|tell|give|find)\b/i;
+
+/**
+ * The name in "what does X offer", "how much does X charge", "X's menu",
+ * "tell me about X", "where is X", "what are X's hours", "is X on CERVICED",
+ * "how do I book X". Lower case or not, with a stray article dropped ("what
+ * does reeslashess a offer"). Undefined when there's no such frame or the
+ * words are a pronoun.
  */
 export function nameInAsk(message: string): string | undefined {
   const ask = message.trim().replace(/[?!.]+$/, "").trim();
-  const asked =
-    ask.match(
-      /\b(?:what|how much)\s+(?:services?\s+|treatments?\s+)?(?:does|do|did|is|are)\s+(.{2,60}?)\s+(?:offer|offering|do|doing|have|charge|charging|cost|sell|provide|on offer)\b/i,
-    )?.[1] ??
-    ask.match(/^(.{3,60}?)(?:'s)?\s+(?:menu|prices|price list|services|rates)$/i)?.[1];
+  let asked: string | undefined;
+  for (const frame of NAME_FRAMES) {
+    asked = ask.match(frame)?.[1];
+    if (asked) break;
+  }
   const name = asked
     ?.replace(/^(?:a|an|the)\s+/i, "")
     .replace(/\s+(?:a|an|the)$/i, "")
+    .replace(/\s+(?:please|on here|on cerviced)$/i, "")
     .trim();
   if (!name || name.length < 3 || name.split(/\s+/).length > 5) return undefined;
-  if (NOT_A_NAME.has(name.toLowerCase())) return undefined;
+  if (NOT_A_NAME.has(name.toLowerCase()) || NOT_A_NAME_START.test(name)) return undefined;
   return name;
 }
 
@@ -816,6 +986,10 @@ export async function resolveEntities(
   // Provider hits the network; everything above is pure. Run it once and
   // reuse the result for booking disambiguation.
   const providerResult = await resolveProvider(message, bookings, service, options);
+  // Nobody live has the name: it may be a business not on CERVICED yet.
+  const listingResult = providerResult.resolved || providerResult.ambiguous
+    ? {}
+    : await resolveListing(message, service, options);
 
   const bookingResult = resolveBooking(message, bookings, now, {
     ...(service ? { service: service.value } : {}),
@@ -827,6 +1001,7 @@ export async function resolveEntities(
 
   const ambiguous: AmbiguousEntity[] = [];
   if (providerResult.ambiguous) ambiguous.push(providerResult.ambiguous);
+  if (listingResult.ambiguous) ambiguous.push(listingResult.ambiguous);
   if (bookingResult.ambiguous) ambiguous.push(bookingResult.ambiguous);
 
   return {
@@ -835,6 +1010,7 @@ export async function resolveEntities(
     ...(money ? { money } : {}),
     ...(timeOfDay ? { timeOfDay } : {}),
     ...(providerResult.resolved ? { provider: providerResult.resolved } : {}),
+    ...(listingResult.resolved ? { listing: listingResult.resolved } : {}),
     ...(bookingResult.resolved ? { booking: bookingResult.resolved } : {}),
     ...(ambiguous.length > 0 ? { ambiguous } : {}),
   };

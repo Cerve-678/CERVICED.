@@ -63,6 +63,7 @@ import {
   getProviderSchedulingConstraints,
   getProviders,
   getDirectoryListings,
+  getListingIdsMatchingMenu,
   getProviderReviews,
   getRebookableService,
   getMyLatestCompletedBooking,
@@ -83,7 +84,8 @@ import { allSuitedIdeas, type SuitedIdea } from "../../../features/beauty-profil
 import { WAITLIST_HOLD_MINUTES } from "../../../constants/waitlist";
 import { clientDestination } from "../clientNavigation";
 import { askedPlacePhrase, narrowToPlace, placeInAskOrLocations, type AskPlace, type PlaceNarrowing } from "../askPlace";
-import { listingsFor } from "../listingMatches";
+import { listingsFor, menuPhrasesFor } from "../listingMatches";
+import { listingInfo } from "./listing";
 import { formatMiles } from "../../../utils/distance";
 import {
   chip,
@@ -1134,6 +1136,22 @@ async function readListings(category?: string): Promise<DirectoryListingRow[]> {
   }
 }
 
+/**
+ * Which listings have the treatment on their menu, read from their own
+ * booking pages, or none when that can't be read: like readListings, it only
+ * adds to an answer.
+ */
+async function readListingMenuMatches(needles: string[]): Promise<ReadonlySet<string>> {
+  const phrases = menuPhrasesFor(needles);
+  if (phrases.length === 0) return new Set();
+  try {
+    return await getListingIdsMatchingMenu(phrases, null);
+  } catch (error) {
+    logger.error("Becca: listing menus could not be read", error);
+    return new Set();
+  }
+}
+
 /** How far "near you" reaches for a business not on CERVICED yet (10 miles). */
 const LISTING_NEAR_ME_KM = 16;
 
@@ -1364,9 +1382,11 @@ const findProviders: Capability = {
     // Listings ("not on CERVICED yet") come in the same read Search uses, in
     // parallel. They're extra: a failed read leaves the providers' answer as
     // it was, never an error in its place.
-    const [providerRows, listingRows] = await Promise.all([
+    const listingNeedles = service.specific ? menuNeedles(service.category, service.specific) : [];
+    const [providerRows, listingRows, listingMenuIds] = await Promise.all([
       getProviders(service.category),
       readListings(service.category),
+      listingNeedles.length > 0 ? readListingMenuMatches(listingNeedles) : Promise.resolve(new Set<string>()),
     ]);
     let dbProviders = providerRows;
     // What this run really did, with its real counts — shown as the reply's
@@ -1442,7 +1462,7 @@ const findProviders: Capability = {
     const listingsAllowed = !priceFilter && !service.audience && activePracticeFilters.length === 0;
     const listingMatches = listingsAllowed
       ? listingsFor(listingRows, {
-        ...(service.specific ? { needles: menuNeedles(service.category, service.specific) } : {}),
+        ...(listingNeedles.length > 0 ? { needles: listingNeedles, menuIds: listingMenuIds } : {}),
         place,
       })
       : [];
@@ -1869,9 +1889,11 @@ const findAvailable: Capability = {
 
     // No category means an all-service availability search. getProviders()
     // remains live-provider gated, so this never exposes unpublished profiles.
-    const [dbProviders, listingRows] = await Promise.all([
+    const listingNeedles = namesPlace && service?.specific ? menuNeedles(service.category, service.specific) : [];
+    const [dbProviders, listingRows, listingMenuIds] = await Promise.all([
       getProviders(service?.category),
       namesPlace ? readListings(service?.category) : Promise.resolve([] as DirectoryListingRow[]),
+      listingNeedles.length > 0 ? readListingMenuMatches(listingNeedles) : Promise.resolve(new Set<string>()),
     ]);
     const place = namesPlace
       ? placeInAskOrLocations(ask, [...dbProviders.map((p) => p.location_text), ...listingRows.map((l) => l.location_text)])
@@ -1890,7 +1912,7 @@ const findAvailable: Capability = {
       if (narrowing.nobodyThere) {
         const anyFree = service ? `Which ${label} providers are free this week?` : "Who's free this week?";
         const listings = listingsFor(listingRows, {
-          ...(service?.specific ? { needles: menuNeedles(service.category, service.specific) } : {}),
+          ...(listingNeedles.length > 0 ? { needles: listingNeedles, menuIds: listingMenuIds } : {}),
           place,
         });
         if (listings.length > 0) {
@@ -3390,14 +3412,16 @@ const topRated: Capability = {
     const ask = verbatimMessage ?? rawMessage;
     const namesPlace = !wantsNearby && askedPlacePhrase(ask) != null;
     const limit = namesPlace ? 50 : 12;
-    const [ranked, listingRows] = await Promise.all([
+    const listingNeedles = namesPlace && service?.specific ? menuNeedles(service.category, service.specific) : [];
+    const [ranked, listingRows, listingMenuIds] = await Promise.all([
       wantsNew ? getNewProviders(limit, category) : getTopRatedProviders(limit, category),
       namesPlace ? readListings(category) : Promise.resolve([] as DirectoryListingRow[]),
+      listingNeedles.length > 0 ? readListingMenuMatches(listingNeedles) : Promise.resolve(new Set<string>()),
     ]);
     const place = namesPlace
       ? placeInAskOrLocations(ask, [...ranked.map((p) => p.location_text), ...listingRows.map((l) => l.location_text)])
       : null;
-    if (place) return rankedInPlace({ ranked, listingRows, place, wantsNew, service, inService });
+    if (place) return rankedInPlace({ ranked, listingRows, listingMenuIds, place, wantsNew, service, inService });
     let rows = ranked;
 
     // "see who is near me top rated" is one question with two clauses, and
@@ -3522,12 +3546,14 @@ const topRated: Capability = {
 async function rankedInPlace(args: {
   ranked: PublicProviderSummary[];
   listingRows: DirectoryListingRow[];
+  /** Listings with the treatment asked about on their menu. */
+  listingMenuIds: ReadonlySet<string>;
   place: AskPlace;
   wantsNew: boolean;
   service: ServiceRef | undefined;
   inService: string;
 }): Promise<CapabilityResult> {
-  const { ranked, listingRows, place, wantsNew, service, inService } = args;
+  const { ranked, listingRows, listingMenuIds, place, wantsNew, service, inService } = args;
   const label = service ? service.specific ?? categoryWords(service.category) : null;
   const where = `in ${place.label}`;
   const title = wantsNew ? "JUST JOINED" : "TOP RATED";
@@ -3586,7 +3612,7 @@ async function rankedInPlace(args: {
   }
 
   const listings = listingsFor(listingRows, {
-    ...(service?.specific ? { needles: menuNeedles(service.category, service.specific) } : {}),
+    ...(service?.specific ? { needles: menuNeedles(service.category, service.specific), menuIds: listingMenuIds } : {}),
     place,
   });
   const anywhere = askChip(
@@ -4887,6 +4913,10 @@ export const CLIENT_CAPABILITIES: Capability[] = [
   providerBookingTiming,
   providerAvailability,
   reviews,
+  // A business not on CERVICED yet, by name: needs a listing, which only
+  // ever resolves where no live provider has the name, so it never competes
+  // with the provider questions above for the same name.
+  listingInfo,
   // Provider-detail questions: all require a resolved provider, so they only
   // ever win when one is actually named.
   providerContact,

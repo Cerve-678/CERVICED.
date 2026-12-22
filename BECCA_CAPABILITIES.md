@@ -546,7 +546,27 @@ the people bookable here, open their listing page on tap, and never join
 `providers`, so a follow-up can't land on one. A budget, audience or walk-in
 ask leaves them out (they have no such data). The wording mirrors the listing
 page's notice (`listingNotice`, Terms §6): not on CERVICED, booked on their
-own page, which CERVICED doesn't run.
+own page, which CERVICED doesn't run. A treatment counts when the listing's
+imported service type names it or a service on its menu does
+(`getListingIdsMatchingMenu`, the read Search's Speciality filter uses); the
+same holds for `discover.top` and `discover.available` below.
+
+One listing asked about by name is `discover.listing`
+(`capabilities/listing.ts`): "what does jaiistyledit offer", "tell me about
+Glow by Amara", "what are their hours", "where are they", "is X on
+CERVICED". The resolver tries a listing (`resolveListing`, through
+`findDirectoryListingsByName`) only when no live provider has the name, so a
+provider's name always wins, and the engine never carries a provider and a
+listing into the same turn. A name read from a name frame (`nameInAsk`) or
+the reply to "which one?" may be part of the listing's name or Instagram
+handle, or a slip away from it; a capitalised word or "find X" has to be the
+whole name, so a treatment word is never taken for a business. The answer
+comes from exactly what the listing's page shows
+(`directoryListingService.getDirectoryListingDetail`): what they do, where,
+their menu with prices "from their booking page on <date>", their hours,
+when they put slots out, their Instagram. Free times and reviews get "I can't
+see …: they're not on CERVICED yet". Every answer says they can't be booked
+in the app and how they're booked, in the listing notice's words.
 
 `discover.top` ("best lash techs in Ealing", "anyone new in Ealing") and
 `discover.available` ("who's free in Ealing on Saturday") read the place the

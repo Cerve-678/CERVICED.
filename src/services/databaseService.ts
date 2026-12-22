@@ -71,6 +71,7 @@ export {
   getServiceCoverImages,
   searchProviders,
   getDirectoryListings,
+  findDirectoryListingsByName,
   getListingIdsMatchingMenu,
   getDirectoryListingDetail,
   getFeaturedListings,

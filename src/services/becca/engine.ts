@@ -204,10 +204,14 @@ function carryForward(
   // a service/provider/money entity — carrying one only produces a spurious
   // "Assuming you meant nails, today —" on an answer that never used it.
   if (hat === "provider") return current;
+  // A provider and a listing are both "who we're talking about", so naming
+  // either one replaces the other: never one carried in beside the other.
+  const named = current.provider != null || current.listing != null;
   return {
     ...current,
     ...(current.service ? {} : p.service ? { service: p.service } : {}),
-    ...(current.provider ? {} : p.provider ? { provider: p.provider } : {}),
+    ...(named ? {} : p.provider ? { provider: p.provider } : {}),
+    ...(named ? {} : p.listing ? { listing: p.listing } : {}),
     ...(current.money ? {} : p.money ? { money: p.money } : {}),
     // Date is NOT carried: "what about Saturday?" is precisely a request to
     // CHANGE the date, and a sticky one would make every later question
@@ -323,7 +327,7 @@ const SHORT_ANSWER_WORDS = 5;
 
 /** The details Becca can ask for and then carry into the next turn. */
 function isAskableKind(kind: string): kind is AwaitedDetail["kind"] {
-  return kind === "booking" || kind === "service" || kind === "provider" || kind === "date";
+  return kind === "booking" || kind === "service" || kind === "provider" || kind === "listing" || kind === "date";
 }
 
 /** An open question lives for one turn: every new turn starts without it. */
@@ -522,7 +526,10 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
       service: conversation.entities.service!,
       ...(newBudget ? { money: newBudget } : {}),
     } : await resolveEntities(ask, bookings, now, {
-      expectingProvider: conversation?.awaiting?.kind === "provider" && shortReply,
+      // A listing's name answers "which provider?" too: the client may mean
+      // one that isn't on CERVICED yet.
+      expectingProvider:
+        (conversation?.awaiting?.kind === "provider" || conversation?.awaiting?.kind === "listing") && shortReply,
     });
   } catch {
     // Entity resolution touches the network for providers. If it fails we
@@ -1457,7 +1464,7 @@ function buildAmbiguityReply(
   const amb = entities.ambiguous?.[0];
   if (!amb) return null;
 
-  const noun = amb.kind === "booking" ? "booking" : "provider";
+  const noun = amb.kind === "booking" ? "booking" : amb.kind === "listing" ? "one" : "provider";
   return message_(
     {
       content: `I found a few matches — which ${noun} did you mean?`,
@@ -1469,7 +1476,7 @@ function buildAmbiguityReply(
       ],
     },
     hat,
-    { title: `Choose a ${noun}` },
+    { title: amb.kind === "listing" ? "Choose one" : `Choose a ${noun}` },
   );
 }
 
@@ -1612,6 +1619,12 @@ function buildMissingEntityReply(
         askChip("saved", "My saved providers", "Show my saved providers"),
       ],
     }, hat, { title: "Choose a provider" });
+  }
+  if (kind === "listing") {
+    return message_({
+      content: "Which one do you mean? Type their name.",
+      suggestions: [askChip("saved", "My saved providers", "Show my saved providers")],
+    }, hat, { title: "Choose one" });
   }
   if (kind === "date") {
     return message_({

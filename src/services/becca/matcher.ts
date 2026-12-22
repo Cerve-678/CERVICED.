@@ -309,6 +309,7 @@ export function understand(
     // modifiers that flip the intent ("edit my services" is not a request to
     // list them), which a score adjustment would only ever make close.
     .filter((c) => !c.excludeWhen?.test(message))
+    .filter((c) => !c.onlyWith || entities[c.onlyWith] != null)
     .map((c) => {
       const phrase = scorePhrases(message, messageWords, c.phrases);
       return {
