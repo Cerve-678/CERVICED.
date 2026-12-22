@@ -189,8 +189,10 @@ export type ProfileStackParamList = {
    *  ProfileMain. */
   ProfileInfo: { returnToTab?: string } | undefined;
   /** `openMaintenance` lands on the Maintenance view (a maintenance push or
-   *  in-app notification); `focusItemId` scrolls to that item. */
-  BeautyProfile: { openMaintenance?: boolean; focusItemId?: string } | undefined;
+   *  in-app notification); `focusItemId` scrolls to that item. `returnToTab`
+   *  is set when another tab opened Maintenance (Home's pills): closing it
+   *  goes back to that tab, not to the Beauty Profile landing. */
+  BeautyProfile: { openMaintenance?: boolean; focusItemId?: string; returnToTab?: string } | undefined;
   /** Your circle: find people, follow requests, followers/following and the
    *  sharing switches. Reached from Beauty Profile. */
   Circle: undefined;
