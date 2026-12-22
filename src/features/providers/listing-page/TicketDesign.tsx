@@ -26,13 +26,13 @@ import {
 } from './listingPage';
 import { ListingDetail, OpeningHours, PriceNote, PricesOnTheirPage } from './ListingMenuParts';
 
-// ── Design A: Ticket (picked 2026-12-22) ────────────────────────────────────
+// ── The listing page: Ticket (picked 2026-12-22) ────────────────────────────
 // The listing is a ticket: their name, what they do and where on the ticket,
 // a perforated tear line, and a stub holding "Book on their page". The menu
 // is printed like a receipt, dotted lines running to the prices, with a torn
 // bottom edge. Then "When slots open" and "Where" tiles, their hours, their
 // words, and the nudge in a soft card. The page follows the viewer's own
-// colours, like the other two designs.
+// colours. Every listing's page uses this design (owner, 2026-12-22).
 
 const BAKBAK = 'BakbakOne-Regular';
 const JURA = 'Jura-VariableFont_wght';
