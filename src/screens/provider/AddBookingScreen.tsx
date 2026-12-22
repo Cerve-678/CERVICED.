@@ -46,6 +46,7 @@ import { KeyboardDismissView } from '../../components/KeyboardDismissView';
 import { formatTime12, formatShortDate, dateToYMD, overridesFromDate } from '../../utils/dateUtils';
 import SlidingTabs from '../../components/SlidingTabs';
 import { toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
+import { ownRuleRefused } from '../../features/bookings/waitlist';
 import { findBufferClash } from '../../utils/bufferClash';
 import { isDarkColor } from '../../constants/providerThemes';
 import { formatAddOnExtraTime } from '../../features/bookings/addOnTime';
@@ -552,9 +553,16 @@ export default function AddBookingScreen() {
       // taken slot or an elapsed same-day time is still rejected even then.
       if (!overrideScheduling && OVERRIDABLE_PATTERN.test(message)) {
         setCreating(false);
+        // The database's words are about "this provider", written for a
+        // client; the provider is told the same thing about their own diary.
+        const rule = ownRuleRefused(error);
+        const why = rule === 'window' ? t('providerBookings.add.override.pastWindow')
+          : rule === 'notice' ? t('providerBookings.add.override.insideNotice')
+          : /unavailable on this date/i.test(message) ? t('providerBookings.add.override.dayOff')
+          : message;
         showConfirm(
           t('providerBookings.add.override.title'),
-          t('providerBookings.add.override.body', { message }),
+          t('providerBookings.add.override.body', { message: why }),
           [
             { text: t('common.cancel'), style: 'cancel' },
             { text: t('providerBookings.add.override.proceed'), style: 'destructive', onPress: () => submitBooking(true) },
