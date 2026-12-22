@@ -100,6 +100,9 @@ export const APP_FONTS: Record<string, FontSource> = {
   // Hush, Pearl and Bow. OFL, static instances from Google Fonts.
   'LeagueGothic-Regular': require('../../assets/fonts/LeagueGothic-Regular.ttf'),
   'Archivo-ExtraBold': require('../../assets/fonts/Archivo-ExtraBold.ttf'),
+  // Billboard (2026-12-22): Archivo at its widest (wdth 125, wght 800), an
+  // instance of the OFL variable font, for musebylove's wide heavy capitals.
+  'ArchivoExpanded-ExtraBold': require('../../assets/fonts/ArchivoExpanded-ExtraBold.ttf'),
   'Newsreader-LightItalic': require('../../assets/fonts/Newsreader-LightItalic.ttf'),
   'HankenGrotesk-Medium': require('../../assets/fonts/HankenGrotesk-Medium.ttf'),
   'Castoro-Regular': require('../../assets/fonts/Castoro-Regular.ttf'),

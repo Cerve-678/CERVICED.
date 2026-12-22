@@ -15,9 +15,7 @@ describe('Reel (owner, 2026-12-17, after the "Hair by Melody" Acuity page)', () 
     const own = { hero: 'reelTop', heading: 'reelPair', policies: 'reelCross', serviceLayout: 'reelRows', photoLayout: 'reelStrip', buttonShape: 'reelPill' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(reel[part as keyof typeof reel]).toBe(value);
-      // Billboard (2026-12-22) borrows Reel's rows and outlined Book, as its mockup draws them.
-      const borrows = (key: string) => key === 'billboard' && (part === 'serviceLayout' || part === 'buttonShape');
-      for (const other of PAGE_STYLES.filter(s => s.key !== 'reel' && !borrows(s.key))) {
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'reel')) {
         expect(other[part as keyof typeof other]).not.toBe(value);
       }
     }

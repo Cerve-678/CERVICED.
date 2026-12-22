@@ -2123,9 +2123,10 @@ function ProfileHeroLayoutBody({
       );
 
     case "billboardTop":
-      // Billboard: a grey strip, the name huge in heavy white capitals, a
-      // Book now block, their cut-out standing on a second strip that says
-      // when bookings open (heroes/BillboardHero).
+      // Billboard: the name huge in wide white capitals between two grey
+      // strips, where and what they do under it, their cut-out standing
+      // through both; no Book now, as each service has its own BOOK
+      // (heroes/BillboardHero).
       return (
         <BillboardHero
           name={name}
@@ -2136,10 +2137,9 @@ function ProfileHeroLayoutBody({
           cutoutUri={cutoutUri}
           portraitUri={portraitUri}
           releaseDay={releaseDay}
-          onBookNow={onBookNow}
           tick={tick}
           details={details}
-          pickedNameStyle={pickedName(66)}
+          pickedNameStyle={pickedName(58)}
         />
       );
 

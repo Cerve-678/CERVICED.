@@ -622,10 +622,12 @@ export interface PageStyle {
    *  hours and contact as two columns; and "Thank you for choosing me" at
    *  the foot (Parlour). */
   parlourPage?: boolean;
-  /** Their About as their photo, "MEET YOUR ARTIST" and their name in a
-   *  script; the menu's categories as ink pills two across; the photos and
-   *  their own short lists on a grey band the page's width, the lists as
-   *  white cards (Billboard). */
+  /** Their About as their photo beside "MEET YOUR ARTIST" and their name
+   *  in a script; the menu's categories as ink pills three across; the
+   *  photos and "Before your appointment" on a grey band the page's width,
+   *  its lines as white cards two across ("Payment: …" puts PAYMENT on top);
+   *  and "Stay connected with us" over a dark card of their ways in and
+   *  hours, their cut-out three times beside it (Billboard). */
   billboardPage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
@@ -718,6 +720,7 @@ export type ServiceLayout =
   | 'statementRows' // no photos: the name in heavy caps, its length and price small under it, a thick ink rule between rows (Statement)
   | 'glamRows' // no photos: each service in a box outlined in the ink, the name and its length and price, a Book in the accent (Glam)
   | 'signposts' // no photos: each service under a cream pill on a long line, swapping sides, its length and price beside Book (Signpost)
+  | 'billboardList' // no thumbnail: each service on a white panel under a fine rule, its name in bold, "1 hour @ £130", the whole description, then its photo big and centred, a square BOOK at the top right (Billboard)
   | 'reelRows' // no photos: the name in heavy capitals over its length and price, a fine rule under each row, an outlined BOOK pill in their colour (Reel)
   | 'glazeRail' // on a pale card under category tabs with degree marks: white product cards that swipe, the photo, the name, the price and length beside a round + (Glaze)
   | 'plushPills' // rounded pills two across, filled in their colour and outlined in turn, the name in spaced capitals over its length and price (Plush)
@@ -756,6 +759,7 @@ export type PhotoLayout =
   | 'taped'     // two across as white-bordered prints held on by a strip of tape, tilted by hand (Poster)
   | 'blurTiles' // three across, a word on each (the middle one in their colour), a heart drawn over (Blur)
   | 'arc'       // up to seven tilted photos fanned along a curve, the title and See all under (Arc)
+  | 'billboardTrio' // three across as tall rounded photos, on the grey band (Billboard)
   | 'reelStrip' // a strip of film in their colour across the page, tilted a touch, the photos in its frames, swiping (Reel)
   | 'glazeBoard' // pinned up as a moodboard: polaroids at angles round a note, the ones tagged with a service booking it (Glaze)
   | 'tonalLooks' // on a card under "looks by {name}": rounded squares that swipe, a track and two round arrows (Tonal)
@@ -1702,16 +1706,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   },
   // Billboard (owner 2026-12-22, after the musebylove Acuity booking page;
   // "build" on the design canvas "Billboard page style"): built from its
-  // mockup (heroes/BillboardHero). Services are Reel's rows; hours and
-  // contact Collage's ink tiles.
+  // mockup (heroes/BillboardHero), then matched closer to the page itself
+  // the same day ("billboard isn't that accurate", with its service list:
+  // each service a block with its photo under it, a square button).
   {
-    key: 'billboard', name: 'Billboard', description: 'Your name huge in heavy white capitals with your cut-out standing beside it on a grey strip, ink pills for your menu, and your policies under round black circles',
+    key: 'billboard', name: 'Billboard', description: 'Your name huge in wide white capitals between two grey strips with your cut-out standing beside it, ink pills for your menu, each service with its photo, and your policies under round black circles',
     heading: 'billboardCaps', cards: 'open', policies: 'billboardCircles', logo: 'circle',
-    hero: 'billboardTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    hero: 'billboardTop', aboutInHero: false, barePage: true, photoLayout: 'billboardTrio',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'reelRows', buttonShape: 'reelPill', pairedHoursContact: true, shortLineBoxes: true, billboardPage: true,
-    // The page it's after: a warm stone with a near-black ink.
-    ownColours: { backdrop: '#ECEAE6', card: '#FFFFFF', accent: '#2B2A28', sheet: '#ECEAE6' },
+    serviceLayout: 'billboardList', buttonShape: 'square', billboardPage: true,
+    // The page it's after: a warm off-white with a near-black ink.
+    ownColours: { backdrop: '#F1F0EC', card: '#FFFFFF', accent: '#2B2A28', sheet: '#F1F0EC' },
   },
   // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
   // pages with zebra print): built from its mockup (heroes/ZebraHero).

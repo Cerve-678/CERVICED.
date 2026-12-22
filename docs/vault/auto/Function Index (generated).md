@@ -5,7 +5,7 @@
 
 #generated
 
-**5963 functions** across **892 files**.
+**5968 functions** across **892 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -379,7 +379,7 @@
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
 - `ProviderProfileQrSheet.tsx` — copyLink · **ProviderProfileQrSheet** · share
-- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · linesFor · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderAfterglowHoursContact** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderParlourHoursContact** · **ProviderPinstripeHoursContact** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · **ProviderZineHoursContact** · tileHeight · title · venueImages · way
+- `ProviderProfileSections.tsx` — columns · contactLineText · contactRowsOf · dot · featureTile · **glazeColoursOf** · images · line · linesFor · openFromModal · OwnSectionText · pill · **ProviderAdditionalInfoSection** · **ProviderAfterDarkHoursContact** · **ProviderAfterglowHoursContact** · **ProviderBillboardConnect** · **ProviderBlurContact** · **ProviderBlushHoursContact** · **ProviderBulletinHoursContact** · **ProviderCocoaHoursContact** · **ProviderContactSection** · **ProviderGlamHoursContact** · **ProviderGlazeFoot** · **ProviderHoursContactPair** · **ProviderIconHoursContact** · **ProviderMaisonFoot** · **ProviderMosaicHoursContact** · **ProviderOpeningHoursSection** · **ProviderOwnSections** · **ProviderParlourHoursContact** · **ProviderPinstripeHoursContact** · **ProviderPlushHoursContact** · **ProviderPortfolioSection** · **ProviderReelHoursContact** · **ProviderReviewPreviewSection** · **ProviderSpecialitiesSection** · **ProviderTonalFoot** · **ProviderZebraHoursContact** · **ProviderZineHoursContact** · tileHeight · title · venueImages · way
 - `ProviderReviewsModal.tsx` — averageRating
 - `ProviderThemePicker.tsx` — isUnlocked · pressLocked · ProviderThemePicker · select · setPart · ThemeSwatch · unlockedFirst
 - `recentBookingActivity.ts` — bookedAgo · **describeRecentBooking**
@@ -416,7 +416,7 @@
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout
-- `BillboardHero.tsx` — **BillboardAbout** · **BillboardCards** · **BillboardCircles** · **billboardColours** · **BillboardHero** · **billboardNameSize** · **billboardStripWords** · **BillboardTabs** · **BillboardTitle** · inkOn · onLayout
+- `BillboardHero.tsx` — **BillboardAbout** · **billboardCardItems** · **BillboardCards** · **BillboardCircles** · **billboardColours** · **BillboardConnect** · **BillboardHero** · **billboardNameSize** · **billboardStripWords** · **billboardSubtitle** · **BillboardTabs** · **BillboardTitle** · cell · inkOn · onLayout
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · BlurCyclePhoto · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNameParts** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · **nextBlurPhoto** · onLayout
 - `BlushHero.tsx` — **BlushBox** · **blushBoxShape** · **blushColours** · **blushFilled** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · corner · fmt · go · mid · next · onLayout · onScroll · paper · shape · side · **tornPaper** · **wobblyRoundRect**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**

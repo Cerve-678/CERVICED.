@@ -3,27 +3,27 @@ import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
-import { policiesBringOwnSurface, pourBandStyle, pourPalette, onBillboardBand, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import { policiesBringOwnSurface, pourBandStyle, pourPalette, onBillboardBand, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  BILLBOARD_HEAVY, BillboardCards, BillboardCircles, BillboardHero, BillboardTabs, BillboardTitle,
-  billboardColours, billboardNameSize, billboardStripWords,
+  BILLBOARD_HEAVY, BillboardCards, BillboardCircles, BillboardConnect, BillboardHero, BillboardTabs, BillboardTitle,
+  billboardCardItems, billboardColours, billboardNameSize, billboardStripWords, billboardSubtitle,
 } from '../features/providers/heroes/BillboardHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
 
-const STONE = billboardColours('#2B2A28', '#ECEAE6');
+const STONE = billboardColours('#2B2A28', '#F1F0EC');
 const palette = (overrides: Partial<PageStylePalette> = {}): PageStylePalette => ({
   text: '#2B2A28', sub: '#5E5C57', border: '#D3D0CA', separator: '#D3D0CA',
-  background: '#ECEAE6', cardBackground: '#FFFFFF', accent: '#2B2A28',
+  background: '#F1F0EC', cardBackground: '#FFFFFF', accent: '#2B2A28',
   blurTint: 'light', blurIntensity: 0, highlightColors: ['#FFFFFF', '#FFFFFF'],
   pageStyle: getPageStyle('billboard'),
   ...overrides,
 });
 
 describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page; "build")', () => {
-  it('has its own top, titles and policies, used by no other fixed style', () => {
+  it('has its own top, titles, policies, service list and photos, used by no other fixed style', () => {
     const style = getPageStyle('billboard');
-    const own = { hero: 'billboardTop', heading: 'billboardCaps', policies: 'billboardCircles' } as const;
+    const own = { hero: 'billboardTop', heading: 'billboardCaps', policies: 'billboardCircles', serviceLayout: 'billboardList', photoLayout: 'billboardTrio' } as const;
     for (const [part, value] of Object.entries(own)) {
       expect(style[part as keyof typeof style]).toBe(value);
       for (const other of PAGE_STYLES.filter(s => s.key !== 'billboard')) {
@@ -33,14 +33,16 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(style.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.billboardPage).map(s => s.key)).toEqual(['billboard']);
     expect(policiesBringOwnSurface(style)).toBe(true);
-    // Reel's rows and outlined Book, Collage's ink tiles for hours and contact.
-    expect(style).toMatchObject({ serviceLayout: 'reelRows', buttonShape: 'reelPill', pairedHoursContact: true, shortLineBoxes: true });
+    // The square BOOK of the page it's after; its own Stay connected card, not Collage's tiles.
+    expect(style.buttonShape).toBe('square');
+    expect(style.pairedHoursContact).toBeFalsy();
   });
 
-  it('opens in the stone and near-black ink of the page it is after', () => {
-    expect(getPageStyle('billboard').ownColours).toEqual({ backdrop: '#ECEAE6', card: '#FFFFFF', accent: '#2B2A28', sheet: '#ECEAE6' });
-    // The canvas's warm grey (#77756F), as near as white on it still reads at 4.5:1.
-    expect(STONE.band).toBe('#767572');
+  it('opens in the off-white and near-black ink of the page it is after', () => {
+    expect(getPageStyle('billboard').ownColours).toEqual({ backdrop: '#F1F0EC', card: '#FFFFFF', accent: '#2B2A28', sheet: '#F1F0EC' });
+    // The page's mid grey (#A3A29C), as near as its white capitals still read at 3:1.
+    expect(STONE.band).toBe('#8f8e8c');
+    expect(contrastRatio('#FFFFFF', STONE.band)).toBeGreaterThanOrEqual(3);
   });
 
   it('runs Meet your artist, the services, the photos, the policies, their own lists, then hours and contact', () => {
@@ -51,59 +53,58 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(heroTopPadding('billboardTop', false, 110)).toBeGreaterThan(Math.max(110, HERO_TOP_PADDING));
   });
 
-  it('keeps white words readable on the band and the pills, on a pale page, a dark one and in their colour', () => {
-    for (const [accent, page] of [['#2B2A28', '#ECEAE6'], ['#EDEBE7', '#1C1B19'], ['#8A5A63', '#F5EFE6'], ['#F7E7A1', '#FFFFFF']]) {
+  it('keeps white capitals readable on the band and words on the pills, on a pale page, a dark one and in their colour', () => {
+    for (const [accent, page] of [['#2B2A28', '#F1F0EC'], ['#EDEBE7', '#1C1B19'], ['#8A5A63', '#F5EFE6'], ['#F7E7A1', '#FFFFFF']]) {
       const colours = billboardColours(accent!, page!);
-      expect(contrastRatio(colours.onBand, colours.band)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colours.onBand, colours.band)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(colours.body, colours.card)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(colours.onPill, colours.pill)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(colours.pill, colours.ground)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(colours.ink, colours.card)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('sizes the name so its longest word fits whole, never past 66 or under 16', () => {
-    expect(billboardNameSize('GLAM BY NIA', 220)).toBe(66);
-    const long = billboardNameSize('MAKEUPBYCRYZTALAMOR', 220);
-    expect(long * 19 * 0.66).toBeLessThanOrEqual(220);
+  it('sizes the name so its longest word fits whole in the wide capitals, never past 58 or under 16', () => {
+    expect(billboardNameSize('GLAM BY NIA', 240)).toBe(58);
+    const long = billboardNameSize('CRYZTALAMOR', 220);
+    expect(long * 11 * 0.93).toBeLessThanOrEqual(220);
     expect(billboardNameSize('A'.repeat(60), 220)).toBe(16);
   });
 
-  it('says on its foot strip when bookings open each month, or else what they do and where', () => {
-    expect(billboardStripWords(15, 'Makeup artist', 'Hackney')).toBe('Bookings open every month on the 15th');
-    expect(billboardStripWords(null, 'Makeup artist', 'Hackney')).toBe('Makeup artist · Hackney');
-    expect(billboardStripWords(undefined, '', '')).toBe('');
+  it('says on its foot strip when bookings open each month, and puts where and what they do under the name', () => {
+    expect(billboardStripWords(15)).toBe('Bookings open every month on the 15th');
+    expect(billboardStripWords(null)).toBe('');
+    expect(billboardSubtitle('Pro makeup artist', 'Greensboro, NC')).toBe('GREENSBORO, NC PRO MAKEUP ARTIST');
+    expect(billboardSubtitle('', '')).toBe('');
   });
 
-  it('draws the top: the welcome strip, the name, Book now, and the release day', () => {
-    const onBookNow = jest.fn();
+  it('draws the top: the welcome strip, the name and what they do, no Book now, and the release day', () => {
     const { getByText, getByLabelText, queryByText } = render(
       <BillboardHero
-        name="Glam by Nia" kicker="Makeup artist" location="Hackney, London" accent="#2B2A28" page="#ECEAE6"
+        name="Glam by Nia" kicker="Makeup artist" location="Hackney, London" accent="#2B2A28" page="#F1F0EC"
         cutoutUri="https://example.com/nia.png" portraitUri={null} releaseDay={15}
-        onBookNow={onBookNow} tick={null} details={null} pickedNameStyle={null}
+        tick={null} details={null} pickedNameStyle={null}
       />,
     );
     expect(getByText('WELCOME TO MY BOOKING PAGE')).toBeTruthy();
     expect(getByText('BOOKINGS OPEN EVERY MONTH ON THE 15TH')).toBeTruthy();
+    expect(getByText('HACKNEY, LONDON MAKEUP ARTIST')).toBeTruthy();
     const name = getByText('GLAM BY NIA');
     expect(StyleSheet.flatten(name.props['style'])).toMatchObject({ fontFamily: BILLBOARD_HEAVY, color: '#FFFFFF' });
     expect(getByLabelText('Photo of Glam by Nia')).toBeTruthy();
-    fireEvent.press(getByText('BOOK NOW'));
-    expect(onBookNow).toHaveBeenCalledTimes(1);
-    expect(queryByText('MAKEUP ARTIST · HACKNEY, LONDON')).toBeNull();
+    expect(queryByText('BOOK NOW')).toBeNull();
   });
 
-  it('leaves Book now off a page that cannot be booked, and stands their photo in an arch when there is no cut-out', () => {
-    const { queryByText, getByLabelText } = render(
+  it('stands their photo in an arch when there is no cut-out', () => {
+    const { getByLabelText } = render(
       <BillboardHero
-        name="Nia" kicker="" location="" accent="#2B2A28" page="#ECEAE6"
+        name="Nia" kicker="" location="" accent="#2B2A28" page="#F1F0EC"
         cutoutUri="https://example.com/nia.jpg" portraitUri="https://example.com/portrait.jpg" releaseDay={null}
         tick={null} details={null} pickedNameStyle={null}
       />,
     );
-    expect(queryByText('BOOK NOW')).toBeNull();
     const photo = StyleSheet.flatten(getByLabelText('Photo of Nia').props['style']);
-    expect(photo.borderTopLeftRadius).toBe(75);
+    expect(photo.borderTopLeftRadius).toBe(58);
   });
 
   it('puts "ALL ABOUT MY" over the policies\' title only, and keeps a renamed section\'s own name', () => {
@@ -114,18 +115,20 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(queryByText('ALL ABOUT MY')).toBeNull();
     expect(getByText('HOUSE RULES')).toBeTruthy();
     rerender(<BillboardTitle section="contact" custom={null} title="Contact" ink="#2B2A28" />);
-    expect(getByText('STAY CONNECTED')).toBeTruthy();
+    expect(getByText('STAY CONNECTED WITH US')).toBeTruthy();
   });
 
   it('draws each policy under an ink circle, and the categories as pills that pick', () => {
     const { getByText, getAllByTestId, UNSAFE_getAllByType } = render(
       <>
         <BillboardCircles rows={[{ label: 'Deposits', value: '£30 to book.', icon: 'cash-outline' }]} colours={STONE} />
-        <BillboardCards items={['Clean face', 'Groomed brows']} colours={STONE} />
+        <BillboardCards items={[{ title: 'Payment', body: 'Have your exact payment ready.' }, { title: 'Clean face', body: '' }]} colours={STONE} />
       </>,
     );
     expect(getByText('DEPOSITS')).toBeTruthy();
     expect(getAllByTestId('short-line-box')).toHaveLength(2);
+    expect(getByText('PAYMENT')).toBeTruthy();
+    expect(getByText('Have your exact payment ready.')).toBeTruthy();
     expect(UNSAFE_getAllByType(Text).length).toBeGreaterThan(0);
 
     const onSelect = jest.fn();
@@ -149,5 +152,43 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
       expect(pourPalette(base, section)).toBe(base);
     }
     expect(pourBandStyle(base)).toBeNull();
+  });
+
+  it('reads "Before your appointment" a line a card, "Title: words" putting the title on top', () => {
+    expect(billboardCardItems('Prepare your skin: Exfoliate the night before\nPayment: Have it ready\n- Come prepared')).toEqual([
+      { title: 'Prepare your skin', body: 'Exfoliate the night before' },
+      { title: 'Payment', body: 'Have it ready' },
+      { title: 'Come prepared', body: '' },
+    ]);
+    // A web address's colon isn't a title's.
+    expect(billboardCardItems('Find us\nhttps://example.com/book')).toEqual([
+      { title: 'Find us', body: '' },
+      { title: 'https://example.com/book', body: '' },
+    ]);
+    // One line, or a long line with no title, shows as written.
+    expect(billboardCardItems('Just the one line')).toBeNull();
+    expect(billboardCardItems(`Short\n${'A long sentence with no title at all. '.repeat(3)}`)).toBeNull();
+  });
+
+  it('draws each service on one white panel under a fine rule', () => {
+    expect(serviceCardSurface(getPageStyle('billboard'), { card: '#FFFFFF', accent: '#2B2A28', sheet: '#F1F0EC' })).toMatchObject({
+      backgroundColor: '#FFFFFF', borderRadius: 0, borderBottomColor: STONE.rule, marginBottom: 0,
+    });
+  });
+
+  it('draws Stay connected: its title, their ways in and hours on the dark card, and their cut-out three times only when there is one', () => {
+    const onEmail = jest.fn();
+    const ways = [{ key: 'email', label: 'Email', value: 'Send', onPress: onEmail }, { key: 'instagram', label: 'Instagram', value: '@nia ›' }];
+    const hours = [{ key: 'Mon – Fri', label: 'Mon – Fri', value: '9:00 – 17:00' }];
+    const page = render(<BillboardConnect ways={ways} hours={hours} cutoutUri="https://example.com/nia.png" title={null} colours={STONE} />);
+    expect(page.getByText('STAY CONNECTED WITH US')).toBeTruthy();
+    expect(page.getByText('INSTAGRAM')).toBeTruthy();
+    expect(page.getByText('9:00 – 17:00')).toBeTruthy();
+    fireEvent.press(page.getByText('Send'));
+    expect(onEmail).toHaveBeenCalledTimes(1);
+    expect(page.getByLabelText('Their photo')).toBeTruthy();
+    const plain = render(<BillboardConnect ways={ways} hours={[]} cutoutUri="https://example.com/nia.jpg" title="Find me" colours={STONE} />);
+    expect(plain.getByText('FIND ME')).toBeTruthy();
+    expect(plain.queryByLabelText('Their photo')).toBeNull();
   });
 });

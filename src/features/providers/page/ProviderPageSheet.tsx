@@ -18,7 +18,7 @@ import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
-import { BillboardAbout, billboardColours } from "../heroes/BillboardHero";
+import { BILLBOARD_PLAIN, BillboardAbout, billboardColours } from "../heroes/BillboardHero";
 import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, ParlourThankYou, parlourColours, parlourSheetStyle } from "../heroes/ParlourHero";
 import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
@@ -79,6 +79,7 @@ import {
   ProviderAdditionalInfoSection,
   ProviderContactSection,
   ProviderHoursContactPair,
+  ProviderBillboardConnect,
   ProviderIconHoursContact,
   ProviderGlamHoursContact,
   ProviderBlushHoursContact,
@@ -815,8 +816,8 @@ function ProviderPageSheetInner({
                     </AfterglowAbout>
                   </View>
                 ) : pageStyle.billboardPage ? (
-                  // Billboard: their photo, "MEET YOUR ARTIST" and their name in
-                  // a script over their words, centred, with no title above.
+                  // Billboard: their photo beside "MEET YOUR ARTIST" and their
+                  // name in a script, their words centred under, no title above.
                   <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
                     <BillboardAbout
                       uri={provider.portraitUrl}
@@ -1432,6 +1433,17 @@ function ProviderPageSheetInner({
                 onOpenPublicLink={onPublicContactLink}
                 onGetInTouch={onGetInTouch}
               />
+            ) : pageStyle.billboardPage ? (
+              // Billboard: "Stay connected with us" over a dark card of the ways in and hours.
+              <ProviderBillboardConnect
+                contact={contactDetails}
+                openingHours={openingHoursLoading ? null : openingHours}
+                cutoutUri={provider.cutoutUrl}
+                palette={orderedPalette}
+                onOpenLink={onContactLink}
+                onOpenPublicLink={onPublicContactLink}
+                onGetInTouch={onGetInTouch}
+              />
             ) : pageStyle.pairedHoursContact ? (
               // Collage: Contact and Opening hours side by side in ink tiles.
               <ProviderHoursContactPair
@@ -1784,7 +1796,7 @@ const styles = StyleSheet.create({
   zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
   afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
-  billboardAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 15, lineHeight: 22, textAlign: "center" },
+  billboardAboutText: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 15, lineHeight: 22, textAlign: "center" },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   plushReviews: { marginBottom: 34 },

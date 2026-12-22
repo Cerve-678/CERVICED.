@@ -56,7 +56,7 @@ import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterD
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
-import { BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
+import { BILLBOARD_PAGE, BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { StickerPolicies, stickerColours } from "./heroes/StickerPolicies";
@@ -877,8 +877,11 @@ export function PageSectionHeading({
       // Afterglow: a chunky word with glowing handwriting across its foot.
       return <AfterglowTitle section={section} custom={custom} title={title} colours={afterglowColours(palette.accent, palette.background)} />;
     case "billboardCaps":
-      // Billboard: heavy capitals, centred, "ALL ABOUT MY" over the policies'.
-      return <BillboardTitle section={section} custom={custom} title={title} ink={ink} />;
+      // Billboard: wide heavy capitals, centred, "ALL ABOUT MY" over the
+      // policies'. On the grey band white, as on the page it's after: large
+      // heavy capitals read at the band's 3:1, where its smaller words take
+      // the band's readable ink.
+      return <BillboardTitle section={section} custom={custom} title={title} ink={color ?? (onBillboardBand(palette) ? "#FFFFFF" : ink)} />;
     case "zebraScript":
       // Zebra: a script, centred; Services' in heavy capitals.
       return <ZebraTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -2261,6 +2264,11 @@ function styleServiceCardSurface(
     // Plush: a rounded pill, filled in their colour or outlined in turn (plushServiceSurface, by index).
     return { ...flat, backgroundColor: "transparent", borderWidth: 0, borderRadius: 28, marginBottom: 0, elevation: 0 };
   }
+  if (style.serviceLayout === "billboardList") {
+    // Billboard: each service a block on one white panel, a fine rule under it.
+    const billboard = billboardColours(colours.accent, colours.sheet);
+    return { ...flat, backgroundColor: billboard.card, borderWidth: 0, borderRadius: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: billboard.rule, marginBottom: 0, elevation: 0 };
+  }
   if (style.serviceLayout === "reelRows") {
     // Reel: each service a row on the page over a fine rule.
     return { ...flat, backgroundColor: "transparent", borderRadius: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: sheetInk(colours.sheet).border, marginBottom: 0, elevation: 0 };
@@ -2793,7 +2801,7 @@ function PolicyRowsLayout({
 
   if (layout === "billboardCircles") {
     // Billboard: two across, each under a round circle of the ink with its icon.
-    return <BillboardCircles rows={rows} colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE6")} />;
+    return <BillboardCircles rows={rows} colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)} />;
   }
 
   if (layout === "zebraBoxes") {
