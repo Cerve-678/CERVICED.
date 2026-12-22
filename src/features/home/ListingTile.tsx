@@ -10,14 +10,15 @@ import { useTheme } from '../../contexts/ThemeContext';
  * square-ish tile for a "Not on CERVICED yet" listing. The field is the
  * listing's own logo, blurred and stretched behind a clean round copy of it,
  * so a small profile picture reads as a business rather than a blurry photo.
- * The white "Not on CERVICED yet" badge sits in the corner, and the name and
- * a fact line (area · distance, whichever are known) sit over a dark fade at
- * the bottom. Used by Home's area rows (East, South, North, West London and
+ * The name, a fact line (area · distance, whichever are known) and "Not on
+ * CERVICED yet" sit over a dark fade at the bottom. The label used to be a
+ * white badge in the top corner; the owner didn't like it there (2026-12-22),
+ * so it moved down with the other words and the logo moved up. Used by Home's area rows (East, South, North, West London and
  * the client's own area).
  *
  * The round logo is 84pt (owner, 2026-12-22: "make the circle logos bigger";
- * it was 56). It sits a fixed distance below the badge rather than at a
- * percentage of the height, so it always clears the badge. A wide wordmark (some listings' logos are
+ * it was 56). It sits a fixed distance from the top, clear of the words
+ * at the foot. A wide wordmark (some listings' logos are
  * 600×153 banners) is shown whole on white instead of cropped to its middle
  * letters.
  */
@@ -66,10 +67,6 @@ export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fac
         </>
       ) : null}
 
-      <View style={styles.badge}>
-        <Text style={styles.badgeText} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
-      </View>
-
       <LinearGradient
         colors={['rgba(24,12,20,0)', 'rgba(24,12,20,0.82)']}
         style={styles.overlay}
@@ -77,6 +74,7 @@ export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fac
       >
         <Text style={styles.name} numberOfLines={2}>{name}</Text>
         {fact ? <Text style={styles.fact} numberOfLines={1}>{fact}</Text> : null}
+        <Text style={styles.notOn} numberOfLines={1}>{tr('discover.notOnCerviced')}</Text>
       </LinearGradient>
     </TouchableOpacity>
   );
@@ -93,7 +91,7 @@ const styles = StyleSheet.create({
   wash: { backgroundColor: 'rgba(255,255,255,0.14)' },
   logoRing: {
     position: 'absolute',
-    top: 36,
+    top: 18,
     left: '50%',
     width: LOGO,
     height: LOGO,
@@ -105,34 +103,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   logo: { width: '100%', height: '100%' },
-  badge: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    right: 8,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-  },
-  badgeText: {
-    fontFamily: JURA,
-    fontWeight: '700',
-    fontSize: 10.5,
-    color: '#3F1E36',
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 100,
-    overflow: 'hidden',
-  },
   overlay: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 30,
+    paddingTop: 24,
     paddingHorizontal: 10,
     paddingBottom: 10,
   },
   name: { fontFamily: BAKBAK, fontSize: 14, lineHeight: 17, color: '#FFFFFF' },
   fact: { fontFamily: JURA, fontWeight: '700', fontSize: 11.5, lineHeight: 15, color: 'rgba(255,255,255,0.88)', marginTop: 2 },
+  notOn: { fontFamily: JURA, fontWeight: '700', fontSize: 10.5, lineHeight: 14, color: 'rgba(255,255,255,0.72)', marginTop: 1 },
 });
