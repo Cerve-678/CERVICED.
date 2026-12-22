@@ -370,6 +370,8 @@ function RoundCard({
 
 /** Gap between round-card columns, as the one-row rails space them. */
 const ROUND_COLUMN_GAP = 15;
+/** Share of a Near you column its circle takes. */
+const NEAR_YOU_CIRCLE_SHARE = 0.85;
 /** How much of the fourth column shows at the edge, so the row reads as one to swipe. */
 const ROUND_COLUMN_PEEK = 28;
 
@@ -377,7 +379,8 @@ const ROUND_COLUMN_PEEK = 28;
  * Near you as two rows of round logos, swiped sideways a column at a time:
  * three columns, so six providers, fit the page at once, with the next
  * column showing at the edge (owner, 2026-12-22). The circles size to the
- * screen so the three columns always fit.
+ * screen so the three columns always fit, at 85% of the column (owner:
+ * "a bit smaller"), the rest left as space between them.
  */
 const TwoRowRoundRail = React.memo(function TwoRowRoundRail({
   providers,
@@ -395,7 +398,8 @@ const TwoRowRoundRail = React.memo(function TwoRowRoundRail({
   /** The page's content width, which three columns and the peek share. */
   width: number;
 }) {
-  const size = Math.floor((width - ROUND_COLUMN_PEEK) / 3 - ROUND_COLUMN_GAP);
+  const columnWidth = (width - ROUND_COLUMN_PEEK) / 3;
+  const size = Math.floor((columnWidth - ROUND_COLUMN_GAP) * NEAR_YOU_CIRCLE_SHARE);
   const columns = useMemo(() => {
     const out: Provider[][] = [];
     for (let i = 0; i < providers.length; i += 2) out.push(providers.slice(i, i + 2));
@@ -414,7 +418,7 @@ const TwoRowRoundRail = React.memo(function TwoRowRoundRail({
       windowSize={5}
       removeClippedSubviews={Platform.OS === 'android'}
       renderItem={({ item: column }) => (
-        <View style={[styles.roundColumn, { marginRight: ROUND_COLUMN_GAP }]}>
+        <View style={[styles.roundColumn, { marginRight: columnWidth - size }]}>
           {column.map(provider => (
             <RoundCard key={provider.id} provider={provider} onPress={onProviderPress} size={size} surface={surface} border={border} text={text} sub={sub} />
           ))}
