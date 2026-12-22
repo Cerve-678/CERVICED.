@@ -5,7 +5,7 @@
 
 #generated
 
-**82 service modules.** Curated overview: [[Services]].
+**83 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
@@ -40,6 +40,9 @@ _no named exports_
 ### `src/services/becca/capabilities/client.ts`
 `CLIENT_CAPABILITIES`
 
+### `src/services/becca/capabilities/listing.ts`
+`listingAnswer` · `listingFocus` · `listingInfo` · `withoutName`
+
 ### `src/services/becca/capabilities/provider.ts`
 `PROVIDER_CAPABILITIES` · `providerBookingAct`
 
@@ -59,10 +62,10 @@ _no named exports_
 `chooseLayout` · `confirmToken` · `converse` · `isConfirmToken` · `respond`
 
 ### `src/services/becca/entityResolver.ts`
-`containsPhrase` · `nameInAsk` · `resolveBooking` · `resolveDate` · `resolveEntities` · `resolveMoney` · `resolveProvider` · `resolveService` · `resolveTimeOfDay`
+`containsPhrase` · `nameInAsk` · `resolveBooking` · `resolveDate` · `resolveEntities` · `resolveListing` · `resolveMoney` · `resolveProvider` · `resolveService` · `resolveTimeOfDay`
 
 ### `src/services/becca/listingMatches.ts`
-`listingsFor`
+`listingsFor` · `menuPhrasesFor`
 
 ### `src/services/becca/manualBooking.ts`
 `bookingReply`
@@ -182,7 +185,7 @@ _no named exports_
 `getBookedClientContact` · `getConsultationRequiredProviderIds` · `getConsultationServiceIds` · `getLiveProviderIds` · `getMobileProviderDisplayNames` · `getMyBookedClientContact` · `getProviderConsultationService` · `getProviderContactByDisplayName` · `getProviderIdsWithBookingHistory` · `getProviderLocationsByDisplayNames` · `hasBookingHistoryWithProvider` · `mapIntakeForm` · `setMyBookedClientContact`
 
 ### `src/services/database/providers.ts`
-`AREA_LISTING_LIMIT` · `becomeFullMember` · `DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT` · `DEFAULT_PROVIDER_QUERY_LIMIT` · `DEFAULT_REVIEWS_QUERY_LIMIT` · `DIRECTORY_LISTING_SELECT` · `FEATURED_LISTING_LIMIT` · `getCurrentRefreshToken` · `getDirectoryListingDetail` · `getDirectoryListings` · `getFeaturedListings` · `getListingDetails` · `getListingIdsMatchingMenu` · `getListingMenu` · `getListingsNear` · `getMyProviderAccountEditorInfo` · `getMyProviderBranding` · `getMyProviderHomeBundle` · `getMyProviderProfile` · `getMyProviderProfileContext` · `getNewProviders` · `getProviderBasicById` · `getProviderBrandingByUserId` · `getProviderBySlug` · `getProviderDisplayNameByUserId` · `getProviderIdForUserId` · `getProviderLogoFramings` · `getProviderOwnershipForUserId` · `getProviderPriceRanges` · `getProviderProfilePreviewBySlug` · `getProviderProfileViewerContext` · `getProviders` · `getProvidersAvailability` · `getProviderServiceFacets` · `getProviderUserIdById` · `getServiceCoverImages` · `getTopRatedProviders` · `getTreatmentListings` · `getTrendingProviders` · `LIVE_SERVICE_DESCRIPTIONS_QUERY_LIMIT` · `logSearchEvent` · `peekCachedProviderProfile` · `prefetchProviderBySlug` · `PUBLIC_PROVIDER_SUMMARY_SELECT` · `refreshCachedProviderProfile` · `sampleIds` · `searchProviders` · `searchProvidersAndServices` · `SPECIALITY_USES_QUERY_LIMIT` · `TREATMENT_LISTING_LIMIT` · `updateCurrentUserMetadata`
+`AREA_LISTING_LIMIT` · `becomeFullMember` · `DEFAULT_LIFETIME_BOOKINGS_QUERY_LIMIT` · `DEFAULT_PROVIDER_QUERY_LIMIT` · `DEFAULT_REVIEWS_QUERY_LIMIT` · `DIRECTORY_LISTING_SELECT` · `FEATURED_LISTING_LIMIT` · `findDirectoryListingsByName` · `getCurrentRefreshToken` · `getDirectoryListingDetail` · `getDirectoryListings` · `getFeaturedListings` · `getListingDetails` · `getListingIdsMatchingMenu` · `getListingMenu` · `getListingsNear` · `getMyProviderAccountEditorInfo` · `getMyProviderBranding` · `getMyProviderHomeBundle` · `getMyProviderProfile` · `getMyProviderProfileContext` · `getNewProviders` · `getProviderBasicById` · `getProviderBrandingByUserId` · `getProviderBySlug` · `getProviderDisplayNameByUserId` · `getProviderIdForUserId` · `getProviderLogoFramings` · `getProviderOwnershipForUserId` · `getProviderPriceRanges` · `getProviderProfilePreviewBySlug` · `getProviderProfileViewerContext` · `getProviders` · `getProvidersAvailability` · `getProviderServiceFacets` · `getProviderUserIdById` · `getServiceCoverImages` · `getTopRatedProviders` · `getTreatmentListings` · `getTrendingProviders` · `LIVE_SERVICE_DESCRIPTIONS_QUERY_LIMIT` · `logSearchEvent` · `peekCachedProviderProfile` · `prefetchProviderBySlug` · `PUBLIC_PROVIDER_SUMMARY_SELECT` · `refreshCachedProviderProfile` · `sampleIds` · `searchProviders` · `searchProvidersAndServices` · `SPECIALITY_USES_QUERY_LIMIT` · `TREATMENT_LISTING_LIMIT` · `updateCurrentUserMetadata`
 
 ### `src/services/database/registration.ts`
 `getConnectLink` · `getConnectStatus` · `getHeldPayoutPence` · `getMyProviderAddOns` · `getPayoutSchedule` · `getProviderBookingPolicies` · `getProviderFeeEarnings` · `getProviderFinance` · `getProviderLogoUrlByUserId` · `getProviderPayouts` · `getProviderRegistrationCore` · `getProviderRegistrationDetails` · `getProviderRegistrationRecord` · `getProviderServiceDescriptionSnapshots` · `getProviderServicePositions` · `getProviderTipEarnings` · `getProviderTipsByBooking` · `insertProviderRegistrationRow` · `listUserStorageObjectPaths` · `promoteUserToProvider` · `providerSlugExists` · `refundProviderBooking` · `removeStorageObjects` · `replaceProviderAddOns` · `replaceProviderServiceCatalog` · `saveProviderBookingPolicies` · `saveProviderServiceRow` · `setPayoutSchedule` · `updateProviderRegistrationRow` · `uploadPublicStorageObject`
