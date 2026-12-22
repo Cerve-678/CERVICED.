@@ -1,17 +1,7 @@
 import type { DirectoryListingRow } from '../../services/databaseService';
 import { normalizeTerm, tokenize, isTypoOf, typoDistance } from '../../utils/fuzzyMatch';
-import { nameMatchTier, parseSearchQuery } from '../../utils/searchQuery';
-import { listingMenuPhrases } from './directoryListings';
-
-const equivalents: Record<string, string[]> = {
-  buildergel: ['BIAB'], biab: ['builder gel'],
-  lashlift: ['eyelash lift'], eyelashlift: ['lash lift'],
-  blowdry: ['blowout'], blowout: ['blow dry'],
-};
-
-function variants(term: string): string[] {
-  return [term, ...(equivalents[normalizeTerm(term).replace(/ /g, '')] ?? [])];
-}
+import { directoryLocations, nameMatchTier, parseSearchQuery, treatmentTerms } from '../../utils/searchQuery';
+import { listingSpecialities, listingMenuPhrases } from './directoryListings';
 
 // Require every word in one field. A short fragment may match literally,
 // but only longer words can be corrected to a nearby spelling.
@@ -34,9 +24,22 @@ export function businessMatch(value: string, query: string): number {
 export function directoryIntent(query: string) {
   const parsed = parseSearchQuery(query);
   const handle = parsed.serviceText.startsWith('@');
-  const terms = parsed.serviceTerms.filter(t => normalizeTerm(t)).flatMap(variants);
-  const phrases = handle ? [] : listingMenuPhrases(terms.filter(t => normalizeTerm(t).length >= 3));
-  return { parsed, terms, phrases, handle, locations: parsed.locationTerms.map(normalizeTerm).filter(Boolean) };
+  const terms = parsed.serviceTerms.filter(t => normalizeTerm(t)).flatMap(treatmentTerms);
+  const phrases = handle ? [] : listingMenuPhrases(terms.filter(t => normalizeTerm(t).length >= 3 || /^[234][abc]$/i.test(t)));
+  // Hair alone is no evidence of braiding, nor nails of acrylics.
+  const specific = terms.length > parsed.serviceTerms.length
+    || terms.some(term => /\b(?:braid|acrylic|knotless|retwist|install|repair|overlay|4c)\b/i.test(term));
+  return { parsed, terms, phrases, handle, specific, locations: directoryLocations(parsed).map(normalizeTerm).filter(Boolean) };
+}
+
+// The index can match a postcode stored separately from the public address.
+// Reject conflicting districts in the address, but keep index-only evidence.
+export function directoryLocationMatches(location: string, locations: string[], indexed = false) {
+  if (!locations.length) return true;
+  if (indexed && locations.length === 1 && /^[a-z]{1,2}\d\d?[a-z]?$/.test(locations[0]!)
+    && !/\b[a-z]{1,2}\d\d?[a-z]?\b/.test(location)) return true;
+  const padded = ' ' + location + ' ';
+  return locations.some(place => padded.includes(' ' + place + ' '));
 }
 
 export function matchDirectory(
@@ -46,7 +49,7 @@ export function matchDirectory(
   if (parsed.serviceTerms.length && !terms.length) return [];
   return rows.flatMap(row => {
     const location = normalizeTerm(row.location_text ?? '');
-    if (locations.length && !locations.some(t => location.includes(t))) return [];
+    if (!directoryLocationMatches(location, locations)) return [];
     const menu = menuIds.has(row.id);
     if (parsed.maxPrice && !menu) return [];
     const name = Math.max(
@@ -54,14 +57,17 @@ export function matchDirectory(
       row.instagram ? businessMatch(row.instagram, parsed.serviceText) : 0,
     );
     const treatment = !handle && terms.some(term => businessMatch(row.custom_service_type ?? '', term));
-    const alternative = parsed.serviceTerms.length > 1 && parsed.serviceTerms.some(term =>
+    const alternative = terms.length > 1 && terms.some(term =>
       businessMatch(row.display_name, term) || businessMatch(row.instagram ?? '', term));
-    const broad = !handle && !category && parsed.categoryHint === row.service_category;
+    const broad = !intent.specific && !handle && !category && parsed.categoryHint === row.service_category;
     const area = !handle && terms.some(term => location.includes(normalizeTerm(term)));
     if (terms.length && !name && !alternative && !menu && !treatment && !broad && !area) return [];
     // Keep literal names first, then likely name corrections and menu evidence.
-    const relevance = name >= 4 ? name * 100 : name ? 50 + name : menu ? 40 : treatment ? 30 : area ? 20 : 0;
-    return [{ row, relevance }];
+    const relevance = name >= 4 ? name * 100 : name ? 50 + name : menu ? 40 : treatment || alternative ? 30 : area ? 20 : 0;
+    const matchedSpeciality = treatment
+      ? listingSpecialities(row.custom_service_type).find(item => terms.some(term => businessMatch(item, term) >= 2))
+      : undefined;
+    return [{ row, relevance, matchedSpeciality }];
   });
 }
 
@@ -110,7 +116,7 @@ export function nearBusinessNames(query: string, cards: NearNameCard[]): string[
   for (const card of cards) {
     if (locations.length) {
       const location = normalizeTerm(card.location_text ?? '');
-      if (!locations.some(place => location.includes(place))) continue;
+      if (!directoryLocationMatches(location, locations)) continue;
     }
     let slips = Infinity;
     for (const part of new Set([...nameParts(card.display_name), ...nameParts(card.instagram ?? '')])) {

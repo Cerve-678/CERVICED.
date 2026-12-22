@@ -5,7 +5,7 @@
 
 #generated
 
-**5970 functions** across **892 files**.
+**5974 functions** across **892 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -338,8 +338,8 @@
 - `diaryDays.ts` — **buildDashboardWeek** · **diaryEventMinutes** · **hoursFor** · **startOfDay**
 - `DidYouBookSheet.tsx` — chip · days · defaultTime · **DidYouBookSheet** · handlePickerChange · handleSubmit · hhmm · startOfToday
 - `directoryListings.ts` — **filtersAllowDirectoryListings** · is · **listingAsksDidYouBook** · **listingCategoryLabel** · **listingDidYouBookServices** · **listingInitial** · **listingInstagramUrl** · **listingLink** · **listingLocationRank** · **listingMatchScore** · **listingMenuPhrases** · **listingNotice** · **listingNudgeLine** · **listingQueryTerms** · **listingServiceKind** · **listingSpecialities** · **listingSpecialityMatchText** · **listingViewerCanSave** · **mergeSearchListings** · same
-- `directorySearch.ts` — add · **businessMatch** · **directoryIntent** · letterSlip · **matchDirectory** · nameParts · **nearBusinessNames** · **searchSuggestions** · variants
-- `discovery.ts` — **cleanSearch** · **discoveryIntent** · **placeSuggestions** · **searchableHistory**
+- `directorySearch.ts` — add · **businessMatch** · **directoryIntent** · **directoryLocationMatches** · letterSlip · **matchDirectory** · nameParts · **nearBusinessNames** · **searchSuggestions**
+- `discovery.ts` — **cleanSearch** · **discoveryAlternatives** · **discoveryIntent** · **placeSuggestions** · **searchableHistory**
 - `discoveryConstraints.ts` — **constrainDiscovery**
 - `ExpandableAboutText.tsx` — **ExpandableAboutText** · link · **revealIfScrolledPast** · toggle
 - `externalBookingLink.ts` — **displayExternalBookingUrl** · **normalizeExternalBookingUrl** · **openExternalBookingPage** · **waitUntilBackFromBrowser**
@@ -823,7 +823,7 @@
 - `roundRobinMix.ts` — alternateCategories · arrange · freshFirst · **roundRobinMix**
 - `savedCarouselImageId.ts` — **savedCarouselImageId**
 - `scheduleIssues.ts` — add · durationToMinutes · emergencyIssue · **findScheduleIssues** · issue · **primaryIssue** · resolveSpan · toMinutes
-- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · fixCompassTypo · **knownPlaceTerms** · **nameMatchTier** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · plainLetters · **profileSearchText** · takePrice · **textNamesCategory** · typoOfKeyword
+- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · **directoryLocations** · fixCompassTypo · **knownPlaceTerms** · **nameMatchTier** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · plainLetters · **profileSearchText** · requestText · takePrice · **textNamesCategory** · **treatmentTerms** · typoOfKeyword
 - `serviceFilterMatch.ts` — **candidateServices** · **hasServiceCriteria** · **priceRangeAcrossServices** · **serviceMatchesCriteria** · **serviceRange**
 - `serviceImageDraft.ts` — **normalizeServiceImages**
 - `shuffle.ts` — **shuffle** · **shuffleWithDifferentFirst**

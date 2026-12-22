@@ -1,5 +1,6 @@
 import {
   cleanSearch,
+  discoveryAlternatives,
   discoveryIntent,
   placeSuggestions,
   searchableHistory,
@@ -75,4 +76,54 @@ it('checks each matched service on the requested day and excludes request-only s
   expect(result.matched).toEqual([card]);
   expect(result.services.map((s) => s.serviceId)).toEqual(['b']);
   expect(mockSlots).toHaveBeenCalledWith('one', '2027-01-01', '50 min', 'a');
+});
+
+it('passes the treatment and area separately to the discovery index', () => {
+  const intent = discoveryIntent('bariders i east londone');
+  expect(intent.terms).toContain('braid');
+  expect(intent.locations).toContain('Tower Hamlets');
+  expect(discoveryIntent('I am looking for a provider that offeres chrome powder in Leeds').terms)
+    .toEqual(['chrome powder']);
+  expect(discoveryIntent('I am looking for arcyluc nails in').terms).toContain('acrylic');
+  expect(discoveryIntent('@bariders').terms).toEqual(['@bariders']);
+});
+
+it.each([
+  ['I need my wig laid', 'wig install'],
+  ['who does good knotless near me', 'knotless braids'],
+  ['someone to fix my broken nail', 'nail repair'],
+  ['someone who does 4c hair', '4c'],
+  ['natural looking lashes', 'classic lashes'],
+  ['nails that look like my own', 'natural nail overlay'],
+  ['I need my hair done for my birthday', 'occasion hair'],
+  ['someone to do my hair', 'hairstylist'],
+  ['knotles brades', 'knotless braids'],
+  ['biam nails', 'builder gel'],
+  ['fruntal instal', 'frontal install'],
+  ['lash tec', 'lash extensions'],
+  ['mua', 'makeup artist'],
+  ['loc retwis', 'loc retwist'],
+  ['sow in', 'sew in'],
+  ['sew in weave in Leeds', 'sew in'],
+])('understands %s in the discovery index', (query, term) => {
+  expect(discoveryIntent(query).terms).toContain(term);
+});
+it('keeps the size, location and price together and flags unverified inclusions', async () => {
+  const intent = discoveryIntent("I'm looking for a braider in East London who does small knotless under £120 and includes hair");
+  expect(intent.terms).toContain('small knotless braids');
+  expect(intent.terms).not.toContain('braid');
+  expect(intent.locations).toContain('Stratford');
+  expect(intent.locations).not.toContain('London');
+  expect(intent.ceiling).toBe(120);
+  expect((await constrainDiscovery(intent, [], [], () => true)).note).toContain('whether hair is included');
+});
+it('offers visible changes to location, budget and wording', () => {
+  expect(discoveryAlternatives('biam nails in East London under £45')).toEqual(expect.arrayContaining([
+    'BIAB in East London under £45', 'biam nails in London under £45', 'biam nails in East London',
+  ]));
+});
+it('keeps postcode districts and recognises Westfield Stratford', () => {
+  expect(discoveryIntent('braids around E16').locations).toEqual(['E16']);
+  expect(discoveryIntent('braids E16 1AA under £90').locations).toEqual(['E16']);
+  expect(discoveryIntent('braids near Westfield Stratford').locations).toContain('Stratford');
 });
