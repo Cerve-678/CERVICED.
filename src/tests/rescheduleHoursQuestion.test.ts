@@ -61,7 +61,7 @@ describe('whether a time a provider offers runs outside their hours', () => {
 
   it('is asked before the offer is sent, not only when the database refuses', () => {
     const screen = readFileSync(join(__dirname, '../screens/provider/ProviderBookingDetailScreen.tsx'), 'utf8');
-    const check = screen.indexOf('if (!outsideHours && await runsOutsideHours())');
+    const check = screen.indexOf('if (!anyway && await runsOutsideHours())');
     expect(check).toBeGreaterThan(-1);
     expect(check).toBeLessThan(screen.indexOf('await respondToRescheduleRequest('));
     expect(check).toBeLessThan(screen.indexOf('await upsertProviderRescheduleRequest('));

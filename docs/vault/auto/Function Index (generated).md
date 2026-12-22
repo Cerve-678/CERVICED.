@@ -5,10 +5,10 @@
 
 #generated
 
-**5941 functions** across **889 files**.
+**5947 functions** across **889 files**.
 
 ### `src/components/` (37)
-- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · search · selectAddress
+- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · search · selectAddress · streetPattern
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
@@ -146,7 +146,7 @@
 - `RequestTimePanel.tsx` — commitPickedMinutes · handleDateChange · handlePick · openWheel · **RequestTimePanel**
 - `requestWindow.ts` — **clientRequestNote** · day · **formatAnswerBy** · **providerRequestNote** · **requestAnswerDeadline**
 - `rescheduleAvailability.ts` — **fetchRealRescheduleDates**
-- `rescheduleOffer.ts` — **outsideHoursQuestion**
+- `rescheduleOffer.ts` — **offerAnywayQuestion**
 - `reviewState.ts` — **mergeBookingReviewStates**
 - `statusPresentation.ts` — **isDeclinedRequest**
 - `suggestedRescheduleSlots.ts` — **parseSuggestedSlots** · **spreadTimes**
@@ -154,7 +154,7 @@
 - `tipWindow.ts` — enforces · **isTipWindowOpen** · **minutesOfDay** · **tipWindowClosesAt**
 - `useClientActivity.ts` — activity · allBookings · refresh · todoCounts · **useClientActivity**
 - `useWaitlistHoldActions.ts` — confirmAndPay · passOnHold · removeHoldFromCart · **useWaitlistHoldActions**
-- `waitlist.ts` — **buildWaitlistHoldCartItem** · durationLabel · **firstNameOf** · **formatCountdown** · **heldTimeRangeLabel** · **holdEndLabel** · **holdSecondsLeft** · inOrder · **isOutsideHoursRefusal** · **nextWaitingFor** · **offeredSlotLabel** · **placeInLineLabel** · **providerOfferRefusalMessage** · **sortWaitlistPlaces** · **waitlistCardState** · **waitlistDatesLabel**
+- `waitlist.ts` — **buildWaitlistHoldCartItem** · durationLabel · **firstNameOf** · **formatCountdown** · **heldTimeRangeLabel** · **holdEndLabel** · **holdSecondsLeft** · inOrder · **isOutsideHoursRefusal** · **nextWaitingFor** · **offeredSlotLabel** · **ownRuleRefused** · **placeInLineLabel** · **providerOfferRefusalMessage** · **sortWaitlistPlaces** · **waitlistCardState** · **waitlistDatesLabel**
 - `WaitlistDatesSheet.tsx` — createStyles · openPicker · save · styles · **WaitlistDatesSheet**
 - `WaitlistHoldCountdown.tsx` — tick · **WaitlistHoldCountdown**
 - `WaitlistPlaceCard.tsx` — createStyles · styles
@@ -595,7 +595,7 @@
 - `ClientIntakeFormScreen.tsx` — ClientIntakeFormScreen · handleSubmit · setAnswer
 - `ExploreScreen.tsx` — backToTopOpacity · backToTopTranslateY · columnWidth · dedupeByImageUri · editingCollection · exploreSeenKey · filters · filterTabs · finishTour · getItemHeight · handleBackToTop · handleBookNow · handleCloseCollection · handleCloseDetail · handleCloseEditor · handleCollectionDeleted · handleDiscoverScrollSettled · handleEditCollection · handleFavouritesScrollSettled · handleFlightDone · handleImagePress · handleNewCollection · handleOpenCollection · handleOpenSearch · handleRefreshDiscover · handleSelectSimilarItem · handleViewProfile · interleaveDiscoverFeed · isNearGridEnd · load · loadDiscoverFeed · loadDiscoverTotal · loadNextDiscoverPage · mapDbPortfolioItem · mapDbServiceToCards · markCardEntered · measuredUris · mixExploreCards · openCollection · prepareDetailItem · renderPortfolioCard · shownFavouriteItems · SkeletonMasonryGrid · tourCardId · updateBackToTop · visibleFavouriteItems · visiblePortfolioItems · visibleTourSteps
 - `ExternalBookingDetailScreen.tsx` — createStyles · ExternalBookingDetailScreen · handleAddToCalendar · handleMessage · handleOpenPage · handleRemove · load · retry
-- `HomeScreen.tsx` — allCategorizedProviders · availableThisWeekProviders · comingUp · currentOffers · finishTour · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · kidsProvidersDisplay · kidsSectionRelevant · loadSecondaryRails · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · openComingUpBooking · openRecommendProvider · previouslyBookedProviders · ProviderRail · recommendationCandidates · recommendedProvidersList · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · RoundProviderRail · serviceProviders · settleRail · toggleFilters · toggleViewAllKidsServices · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllRecommended · toggleViewAllServices · updateFilter · updateProviderData · visibleTourSteps
+- `HomeScreen.tsx` — allCategorizedProviders · availableThisWeekProviders · comingUp · currentOffers · finishTour · handleBackPress · handleRadiusChange · handleSelectPlace · handleServicePress · handleViewAllOffers · homeArea · HomeScreen · kidsProvidersDisplay · kidsSectionRelevant · loadSecondaryRails · maleProvidersDisplay · maleSectionRelevant · mapListingToCard · navigateToAudienceService · navigateToBookings · navigateToBookmarks · navigateToNotifications · navigateToProvider · navigateToSearch · nearbyProviders · openComingUpBooking · openRecommendProvider · previouslyBookedProviders · ProviderRail · recommendationCandidates · recommendedProvidersList · renderAreaRow · renderAreaRowsAt · renderKidsSection · renderMaleSection · resetFilters · reshuffleBrowseRails · RoundProviderRail · serviceProviders · settleRail · toggleFilters · toggleViewAllKidsServices · toggleViewAllMaleServices · toggleViewAllProviders · toggleViewAllRecommended · toggleViewAllServices · updateFilter · updateProviderData · visibleTourSteps
 - `MessagesScreen.tsx` — fetchConversations · initials · MessagesScreen · onRefresh · openChat · renderItem · timeAgo
 - `NotificationsSettingsScreen.tsx` — NotificationsSettingsScreen
 - `OffersScreen.tsx` — allOffers · expDate · filteredOffers · goToProvider · handleRefresh · load · mapPromotion · OffersScreen
@@ -627,7 +627,7 @@
 - `ProviderAchievementsScreen.tsx` — load · open · ProviderAchievementsScreen · view
 - `ProviderAnalyticsScreen.tsx` — AnimatedFillBar · AnimatedPath · bookingServiceMap · bucketOf · buildInsight · chartBars · chartData · ClientMixCard · completedInRange · CompletionRing · counts · fetchBookingsForRange · fetchSupportingMetrics · fmtGBP · hasCompletedInRange · hoursWorked · inRange · insightText · kpi · maxBarIndex · mix · monthKey · monthlyRatings · months · monthsAgo · onRefresh · pct · period · prevPeriod · ProviderAnalyticsScreen · quadChartWidth · quadWidth · rangeOptions · ranked · RatingAnalytics · ratingChartWidth · recent · RecentStream · revenueOf · reviewsInRange · servedKey · serviceData · ServiceQuadrantCharts · serviceRatings · StarDistRow · stats · tipsForBookings · topServices · TopServices · totalForBookings
 - `ProviderAutomationsScreen.tsx` — AutoCard · ChipSelect · handleSave · isOn · ProviderAutomationsScreen · SectionHeader · set · showToast · Toast
-- `ProviderBookingDetailScreen.tsx` — ActionButton · addressPolicy · askAboutHours · booking · cancelBooking · canDispute · closeGroupRescheduleModal · closeInitRescheduleModal · confirmDeclineRequest · displayDuration · groupRescheduleChain · groupSlotResolver · handleAddGroupDateOption · handleAddInitSlot · handleCallClient · handleCancel · handleConfirm · handleDecline · handleDeclineRequest · handleInitRescheduleSubmit · handleOpenChat · handlePickCustomTime · handleRefund · handleRefunded · handleReleaseAddress · handleSendGroupReschedule · handleShare · handleStatusChange · handleSubmitDispute · hasFormForService · hasPackForService · isAddressReleased · loadSentItems · missingForms · missingPacks · parseMin · Perf · ProviderBookingDetailScreen · refreshBookingStatus · releaseAddressNow · Row · sendMissingForm · sendMissingPack · statusCard · submitPassOn · suggestRow · to12 · toggleInitTime · updateBookingStatus
+- `ProviderBookingDetailScreen.tsx` — ActionButton · addressPolicy · askAnyway · booking · cancelBooking · canDispute · closeGroupRescheduleModal · closeInitRescheduleModal · confirmDeclineRequest · displayDuration · groupRescheduleChain · groupSlotResolver · handleAddGroupDateOption · handleAddInitSlot · handleCallClient · handleCancel · handleConfirm · handleDecline · handleDeclineRequest · handleInitRescheduleSubmit · handleOpenChat · handlePickCustomTime · handleRefund · handleRefunded · handleReleaseAddress · handleSendGroupReschedule · handleShare · handleStatusChange · handleSubmitDispute · hasFormForService · hasPackForService · isAddressReleased · loadSentItems · missingForms · missingPacks · parseMin · Perf · ProviderBookingDetailScreen · refreshBookingStatus · releaseAddressNow · Row · sendMissingForm · sendMissingPack · statusCard · submitPassOn · suggestRow · to12 · toggleInitTime · updateBookingStatus
 - `ProviderBookingHistoryScreen.tsx` — agendaSort · BookingCard · counts · fetchBookings · fetchUnreadMessages · fetchWaitlist · filterBookings · fmtDayLabel · fmtMoney · fmtTime · handleComplete · handleConfirmInvite · handleDismissReleasedSlot · handleHistoryFilterPress · handleOfferReleasedSlot · handlePickForReleasedSlot · handleRemoveWaitlistEntry · handleTabPress · isHistoryStatus · items · matchesHistoryFilter · offered · onRefresh · openInvitePicker · pendingCount · PendingPill · ProviderBookingHistoryScreen · rescheduleRequestCount · rescheduleRequestRows · SkeletonList · statusFor · waitlistCount · waitlistPlaces
 - `ProviderClienteleScreen.tsx` — AnnouncementSheet · avatarColor · ClientCard · clientCount · ClientSheet · close · countsPeople · daysSince · formatShort · handleAnnouncementScheduled · handleAnnouncementSent · handleCloseClient · handleMessage · handleOpenClient · handleRebook · handleSend · handleSheetChange · initials · load · loadHistory · loadNote · loadProfile · peopleCount · ProviderClienteleScreen · retry · sectionLabel · snapPoints · TabBar · tomorrow9am
 - `ProviderCommunicationsScreen.tsx` — effective · flash · handleSave · ProviderCommunicationsScreen · Toast · toggleMethod
@@ -681,7 +681,7 @@
 - `pushNotificationService.ts` — claimExpoGoMirror · **registerForPushNotifications** · registerPushToken · **startExpoGoNotificationBridge** · **unregisterPushToken**
 - `stripeService.ts` — **cancelPaymentIntent** · **capturePaymentIntent** · **createPaymentIntent** · finalizePaymentIntent · **markDeclineSeen**
 - `tourService.ts` — **forgetToursSeenOnDevice** · readLocalVersion · **recordTourSeen** · **resolveTourForUser**
-- `ukGeocode.ts` — **geocodeUkPlace** · **isInUk**
+- `ukGeocode.ts` — **asUkQuery** · **geocodeUkPlace** · **isInUk**
 - `userLearningService.ts` — vibeSeedTags
 
 ### `src/services/becca/` (19)

@@ -1,7 +1,7 @@
 import { providerRequestNote, requestAnswerDeadline } from '../../features/bookings/requestWindow';
 import { parseSuggestedSlots } from '../../features/bookings/suggestedRescheduleSlots';
-import { outsideHoursQuestion } from '../../features/bookings/rescheduleOffer';
-import { firstNameOf, isOutsideHoursRefusal, providerOfferRefusalMessage } from '../../features/bookings/waitlist';
+import { offerAnywayQuestion } from '../../features/bookings/rescheduleOffer';
+import { firstNameOf, ownRuleRefused, providerOfferRefusalMessage, type OwnRule } from '../../features/bookings/waitlist';
 import React, { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
 import {
@@ -723,12 +723,16 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
   // Both are trigger-notified server-side (handle_reschedule_request_change()
   // in supabase/fix_reschedule_flow_completion.sql) — no app-side insert here.
   //
-  // `outsideHours` is the provider's yes to a time outside their own hours.
-  // They're asked when the times picked run outside them, or when the
-  // database refuses the offer over the hours, as a waitlist offer does. The
-  // app looks first because the database never checks a time overlapping the
-  // booking's own: that one isn't held (owner, 2026-12-20: they should still
-  // be told).
+  // `anyway` is the provider's yes to going past one of their own rules: a
+  // time outside their hours, a date past their booking window, or a time
+  // sooner than their minimum notice. They're asked when the times picked run
+  // outside the hours, or when the database refuses the offer over any of the
+  // three, as a waitlist offer does for the hours. The app looks at the hours
+  // first because the database never checks a time overlapping the booking's
+  // own: that one isn't held (owner, 2026-12-20: they should still be told).
+  // The window and notice are left to the database: an overlapping time is on
+  // the booking's own day, and the client's accept skips both for an offered
+  // time.
   const handleInitRescheduleSubmit = useCallback(async () => {
     if (initRescheduleSlots.length === 0) { setInitInputError(tr('providerBookings.detail.reschedule.addSlot')); return; }
     if (!booking) return;
@@ -754,13 +758,14 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
     // Their own diary, their call. The dialog can't show over this sheet, so
     // the sheet steps aside with everything they entered kept, and comes back
     // however the dialog is closed.
-    const askAboutHours = () => {
+    const askAnyway = (rule: OwnRule) => {
       let offerAnyway = false;
+      const question = offerAnywayQuestion(rule, initRescheduleSlots, firstNameOf(booking.customerName) ?? 'them');
       setShowInitRescheduleModal(false);
       setTimeout(() => {
         showConfirm(
-          tr('providerBookings.waitlist.outsideHoursTitle'),
-          outsideHoursQuestion(initRescheduleSlots, firstNameOf(booking.customerName) ?? 'them'),
+          question.title,
+          question.message,
           [
             { text: tr('common.cancel'), style: 'cancel' },
             { text: tr('providerBookings.waitlist.offerAnyway'), onPress: () => { offerAnyway = true; } },
@@ -773,24 +778,24 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         );
       }, 350);
     };
-    const send = async (outsideHours: boolean): Promise<void> => {
+    const send = async (anyway: boolean): Promise<void> => {
       setInitLoading(true);
       setInitInputError('');
       try {
-        if (!outsideHours && await runsOutsideHours()) {
-          askAboutHours();
+        if (!anyway && await runsOutsideHours()) {
+          askAnyway('hours');
           return;
         }
         if (respondingToClientRequest) {
           const responseNote = [sendApology ? apologyText.trim() : '', note].filter(Boolean).join('\n\n') || undefined;
-          if (outsideHours) {
+          if (anyway) {
             await providerOfferRescheduleOutsideHours({ bookingId: booking.id, slots: initRescheduleSlots, note: responseNote ?? null, cancelIfDeclined, answeringRequest: true });
           } else {
             await respondToRescheduleRequest(booking.id, initRescheduleSlots, responseNote, cancelIfDeclined);
           }
           setDbReschedule(prev => prev ? { ...prev, status: 'provider_responded', provider_available_slots: initRescheduleSlots, cancel_if_declined: cancelIfDeclined, response_note: responseNote ?? null } : prev);
         } else {
-          if (outsideHours) {
+          if (anyway) {
             await providerOfferRescheduleOutsideHours({ bookingId: booking.id, slots: initRescheduleSlots, note: note || null, cancelIfDeclined, answeringRequest: false });
           } else {
             await upsertProviderRescheduleRequest({
@@ -808,8 +813,9 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
         }
         setInitSent(true);
       } catch (err) {
-        if (!outsideHours && isOutsideHoursRefusal(err)) {
-          askAboutHours();
+        const rule = anyway ? null : ownRuleRefused(err);
+        if (rule) {
+          askAnyway(rule);
           return;
         }
         logger.error('[ProviderBookingDetail] send reschedule response failed:', err);
