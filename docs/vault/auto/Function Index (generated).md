@@ -5,7 +5,7 @@
 
 #generated
 
-**5968 functions** across **892 files**.
+**5969 functions** across **892 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -204,7 +204,7 @@
 - `comingUp.ts` — **bookingsCountBadge** · **comingUpCards** · **comingUpSoonLabel** · logoUriOf · startOfDay · **toComingUpCard**
 - `ComingUpRail.tsx` — Card · **ComingUpRail** · handlePress
 - `HairTypeSelector.tsx` — **HairTypeSelector**
-- `homeAreas.ts` — **areaFor** · **homeAreaByKey** · **isInArea** · **milesBetween**
+- `homeAreas.ts` — **areaFor** · **betweenMaleKidsSlot** · **homeAreaByKey** · **isInArea** · **milesBetween**
 - `homeSnapshot.ts` — **homeSnapshotKey** · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
 - `ListingTile.tsx` — **ListingTile**
 - `LocationModal.tsx` — LocationModal · matches
