@@ -147,7 +147,7 @@ describe("a listing asked about by name", () => {
     expect(m.content).toBe(
       "**Jaiistyledit** isn't on CERVICED yet. They're in Croydon, London · CR0. " +
       "Their booking page lists **3** services, £45 to £120. " +
-      "In their words: “Wig installs and frontals in Croydon.” You book on their own page, which CERVICED doesn't run.",
+      "About them: “Wig installs and frontals in Croydon.” You book on their own page, which CERVICED doesn't run.",
     );
     expect(m.answer?.card?.meta).toBe("Hair · Croydon, London · CR0");
     expect(rows(m)).toEqual([
