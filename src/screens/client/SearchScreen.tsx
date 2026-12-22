@@ -36,7 +36,7 @@ import TabIcon from '../../components/TabIcon';
 import { BUSINESS_TYPE_LABEL, BUSINESS_TYPE_ICON } from '../../features/providers/profilePresentation';
 import SlidingTabs from '../../components/SlidingTabs';
 import { resolveClientLocation } from '../../services/clientLocationService';
-import { cleanSearch, discoveryIntent, placeSuggestions, searchableHistory } from '../../features/providers/discovery';
+import { discoveryAlternatives, cleanSearch, discoveryIntent, placeSuggestions, searchableHistory } from '../../features/providers/discovery';
 import { constrainDiscovery } from '../../features/providers/discoveryConstraints';
 import { useSearchHistory } from '../../features/providers/useSearchHistory';
 import { SearchChoices, type Suggestion } from '../../features/providers/SearchTools';
@@ -52,7 +52,7 @@ import { CityMultiSelect } from '../../components/CityMultiSelect';
 import { SpecialityMultiSelect } from '../../components/SpecialityMultiSelect';
 import { HAIR_TYPES } from '../../constants/hairTypes';
 import { filtersAllowLinkOnly } from '../../features/providers/linkOnlySearch';
-import { businessMatch, directoryIntent, matchDirectory, nearBusinessNames, searchSuggestions } from '../../features/providers/directorySearch';
+import { businessMatch, directoryIntent, directoryLocationMatches, matchDirectory, nearBusinessNames, searchSuggestions } from '../../features/providers/directorySearch';
 import { parseSearchQuery } from '../../utils/searchQuery';
 import { filtersAllowDirectoryListings, listingLocationRank, mergeSearchListings, listingMatchScore, listingMenuPhrases, listingQueryTerms, listingSpecialities, listingSpecialityMatchText } from '../../features/providers/directoryListings';
 import { ListingInitialBadge } from '../../components/ListingInitialBadge';
@@ -110,6 +110,7 @@ interface ProviderCardData {
   listingCategory: string | null;
   listingInstagram?: string | null;
   listingRelevance?: number;
+  matchedSpeciality?: string | undefined;
   discoveryHit?: DiscoveryHit | undefined;
   /** What the Speciality filter matches a listing against: every
    *  speciality read from its service type (the card shows the first few)
@@ -404,13 +405,14 @@ function useListingSearch() {
         index,
       ]);
       if (!query) return rows.map(mapListingToCardData);
-      const matches = new Map(matchDirectory(rows, intent, ids, category).map(m=>[m.row.id,m.relevance]));
+      const matches = new Map(matchDirectory(rows, intent, ids, category).map(m=>[m.row.id,m]));
       return rows.flatMap(row => {
         const hit = hits.get(row.id);
-        const score = matches.get(row.id);
-        if (!hit && score == null) return [];
+        const match = matches.get(row.id);
+        if (!match && (!hit || !directoryLocationMatches(normalizeTerm(row.location_text ?? ''), intent.locations, true))) return [];
         return [{ ...mapListingToCardData(row), discoveryHit:hit,
-          listingRelevance: Math.max(score ?? 0, hit?.match_kind === 'alias' ? 55 : hit ? 40 : 0) }];
+          matchedSpeciality: match?.matchedSpeciality,
+          listingRelevance: Math.max(match?.relevance ?? 0, hit?.match_kind === 'alias' ? 55 : hit ? 40 : 0) }];
       });
     } catch (error) {
       if (cache.current === current) cache.current = null;
@@ -477,6 +479,10 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
               <Text style={[styles.specialtiesText,{color:P.sub}]} numberOfLines={2}>
                 {provider.discoveryHit.match_kind==='alias' ? 'Also known as ' : ''}{provider.discoveryHit.match_label}
                 {provider.discoveryHit.amount != null ? ' · from £'+provider.discoveryHit.amount : ''}
+              </Text>
+            ) : provider.matchedSpeciality ? (
+              <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={2}>
+                {provider.matchedSpeciality}
               </Text>
             ) : provider.isListing && provider.listingInstagram ? (
               <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={1}>
@@ -1738,12 +1744,7 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   const alternatives = useMemo(()=>{
     if(!searchQuery || providersLoading || providersError || filteredProviders.length) return [];
-    const {serviceText,locationPhrase,categoryHint}=parseSearchQuery(searchQuery);
-    const choices=new Set<string>();
-    if(locationPhrase && serviceText) choices.add(serviceText);
-    if(categoryHint) choices.add((categoryHint==='MUA'?'makeup':categoryHint.toLowerCase())+(locationPhrase?' in '+locationPhrase:''));
-    if(discoveryIntent(searchQuery).date) choices.add(discoveryIntent(searchQuery).query);
-    return [...choices].filter(q=>q && q.toLowerCase()!==searchQuery.toLowerCase());
+    return discoveryAlternatives(searchQuery);
   },[searchQuery,providersLoading,providersError,filteredProviders.length]);
   const highlightQuery = correctedQuery ?? searchQuery;
 

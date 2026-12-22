@@ -1,4 +1,4 @@
-import { directoryIntent, matchDirectory, nearBusinessNames, searchSuggestions } from '../features/providers/directorySearch';
+import { directoryIntent, directoryLocationMatches, matchDirectory, nearBusinessNames, searchSuggestions } from '../features/providers/directorySearch';
 import { profileSearchText } from '../utils/searchQuery';
 
 const rows = [
@@ -70,4 +70,54 @@ describe('a misspelt business name', () => {
     expect(searchSuggestions('himmo', [{ name: 'Himmo Hair' }], [], ['hairbysimmi']).map(s => s.label)).toEqual(['Himmo Hair']);
     expect(find('himmo')).toEqual([]);
   });
+});
+
+it('reads a misspelt braider request and searches actual directory menus in East London', () => {
+  const intent = directoryIntent('bariders i east londone');
+  expect(intent.parsed.categoryHint).toBe('HAIR');
+  expect(intent.locations).toContain('stratford');
+  expect(find('bariders i east londone')).toEqual([]);
+  expect(find('arcyluc nails')).toEqual([]);
+  expect(intent.phrases).toContainEqual(['braid']);
+  const listings = [
+    { ...rows[0]!, location_text: 'Stratford', custom_service_type: 'Knotless braids' },
+    { ...rows[1]!, location_text: 'Leeds' },
+  ];
+  expect(matchDirectory(listings, intent, new Set(['2'])).map(m => m.row.id)).toEqual(['1']);
+});
+it.each([
+  'arcyluc nails',
+  'I am looking for arcyluc nails in Leeds',
+  'a provider that offeres acrylic nails in Leeds',
+  'I’m looking for a provider who offers acrylics in Leeds',
+])('finds acrylic full sets from %s', query => {
+  const intent = directoryIntent(query + ' under £45');
+  expect(intent.phrases).toContainEqual(['acrylic']);
+  expect(intent.parsed.maxPrice).toBe(45);
+  expect(matchDirectory(rows, intent, new Set(['2']))[0]?.relevance).toBe(40);
+});
+
+it('shows the actual matching speciality and keeps East London distinct from West London', () => {
+  const places = ['Hackney, London', 'Ealing, London', 'Stratford, London', 'Bowes Park, London'];
+  const listings = places.map((location_text, i) => ({ ...rows[0]!, id: String(i), location_text,
+    custom_service_type: 'Hair: Weaves, Small knotless braids' }));
+  const matches = matchDirectory(listings, directoryIntent('knotles brades in East London'), new Set());
+  expect(matches.map(m => m.row.id)).toEqual(['0', '2']);
+  expect(matches[0]?.matchedSpeciality).toBe('Small knotless braids');
+});
+it('distinguishes E1 from E16 and matches the corrected wording against menus', () => {
+  const listings = ['E1', 'E16'].map((location_text, i) => ({ ...rows[0]!, id: String(i), location_text }));
+  const intent = directoryIntent('fruntal instal around E1');
+  expect(intent.phrases).toContainEqual(['frontal', 'install']);
+  expect(matchDirectory(listings, intent, new Set(['0', '1'])).map(m => m.row.id)).toEqual(['0']);
+  expect(directoryIntent('someone who does 4c hair').phrases).toContainEqual(['4c']);
+});
+
+it('applies area boundaries to index hits while keeping separately indexed postcodes', () => {
+  const east = directoryIntent('lashes in East London').locations;
+  expect(directoryLocationMatches('bowes park london', east, true)).toBe(false);
+  expect(directoryLocationMatches('bow london', east, true)).toBe(true);
+  expect(directoryLocationMatches('london e16', ['e1'], true)).toBe(false);
+  expect(directoryLocationMatches('london', ['e1'], true)).toBe(true);
+  expect(directoryIntent('lashes near Westfield Stratford').locations).toEqual(['stratford']);
 });

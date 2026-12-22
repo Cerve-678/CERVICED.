@@ -1,5 +1,5 @@
 import { knownBookingSite } from '../bookings/externalBookings';
-import { parseSearchQuery, profileSearchText } from '../../utils/searchQuery';
+import { directoryLocations, parseSearchQuery, profileSearchText, treatmentTerms } from '../../utils/searchQuery';
 import { normalizeTerm } from '../../utils/fuzzyMatch';
 import { searchPlaces } from '../../data/cityAreas';
 
@@ -25,6 +25,8 @@ export function discoveryIntent(input: string, now = new Date()) {
     ].join('-');
   }
   let query = day ? value.replace(/\b(?:for )?(today|tomorrow)\b/i, '').trim() : value;
+  const hairIncluded = !link && /\b(?:and |with |who |that )?(?:includes? hair|hair included)\b/i.test(query);
+  if (hairIncluded) query = query.replace(/\b(?:and |with |who |that )?(?:includes? hair|hair included)\b/i, '').trim();
   // A bare number only signals a budget after a recognisable treatment.
   const price = query.match(/^(.+?)\s+(\d{2,3})$/);
   if (
@@ -34,27 +36,23 @@ export function discoveryIntent(input: string, now = new Date()) {
   ) {
     query = price[1] + ' under £' + price[2];
   }
-  const postcode = query.match(/(?:^|\s)([a-z]{1,2}\d\d?[a-z]?)$/i)?.[1];
-  if (postcode && !/\bin\s+\S+$/i.test(query) && !/^(?:2|3|4)[abc]$/i.test(postcode)) {
-    query = query.slice(0, -postcode.length) + 'in ' + postcode;
-  }
   const station = query.match(/\b(?:near|around|close to)\s+(.+?\s+)?(?:train |tube )?station$/i);
   if (station) query = query.slice(0, station.index).trim();
   const parsed = parseSearchQuery(query);
   const text = parsed.serviceText.toLowerCase();
-  const terms = link ? [value.replace(/^(?:https?:\/\/)?(?:www\.)?/i, '').replace(/\/$/, '')] : [text, ...parsed.serviceTerms];
+  const terms = link ? [value.replace(/^(?:https?:\/\/)?(?:www\.)?/i, '').replace(/\/$/, '')] : [text, ...parsed.serviceTerms.flatMap(treatmentTerms)];
   if (/^black hair(?: specialist)?$/.test(text))
     terms.push('afro hair', 'textured hair', 'coily', '4c', '4a', '4b');
-  if (/^(?:builder gel|biab)$/.test(text)) terms.push('builder gel', 'biab');
   if (/\b(?:salon|studio|specialist)$/.test(text)) terms.push(text.replace(/\s+\S+$/, ''));
   if (station && !station[1]) terms.push('near station', 'near the station', 'walk from the station');
   if (!text && parsed.locationPhrase) terms.push(parsed.locationPhrase);
   return {
     query,
     date,
+    hairIncluded,
     station: station ? station[0].replace(/^(near|around|close to)\s+/i, '') : '',
     terms: [...new Set(terms.map((t) => t.toLowerCase()).filter((t) => t.length >= 2))],
-    locations: parsed.locationTerms,
+    locations: directoryLocations(parsed),
     ceiling: parsed.maxPrice,
     link: !!link,
   };
@@ -81,4 +79,31 @@ export function searchableHistory(value: string) {
   )
     return '';
   return term;
+}
+
+/** Visible retries keep the budget unless the label explicitly drops it. */
+export function discoveryAlternatives(input: string) {
+  const intent = discoveryIntent(input);
+  if (intent.link) return [];
+  const parsed = parseSearchQuery(intent.query);
+  const { serviceText, categoryHint, locationPhrase, maxPrice } = parsed;
+  const place = locationPhrase ? ' in ' + locationPhrase : '';
+  const budget = maxPrice ? ' under £' + maxPrice : '';
+  const choices = new Set<string>();
+  if (serviceText && !serviceText.startsWith('@')) {
+    const related = treatmentTerms(serviceText).find(t => t.toLowerCase() !== serviceText.toLowerCase()
+      && !/^(?:braid|acrylic)$/i.test(t));
+    if (related) choices.add(related + place + budget);
+  }
+  if (serviceText && place) {
+    const city = parsed.locationTerms[parsed.locationTerms.length - 1];
+    if (city && !intent.locations.includes(city)) choices.add(serviceText + ' in ' + city + budget);
+    choices.add(serviceText + budget);
+  }
+  if (maxPrice && serviceText) choices.add(serviceText + place);
+  if (categoryHint && !serviceText.startsWith('@')) {
+    choices.add((categoryHint === 'MUA' ? 'makeup' : categoryHint.toLowerCase()) + place + budget);
+  }
+  if (intent.date) choices.add(intent.query);
+  return [...choices].filter(q => q && q.toLowerCase() !== input.trim().toLowerCase());
 }

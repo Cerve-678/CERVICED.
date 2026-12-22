@@ -1,7 +1,7 @@
 import type { ServiceCategory } from '../types/database';
 import { UK_CITIES } from '../constants/ukCities';
 import { CITY_AREAS, COUNTY_TOWNS } from '../data/cityAreas';
-import { editDistance, isTypoOf, typoDistance } from './fuzzyMatch';
+import { normalizeTerm, editDistance, isTypoOf, typoDistance } from './fuzzyMatch';
 
 // ─────────────────────────────────────────────────────────
 // NATURAL-LANGUAGE SEARCH PARSING
@@ -215,6 +215,21 @@ export function knownPlaceTerms(phrase: string): string[] {
   return known ? narrow : [];
 }
 
+// Directory results for a named region should stay within its areas.
+// Keep the wider city available for an explicit retry in the empty state.
+export function directoryLocations(parsed: ParsedSearchQuery): string[] {
+  const region = parsed.locationTerms.find(term => REGION_AREAS.has(term.toLowerCase()));
+  if (!region) {
+    const area = parsed.locationTerms.find(term => AREA_CITIES.has(term.toLowerCase()));
+    if (area && parsed.locationPhrase && !COUNTY_TOWNS_BY_KEY.has(parsed.locationPhrase.toLowerCase())) {
+      return knownPlaceTerms(parsed.locationPhrase);
+    }
+    return parsed.locationTerms;
+  }
+  const areas = REGION_AREAS.get(region.toLowerCase())!;
+  return dedupeTerms([region, ...areas, ...(region.toLowerCase() === 'east london' ? ['Hackney'] : [])]);
+}
+
 function placeTermParts(phrase: string): { exact: string[]; core: string; isRegion: boolean } {
   const location = phrase.trim().replace(/\s+/g, ' ');
   if (!location) return { exact: [], core: '', isRegion: false };
@@ -256,7 +271,7 @@ const NOT_TYPOS = new Set(['brown', 'browse', 'braws', 'brains', 'brands', 'eyew
 // The trade words worth reading through a typo. Others sit one slip from
 // ordinary words ("threading" from "treading", "barber" from "barker").
 const TYPO_KEYWORDS = new Set([
-  'nail', 'nails', 'manicure', 'pedicure', 'acrylic', 'acrylics', 'hair', 'braids', 'hairdresser', 'balayage',
+  'nail', 'nails', 'manicure', 'pedicure', 'acrylic', 'acrylics', 'hair', 'braids', 'braider', 'braiders', 'hairdresser', 'balayage',
   'lash', 'lashes', 'eyelash', 'eyelashes', 'brow', 'brows', 'eyebrow', 'eyebrows', 'microblading', 'makeup',
   'microneedling', 'dermaplaning',
 ]);
@@ -302,15 +317,84 @@ export function profileSearchText(raw: string): string {
   return match && !/^(?:p|reels?|stories|explore|accounts|direct)$/i.test(match[1]!) ? '@' + match[1] : raw;
 }
 
+// Strip only introductory wording. Keep names such as “Hair by I Am” intact.
+const REQUEST = /^(?:(?:i am|i['’]?m|we are|we['’]?re) )?(?:looking for|searching for|find me|show me|find|i need|i want|where can i get|who does|who offers|can you find me|someone to) +/i;
+const PROVIDER = /^(?:(?:a|an|the) )?(?:providers?|someone|braiders?|stylists?|salons?|studios?|business(?:es)?) (?:who |that |which )?(?:offers?|offeres|offering|does|do|provides?|providing|specialises? in) +/i;
+
+function requestText(text: string): string {
+  const request = text.replace(REQUEST, '').replace(/^someone to /i, '');
+  // “a braider in Leeds who does small knotless” puts the place first.
+  const placed = /^(?:(?:a|an|the) )?(?:provider|salon|braider|stylist|someone) ((?:in|near|around) .+?) (?:who|that) (?:does|offers|offeres|provides) (.+)$/i.exec(request);
+  const rest = placed ? placed[2] + ' ' + placed[1] : request.replace(PROVIDER, '');
+  if (rest === text) return text;
+  const service = rest.replace(/^(?:a|an|good) +/i, '');
+  return /\b(?:sew|sow) in$/i.test(service) ? service : service.replace(/ +in$/i, '');
+}
+
+// These phrases all describe the same request. Keep size, style and hair
+// type in more specific searches rather than falling back to the whole trade.
+const TREATMENT_WORDING: [RegExp, string[]][] = [
+  [/^(?:hair )?braid(?:ers?|ing|s)?$/, ['braid']],
+  [/^acrylics?(?: nails?)?$/, ['acrylic']],
+  [/^(?:biam|biab|builder gel)(?: nails?)?$/, ['BIAB', 'builder gel']],
+  [/^(?:lash|eyelash) lift$/, ['lash lift', 'eyelash lift']],
+  [/^(?:blow ?dry|blowout)$/, ['blow dry', 'blowout']],
+  [/^(?:my )?wig (?:laid|install|installation)$|^lay my wig$/, ['wig install', 'wig fitting']],
+  [/^(?:frontal|fruntal) install?(?:ation)?$/, ['frontal install']],
+  [/^(?:sew|sow) in(?: weave)?$/, ['sew in', 'sew-in']],
+  [/^locs? (?:retwis|retwist|re twist)$/, ['loc retwist', 'locs retwist', 'loc re-twist']],
+  [/^(?:fix (?:my |a )?(?:broken )?nail|nail repairs?)$/, ['nail repair']],
+  [/^(?:natural looking|natural|classic) lashes$/, ['classic lashes', 'natural lashes', 'classic lash extensions']],
+  [/^(?:lash|eyelash) tec(?:h|hnician)?$/, ['lashes', 'lash extensions']],
+  [/^(?:mua|make ?up artist)$/, ['makeup artist', 'make up artist', 'MUA']],
+  [/^4c(?: hair)?(?: specialist)?$/, ['4c', 'type 4c']],
+  [/^(?:do my hair|my hair done)$/, ['hairdresser', 'hairstylist', 'hair stylist']],
+  [/^(?:my )?hair done for (?:my |a )?(?:birthday|party)$/, ['occasion hair', 'party hair', 'hair styling']],
+  [/^(?:natural looking nails|nails that look like my own)$/, ['natural nail overlay', 'BIAB', 'builder gel']],
+];
+
+// Keep the literal spelling for business names, but also search menus by
+// treatment. Only acrylic gets a second slip for a swap plus a wrong key.
+export function treatmentTerms(term: string): string[] {
+  if (term.startsWith('@')) return [term];
+  const corrected = term.replace(/\bknotles\b/gi, 'knotless').replace(/\bbrades\b/gi, 'braids').replace(/\b[a-z]+\b/gi, typed => {
+    const word = typed.toLowerCase();
+    if (word === 'braid' || TYPO_KEYWORDS.has(word)) return typed;
+    if (word.startsWith('a') && word.length === 7 && typoDistance(word, 'acrylic') <= 2) return 'acrylic';
+    return [...TYPO_KEYWORDS].find(keyword => typoOfKeyword(word, keyword)) ?? typed;
+  });
+  const terms = new Set([term, corrected]);
+  const key = normalizeTerm(corrected);
+  const wording = TREATMENT_WORDING.find(([pattern]) => pattern.test(key));
+  for (const label of wording?.[1] ?? []) terms.add(label);
+  if (/^(?:(?:small|medium|large|jumbo|boho|extra small) )?knotless(?: braids?)?$/.test(key)) {
+    const style = key.replace(/ braids?$/, '');
+    terms.add(style + ' braids');
+    terms.add(style);
+  }
+  return [...terms];
+}
+
 export function parseSearchQuery(raw: string): ParsedSearchQuery {
   const original = profileSearchText(raw).trim().replace(/\s+/g, ' ');
   const { rest: priced, maxPrice } = takePrice(original);
-  const q = priced.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim().replace(/[?!.,]+$/, '').trim();
+  const cleaned = requestText(priced.replace(NEAR_ME, ' ').replace(/\s+/g, ' ').trim().replace(/[?!.,]+$/, '').trim());
 
+  const q = cleaned.replace(/\bwestfield stratford(?: city)?$/i, 'Stratford')
+    .replace(/\b([a-z]{1,2}\d\d?[a-z]?)\s+\d[a-z]{2}$/i, '$1');
   let lastMatch: RegExpExecArray | null = null;
   let m: RegExpExecArray | null;
   LOCATION_PREPOSITION.lastIndex = 0;
-  while ((m = LOCATION_PREPOSITION.exec(q)) !== null) lastMatch = m;
+  while ((m = LOCATION_PREPOSITION.exec(q)) !== null) {
+    if (/\b(?:sew|sow) $/i.test(q.slice(0, m.index)) && /^weave\b/i.test(q.slice(m.index + m[0].length))) continue;
+    lastMatch = m;
+  }
+
+  // A missing n in “in” only counts before a recognisable place.
+  if (!lastMatch) {
+    const slip = /\bi +/i.exec(q);
+    if (slip && slip.index > 0 && knownPlaceTerms(q.slice(slip.index + slip[0].length)).length) lastMatch = slip;
+  }
 
   // Clients commonly omit "in" ("nail art Nottingham"). Recognise only a
   // city from the same curated list providers use for service coverage, so a
@@ -318,7 +402,8 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
   // Areas count the same way ("braids hackney"), and a search that is only an
   // area of any length is a place ("soho").
   const lower = q.toLowerCase();
-  const place = lastMatch ? null : IMPLICIT_PLACES.find(candidate =>
+  const district = /(?:^|\s)([a-z]{1,2}\d\d?[a-z]?)$/i.exec(q)?.[1];
+  const place = lastMatch ? null : district ?? IMPLICIT_PLACES.find(candidate =>
     lower.endsWith(candidate) && (q.length === candidate.length || /[\s,]/.test(q.charAt(q.length - candidate.length - 1)))
   ) ?? (AREA_CITIES.has(lower) ? q : undefined);
   // "acrylic nails south london": the compass word belongs to the place.
@@ -344,7 +429,7 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
     serviceTerms,
     locationPhrase,
     locationTerms: locationPhrase ? buildLocationTerms(locationPhrase) : [],
-    categoryHint: detectCategory(serviceText),
+    categoryHint: detectCategory(serviceText) ?? detectCategory(serviceTerms.flatMap(treatmentTerms).join(' ')),
     maxPrice,
   };
 }

@@ -36,6 +36,9 @@ export async function constrainDiscovery<T extends Card>(
       }
     }
   }
+  if (intent.hairIncluded) {
+    note = [note, 'Check with the provider whether hair is included in the price.'].filter(Boolean).join(' · ');
+  }
   if (!intent.date || !current()) return { matched, services, note };
   const { AvailabilityService } = require('../../services/AvailabilityService') as typeof import('../../services/AvailabilityService');
   const eligible = new Set(matched.filter((c) => !c.isListing && !c.isLinkOnly).map((c) => c.providerId));
