@@ -61,7 +61,7 @@ import { BlushBox, BlushTitle, blushColours } from "./heroes/BlushHero";
 import { PlushSteps, plushColours } from "./heroes/PlushHero";
 import { AfterDarkTitle, afterDarkColours } from "./heroes/AfterDarkHero";
 import { ZebraHoursRun, ZebraPrep, ZebraQuestions, zebraColours } from "./heroes/ZebraHero";
-import { BillboardCards, billboardColours } from "./heroes/BillboardHero";
+import { BILLBOARD_PAGE, BillboardCards, BillboardConnect, billboardCardItems, billboardColours, type BillboardConnectRow } from "./heroes/BillboardHero";
 import { AfterglowTitle, AfterglowWork, afterglowColours } from "./heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
 import { PinstripeBand, PinstripeBox, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
@@ -1684,6 +1684,56 @@ export const ProviderHoursContactPair = React.memo(function ProviderHoursContact
   );
 });
 
+/**
+ * Billboard (musebylove): "Stay connected with us" at the left, their
+ * cut-out three times down the right, then a dark card of their ways in two
+ * across, a fine rule, and their opening hours (heroes/BillboardConnect).
+ */
+export const ProviderBillboardConnect = React.memo(function ProviderBillboardConnect({
+  contact,
+  openingHours,
+  cutoutUri,
+  palette,
+  onOpenLink,
+  onOpenPublicLink,
+  onGetInTouch,
+}: {
+  contact: ContactDetails;
+  openingHours: WeeklyOpeningHoursDay[] | null;
+  cutoutUri: string | null | undefined;
+  palette: SectionPalette;
+  onOpenLink: (url: string) => void;
+  onOpenPublicLink: (url: string) => void;
+  onGetInTouch: () => void;
+}) {
+  // Re-render when the language changes (the text below uses tr()).
+  useTranslation();
+  const ways: BillboardConnectRow[] = [
+    ...contactRowsOf(contact).map(row => ({
+      key: row.kind,
+      label: row.label,
+      value: row.value,
+      lines: linesFor(row, 2),
+      onPress: row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
+    })),
+    { key: "message", label: tr('discover.page.messageLabel'), value: `${tr('discover.page.hereInTheApp')} ›`, onPress: onGetInTouch },
+  ];
+  const hours: BillboardConnectRow[] = (openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : []).map(run => ({
+    key: run.label,
+    label: run.label,
+    value: run.isOpen && run.hours ? run.hours : tr('discover.profile.closed'),
+  }));
+  return (
+    <BillboardConnect
+      ways={ways}
+      hours={hours}
+      cutoutUri={cutoutUri}
+      title={ownSectionTitle(palette.sectionTitles, "contact")}
+      colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)}
+    />
+  );
+});
+
 export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditionalInfoSection({
   groups,
   qualifications,
@@ -1802,12 +1852,15 @@ export const ProviderAdditionalInfoSection = React.memo(function ProviderAdditio
  *  (page/shortLineItems) is a two-up grid of small outlined boxes in thin
  *  capitals; anything else, and every other style, is the text as written. */
 function OwnSectionText({ text, palette, ink }: { text: string; palette: SectionPalette; ink: ReturnType<typeof sectionInk> }) {
+  const cards = palette.pageStyle?.billboardPage ? billboardCardItems(text) : null;
+  if (cards) {
+    // Billboard: a line each as white cards two across on the grey band,
+    // "Payment: …" with PAYMENT on top.
+    const ground = palette.pourSheet ?? palette.background;
+    return <BillboardCards items={cards} colours={billboardColours(palette.accent, isSolidHex(ground) ? ground : BILLBOARD_PAGE)} />;
+  }
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }, palette.pageStyle?.parlourPage && styles.parlourWords]}>{text}</Text>;
-  if (palette.pageStyle?.billboardPage) {
-    // Billboard: white cards on the grey band, the words centred.
-    return <BillboardCards items={items} colours={billboardColours(palette.accent, isSolidHex(palette.pourSheet ?? palette.background) ? palette.pourSheet ?? palette.background : "#ECEAE6")} />;
-  }
   if (palette.pageStyle?.zebraPage) {
     // Zebra: outlined boxes two across, the words centred.
     return <ZebraPrep items={items} colours={zebraColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE7")} />;
@@ -2030,6 +2083,8 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
   const paperClips = palette.pageStyle?.photoLayout === "paperClips";
   // Parlour: two across as plain squares with a fine edge.
   const squares = palette.pageStyle?.photoLayout === "squares";
+  // Billboard: three across as tall rounded photos, on the grey band.
+  const billboardTrio = palette.pageStyle?.photoLayout === "billboardTrio";
   // Feature (Ledger): one big photo beside two small ones, then two more under them.
   const feature = palette.pageStyle?.photoLayout === "feature";
   const portfolioWall = palette.pageStyle?.photoLayout === "portfolioWall";
@@ -2350,6 +2405,22 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
             </View>
           ) : null}
         </View>
+      ) : billboardTrio ? (
+        <View style={styles.trioGrid}>
+          {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
+            <TouchableOpacity
+              key={item.id}
+              activeOpacity={0.88}
+              onPress={() => onOpenImage(images, index)}
+              disabled={!interactiveImages}
+              style={[styles.trioTile, index % 3 !== 2 && styles.trioGap, { backgroundColor: palette.separator }]}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={item.caption || `Portfolio photo ${index + 1}`}
+            >
+              <Image source={{ uri: item.image_url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={item.id} />
+            </TouchableOpacity>
+          ))}
+        </View>
       ) : squares ? (
         <View style={styles.squareGrid}>
           {items.slice(0, INLINE_PORTFOLIO_LIMIT).map((item, index) => (
@@ -2618,6 +2689,9 @@ const styles = StyleSheet.create({
   parlourLabel: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 14, lineHeight: 20, textTransform: "none", letterSpacing: 0 },
   // Parlour: alignItems must not be the default stretch, or every photo draws
   // flat on a phone and the portfolio vanishes (see archGrid below).
+  trioGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
+  trioTile: { width: "32%", aspectRatio: 0.59, borderRadius: 14, overflow: "hidden" },
+  trioGap: { marginRight: "2%" },
   squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", rowGap: 8 },
   squareTile: { width: "48.8%", aspectRatio: 1, borderWidth: 1 },
   zineDuo: { flexDirection: "row", gap: 18 },
