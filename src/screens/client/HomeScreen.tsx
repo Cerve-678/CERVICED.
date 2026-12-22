@@ -2362,17 +2362,6 @@ export default function HomeScreen() {
             </View>
             )}
 
-            {/* § config-driven — see src/config/homeSections.ts (id: 'trending') */}
-            {/* TRENDING THIS WEEK */}
-            {homeReady && trending.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.trending')}</Text>
-                </View>
-                <ProviderRail providers={trending} keyPrefix="trending" onProviderPress={navigateToProvider} cardStyle={styles.providerCard} blurStyle={styles.providerBlur} logoSlot="large" />
-              </View>
-            )}
-
             {/* § config-driven — see src/config/homeSections.ts (id: 'artists-to-know') */}
             {/* ARTISTS TO KNOW: picked listings, each marked Not on CERVICED yet */}
             {homeReady && artistsToKnow.length > 0 && (
@@ -2381,6 +2370,17 @@ export default function HomeScreen() {
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.artistsToKnow')}</Text>
                 </View>
                 <RoundProviderRail providers={artistsToKnow} keyPrefix="artists" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+              </View>
+            )}
+
+            {/* § config-driven — see src/config/homeSections.ts (id: 'trending') */}
+            {/* TRENDING THIS WEEK */}
+            {homeReady && trending.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.trending')}</Text>
+                </View>
+                <ProviderRail providers={trending} keyPrefix="trending" onProviderPress={navigateToProvider} cardStyle={styles.providerCard} blurStyle={styles.providerBlur} logoSlot="large" />
               </View>
             )}
 
@@ -2412,27 +2412,6 @@ export default function HomeScreen() {
               </View>
             )}
 
-            {/* § config-driven — see src/config/homeSections.ts (id: 'recently-viewed') */}
-            {/* RECENTLY VIEWED */}
-            {homeReady && recentlyViewed.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.recentlyViewed')}</Text>
-                </View>
-                <RoundProviderRail providers={recentlyViewed} keyPrefix="recent" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
-              </View>
-            )}
-
-            {/* AVAILABLE THIS WEEK — directly under Recently viewed */}
-            {homeReady && availableThisWeekProviders.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.sectionTitle, { color: P.text }]}>AVAILABLE THIS WEEK</Text>
-                </View>
-                <ProviderRail providers={availableThisWeekProviders.slice(0, 15)} keyPrefix="available" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
-              </View>
-            )}
-
             {/* § config-driven — see src/config/homeSections.ts (id: 'treatment-rows') */}
             {/* FRONTALS / LIP FILLERS / ACRYLICS: listings whose menu offers it, each marked Not on CERVICED yet */}
             {homeReady && HOME_TREATMENT_ROWS.map(row => (
@@ -2452,6 +2431,28 @@ export default function HomeScreen() {
               {renderAreaRowsAt(row.treatment)}
               </React.Fragment>
             ))}
+
+            {/* § config-driven — see src/config/homeSections.ts (id: 'recently-viewed') */}
+            {/* RECENTLY VIEWED */}
+            {homeReady && recentlyViewed.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.recentlyViewed')}</Text>
+                </View>
+                <RoundProviderRail providers={recentlyViewed} keyPrefix="recent" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
+              </View>
+            )}
+
+
+            {/* AVAILABLE THIS WEEK — directly under Recently viewed */}
+            {homeReady && availableThisWeekProviders.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { color: P.text }]}>AVAILABLE THIS WEEK</Text>
+                </View>
+                <ProviderRail providers={availableThisWeekProviders.slice(0, 15)} keyPrefix="available" onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
+              </View>
+            )}
 
             {/* BROWSE BY PROVIDER */}
             <View style={styles.section}>
