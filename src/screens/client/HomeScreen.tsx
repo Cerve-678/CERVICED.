@@ -32,6 +32,7 @@ import userLearningService from '../../services/userLearningService';
 import { HairTypeSelector } from '../../features/home/HairTypeSelector';
 import { ProviderCard } from '../../features/home/ProviderCard';
 import { ListingTile } from '../../features/home/ListingTile';
+import { WideProviderCard } from '../../features/home/WideProviderCard';
 import { listingPlaceLine } from '../../features/providers/listing-page/listingPage';
 import { LogoCircle } from '../../components/FramedLogo';
 import { ServiceButton } from '../../features/home/ServiceButton';
@@ -121,6 +122,8 @@ interface Provider {
   logo: any;
   logoFraming: LogoFraming | null;
   rating: number;
+  /** How many reviews the rating rests on (Top rated's card shows it). */
+  reviewCount?: number;
   priceTier: 'budget' | 'mid' | 'premium' | 'luxury' | null;
   businessType: BusinessType | null;
   latitude: number | null;
@@ -129,7 +132,8 @@ interface Provider {
   /** A "Not on CERVICED yet" listing, not a live provider: its card says so
    *  and opens its listing page (by id; a listing has no live profile). */
   isListing?: boolean;
-  /** A listing's area in its own words ("Peckham"), for its tile's fact line. */
+  /** The area in the business's own words ("Peckham"), for a card's fact
+   *  line: a listing's tile, and Top rated's wide card. */
   place?: string | null;
 }
 
@@ -253,8 +257,8 @@ const EMPTY_TREATMENT_ROWS = Object.fromEntries(HOME_TREATMENTS.map(t => [t, [] 
 /** Cards one treatment row shows, picked at random from what it read. */
 const TREATMENT_ROW_SIZE = 15;
 
-/** A tile's fact line: the listing's area and how far it is from the client,
- *  whichever are known. */
+/** A card's fact line: the business's area and how far it is from the
+ *  client, whichever are known. Area tiles and Top rated's wide cards. */
 function listingTileFact(provider: Provider, from: { latitude: number; longitude: number } | null): string | null {
   const distance = from && provider.latitude != null && provider.longitude != null
     ? formatMiles(getDistanceKm(from.latitude, from.longitude, provider.latitude, provider.longitude))
@@ -294,6 +298,38 @@ const AreaTileRail = React.memo(function AreaTileRail({
           fact={listingTileFact(item, from)}
           onPress={() => onProviderPress(item)}
         />
+      )}
+    />
+  );
+});
+
+/** Top rated as wide cards with the name, rating and area under the logo,
+ *  swiped sideways (owner, 2026-12-22). */
+const WideProviderRail = React.memo(function WideProviderRail({
+  providers,
+  keyPrefix,
+  onProviderPress,
+  from,
+}: {
+  providers: Provider[];
+  keyPrefix: string;
+  onProviderPress: (provider: Provider) => void;
+  from: { latitude: number; longitude: number } | null;
+}) {
+  return (
+    <FlatList
+      horizontal
+      data={providers}
+      keyExtractor={provider => `${keyPrefix}-${provider.id}`}
+      showsHorizontalScrollIndicator={false}
+      style={styles.categoryScroll}
+      contentContainerStyle={styles.wideRail}
+      initialNumToRender={3}
+      maxToRenderPerBatch={3}
+      windowSize={5}
+      removeClippedSubviews={Platform.OS === 'android'}
+      renderItem={({ item }) => (
+        <WideProviderCard provider={item} fact={listingTileFact(item, from)} onPress={() => onProviderPress(item)} />
       )}
     />
   );
@@ -817,6 +853,8 @@ export default function HomeScreen() {
       logo: p.logo_url ? { uri: p.logo_url } : null,
       logoFraming: p.logo_framing ?? null,
       rating: (p as any).rating ?? 0,
+      reviewCount: p.review_count ?? 0,
+      place: p.location_text ?? null,
       priceTier: (p as any).price_tier ?? null,
       businessType: (p as any).business_type ?? null,
       latitude: p.latitude ?? null,
@@ -2408,7 +2446,7 @@ export default function HomeScreen() {
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.topRated')}</Text>
                 </View>
-                <ProviderRail providers={topRated} keyPrefix="toprated" onProviderPress={navigateToProvider} cardStyle={styles.providerCard} blurStyle={styles.providerBlur} logoSlot="large" />
+                <WideProviderRail providers={topRated} keyPrefix="toprated" onProviderPress={navigateToProvider} from={userCoords} />
               </View>
             )}
 
@@ -2893,6 +2931,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   tileRail: { gap: 12 },
+  // Room under the wide cards for their shadow, which the rail would clip.
+  wideRail: { gap: 15, paddingTop: 2, paddingBottom: 18 },
   gridCardBlur: {
     borderRadius: 14,
     height: 120,
