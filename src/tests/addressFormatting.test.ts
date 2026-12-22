@@ -1,4 +1,4 @@
-import { __formatAddressForTest as formatAddress, keepWhatWasTyped } from '../components/AddressPicker';
+import { __formatAddressForTest as formatAddress, keepWhatWasTyped, typedAddressLine } from '../components/AddressPicker';
 import { asUkQuery } from '../services/ukGeocode';
 
 type Geo = Parameters<typeof formatAddress>[0];
@@ -125,5 +125,19 @@ describe('asUkQuery', () => {
   it('asks for a typed address in the UK, once', () => {
     expect(asUkQuery('30 Bramble Walk, AB1 2CD')).toBe('30 Bramble Walk, AB1 2CD, UK');
     expect(asUkQuery('30 Bramble Walk, London, England')).toBe('30 Bramble Walk, London, England');
+  });
+});
+
+// "Use what I typed": a flat in a named building with no street number can't
+// be matched to a street at all, and the map's nearest door drops the flat.
+describe('typedAddressLine', () => {
+  it('keeps the words and tidies the postcode', () => {
+    expect(typedAddressLine('Flat h linden Court ab12cd')).toBe('Flat h linden Court AB1 2CD');
+    expect(typedAddressLine('  Flat H ,  Linden Court,AB1   2cd , ')).toBe('Flat H, Linden Court, AB1 2CD');
+  });
+
+  it('offers nothing without a full postcode, which Publish needs', () => {
+    expect(typedAddressLine('Flat H Linden Court')).toBeNull();
+    expect(typedAddressLine('Flat H Linden Court AB1')).toBeNull();
   });
 });

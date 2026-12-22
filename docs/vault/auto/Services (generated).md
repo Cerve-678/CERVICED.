@@ -5,13 +5,10 @@
 
 #generated
 
-**83 service modules.** Curated overview: [[Services]].
+**82 service modules.** Curated overview: [[Services]].
 
 ### `src/services/acuityTransferService.ts`
 `transferFromAcuity`
-
-### `src/services/addressLookupService.ts`
-`findAddressesByPostcode` · `resolvePostcodeAddress`
 
 ### `src/services/api.ts`
 `api`
@@ -146,7 +143,7 @@ _no named exports_
 `discoverBusinesses` · `recordDiscoveryAction`
 
 ### `src/services/database/edgeFunctions.ts`
-`acceptCheckoutFees` · `askToMoveManagedBooking` · `cancelBookingFeeRequest` · `cancelManagedBooking` · `chargeBookingFee` · `confirmBookingFeePayment` · `createCheckoutPaymentIntent` · `declineManagedBookingTimes` · `disputeBookingFee` · `extractProviderProfileFromUrl` · `finalizeCheckoutPaymentIntent` · `getBookingFeeCharges` · `getBookingFeeTerms` · `getCheckoutFees` · `getCheckoutHoldPlan` · `getCheckoutOutcome` · `getFeeChargeCandidates` · `getManagedBooking` · `getMyBookingLateCancelFee` · `getMyRequestCardHolds` · `invokeBeccaAi` · `invokeSendAccountEmail` · `invokeSendSupportRequest` · `keepDisputedBookingFee` · `lookupPostcodeAddress` · `lookupPostcodeAddresses` · `pickManagedBookingTime` · `refundBookingFee` · `reportContent` · `requestCardHoldStep` · `revokeAppleSignIn` · `sendManagedBookingCode` · `sendManagedBookingForm` · `startBookingFeePayment`
+`acceptCheckoutFees` · `askToMoveManagedBooking` · `cancelBookingFeeRequest` · `cancelManagedBooking` · `chargeBookingFee` · `confirmBookingFeePayment` · `createCheckoutPaymentIntent` · `declineManagedBookingTimes` · `disputeBookingFee` · `extractProviderProfileFromUrl` · `finalizeCheckoutPaymentIntent` · `findUkAddressSuggestions` · `getBookingFeeCharges` · `getBookingFeeTerms` · `getCheckoutFees` · `getCheckoutHoldPlan` · `getCheckoutOutcome` · `getFeeChargeCandidates` · `getManagedBooking` · `getMyBookingLateCancelFee` · `getMyRequestCardHolds` · `invokeBeccaAi` · `invokeSendAccountEmail` · `invokeSendSupportRequest` · `keepDisputedBookingFee` · `pickManagedBookingTime` · `refundBookingFee` · `reportContent` · `requestCardHoldStep` · `resolveUkAddress` · `revokeAppleSignIn` · `sendManagedBookingCode` · `sendManagedBookingForm` · `startBookingFeePayment`
 
 ### `src/services/database/eventPlans.ts`
 `getEventPlanDetails` · `getMyEventPlans`

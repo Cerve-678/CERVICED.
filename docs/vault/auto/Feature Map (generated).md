@@ -6,29 +6,29 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **193 files**
+Curated: [[Address Release]] · **192 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
 - `src/screens/provider/InfoRegScreen.tsx` _(88)_
+- `src/components/AddressPicker.tsx` _(84)_
 - `src/services/providerRegistrationService.ts` _(72)_
 - `src/types/supabase.ts` _(64)_
-- `src/components/AddressPicker.tsx` _(57)_
 - `src/screens/client/CartScreen.tsx` _(56)_
 - `src/screens/client/ProviderChatScreen.tsx` _(49)_
 - `supabase/consolidate_address_release_notification.sql` _(43)_
 - `supabase/fix_booking_address_snapshot_uses_real_address.sql` _(43)_
 - `src/types/database.ts` _(39)_
 - `src/screens/client/BookingsScreen.tsx` _(38)_
+- `src/services/database/edgeFunctions.ts` _(37)_
 - `src/types/booking.ts` _(35)_
 - `supabase/restrict_provider_full_address.sql` _(35)_
+- `src/i18n/catalogs/en/discover.ts` _(34)_
 - `src/services/database/bookings.ts` _(34)_
-- `src/i18n/catalogs/en/discover.ts` _(33)_
 - `src/screens/provider/BusinessInfoScreen.tsx` _(33)_
 - `supabase/address_release_notification.sql` _(33)_
 - `supabase/require_provider_address.sql` _(32)_
 - `src/features/business-details/options.ts` _(31)_
-- `src/services/database/edgeFunctions.ts` _(29)_
 - `src/features/messaging/useAddressShare.ts` _(28)_
 - `src/screens/client/BookingDetailScreen.tsx` _(28)_
 - `src/services/bookingService.ts` _(27)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **193 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +163 more
+- … +162 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **338 files**
@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **338 files**
 - … +308 more
 
 ## Payments
-Curated: [[Payments]] · **301 files**
+Curated: [[Payments]] · **300 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,7 +105,7 @@ Curated: [[Payments]] · **301 files**
 - `src/features/cart/pricing.ts` _(58)_
 - `src/features/providers/goLiveStatus.ts` _(52)_
 - `src/utils/depositPolicy.ts` _(51)_
-- … +271 more
+- … +270 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **597 files**

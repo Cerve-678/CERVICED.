@@ -5,10 +5,10 @@
 
 #generated
 
-**5938 functions** across **890 files**.
+**5938 functions** across **889 files**.
 
 ### `src/components/` (37)
-- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · search · selectAddress · streetPattern
+- `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
 - `AnimatedEllipsis.tsx` — **AnimatedEllipsis**
 - `AppDialog.tsx` — ConfirmDialog · DialogHost · dismissConfirm · runOnClose · showAlert · showConfirm · showToast · Toast · **useAppDialog**
 - `AppLoadingScreen.tsx` — AppLoadingScreen
@@ -662,9 +662,8 @@
 - `TextSizingScreen.tsx` — TextSizingScreen
 - `WrappedScreen.tsx` — load · soFar · WrappedScreen
 
-### `src/services/` (20)
+### `src/services/` (19)
 - `acuityTransferService.ts` — invoke · **transferFromAcuity**
-- `addressLookupService.ts` — **findAddressesByPostcode** · **resolvePostcodeAddress**
 - `appleSignInRevocation.ts` — **accountUsesAppleSignIn** · **revokeAppleSignInForDeletion** · **shouldRevokeAppleSignIn** · trades
 - `authProfileSnapshot.ts` — **clearAuthProfileSnapshot** · **readAuthProfileSnapshot** · **saveAuthProfileSnapshot**
 - `AvailabilityService.ts` — findBackToBackSlotsForDate · firstOpen · offer · rather
@@ -723,7 +722,7 @@
 - `checkout.ts` — **cancelOwnBooking** · **disputeNoShow** · **getProviderCheckoutMetadata** · **getProviderDepositPoliciesByDisplayNames** · **markProviderNoShow** · **providerCancelGroupBooking** · **providerCancelOwnBooking** · **updateBookingStatus** · **updateGroupBookingStatus**
 - `clientContacts.ts` — **addClientContact** · bookedEmails · **getUnbookedContacts** · **removeClientContact**
 - `discovery.ts` — **discoverBusinesses** · **recordDiscoveryAction**
-- `edgeFunctions.ts` — **acceptCheckoutFees** · answers · **askToMoveManagedBooking** · bookingFeeAction · calls · **cancelBookingFeeRequest** · **cancelManagedBooking** · **chargeBookingFee** · **confirmBookingFeePayment** · **createCheckoutPaymentIntent** · day · **declineManagedBookingTimes** · **disputeBookingFee** · **extractProviderProfileFromUrl** · **finalizeCheckoutPaymentIntent** · **getBookingFeeCharges** · **getBookingFeeTerms** · **getCheckoutFees** · **getCheckoutHoldPlan** · **getCheckoutOutcome** · **getFeeChargeCandidates** · **getManagedBooking** · **getMyBookingLateCancelFee** · **getMyRequestCardHolds** · **invokeBeccaAi** · **invokeSendAccountEmail** · **invokeSendSupportRequest** · **keepDisputedBookingFee** · **lookupPostcodeAddress** · **lookupPostcodeAddresses** · manageBookingCall · mapBookingFeeTerms · **pickManagedBookingTime** · **refundBookingFee** · **reportContent** · **requestCardHoldStep** · response · **revokeAppleSignIn** · **sendManagedBookingCode** · **sendManagedBookingForm** · **startBookingFeePayment**
+- `edgeFunctions.ts` — **acceptCheckoutFees** · answers · **askToMoveManagedBooking** · bookingFeeAction · calls · **cancelBookingFeeRequest** · **cancelManagedBooking** · **chargeBookingFee** · **confirmBookingFeePayment** · **createCheckoutPaymentIntent** · day · **declineManagedBookingTimes** · **disputeBookingFee** · **extractProviderProfileFromUrl** · **finalizeCheckoutPaymentIntent** · **findUkAddressSuggestions** · **getBookingFeeCharges** · **getBookingFeeTerms** · **getCheckoutFees** · **getCheckoutHoldPlan** · **getCheckoutOutcome** · **getFeeChargeCandidates** · **getManagedBooking** · **getMyBookingLateCancelFee** · **getMyRequestCardHolds** · **invokeBeccaAi** · **invokeSendAccountEmail** · **invokeSendSupportRequest** · **keepDisputedBookingFee** · manageBookingCall · mapBookingFeeTerms · **pickManagedBookingTime** · **refundBookingFee** · **reportContent** · **requestCardHoldStep** · **resolveUkAddress** · response · **revokeAppleSignIn** · **sendManagedBookingCode** · **sendManagedBookingForm** · **startBookingFeePayment**
 - `eventPlans.ts` — **getEventPlanDetails** · **getMyEventPlans**
 - `forms.ts` — **createIntakeForm** · **deleteLibraryForm** · **getBeforeBookingForms** · **getBookingIdsWithLibraryForm** · **getIntakeFormById** · **getIntakeFormsByBooking** · **getMyProviderIntakeForms** · **getMyProviderTermsText** · **getPendingIntakeFormsForMe** · **getProviderFormLibrary** · **getProviderTerms** · getSentFormsOnBookings · **hasMyProviderTermsForm** · mapLibraryForm · notifyClientIntakeFormSent · **saveBeforeBookingAnswers** · **saveFormToLibrary** · **saveMyProviderTermsText** · **sendLibraryFormToBookings** · **sendLibraryFormToClient** · **submitIntakeFormAnswers** · **updateLibraryForm**
 - `infoPacks.ts` — **attachInfoPackToBooking** · **createInfoPack** · **deleteInfoPack** · **getInfoPackDeliveries** · **getInfoPacksByBooking** · **getMyActivity** · **getMyBookingActionItems** · **getProviderInfoPacksByUserId** · mapBookingInfoPack · **markInfoPackViewed** · **updateInfoPack**

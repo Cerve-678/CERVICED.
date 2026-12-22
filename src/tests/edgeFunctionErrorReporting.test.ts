@@ -128,6 +128,13 @@ describe('scrubPii: nothing that identifies a person leaves for Sentry', () => {
     );
   });
 
+  it('removes the address lookup key, as a bare key or in a URL', () => {
+    expect(scrubPii('key ak_abc123XYZ failed')).toBe('key [secret] failed');
+    expect(scrubPii('https://api.ideal-postcodes.co.uk/v1/x?api_key=abc123&query=1')).toBe(
+      'https://api.ideal-postcodes.co.uk/v1/x?[secret]&query=1',
+    );
+  });
+
   it('removes full UK postcodes', () => {
     expect(scrubPii('at SW1A 1AA and M1 1AE, or EC1A1BB')).toBe('at [postcode] and [postcode], or [postcode]');
   });

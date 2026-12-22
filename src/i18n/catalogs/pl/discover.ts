@@ -26,6 +26,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.address.example": "42 Oak Street, London, N1 2AB",
   "discover.address.search": "Szukaj adresu",
   "discover.address.useCurrent": "Użyj bieżącej lokalizacji",
+  "discover.address.useTyped": "Użyj wpisanego adresu",
   "discover.address.empty": "Wpisz ulicę i kod pocztowy, a potem dotknij „{action}”.",
   "discover.area.chooseA11y": "Wybierz okolicę",
   "discover.area.backA11y": "Wróć o krok",

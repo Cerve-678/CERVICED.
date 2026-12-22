@@ -20,7 +20,7 @@ const PUSH_TOKEN = /Expo(?:nent)?PushToken\[[^\]]*\]/g;
 // Secrets, in case an error ever quotes one: Stripe secret/restricted keys and
 // webhook secrets, bearer headers, and JWTs (the service-role key is one).
 // Stripe object ids (pi_, re_, ch_, acct_) are not secrets and stay.
-const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9*]+|\bwhsec_[A-Za-z0-9]+|\bBearer\s+\S+|\beyJ[\w-]+\.[\w-]+\.[\w-]+/g;
+const SECRET = /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9*]+|\bwhsec_[A-Za-z0-9]+|\bBearer\s+\S+|\beyJ[\w-]+\.[\w-]+\.[\w-]+|\bak_[A-Za-z0-9]+|\bapi_key=[^&\s]+/g;
 
 export function scrubPii(text: string): string {
   return text
