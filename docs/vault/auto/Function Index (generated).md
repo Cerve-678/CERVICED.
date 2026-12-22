@@ -5,7 +5,7 @@
 
 #generated
 
-**5933 functions** across **888 files**.
+**5934 functions** across **888 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · search · selectAddress · streetPattern
@@ -114,7 +114,7 @@
 ### `src/features/bookings/` (47)
 - `activityCentre.ts` — **activityTimeline** · appointmentMs · beforeDay · **bookingTodoCounts** · **buildClientActivity** · byDueDate · isoMs · isStillAhead · localDayKey · names · needsYouPulse · pounds · shortDay · when
 - `ActivityLive.tsx` — **ActivityTile** · **LiveDot** · remember · **StatusPill** · **TimelineGroup** · **TimelineRail** · useEntrance · **useReduceMotion**
-- `AddOnPickerModal.tsx` — **AddOnPickerModal** · toggle
+- `AddOnPickerModal.tsx` — **AddOnPickerModal** · content · toggle
 - `addOnTime.ts` — **addOnExtraMinutes** · **durationWithAddOns** · **formatAddOnExtraTime**
 - `AnonymousReviewToggle.tsx` — **AnonymousReviewToggle**
 - `beforeYouBook.ts` — **accountStillLoading** · **missingBookingDetails**
