@@ -56,6 +56,7 @@ import { AfterDarkGrid, AfterDarkTitle, afterDarkColours } from "./heroes/AfterD
 import { ZebraBoxes, ZebraTitle, zebraColours } from "./heroes/ZebraHero";
 import { AfterglowPolicies, AfterglowTitle, afterglowColours } from "./heroes/AfterglowHero";
 import { ParlourPolicies, ParlourTitle, parlourColours } from "./heroes/ParlourHero";
+import { BillboardCircles, BillboardTitle, billboardColours } from "./heroes/BillboardHero";
 import { PinstripePolicies, PinstripeTitle, pinstripeColours } from "./heroes/PinstripeHero";
 import { ZineNotes, ZineTitle, zineColours } from "./heroes/ZineHero";
 import { StickerPolicies, stickerColours } from "./heroes/StickerPolicies";
@@ -118,6 +119,7 @@ export function slotOf(palette: PageStylePalette, section: PageSectionKey): Page
  *  on the band) turns light on the deep bands. Every other style gets its
  *  palette back unchanged. */
 export function pourPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  if (palette.pageStyle?.billboardPage) return billboardBandPalette(palette, section);
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return palette;
   const sheet = palette.pourSheet ?? palette.background;
   const band = sectionBand(palette.pageStyle, palette.accent, sheet, slotOf(palette, section));
@@ -143,6 +145,7 @@ export function usePourPalette(palette: PageStylePalette, section: PageSectionKe
  *  services, the portfolio, the policy pictures), from its pourPalette; null
  *  on every other style. */
 export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
+  if (palette.pageStyle?.billboardPage) return onBillboardBand(palette) ? { ...surfaceStyles.billboardBand, backgroundColor: palette.background } : null;
   if (!palette.pageStyle || !isBanded(palette.pageStyle)) return null;
   const shape = palette.pageStyle.cards === "torn" || palette.pageStyle.cards === "cocoa" ? surfaceStyles.torn : surfaceStyles.pour;
   return { ...shape, backgroundColor: palette.background };
@@ -150,6 +153,28 @@ export function pourBandStyle(palette: PageStylePalette): ViewStyle | null {
 
 /** True for the styles whose sections each sit on a band of their own:
  *  Latte's pour, Torn Paper's torn bands and Cocoa's cocoa band. */
+/** Billboard: the sections that sit on its grey band the page's width (the
+ *  photos and "Before your appointment"), wherever they're moved to. */
+const BILLBOARD_BAND_SECTIONS: ReadonlySet<PageSectionKey> = new Set<PageSectionKey>(["portfolio", "keyInfo"]);
+
+/** Billboard: a band section's palette, the grey in place of the page and
+ *  white on it; every other section gets its palette back unchanged. */
+function billboardBandPalette(palette: PageStylePalette, section: PageSectionKey): PageStylePalette {
+  if (!BILLBOARD_BAND_SECTIONS.has(section)) return palette;
+  const sheet = palette.pourSheet ?? palette.background;
+  if (!isSolidHex(sheet)) return palette;
+  const band = billboardColours(palette.accent, sheet).band;
+  const ink = readableInk(band);
+  // roleCard off: Make-your-own colours title the page in their accent,
+  // which wouldn't read on the band; on it every word is white.
+  return { ...palette, pourSheet: sheet, background: band, text: ink.text, sub: ink.sub, border: ink.border, separator: ink.separator, cardBackground: band, roleCard: null };
+}
+
+/** Billboard: whether this palette is one of its band sections'. */
+export function onBillboardBand(palette: PageStylePalette): boolean {
+  return !!palette.pageStyle?.billboardPage && !!palette.pourSheet && palette.pourSheet !== palette.background;
+}
+
 export function isBanded(style: PageStyle | undefined): boolean {
   return style?.cards === "pour" || style?.cards === "torn" || style?.cards === "cocoa";
 }
@@ -851,6 +876,9 @@ export function PageSectionHeading({
     case "afterglowPair":
       // Afterglow: a chunky word with glowing handwriting across its foot.
       return <AfterglowTitle section={section} custom={custom} title={title} colours={afterglowColours(palette.accent, palette.background)} />;
+    case "billboardCaps":
+      // Billboard: heavy capitals, centred, "ALL ABOUT MY" over the policies'.
+      return <BillboardTitle section={section} custom={custom} title={title} ink={ink} />;
     case "zebraScript":
       // Zebra: a script, centred; Services' in heavy capitals.
       return <ZebraTitle section={section} custom={custom} title={title} ink={ink} />;
@@ -1593,6 +1621,8 @@ function PageSectionSurface({
           pageStyle.cards === "none" && surfaceStyles.onPageRule,
           // Raw: a thick ink rule across the top of each section.
           pageStyle.cards === "thickRule" && [surfaceStyles.thickRule, { borderTopColor: sheetInk(palette.background).text }],
+          // Billboard: "Before your appointment" on the grey band the page's width.
+          onBillboardBand(palette) && [surfaceStyles.billboardBand, { backgroundColor: palette.background }],
           style,
         ]}
       >
@@ -1820,7 +1850,7 @@ function isCentredHeading(style: PageStyle): boolean {
     || style.heading === "sheerCaps" || style.heading === "embossCaps" || style.heading === "chapter"
     || style.heading === "chunkyCaps" || style.heading === "loungeCaps" || style.heading === "stripeCaps"
     || style.heading === "bowSerif" || style.heading === "enjoyStack" || style.heading === "slantCaps"
-    || style.heading === "scriptLegend" || style.heading === "tabPair" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
+    || style.heading === "scriptLegend" || style.heading === "tabPair" || style.heading === "swashScript" || style.heading === "artistCaps" || style.heading === "scriptLabel" || style.heading === "heavyCaps" || style.heading === "billboardCaps" || style.heading === "crossCaps" || style.heading === "chromeRule" || style.heading === "dollScript"
     || (style.heading === "custom" && !!style.custom?.centred)
   );
 }
@@ -2619,7 +2649,7 @@ export function policiesBringOwnSurface(style: PageStyle | undefined): boolean {
     layout === "boxes" || layout === "discTiles" || layout === "bubbles" || layout === "band"
     || layout === "tiles" || layout === "divided" || layout === "stickers"
     || layout === "outlined" || layout === "recessed" || layout === "ribbon" || layout === "accordion" || layout === "columns"
-    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
+    || layout === "membership" || layout === "loungeGrid" || layout === "heavyColumns" || layout === "iconPairs" || layout === "boldIcons" || layout === "glamCapsules" || layout === "glamBoxes" || layout === "hazeColumns" || layout === "bentoTiles" || layout === "arcQuestions" || layout === "blurLines" || layout === "signposts" || layout === "mosaicTable" || layout === "cocoaSteps" || layout === "bulletinIcons" || layout === "blushPaper" || layout === "maisonRows" || layout === "tonalRows" || layout === "glazeRows" || layout === "plushCells" || layout === "afterDarkGrid" || layout === "zebraBoxes" || layout === "billboardCircles" || layout === "afterglowPlain" || layout === "pinstripeBoxes" || layout === "parlourRadios" || layout === "zineNotes" || layout === "dieCutNumbered" || layout === "reelCross" || layout === "ribbonBand" || layout === "checker"
   );
 }
 
@@ -2759,6 +2789,11 @@ function PolicyRowsLayout({
   if (layout === "afterglowPlain") {
     // Afterglow: two across, centred, straight on the page.
     return <AfterglowPolicies rows={rows} colours={afterglowColours(palette.accent, palette.background)} />;
+  }
+
+  if (layout === "billboardCircles") {
+    // Billboard: two across, each under a round circle of the ink with its icon.
+    return <BillboardCircles rows={rows} colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#ECEAE6")} />;
   }
 
   if (layout === "zebraBoxes") {
@@ -3993,6 +4028,8 @@ const surfaceStyles = StyleSheet.create({
   // Latte: a full-width band, bled out of the sheet's 20pt side padding, its
   // rounded top lapping over the band above (which reaches down under it).
   // Torn Paper: full width like Latte's bands, square, the torn edge drawn above it (TornEdge).
+  // Billboard: the grey band the page's width (the sheet's sides are 20).
+  billboardBand: { marginHorizontal: -20, paddingHorizontal: 18, paddingTop: 40, paddingBottom: 22, marginTop: 4, marginBottom: 30 },
   torn: {
     marginHorizontal: -20,
     paddingHorizontal: 24,

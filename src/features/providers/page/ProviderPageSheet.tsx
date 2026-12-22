@@ -18,6 +18,7 @@ import { StatementAbout } from "../heroes/StatementHero";
 import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
 import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
 import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
+import { BillboardAbout, billboardColours } from "../heroes/BillboardHero";
 import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, ParlourThankYou, parlourColours, parlourSheetStyle } from "../heroes/ParlourHero";
 import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
@@ -812,6 +813,25 @@ function ProviderPageSheetInner({
                         onCollapse={onAboutCollapse}
                       />
                     </AfterglowAbout>
+                  </View>
+                ) : pageStyle.billboardPage ? (
+                  // Billboard: their photo, "MEET YOUR ARTIST" and their name in
+                  // a script over their words, centred, with no title above.
+                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
+                    <BillboardAbout
+                      uri={provider.portraitUrl}
+                      name={provider.displayName}
+                      colours={billboardColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
+                    >
+                      <ExpandableAboutText
+                        text={provider.aboutText}
+                        translate
+                        textStyle={[styles.aboutText, styles.billboardAboutText, { color: billboardColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).body }, bodyFont]}
+                        linkStyle={[styles.moreButton, styles.statementMore]}
+                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+                        onCollapse={onAboutCollapse}
+                      />
+                    </BillboardAbout>
                   </View>
                 ) : pageStyle.zebraPage ? (
                   // Zebra: "MEET YOUR" over what they do in a script and their
@@ -1764,6 +1784,7 @@ const styles = StyleSheet.create({
   zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
   afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
   zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
+  billboardAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 15, lineHeight: 22, textAlign: "center" },
   afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   plushReviews: { marginBottom: 34 },

@@ -138,6 +138,8 @@ export type PageStyleKey =
   | 'zine'
   // 2026-12-20, round six: after the cocoa serif intake form.
   | 'parlour'
+  // 2026-12-22: after the musebylove Acuity booking page.
+  | 'billboard'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
   | 'reel'
   | 'custom'; // built from the provider's own picks (constants/customPageStyle)
@@ -209,6 +211,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'billboardCaps' // heavy capitals, centred, "ALL ABOUT MY" in thin capitals over the policies' (Billboard)
   | 'pinstripePair' // tall thin serif capitals with a signature script word beside them on the same line, never crossing ("BOOKING Policies"), centred (Pinstripe)
   | 'afterglowPair' // a chunky lowercase word with glowing handwriting across its foot ("booking" / "policies"), centred (Afterglow)
   | 'zebraScript' // a script, centred ("Booking Policies"); Services' in heavy capitals (Zebra)
@@ -308,6 +311,7 @@ export type PagePolicies =
   | 'dieCutNumbered' // two across on die-cut white stickers tilting in turn, each numbered in a circle of their colour (Custom's Numbered Stickers)
   | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
+  | 'billboardCircles' // two across, each under a round circle of the ink with its icon, the label in heavy capitals (Billboard)
   | 'pinstripeBoxes' // the first three as outlined boxes three across, any more under "FINAL Policies" as centred italic lines (Pinstripe)
   | 'afterglowPlain' // two across, centred, no boxes: the name in chunky lowercase over its words (Afterglow)
   | 'zebraBoxes' // boxes two across, each with its icon on a small square of their colour beside its name in heavy capitals (Zebra)
@@ -414,6 +418,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: a small round photo of them, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)
   | 'zebraTop' // zebra stripes with a paper card on them: WELCOME TO MY BOOKING PAGE on a tag, the first word of the name huge in heavy capitals, the rest in a script, where they are (Zebra)
@@ -617,6 +622,11 @@ export interface PageStyle {
    *  hours and contact as two columns; and "Thank you for choosing me" at
    *  the foot (Parlour). */
   parlourPage?: boolean;
+  /** Their About as their photo, "MEET YOUR ARTIST" and their name in a
+   *  script; the menu's categories as ink pills two across; the photos and
+   *  their own short lists on a grey band the page's width, the lists as
+   *  white cards (Billboard). */
+  billboardPage?: boolean;
   /** Their About beside a round portrait ringed in their colour under
    *  their name in script; hours and contact in two boxes outlined in their
    *  colour; their own short lists as outlined pills; and "Thank you for
@@ -1689,6 +1699,19 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     serviceLayout: 'parlourRadios', buttonShape: 'parlourLink', parlourPage: true,
     // Plum with blush (owner 2026-12-20: the form's cocoa was too close to Cocoa's own).
     ownColours: { backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' },
+  },
+  // Billboard (owner 2026-12-22, after the musebylove Acuity booking page;
+  // "build" on the design canvas "Billboard page style"): built from its
+  // mockup (heroes/BillboardHero). Services are Reel's rows; hours and
+  // contact Collage's ink tiles.
+  {
+    key: 'billboard', name: 'Billboard', description: 'Your name huge in heavy white capitals with your cut-out standing beside it on a grey strip, ink pills for your menu, and your policies under round black circles',
+    heading: 'billboardCaps', cards: 'open', policies: 'billboardCircles', logo: 'circle',
+    hero: 'billboardTop', aboutInHero: false, barePage: true, photoLayout: 'swipe',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'reelRows', buttonShape: 'reelPill', pairedHoursContact: true, shortLineBoxes: true, billboardPage: true,
+    // The page it's after: a warm stone with a near-black ink.
+    ownColours: { backdrop: '#ECEAE6', card: '#FFFFFF', accent: '#2B2A28', sheet: '#ECEAE6' },
   },
   // Zebra (owner 2026-12-17, round four, after the greige esthetician Acuity
   // pages with zebra print): built from its mockup (heroes/ZebraHero).

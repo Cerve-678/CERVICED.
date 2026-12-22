@@ -54,6 +54,7 @@ import { AfterDarkHero } from "./heroes/AfterDarkHero";
 import { ZebraHero } from "./heroes/ZebraHero";
 import { AfterglowHero } from "./heroes/AfterglowHero";
 import { ParlourHero } from "./heroes/ParlourHero";
+import { BillboardHero } from "./heroes/BillboardHero";
 import { PinstripeHero } from "./heroes/PinstripeHero";
 import { ZineHero } from "./heroes/ZineHero";
 import { ReelHero } from "./heroes/ReelHero";
@@ -299,6 +300,9 @@ export interface ProfileHeroLayoutProps {
   /** Glaze's white pill: the next free time for the first service on the
    *  menu, or null (loading, nothing open, or a page that can't be booked). */
   glazeNext?: GlazeNext | null;
+  /** Billboard's foot strip: the day of the month their next month's times
+   *  open, when they release monthly. */
+  releaseDay?: number | null;
 }
 
 /** "LASHES · BROWS" → "Lashes & brows" (Gallery's line under the name, Apothecary's label). */
@@ -370,6 +374,7 @@ function ProfileHeroLayoutBody({
   pickedNameFont = null,
   bandWords = [],
   glazeNext = null,
+  releaseDay = null,
 }: ProfileHeroLayoutProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -2114,6 +2119,27 @@ function ProfileHeroLayoutBody({
           onBookNow={onBookNow}
           tick={tick}
           details={details}
+        />
+      );
+
+    case "billboardTop":
+      // Billboard: a grey strip, the name huge in heavy white capitals, a
+      // Book now block, their cut-out standing on a second strip that says
+      // when bookings open (heroes/BillboardHero).
+      return (
+        <BillboardHero
+          name={name}
+          kicker={kickerPhrase(kicker)}
+          location={location}
+          accent={accent}
+          page={sheetColour ?? cardColour}
+          cutoutUri={cutoutUri}
+          portraitUri={portraitUri}
+          releaseDay={releaseDay}
+          onBookNow={onBookNow}
+          tick={tick}
+          details={details}
+          pickedNameStyle={pickedName(66)}
         />
       );
 
