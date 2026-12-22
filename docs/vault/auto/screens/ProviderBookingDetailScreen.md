@@ -10,6 +10,7 @@ tags: [screen, provider]
 - [[ProviderConversationScreen\|ProviderConversation]]
 - [[ProviderIntakeFormScreen\|ProviderIntakeForm]]
 - [[ProviderInfoPackScreen\|InfoPacks]]
+- [[ProviderLoyaltyCardScreen\|LoyaltyCard]]
 
 ## Map
 [[Screens & Navigation]] · [[Screen Flow (generated)]]

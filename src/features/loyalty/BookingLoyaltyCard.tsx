@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import {
   addLoyaltyStampForBooking,
   getBookingLoyalty,
@@ -78,9 +79,11 @@ interface Props {
   /** Accepted, and its day has come: a visit she can stamp. */
   visitHappened: boolean;
   colors: { card: string; text: string; sub: string; border: string; accent: string; onAccent: string };
+  /** Tapping the card opens her own Loyalty card screen (owner, 2026-12-22). */
+  onOpenCard: () => void;
 }
 
-export function BookingLoyaltyCard({ bookingId, clientId, refreshKey, visitHappened, colors: C }: Props) {
+export function BookingLoyaltyCard({ bookingId, clientId, refreshKey, visitHappened, colors: C, onOpenCard }: Props) {
   const [loyalty, setLoyalty] = useState<BookingLoyalty | null>(null);
   const [design, setDesign] = useState<CardDesign | null>(null);
   const [busy, setBusy] = useState(false);
@@ -120,9 +123,18 @@ export function BookingLoyaltyCard({ bookingId, clientId, refreshKey, visitHappe
 
   return (
     <View style={[st.card, { backgroundColor: C.card, borderColor: C.border }]}>
-      {design ? (
-        <>
-          <Text style={[st.title, { color: C.text }]}>Loyalty card</Text>
+      <TouchableOpacity
+        onPress={() => { Haptics.selectionAsync().catch(() => {}); onOpenCard(); }}
+        activeOpacity={0.75}
+        accessibilityRole="button"
+        accessibilityLabel={`${heading}. Open your loyalty card`}
+        style={st.open}
+      >
+        <View style={st.titleRow}>
+          <Text style={[st.title, st.titleText, { color: C.text }]}>{design ? 'Loyalty card' : heading}</Text>
+          <Ionicons name="chevron-forward" size={16} color={C.sub} />
+        </View>
+        {design && (
           <LoyaltyCardView
             look={design.look}
             providerName={design.providerName}
@@ -136,10 +148,8 @@ export function BookingLoyaltyCard({ bookingId, clientId, refreshKey, visitHappe
             rewardCap={design.rewardCap}
             rewardReady={design.rewardReady}
           />
-        </>
-      ) : (
-        <Text style={[st.title, { color: C.text }]}>{heading}</Text>
-      )}
+        )}
+      </TouchableOpacity>
       {loyalty.stamped ? (
         <Text style={[st.sub, { color: C.sub }]}>Stamped for this visit</Text>
       ) : loyalty.stamping === 'auto' ? (
@@ -164,7 +174,10 @@ export function BookingLoyaltyCard({ bookingId, clientId, refreshKey, visitHappe
 
 const st = StyleSheet.create({
   card: { marginHorizontal: 16, marginTop: 12, padding: 16, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
+  open: { gap: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { fontFamily: 'BakbakOne-Regular', fontSize: 15 },
+  titleText: { flex: 1 },
   sub: { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 13, lineHeight: 18 },
   button: { borderRadius: 20, paddingVertical: 12, alignItems: 'center', marginTop: 4 },
   buttonText: { fontFamily: 'BakbakOne-Regular', fontSize: 14 },
