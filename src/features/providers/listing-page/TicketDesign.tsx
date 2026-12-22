@@ -206,7 +206,7 @@ export function TicketDesign({
             <View style={[styles.card, { backgroundColor: P.card }]}>
               {about ? (
                 <>
-                  <Text style={[styles.kicker, { color: P.sub }]}>{tr('discover.listingPage.inTheirWords').toUpperCase()}</Text>
+                  <Text style={[styles.kicker, { color: P.sub }]}>{tr('discover.listingPage.about').toUpperCase()}</Text>
                   <Text style={[styles.about, { color: P.text }]}>{about}</Text>
                 </>
               ) : null}

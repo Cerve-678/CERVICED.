@@ -342,7 +342,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.profile.claimIt': 'To Twoja firma? Przejmij ją',
   'discover.listingPage.theirMenu': 'Ich usługi',
   'discover.listingPage.whatTheyDo': 'Czym się zajmują',
-  'discover.listingPage.inTheirWords': 'Ich słowami',
+  'discover.listingPage.about': 'O nich',
   'discover.listingPage.openingHours': 'Godziny otwarcia',
   'discover.listingPage.where': 'Gdzie',
   'discover.listingPage.slotsOpen': 'Kiedy ruszają zapisy',
