@@ -140,7 +140,7 @@ _no named exports_
 `addClientContact` · `getUnbookedContacts` · `removeClientContact`
 
 ### `src/services/database/discovery.ts`
-`discoverBusinesses` · `recordDiscoveryAction`
+`discoverBusinesses` · `recordDiscoveryAction` · `searchMenuMatches`
 
 ### `src/services/database/edgeFunctions.ts`
 `acceptCheckoutFees` · `askToMoveManagedBooking` · `cancelBookingFeeRequest` · `cancelManagedBooking` · `chargeBookingFee` · `confirmBookingFeePayment` · `createCheckoutPaymentIntent` · `declineManagedBookingTimes` · `disputeBookingFee` · `extractProviderProfileFromUrl` · `finalizeCheckoutPaymentIntent` · `findUkAddressSuggestions` · `getBookingFeeCharges` · `getBookingFeeTerms` · `getCheckoutFees` · `getCheckoutHoldPlan` · `getCheckoutOutcome` · `getFeeChargeCandidates` · `getManagedBooking` · `getMyBookingLateCancelFee` · `getMyRequestCardHolds` · `invokeBeccaAi` · `invokeSendAccountEmail` · `invokeSendSupportRequest` · `keepDisputedBookingFee` · `pickManagedBookingTime` · `refundBookingFee` · `reportContent` · `requestCardHoldStep` · `resolveUkAddress` · `revokeAppleSignIn` · `sendManagedBookingCode` · `sendManagedBookingForm` · `startBookingFeePayment`

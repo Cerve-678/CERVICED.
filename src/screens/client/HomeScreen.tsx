@@ -1914,7 +1914,8 @@ export default function HomeScreen() {
 
         {/* Maintenance: one pill per reminder, side by side (features/home/maintenancePills.ts). */}
         {!selectedService && homeReady && maintenancePills.length > 0 && (
-          <View style={styles.section}>
+          // Sits a little closer to the row above (owner, 2026-12-22: "move up just slightly").
+          <View style={[styles.section, styles.maintenanceSection]}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('maintenance.title').toUpperCase()}</Text>
               <TouchableOpacity onPress={openMaintenance} activeOpacity={0.7}>
@@ -2857,6 +2858,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
+  maintenanceSection: { marginTop: -8 },
   section: {
     marginBottom: 16,
     paddingBottom: 16,
