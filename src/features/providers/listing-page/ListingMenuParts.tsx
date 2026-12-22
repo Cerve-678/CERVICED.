@@ -11,7 +11,7 @@ import {
   type ListingMenuSection,
 } from './listingPage';
 
-/** Pieces both listing page designs (see listingPage.ts) are built from. */
+/** Pieces the listing page designs (see listingPage.ts) are built from. */
 
 const BAKBAK = 'BakbakOne-Regular';
 const JURA = 'Jura-VariableFont_wght';

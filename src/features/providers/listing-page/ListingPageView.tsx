@@ -40,6 +40,7 @@ import {
   PricesOnTheirPage,
   SpecialityRows,
 } from './ListingMenuParts';
+import { TicketDesign } from './TicketDesign';
 
 // Read-only page for an imported-but-unclaimed listing (is_claimed = false):
 // a business that hasn't joined CERVICED, which clients reach from Search
@@ -53,8 +54,10 @@ import {
 // colours and dark mode rather than a provider theme. The band behind the top
 // of the tabs design is a fixed CERVICED colour, never the business's.
 //
-// Two designs, one per listing at random (listingPageDesign): "Not here yet"
-// leads with the nudge; "tabs" is the band and badge, then Menu / About / Info.
+// Three designs, one per listing at random (listingPageDesign): "Not here
+// yet" leads with the nudge; "tabs" is the band and badge, then Menu / About /
+// Info; "ticket" (TicketDesign.tsx) is a ticket with a tear-off stub and the
+// menu printed like a receipt.
 
 const LISTING_HERO = {
   light: ['#3F1E36', '#7A4A6C'] as const,
@@ -158,6 +161,20 @@ export function ListingPageView({ provider, currentUserId, canAskDidYouBook, onO
           hasLink={!!link}
           actions={actions}
         />
+      ) : design === 'ticket' ? (
+        <TicketDesign
+          provider={provider}
+          P={P}
+          isDarkMode={isDarkMode}
+          topInset={insets.top}
+          bottomPadding={bodyBottom}
+          hasLink={!!link}
+          hasActions={!!link || !!instagramUrl}
+          actions={actions}
+          nudgePending={nudgePending}
+          nudgeSent={nudgeSent}
+          onNudge={() => { void nudge(); }}
+        />
       ) : (
         <NotHereYetDesign
           provider={provider}
@@ -183,8 +200,8 @@ export function ListingPageView({ provider, currentUserId, canAskDidYouBook, onO
         </TouchableOpacity>
       </View>
 
-      {/* "Not here yet" has the nudge in its top card, so only the tabs
-          design has the side toast. */}
+      {/* "Not here yet" and the ticket have the nudge in a card of their
+          own, so only the tabs design has the side toast. */}
       {design === 'tabs' && footerHeight > 0 && (
         <JoinNudgeSideToast
           bottom={footerHeight + 12}

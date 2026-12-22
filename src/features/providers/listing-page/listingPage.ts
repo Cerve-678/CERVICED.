@@ -3,20 +3,25 @@ import type { ListingMenuService } from '../../../services/directoryListingServi
 
 /**
  * The read-only page for a directory listing ("Not on CERVICED yet") comes
- * in two designs, picked by the product owner on 2026-12-17 from the options
- * page and shown at random, one per listing:
+ * in three designs, shown at random, one per listing:
  *   - notHereYet: a card in the accent colour that asks the client to nudge
  *     them to join, then what they do, a short look at their menu, their
  *     words and their hours.
  *   - tabs: the band and badge, then Menu / About / Info.
+ *   (both picked by the product owner on 2026-12-17)
+ *   - ticket: the listing is a ticket card with a tear-off stub holding the
+ *     buttons, and the menu is printed like a receipt, dotted lines running
+ *     to the prices (picked 2026-12-22).
  * The pick comes from the listing's id, so one listing always looks the same.
  */
-export type ListingPageDesign = 'notHereYet' | 'tabs';
+export type ListingPageDesign = 'notHereYet' | 'tabs' | 'ticket';
+
+const LISTING_PAGE_DESIGNS: readonly ListingPageDesign[] = ['notHereYet', 'tabs', 'ticket'];
 
 export function listingPageDesign(listingId: string): ListingPageDesign {
   let hash = 0;
   for (let i = 0; i < listingId.length; i++) hash = (hash * 31 + listingId.charCodeAt(i)) | 0;
-  return (hash & 1) === 0 ? 'notHereYet' : 'tabs';
+  return LISTING_PAGE_DESIGNS[Math.abs(hash % LISTING_PAGE_DESIGNS.length)] ?? 'notHereYet';
 }
 
 export interface ListingMenuSection {
