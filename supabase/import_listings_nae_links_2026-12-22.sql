@@ -1,7 +1,7 @@
 -- ============================================================
 -- CERVICED: booking links the product owner sent one by one, 2026-12-22
 -- APPLIED to the live database on 2026-12-22, each part after its own
--- forced-rollback trial. Listed 2,187 -> 2,191 by these (another session added listings the same day).
+-- forced-rollback trial. These add 6 listings (2,187 -> 2,191 after the first two parts; another session also added listings that day).
 --   new:     GlambyT (@_glambyt_; makeup, Birmingham)
 --            PRESSED&LINKS (@pressedandlinkss; hair, Camberwell SE5)
 --            House Of MB (@houseofmbuk; locs, braids & wigs, SE2 & Birmingham)
