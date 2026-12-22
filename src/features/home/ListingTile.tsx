@@ -1,5 +1,5 @@
 import React, { memo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { tr } from '../../i18n';
@@ -17,14 +17,13 @@ import { useTheme } from '../../contexts/ThemeContext';
  *
  * The round logo is 84pt (owner, 2026-12-22: "make the circle logos bigger";
  * it was 56). It sits a fixed distance below the badge rather than at a
- * percentage of the height, so it clears the badge in the rail and in the
- * taller See more grid alike. A wide wordmark (some listings' logos are
+ * percentage of the height, so it always clears the badge. A wide wordmark (some listings' logos are
  * 600×153 banners) is shown whole on white instead of cropped to its middle
  * letters.
  */
 
-export const LISTING_TILE_WIDTH = 150;
-export const LISTING_TILE_HEIGHT = 184;
+const LISTING_TILE_WIDTH = 150;
+const LISTING_TILE_HEIGHT = 184;
 
 const BAKBAK = 'BakbakOne-Regular';
 const JURA = 'Jura-VariableFont_wght';
@@ -38,15 +37,14 @@ interface Props {
   /** "Peckham · 1.2 mi"; parts that aren't known are left out. */
   fact: string | null;
   onPress: () => void;
-  style?: StyleProp<ViewStyle>;
 }
 
-export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fact, onPress, style }) {
+export const ListingTile = memo<Props>(function ListingTile({ name, logoUri, fact, onPress }) {
   const { palette: P } = useTheme();
   const [wordmark, setWordmark] = useState(false);
   return (
     <TouchableOpacity
-      style={[styles.tile, { backgroundColor: P.surface }, style]}
+      style={[styles.tile, { backgroundColor: P.surface }]}
       onPress={onPress}
       activeOpacity={0.85}
       accessibilityRole="button"

@@ -1,16 +1,17 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeScreen from '../screens/client/HomeScreen';
 import { HOME_SNAPSHOT_VERSION, writeHomeSnapshot } from '../features/home/homeSnapshot';
 
+const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useFocusEffect: jest.fn(),
   // addListener/getParent: Home listens for the stack's transitionEnd to
   // reshuffle its browse rails only once it's hidden (useReshuffleWhenHidden).
   useNavigation: () => ({
-    navigate: jest.fn(),
+    navigate: mockNavigate,
     addListener: jest.fn(() => () => {}),
     getParent: () => ({ isFocused: () => true }),
   }),
@@ -157,10 +158,13 @@ describe('HomeScreen', () => {
     }] : []);
     render(<HomeScreen />);
 
-    await waitFor(() => expect(screen.getByText('SOUTH LONDON')).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByText('SOUTH LONDON PROVIDERS')).toBeTruthy(), { timeout: 4000 });
     expect(screen.getByText('Peckham Plaits')).toBeTruthy();
     // Areas with nothing inside them don't show.
-    expect(screen.queryByText('NORTH LONDON')).toBeNull();
+    expect(screen.queryByText('NORTH LONDON PROVIDERS')).toBeNull();
+    // See more opens Search on the same area, not a grid on Home.
+    fireEvent.press(screen.getByText('SEE MORE >'));
+    expect(mockNavigate).toHaveBeenCalledWith('Search', { area: 'south-london' });
     getListingsNear.mockImplementation(async () => []);
   });
 

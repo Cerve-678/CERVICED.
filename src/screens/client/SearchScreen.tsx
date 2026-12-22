@@ -63,6 +63,7 @@ import { listingAudiencePhrases, listingHairTypePhrases } from '../../features/p
 import { useListingMenuMatch } from '../../features/providers/useListingMenuMatch';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { cityFilterKeys, matchesCityFilter } from '../../utils/providerCity';
+import { homeAreaByKey, isInArea } from '../../features/home/homeAreas';
 import SearchGuideSheet, { AVAILABILITY_INFO } from '../../features/providers/SearchGuideSheet';
 import { useHideTabBar } from '../../navigation/useHideTabBar';
 import {
@@ -167,6 +168,11 @@ interface FilterOptions {
   // CityMultiSelect is the picker, so this stays a multi-select, not the
   // single-city pill it used to be.
   city?: string[];
+  // A Home area row's key ('east-london'): the businesses whose map point is
+  // inside that area's circle, the same test the row itself uses
+  // (isInArea in features/home/homeAreas.ts). Set by the row's See more, so
+  // Search shows everyone the row stands for. No point is no match.
+  area?: string;
   // Matches against the provider-level providers.hair_types_catered, folded
   // into the same batched getProvidersAvailability() RPC call as the
   // availability badges (see that effect below). Deliberately the broad
@@ -734,9 +740,9 @@ export default function SearchScreen({ navigation, route }: Props) {
   // popovers anchored under an always-visible row.
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [guideVisible, setGuideVisible] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<FilterOptions>({
-    sortBy: 'recommended',
-    serviceType: 'all',
+  const [activeFilters, setActiveFilters] = useState<FilterOptions>(() => {
+    const area = homeAreaByKey(route?.params?.area);
+    return { sortBy: 'recommended', serviceType: 'all', ...(area ? { area: area.key } : {}) };
   });
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -864,6 +870,13 @@ export default function SearchScreen({ navigation, route }: Props) {
     const tab = Object.keys(CATEGORY_CODE_MAP).find(key => CATEGORY_CODE_MAP[key] === code);
     if (tab) setSelectedFilter(tab);
   }, [route?.params?.category]);
+
+  // A Home area row's See more, arriving while Search is already open on
+  // this stack, sets that area too.
+  React.useEffect(() => {
+    const area = homeAreaByKey(route?.params?.area);
+    if (area) setActiveFilters(prev => (prev.area === area.key ? prev : { ...prev, area: area.key }));
+  }, [route?.params?.area]);
 
   // Resolve location through the same resolver Home uses.
   // Search previously had GPS or nothing, so refusing the permission disabled
@@ -1050,12 +1063,14 @@ export default function SearchScreen({ navigation, route }: Props) {
 
   const visibleListings = useMemo(() => {
     const cities = activeFilters.city ?? [];
+    const area = homeAreaByKey(activeFilters.area);
     const maxMiles = activeFilters.distance && activeFilters.distance < 999 ? activeFilters.distance : null;
     const tabCategory = selectedFilter !== 'All' ? CATEGORY_CODE_MAP[selectedFilter] : undefined;
     const own: ProviderCardData[] = [];
     const named: ProviderCardData[] = [];
     for (const l of listingData) {
       if (cities.length && !matchesCityFilter(cities, l.cityKeys)) continue;
+      if (area && !isInArea(area, l)) continue;
       if (listingAudienceIds && !listingAudienceIds.has(l.id)) continue;
       if (listingHairTypeIds && !listingHairTypeIds.has(l.id)) continue;
       if (listingPriceBand) {
@@ -1083,7 +1098,7 @@ export default function SearchScreen({ navigation, route }: Props) {
         || score.get(b.id)! - score.get(a.id)! || place.get(a.id)! - place.get(b.id)!);
     }
     return out;
-  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingMenuMatchIds, listingPriceBand, listingTerms, activeFilters.city, activeFilters.distance, activeFilters.sortBy, selectedFilter, listingAudienceIds, listingHairTypeIds]);
+  }, [listingData, listingMilesById, listingSpecialityMatchIds, listingMenuMatchIds, listingPriceBand, listingTerms, activeFilters.city, activeFilters.area, activeFilters.distance, activeFilters.sortBy, selectedFilter, listingAudienceIds, listingHairTypeIds]);
 
   // Real availability status per provider slug, AND (when the hair-type
   // filter is active) whether each provider matches it, resolved via ONE
@@ -1408,6 +1423,10 @@ export default function SearchScreen({ navigation, route }: Props) {
     }
     if (activeFilters.city?.length) {
       list = list.filter(p => matchesCityFilter(activeFilters.city!, p.cityKeys));
+    }
+    const area = homeAreaByKey(activeFilters.area);
+    if (area) {
+      list = list.filter(p => isInArea(area, p));
     }
     if (activeFilters.hairType) {
       // Same "don't claim a match until the batched lookup has answered" rule
@@ -1817,6 +1836,10 @@ export default function SearchScreen({ navigation, route }: Props) {
     }
     if (activeFilters.city?.length) {
       chips.push({ key: 'city', label: activeFilters.city.join(', ') });
+    }
+    const area = homeAreaByKey(activeFilters.area);
+    if (area) {
+      chips.push({ key: 'area', label: area.name });
     }
     if (activeFilters.specialty?.length) {
       chips.push({ key: 'specialty', label: activeFilters.specialty.join(', ') });
