@@ -43,7 +43,9 @@ describe('homeMaintenanceItems', () => {
 describe('maintenancePillCards', () => {
   const card = (p: Partial<MaintenanceItem>) => {
     const it = item(p);
-    return maintenancePillCards([{ item: it, view: presentMaintenanceItem(it, TODAY) }])[0];
+    const [first] = maintenancePillCards([{ item: it, view: presentMaintenanceItem(it, TODAY) }]);
+    if (!first) throw new Error('expected one pill');
+    return first;
   };
 
   it('says the date, with the artist, and marks it as needing the client within the week', () => {
