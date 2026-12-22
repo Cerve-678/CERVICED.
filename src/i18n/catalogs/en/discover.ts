@@ -28,6 +28,7 @@ export const discover = {
   "discover.address.example": "42 Oak Street, London, N1 2AB",
   "discover.address.search": "Search address",
   "discover.address.useCurrent": "Use current location",
+  "discover.address.useTyped": "Use what I typed",
   "discover.address.empty": "Enter a street and postcode, then tap “{action}”.",
   // Area picker (AreaPicker)
   "discover.area.chooseA11y": "Choose your area",

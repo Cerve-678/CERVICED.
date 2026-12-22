@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,7 +17,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from '../i18n';
-import { asUkQuery, isInUk } from '../services/ukGeocode';
+import { asUkQuery, geocodeUkPlace, isInUk } from '../services/ukGeocode';
+import { findUkAddressSuggestions, resolveUkAddress, type UkAddressSuggestion } from '../services/databaseService';
+import { logger } from '../utils/logger';
 
 export type AddressSelection = {
   address: string;
@@ -31,7 +33,7 @@ type AddressPickerProps = {
   disabled?: boolean;
 };
 
-type AddressResult = AddressSelection & { key: string };
+type AddressResult = AddressSelection & { key: string; typed?: boolean };
 
 function formatAddress(result: Location.LocationGeocodedAddress): string {
   // iOS routinely returns the SAME street line twice: once whole in `name`
@@ -129,8 +131,25 @@ export function keepWhatWasTyped(
 }
 
 /**
- * Native address search backed by Expo's geocoder. It deliberately saves the
- * selected, formatted street address rather than the provider's public area.
+ * What the person typed, tidied to save as it stands: spaces evened out and
+ * the postcode in capitals with its space. Null without a full UK postcode,
+ * which Publish requires anyway.
+ */
+export function typedAddressLine(query: string): string | null {
+  const line = query.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
+  const postcode = line.match(UK_POSTCODE);
+  if (!postcode || postcode.index === undefined) return null;
+  const tidy = `${postcode[1] ?? ''} ${postcode[2] ?? ''}`.toUpperCase();
+  return line.slice(0, postcode.index) + tidy + line.slice(postcode.index + postcode[0].length);
+}
+
+/**
+ * Address search. As the person types, Royal Mail addresses (flats included)
+ * come up from find-address-by-postcode; "Search address" adds the phone
+ * map's matches and, first, exactly what they typed, placed by the map. When
+ * the Royal Mail lookup is unavailable (no key, no credit, offline) the
+ * on-device search still works on its own. It saves a full street address,
+ * never the provider's public area.
  */
 export default function AddressPicker({ value, onChange, accentColor = '#C2185B', disabled }: AddressPickerProps) {
   const { t } = useTranslation();
@@ -138,10 +157,38 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
   const [query, setQuery] = useState(value);
   const [results, setResults] = useState<AddressResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [suggestions, setSuggestions] = useState<UkAddressSuggestion[]>([]);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
+  // One failed lookup (no key yet, out of credit) stops asking again until
+  // the picker is next opened, instead of failing on every letter.
+  const lookupDown = useRef(false);
+  const latestAsk = useRef(0);
 
   useEffect(() => {
-    if (visible) setQuery(value);
+    if (visible) {
+      setQuery(value);
+      lookupDown.current = false;
+    }
   }, [value, visible]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    const ask = ++latestAsk.current;
+    if (!visible || lookupDown.current || trimmed.length < 3) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      findUkAddressSuggestions(trimmed)
+        .then(found => { if (ask === latestAsk.current) setSuggestions(found); })
+        .catch(error => {
+          lookupDown.current = true;
+          logger.warn('[AddressPicker] Royal Mail suggestions unavailable, using the phone search', error);
+          if (ask === latestAsk.current) setSuggestions([]);
+        });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, visible]);
 
   const search = useCallback(async (address = query) => {
     const trimmed = address.trim();
@@ -162,7 +209,7 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
           longitude: match.longitude,
         }))
       );
-      const formatted = reverseMatches
+      const mapped = reverseMatches
         .map(([address], index) => {
           const label = address ? formatAddress(keepWhatWasTyped(address, trimmed)) : '';
           const match = matches[index];
@@ -172,7 +219,19 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
         })
         .filter((result): result is AddressResult => result !== null)
         .filter((result, index, all) => all.findIndex(item => item.key === result.key) === index);
-      setResults(formatted);
+      // Exactly what they typed comes first, placed by the map's first match
+      // or, failing that, by its postcode.
+      const typedLine = typedAddressLine(trimmed);
+      const first = matches[0];
+      const typedPoint = typedLine
+        ? first
+          ? { latitude: first.latitude, longitude: first.longitude }
+          : await geocodeUkPlace(typedLine.match(UK_POSTCODE)?.[0] ?? '')
+        : null;
+      const typed: AddressResult[] = typedLine && typedPoint
+        ? [{ address: typedLine, coordinates: typedPoint, key: `typed:${typedLine}`, typed: true }]
+        : [];
+      setResults([...typed, ...mapped.filter(result => result.address.toLowerCase() !== typedLine?.toLowerCase())]);
     } catch {
       setResults([]);
       Alert.alert(t('discover.address.searchUnavailableTitle'), t('discover.address.searchUnavailable'));
@@ -213,6 +272,27 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
     onChange(selection);
     setVisible(false);
     setResults([]);
+    setSuggestions([]);
+  };
+
+  const pickSuggestion = async (suggestion: UkAddressSuggestion) => {
+    setResolvingId(suggestion.id);
+    try {
+      const resolved = await resolveUkAddress(suggestion.id);
+      const point = resolved.latitude !== null && resolved.longitude !== null
+        ? { latitude: resolved.latitude, longitude: resolved.longitude }
+        : await geocodeUkPlace(resolved.address.match(UK_POSTCODE)?.[0] ?? '');
+      if (!point) {
+        Alert.alert(t('discover.address.searchUnavailableTitle'), t('discover.address.searchUnavailable'));
+        return;
+      }
+      selectAddress({ address: resolved.address, coordinates: point });
+    } catch (error) {
+      logger.warn('[AddressPicker] could not open a Royal Mail address', error);
+      Alert.alert(t('discover.address.searchUnavailableTitle'), t('discover.address.searchUnavailable'));
+    } finally {
+      setResolvingId(null);
+    }
   };
 
   return (
@@ -278,13 +358,23 @@ export default function AddressPicker({ value, onChange, accentColor = '#C2185B'
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.results}>
-            {results.map(result => (
-              <TouchableOpacity key={result.key} style={styles.result} onPress={() => { Haptics.selectionAsync().catch(() => {}); selectAddress(result); }}>
+            {suggestions.map(suggestion => (
+              <TouchableOpacity key={suggestion.id} style={styles.result} disabled={resolvingId !== null} onPress={() => { Haptics.selectionAsync().catch(() => {}); pickSuggestion(suggestion); }}>
                 <Ionicons name="location" size={20} color={accentColor} />
-                <Text style={styles.resultText}>{result.address}</Text>
+                <Text style={styles.resultText}>{suggestion.label}</Text>
+                {resolvingId === suggestion.id ? <ActivityIndicator size="small" color={accentColor} /> : null}
               </TouchableOpacity>
             ))}
-            {results.length === 0 && !searching && (
+            {results.map(result => (
+              <TouchableOpacity key={result.key} style={styles.result} onPress={() => { Haptics.selectionAsync().catch(() => {}); selectAddress(result); }}>
+                <Ionicons name={result.typed ? 'create-outline' : 'location'} size={20} color={accentColor} />
+                <View style={styles.resultBody}>
+                  {result.typed ? <Text style={[styles.typedLabel, { color: accentColor }]}>{t('discover.address.useTyped')}</Text> : null}
+                  <Text style={styles.resultText}>{result.address}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+            {results.length === 0 && suggestions.length === 0 && !searching && (
               <Text style={styles.empty}>{t('discover.address.empty', { action: t('discover.address.search') })}</Text>
             )}
           </ScrollView>
@@ -304,5 +394,5 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', gap: 16 }, title: { color: '#1C1C1E', fontSize: 20, fontWeight: '700' }, subtitle: { marginTop: 4, maxWidth: 300, color: '#6B6B73', fontSize: 13, lineHeight: 18 },
   searchRow: { marginTop: 20, minHeight: 52, borderRadius: 12, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: '#F2F2F7' }, input: { flex: 1, color: '#1C1C1E', fontSize: 15, paddingVertical: 12 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12 }, actionButton: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 42, borderRadius: 10, borderWidth: 1 }, actionText: { fontWeight: '700', fontSize: 14 }, currentButton: { flex: 1.35, minHeight: 42, borderRadius: 10, backgroundColor: '#F2F2F7', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }, currentText: { color: '#1C1C1E', fontWeight: '600', fontSize: 13 },
-  results: { paddingTop: 14, paddingBottom: 16 }, result: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D1D1D6' }, resultText: { flex: 1, color: '#1C1C1E', fontSize: 15, lineHeight: 21 }, empty: { color: '#6B6B73', textAlign: 'center', marginTop: 30, fontSize: 14, lineHeight: 20 }, safeBottom: { height: 12 },
+  results: { paddingTop: 14, paddingBottom: 16 }, result: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#D1D1D6' }, resultText: { flex: 1, color: '#1C1C1E', fontSize: 15, lineHeight: 21 }, resultBody: { flex: 1 }, typedLabel: { fontSize: 12, fontWeight: '700', marginBottom: 2 }, empty: { color: '#6B6B73', textAlign: 'center', marginTop: 30, fontSize: 14, lineHeight: 20 }, safeBottom: { height: 12 },
 });

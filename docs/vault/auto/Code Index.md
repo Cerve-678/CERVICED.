@@ -10,7 +10,7 @@ Live counts of the codebase. The generated detail notes below refresh on every c
 | Area | Count | Detail | Curated |
 |---|---|---|---|
 | Screens | 86 | [[Screens (generated)]] | [[Screens & Navigation]] |
-| Services | 83 | [[Services (generated)]] | [[Services]] |
+| Services | 82 | [[Services (generated)]] | [[Services]] |
 | Contexts | 8 | [[Contexts (generated)]] | [[Contexts]] |
 | Routes | 103 | [[Routes (generated)]] | [[Screens & Navigation]] |
 | Screen flow | 86 | [[Screen Flow (generated)]] | [[Screens & Navigation]] |

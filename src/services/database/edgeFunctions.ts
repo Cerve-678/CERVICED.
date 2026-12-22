@@ -102,38 +102,52 @@ export async function invokeSendSupportRequest(
   return { ticketNumber: result.ticketNumber, notified: result.notified !== false };
 }
 
-export interface PostcodeLookupAddressRow {
-  address: string;
-  id?: string;
-  latitude?: number;
-  longitude?: number;
+/** One Royal Mail address offered while someone types theirs. */
+export interface UkAddressSuggestion {
+  id: string;
+  label: string;
 }
 
-export async function lookupPostcodeAddresses(postcode: string): Promise<PostcodeLookupAddressRow[]> {
+/** A chosen Royal Mail address: the line to save and, when known, its map point. */
+export interface ResolvedUkAddress {
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+/**
+ * Royal Mail addresses matching what's been typed so far (free on Ideal
+ * Postcodes' side). Throws when the lookup is unavailable, including before
+ * its key is set; the picker then keeps its on-device search.
+ * See supabase/functions/find-address-by-postcode/index.ts.
+ */
+export async function findUkAddressSuggestions(query: string): Promise<UkAddressSuggestion[]> {
   const { data, error } = await supabase.functions.invoke('find-address-by-postcode', {
-    body: { postcode },
+    body: { query },
   });
   if (error) throw error;
-  if (!Array.isArray(data?.addresses)) throw new Error('Invalid address lookup response.');
-  return data.addresses as PostcodeLookupAddressRow[];
+  if (!Array.isArray(data?.suggestions)) throw new Error('Invalid address suggestions response.');
+  return (data.suggestions as unknown[]).filter(
+    (row): row is UkAddressSuggestion =>
+      typeof (row as UkAddressSuggestion)?.id === 'string' && typeof (row as UkAddressSuggestion)?.label === 'string',
+  );
 }
 
-export async function lookupPostcodeAddress(addressId: string): Promise<PostcodeLookupAddressRow> {
+/** The full address for a suggestion the person picked (one paid lookup). */
+export async function resolveUkAddress(addressId: string): Promise<ResolvedUkAddress> {
   const { data, error } = await supabase.functions.invoke('find-address-by-postcode', {
     body: { addressId },
   });
   if (error) throw error;
   const address = data?.address;
-  if (
-    !address || typeof address.formatted !== 'string'
-    || typeof address.latitude !== 'number' || typeof address.longitude !== 'number'
-  ) {
+  if (!address || typeof address.address !== 'string') {
     throw new Error('Invalid address detail response.');
   }
+  const point = typeof address.latitude === 'number' && typeof address.longitude === 'number';
   return {
-    address: address.formatted,
-    latitude: address.latitude,
-    longitude: address.longitude,
+    address: address.address,
+    latitude: point ? address.latitude : null,
+    longitude: point ? address.longitude : null,
   };
 }
 
