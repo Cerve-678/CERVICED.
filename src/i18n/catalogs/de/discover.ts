@@ -128,6 +128,8 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.home.popularKids": "BELIEBTE SERVICES FÜR KINDER",
   "discover.home.viewLess": "WENIGER <",
   "discover.home.viewAll": "ALLE >",
+  "discover.home.seeMore": "MEHR >",
+  "discover.home.seeLess": "WENIGER <",
   "discover.home.welcome": "Finde deinen nächsten Termin",
   "discover.home.searchA11y": "Anbieter:innen suchen",
   "discover.home.notificationsA11y": "Benachrichtigungen",

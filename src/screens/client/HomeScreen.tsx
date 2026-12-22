@@ -31,6 +31,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import userLearningService from '../../services/userLearningService';
 import { HairTypeSelector } from '../../features/home/HairTypeSelector';
 import { ProviderCard } from '../../features/home/ProviderCard';
+import { ListingTile, LISTING_TILE_HEIGHT, LISTING_TILE_WIDTH } from '../../features/home/ListingTile';
+import { listingPlaceLine } from '../../features/providers/listing-page/listingPage';
 import { LogoCircle } from '../../components/FramedLogo';
 import { ServiceButton } from '../../features/home/ServiceButton';
 import { SkeletonSection } from '../../features/home/SkeletonSection';
@@ -123,6 +125,8 @@ interface Provider {
   /** A "Not on CERVICED yet" listing, not a live provider: its card says so
    *  and opens its listing page (by id; a listing has no live profile). */
   isListing?: boolean;
+  /** A listing's area in its own words ("Peckham"), for its tile's fact line. */
+  place?: string | null;
 }
 
 /** A directory listing as a Home card: Artists to know, and listings a client
@@ -141,6 +145,7 @@ function mapListingToCard(row: DirectoryListingRow): Provider {
     latitude: row.latitude,
     longitude: row.longitude,
     isListing: true,
+    place: listingPlaceLine(row.location_text, null),
   };
 }
 
@@ -235,6 +240,54 @@ const HOME_TREATMENTS: readonly HomeTreatment[] = [...HOME_TREATMENT_ROWS.map(ro
 const EMPTY_TREATMENT_ROWS = Object.fromEntries(HOME_TREATMENTS.map(t => [t, [] as Provider[]])) as Record<HomeTreatment, Provider[]>;
 /** Cards one treatment row shows, picked at random from what it read. */
 const TREATMENT_ROW_SIZE = 15;
+/** Listings an area row shows once See more opens it into a grid. */
+const AREA_SEE_MORE_SIZE = 40;
+
+/** A tile's fact line: the listing's area and how far it is from the client,
+ *  whichever are known. */
+function listingTileFact(provider: Provider, from: { latitude: number; longitude: number } | null): string | null {
+  const distance = from && provider.latitude != null && provider.longitude != null
+    ? formatMiles(getDistanceKm(from.latitude, from.longitude, provider.latitude, provider.longitude))
+    : null;
+  const parts = [provider.place?.trim() || null, distance].filter((part): part is string => !!part);
+  return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** An area row's listings as option D tiles, swiped sideways. */
+const AreaTileRail = React.memo(function AreaTileRail({
+  providers,
+  keyPrefix,
+  onProviderPress,
+  from,
+}: {
+  providers: Provider[];
+  keyPrefix: string;
+  onProviderPress: (provider: Provider) => void;
+  from: { latitude: number; longitude: number } | null;
+}) {
+  return (
+    <FlatList
+      horizontal
+      data={providers}
+      keyExtractor={provider => `${keyPrefix}-${provider.id}`}
+      showsHorizontalScrollIndicator={false}
+      style={styles.categoryScroll}
+      contentContainerStyle={styles.tileRail}
+      initialNumToRender={4}
+      maxToRenderPerBatch={4}
+      windowSize={5}
+      removeClippedSubviews={Platform.OS === 'android'}
+      renderItem={({ item }) => (
+        <ListingTile
+          name={item.name}
+          logoUri={item.logo?.uri ?? null}
+          fact={listingTileFact(item, from)}
+          onPress={() => onProviderPress(item)}
+        />
+      )}
+    />
+  );
+});
 
 const RoundProviderRail = React.memo(function RoundProviderRail({
   providers,
@@ -515,6 +568,12 @@ export default function HomeScreen() {
   const [artistsToKnow,      setArtistsToKnow]      = useState<Provider[]>([]);
   const [treatmentRows,      setTreatmentRows]      = useState<Record<HomeTreatment, Provider[]>>(EMPTY_TREATMENT_ROWS);
   const [areaListings,       setAreaListings]       = useState<Record<string, Provider[]>>({});
+  // Area rows the client has opened with See more.
+  const [openAreas, setOpenAreas] = useState<Record<string, boolean>>({});
+  const toggleArea = useCallback((key: string) => {
+    Haptics.selectionAsync().catch(() => {});
+    setOpenAreas(previous => ({ ...previous, [key]: !previous[key] }));
+  }, []);
   const [bookmarkedListings, setBookmarkedListings] = useState<Provider[]>([]);
   // A new order for these three browse rails each time the client comes
   // back, applied only once Home is fully hidden so a card never jumps in
@@ -1112,7 +1171,7 @@ export default function HomeScreen() {
       getListingsNear(area.latitude, area.longitude, area.radiusMiles)
         .then(rows => {
           if (cancelled) return;
-          const cards = shuffle(rows.filter(row => isInArea(area, row)).map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
+          const cards = shuffle(rows.filter(row => isInArea(area, row)).map(mapListingToCard)).slice(0, AREA_SEE_MORE_SIZE);
           setAreaListings(previous => ({ ...previous, [area.key]: cards }));
         })
         .catch(error => logger.warn(`[Home] ${area.key} listings could not be read`, error));
@@ -1122,15 +1181,52 @@ export default function HomeScreen() {
   // The London rows placed at one spot; the client's own area isn't repeated.
   const renderAreaRowsAt = (spot: AreaSpot) =>
     HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key] === spot && area.key !== homeArea?.key).map(renderAreaRow);
+  // Each area row shows its listings as option D tiles (owner, 2026-12-22),
+  // and See more opens it into a grid of up to AREA_SEE_MORE_SIZE.
   const renderAreaRow = (area: HomeArea) => {
     const cards = areaListings[area.key] ?? [];
     if (cards.length === 0) return null;
+    const open = !!openAreas[area.key];
+    const hasMore = cards.length > TREATMENT_ROW_SIZE;
     return (
       <View key={`area-${area.key}`} style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: P.text }]}>{area.title}</Text>
+          {hasMore ? (
+            <TouchableOpacity
+              onPress={() => toggleArea(area.key)}
+              style={styles.viewAllButton}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.viewAll, { color: P.sub }]}>
+                {open ? tr('discover.home.seeLess') : tr('discover.home.seeMore')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
-        <RoundProviderRail providers={cards} keyPrefix={area.key} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+        {open ? (
+          <View style={styles.expandedGrid}>
+            {cards.map(card => (
+              <View key={`${area.key}-open-${card.id}`} style={styles.gridItem}>
+                <ListingTile
+                  name={card.name}
+                  logoUri={card.logo?.uri ?? null}
+                  fact={listingTileFact(card, userCoords)}
+                  onPress={() => navigateToProvider(card)}
+                  style={styles.gridTile}
+                />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <AreaTileRail
+            providers={cards.slice(0, TREATMENT_ROW_SIZE)}
+            keyPrefix={area.key}
+            onProviderPress={navigateToProvider}
+            from={userCoords}
+          />
+        )}
       </View>
     );
   };
@@ -2639,6 +2735,14 @@ const styles = StyleSheet.create({
   gridCard: {
     width: '100%',
   },
+  // An area row's tile in the See more grid: the rail tile's shape, half the
+  // page wide.
+  gridTile: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: LISTING_TILE_WIDTH / LISTING_TILE_HEIGHT,
+  },
+  tileRail: { gap: 12 },
   gridCardBlur: {
     borderRadius: 14,
     height: 120,

@@ -146,6 +146,8 @@ export const discover = {
   "discover.home.popularKids": "POPULAR KIDS' SERVICES",
   "discover.home.viewLess": "VIEW LESS <",
   "discover.home.viewAll": "VIEW ALL >",
+  "discover.home.seeMore": "SEE MORE >",
+  "discover.home.seeLess": "SEE LESS <",
   "discover.home.welcome": "Find your next appointment",
   "discover.home.searchA11y": "Search providers",
   "discover.home.notificationsA11y": "Notifications",
