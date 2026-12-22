@@ -76,6 +76,7 @@ export {
   getDirectoryListingDetail,
   getFeaturedListings,
   getTreatmentListings,
+  getListingsNear,
   getListingMenu,
   getListingDetails,
   logSearchEvent,

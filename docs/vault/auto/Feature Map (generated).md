@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **191 files**
+Curated: [[Address Release]] · **192 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,7 +37,7 @@ Curated: [[Address Release]] · **191 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +161 more
+- … +162 more
 
 ## Availability & slots
 Curated: [[Availability & Slots]] · **338 files**
@@ -108,7 +108,7 @@ Curated: [[Payments]] · **301 files**
 - … +271 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **595 files**
+Curated: [[Booking Flow]] · **596 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(630)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **595 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +565 more
+- … +566 more
 
 ## Notifications
 Curated: [[Notifications]] · **278 files**
@@ -182,7 +182,7 @@ Curated: [[Provider Onboarding & Go-Live]] · **139 files**
 - `src/screens/provider/ProviderHomeScreen.tsx` _(51)_
 - `src/services/providerRegistrationService.ts` _(47)_
 - `src/screens/provider/InfoRegScreen.tsx` _(41)_
-- `src/services/database/providers.ts` _(38)_
+- `src/services/database/providers.ts` _(39)_
 - `src/i18n/catalogs/pl/providerProfile.ts` _(31)_
 - `src/i18n/catalogs/en/providerProfile.ts` _(29)_
 - `src/contexts/RegistrationContext.tsx` _(28)_
