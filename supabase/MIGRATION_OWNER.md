@@ -53,8 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  fix/provider-offers-window-notice (20261222120000_provider_offers_past_window_and_notice.sql), taken 2026-12-22
 ```
+
+### PENDING (a provider's offer past their booking window or notice)
+
+20261222120000_provider_offers_past_window_and_notice.sql: a new transaction-local switch `cerviced.provider_offered_time` in `enforce_booking_bookability` skips only the booking window and minimum notice; `provider_offer_reschedule_outside_hours` (the provider's yes) and `confirm_reschedule_own_booking` (for a time in their open offer) set it. All three redefined from live behind md5 guards read 2026-12-22 (`aa3859c2…`, `0bf9acee…`, `c6bb6c36…`). Lock `(none)` on main; open PRs hold only stale migrations below live max `20261220222000`. Forced-rollback dry run on live 2026-12-22: applied cleanly, both guards in place, live unchanged afterwards. `supabase/tests/database/reschedule_offer_window_notice.sql` pins it in CI. Not applied: waiting on the owner's yes.
 
 ### APPLIED 2026-12-21 (ChatGPT's search, client address book, payment answer)
 
