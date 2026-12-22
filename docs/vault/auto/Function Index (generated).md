@@ -5,7 +5,7 @@
 
 #generated
 
-**5937 functions** across **888 files**.
+**5947 functions** across **889 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · search · selectAddress · streetPattern
@@ -470,10 +470,11 @@
 - `ZebraHero.tsx` — inkOn · onLayout · Tag · **ZebraAbout** · **ZebraBoxes** · **zebraColours** · **zebraHeavySize** · **ZebraHero** · **ZebraHoursRun** · **zebraName** · **ZebraPrep** · **ZebraQuestions** · **zebraScriptSize** · **ZebraStripes** · **ZebraThankYou** · **ZebraTitle**
 - `ZineHero.tsx` — Arrow · dots · Halftone · **halftoneDots** · HeavyLines · inkOn · onLayout · Stars · **TornPaper** · **tornPoints** · wrap · **ZineAbout** · **zineColours** · **zineHeavyLines** · **ZineHero** · **ZineMarker** · **ZineNotes** · **ZinePanel** · **zineSecond** · **ZineTagMe** · **ZineTitle** · **zineTitleParts**
 
-### `src/features/providers/listing-page/` (3)
+### `src/features/providers/listing-page/` (4)
 - `ListingMenuParts.tsx` — **AddOns** · **Kicker** · **ListingDetail** · **MenuSections** · **NoticeCard** · **OpeningHours** · **PriceNote** · **PricesOnTheirPage** · SectionHeader · ServiceRow · **SpecialityRows**
 - `listingPage.ts` — flush · **listingAboutText** · **listingHours** · **listingMenuReadDate** · **listingMenuSections** · **listingOpeningHoursRows** · **listingPageDesign** · **listingPlaceLine** · **listingServiceDuration** · **listingServicePrice** · **listingSummaryLine**
 - `ListingPageView.tsx` — hours · ListingActions · **ListingPageView** · NotHereYetDesign · nudge · openInstagram · openLink · sections · specialities · TabsDesign
+- `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · TearLine · **TicketDesign** · TornEdge
 
 ### `src/features/providers/page/` (19)
 - `AboutPortrait.tsx` — **AboutWithPortrait**

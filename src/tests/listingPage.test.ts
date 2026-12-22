@@ -23,11 +23,13 @@ describe('listingPageDesign', () => {
     expect(listingPageDesign(id)).toBe(listingPageDesign(id));
   });
 
-  it('uses both designs across listings', () => {
-    const ids = Array.from({ length: 200 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
-    const tabs = ids.filter(id => listingPageDesign(id) === 'tabs').length;
-    expect(tabs).toBeGreaterThan(60);
-    expect(tabs).toBeLessThan(140);
+  it('uses all three designs across listings, about a third each', () => {
+    const ids = Array.from({ length: 300 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    for (const design of ['notHereYet', 'tabs', 'ticket'] as const) {
+      const count = ids.filter(id => listingPageDesign(id) === design).length;
+      expect(count).toBeGreaterThan(60);
+      expect(count).toBeLessThan(140);
+    }
   });
 });
 
