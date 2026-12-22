@@ -5,7 +5,7 @@
 
 #generated
 
-**5964 functions** across **892 files**.
+**5967 functions** across **892 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -205,7 +205,7 @@
 - `ComingUpRail.tsx` — Card · **ComingUpRail** · handlePress
 - `HairTypeSelector.tsx` — **HairTypeSelector**
 - `homeAreas.ts` — **areaFor** · **betweenMaleKidsSlot** · **homeAreaByKey** · **isInArea** · **milesBetween**
-- `homeSnapshot.ts` — **homeSnapshotKey** · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
+- `homeSnapshot.ts` — **homeSnapshotKey** · isRowRecord · **readHomeSnapshot** · **usableHomeSnapshot** · **writeHomeSnapshot**
 - `ListingTile.tsx` — **ListingTile**
 - `LocationModal.tsx` — LocationModal · matches
 - `MaintenancePillRail.tsx` — handlePress · **MaintenancePillRail** · Pill
@@ -823,7 +823,7 @@
 - `roundRobinMix.ts` — alternateCategories · arrange · freshFirst · **roundRobinMix**
 - `savedCarouselImageId.ts` — **savedCarouselImageId**
 - `scheduleIssues.ts` — add · durationToMinutes · emergencyIssue · **findScheduleIssues** · issue · **primaryIssue** · resolveSpan · toMinutes
-- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · fixCompassTypo · **knownPlaceTerms** · **nameMatchTier** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · plainLetters · **profileSearchText** · takePrice · **textNamesCategory** · typoOfKeyword
+- `searchQuery.ts` — **buildLocationTerms** · **categoryKeywords** · dedupeTerms · detectCategory · fixCompassTypo · **knownPlaceTerms** · **nameMatchTier** · namesKeyword · nearestPlace · **parseSearchQuery** · placeTermParts · plainLetters · **profileSearchText** · requestText · takePrice · **textNamesCategory** · **treatmentTerms** · typoOfKeyword
 - `serviceFilterMatch.ts` — **candidateServices** · **hasServiceCriteria** · **priceRangeAcrossServices** · **serviceMatchesCriteria** · **serviceRange**
 - `serviceImageDraft.ts` — **normalizeServiceImages**
 - `shuffle.ts` — **shuffle** · **shuffleWithDifferentFirst**

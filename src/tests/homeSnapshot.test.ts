@@ -27,6 +27,10 @@ function snapshot(overrides: Partial<HomeSnapshot<Card, Availability>> = {}): Ho
     recommended: [{ id: 'p1', name: 'Lash Lab' }],
     services: ['HAIR', 'NAILS'],
     availability: [['lash-lab', { availableThisWeek: true }]],
+    artistsToKnow: [{ id: 'l1', name: 'Listed Lashes' }],
+    treatmentRows: { acrylics: [{ id: 'l2', name: 'Acrylic Room' }] },
+    areaListings: { 'south-london': [{ id: 'l3', name: 'Peckham Plaits' }] },
+    homeAreaKey: 'south-london',
     ...overrides,
   };
 }
@@ -50,6 +54,15 @@ describe('Home opens on what it showed last time', () => {
     expect(usableHomeSnapshot(snapshot({ providers: [] }), 'user-1', NOW)).toBeNull();
     expect(usableHomeSnapshot(null, 'user-1', NOW)).toBeNull();
     expect(usableHomeSnapshot({ version: HOME_SNAPSHOT_VERSION, userId: 'user-1', savedAt: NOW }, 'user-1', NOW)).toBeNull();
+  });
+
+  it('ignores a copy from before the listing rows were saved, or with rows in the wrong shape', () => {
+    const { artistsToKnow: _a, treatmentRows: _t, areaListings: _l, homeAreaKey: _h, ...older } = snapshot();
+    expect(usableHomeSnapshot(older, 'user-1', NOW)).toBeNull();
+    expect(usableHomeSnapshot({ ...snapshot(), treatmentRows: [] }, 'user-1', NOW)).toBeNull();
+    expect(usableHomeSnapshot({ ...snapshot(), areaListings: { 'south-london': 'x' } }, 'user-1', NOW)).toBeNull();
+    expect(usableHomeSnapshot({ ...snapshot(), homeAreaKey: 3 }, 'user-1', NOW)).toBeNull();
+    expect(usableHomeSnapshot(snapshot({ homeAreaKey: null }), 'user-1', NOW)?.homeAreaKey).toBeNull();
   });
 
   it('keeps the providers but drops availability once it is a few hours old', () => {

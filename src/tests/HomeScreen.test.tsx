@@ -168,6 +168,21 @@ describe('HomeScreen', () => {
     getListingsNear.mockImplementation(async () => []);
   });
 
+  it('reads each area row once, not again when the client\'s own area is known', async () => {
+    const { getListingsNear } = jest.requireMock('../services/databaseService');
+    getListingsNear.mockClear();
+    const { resolveClientLocation } = jest.requireMock('../services/clientLocationService');
+    // Somewhere outside London, so the client's own area adds a row.
+    resolveClientLocation.mockResolvedValueOnce({ coords: { latitude: 53.48, longitude: -2.24 }, source: 'gps', isCoarse: false });
+    render(<HomeScreen />);
+
+    await waitFor(() => expect(resolveClientLocation).toHaveBeenCalled());
+    await waitFor(() => expect(getListingsNear.mock.calls.length).toBeGreaterThan(0));
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const latitudes = getListingsNear.mock.calls.map((call: unknown[]) => call[0]);
+    expect(new Set(latitudes).size).toBe(latitudes.length);
+  });
+
   it('holds the sections back until its reads land, instead of showing them one at a time', async () => {
     render(<HomeScreen />);
     // The provider list has landed, but the rails and ranking haven't, so
@@ -190,13 +205,17 @@ describe('HomeScreen', () => {
       expect(screen.getByLabelText('Bookings')).toBeTruthy();
     });
 
-    it('shows the next bookings and counts them on the Bookings button', () => {
+    it('shows the next bookings with the rest of Home, and counts them on the Bookings button straight away', async () => {
       mockUpcoming = [
         { id: 'b1', providerId: 'p1', providerName: 'Amara Lashes', providerImage: null, serviceName: 'Classic infill', bookingDate: '2099-01-05', bookingTime: '11:00', status: 'upcoming' },
         { id: 'b2', providerId: 'p2', providerName: 'Nails by Sian', providerImage: null, serviceName: 'BIAB', bookingDate: '2099-01-09', bookingTime: '14:30', status: 'upcoming' },
       ];
       render(<HomeScreen />);
-      expect(screen.getByText('COMING UP')).toBeTruthy();
+      // The count is in the header, which never moves, so it shows at once.
+      expect(screen.getByLabelText('Bookings, 2 coming up')).toBeTruthy();
+      // The cards wait for the rest of Home rather than pushing it down.
+      expect(screen.queryByText('COMING UP')).toBeNull();
+      await waitFor(() => expect(screen.getByText('COMING UP')).toBeTruthy(), { timeout: 4000 });
       expect(screen.getByText('Amara Lashes')).toBeTruthy();
       expect(screen.getByText('Nails by Sian')).toBeTruthy();
       expect(screen.getByText('2')).toBeTruthy();
@@ -227,6 +246,10 @@ describe('HomeScreen', () => {
         recommended: [saved],
         services: [],
         availability: [],
+        artistsToKnow: [],
+        treatmentRows: {},
+        areaListings: {},
+        homeAreaKey: null,
       });
       // The fresh list never answers, so the saved copy is the only place
       // this provider can come from.
@@ -236,6 +259,39 @@ describe('HomeScreen', () => {
 
       await waitFor(() => expect(screen.getAllByText('Saved Salon').length).toBeGreaterThan(0), { timeout: 4000 });
       expect(jest.requireMock('../services/databaseService').getProviders).toHaveBeenCalled();
+    });
+
+    it('opens with last visit\'s listing rows already in place, not popping in after', async () => {
+      mockUser = { id: 'user-1' };
+      const saved = {
+        id: 'salon-2', slug: 'saved-salon', name: 'Saved Salon', service: 'HAIR', logo: null,
+        logoFraming: null, rating: 0, priceTier: null, businessType: null, latitude: null, longitude: null,
+      };
+      const listing = { ...saved, id: 'listing-9', slug: 'listing-9', name: 'Saved Listing', isListing: true };
+      await writeHomeSnapshot({
+        version: HOME_SNAPSHOT_VERSION,
+        savedAt: Date.now(),
+        userId: 'user-1',
+        providers: [saved],
+        newProviders: [],
+        topRated: [],
+        trending: [],
+        recommended: [saved],
+        services: [],
+        availability: [],
+        artistsToKnow: [listing],
+        treatmentRows: {},
+        areaListings: {},
+        homeAreaKey: null,
+      });
+      // Nothing fresh answers, so the row can only come from the saved copy.
+      const db = jest.requireMock('../services/databaseService');
+      db.getProviders.mockImplementationOnce(() => new Promise(() => {}));
+
+      render(<HomeScreen />);
+
+      await waitFor(() => expect(screen.getByText('ARTISTS TO KNOW')).toBeTruthy(), { timeout: 4000 });
+      expect(screen.getByText('Saved Listing')).toBeTruthy();
     });
   });
 });
