@@ -2933,7 +2933,7 @@ const styles = StyleSheet.create({
   },
   tileRail: { gap: 12 },
   // Room under the wide cards for their shadow, which the rail would clip.
-  wideRail: { gap: 15, paddingTop: 2, paddingBottom: 18 },
+  wideRail: { gap: 15, paddingTop: 2, paddingBottom: 10 },
   gridCardBlur: {
     borderRadius: 14,
     height: 120,
