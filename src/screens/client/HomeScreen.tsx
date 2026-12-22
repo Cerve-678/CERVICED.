@@ -50,7 +50,7 @@ import type { PublicProviderSummary, PublicPromotionWithProvider, DiscoverServic
 import { HOME_SECTIONS } from '../../config/homeSections';
 import { logger } from '../../utils/logger';
 import { getDistanceKm, formatMiles, KM_PER_MILE } from '../../utils/distance';
-import { HOME_AREAS, areaFor, betweenMaleKidsSlot, isInArea, type HomeArea } from '../../features/home/homeAreas';
+import { HOME_AREAS, areaFor, betweenMaleKidsSlot, homeAreaByKey, isInArea, type HomeArea } from '../../features/home/homeAreas';
 import { shuffle, shuffleWithDifferentFirst } from '../../utils/shuffle';
 import { useReshuffleWhenHidden } from '../../features/home/useReshuffleWhenHidden';
 import { keepShownOrder, updateShownInPlace } from '../../utils/keepShownOrder';
@@ -160,9 +160,12 @@ const HOME_INITIAL_PROVIDER_LIMIT = 40;
 // What Home waits for before showing its sections, all together. Each read
 // used to paint as it landed, so sections appeared one above another and the
 // page jumped five or six times on the way in, which looked like Home
-// reloading. Near You and the Men's/Kids rails sit further down and keep their
-// own timing.
-const HOME_REVEAL_PARTS = ['providers', 'bookmarks', 'serviceOrder', 'recommended', 'rails', 'availability'] as const;
+// reloading. The listing rows (Artists to know, the treatment rows, the area
+// rows) and the maintenance pills joined Home later and used to land after
+// it was shown, pushing everything under them down, so they're waited for
+// too. Near You and the Men's/Kids service photos sit further down and keep
+// their own timing.
+const HOME_REVEAL_PARTS = ['providers', 'bookmarks', 'serviceOrder', 'recommended', 'rails', 'availability', 'listings', 'areas', 'maintenance'] as const;
 type HomeRevealPart = typeof HOME_REVEAL_PARTS[number];
 // Longest Home holds its skeleton for that. On a slow connection it shows
 // what it has by then and the rest arrives as before.
@@ -553,6 +556,8 @@ export default function HomeScreen() {
   // is geocoded and set here just like a GPS fix, so every downstream
   // distance/sort/radius step is the same.
   const [userCoords, setUserCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  // Whether the first location run has answered (userCoords can stay null).
+  const [locationResolved, setLocationResolved] = useState(false);
   // Set when Near You measures from a chosen place (picked here, or Your
   // area) rather than GPS — drives the "· HAGGERSTON" label suffix and lets
   // LocationModal show the current pick.
@@ -691,6 +696,15 @@ export default function HomeScreen() {
   // Flips once this launch's own reads are in, which is when Home is worth
   // saving again. Saving before that would re-stamp last visit's copy as new.
   const [freshHomeLoaded, setFreshHomeLoaded] = useState(false);
+  // The area row last visit put near the top, used until this launch's
+  // location is known so that row doesn't pop in above the rest.
+  const [snapshotHomeAreaKey, setSnapshotHomeAreaKey] = useState<string | null>(null);
+  // Until this launch's location is known, the area last visit used, so its
+  // row is already in place rather than popping in near the top.
+  const homeArea = useMemo(
+    () => (locationResolved ? areaFor(userCoords) : (snapshotHomeAreaKey ? homeAreaByKey(snapshotHomeAreaKey) ?? null : null)),
+    [locationResolved, userCoords, snapshotHomeAreaKey],
+  );
 
   useEffect(() => {
     const userId = user?.id;
@@ -706,9 +720,16 @@ export default function HomeScreen() {
       setProvidersData(previous => ({ ...previous, recommended: snapshot.recommended }));
       setRecommendedReady(true);
       setProvidersLoading(false);
+      setArtistsToKnow(snapshot.artistsToKnow);
+      setTreatmentRows({ ...EMPTY_TREATMENT_ROWS, ...snapshot.treatmentRows });
+      // An area read that already came back fresh stays.
+      setAreaListings(previous => ({ ...snapshot.areaListings, ...previous }));
+      setSnapshotHomeAreaKey(snapshot.homeAreaKey);
       markHomePart('providers');
       markHomePart('recommended');
       markHomePart('rails');
+      markHomePart('listings');
+      markHomePart('areas');
       if (snapshot.availability.length > 0) {
         snapshotAvailabilityUsedRef.current = true;
         setAvailabilityBySlug(new Map(snapshot.availability));
@@ -739,10 +760,14 @@ export default function HomeScreen() {
         // Only this launch's own answer: re-saving last visit's would make it
         // look newer than it is.
         availability: freshAvailabilityLandedRef.current ? [...availabilityBySlug.entries()] : [],
+        artistsToKnow,
+        treatmentRows,
+        areaListings,
+        homeAreaKey: homeArea?.key ?? null,
       });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [user?.id, freshHomeLoaded, liveProviders, newProviders, topRated, trending, providersData.recommended, services, availabilityBySlug]);
+  }, [user?.id, freshHomeLoaded, liveProviders, newProviders, topRated, trending, providersData.recommended, services, availabilityBySlug, artistsToKnow, treatmentRows, areaListings, homeArea]);
 
   // Per-service audience refinement (services.audiences) for the Male/Kids
   // sections — a provider whose whole business isn't registered as MALE/KIDS
@@ -879,26 +904,28 @@ export default function HomeScreen() {
         // the primary list, and keeping this group separate from service
         // discovery avoids another burst of joined services queries.
         // Artists to know is read beside the rails so it arrives with them,
-        // but kept out of railReads: it isn't in the saved snapshot, so a
-        // failed read shouldn't stop the snapshot being saved.
+        // but kept out of railReads: a listing read that fails shouldn't stop
+        // the snapshot being saved.
         const artistsRead = getFeaturedListings()
-          .then(data => { if (!railsCancelled) setArtistsToKnow(shuffle(data.map(mapListingToCard))); })
+          .then(data => { if (!railsCancelled) setArtistsToKnow(settleRail(shuffle(data.map(mapListingToCard)))); })
           .catch(error => logger.warn('[Home] artists to know could not be read', error));
         // The treatment rows (frontals, wig installs, ...) are listings too,
-        // so like Artists to know they sit outside railReads and the
-        // snapshot. A row that fails to read just doesn't show. Male and Kids
+        // so like Artists to know they sit outside railReads. A row that
+        // fails to read just doesn't show. Male and Kids
         // services get their listings the same way (owner, 2026-12-21: no
-        // artist on CERVICED offers them yet). They sit below the fold, so
-        // the rails don't wait for them: each row comes in as it lands.
-        for (const treatment of HOME_TREATMENTS) {
-          getTreatmentListings(treatment)
-            .then(data => {
-              if (railsCancelled) return;
-              const cards = shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
-              setTreatmentRows(previous => ({ ...previous, [treatment]: cards }));
-            })
-            .catch(error => logger.warn(`[Home] ${treatment} listings could not be read`, error));
-        }
+        // artist on CERVICED offers them yet). Home waits for them all
+        // ('listings') so a row doesn't land after the page is shown and push
+        // the rows under it down.
+        const treatmentReads = HOME_TREATMENTS.map(treatment => getTreatmentListings(treatment)
+          .then(data => {
+            if (railsCancelled) return;
+            const cards = shuffle(data.map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
+            setTreatmentRows(previous => ({ ...previous, [treatment]: settleRail(cards)(previous[treatment]) }));
+          })
+          .catch(error => logger.warn(`[Home] ${treatment} listings could not be read`, error)));
+        void Promise.allSettled([artistsRead, ...treatmentReads]).then(() => {
+          if (!railsCancelled) markHomePart('listings');
+        });
         const railReads = await Promise.allSettled([
           getNewProviders(15).then(data => setNewProviders(settleRail(shuffle(data.map(mapDbProvider))))),
           getTopRatedProviders(15).then(data => setTopRated(settleRail(shuffle(data.map(mapDbProvider))))),
@@ -999,6 +1026,7 @@ export default function HomeScreen() {
       // Set even when null: a re-run after Your area was cleared must not
       // leave Near You measuring from the old one.
       setUserCoords(location.coords);
+      setLocationResolved(true);
       // Only a chosen place gets labelled — that label is the whole reason
       // the client can tell "distances from Haggerston" from "distances from
       // where you are".
@@ -1250,24 +1278,36 @@ export default function HomeScreen() {
   // london, west london", "south can be under braids"). Listings on the map
   // inside each area, marked Not on CERVICED yet. The own area isn't shown
   // twice.
-  const homeArea = useMemo(() => areaFor(userCoords), [userCoords]);
   const areasToRead = useMemo<HomeArea[]>(() => {
     const fixed = HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key]);
     return homeArea && !AREA_ROW_SPOT[homeArea.key] ? [homeArea, ...fixed] : fixed;
   }, [homeArea]);
+  // Each area is read once per visit to Home. The London rows used to be
+  // read again (and reshuffled) the moment the client's own area was known.
+  const areaReadsRef = useRef(new Map<string, Promise<void>>());
+  const homeMountedRef = useRef(true);
+  useEffect(() => () => { homeMountedRef.current = false; }, []);
   useEffect(() => {
-    let cancelled = false;
     for (const area of areasToRead) {
-      getListingsNear(area.latitude, area.longitude, area.radiusMiles)
+      if (areaReadsRef.current.has(area.key)) continue;
+      areaReadsRef.current.set(area.key, getListingsNear(area.latitude, area.longitude, area.radiusMiles)
         .then(rows => {
-          if (cancelled) return;
+          if (!homeMountedRef.current) return;
           const cards = shuffle(rows.filter(row => isInArea(area, row)).map(mapListingToCard)).slice(0, TREATMENT_ROW_SIZE);
-          setAreaListings(previous => ({ ...previous, [area.key]: cards }));
+          setAreaListings(previous => ({
+            ...previous,
+            // Over last visit's copy the cards on screen keep their places.
+            [area.key]: shownFromSnapshotRef.current ? keepShownOrder(previous[area.key] ?? [], cards) : cards,
+          }));
         })
-        .catch(error => logger.warn(`[Home] ${area.key} listings could not be read`, error));
+        .catch(error => logger.warn(`[Home] ${area.key} listings could not be read`, error)));
     }
-    return () => { cancelled = true; };
-  }, [areasToRead]);
+    // Ready once the client's own area is known and every row for it is in.
+    if (!locationResolved) return;
+    void Promise.allSettled([...areaReadsRef.current.values()]).then(() => {
+      if (homeMountedRef.current) markHomePart('areas');
+    });
+  }, [areasToRead, locationResolved, markHomePart]);
   // The London rows placed at one spot; the client's own area isn't repeated.
   const renderAreaRowsAt = (spot: AreaSpot) =>
     HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key] === spot && area.key !== homeArea?.key).map(renderAreaRow);
@@ -1501,13 +1541,17 @@ export default function HomeScreen() {
   // what's next. Read the same way as the Profile tab's "N due" badge.
   const maintenanceSummary = useMaintenanceSummary(Boolean(user?.id));
   const maintenancePills = useMemo(() => maintenancePillCards(maintenanceSummary.upNext), [maintenanceSummary.upNext]);
+  useEffect(() => {
+    if (maintenanceSummary.loaded) markHomePart('maintenance');
+  }, [maintenanceSummary.loaded, markHomePart]);
   const openMaintenance = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true });
+    // Back from Maintenance comes home, where the client opened it from.
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, returnToTab: 'Home' });
   }, []);
   const openMaintenanceItem = useCallback((itemId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId });
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId, returnToTab: 'Home' });
   }, []);
 
   // In HomeScreen.tsx
@@ -1803,7 +1847,7 @@ export default function HomeScreen() {
         )}
 
         {/* Coming up: the client's next bookings, soonest first (features/home/comingUp.ts). */}
-        {!selectedService && comingUp.length > 0 && (
+        {!selectedService && homeReady && comingUp.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.comingUp')}</Text>
@@ -1831,7 +1875,7 @@ export default function HomeScreen() {
         )}
 
         {/* Maintenance: one pill per reminder, side by side (features/home/maintenancePills.ts). */}
-        {!selectedService && maintenancePills.length > 0 && (
+        {!selectedService && homeReady && maintenancePills.length > 0 && (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('maintenance.title').toUpperCase()}</Text>
@@ -2574,14 +2618,14 @@ export default function HomeScreen() {
                 Normal early slot only when relevant to this viewer — when
                 it isn't, the same section still renders, just pushed down
                 to just above Book Again (see below), never hidden outright. */}
-            {hasMaleSectionData && maleSectionRelevant && renderMaleSection()}
+            {homeReady && hasMaleSectionData && maleSectionRelevant && renderMaleSection()}
 
             {/* West London sits between Male and Kids (betweenMaleKidsSlot):
                 here when Male is early, or there's no Male section... */}
             {homeReady && westLondonBeforeEarlyKids && renderAreaRowsAt('between-male-kids')}
 
             {/* § config-driven — see src/config/homeSections.ts (id: 'kids-services') — same rule as above. */}
-            {hasKidsSectionData && kidsSectionRelevant && renderKidsSection()}
+            {homeReady && hasKidsSectionData && kidsSectionRelevant && renderKidsSection()}
 
             {/* ...here, after Kids, when Kids is early and Male is at the foot of the page. */}
             {homeReady && westLondonSlot === 'afterEarlyKids' && renderAreaRowsAt('between-male-kids')}
@@ -2641,12 +2685,12 @@ export default function HomeScreen() {
                 (so a tagged service stays discoverable to everyone), just
                 pushed to the bottom of the feed rather than sitting in the
                 early slot. */}
-            {hasMaleSectionData && !maleSectionRelevant && renderMaleSection()}
+            {homeReady && hasMaleSectionData && !maleSectionRelevant && renderMaleSection()}
             {homeReady && (westLondonSlot === 'afterLateMale' || westLondonSlot === 'beforeLateKids') && renderAreaRowsAt('between-male-kids')}
-            {hasKidsSectionData && !kidsSectionRelevant && renderKidsSection()}
+            {homeReady && hasKidsSectionData && !kidsSectionRelevant && renderKidsSection()}
 
             {/* Book Again Section - Only show if user has previous bookings */}
-            {previouslyBookedProviders.length > 0 && (
+            {homeReady && previouslyBookedProviders.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('discover.home.bookAgain')}</Text>
@@ -2702,6 +2746,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
+    // The same space every section leaves under its line (section.marginBottom),
+    // so the first title isn't pressed against the header.
+    marginBottom: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   welcomeText: {

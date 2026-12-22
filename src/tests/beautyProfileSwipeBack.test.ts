@@ -37,4 +37,18 @@ describe('Beauty Profile back-swipe', () => {
     expect(setup).toContain("onPress={() => { hapticLight(); goBack(); }}");
     expect(screen).toContain('backRef={setupBackRef}');
   });
+
+  it("goes back to Home when Maintenance was opened from Home's pills", () => {
+    // Owner, 2026-12-22: back from Maintenance landed on Beauty Profile, a tab
+    // away from where they started.
+    const home = read('screens', 'client', 'HomeScreen.tsx');
+    expect(home).toContain("navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, returnToTab: 'Home' });");
+    expect(home).toContain("navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId, returnToTab: 'Home' });");
+    // Every back (the arrow, Android back, the edge swipe) runs stepBack.
+    expect(screen).toContain('onBack={stepBack}');
+    expect(screen).toContain("if (view === 'maintenance' && returnToTab) {");
+    expect(screen).toContain('navigation.getParent()?.navigate(returnToTab);');
+    // Popped, so the Profile tab opens on its own menu next time.
+    expect(screen).toContain('setLeaving(StackActions.pop());');
+  });
 });

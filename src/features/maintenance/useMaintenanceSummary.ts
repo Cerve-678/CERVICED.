@@ -30,16 +30,18 @@ export interface MaintenanceSummary {
   asks: number;
   /** Home's pills: what needs her first, then what's next (homeMaintenanceItems). */
   upNext: PresentedItem[];
+  /** False until the first read has answered (or failed), so Home can wait for it. */
+  loaded: boolean;
 }
 
-const NOTHING: MaintenanceSummary = { due: 0, asks: 0, upNext: [] };
+const NOTHING: MaintenanceSummary = { due: 0, asks: 0, upNext: [], loaded: false };
 
 export function useMaintenanceSummary(enabled: boolean): MaintenanceSummary {
   const [summary, setSummary] = useState<MaintenanceSummary>(NOTHING);
   const lastReadAt = useRef(0);
 
   useFocusEffect(useCallback(() => {
-    if (!enabled) { setSummary(NOTHING); lastReadAt.current = 0; return; }
+    if (!enabled) { setSummary({ ...NOTHING, loaded: true }); lastReadAt.current = 0; return; }
     if (Date.now() - lastReadAt.current < REFRESH_MS) return;
     let cancelled = false;
     Promise.all([getMaintenanceItems(), getUpcomingMaintenanceCoverage()])
@@ -55,15 +57,17 @@ export function useMaintenanceSummary(enabled: boolean): MaintenanceSummary {
           due: countDueItems(items, today, coverage),
           asks: countAsks(items),
           upNext: homeMaintenanceItems(items, today, coverage),
+          loaded: true,
         });
       })
       .catch(err => {
         if (cancelled) return;
         logger.warn('[Maintenance] summary read failed:', err);
-        setSummary(NOTHING);
+        setSummary({ ...NOTHING, loaded: true });
       });
     return () => { cancelled = true; };
   }, [enabled]));
 
-  return summary;
+  // Signed out there is nothing to read: count as loaded straight away.
+  return enabled ? summary : { ...summary, loaded: true };
 }

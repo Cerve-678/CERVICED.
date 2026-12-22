@@ -13,8 +13,13 @@ import { logger } from '../../utils/logger';
  * Recommended.
  */
 
-/** Bump when the stored shape changes; older snapshots are then ignored. */
-export const HOME_SNAPSHOT_VERSION = 1;
+/**
+ * Bump when the stored shape changes; older snapshots are then ignored.
+ * 2: the listing rows (Artists to know, the treatment rows, the area rows)
+ * and the client's own area, so a return visit opens with every row in place
+ * instead of those popping in one by one over the saved page.
+ */
+export const HOME_SNAPSHOT_VERSION = 2;
 
 /** A snapshot older than this is not worth showing; Home loads as before. */
 export const HOME_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -41,6 +46,17 @@ export interface HomeSnapshot<P extends { id: string }, A> {
   services: string[];
   /** [slug, info] pairs; a Map does not survive JSON. */
   availability: [string, A][];
+  /** Listing rows: public "Not on CERVICED yet" cards, keyed by row. */
+  artistsToKnow: P[];
+  treatmentRows: Record<string, P[]>;
+  areaListings: Record<string, P[]>;
+  /** The area row Home put near the top, until this launch's location is known. */
+  homeAreaKey: string | null;
+}
+
+function isRowRecord(value: unknown): value is Record<string, unknown[]> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+    && Object.values(value).every(Array.isArray);
 }
 
 /**
@@ -61,6 +77,8 @@ export function usableHomeSnapshot<P extends { id: string }, A>(
   if (age < 0 || age > HOME_SNAPSHOT_MAX_AGE_MS) return null;
   const lists = [snapshot.providers, snapshot.newProviders, snapshot.topRated, snapshot.trending, snapshot.recommended];
   if (!lists.every(Array.isArray) || !Array.isArray(snapshot.services) || !Array.isArray(snapshot.availability)) return null;
+  if (!Array.isArray(snapshot.artistsToKnow) || !isRowRecord(snapshot.treatmentRows) || !isRowRecord(snapshot.areaListings)) return null;
+  if (snapshot.homeAreaKey !== null && typeof snapshot.homeAreaKey !== 'string') return null;
   // Nothing to show: let Home's own empty state handle it.
   if ((snapshot.providers as P[]).length === 0) return null;
   return {
