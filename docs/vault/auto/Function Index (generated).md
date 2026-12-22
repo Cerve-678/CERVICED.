@@ -5,7 +5,7 @@
 
 #generated
 
-**5978 functions** across **893 files**.
+**5978 functions** across **894 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -272,7 +272,7 @@
 - `notificationPresentation.ts` — **isCertificateNotification** · **isScheduleAutoClosedNotification** · **notificationAmount** · **notificationDayHeadings** · **notificationDayLabel** · **notificationKindLabel** · startOfDay
 - `useUnreadNotificationCount.ts` — refresh · scheduleRefresh · **useUnreadNotificationCount**
 
-### `src/features/payments/` (10)
+### `src/features/payments/` (11)
 - `bankDisputeStatus.ts` — **bankDisputeStates** · **bookingDisputeLabel** · **feeDisputeLabel** · stageOf
 - `bookingPaymentTimeline.ts` — appointmentWhen · **bookingPaymentTimeline** · dayAndTime · parseDay · **payoutNeedsAttention** · **payoutStatusLabel** · **shortDay** · **tipStatusLabel**
 - `BookingPaymentTimelineSheet.tsx` — BookingPaymentTimelineSheet · feePence · Line · money · Step · steps
@@ -282,6 +282,7 @@
 - `ProviderPayoutSummaryCard.tsx` — arrival · handlePress · money · paydays · ProviderPayoutSummaryCard
 - `ProviderStripePayments.tsx` — balances · cancelRefundBooking · chargeableByBooking · chooseInterval · chooseSchedule · date · EmptyState · feesByBooking · feesToCharge · handleRefunded · load · loadMore · money · Notice · openStripe · openTimeline · PaymentAction · PaymentRow · pick · ProviderStripePayments · refundable · ScheduleOption · tipGroups
 - `savedCards.ts` — **formatSavedCardExpiry** · **savedCardBadge** · **savedCardBrandName** · **savedCardExpiryLabel** · **savedCardExpiryState**
+- `stripeReturnMessage.ts` — **stripeReturnMessage**
 - `tipsByBooking.ts` — **groupTipsByBooking**
 
 ### `src/features/provider-bookings/` (3)
@@ -725,7 +726,7 @@
 - `bookings.ts` — **addMyExternalBooking** · getBookedConversationUserIds · **getBookingById** · **getBookingUserId** · **getBookingWithAddOnsById** · **getGroupBookingSiblings** · **getMyBookings** · **getMyBookingsWithClient** · **getMyBookingsWithProvider** · **getMyClientsSeenBefore** · **getMyExternalBooking** · **getMyExternalBookings** · **getMyLatestCompletedBooking** · **getMyProviderWrappedBookings** · **getMyUpcomingBookedSpans** · **getMyWrappedBookings** · **getOlderBookings** · **getOlderProviderBookings** · **getProviderBookings** · **getProviderBookingsByDate** · **getProviderBookingsByDateRange** · **getProviderConversations** · **getProviderEnquirySummary** · **getProviderIdByDisplayName** · **getProviderRecentBookings** · **getProviderUnreadConversationCount** · **getProviderUpcomingBookings** · **getUserConversations** · **isSlotTaken** · **mapExternalBookingRow** · **providerHasBookingsToDo** · **removeMyExternalBooking** · **subscribeToProviderBookingChanges** · **subscribeToProviderBookingDetailChanges** · **subscribeToUserConversationChanges**
 - `checkout.ts` — **cancelOwnBooking** · **disputeNoShow** · **getProviderCheckoutMetadata** · **getProviderDepositPoliciesByDisplayNames** · **markProviderNoShow** · **providerCancelGroupBooking** · **providerCancelOwnBooking** · **updateBookingStatus** · **updateGroupBookingStatus**
 - `clientContacts.ts` — **addClientContact** · bookedEmails · **getUnbookedContacts** · **removeClientContact**
-- `discovery.ts` — **discoverBusinesses** · **recordDiscoveryAction** · **searchMenuMatches**
+- `discovery.ts` — **discoverBusinesses** · **recordDiscoveryAction**
 - `edgeFunctions.ts` — **acceptCheckoutFees** · answers · **askToMoveManagedBooking** · bookingFeeAction · calls · **cancelBookingFeeRequest** · **cancelManagedBooking** · **chargeBookingFee** · **confirmBookingFeePayment** · **createCheckoutPaymentIntent** · day · **declineManagedBookingTimes** · **disputeBookingFee** · **extractProviderProfileFromUrl** · **finalizeCheckoutPaymentIntent** · **findUkAddressSuggestions** · **getBookingFeeCharges** · **getBookingFeeTerms** · **getCheckoutFees** · **getCheckoutHoldPlan** · **getCheckoutOutcome** · **getFeeChargeCandidates** · **getManagedBooking** · **getMyBookingLateCancelFee** · **getMyRequestCardHolds** · **invokeBeccaAi** · **invokeSendAccountEmail** · **invokeSendSupportRequest** · **keepDisputedBookingFee** · manageBookingCall · mapBookingFeeTerms · **pickManagedBookingTime** · **refundBookingFee** · **reportContent** · **requestCardHoldStep** · **resolveUkAddress** · response · **revokeAppleSignIn** · **sendManagedBookingCode** · **sendManagedBookingForm** · **startBookingFeePayment**
 - `eventPlans.ts` — **getEventPlanDetails** · **getMyEventPlans**
 - `forms.ts` — **createIntakeForm** · **deleteLibraryForm** · **getBeforeBookingForms** · **getBookingIdsWithLibraryForm** · **getIntakeFormById** · **getIntakeFormsByBooking** · **getMyProviderIntakeForms** · **getMyProviderTermsText** · **getPendingIntakeFormsForMe** · **getProviderFormLibrary** · **getProviderTerms** · getSentFormsOnBookings · **hasMyProviderTermsForm** · mapLibraryForm · notifyClientIntakeFormSent · **saveBeforeBookingAnswers** · **saveFormToLibrary** · **saveMyProviderTermsText** · **sendLibraryFormToBookings** · **sendLibraryFormToClient** · **submitIntakeFormAnswers** · **updateLibraryForm**

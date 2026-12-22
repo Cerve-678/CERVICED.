@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import type { StripeConnectReturn } from '../../utils/stripeConnectReturn';
+import { stripeReturnMessage } from './stripeReturnMessage';
 import { PaymentRequestError } from '../../utils/paymentRequestError';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -66,6 +67,11 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
   const opening = useRef(false);
   const handledReturn = useRef<StripeConnectReturn | undefined>(undefined);
   const loadSequence = useRef(0);
+  // Set when the provider comes back from Stripe's setup pages: the next fresh
+  // account status read pops up what Stripe said. Whichever load lands last
+  // answers it, since the app coming to the front reloads at the same moment.
+  const announceReturn = useRef(false);
+  const { showAlert, DialogHost } = useAppDialog();
   const load = useCallback(async () => {
     const sequence = ++loadSequence.current;
     await Promise.allSettled([
@@ -79,7 +85,10 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
         if (sequence !== loadSequence.current) return;
         setAccount(status); setError('');
       }).catch(() => {
-        if (sequence === loadSequence.current) setError(tr('providerBusiness.stripe.err.account'));
+        if (sequence !== loadSequence.current) return;
+        // The page's own error notice says it failed; no pop-up on top.
+        announceReturn.current = false;
+        setError(tr('providerBusiness.stripe.err.account'));
       }),
       getProviderPayouts().then(rows => {
         if (sequence !== loadSequence.current) return;
@@ -155,12 +164,25 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
   useEffect(() => {
     if (!stripeReturn || handledReturn.current === stripeReturn) return;
     handledReturn.current = stripeReturn;
-    // Fetch authoritative status; a browser return alone does not mean approval.
-    void load();
     // An expired hosted link must be replaced when Stripe redirects back.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (stripeReturn.result === 'refresh') void openStripe('onboard');
+    if (stripeReturn.result === 'refresh') {
+      void load();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void openStripe('onboard');
+      return;
+    }
+    // Fetch authoritative status; a browser return alone does not mean
+    // approval. The pop-up below says what Stripe answered.
+    announceReturn.current = true;
+    void load();
   }, [stripeReturn, load, openStripe]);
+  useEffect(() => {
+    if (!account || !announceReturn.current) return;
+    announceReturn.current = false;
+    const { title, message } = stripeReturnMessage(account);
+    // Centred on screen, not a bottom sheet (owner, 2026-12-22).
+    showAlert(title, message, 'center');
+  }, [account, showAlert]);
   const chooseSchedule = async (choice: PayoutScheduleChoice) => {
     if (scheduleSaving) return;
     void Haptics.selectionAsync().catch(() => {});
@@ -191,7 +213,6 @@ export default function ProviderStripePayments({ stripeReturn, setup, children }
   // Same full-or-partial refund sheet as the booking detail screen; the
   // confirmation goes through the in-app dialog, never a native alert.
   const [refundRow, setRefundRow] = useState<ProviderPayout | null>(null);
-  const { showAlert, DialogHost } = useAppDialog();
   // The same "Cancel appointment too" the booking detail offers, for a booking
   // that's still upcoming or pending, and it cancels what the detail would:
   // just this service while multi-service booking is off (each service of an

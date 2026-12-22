@@ -269,3 +269,24 @@ test('Processing has an "i" that explains it', async () => {
   fireEvent.press(ui.getByRole('button', { name: 'What processing means' }));
   expect(ui.getByText(/hold the payment until 24 hours after the appointment ends/)).toBeTruthy();
 });
+
+test('coming back from Stripe pops up what Stripe says, once', async () => {
+  (getConnectStatus as jest.Mock).mockResolvedValue({ connected: true, payoutsEnabled: true, detailsSubmitted: true, bankAccount: { bankName: 'Monzo', last4: '4821' } });
+  const ui = render(<ProviderStripePayments stripeReturn={{ result: 'return', receivedAt: 1 }} />);
+  await waitFor(() => expect(ui.getByText("You're set up to get paid!")).toBeTruthy());
+  expect(ui.getByText(/Payouts go to Monzo ending 4821\./)).toBeTruthy();
+});
+
+test('no pop-up when the account status cannot be read after coming back', async () => {
+  (getConnectStatus as jest.Mock).mockRejectedValue(new Error('down'));
+  const ui = render(<ProviderStripePayments stripeReturn={{ result: 'return', receivedAt: 2 }} />);
+  await waitFor(() => expect(getConnectStatus).toHaveBeenCalled());
+  await waitFor(() => expect(ui.queryByText("You're set up to get paid!")).toBeNull());
+  expect(ui.queryByText("Setup isn't finished yet")).toBeNull();
+});
+
+test('no pop-up on an ordinary visit to Payments', async () => {
+  const ui = render(<ProviderStripePayments />);
+  await waitFor(() => expect(ui.getByText('Your payout account is connected')).toBeTruthy());
+  expect(ui.queryByText("You're set up to get paid!")).toBeNull();
+});
