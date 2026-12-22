@@ -108,7 +108,7 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
   },
   {
     id: 'treatment-rows',
-    title: 'FRONTALS / WIG INSTALLS / KNOTLESS / NATURAL HAIR / LIP FILLERS / ACRYLICS / LASH EXTENSIONS / MICROBLADING',
+    title: 'FRONTALS & WIG INSTALLS / BRAIDS / NATURAL HAIR / LIP FILLERS / ACRYLICS / LASH EXTENSIONS / MICROBLADING',
     // One row per treatment: directory listings whose menu offers it, each
     // marked "Not on CERVICED yet" (owner's picks, 2026-12-21). See
     // HomeScreen.tsx's HOME_TREATMENT_ROWS; a row with nothing in it hides.

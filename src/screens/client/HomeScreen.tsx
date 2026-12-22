@@ -208,16 +208,16 @@ const DEFAULT_NEARBY_RADIUS_MILES = 10;
 // plain one. Ranking is a local read, normally done well inside this.
 const RECOMMENDED_RANK_WAIT_MS = 400;
 
-/** Home's treatment rows, in the order they show (owner's picks, 2026-12-21). */
-const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0] }[] = [
-  { treatment: 'frontals', titleKey: 'discover.home.frontals' },
-  { treatment: 'wigInstalls', titleKey: 'discover.home.wigInstalls' },
-  { treatment: 'knotless', titleKey: 'discover.home.knotless' },
-  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair' },
-  { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers' },
-  { treatment: 'acrylics', titleKey: 'discover.home.acrylics' },
-  { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions' },
-  { treatment: 'microblading', titleKey: 'discover.home.microblading' },
+/** Home's treatment rows, in the order they show (owner's picks, 2026-12-21).
+ *  Acrylics and Microblading use the rectangle cards, the rest the round ones. */
+const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parameters<typeof tr>[0]; card: 'round' | 'rectangle' }[] = [
+  { treatment: 'frontalsAndWigs', titleKey: 'discover.home.frontalsAndWigs', card: 'round' },
+  { treatment: 'braids', titleKey: 'discover.home.braids', card: 'round' },
+  { treatment: 'naturalHair', titleKey: 'discover.home.naturalHair', card: 'round' },
+  { treatment: 'lipFillers', titleKey: 'discover.home.lipFillers', card: 'round' },
+  { treatment: 'acrylics', titleKey: 'discover.home.acrylics', card: 'rectangle' },
+  { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions', card: 'round' },
+  { treatment: 'microblading', titleKey: 'discover.home.microblading', card: 'rectangle' },
 ];
 /** Every treatment Home reads: the rows above, plus the listings that fill
  *  Male services (loc maintenance) and Kids services. */
@@ -2149,7 +2149,11 @@ export default function HomeScreen() {
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { color: P.text }]}>{tr(row.titleKey)}</Text>
                 </View>
-                <RoundProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+                {row.card === 'rectangle' ? (
+                  <ProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} cardStyle={styles.brandCard} blurStyle={styles.brandCardBlur} logoSlot="small" />
+                ) : (
+                  <RoundProviderRail providers={treatmentRows[row.treatment]} keyPrefix={row.treatment} onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} sub={P.sub} />
+                )}
               </View>
             ))}
 

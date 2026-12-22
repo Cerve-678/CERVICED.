@@ -810,7 +810,7 @@ export async function getFeaturedListings(
  * fills Kids services.
  */
 export type HomeTreatment =
-  | "frontals" | "wigInstalls" | "knotless" | "naturalHair" | "lipFillers" | "acrylics"
+  | "frontalsAndWigs" | "braids" | "naturalHair" | "lipFillers" | "acrylics"
   | "lashExtensions" | "microblading" | "locMaintenance" | "kids";
 
 /**
@@ -819,11 +819,13 @@ export type HomeTreatment =
  * must start a word in a service's name or section).
  */
 const HOME_TREATMENT_PHRASES: Record<HomeTreatment, string[][]> = {
-  frontals: [["frontal"]],
+  // One row (owner, 2026-12-21: "merge frontals and wig installs").
+  frontalsAndWigs: [["frontal"], ["wig", "install"]],
   lipFillers: [["lip", "filler"]],
   acrylics: [["acrylic"]],
-  wigInstalls: [["wig", "install"]],
-  knotless: [["knotless"]],
+  // Every kind of braid, knotless included (owner, 2026-12-22: "knotless
+  // should be braids").
+  braids: [["braid"], ["knotless"], ["cornrow"]],
   naturalHair: [["natural", "hair"]],
   lashExtensions: [["lash", "extension"], ["eyelash", "extension"]],
   microblading: [["microblad"]],
