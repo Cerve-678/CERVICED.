@@ -11,6 +11,8 @@
 --            GlamByDebs (SE15 map point, 20th monthly 18:00)
 --            Paula Made Me (Central London -> Farringdon, EC1M point)
 --            leoaestheticltd (20th monthly 20:00, SE15)
+--            bellekorrs (BK monogram logo)
+--            fkbeatss (hours, 15th monthly 18:00)
 -- Everything comes from each business's own booking page. Map points are the
 -- middle of the postcode district, never the full postcode. Left out on
 -- purpose: makeup and wig classes, GlambyT's two "more information" entries,
@@ -188,4 +190,43 @@ SELECT p.id, ARRAY[]::text[], '20th monthly 20:00', NULL, 'SE15' FROM public.pro
 WHERE p.id='e14ab6ab-9c2b-4c39-8777-ec2ee1c5f846' AND p.is_claimed=false AND p.is_active AND p.source='scraped'
 ON CONFLICT (provider_id) DO NOTHING;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM public.listing_details WHERE provider_id='e14ab6ab-9c2b-4c39-8777-ec2ee1c5f846' AND slot_release='20th monthly 20:00' AND postcode_district='SE15') THEN RAISE EXCEPTION 'GUARD'; END IF; END $$;
+COMMIT;
+
+-- ------------------------------------------------------------
+-- bellekorrs (BK / BELLE KORRS logo) and fkbeatss (hours, slot rule)
+-- ------------------------------------------------------------
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '90s';
+
+-- 2. blanks filled on listings already in the app; nothing there is replaced
+UPDATE public.providers p
+SET instagram = COALESCE(p.instagram, v.instagram), business_type = COALESCE(p.business_type, v.business_type),
+    logo_url = COALESCE(p.logo_url, v.logo_url)
+FROM (VALUES
+('ac403934-809b-4d79-b010-32a17dcb25a9',NULL,NULL,'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/ac403934-809b-4d79-b010-32a17dcb25a9/directory/20261222-deb5fff477db.jpeg')
+) AS v(id, instagram, business_type, logo_url)
+WHERE p.id = v.id::uuid AND p.is_claimed = FALSE AND p.is_active = TRUE AND p.source = 'scraped'
+  AND ((p.instagram IS NULL AND v.instagram IS NOT NULL) OR (p.business_type IS NULL AND v.business_type IS NOT NULL)
+       OR (p.logo_url IS NULL AND v.logo_url IS NOT NULL));
+
+-- 4. stop, and undo all of it, if any logo hasn't been uploaded
+DO $$
+DECLARE missing int;
+BEGIN
+  SELECT count(*) INTO missing FROM public.providers p
+  WHERE p.logo_url LIKE 'https://ztrfpfvvejzaysrelmfm.supabase.co/storage/v1/object/public/provider-logos/%/directory/20261222-%'
+    AND NOT EXISTS (SELECT 1 FROM storage.objects o WHERE o.bucket_id = 'provider-logos' AND o.name = substr(p.logo_url, 82));
+  IF missing > 0 THEN RAISE EXCEPTION '% logos are not uploaded yet', missing; END IF;
+END $$;
+
+
+-- fkbeatss: hours and "slots are released on the 15th of every month @6pm", from the pictures on their booking page
+INSERT INTO public.listing_details (provider_id, opening_hours, slot_release, hair_types, postcode_district)
+SELECT p.id, ARRAY['Tue–Thu 12pm–6pm','Fri–Sat 9am–8pm','Sun 10am–3pm','Mon closed'], '15th monthly 18:00', NULL, NULL FROM public.providers p
+WHERE p.id='a6542959-53f5-4109-b147-9f018fce138a' AND p.is_claimed=false AND p.is_active AND p.source='scraped' ON CONFLICT (provider_id) DO NOTHING;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.listing_details WHERE provider_id='a6542959-53f5-4109-b147-9f018fce138a' AND slot_release='15th monthly 18:00')
+  OR NOT EXISTS (SELECT 1 FROM public.providers WHERE id='ac403934-809b-4d79-b010-32a17dcb25a9' AND logo_url IS NOT NULL) THEN RAISE EXCEPTION 'GUARD'; END IF;
+END $$;
 COMMIT;
