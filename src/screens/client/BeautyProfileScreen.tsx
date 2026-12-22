@@ -10,7 +10,7 @@
 import React, { useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator, PanResponder } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { useFocusEffect, usePreventRemove, type NavigationAction } from '@react-navigation/native';
+import { StackActions, useFocusEffect, usePreventRemove, type NavigationAction } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useTranslation } from '../../i18n';
@@ -365,6 +365,17 @@ export default function BeautyProfileScreen({ navigation, route }: ProfileScreen
   const stepBack = () => {
     if (view === 'setup') { setupBackRef.current?.(); return; }
     if (selectedCategory !== null) { closeCategory(); return; }
+    // Opened from another tab (Home's maintenance pills): back goes to that
+    // tab, where the client came from. Beauty Profile is then popped, through
+    // `leaving` so the prevention below lets it go, so the Profile tab opens
+    // on its own menu next time rather than on this page.
+    const returnToTab = route.params?.returnToTab;
+    if (view === 'maintenance' && returnToTab) {
+      navigation.getParent()?.navigate(returnToTab);
+      setView('landing');
+      if (navigation.getState().index > 0) setLeaving(StackActions.pop());
+      return;
+    }
     if (view === 'profile' && editing) handleCancel();
     setFromLanding(false);
     setView('landing');
@@ -466,7 +477,7 @@ export default function BeautyProfileScreen({ navigation, route }: ProfileScreen
           state={maintenance}
           focusItemId={focusItemId}
           busyItemId={rebookingId}
-          onBack={() => setView('landing')}
+          onBack={stepBack}
           onItemAction={(item, action) => { void handleItemAction(item, action); }}
           onOpenSetup={() => openSetup(1)}
           pickedCount={pickedCount}

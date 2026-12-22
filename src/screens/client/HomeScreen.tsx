@@ -1503,11 +1503,12 @@ export default function HomeScreen() {
   const maintenancePills = useMemo(() => maintenancePillCards(maintenanceSummary.upNext), [maintenanceSummary.upNext]);
   const openMaintenance = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true });
+    // Back from Maintenance comes home, where the client opened it from.
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, returnToTab: 'Home' });
   }, []);
   const openMaintenanceItem = useCallback((itemId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId });
+    navigateNested('Profile', 'BeautyProfile', { openMaintenance: true, focusItemId: itemId, returnToTab: 'Home' });
   }, []);
 
   // In HomeScreen.tsx
