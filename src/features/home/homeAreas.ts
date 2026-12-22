@@ -53,3 +53,28 @@ export function isInArea(area: HomeArea, point: { latitude: number | null; longi
   if (point.latitude == null || point.longitude == null) return false;
   return milesBetween(area, { latitude: point.latitude, longitude: point.longitude }) <= area.radiusMiles;
 }
+
+/**
+ * Where Home puts the row that sits between Male services and Kids services
+ * (owner, 2026-12-22: West London "in between kids and male"). Each of those
+ * two sections is in the early slot when it suits the viewer and at the foot
+ * of the page when it doesn't, so they can land far apart. The row goes
+ * straight after whichever of the two comes first, which keeps it between
+ * them in every order:
+ * - 'afterEarlyMale': after Male in the early slot (and before Kids if that's early too)
+ * - 'afterEarlyKids': after Kids in the early slot, when Male is at the foot
+ * - 'beforeEarlyKids': just before Kids in the early slot, when there's no Male section
+ * - 'afterLateMale': after Male at the foot (and before Kids there)
+ * - 'beforeLateKids': just before Kids at the foot, when there's no Male section
+ * - 'early': in the early slot on its own, with neither section on the page
+ */
+export type BetweenMaleKidsSlot =
+  | 'afterEarlyMale' | 'afterEarlyKids' | 'beforeEarlyKids' | 'afterLateMale' | 'beforeLateKids' | 'early';
+
+export function betweenMaleKidsSlot(male: { shown: boolean; early: boolean }, kids: { shown: boolean; early: boolean }): BetweenMaleKidsSlot {
+  if (male.shown && male.early) return 'afterEarlyMale';
+  if (kids.shown && kids.early) return male.shown ? 'afterEarlyKids' : 'beforeEarlyKids';
+  if (male.shown) return 'afterLateMale';
+  if (kids.shown) return 'beforeLateKids';
+  return 'early';
+}
