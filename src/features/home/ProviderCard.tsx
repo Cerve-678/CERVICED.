@@ -15,7 +15,7 @@ interface ProviderCardProps {
   /** Which of the provider's framed card shapes this card is: the small
    *  (brandCardBlur) or large (providerBlur) Home card. Cards of any other
    *  shape fill and centre the logo. */
-  logoSlot?: LogoCardSlot;
+  logoSlot?: LogoCardSlot | undefined;
   /** The line under the name, in place of the service ("Not on CERVICED yet"
    *  on a listing). */
   subLine?: string | undefined;
@@ -28,41 +28,55 @@ interface ProviderCardProps {
 /** Compact provider card used by every Home discovery section. */
 export const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, style, blurStyle, logoSlot, subLine, wholeLogo }) => {
   const { palette: P } = useTheme();
-  // The framing a provider set for this card shape in Info Reg. Without it
-  // the logo fills the card, exactly as before framing existed.
-  const framed = logoSlot && provider.logo?.uri && provider.logoFraming?.[logoSlot];
   return (
     <TouchableOpacity style={style} onPress={onPress} activeOpacity={0.75}>
-      <View style={[blurStyle, { backgroundColor: P.card, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
-        {framed ? (
-          <FramedLogo
-            uri={provider.logo.uri}
-            framing={provider.logoFraming}
-            slot={logoSlot}
-            style={{ borderRadius: LOGO_CARD_SIZES[logoSlot].radius }}
-          />
-        ) : provider.logo && wholeLogo ? (
-          <>
-            <Image source={provider.logo} style={styles.providerImage} contentFit="cover" blurRadius={18} transition={0} />
-            <Image source={provider.logo} style={styles.providerImage} contentFit="contain" transition={0} />
-          </>
-        ) : provider.logo ? <Image source={provider.logo} style={styles.providerImage} contentFit="cover" transition={0} /> : (
-          <View style={[styles.placeholderCard, { backgroundColor: P.surface }]}><Text style={[styles.placeholderText, { color: P.sub }]}>{provider.service}</Text></View>
-        )}
-        {/* Faces of people you follow who've been here (renders nothing otherwise). */}
-        <CircleStack
-          providerId={provider.id}
-          providerName={provider.name}
-          cardWidth={logoSlot ? LOGO_CARD_SIZES[logoSlot].width : undefined}
-          style={styles.circle}
-        />
-      </View>
+      <ProviderLogoField provider={provider} blurStyle={blurStyle} logoSlot={logoSlot} wholeLogo={wholeLogo} />
       <Text style={[styles.providerCardName, { color: P.text }]} numberOfLines={1}>{provider.name}</Text>
       <Text style={[styles.providerCardSub, { color: P.sub }]} numberOfLines={1}>{subLine ?? provider.service}</Text>
     </TouchableOpacity>
   );
 });
 ProviderCard.displayName = 'ProviderCard';
+
+/** A Home card's picture: the provider's logo in the framing they set for
+ *  this card shape, with the faces of people you follow who've been there.
+ *  Shared by ProviderCard and Top rated's WideProviderCard. */
+export const ProviderLogoField = memo<Pick<ProviderCardProps, 'provider' | 'blurStyle' | 'logoSlot' | 'wholeLogo'> & {
+  /** Square corners on the logo, for a field that sits on top of a card body. */
+  square?: boolean;
+}>(({ provider, blurStyle, logoSlot, wholeLogo, square }) => {
+  const { palette: P } = useTheme();
+  // The framing a provider set for this card shape in Info Reg. Without it
+  // the logo fills the card, exactly as before framing existed.
+  const framed = logoSlot && provider.logo?.uri && provider.logoFraming?.[logoSlot];
+  return (
+    <View style={[blurStyle, { backgroundColor: P.card, borderColor: P.border, borderWidth: StyleSheet.hairlineWidth }]}>
+      {framed ? (
+        <FramedLogo
+          uri={provider.logo.uri}
+          framing={provider.logoFraming}
+          slot={logoSlot}
+          style={{ borderRadius: square ? 0 : LOGO_CARD_SIZES[logoSlot].radius }}
+        />
+      ) : provider.logo && wholeLogo ? (
+        <>
+          <Image source={provider.logo} style={styles.providerImage} contentFit="cover" blurRadius={18} transition={0} />
+          <Image source={provider.logo} style={styles.providerImage} contentFit="contain" transition={0} />
+        </>
+      ) : provider.logo ? <Image source={provider.logo} style={styles.providerImage} contentFit="cover" transition={0} /> : (
+        <View style={[styles.placeholderCard, { backgroundColor: P.surface }]}><Text style={[styles.placeholderText, { color: P.sub }]}>{provider.service}</Text></View>
+      )}
+      {/* Faces of people you follow who've been here (renders nothing otherwise). */}
+      <CircleStack
+        providerId={provider.id}
+        providerName={provider.name}
+        cardWidth={logoSlot ? LOGO_CARD_SIZES[logoSlot].width : undefined}
+        style={styles.circle}
+      />
+    </View>
+  );
+});
+ProviderLogoField.displayName = 'ProviderLogoField';
 
 const styles = StyleSheet.create({
   // The parent card owns the clipping radius (12 for compact, 16 for large).

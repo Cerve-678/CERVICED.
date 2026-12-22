@@ -2,7 +2,7 @@
 // Phase 5.3 — Config-driven home section definitions.
 // Currently used for showWhen guards; full data-driven rendering is a future pass.
 
-export type CardStyle = 'brand' | 'provider' | 'round' | 'offer';
+export type CardStyle = 'brand' | 'provider' | 'round' | 'wide' | 'offer';
 
 export interface HomeSectionConfig {
   id:            string;
@@ -67,7 +67,9 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     id: 'top-rated',
     title: 'TOP RATED',
     dataKey: 'topRated',
-    cardStyle: 'provider',
+    // Wide cards: logo on top, name, rating and area under it (owner,
+    // 2026-12-22). See src/features/home/WideProviderCard.tsx.
+    cardStyle: 'wide',
     showWhen: (_u, data) => (data.topRated?.length ?? 0) > 0,
   },
   {
