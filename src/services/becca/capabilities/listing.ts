@@ -256,7 +256,7 @@ export function listingAnswer(
   const menuLine = l.menu
     ? ` Their booking page lists **${l.menu.services.length}** service${l.menu.services.length === 1 ? "" : "s"}${span ? `, ${span.includes("–") ? span.replace("–", " to ") : span}` : ""}.`
     : "";
-  const words = about ? ` In their words: “${shortAbout(about)}”` : "";
+  const words = about ? ` About them: “${shortAbout(about)}”` : "";
   return {
     text: `${name} isn't on CERVICED yet.${where}${menuLine}${words} ${book}`,
     card: { title, meta: summary, rows },
