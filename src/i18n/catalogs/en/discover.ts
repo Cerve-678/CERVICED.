@@ -353,7 +353,7 @@ export const discover = {
   'discover.profile.claimIt': 'Is this your business? Claim it',
   'discover.listingPage.theirMenu': 'Their menu',
   'discover.listingPage.whatTheyDo': 'What they do',
-  'discover.listingPage.inTheirWords': 'In their words',
+  'discover.listingPage.about': 'About',
   'discover.listingPage.openingHours': 'Opening hours',
   'discover.listingPage.where': 'Where',
   'discover.listingPage.slotsOpen': 'When slots open',
