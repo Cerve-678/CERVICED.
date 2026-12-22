@@ -133,6 +133,8 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.home.popularKids": "POPULARNE USŁUGI DLA DZIECI",
   "discover.home.viewLess": "POKAŻ MNIEJ <",
   "discover.home.viewAll": "ZOBACZ WSZYSTKO >",
+  "discover.home.seeMore": "ZOBACZ WIĘCEJ >",
+  "discover.home.seeLess": "ZOBACZ MNIEJ <",
   "discover.home.welcome": "Znajdź następną wizytę",
   "discover.home.searchA11y": "Szukaj specjalistów",
   "discover.home.notificationsA11y": "Powiadomienia",
