@@ -130,7 +130,7 @@ export const discover: AreaCatalog<typeof en> = {
   "discover.home.viewLess": "VOIR MOINS <",
   "discover.home.viewAll": "TOUT VOIR >",
   "discover.home.seeMore": "VOIR PLUS >",
-  "discover.home.seeLess": "VOIR MOINS <",
+  "discover.home.areaProviders": "PROFESSIONNELS À {area}",
   "discover.home.welcome": "Trouvez votre prochain rendez-vous",
   "discover.home.searchA11y": "Rechercher des professionnels",
   "discover.home.notificationsA11y": "Notifications",

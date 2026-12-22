@@ -1,8 +1,14 @@
-import { HOME_AREAS, areaFor, isInArea } from '../features/home/homeAreas';
+import { HOME_AREAS, areaFor, homeAreaByKey, isInArea } from '../features/home/homeAreas';
 
 const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 
 describe('home areas', () => {
+  it('finds the area a row hands to Search by its key, and nothing for an unknown one', () => {
+    expect(homeAreaByKey('east-london')?.name).toBe('East London');
+    expect(homeAreaByKey('atlantis')).toBeNull();
+    expect(homeAreaByKey(undefined)).toBeNull();
+  });
+
   it.each([
     ['Stratford', at(51.5416, -0.0033), 'east-london'],
     ['Walthamstow', at(51.5839, -0.0200), 'east-london'],

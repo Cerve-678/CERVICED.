@@ -9,22 +9,29 @@ import { getDistanceKm, KM_PER_MILE } from '../../utils/distance';
  */
 export interface HomeArea {
   key: string;
-  /** Shown as the row's title. Place names, so not translated. */
+  /** Shown in the row's title ("EAST LONDON PROVIDERS"). Place names, so not translated. */
   title: string;
+  /** The same place as Search's filter chip reads it. */
+  name: string;
   latitude: number;
   longitude: number;
   radiusMiles: number;
 }
 
 export const HOME_AREAS: readonly HomeArea[] = [
-  { key: 'central-london', title: 'CENTRAL LONDON', latitude: 51.513, longitude: -0.125, radiusMiles: 2.5 },
-  { key: 'east-london', title: 'EAST LONDON', latitude: 51.545, longitude: 0.02, radiusMiles: 5 },
-  { key: 'north-london', title: 'NORTH LONDON', latitude: 51.59, longitude: -0.11, radiusMiles: 5 },
-  { key: 'south-london', title: 'SOUTH LONDON', latitude: 51.445, longitude: -0.1, radiusMiles: 5.5 },
-  { key: 'west-london', title: 'WEST LONDON', latitude: 51.51, longitude: -0.29, radiusMiles: 5 },
-  { key: 'manchester', title: 'MANCHESTER', latitude: 53.48, longitude: -2.24, radiusMiles: 8 },
-  { key: 'birmingham', title: 'BIRMINGHAM', latitude: 52.48, longitude: -1.89, radiusMiles: 8 },
+  { key: 'central-london', title: 'CENTRAL LONDON', name: 'Central London', latitude: 51.513, longitude: -0.125, radiusMiles: 2.5 },
+  { key: 'east-london', title: 'EAST LONDON', name: 'East London', latitude: 51.545, longitude: 0.02, radiusMiles: 5 },
+  { key: 'north-london', title: 'NORTH LONDON', name: 'North London', latitude: 51.59, longitude: -0.11, radiusMiles: 5 },
+  { key: 'south-london', title: 'SOUTH LONDON', name: 'South London', latitude: 51.445, longitude: -0.1, radiusMiles: 5.5 },
+  { key: 'west-london', title: 'WEST LONDON', name: 'West London', latitude: 51.51, longitude: -0.29, radiusMiles: 5 },
+  { key: 'manchester', title: 'MANCHESTER', name: 'Manchester', latitude: 53.48, longitude: -2.24, radiusMiles: 8 },
+  { key: 'birmingham', title: 'BIRMINGHAM', name: 'Birmingham', latitude: 52.48, longitude: -1.89, radiusMiles: 8 },
 ];
+
+/** The area a Home row's See more hands to Search, by its key. */
+export function homeAreaByKey(key: string | undefined): HomeArea | null {
+  return key ? HOME_AREAS.find(area => area.key === key) ?? null : null;
+}
 
 export function milesBetween(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
   return getDistanceKm(a.latitude, a.longitude, b.latitude, b.longitude) / KM_PER_MILE;

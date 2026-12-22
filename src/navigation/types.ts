@@ -39,7 +39,7 @@ export type HomeStackParamList = {
     providerName: string;
     promptMode?: 'enquiry' | 'conversation';
   };
-  Search: { initialQuery?: string; category?: string; morph?: boolean };
+  Search: { initialQuery?: string; category?: string; morph?: boolean; area?: string };
   Bookings:
     | {
         openBookingId?: string;
@@ -72,7 +72,7 @@ export type ExploreStackParamList = {
     providerName: string;
     promptMode?: 'enquiry' | 'conversation';
   };
-  Search: { initialQuery?: string; category?: string; morph?: boolean };
+  Search: { initialQuery?: string; category?: string; morph?: boolean; area?: string };
   BookmarkedProviders: undefined;
   CartMain: undefined;
 };
