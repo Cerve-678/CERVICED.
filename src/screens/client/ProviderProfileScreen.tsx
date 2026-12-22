@@ -178,6 +178,9 @@ const sidePanelWidth = (screenWidth: number) => screenWidth * 0.85;
 // Hero → content transition: the logo/name/rating/slots float directly over the photo;
 // the content sheet starts right after them, rising over the photo with a rounded lip.
 const SHEET_LIP_RADIUS = 36;
+/** The bookmark on a "Not on CERVICED yet" listing's header once it's saved:
+ *  rose pink (the owner's pick, 2026-12-22), the same in light and dark. */
+const LISTING_BOOKMARK_SAVED = '#E9799F';
 /** The native stack's bar under the status bar, where the back, bookmark and share buttons sit. */
 const NAV_BAR_HEIGHT = Platform.OS === "ios" ? 44 : 56;
 
@@ -2235,27 +2238,27 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
         headerTintColor: listingInk,
         headerBackButtonDisplayMode: 'minimal',
         headerTitle: "",
+        // The button alone, with no row margin around it, so it sits in the
+        // middle of the header's own round cell. Saved, it turns rose pink.
         headerRight: () => (canBookmarkHere ? (
-          <View style={styles.navHeaderActions}>
-            <TouchableOpacity
-              style={[
-                styles.headerActionButton,
-                providerIsBookmarked && styles.headerActionButtonActive,
-              ]}
-              onPress={handleBookmarkToggle}
-              activeOpacity={0.7}
-              disabled={isBookmarkLoading}
-              accessibilityLabel={
-                providerIsBookmarked ? tr('discover.profile.removeBookmarkA11y') : tr('discover.profile.bookmarkA11y')
-              }
-              accessibilityRole="button"
-            >
-              <BookmarkIcon
-                size={18}
-                color={providerIsBookmarked ? appPalette.accent : listingInk}
-              />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={[
+              styles.headerActionButton,
+              providerIsBookmarked && styles.headerActionButtonActive,
+            ]}
+            onPress={handleBookmarkToggle}
+            activeOpacity={0.7}
+            disabled={isBookmarkLoading}
+            accessibilityLabel={
+              providerIsBookmarked ? tr('discover.profile.removeBookmarkA11y') : tr('discover.profile.bookmarkA11y')
+            }
+            accessibilityRole="button"
+          >
+            <BookmarkIcon
+              size={18}
+              color={providerIsBookmarked ? LISTING_BOOKMARK_SAVED : listingInk}
+            />
+          </TouchableOpacity>
         ) : null),
         headerBackground: () => null,
       });
@@ -2362,7 +2365,6 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     asOwnPreview,
     unclaimedProvider,
     appPalette.text,
-    appPalette.accent,
   ]);
   const handleScroll = useCallback(
     (event: any) => {
