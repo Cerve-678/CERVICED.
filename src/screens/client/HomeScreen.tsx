@@ -219,13 +219,15 @@ const HOME_TREATMENT_ROWS: readonly { treatment: HomeTreatment; titleKey: Parame
   { treatment: 'lashExtensions', titleKey: 'discover.home.lashExtensions', card: 'round' },
   { treatment: 'microblading', titleKey: 'discover.home.microblading', card: 'rectangle' },
 ];
-/** Which treatment row each London area row follows (owner, 2026-12-22:
- *  South under Braids; the rest spread through the run). */
-const AREA_ROW_AFTER: Readonly<Record<string, HomeTreatment>> = {
-  'east-london': 'frontalsAndWigs',
+/** Where each London area row sits, spread down the whole page rather than
+ *  in one run (owner, 2026-12-22: South under Braids, the rest apart). A
+ *  treatment key puts it after that treatment row. */
+type AreaSpot = HomeTreatment | 'after-new' | 'after-recently-viewed';
+const AREA_ROW_SPOT: Readonly<Record<string, AreaSpot>> = {
+  'east-london': 'after-new',
   'south-london': 'braids',
-  'north-london': 'lipFillers',
-  'west-london': 'lashExtensions',
+  'north-london': 'microblading',
+  'west-london': 'after-recently-viewed',
 };
 /** Every treatment Home reads: the rows above, plus the listings that fill
  *  Male services (loc maintenance) and Kids services. */
@@ -1101,8 +1103,8 @@ export default function HomeScreen() {
   // twice.
   const homeArea = useMemo(() => areaFor(userCoords), [userCoords]);
   const areasToRead = useMemo<HomeArea[]>(() => {
-    const fixed = HOME_AREAS.filter(area => AREA_ROW_AFTER[area.key]);
-    return homeArea && !AREA_ROW_AFTER[homeArea.key] ? [homeArea, ...fixed] : fixed;
+    const fixed = HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key]);
+    return homeArea && !AREA_ROW_SPOT[homeArea.key] ? [homeArea, ...fixed] : fixed;
   }, [homeArea]);
   useEffect(() => {
     let cancelled = false;
@@ -1117,6 +1119,9 @@ export default function HomeScreen() {
     }
     return () => { cancelled = true; };
   }, [areasToRead]);
+  // The London rows placed at one spot; the client's own area isn't repeated.
+  const renderAreaRowsAt = (spot: AreaSpot) =>
+    HOME_AREAS.filter(area => AREA_ROW_SPOT[area.key] === spot && area.key !== homeArea?.key).map(renderAreaRow);
   const renderAreaRow = (area: HomeArea) => {
     const cards = areaListings[area.key] ?? [];
     if (cards.length === 0) return null;
@@ -2150,6 +2155,8 @@ export default function HomeScreen() {
               </View>
             )}
 
+            {homeReady && renderAreaRowsAt('after-new')}
+
             {/* § config-driven — see src/config/homeSections.ts (id: 'top-rated') */}
             {/* TOP RATED */}
             {homeReady && topRated.length > 0 && (
@@ -2177,7 +2184,7 @@ export default function HomeScreen() {
                 )}
               </View>
               )}
-              {HOME_AREAS.filter(area => AREA_ROW_AFTER[area.key] === row.treatment && area.key !== homeArea?.key).map(renderAreaRow)}
+              {renderAreaRowsAt(row.treatment)}
               </React.Fragment>
             ))}
 
@@ -2191,6 +2198,8 @@ export default function HomeScreen() {
                 <RoundProviderRail providers={recentlyViewed} keyPrefix="recent" onProviderPress={navigateToProvider} surface={P.surface} border={P.border} text={P.text} />
               </View>
             )}
+
+            {homeReady && renderAreaRowsAt('after-recently-viewed')}
 
             {/* AVAILABLE THIS WEEK — directly under Recently viewed */}
             {homeReady && availableThisWeekProviders.length > 0 && (

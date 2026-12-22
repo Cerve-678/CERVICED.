@@ -44,8 +44,8 @@ export const HOME_SECTIONS: HomeSectionConfig[] = [
     title: 'EAST LONDON / NORTH LONDON / ... (the client\'s own area, plus the four London ones)',
     // Listings on the map inside the area the client is in (owner,
     // 2026-12-21), near the top; East, South, North and West London also
-    // show to everyone among the treatment rows (2026-12-22, see
-    // HomeScreen.tsx's AREA_ROW_AFTER). See src/features/home/homeAreas.ts.
+    // show to everyone, spread down the page (2026-12-22, see
+    // HomeScreen.tsx's AREA_ROW_SPOT). See src/features/home/homeAreas.ts.
     dataKey: 'areaListings',
     cardStyle: 'round',
   },
