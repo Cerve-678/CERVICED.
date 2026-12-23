@@ -159,7 +159,7 @@ const FIGURE_WIDTH = 128;
 const FIGURE_SHARE = 0.42;
 
 /** How wide the cut-out stands: its own shape at the top's height, at most
- *  42% of the width and never narrower than the arch. */
+ *  42% of the width and never narrower than 128. */
 export function billboardFigureWidth(width: number, aspect: number | null): number {
   const most = Math.max(FIGURE_WIDTH, Math.round(width * FIGURE_SHARE));
   if (!aspect || aspect <= 0) return most;
@@ -173,7 +173,6 @@ export function BillboardHero({
   accent,
   page,
   cutoutUri,
-  portraitUri,
   releaseDay,
   tick,
   details,
@@ -185,10 +184,10 @@ export function BillboardHero({
   accent: string;
   /** The page's colour, which the strips are made from. */
   page: string;
-  /** Their cut-out (a PNG with see-through parts), which stands through both strips. */
+  /** Their cut-out (a PNG with see-through parts), which stands through both
+   *  strips. Without one the name has the top to itself: their photo is
+   *  already beside Meet your artist (owner, 2026-12-23). */
   cutoutUri: string | null | undefined;
-  /** With no cut-out, their photo stands in an arch in its place. */
-  portraitUri: string | null | undefined;
   /** The day of the month their next month's times open, if they release monthly. */
   releaseDay: number | null | undefined;
   tick: React.ReactNode;
@@ -202,18 +201,17 @@ export function BillboardHero({
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const cutout = glazeCutout(cutoutUri);
-  const figureUri = cutout ?? portraitUri ?? null;
   // The cut-out's own shape, once it has loaded, so it stands as big as it can.
   const [aspect, setAspect] = useState<number | null>(null);
-  const figureWidth = cutout ? billboardFigureWidth(width, aspect) : FIGURE_WIDTH;
-  // The words keep clear of the figure on the right.
-  const besideFigure = figureUri ? figureWidth - 4 : 0;
+  const figureWidth = billboardFigureWidth(width, aspect);
+  // The words keep clear of the cut-out on the right.
+  const besideFigure = cutout ? figureWidth - 4 : 0;
   const nameWords = letterName(name.trim(), "upper", nameCase);
   const nameWidth = Math.max(0, width - 28 - besideFigure);
   const nameSize = billboardNameSize(nameWords, nameWidth);
   const subtitle = billboardSubtitle(kicker, location);
   const strip = billboardStripWords(releaseDay);
-  const stripText = [styles.stripText, { color: colours.onBand }, figureUri && { marginRight: besideFigure }];
+  const stripText = [styles.stripText, { color: colours.onBand }, cutout && { marginRight: besideFigure }];
   return (
     <View style={[styles.wrap, { backgroundColor: colours.ground }]} onLayout={onLayout}>
       <View style={[styles.banner, { backgroundColor: colours.field }]}>
@@ -248,13 +246,13 @@ export function BillboardHero({
             </Text>
           ) : null}
         </View>
-        {figureUri ? (
+        {cutout ? (
           <Image
-            source={{ uri: figureUri }}
-            style={cutout ? [styles.figure, { width: figureWidth }] : [styles.figureArch, { backgroundColor: colours.slot }]}
-            onLoad={e => { if (cutout) setAspect(e.source.height > 0 ? e.source.width / e.source.height : null); }}
-            contentFit={cutout ? "contain" : "cover"}
-            contentPosition={cutout ? "bottom" : "center"}
+            source={{ uri: cutout }}
+            style={[styles.figure, { width: figureWidth }]}
+            onLoad={e => setAspect(e.source.height > 0 ? e.source.width / e.source.height : null)}
+            contentFit="contain"
+            contentPosition="bottom"
             transition={0}
             accessible
             accessibilityRole="image"
@@ -566,17 +564,6 @@ const styles = StyleSheet.create({
   name: { fontFamily: BILLBOARD_HEAVY, textAlign: "center" },
   subtitle: { fontFamily: BILLBOARD_PLAIN, fontSize: 14, lineHeight: 19, letterSpacing: 0.2, textAlign: "center", marginTop: 8 },
   figure: { position: "absolute", right: 0, top: 0, bottom: 0, width: FIGURE_WIDTH },
-  figureArch: {
-    position: "absolute",
-    right: 10,
-    top: STRIP_HEIGHT + 24,
-    bottom: STRIP_HEIGHT + 24,
-    width: FIGURE_WIDTH - 12,
-    borderTopLeftRadius: (FIGURE_WIDTH - 12) / 2,
-    borderTopRightRadius: (FIGURE_WIDTH - 12) / 2,
-    borderBottomLeftRadius: 14,
-    borderBottomRightRadius: 14,
-  },
   details: { paddingHorizontal: 20, paddingTop: 14 },
   titleStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 22 },
   titleOverline: { fontFamily: BILLBOARD_PLAIN, fontSize: 17, lineHeight: 22, letterSpacing: 0.6, textAlign: "center", marginBottom: 2 },
