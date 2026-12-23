@@ -408,6 +408,7 @@ function ProviderPageServicesInner({
     SV,
     serviceInk,
     adaptiveAccentColor,
+    accentFill,
     cardBg,
     cardBlurIntensity,
     cardBlurTint,
@@ -511,14 +512,14 @@ function ProviderPageServicesInner({
   // photo big and centred; the square Book at the top right.
   const serviceBillboard = pageStyle.serviceLayout === "billboardList";
   const zineStickerButtons = pageStyle.buttonShape === "zineSticker";
-  const zine = serviceZine || zineStickerButtons ? zineColours(adaptiveAccentColor, OP.bg) : null;
+  const zine = serviceZine || zineStickerButtons ? zineColours(accentFill, OP.bg) : null;
   const afterglowPillButtons = pageStyle.buttonShape === "afterglowPill";
   const afterglow = serviceAfterglow || afterglowPillButtons ? afterglowColours(adaptiveAccentColor, OP.bg) : null;
   // Zebra: outlined rows on paper, no photo, the name in heavy capitals over
   // its length and price, an arrow at the end.
   const serviceZebra = pageStyle.serviceLayout === "zebraRows";
   // Billboard: the menu's categories as ink pills two across.
-  const billboard = pageStyle.billboardPage ? billboardColours(adaptiveAccentColor, OP.bg) : null;
+  const billboard = pageStyle.billboardPage ? billboardColours(accentFill, OP.bg) : null;
   const zebraArrowButtons = pageStyle.buttonShape === "zebraArrow";
   const afterDarkLineButtons = pageStyle.buttonShape === "afterDarkLine";
   // Blur: rows over a fine rule, the name heavy with its price on the right.
@@ -651,7 +652,7 @@ function ProviderPageServicesInner({
   // Mosaic: a small square outline in the ink, BOOK in heavy spaced capitals.
   const mosaicBoxButtons = pageStyle.buttonShape === "mosaicBox";
   const cocoaTabButtons = pageStyle.buttonShape === "cocoaTab";
-  const bento = bentoColours(adaptiveAccentColor, OP.bg);
+  const bento = bentoColours(accentFill, OP.bg);
   // Haze: a thin full pill in the page's ink, the word in small spaced capitals.
   const hazePillButtons = pageStyle.buttonShape === "hazePill";
   const capsuleServices = pageStyle.cards === "capsule";
@@ -726,7 +727,8 @@ function ProviderPageServicesInner({
   const flush = framesOwnSections(pageStyle) || serviceParlour ? styles.railFlush : null;
   const { width: screenWidth } = useWindowDimensions();
   const narrowRows = screenWidth < NARROW_SCREEN && !serviceStacked && !serviceZigzag && !serviceCocoa && !serviceColumns && !serviceGlaze;
-  const pillInk = onAccentInk(adaptiveAccentColor).text;
+  // Words on a shape filled with their colour, which is filled as picked.
+  const pillInk = onAccentInk(accentFill).text;
   // The width the cards actually get: inside the list's side padding.
   const cardsWidth = listWidth > 0 ? listWidth - (serviceArc ? ARC_LIST_SIDE_PADDING : SERVICE_LIST_SIDE_PADDING) * 2 : 0;
   // Backdrop's cards are wider than half, so the next one peeks in from the edge.
@@ -1009,7 +1011,7 @@ function ProviderPageServicesInner({
                     <Text style={[styles.bentoNumber, { color: bento.title }]}>{`${serviceIndex + 1}/`}</Text>
                   ) : null}
                   {servicePills ? (
-                    <View style={[styles.servicePill, { backgroundColor: adaptiveAccentColor }]}>
+                    <View style={[styles.servicePill, { backgroundColor: accentFill }]}>
                       <Text style={[styles.servicePillText, { color: pillInk }]}>{service.name.toUpperCase()}</Text>
                     </View>
                   ) : serviceCapsNames ? (
@@ -1216,15 +1218,15 @@ function ProviderPageServicesInner({
                               styles.selectCheckbox,
                               { borderColor: fullyBooked ? TV.border : adaptiveAccentColor },
                               isSelected && {
-                                backgroundColor: adaptiveAccentColor,
-                                borderColor: adaptiveAccentColor,
+                                backgroundColor: accentFill,
+                                borderColor: accentFill,
                               },
                               fullyBooked && { opacity: 0.4 },
                             ]}
                             activeOpacity={0.8}
                           >
                             {isSelected && (
-                              <Ionicons name="checkmark" size={16} color={onAccentInk(adaptiveAccentColor).text} />
+                              <Ionicons name="checkmark" size={16} color={pillInk} />
                             )}
                           </TouchableOpacity>
                           {isSelected && hasAddOns && (
@@ -1253,7 +1255,7 @@ function ProviderPageServicesInner({
                             backgroundColor:
                               fullyBooked
                                 ? withAlpha(TV.sub, 0.18)
-                                : adaptiveAccentColor,
+                                : accentFill,
                           },
                           textLinkButtons && styles.textLinkButton,
                           outlineButtons && [styles.outlineButton, { borderColor: fullyBooked ? TV.border : TV.text }],
@@ -1301,7 +1303,7 @@ function ProviderPageServicesInner({
                             squareButtons && styles.squareButtonText,
                             fullyBooked
                               ? { color: TV.sub, fontSize: 10 }
-                              : { color: onAccentInk(adaptiveAccentColor).text },
+                              : { color: pillInk },
                             // After the colour above: a text link is the accent, or grey when full.
                             textLinkButtons && [styles.textLinkButtonText, { color: fullyBooked ? TV.sub : adaptiveAccentColor }],
                             serviceBoard && !fullyBooked && { color: boardBook },
@@ -1343,7 +1345,7 @@ function ProviderPageServicesInner({
                     ];
                     // Make-your-own colours on a page with no content card: Book is the
                     // accent, whatever the style drew it in (colourParts).
-                    const roleBook = roleCard && !fullyBooked ? bookByRole(styleBookButton, adaptiveAccentColor, fill ?? OP.bg) : null;
+                    const roleBook = roleCard && !fullyBooked ? bookByRole(styleBookButton, accentFill, fill ?? OP.bg) : null;
                     return (
                       <TouchableOpacity
                         disabled={fullyBooked && !ownerPreview}
@@ -1407,7 +1409,7 @@ function ProviderPageServicesInner({
                     if (wEntry?.status === "notified") {
                       return (
                         <TouchableOpacity
-                          style={[styles.waitlistChip, { borderColor: adaptiveAccentColor, backgroundColor: adaptiveAccentColor }]}
+                          style={[styles.waitlistChip, { borderColor: accentFill, backgroundColor: accentFill }]}
                           onPress={() => {
                             runAction(() => onOpenHeldPlace(wEntry));
                           }}
@@ -1415,8 +1417,8 @@ function ProviderPageServicesInner({
                           accessibilityRole="button"
                           accessibilityLabel={tr('discover.page.aSlotIsHeldForYou')}
                         >
-                          <Text style={[styles.waitlistChipText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('discover.page.heldForYou')}</Text>
-                          <Ionicons name="chevron-forward" size={11} color={onAccentInk(adaptiveAccentColor).text} />
+                          <Text style={[styles.waitlistChipText, { color: pillInk }]}>{tr('discover.page.heldForYou')}</Text>
+                          <Ionicons name="chevron-forward" size={11} color={pillInk} />
                         </TouchableOpacity>
                       );
                     }
@@ -1606,7 +1608,7 @@ function ProviderPageServicesInner({
             onSelectCategory(category);
           }}
           kicker={provider.displayName.toUpperCase()}
-          colours={maisonColours(adaptiveAccentColor, OP.bg)}
+          colours={maisonColours(accentFill, OP.bg)}
           fontKey={pageStyle.titleFontKey}
         />
       ) : billboard && categoryNames.length > 0 ? (
@@ -1627,14 +1629,14 @@ function ProviderPageServicesInner({
               cardBg={
                 tonal
                   ? selectedCategory === category ? tonal.ink : "transparent"
-                  : selectedCategory === category ? sheetAccent : chipBg
+                  : selectedCategory === category ? accentFill : chipBg
               }
               blurIntensity={cardBlurIntensity}
               blurTint={cardBlurTint}
               borderColor={
                 tonal ? tonal.ink : selectedCategory === category ? "transparent" : SV.border
               }
-              textColor={tonal ? (selectedCategory === category ? tonal.card : tonal.ink) : selectedCategory === category ? onAccentInk(sheetAccent).text : SV.text}
+              textColor={tonal ? (selectedCategory === category ? tonal.card : tonal.ink) : selectedCategory === category ? pillInk : SV.text}
               square={squareCards}
             />
           )}

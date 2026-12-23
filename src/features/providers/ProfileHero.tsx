@@ -259,6 +259,10 @@ export interface ProfileHeroLayoutProps {
   cutoutUri?: string | null | undefined;
   /** The theme accent: Editorial's full stop, Heritage's script, Duet's film strip. */
   accent: string;
+  /** Their colour exactly as picked, for a shape filled with it (Raw's BOOK,
+   *  Groovy's badge, Block's box, Boutique's top, Bento's and Zine's Book);
+   *  `accent` can be lifted to read on the page. Missing: `accent`. */
+  accentFill?: string;
   /** Up to two of their portfolio photos (Editorial's back card, Duet's film strip). */
   photoUris?: readonly string[];
   /** Each of those photos' own portfolio caption, in the same order ("" when it has none): Moodboard's prints. */
@@ -359,6 +363,7 @@ function ProfileHeroLayoutBody({
   portraitUri,
   cutoutUri = null,
   accent,
+  accentFill,
   photoUris,
   photoCaptions,
   rating,
@@ -395,6 +400,9 @@ function ProfileHeroLayoutBody({
   // and on any solid top it is moved until it reads there (a brown accent on
   // a red top, 2026-12-04).
   const heroAccent = accentOnHero(accent, heroColour, sheetColour ?? cardColour, heroIsDark);
+  // A shape filled with their colour is filled with it as picked; its words
+  // take whichever ink reads on it.
+  const fill = accentFill ?? accent;
   // Chrome, Chrome Doll, Velvet and Artist make their own neon, metal or
   // glow from the accent's hue and shade it themselves (Artist on its own
   // dark veil, not the top colour), so they keep the plain lift: moved all
@@ -712,14 +720,14 @@ function ProfileHeroLayoutBody({
             )}
             {onBookNow ? (
               <TouchableOpacity
-                style={[layout.rawCell, layout.rawCellLast, { backgroundColor: accent }]}
+                style={[layout.rawCell, layout.rawCellLast, { backgroundColor: fill }]}
                 onPress={onBookNow}
                 accessibilityRole="button"
                 accessibilityLabel={tr('maintenance.countdown.bookNow')}
                 activeOpacity={0.85}
               >
-                <Text style={[layout.rawBig, { color: isDarkColor(accent) ? "#FFFFFF" : "#141113" }]}>BOOK</Text>
-                <Text style={[layout.rawMono, { color: isDarkColor(accent) ? "rgba(255,255,255,0.8)" : "rgba(20,17,19,0.7)" }]}>SERVICES ↓</Text>
+                <Text style={[layout.rawBig, { color: isDarkColor(fill) ? "#FFFFFF" : "#141113" }]}>BOOK</Text>
+                <Text style={[layout.rawMono, { color: isDarkColor(fill) ? "rgba(255,255,255,0.8)" : "rgba(20,17,19,0.7)" }]}>SERVICES ↓</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -1221,7 +1229,7 @@ function ProfileHeroLayoutBody({
     case "groovy": {
       // Groovy: a sticker sheet. The logo as a round sticker, their rating as a
       // starburst, the name on a tilted pill with a hard shadow, and tag stickers.
-      const badgeInk = isDarkColor(accent) ? "#FFFFFF" : "#1E2A4A";
+      const badgeInk = isDarkColor(fill) ? "#FFFFFF" : "#1E2A4A";
       return (
         <View style={layout.groovyWrap}>
           <View style={layout.groovyTopRow}>
@@ -1230,7 +1238,7 @@ function ProfileHeroLayoutBody({
           </View>
           <View style={layout.groovyBadgeWrap} accessible accessibilityRole="header" accessibilityLabel={name}>
             <View style={[layout.groovyBadgeShadow, { backgroundColor: heroText }]} pointerEvents="none" />
-            <View style={[layout.groovyBadge, { backgroundColor: accent, borderColor: heroText }]}>
+            <View style={[layout.groovyBadge, { backgroundColor: fill, borderColor: heroText }]}>
               <Text
                 style={[
                   layout.groovyBadgeName,
@@ -1327,7 +1335,7 @@ function ProfileHeroLayoutBody({
       // Snapshot: three of their photos edge to edge, then the name huge in
       // condensed caps on a block of the accent, the logo beside it, then the
       // area and what they do as square tags.
-      const blockInk = isDarkColor(accent) ? "#FFFFFF" : "#111111";
+      const blockInk = isDarkColor(fill) ? "#FFFFFF" : "#111111";
       const tags = kicker.split("·").map(part => part.trim()).filter(Boolean);
       return (
         <View style={layout.blockWrap}>
@@ -1340,7 +1348,7 @@ function ProfileHeroLayoutBody({
               </View>
             ))}
           </View>
-          <View style={[layout.blockBox, { backgroundColor: accent }]}>
+          <View style={[layout.blockBox, { backgroundColor: fill }]}>
             <View style={layout.blockNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.blockName, { color: blockInk }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {cased(name, "upper")}
@@ -1484,7 +1492,7 @@ function ProfileHeroLayoutBody({
           name={name}
           location={location}
           kicker={kicker}
-          accent={accent}
+          accent={fill}
           cardColour={cardColour}
           renderLogo={renderLogo}
           details={details}
@@ -2020,7 +2028,7 @@ function ProfileHeroLayoutBody({
           name={name}
           kicker={kicker}
           location={location}
-          accent={accent}
+          accent={fill}
           page={sheetColour ?? cardColour}
           photoUri={photoUris?.[0]}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
@@ -2075,7 +2083,7 @@ function ProfileHeroLayoutBody({
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
-          accent={accent}
+          accent={fill}
           page={sheetColour ?? cardColour}
           cutoutUri={cutoutUri}
           photoUri={photoUris?.[0]}
@@ -2314,7 +2322,7 @@ function ProfileHeroLayoutBody({
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
-          accent={accent}
+          accent={fill}
           heroText={heroText}
           heroSub={heroSub}
           photoUris={photoUris ?? []}
@@ -2335,7 +2343,7 @@ function ProfileHeroLayoutBody({
           heroText={heroText}
           kicker={kicker}
           location={location}
-          accent={accent}
+          accent={fill}
           photoUri={photoUris?.[0]}
           onOpenPhoto={onOpenHeroPhoto ? () => onOpenHeroPhoto(0) : undefined}
           tabs={sectionTabs}
@@ -2480,10 +2488,10 @@ function ProfileHeroLayoutBody({
       // Riviera: a block of their colour from the very top, what they do in
       // small caps, the name huge in Fraunces' soft black italic, and the logo
       // sitting over the block's lower corner. The details follow under it.
-      const blockInk = isDarkColor(accent) ? "#FFFFFF" : "#1A1512";
+      const blockInk = isDarkColor(fill) ? "#FFFFFF" : "#1A1512";
       return (
         <View style={layout.colourBlockWrap}>
-          <View style={[layout.colourBlock, { backgroundColor: accent }]}>
+          <View style={[layout.colourBlock, { backgroundColor: fill }]}>
             {kicker ? <Text style={[layout.colourBlockKicker, { color: withAlpha(blockInk, 0.85) }]} numberOfLines={2}>{kicker}</Text> : null}
             <View style={layout.colourBlockNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.colourBlockName, { color: blockInk }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>

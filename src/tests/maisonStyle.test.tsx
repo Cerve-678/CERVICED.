@@ -63,10 +63,10 @@ describe('Maison (owner, 2026-12-11, after the kabelluxehair.co shop pages)', ()
     expect(new Set(order).size).toBe(order.length);
   });
 
-  it('keeps its buttons, band and foot readable on a pale page and a dark one', () => {
+  it('keeps its buttons, band and foot readable on a pale page and a dark one, the buttons in their colour as picked', () => {
     for (const [accent, page] of [['#8E5D66', '#F2F0EC'], ['#8E5D66', '#141210'], ['#9E9E9E', '#FFFFFF'], ['#F1E7DA', '#F5F0EA']]) {
       const colours = maisonColours(accent!, page!);
-      expect(contrastRatio(colours.button, page!)).toBeGreaterThanOrEqual(3);
+      expect(colours.button).toBe(accent);
       expect(contrastRatio(colours.buttonInk, colours.button)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(colours.footInk.text, colours.foot)).toBeGreaterThanOrEqual(4.5);
       expect(colours.box).not.toBe(page);

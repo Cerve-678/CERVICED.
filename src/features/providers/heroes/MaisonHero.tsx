@@ -92,13 +92,15 @@ function inkOn(colour: string): { text: string; sub: string } {
 /**
  * Maison's colours from the provider's accent and page. The reference's
  * buttons are a deep warm ink on its stone page; here they're the provider's
- * colour, moved until it stands out from the page at 3:1. The boxes are a
+ * colour exactly as picked, their words in the ink that reads on it (they
+ * used to be moved until they stood out from the page, so a black accent on
+ * a dark page came out grey: owner, 2026-12-23). The boxes are a
  * small step from the page; the foot is near black on a pale page and a step
  * darker than a dark one.
  */
 export function maisonColours(accent: string, page: string): MaisonColours {
   const dark = isDarkColor(page);
-  const button = accentOnSheet(accent, page, 3);
+  const button = /^#[0-9a-f]{6}$/i.test(accent) ? accent : accentOnSheet(accent, page, 3);
   const pageInk = dark ? "#EFEAE3" : PAPER_INK;
   const foot = dark ? blend(page, "#000000", 0.55) : blend(accent, PAPER_INK, 0.88);
   return {

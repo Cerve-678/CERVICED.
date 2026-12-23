@@ -98,7 +98,13 @@ describe('Branding preview', () => {
     expect(StyleSheet.flatten(screen.getByText('About').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Services').props['style']).color).toBe('#F2EDEA');
     expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).color).toBe('#F2EDEA');
-    expect(StyleSheet.flatten(screen.getByText('Book').props['style']).color).not.toBe('#FFFFFF');
+    // Book is filled with their black exactly as picked, its word in white on
+    // it (owner, 2026-12-23: a black accent must not come out grey).
+    const book = screen.getAllByText('Book')[0]!;
+    expect(StyleSheet.flatten(book.props['style']).color).toBe('#FFFFFF');
+    let button = book.parent;
+    while (button && !StyleSheet.flatten(button.props['style'])?.backgroundColor) button = button.parent;
+    expect(StyleSheet.flatten(button?.props['style']).backgroundColor).toBe('#000000');
   });
 
   it('keeps Soft Focus deposit tiles and their labels visible with all black branding', () => {

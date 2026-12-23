@@ -61,9 +61,16 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
       expect(contrastRatio(colours.onBand, colours.band)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(colours.body, colours.card)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(colours.onPill, colours.pill)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(colours.pill, colours.ground)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(colours.ink, colours.card)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('fills the pills, circles and Stay connected card with their colour exactly as picked, even when it barely shows on the page', () => {
+    // Owner, 2026-12-23: black on a wine page came out grey.
+    const wine = billboardColours('#000000', '#5E0921');
+    expect(wine.pill).toBe('#000000');
+    expect(wine.onPill).toBe('#FFFFFF');
+    expect(billboardColours('#F7E7A1', '#FFFFFF').pill).toBe('#F7E7A1');
   });
 
   it('sizes the name so its longest word fits whole in the wide capitals, never past 58 or under 16', () => {
