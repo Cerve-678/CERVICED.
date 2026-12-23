@@ -85,7 +85,7 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     const { getByText, getByLabelText, queryByText } = render(
       <BillboardHero
         name="Glam by Nia" kicker="Makeup artist" location="Hackney, London" accent="#2B2A28" page="#F1F0EC"
-        cutoutUri="https://example.com/nia.png" portraitUri={null} releaseDay={15}
+        cutoutUri="https://example.com/nia.png" releaseDay={15}
         tick={null} details={null} pickedNameStyle={null}
       />,
     );
@@ -98,16 +98,18 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(queryByText('BOOK NOW')).toBeNull();
   });
 
-  it('stands their photo in an arch when there is no cut-out', () => {
-    const { getByLabelText } = render(
+  it('gives the name the top to itself without a cut-out, never their photo (it is beside Meet your artist)', () => {
+    const { queryByLabelText } = render(
       <BillboardHero
         name="Nia" kicker="" location="" accent="#2B2A28" page="#F1F0EC"
-        cutoutUri="https://example.com/nia.jpg" portraitUri="https://example.com/portrait.jpg" releaseDay={null}
+        cutoutUri="https://example.com/nia.jpg" releaseDay={null}
         tick={null} details={null} pickedNameStyle={null}
       />,
     );
-    const photo = StyleSheet.flatten(getByLabelText('Photo of Nia').props['style']);
-    expect(photo.borderTopLeftRadius).toBe(58);
+    expect(queryByLabelText('Photo of Nia')).toBeNull();
+    const hero = readFileSync(join(__dirname, '../features/providers/ProfileHero.tsx'), 'utf8');
+    const billboard = hero.slice(hero.indexOf('<BillboardHero'), hero.indexOf('/>', hero.indexOf('<BillboardHero')));
+    expect(billboard).not.toContain('portraitUri');
   });
 
   it('puts "ALL ABOUT MY" over the policies\' title only, and keeps a renamed section\'s own name', () => {
@@ -200,7 +202,7 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(billboardFigureWidth(390, 1547 / 1600)).toBe(164);
     // A tall one stands at the top's full height, as wide as that makes it.
     expect(billboardFigureWidth(390, 0.5)).toBe(131);
-    // Never narrower than the arch, and before it loads it takes its whole room.
+    // Never narrower than 128, and before it loads it takes its whole room.
     expect(billboardFigureWidth(390, 0.2)).toBe(128);
     expect(billboardFigureWidth(390, null)).toBe(164);
   });

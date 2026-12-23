@@ -417,7 +417,7 @@ export type PageHero =
   | 'reelTop' // WELCOME TO, the first word of the name huge in script with a paper plane, the rest in heavy capitals, Based in, and a film strip of two photos down the right edge (Reel)
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
-  | 'parlourTop' // the head of the page's one fine-edged panel: a small round photo of them, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
   | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)

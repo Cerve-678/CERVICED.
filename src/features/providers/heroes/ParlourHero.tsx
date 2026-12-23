@@ -9,8 +9,8 @@
 // The whole page is one fine-edged panel on their colour (barePage, flag
 // `parlourPage`): the top draws the panel's head and the sheet its sides and
 // foot, in the same fill, so the two read as one. The top (hero
-// 'parlourTop'): a small round photo of them (their logo when there isn't
-// one), the name in tall light capitals, what they do and where in italic,
+// 'parlourTop'): their logo (never their photo, which is already beside
+// the About: owner, 2026-12-23), the name in tall light capitals, what they do and where in italic,
 // and a flat Book now the panel's width. Sections are split by a hairline,
 // each under the same capitals (heading 'parlourCaps'). Services
 // (serviceLayout 'parlourRadios') are rows beside a drawn round button like a
@@ -20,7 +20,6 @@
 
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
-import { Image } from "expo-image";
 import { type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
@@ -158,7 +157,6 @@ export function ParlourHero({
   location,
   accent,
   page,
-  portraitUri,
   logo,
   onBookNow,
   tick,
@@ -170,8 +168,6 @@ export function ParlourHero({
   location: string;
   accent: string;
   page: string;
-  /** "A photo of you"; their logo stands in without one. */
-  portraitUri?: string | null | undefined;
   logo: React.ReactNode;
   /** Left out where nothing can be booked here (a link-only page). */
   onBookNow?: (() => void) | undefined;
@@ -190,15 +186,7 @@ export function ParlourHero({
   return (
     <View onLayout={onLayout} style={styles.wrap}>
       <View style={[styles.head, { backgroundColor: colours.panelFill, borderColor: colours.edge }]}>
-        {portraitUri ? (
-          <Image
-            source={{ uri: portraitUri }}
-            style={[styles.portrait, { borderColor: colours.edge }]}
-            contentFit="cover"
-            transition={0}
-            accessibilityLabel={name}
-          />
-        ) : <View style={styles.logo}>{logo}</View>}
+        <View style={styles.logo}>{logo}</View>
         <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
           {lines.map(line => (
             <Text key={line} style={[styles.caps, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }]} numberOfLines={1}>{line}</Text>
@@ -327,7 +315,6 @@ export function ParlourThankYou({ handle, colours, onInstagram }: {
 const styles = StyleSheet.create({
   wrap: { width: "100%" },
   head: { marginHorizontal: PANEL_INSET, paddingHorizontal: PANEL_PADDING, paddingTop: 32, paddingBottom: 30, borderWidth: 1, borderBottomWidth: 0 },
-  portrait: { width: 96, height: 96, borderRadius: 48, borderWidth: 1 },
   logo: { alignSelf: "flex-start" },
   name: { marginTop: 20 },
   caps: { fontFamily: PARLOUR_CAPS, fontWeight: "400" },
