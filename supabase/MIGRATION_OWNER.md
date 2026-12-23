@@ -56,6 +56,10 @@ Run through this right before applying, not just when writing:
 OWNER:  (none)
 ```
 
+### APPLIED 2026-12-23 (search counts each business's matching services)
+
+20261222214705_search_service_counts.sql (ChatGPT's, merged in #1414): a new `search_service_counts(jsonb, numeric)`, `security invoker`, granted to anon and authenticated, that counts each business's distinct matching services across `listing_services` (unclaimed, scraped) and `services` (live, claimed) within an optional price ceiling. New function only; nothing redefined. Lock `(none)` on main; open PRs hold only stale migrations below live max `20261222120000`. Forced-rollback dry run on live as anon: applied cleanly, 474 businesses for "gel"/"lash lift", 82 with locs under £60, live unchanged afterwards. Applied 2026-12-23 on the owner's yes via `supabase db query --linked -f` with its ledger row; live max now `20261222214705`, anon can run it.
+
 ### APPLIED 2026-12-22 (a provider's offer past their booking window or notice)
 
 20261222120000_provider_offers_past_window_and_notice.sql: a new transaction-local switch `cerviced.provider_offered_time` in `enforce_booking_bookability` skips only the booking window and minimum notice; `provider_offer_reschedule_outside_hours` (the provider's yes) and `confirm_reschedule_own_booking` (for a time in their open offer) set it. All three redefined from live behind md5 guards read 2026-12-22 (`aa3859c2…`, `0bf9acee…`, `c6bb6c36…`). Lock `(none)` on main; open PRs hold only stale migrations below live max `20261220222000`. Forced-rollback dry run on live 2026-12-22: applied cleanly, both guards in place, live unchanged afterwards. `supabase/tests/database/reschedule_offer_window_notice.sql` pins it in CI. Applied 2026-12-22 on the owner's yes; live max now `20261222120000`, both guards in place, the offer and confirm functions set the switch on and off, anon still can't run the offer.
