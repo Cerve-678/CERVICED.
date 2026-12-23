@@ -484,7 +484,7 @@ export function ProfileStylePreview({
   const about = content?.about.trim() ?? "";
   // Their About in the section's ink, or the bars when they haven't written one.
   const aboutBody = (ink: string, barColour: string, widths?: number[]) => (
-    <AboutWithPortrait uri={pageStyle.parlourPage ? null : portraitUri} name={name} ringColor={ink} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
+    <AboutWithPortrait uri={portraitUri} name={name} ringColor={ink} right={!!pageStyle.parlourPage} above={pageStyle.hero === "masthead" || pageStyle.hero === "sideBySide"}>
       {about
         ? full
           ? <ExpandableAboutText text={about} textStyle={[styles.aboutText, { color: ink }, pageStyle.parlourPage && styles.parlourAbout, bodyFont]} linkStyle={styles.aboutMoreRow} linkTextStyle={[styles.aboutMore, { color: ink }]} />

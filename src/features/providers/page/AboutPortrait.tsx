@@ -16,6 +16,7 @@ export function AboutWithPortrait({
   children,
   tall = false,
   above = false,
+  right = false,
 }: {
   uri: string | null | undefined;
   /** Their business name, for screen readers. */
@@ -28,10 +29,12 @@ export function AboutWithPortrait({
   /** The photo over the About, for a top whose About sits in half the page
    *  (Arch, Framed): beside it, the words had room for one at a time. */
   above?: boolean;
+  /** The photo on the right of the words (Parlour, owner 2026-12-23). */
+  right?: boolean;
 }) {
   if (!uri) return <>{children}</>;
   return (
-    <View style={[styles.row, tall && styles.tallRow, above && styles.aboveColumn]}>
+    <View style={[styles.row, tall && styles.tallRow, right && styles.rightRow, above && styles.aboveColumn]}>
       <Image
         source={{ uri }}
         style={tall ? styles.tallPhoto : [styles.photo, { borderColor: ringColor }]}
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
   photo: { width: 76, height: 76, borderRadius: 38, borderWidth: 1.5 },
   text: { flex: 1, minWidth: 0 },
   tallRow: { alignItems: "center", gap: 16 },
+  rightRow: { flexDirection: "row-reverse" },
   tallPhoto: { width: "42%", aspectRatio: 0.7, borderRadius: 22 },
   aboveColumn: { flexDirection: "column", gap: 10 },
   aboveText: { flex: 0, alignSelf: "stretch" },
