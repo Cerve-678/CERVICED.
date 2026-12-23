@@ -238,6 +238,13 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(src).toMatch(/Billboard stands you beside your name/);
   });
 
+  it('steps every title\'s capitals in from its script word, long or short, from the same left edge (owner, 2026-12-23)', () => {
+    const source = readFileSync(join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
+    expect(source).toContain('title.script ? [styles.billboardPosterCapsUnder, styles.billboardPosterCapsStep] : null');
+    expect(source).not.toContain('BILLBOARD_SHORT_CAPS');
+    expect(source).toMatch(/billboardPosterCapsStep: \{ marginLeft: 44, textAlign: "left" \}/);
+  });
+
   it('titles a service poster with its first word in a script over the rest in capitals', () => {
     expect(billboardPosterTitle('Signature Soft Glam')).toEqual({ script: 'Signature', caps: 'SOFT GLAM' });
     expect(billboardPosterTitle('Retwist')).toEqual({ script: '', caps: 'RETWIST' });
