@@ -509,6 +509,10 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
+  // 2026-12-23, owner: a black and pink pair, black as the base, first on
+  // the board. The pink is deep enough to hold 3:1 as small text on the
+  // Blush content area and the cards.
+  { key: 'blackpink', name: 'Black & Pink', get description() { return tr('providerProfile.ui.jetBlackWithAHotPink'); }, from: '#0D0D0D', to: '#221E20', accent: '#E0458F', suggestedSheet: 'blush', collection: 'board' },
   // 2026-12-20, owner: periwinkle, olive and chocolate as the base, first on
   // the board so they show without swiping. The pink
   // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so

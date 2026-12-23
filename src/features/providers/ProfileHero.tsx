@@ -2087,7 +2087,7 @@ function ProfileHeroLayoutBody({
       );
 
     case "parlourTop":
-      // Parlour: the head of the page's one panel: their round photo, the
+      // Parlour: the head of the page's one panel: their logo, the
       // name in tall light capitals, a flat Book now (heroes/ParlourHero).
       return (
         <ParlourHero
@@ -2096,7 +2096,6 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           page={sheetColour ?? cardColour}
-          portraitUri={portraitUri}
           logo={renderLogo(96)}
           onBookNow={onBookNow}
           tick={tick}
@@ -2135,7 +2134,6 @@ function ProfileHeroLayoutBody({
           accent={accent}
           page={sheetColour ?? cardColour}
           cutoutUri={cutoutUri}
-          portraitUri={portraitUri}
           releaseDay={releaseDay}
           tick={tick}
           details={details}

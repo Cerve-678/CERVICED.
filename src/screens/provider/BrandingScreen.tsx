@@ -895,7 +895,7 @@ export default function BrandingScreen({ navigation }: any) {
   const cutoutCopy = liveStyle.hero === 'zineTop'
     ? { what: 'Zine sticks you onto its collage with a white edge, like a sticker.', without: 'Without one, the first of Your Photos goes there instead.' }
     : liveStyle.hero === 'billboardTop'
-      ? { what: 'Billboard stands you beside your name, and again by Stay connected.', without: 'Without one, A photo of you stands beside your name in an arch.' }
+      ? { what: 'Billboard stands you beside your name, and again by Stay connected.', without: 'Without one, your name stands on its own.' }
       : { what: 'Glaze stands you in front of your name.', without: 'Without one, your name stands on its own.' };
   const cutoutSection = liveStyle.hero === 'glazeTop' || liveStyle.hero === 'zineTop' || liveStyle.hero === 'billboardTop' ? (
     <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>

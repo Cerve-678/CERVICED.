@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -82,15 +84,16 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
     expect(onBook).toHaveBeenCalledTimes(1);
   });
 
-  it('shows their photo, or their logo without one, and no Book where nothing can be booked', () => {
-    const top = (portraitUri: string | null) => (
-      <ParlourHero name="Glow" phrase="" location="" accent="#E8C6D2" page="#3A2433" portraitUri={portraitUri} logo={<Text>logo</Text>} tick={null} details={null} />
+  it('opens on their logo, never their photo (it is beside the About), and no Book where nothing can be booked', () => {
+    const { queryByText } = render(
+      <ParlourHero name="Glow" phrase="" location="" accent="#E8C6D2" page="#3A2433" logo={<Text>logo</Text>} tick={null} details={null} />,
     );
-    const { queryByText, rerender } = render(top(null));
     expect(queryByText('logo')).toBeTruthy();
     expect(queryByText('BOOK NOW')).toBeNull();
-    rerender(top('https://example.com/nia.jpg'));
-    expect(queryByText('logo')).toBeNull();
+    // ProfileHero never hands Parlour's top their photo (owner, 2026-12-23).
+    const hero = readFileSync(join(__dirname, '../features/providers/ProfileHero.tsx'), 'utf8');
+    const parlour = hero.slice(hero.indexOf('<ParlourHero'), hero.indexOf('/>', hero.indexOf('<ParlourHero')));
+    expect(parlour).not.toContain('portraitUri');
   });
 
   it('titles its sections as the mockup, and uses the name they gave one', () => {
