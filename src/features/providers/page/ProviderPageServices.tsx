@@ -2136,8 +2136,10 @@ const styles = StyleSheet.create({
   // The poster: its title, then the photo at the left with the words in a
   // ruled box beside it. Its row never stretches, or a phone draws the photo flat.
   billboardBox: { marginHorizontal: 18, marginBottom: 22, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, overflow: "hidden" },
-  billboardPosterTitle: { alignSelf: "stretch", marginBottom: 6 },
-  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start", maxWidth: "80%" },
+  // As wide as its own words, at the right: a short name ("Re Install") keeps
+  // its script word just over its capitals instead of a card's width apart.
+  billboardPosterTitle: { alignSelf: "flex-end", maxWidth: "100%", marginBottom: 6 },
+  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
   // Anton clips its capitals on iOS under a line of 1.19 (blur-caps-cut-off-top).
   billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
   billboardPosterCapsUnder: { marginTop: -22 },
