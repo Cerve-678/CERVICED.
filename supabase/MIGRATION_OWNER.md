@@ -53,12 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  fix/new-booking-says-what-was-paid (2026-12-23)
+OWNER:  (none)
 ```
 
-### PENDING 2026-12-23 (New Booking says what was paid)
+### APPLIED 2026-12-23 (New Booking says what was paid)
 
-20261223120000_new_booking_says_what_was_paid.sql: new `booking_service_with_add_ons(uuid)` and `booking_paid_words(uuid, boolean)` (sql, stable, revoked from PUBLIC/anon/authenticated); `book_checkout_booking` and `notify_provider_request_confirmed` redefined from live behind md5 guards read 2026-12-23 (`2ce17cec…`, `c59e9127…`). The provider's notice names add-ons with a "+" and says "and paid a £X deposit" / "and paid £X in full" (amount_paid less service_charge, only with a payment_intent_id); a request says "Their £X deposit is held on their card…". Lock taken on the branch; live max `20261222214705`; open PRs hold only stale migrations. Forced-rollback dry run on live 2026-12-23: applied cleanly, 6 recent paid bookings read e.g. "Re Install + Cornrows and paid a £20.00 deposit", live unchanged afterwards. `supabase/tests/database/new_booking_paid_line.sql` pins it in CI.
+20261223120000_new_booking_says_what_was_paid.sql: new `booking_service_with_add_ons(uuid)` and `booking_paid_words(uuid, boolean)` (sql, stable, revoked from PUBLIC/anon/authenticated); `book_checkout_booking` and `notify_provider_request_confirmed` redefined from live behind md5 guards read 2026-12-23 (`2ce17cec…`, `c59e9127…`). The provider's notice names add-ons with a "+" and says "and paid a £X deposit" / "and paid £X in full" (amount_paid less service_charge, only with a payment_intent_id); a request says "Their £X deposit is held on their card…". Lock taken on the branch; live max `20261222214705`; open PRs hold only stale migrations. Forced-rollback dry run on live 2026-12-23: applied cleanly, 6 recent paid bookings read e.g. "Re Install + Cornrows and paid a £20.00 deposit", live unchanged afterwards. `supabase/tests/database/new_booking_paid_line.sql` pins it in CI (green on PR #1418). Applied 2026-12-23 on the owner's yes via `supabase db query --linked -f` with its ledger row; md5s re-checked immediately before. Verified live: ledger at 20261223120000 (live max), both helpers present and not callable by anon/authenticated, book_checkout_booking md5 `9546e696…`. Lock released.
 
 ### APPLIED 2026-12-23 (search counts each business's matching services)
 
