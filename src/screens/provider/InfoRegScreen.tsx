@@ -45,7 +45,7 @@ import * as Haptics from 'expo-haptics';
 import { BellIcon } from '../../components/IconLibrary';
 import CategoryTabPill from '../../features/providers/CategoryTabPill';
 import { ProfileStylePreview } from '../../features/providers/ProfileStylePreview';
-import { heroLabelsFrom, previewContentFrom } from '../../features/providers/previewContent';
+import { heroLabelsFrom, previewContentFrom, previewDetailsFrom } from '../../features/providers/previewContent';
 import { policyImageEdges, policyImageUrls } from '../../features/providers/policyImages';
 import { heroPhotosForPage } from '../../features/providers/heroPhotos';
 import { getPageStyle, heroPhotoPickLimit } from '../../constants/pageStyles';
@@ -2583,6 +2583,7 @@ const PreviewModalInner: React.FC<PreviewModalProps> = ({
             policyPages={policyImageUrls(providerData.bookingPolicies)}
             policyEdges={policyImageEdges(providerData.bookingPolicies)}
             rating={String(previewRating)}
+            details={previewDetailsFrom(providerData, { linkOnly: providerData.bookingMode === 'external' && !!providerData.externalBookingUrl?.trim() })}
             portfolio={portfolio}
             afterPortfolio={venueSection}
           >

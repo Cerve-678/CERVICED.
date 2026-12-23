@@ -22,6 +22,8 @@ export type SitePage =
    *  email's link (&form=1): the page opens on the form to fill in. */
   | { kind: 'booking'; bookingId: string; key: string | null; openForm: boolean }
   | { kind: 'pageStylePreview'; styleKey: string | null }
+  /** Developer-only: Branding's Preview beside the real page, style by style. */
+  | { kind: 'brandingPreviewComparison' }
   | { kind: 'notFound' };
 
 /** Turns `location.pathname` (and `location.search`, for the preview) into a page.
@@ -54,6 +56,10 @@ export function parseSitePath(pathname: string, search: string, devPreview: bool
   if (devPreview && path === '/_dev/page-styles') {
     const styleKey = new URLSearchParams(search).get('style');
     return { kind: 'pageStylePreview', styleKey: styleKey && styleKey.length > 0 ? styleKey : null };
+  }
+
+  if (devPreview && path === '/_dev/branding-preview') {
+    return { kind: 'brandingPreviewComparison' };
   }
 
   return { kind: 'notFound' };

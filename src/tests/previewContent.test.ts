@@ -1,4 +1,4 @@
-import { previewContentFrom } from '../features/providers/previewContent';
+import { previewContentFrom, previewDetailsFrom } from '../features/providers/previewContent';
 
 describe('preview content from a provider menu', () => {
   const menu = {
@@ -53,5 +53,54 @@ describe('preview content from a provider menu', () => {
       { key: 'c', name: 'Tint', price: 8, extraMinutes: 15 },
     ]);
     expect(c.servicesByCategory?.['Lashes']?.[1]?.addOns).toEqual([]);
+  });
+});
+
+describe('preview content groups the menu by type, as the profile does', () => {
+  const menu = {
+    categories: {
+      'Full Sets': [{ name: 'Classic set', price: 45, duration: '1 hr 30 min' }, { name: 'Hybrid set', price: 55, duration: '2 hr' }],
+      Brows: [{ name: 'Lamination', price: 40, duration: '45 min' }],
+      Empty: [{ name: ' ', price: 0, duration: '30 min' }],
+    },
+    serviceCategories: ['LASHES', 'BROWS', 'NAILS'],
+    providerService: 'LASHES',
+    categoryServiceTypes: { Brows: 'BROWS' },
+  };
+
+  it('lists the declared types that have something under them, in their order', () => {
+    const c = previewContentFrom(menu);
+    expect(c.serviceTypes).toEqual(['LASHES', 'BROWS']);
+  });
+
+  it('puts a category with no type of its own under the headline type', () => {
+    const c = previewContentFrom(menu);
+    expect(c.categoryTypes).toEqual({ 'Full Sets': 'LASHES', Brows: 'BROWS' });
+  });
+
+  it('has one type when everything sits under the headline type', () => {
+    const c = previewContentFrom({ categories: { 'Full Sets': menu.categories['Full Sets'] }, serviceCategories: ['LASHES'], providerService: 'LASHES' });
+    expect(c.serviceTypes).toEqual(['LASHES']);
+  });
+});
+
+describe('preview details from a provider', () => {
+  it('reads their years, Instagram, business type and the slots pill wording', () => {
+    const d = previewDetailsFrom({ instagram: ' halo.lash ', yearsExperience: '10', businessType: 'home_based', scheduleReleaseDay: null });
+    expect(d).toMatchObject({ instagram: 'halo.lash', yearsExperience: '10', businessType: 'home_based', slotsText: 'Stay updated' });
+  });
+
+  it('says when new slots drop for a provider with a release day', () => {
+    expect(previewDetailsFrom({ scheduleReleaseDay: 5, scheduleReleaseTime: '09:00' }).slotsText).toMatch(/^New slots drop on the 5th/);
+  });
+
+  it('leaves out what they have not filled in', () => {
+    const d = previewDetailsFrom({ instagram: '', yearsExperience: '  ', businessType: '' });
+    expect(d).toMatchObject({ instagram: null, yearsExperience: null, businessType: null, policyRows: [] });
+  });
+
+  it('builds their policy lines the way the profile does', () => {
+    const d = previewDetailsFrom({ bookingPolicies: { depositRequired: true, depositType: 'fixed', depositAmount: '15', cancelNotice: '48' }, cancellationNoticeHours: 48 });
+    expect(d.policyRows.map(row => row.value).join(' ')).toContain('£15');
   });
 });

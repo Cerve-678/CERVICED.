@@ -52,6 +52,9 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const motionParam = params?.get('motion') ?? null;
   // ?titles=services:The Menu|reviews:Kind Words: the provider's own section names.
   const titlesParam = params?.get('titles') ?? null;
+  // ?bare=1: the page alone, without the row of styles above it (the
+  // thumbnails page shows each style's page this way, in a frame).
+  const bare = params?.get('bare') === '1';
   const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
     const sample = samplePageProvider(pageStyleKey);
@@ -139,7 +142,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   return (
     <SafeAreaProvider>
       <View style={styles.root}>
-        <ScrollView horizontal style={styles.picker} contentContainerStyle={styles.pickerRow}>
+        {bare ? null : <ScrollView horizontal style={styles.picker} contentContainerStyle={styles.pickerRow}>
           {PAGE_STYLES.map((style) => (
             <TouchableOpacity
               key={style.key}
@@ -150,8 +153,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
               <Text style={[styles.chipText, style.key === pageStyleKey && styles.chipTextOn]}>{style.name}</Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
-        <View style={[styles.page, { height: height - 52 }]}>
+        </ScrollView>}
+        <View style={[styles.page, { height: bare ? height : height - 52 }]}>
           <ProfileHeroBackdrop
             colors={heroColours}
             finish={parseThemeKey(provider.profileTheme).finish}

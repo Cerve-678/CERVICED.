@@ -182,6 +182,86 @@ describe('Branding preview', () => {
   });
 });
 
+describe('Branding preview draws what the profile draws from their details', () => {
+  const details = {
+    instagram: 'amara.lashes',
+    yearsExperience: '6',
+    businessType: 'home_based' as const,
+    slotsText: 'New slots drop on the 5th at 9am',
+    policyRows: [
+      { icon: 'card-outline' as const, label: 'Deposit', value: '£15 required' },
+      { icon: 'time-outline' as const, label: 'Cancellation', value: '48 notice' },
+    ],
+  };
+  const menu = {
+    about: 'Lash studio in Peckham.',
+    categories: ['Full Sets', 'Infills', 'Brows'],
+    services: [{ name: 'Classic set', minutes: 90, price: 45 }],
+    servicesByCategory: {
+      'Full Sets': [{ name: 'Classic set', minutes: 90, price: 45 }, { name: 'Hybrid set', minutes: 105, price: 55 }],
+      Infills: [{ name: 'Infill', minutes: 60, price: 35 }],
+      Brows: [{ name: 'Lamination', minutes: 45, price: 40 }],
+    },
+    serviceTypes: ['LASHES', 'BROWS'],
+    categoryTypes: { 'Full Sets': 'LASHES', Infills: 'LASHES', Brows: 'BROWS' },
+  };
+  function renderWithDetails(styleKey: (typeof PAGE_STYLES)[number]['key']) {
+    return render(
+      <ProfileStylePreview
+        themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', styleKey)}
+        gradient={['#4A2C20', '#F5F1EC']}
+        accent="#4A2C1E"
+        backgroundImage={null}
+        brandFont="default"
+        name="Amara Lashes"
+        logoUri={null}
+        logoFraming={null}
+        metaLabels={['LASHES', 'PECKHAM']}
+        pillLabels={['PECKHAM']}
+        kicker="LASHES"
+        location="Peckham"
+        content={menu}
+        rating="5.0"
+        details={details}
+      />,
+    );
+  }
+
+  it('shows their years and the slots pill in their own words', () => {
+    renderWithDetails('glossy');
+    expect(screen.getByText('6 years experience')).toBeTruthy();
+    expect(screen.getByText('New slots drop on the 5th at 9am')).toBeTruthy();
+  });
+
+  it('shows their own policy lines, not the blank headings', () => {
+    renderWithDetails('glossy');
+    expect(screen.getByText('£15 required')).toBeTruthy();
+    expect(screen.queryByText('Late arrival')).toBeNull();
+  });
+
+  it('switches between their types, with each type\'s count and only its categories', () => {
+    renderWithDetails('glossy');
+    expect(screen.getByText('LASHES  3')).toBeTruthy();
+    expect(screen.getByText('BROWS  1')).toBeTruthy();
+    expect(screen.getByText('Infills')).toBeTruthy();
+    expect(screen.queryByText('Brows')).toBeNull();
+    fireEvent.press(screen.getByText('BROWS  1'));
+    expect(screen.getByText('Brows')).toBeTruthy();
+    expect(screen.queryByText('Infills')).toBeNull();
+  });
+
+  it('puts their own About in a top that carries it, not bars', () => {
+    renderWithDetails('arch');
+    expect(screen.getByText('Lash studio in Peckham.')).toBeTruthy();
+  });
+
+  it('shows the blank policy headings when they have none yet', () => {
+    renderPreview('glossy');
+    expect(screen.getByText('Late arrival')).toBeTruthy();
+    expect(screen.getByText('Stay updated')).toBeTruthy();
+  });
+});
+
 describe('hero layouts', () => {
   it('puts the name at the top of Arch, with the welcome, the area and "Meet"', () => {
     renderPreview('arch');
