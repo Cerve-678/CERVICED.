@@ -424,6 +424,15 @@ function contactLineText(row: ContactRow): string {
   return row.label;
 }
 
+/** For styles that write contact as bare words, with no icon or label beside
+ *  it (Blur, Blush, Pinstripe, Parlour, Zine, Afterglow): a bare @handle reads
+ *  the same for Instagram and TikTok, so the app's name goes before it
+ *  (owner, 2026-12-23). */
+function namedContactLineText(row: ContactRow): string {
+  const text = contactLineText(row);
+  return row.kind === "instagram" || row.kind === "tiktok" ? `${row.label} ${text}` : text;
+}
+
 /**
  * Statement (from the wispylashlondon page, owner 2026-12-09): Contact and
  * Opening hours as one section under "CONTACT / Information". The hours come
@@ -547,10 +556,10 @@ export const ProviderBlurContact = React.memo(function ProviderBlurContact({
                 accessibilityRole="link"
                 accessibilityLabel={`${row.label}: ${contactLineText(row)}`}
               >
-                <Text style={line(index)} numberOfLines={linesFor(row, 1)}>{contactLineText(row).toUpperCase()}</Text>
+                <Text style={line(index)} numberOfLines={linesFor(row, 1)}>{namedContactLineText(row).toUpperCase()}</Text>
               </TouchableOpacity>
             ) : (
-              <Text key={row.kind} style={line(index)} numberOfLines={linesFor(row, 2)}>{contactLineText(row).toUpperCase()}</Text>
+              <Text key={row.kind} style={line(index)} numberOfLines={linesFor(row, 2)}>{namedContactLineText(row).toUpperCase()}</Text>
             )
           ))}
           <TouchableOpacity onPress={onGetInTouch} activeOpacity={0.75} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button">
@@ -823,7 +832,7 @@ export const ProviderBlushHoursContact = React.memo(function ProviderBlushHoursC
               <Text style={line(true)}>{tr('discover.page.messageLabel').toUpperCase()}</Text>
             </TouchableOpacity>
             {ways.map(row => {
-              const text = <Text style={line(true)}>{contactLineText(row).toUpperCase()}</Text>;
+              const text = <Text style={line(true)}>{namedContactLineText(row).toUpperCase()}</Text>;
               return row.url ? (
                 <TouchableOpacity
                   key={row.kind}
@@ -1190,7 +1199,7 @@ export const ProviderPinstripeHoursContact = React.memo(function ProviderPinstri
         <PinstripeTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
         {contactRowsOf(contact).map(row => way(
           row.kind,
-          contactLineText(row),
+          namedContactLineText(row),
           row.label,
           row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
         ))}
@@ -1248,7 +1257,7 @@ export const ProviderParlourHoursContact = React.memo(function ProviderParlourHo
           <ParlourTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
           {contactRowsOf(contact).map(row => way(
             row.kind,
-            contactLineText(row),
+            namedContactLineText(row),
             row.label,
             row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
           ))}
@@ -1306,7 +1315,7 @@ export const ProviderZineHoursContact = React.memo(function ProviderZineHoursCon
           <ZineTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small room={140} />
           {contactRowsOf(contact).map(row => way(
             row.kind,
-            contactLineText(row),
+            namedContactLineText(row),
             row.label,
             row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
           ))}
@@ -1361,7 +1370,7 @@ export const ProviderAfterglowHoursContact = React.memo(function ProviderAftergl
         <AfterglowTitle section="contact" custom={ownSectionTitle(palette.sectionTitles, "contact")} title={sectionLabel(palette.sectionTitles, "contact")} colours={colours} small />
         {contactRowsOf(contact).map(row => way(
           row.kind,
-          contactLineText(row),
+          namedContactLineText(row),
           row.label,
           row.url ? () => (row.publicLink ? onOpenPublicLink(row.url!) : onOpenLink(row.url!)) : undefined,
         ))}
