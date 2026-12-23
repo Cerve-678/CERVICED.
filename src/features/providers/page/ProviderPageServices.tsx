@@ -2147,7 +2147,7 @@ const styles = StyleSheet.create({
   billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
   // Anton clips its capitals on iOS under a line of 1.19 (blur-caps-cut-off-top).
   billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
-  billboardPosterCapsUnder: { marginTop: -22 },
+  billboardPosterCapsUnder: { marginTop: -16 },
   // A short title steps its capitals in from the script word, as a long one
   // does by filling the line ("Re" over "  INSTALL").
   billboardPosterCapsStep: { marginLeft: 44 },
