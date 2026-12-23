@@ -32,9 +32,10 @@ BEGIN
     'and says what was paid in full (£34.30 + £5.50): ' || v_msg);
 
   -- CERVICED's fee is the client's, not the provider's: it isn't counted.
-  UPDATE public.bookings SET service_charge = 1.99, amount_paid = amount_paid + 1.99 WHERE id = v_booking;
-  PERFORM tests.is(public.booking_paid_words(v_booking, false), '£39.80 in full',
-    'the booking fee is left out of what the provider is told was paid');
+  -- (service_charge is server-owned, so the test reads it, never sets it.)
+  PERFORM tests.ok((SELECT service_charge > 0 AND amount_paid - service_charge = 39.80
+                      FROM public.bookings WHERE id = v_booking),
+    'the client paid a booking fee on top, and the £39.80 above leaves it out');
 END $$;
 
 -- ── A deposit ──────────────────────────────────────────────────────────────
