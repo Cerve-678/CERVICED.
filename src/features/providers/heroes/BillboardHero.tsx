@@ -9,21 +9,21 @@
 // accurate", with screenshots of its service list). One plain page
 // (barePage), a warm off-white with a near-black ink (ownColours). The top
 // (hero 'billboardTop'): a grey strip "WELCOME TO MY BOOKING PAGE", their
-// name huge in wide heavy white capitals (Archivo Expanded) centred over a
-// paler field with where and what they do under it, a second strip saying
-// when bookings open each month, and their cut-out standing at the right
-// through both strips. Titles (heading 'billboardCaps') are the same wide
-// capitals, "ALL ABOUT MY" over the policies'. The About (flag
-// `billboardPage`) is their photo beside "MEET YOUR ARTIST" and their name
-// in a script. The menu's categories are ink pills three across; each
-// service sits on a white panel with its photo under it (ServiceLayout
-// 'billboardList'). The photos (three across) and "Before your appointment"
+// name huge in wide heavy ink capitals (Archivo Expanded) centred over a
+// paler field with where and what they do under it, a second strip close
+// under it saying when bookings open each month, and their cut-out standing
+// big at the right through both strips. Titles (heading 'billboardCaps')
+// are the same wide capitals, "ALL ABOUT MY" over the policies'. The About
+// (flag `billboardPage`) is their photo beside "MEET YOUR ARTIST", their
+// name in a script and their words. The menu's categories are ink pills in a
+// row that slides; each service sits on a white panel, its photo in a box
+// with its words beside it (ServiceLayout 'billboardList'). The photos (three across) and "Before your appointment"
 // sit on the grey band the page's width, its lines as white cards; the
 // policies sit under ink circles; and "Stay connected with us" is a dark
 // card of their ways in and hours, their cut-out three times beside it.
 
 import React, { useState } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -135,15 +135,36 @@ export function billboardStripWords(releaseDay: number | null | undefined): stri
   return isMonthlyRelease(releaseDay) ? tr("discover.page.billboardRelease", { day: ordinalSuffix(releaseDay) }) : "";
 }
 
-/** Under the name: where they are, then what they do ("GREENSBORO, NC PRO MAKEUP ARTIST"). */
+/** Under the name: where they are, then what they do ("LEYTONSTONE, LONDON, HAIR"). */
 export function billboardSubtitle(kicker: string, location: string): string {
-  return [location.trim(), kicker.trim()].filter(Boolean).join(" ").toUpperCase();
+  return [location.trim(), kicker.trim()].filter(Boolean).join(", ").toUpperCase();
 }
 
-/** The top's measures: the strips, the field between them, and the cut-out's room. */
+/** A service poster's title: its first word in a script over the rest in
+ *  tall heavy capitals ("Signature" over "SOFT GLAM"). A one-word name is
+ *  all capitals. */
+export function billboardPosterTitle(name: string): { script: string; caps: string } {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return { script: "", caps: (words[0] ?? "").toUpperCase() };
+  return { script: words[0]!, caps: words.slice(1).join(" ").toUpperCase() };
+}
+
+/** The top's measures: the strips, the field between them, and the cut-out's
+ *  room. The strips sit close (owner, 2026-12-22: "come a bit closer
+ *  together"), and the cut-out takes up to 42% of the width, as wide as its
+ *  own shape allows at the top's full height ("the cut-out should be bigger"). */
 const STRIP_HEIGHT = 36;
-const FIELD_HEIGHT = 300;
+const FIELD_HEIGHT = 190;
 const FIGURE_WIDTH = 128;
+const FIGURE_SHARE = 0.42;
+
+/** How wide the cut-out stands: its own shape at the top's height, at most
+ *  42% of the width and never narrower than the arch. */
+export function billboardFigureWidth(width: number, aspect: number | null): number {
+  const most = Math.max(FIGURE_WIDTH, Math.round(width * FIGURE_SHARE));
+  if (!aspect || aspect <= 0) return most;
+  return Math.max(FIGURE_WIDTH, Math.min(most, Math.round((STRIP_HEIGHT * 2 + FIELD_HEIGHT) * aspect)));
+}
 
 export function BillboardHero({
   name,
@@ -182,16 +203,16 @@ export function BillboardHero({
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const cutout = glazeCutout(cutoutUri);
   const figureUri = cutout ?? portraitUri ?? null;
+  // The cut-out's own shape, once it has loaded, so it stands as big as it can.
+  const [aspect, setAspect] = useState<number | null>(null);
+  const figureWidth = cutout ? billboardFigureWidth(width, aspect) : FIGURE_WIDTH;
   // The words keep clear of the figure on the right.
-  const besideFigure = figureUri ? FIGURE_WIDTH - 4 : 0;
+  const besideFigure = figureUri ? figureWidth - 4 : 0;
   const nameWords = letterName(name.trim(), "upper", nameCase);
   const nameWidth = Math.max(0, width - 28 - besideFigure);
   const nameSize = billboardNameSize(nameWords, nameWidth);
   const subtitle = billboardSubtitle(kicker, location);
   const strip = billboardStripWords(releaseDay);
-  const dark = isDarkColor(colours.ground);
-  // White on a pale field holds by a soft shadow, as on the page it's after.
-  const shadow = dark ? "transparent" : "rgba(43,42,40,0.3)";
   const stripText = [styles.stripText, { color: colours.onBand }, figureUri && { marginRight: besideFigure }];
   return (
     <View style={[styles.wrap, { backgroundColor: colours.ground }]} onLayout={onLayout}>
@@ -206,7 +227,7 @@ export function BillboardHero({
             <Text
               style={[
                 styles.name,
-                { fontSize: nameSize, lineHeight: Math.ceil(nameSize * 1.1), color: WHITE, textShadowColor: shadow },
+                { fontSize: nameSize, lineHeight: Math.ceil(nameSize * 1.1), color: colours.ink },
                 typeof pickedNameStyle?.fontFamily === "string" && { fontFamily: pickedNameStyle.fontFamily },
               ]}
             >
@@ -215,7 +236,7 @@ export function BillboardHero({
             {tick}
           </View>
           {subtitle ? (
-            <Text style={[styles.subtitle, { textShadowColor: shadow }]} numberOfLines={2}>
+            <Text style={[styles.subtitle, { color: colours.ink }]} numberOfLines={2}>
               {subtitle}
             </Text>
           ) : null}
@@ -230,7 +251,8 @@ export function BillboardHero({
         {figureUri ? (
           <Image
             source={{ uri: figureUri }}
-            style={cutout ? styles.figure : [styles.figureArch, { backgroundColor: colours.slot }]}
+            style={cutout ? [styles.figure, { width: figureWidth }] : [styles.figureArch, { backgroundColor: colours.slot }]}
+            onLoad={e => { if (cutout) setAspect(e.source.height > 0 ? e.source.width / e.source.height : null); }}
             contentFit={cutout ? "contain" : "cover"}
             contentPosition={cutout ? "bottom" : "center"}
             transition={0}
@@ -298,8 +320,9 @@ export function BillboardTitle({
   );
 }
 
-/** The About: their photo beside "MEET YOUR ARTIST" and their name in a
- *  script, their words under both. With no photo the label and name centre. */
+/** The About: their photo beside "MEET YOUR ARTIST", their name in a
+ *  script and their words under that title (owner, 2026-12-22: "the about
+ *  section should be under the title"). With no photo all three centre. */
 export function BillboardAbout({
   uri,
   name,
@@ -323,9 +346,9 @@ export function BillboardAbout({
           <Text style={withScriptRoom([styles.aboutName, { color: colours.ink }])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
             {name}
           </Text>
+          <View style={styles.aboutText}>{children}</View>
         </View>
       </View>
-      <View style={styles.aboutText}>{children}</View>
     </View>
   );
 }
@@ -357,8 +380,8 @@ export function BillboardCircles({ rows, colours }: { rows: readonly BillboardPo
   );
 }
 
-/** The menu's categories as ink pills three across, the words at the
- *  left; the picked one ringed in the band. */
+/** The menu's categories as ink pills in a row that slides sideways
+ *  (owner, 2026-12-22), the words at the left; the picked one ringed in the band. */
 export function BillboardTabs({
   categories,
   selected,
@@ -371,11 +394,17 @@ export function BillboardTabs({
   colours: BillboardColours;
 }) {
   return (
-    <View style={styles.tabs} accessibilityRole="tablist">
-      {categories.map((category, index) => {
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.tabs}
+      contentContainerStyle={styles.tabsRow}
+      accessibilityRole="tablist"
+    >
+      {categories.map(category => {
         const picked = category === selected;
         return (
-          <View key={category} style={[styles.tabRing, index % 3 !== 2 && styles.tabGap, { borderColor: picked ? colours.band : "transparent" }]}>
+          <View key={category} style={[styles.tabRing, { borderColor: picked ? colours.band : "transparent" }]}>
             <TouchableOpacity
               style={[styles.tab, { backgroundColor: colours.pill }]}
               onPress={() => {
@@ -393,7 +422,7 @@ export function BillboardTabs({
           </View>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -532,11 +561,11 @@ const styles = StyleSheet.create({
   banner: { width: "100%", overflow: "hidden" },
   strip: { minHeight: STRIP_HEIGHT, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
   stripText: { fontFamily: BILLBOARD_STRIP, fontSize: 13, lineHeight: 17, letterSpacing: 0.3, textAlign: "center" },
-  field: { minHeight: FIELD_HEIGHT, paddingLeft: 14, paddingVertical: 30, alignItems: "center", justifyContent: "center" },
+  field: { minHeight: FIELD_HEIGHT, paddingLeft: 14, paddingVertical: 18, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "center", flexWrap: "wrap" },
-  name: { fontFamily: BILLBOARD_HEAVY, textAlign: "center", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 12 },
-  subtitle: { color: WHITE, fontFamily: BILLBOARD_PLAIN, fontSize: 14, lineHeight: 19, letterSpacing: 0.2, textAlign: "center", marginTop: 8, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-  figure: { position: "absolute", right: 4, top: 6, bottom: 0, width: FIGURE_WIDTH },
+  name: { fontFamily: BILLBOARD_HEAVY, textAlign: "center" },
+  subtitle: { fontFamily: BILLBOARD_PLAIN, fontSize: 14, lineHeight: 19, letterSpacing: 0.2, textAlign: "center", marginTop: 8 },
+  figure: { position: "absolute", right: 0, top: 0, bottom: 0, width: FIGURE_WIDTH },
   figureArch: {
     position: "absolute",
     right: 10,
@@ -552,22 +581,23 @@ const styles = StyleSheet.create({
   titleStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 22 },
   titleOverline: { fontFamily: BILLBOARD_PLAIN, fontSize: 17, lineHeight: 22, letterSpacing: 0.6, textAlign: "center", marginBottom: 2 },
   title: { fontFamily: BILLBOARD_HEAVY, textAlign: "center" },
-  aboutRow: { flexDirection: "row", alignItems: "center", columnGap: 14 },
+  aboutRow: { flexDirection: "row", alignItems: "flex-start", columnGap: 14 },
   aboutStack: { alignItems: "center" },
   aboutPhoto: { width: "46%", aspectRatio: 0.89, borderRadius: 14 },
   aboutHead: { flex: 1, alignItems: "center" },
   meet: { fontFamily: BILLBOARD_PLAIN, fontSize: 15, lineHeight: 20, letterSpacing: 1.4, textAlign: "center" },
   aboutName: { fontFamily: BILLBOARD_SCRIPT, fontSize: 40, lineHeight: 56, textAlign: "center", alignSelf: "stretch" },
-  aboutText: { alignSelf: "stretch", marginTop: 18 },
+  aboutText: { alignSelf: "stretch", marginTop: 6 },
   circles: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 30 },
   circleCell: { width: "47%", alignItems: "center" },
   circle: { width: 84, height: 84, borderRadius: 42, alignItems: "center", justifyContent: "center" },
   circleLabel: { fontFamily: BILLBOARD_HEAVY, fontSize: 12, lineHeight: 16, marginTop: 14, textAlign: "center" },
   circleValue: { fontFamily: BILLBOARD_PLAIN, fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: "center" },
   circleTag: { fontFamily: BILLBOARD_PLAIN, fontWeight: "700" },
-  tabs: { flexDirection: "row", flexWrap: "wrap", rowGap: 4, marginBottom: 14 },
-  tabRing: { width: "32%", borderWidth: 2, borderRadius: 13, padding: 2 },
-  tabGap: { marginRight: "2%" },
+  tabs: { marginBottom: 14, marginHorizontal: -20 },
+  tabsRow: { paddingHorizontal: 20, columnGap: 6 },
+  // A little wider than a third, so the next one peeks in and says the row slides.
+  tabRing: { width: 128, borderWidth: 2, borderRadius: 13, padding: 2 },
   tab: { minHeight: 50, borderRadius: 10, paddingHorizontal: 10, justifyContent: "center" },
   tabText: { fontFamily: BILLBOARD_HEAVY, fontSize: 10.5, lineHeight: 14, textAlign: "left" },
   cards: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },

@@ -1,12 +1,14 @@
 import React from 'react';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, pourBandStyle, pourPalette, onBillboardBand, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  BILLBOARD_HEAVY, BillboardCards, BillboardCircles, BillboardConnect, BillboardHero, BillboardTabs, BillboardTitle,
-  billboardCardItems, billboardColours, billboardNameSize, billboardStripWords, billboardSubtitle,
+  BILLBOARD_HEAVY, BillboardAbout, BillboardCards, BillboardCircles, BillboardConnect, BillboardHero, BillboardTabs, BillboardTitle,
+  billboardCardItems, billboardColours, billboardFigureWidth, billboardNameSize, billboardPosterTitle, billboardStripWords, billboardSubtitle,
 } from '../features/providers/heroes/BillboardHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -74,7 +76,8 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
   it('says on its foot strip when bookings open each month, and puts where and what they do under the name', () => {
     expect(billboardStripWords(15)).toBe('Bookings open every month on the 15th');
     expect(billboardStripWords(null)).toBe('');
-    expect(billboardSubtitle('Pro makeup artist', 'Greensboro, NC')).toBe('GREENSBORO, NC PRO MAKEUP ARTIST');
+    expect(billboardSubtitle('Hair', 'Leytonstone, London')).toBe('LEYTONSTONE, LONDON, HAIR');
+    expect(billboardSubtitle('Hair', '')).toBe('HAIR');
     expect(billboardSubtitle('', '')).toBe('');
   });
 
@@ -88,9 +91,9 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     );
     expect(getByText('WELCOME TO MY BOOKING PAGE')).toBeTruthy();
     expect(getByText('BOOKINGS OPEN EVERY MONTH ON THE 15TH')).toBeTruthy();
-    expect(getByText('HACKNEY, LONDON MAKEUP ARTIST')).toBeTruthy();
+    expect(getByText('HACKNEY, LONDON, MAKEUP ARTIST')).toBeTruthy();
     const name = getByText('GLAM BY NIA');
-    expect(StyleSheet.flatten(name.props['style'])).toMatchObject({ fontFamily: BILLBOARD_HEAVY, color: '#FFFFFF' });
+    expect(StyleSheet.flatten(name.props['style'])).toMatchObject({ fontFamily: BILLBOARD_HEAVY, color: '#2B2A28' }); // black, on the owner's word (2026-12-22)
     expect(getByLabelText('Photo of Glam by Nia')).toBeTruthy();
     expect(queryByText('BOOK NOW')).toBeNull();
   });
@@ -190,5 +193,52 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     const plain = render(<BillboardConnect ways={ways} hours={[]} cutoutUri="https://example.com/nia.jpg" title="Find me" colours={STONE} />);
     expect(plain.getByText('FIND ME')).toBeTruthy();
     expect(plain.queryByLabelText('Their photo')).toBeNull();
+  });
+
+  it('stands the cut-out as big as its shape allows, up to 42% of the width', () => {
+    // A square cut-out (Glo Installs') on a 390 phone: 164 across, not the old 128.
+    expect(billboardFigureWidth(390, 1547 / 1600)).toBe(164);
+    // A tall one stands at the top's full height, as wide as that makes it.
+    expect(billboardFigureWidth(390, 0.5)).toBe(131);
+    // Never narrower than the arch, and before it loads it takes its whole room.
+    expect(billboardFigureWidth(390, 0.2)).toBe(128);
+    expect(billboardFigureWidth(390, null)).toBe(164);
+  });
+
+  it('puts the About words under MEET YOUR ARTIST and the name, beside the photo', () => {
+    const about = render(
+      <BillboardAbout uri="https://example.com/nia.jpg" name="Nia" colours={STONE}>
+        <Text>My words</Text>
+      </BillboardAbout>,
+    );
+    const head = about.getByText('MEET YOUR ARTIST').parent?.parent;
+    expect(head).toBeTruthy();
+    expect(about.getByText('My words')).toBeTruthy();
+    const words = JSON.stringify(about.toJSON());
+    expect(words.indexOf('MEET YOUR ARTIST')).toBeLessThan(words.indexOf('My words'));
+  });
+
+  it('slides the menu pills sideways rather than wrapping them', () => {
+    const src = readFileSync(join(__dirname, '../features/providers/heroes/BillboardHero.tsx'), 'utf8');
+    expect(src).toMatch(/<ScrollView\s+horizontal/);
+  });
+
+  it('keeps the photo row from stretching its tiles, which a phone draws flat', () => {
+    const src = readFileSync(join(__dirname, '../features/providers/ProviderProfileSections.tsx'), 'utf8');
+    expect(src).toMatch(/trioGrid: \{[^}]*alignItems: "flex-start"/);
+    const services = readFileSync(join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
+    expect(services).toMatch(/billboardPosterRow: \{[^}]*alignItems: "center"/);
+  });
+
+  it('lets a Billboard page add its cut-out on Branding', () => {
+    const src = readFileSync(join(__dirname, '../screens/provider/BrandingScreen.tsx'), 'utf8');
+    expect(src).toMatch(/liveStyle\.hero === 'billboardTop' \? \(/);
+    expect(src).toMatch(/Billboard stands you beside your name/);
+  });
+
+  it('titles a service poster with its first word in a script over the rest in capitals', () => {
+    expect(billboardPosterTitle('Signature Soft Glam')).toEqual({ script: 'Signature', caps: 'SOFT GLAM' });
+    expect(billboardPosterTitle('Retwist')).toEqual({ script: '', caps: 'RETWIST' });
+    expect(billboardPosterTitle('  ')).toEqual({ script: '', caps: '' });
   });
 });

@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
-import { BILLBOARD_PLAIN, BillboardTabs, billboardColours } from "../heroes/BillboardHero";
+import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
 import { afterglowLower } from "../heroes/afterglowType";
@@ -1077,8 +1077,9 @@ function ProviderPageServicesInner({
                     <Text style={[styles.billboardLength, { color: TV.text }, bodyFont]}>{`${service.duration} @ £${service.price}`}</Text>
                   ) : null}
                   {serviceBillboard ? (
-                    // Billboard: the whole description, as written.
-                    service.description ? <Text style={[styles.serviceDescription, styles.billboardDescription, { color: TV.sub }, bodyFont]}>{service.description}</Text> : null
+                    // Billboard: the whole description, as written; with a
+                    // photo it sits beside the photo in its box instead.
+                    service.description && !(service.images?.[0] ?? service.image) ? <Text style={[styles.serviceDescription, styles.billboardDescription, { color: TV.sub }, bodyFont]}>{service.description}</Text> : null
                   ) : (
                   <ServiceDescription
                     textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : undefined}
@@ -1500,19 +1501,46 @@ function ProviderPageServicesInner({
                 </ZigzagColumn>
               </View>
               {serviceBillboard ? (() => {
-                // Billboard: the service's photo big and centred under its words.
+                // Billboard: each service a poster, like the service cards on
+                // the page it's after (owner, 2026-12-22, with one of them:
+                // "technically the service section should look like" this).
+                // Its name across the top, the first word in a script over the
+                // rest in tall heavy capitals; the photo big at the left; the
+                // description in a ruled box beside it, a little over the photo.
                 const imgSrc = service.images?.[0] ?? service.image;
                 if (!imgSrc) return null;
+                const title = billboardPosterTitle(service.name);
+                const ground = billboard?.ground ?? withAlpha(TV.sub, 0.08);
                 return (
-                  <TouchableOpacity
-                    style={styles.billboardPhoto}
-                    onPress={() => onOpenImages(service.images?.length ? service.images : [imgSrc], 0)}
-                    activeOpacity={0.9}
-                    accessibilityRole="imagebutton"
-                    accessibilityLabel={`${service.name} photo`}
-                  >
-                    <Image source={imgSrc} style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(TV.sub, 0.12) }]} contentFit="cover" transition={0} recyclingKey={`${service.id}-billboard`} />
-                  </TouchableOpacity>
+                  <View testID="billboard-service-box" style={[styles.billboardBox, { backgroundColor: ground }]}>
+                    <View style={styles.billboardPosterTitle} accessible accessibilityLabel={service.name}>
+                      {title.script ? (
+                        <Text style={withScriptRoom([styles.billboardPosterScript, { color: TV.text }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                          {title.script}
+                        </Text>
+                      ) : null}
+                      {title.caps ? (
+                        <Text style={[styles.billboardPosterCaps, title.script ? styles.billboardPosterCapsUnder : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+                          {title.caps}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.billboardPosterRow}>
+                      <TouchableOpacity
+                        style={styles.billboardPhoto}
+                        onPress={() => onOpenImages(service.images?.length ? service.images : [imgSrc], 0)}
+                        activeOpacity={0.9}
+                        accessibilityRole="imagebutton"
+                        accessibilityLabel={`${service.name} photo`}
+                      >
+                        <Image source={imgSrc} style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(TV.sub, 0.12) }]} contentFit="cover" transition={0} recyclingKey={`${service.id}-billboard`} />
+                      </TouchableOpacity>
+                      <View style={[styles.billboardBoxWords, { backgroundColor: ground, borderColor: withAlpha(TV.text, 0.55) }]}>
+                        {service.description ? <Text style={[styles.billboardBoxText, { color: TV.text }]}>{service.description}</Text> : null}
+                        <Text style={[styles.billboardBoxText, service.description ? styles.billboardBoxLength : null, { color: TV.text }]}>{service.duration}</Text>
+                      </View>
+                    </View>
+                  </View>
                 );
               })() : null}
             </View>
@@ -2105,7 +2133,19 @@ const styles = StyleSheet.create({
   serviceNameBillboard: { fontFamily: BILLBOARD_PLAIN, fontWeight: "700", fontSize: 17, lineHeight: 22, letterSpacing: 0 },
   billboardLength: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 14, lineHeight: 19, marginTop: 4 },
   billboardDescription: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 14, lineHeight: 20, marginTop: 10 },
-  billboardPhoto: { alignSelf: "center", width: "56%", aspectRatio: 4 / 5, marginBottom: 24, overflow: "hidden" },
+  // The poster: its title, then the photo at the left with the words in a
+  // ruled box beside it. Its row never stretches, or a phone draws the photo flat.
+  billboardBox: { marginHorizontal: 18, marginBottom: 22, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, overflow: "hidden" },
+  billboardPosterTitle: { alignSelf: "stretch", marginBottom: 6 },
+  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start", maxWidth: "80%" },
+  // Anton clips its capitals on iOS under a line of 1.19 (blur-caps-cut-off-top).
+  billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
+  billboardPosterCapsUnder: { marginTop: -22 },
+  billboardPosterRow: { flexDirection: "row", alignItems: "center" },
+  billboardPhoto: { width: "62%", aspectRatio: 0.7, overflow: "hidden" },
+  billboardBoxWords: { flex: 1, marginLeft: -36, marginRight: -14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 10 },
+  billboardBoxText: { fontFamily: "Castoro-Regular", fontSize: 12, lineHeight: 16 },
+  billboardBoxLength: { marginTop: 10 },
   serviceItemCard: {
     borderRadius: 26,
     borderWidth: StyleSheet.hairlineWidth,
