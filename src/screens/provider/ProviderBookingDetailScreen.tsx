@@ -2984,14 +2984,12 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
             borderColor: isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)',
           }]}>
             <View style={styles.helpDropdownContent}>
+              {/* How the money moves, in two lines (owner, 2026-12-22), and the
+                  booking ref, which support asks for. */}
               <View style={styles.helpDropdownRow}>
-                <Text style={[styles.helpDropdownLabel, { color: P.accent }]}>{tr('providerBookings.detail.section.service')}</Text>
-                <Text style={[styles.helpDropdownBody, { color: P.text }]}>{tr('providerBookings.detail.help.service')}</Text>
-              </View>
-              <View style={[styles.helpDropdownDivider, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
-              <View style={styles.helpDropdownRow}>
-                <Text style={[styles.helpDropdownLabel, { color: P.accent }]}>{tr('providerBookings.detail.section.payment')}</Text>
-                <Text style={[styles.helpDropdownBody, { color: P.text }]}>{tr('providerBookings.detail.help.payment')}</Text>
+                <Text style={[styles.helpDropdownLabel, { color: P.accent }]}>{tr('providerBookings.detail.help.howLabel')}</Text>
+                <Text style={[styles.helpDropdownBody, { color: P.text }]}>{tr('providerBookings.detail.help.howHeld')}</Text>
+                <Text style={[styles.helpDropdownBody, styles.helpDropdownBodyNext, { color: P.text }]}>{tr('providerBookings.detail.help.howPayday')}</Text>
               </View>
               <View style={[styles.helpDropdownDivider, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
               <View style={styles.helpDropdownRow}>
@@ -3521,6 +3519,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
+  helpDropdownBodyNext: { marginTop: 8 },
   helpDropdownDivider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: 18,
