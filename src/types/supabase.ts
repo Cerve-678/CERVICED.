@@ -7029,6 +7029,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      search_service_counts: {
+        Args: { p_phrases: Json; p_ceiling?: number | null }
+        Returns: Json
+      }
       listing_ids_matching_menu: {
         Args: { p_phrases?: Json | null; p_price_max?: number | null; p_price_min?: number | null }
         Returns: string[]

@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react-native';
 import SearchScreen from '../screens/client/SearchScreen';
-import { getDirectoryListings, getListingIdsMatchingMenu, getProviders, getProvidersAvailability, searchProvidersAndServices } from '../services/databaseService';
+import { getDirectoryListings, searchMenuMatches, getProviders, getProvidersAvailability, searchProvidersAndServices } from '../services/databaseService';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -36,6 +36,7 @@ jest.mock('../services/databaseService', () => {
       services: [],
       correctedQuery: null,
     })),
+    searchMenuMatches: jest.fn(async () => ({ counts: new Map(), ids: new Set() })),
     discoverBusinesses: jest.fn(async () => ({hits:new Map(),providers:[]})),
     recordDiscoveryAction: jest.fn(async () => undefined),
     getDirectoryListings: jest.fn(async () => []),
@@ -73,6 +74,21 @@ describe('Search tab switching', () => {
 });
 
 describe('Search directory listings', () => {
+  it('shows the most loc services first even if the smaller menu has locs in its name', async () => {
+    (getProviders as jest.Mock).mockResolvedValue([]);
+    (getDirectoryListings as jest.Mock).mockResolvedValueOnce([
+      { id: 'a', display_name: 'Locs Salon', service_category: 'HAIR', location_text: 'London' },
+      { id: 'b', display_name: 'The Studio', service_category: 'HAIR', location_text: 'London' },
+    ]);
+    (searchMenuMatches as jest.Mock).mockResolvedValueOnce({
+      ids: new Set(['a', 'b']), counts: new Map([['a', 1], ['b', 15]]),
+    });
+    render(<SearchScreen route={{ params: { initialQuery: 'locs' } } as never} navigation={{ navigate: jest.fn(), setOptions: jest.fn(), goBack: jest.fn() } as never} />);
+    await waitFor(() => expect(screen.getByText('15 matching services')).toBeTruthy(), { timeout: 3000 });
+    expect(screen.getAllByText(/matching service/)[0]).toBe(screen.getByText('15 matching services'));
+    expect(screen.getByText('1 matching service')).toBeTruthy();
+  });
+
   it('suggests an unclaimed business after a typo and finds it again by a menu-only service', async () => {
     (getProviders as jest.Mock).mockResolvedValue([]);
     (getDirectoryListings as jest.Mock).mockResolvedValueOnce([{
@@ -87,9 +103,9 @@ describe('Search directory listings', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Hair By Simmi' })).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(screen.getByRole('button', { name: 'Hair By Simmi' }));
     expect(screen.getByDisplayValue('Hair By Simmi')).toBeTruthy();
-    (getListingIdsMatchingMenu as jest.Mock).mockResolvedValueOnce(new Set(['simmi']));
+    (searchMenuMatches as jest.Mock).mockResolvedValueOnce({ ids: new Set(['simmi']), counts: new Map() });
     fireEvent.changeText(input, 'silk wrap in London under £50');
-    await waitFor(() => expect(getListingIdsMatchingMenu).toHaveBeenCalledWith([['silk', 'wrap']], { min: 0, max: 50 }), { timeout: 2000 });
+    await waitFor(() => expect(searchMenuMatches).toHaveBeenCalledWith([['silk', 'wrap']], 50), { timeout: 2000 });
     await waitFor(() => expect(screen.getByText('Hair By Simmi')).toBeTruthy());
     expect(screen.getByText('Not on CERVICED yet')).toBeTruthy();
   });

@@ -121,3 +121,9 @@ it('applies area boundaries to index hits while keeping separately indexed postc
   expect(directoryLocationMatches('london', ['e1'], true)).toBe(true);
   expect(directoryIntent('lashes near Westfield Stratford').locations).toEqual(['stratford']);
 });
+
+it('does not fill a locs search with generic hair providers', () => {
+  expect(find('locs')).toEqual([]);
+  expect(directoryIntent('locs in London').phrases).toContainEqual(['loc']);
+  expect(find('locs in London', ['1'])).toEqual(['1']);
+});

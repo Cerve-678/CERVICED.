@@ -784,4 +784,4 @@ export type {
 
 export { addClientContact, getUnbookedContacts, removeClientContact, type ClientContact } from "./database/clientContacts";
 
-export { discoverBusinesses, recordDiscoveryAction, type DiscoveryHit } from './database/discovery';
+export { discoverBusinesses, searchMenuMatches, recordDiscoveryAction, type DiscoveryHit } from './database/discovery';
