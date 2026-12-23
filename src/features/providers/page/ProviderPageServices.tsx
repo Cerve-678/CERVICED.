@@ -1520,7 +1520,7 @@ function ProviderPageServicesInner({
                         </Text>
                       ) : null}
                       {title.caps ? (
-                        <Text style={[styles.billboardPosterCaps, title.script ? styles.billboardPosterCapsUnder : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
+                        <Text style={[styles.billboardPosterCaps, title.script ? styles.billboardPosterCapsUnder : null, title.script && title.caps.length <= BILLBOARD_SHORT_CAPS ? styles.billboardPosterCapsStep : null, { color: TV.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>
                           {title.caps}
                         </Text>
                       ) : null}
@@ -1862,6 +1862,10 @@ const GLAZE_CARD_WIDTH = 150;
 const GLAZE_CARD_GAP = 8;
 const TONAL_CARD_GAP = 12;
 
+/** Capitals this long or shorter sit on one line well short of the card, so
+ *  they step in from the script word (billboardPosterCapsStep). */
+const BILLBOARD_SHORT_CAPS = 12;
+
 const styles = StyleSheet.create({
   // Tonal's row runs to both of the page's edges, the first card in line with the page.
   glazeRow: { marginHorizontal: -BACKDROP_ROW_BLEED },
@@ -2136,11 +2140,17 @@ const styles = StyleSheet.create({
   // The poster: its title, then the photo at the left with the words in a
   // ruled box beside it. Its row never stretches, or a phone draws the photo flat.
   billboardBox: { marginHorizontal: 18, marginBottom: 22, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, overflow: "hidden" },
-  billboardPosterTitle: { alignSelf: "stretch", marginBottom: 6 },
-  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start", maxWidth: "80%" },
+  // As wide as its own words, at the left like a long name's: a short name
+  // ("Re Install") keeps its script word just over its capitals instead of a
+  // card's width apart.
+  billboardPosterTitle: { alignSelf: "flex-start", maxWidth: "100%", marginBottom: 6 },
+  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
   // Anton clips its capitals on iOS under a line of 1.19 (blur-caps-cut-off-top).
   billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
   billboardPosterCapsUnder: { marginTop: -22 },
+  // A short title steps its capitals in from the script word, as a long one
+  // does by filling the line ("Re" over "  INSTALL").
+  billboardPosterCapsStep: { marginLeft: 44 },
   billboardPosterRow: { flexDirection: "row", alignItems: "center" },
   billboardPhoto: { width: "62%", aspectRatio: 0.7, overflow: "hidden" },
   billboardBoxWords: { flex: 1, marginLeft: -36, marginRight: -14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 10 },

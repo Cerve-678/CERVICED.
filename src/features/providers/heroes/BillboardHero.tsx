@@ -46,8 +46,9 @@ export const BILLBOARD_STRIP = "Archivo-ExtraBold";
  *  own sans, as the page it's after sets them in Arial. Named outright, as a
  *  page style's own font underneath would otherwise show through. */
 export const BILLBOARD_PLAIN = Platform.select({ ios: "System", android: "sans-serif", default: "Helvetica Neue, Arial, sans-serif" });
-/** Their name under "MEET YOUR ARTIST". */
-export const BILLBOARD_SCRIPT = "MonsieurLaDoulaise-Regular";
+/** Their name under "MEET YOUR ARTIST", and each service poster's first word.
+ *  Great Vibes, the owner's pick on 2026-12-23 (was Monsieur La Doulaise). */
+export const BILLBOARD_SCRIPT = "GreatVibes_400Regular";
 
 /** The page it's after: a warm off-white with a near-black ink. */
 export const BILLBOARD_PAGE = "#F1F0EC";
