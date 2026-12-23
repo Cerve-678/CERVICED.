@@ -5,7 +5,7 @@
 
 #generated
 
-**5983 functions** across **894 files**.
+**5984 functions** across **895 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -233,7 +233,7 @@
 - `formTemplates.ts` — **declaredCategories** · **detectTemplate** · **getRelevantTemplates** · mentions · scoreAgainst · **templateLabel** · **templateSubtitle**
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
 
-### `src/features/loyalty/` (7)
+### `src/features/loyalty/` (8)
 - `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · loadDesign · refresh · stamp
 - `ClientLoyaltySection.tsx` — addStamp · **ClientLoyaltySection** · formatDay · markGiven · refresh
 - `loyaltyCardForm.ts` — money · **validateLoyaltyCardForm**
@@ -241,6 +241,7 @@
 - `LoyaltyCardView.tsx` — LoyaltyCardViewImpl
 - `loyaltyCheckout.ts` — **loyaltyDiscountsForCart** · **loyaltyPriceChangeReason** · **loyaltyRewardSaving** · roundPounds
 - `loyaltyPresentation.ts` — **loyaltyCardColours** · **loyaltyMarkInitial** · **loyaltyOfferLine** · **loyaltyProgressLine** · **loyaltyRewardPhrase** · money · readableText · worst
+- `rewardLimitHint.ts` — **rewardLimitHint**
 
 ### `src/features/maintenance/` (13)
 - `AddReminderSheet.tsx` — **AddReminderSheet** · addWeeksFromToday · chipFor · datePill · onPickDate · pick · submit

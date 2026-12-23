@@ -32,6 +32,7 @@ import { LoyaltyCardView } from '../../features/loyalty/LoyaltyCardView';
 import { LoyaltyCardHowItWorks } from '../../features/loyalty/LoyaltyCardHowItWorks';
 import { useHowItWorks } from '../../components/HowItWorksSheet';
 import { validateLoyaltyCardForm, type LoyaltyCardForm } from '../../features/loyalty/loyaltyCardForm';
+import { rewardLimitHint } from '../../features/loyalty/rewardLimitHint';
 import { toUserMessage, toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 
 const VISIT_CHOICES = [4, 5, 6, 8, 10];
@@ -255,7 +256,7 @@ export default function ProviderLoyaltyCardScreen() {
             </View>
             {form.rewardType === 'percent' && (
               <View style={[st.inputRow, { backgroundColor: P.card }]}>
-                <Text style={[st.inputAffix, { color: P.text }]}>Up to £</Text>
+                <Text style={[st.inputAffix, { color: P.text }]}>Most it takes off £</Text>
                 <TextInput
                   value={form.rewardCap}
                   onChangeText={v => setForm(f => ({ ...f, rewardCap: v }))}
@@ -267,6 +268,9 @@ export default function ProviderLoyaltyCardScreen() {
                   maxLength={7}
                 />
               </View>
+            )}
+            {form.rewardType === 'percent' && (
+              <Text style={[st.hint, { color: P.sub, marginTop: 6 }]}>{rewardLimitHint(form.rewardValue)}</Text>
             )}
             <Text style={[st.hint, { color: P.sub, marginTop: 6 }]}>
               It comes off their next booking with you in the app, and you pay for it, like a promo code.
@@ -301,16 +305,16 @@ export default function ProviderLoyaltyCardScreen() {
             {existing && (
               <View style={[st.block, st.activeRow, { backgroundColor: P.card }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[st.serviceName, { color: P.text }]}>Card is on</Text>
-                  <Text style={[st.hint, { color: P.sub }]}>
-                    Off stops new stamps and hides it from your page.
-                  </Text>
+                  <Text style={[st.serviceName, { color: P.text }]}>Card is active</Text>
+                  {/* The card left the artist page on 2026-12-09 (#1139), so
+                      off no longer hides anything there (owner, 2026-12-23). */}
+                  <Text style={[st.hint, { color: P.sub }]}>Off stops new stamps.</Text>
                 </View>
                 <Switch
                   value={form.isActive}
                   onValueChange={v => set('isActive', v)}
                   trackColor={{ true: P.accent, false: P.surface }}
-                  accessibilityLabel="Card is on"
+                  accessibilityLabel="Card is active"
                 />
               </View>
             )}
