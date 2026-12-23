@@ -1568,13 +1568,13 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={withScriptRoom([mini.pinstripeBy, { color: pinstripeColours(accent, sheet).script }])} numberOfLines={1}>You</Text>
           </View>
         ) : style.hero === 'billboardTop' ? (
-          // Billboard: the name in wide white capitals between two grey strips, a line under it, a figure on the right.
+          // Billboard: the name in wide ink capitals between two grey strips, a line under it, a figure on the right.
           <View style={mini.billboardHero}>
             <View style={[mini.billboardStrip, { backgroundColor: billboardColours(accent, sheet).band }]} />
             <View style={[mini.billboardStage, { backgroundColor: billboardColours(accent, sheet).field }]}>
               <View style={mini.billboardWords}>
-                <Text style={[mini.billboardName, { textShadowColor: 'rgba(43,42,40,0.4)' }]} numberOfLines={1}>NAME</Text>
-                <View style={[mini.billboardLine, { backgroundColor: '#FFFFFF' }]} />
+                <Text style={[mini.billboardName, { color: billboardColours(accent, sheet).ink }]} numberOfLines={1}>NAME</Text>
+                <View style={[mini.billboardLine, { backgroundColor: billboardColours(accent, sheet).ink }]} />
               </View>
               <View style={[mini.billboardFigure, { backgroundColor: billboardColours(accent, sheet).slot }]} />
             </View>
@@ -2486,7 +2486,7 @@ const mini = StyleSheet.create({
   billboardStrip: { height: 7 },
   billboardStage: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 6 },
   billboardWords: { flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
-  billboardName: { fontFamily: BILLBOARD_HEAVY, fontSize: 15, lineHeight: 17, color: '#FFFFFF', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  billboardName: { fontFamily: BILLBOARD_HEAVY, fontSize: 15, lineHeight: 17 },
   billboardLine: { width: 34, height: 3, borderRadius: 1, marginTop: 3, opacity: 0.9 },
   billboardFigure: { width: 20, height: 44, borderTopLeftRadius: 10, borderTopRightRadius: 10, marginRight: 6, marginBottom: -7 },
   zebraHero: { alignSelf: 'stretch', alignItems: 'center', height: 60, justifyContent: 'center', overflow: 'hidden' },

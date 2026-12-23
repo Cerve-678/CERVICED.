@@ -1710,7 +1710,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
   // the same day ("billboard isn't that accurate", with its service list:
   // each service a block with its photo under it, a square button).
   {
-    key: 'billboard', name: 'Billboard', description: 'Your name huge in wide white capitals between two grey strips with your cut-out standing beside it, ink pills for your menu, each service with its photo, and your policies under round black circles',
+    key: 'billboard', name: 'Billboard', description: 'Your name huge in wide capitals between two grey strips with your cut-out standing beside it, ink pills for your menu, each service in a box with its photo, and your policies under round black circles',
     heading: 'billboardCaps', cards: 'open', policies: 'billboardCircles', logo: 'circle',
     hero: 'billboardTop', aboutInHero: false, barePage: true, photoLayout: 'billboardTrio',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,

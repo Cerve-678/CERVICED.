@@ -2698,7 +2698,9 @@ const styles = StyleSheet.create({
   parlourLabel: { fontFamily: PARLOUR_ITALIC, fontWeight: "400", fontSize: 14, lineHeight: 20, textTransform: "none", letterSpacing: 0 },
   // Parlour: alignItems must not be the default stretch, or every photo draws
   // flat on a phone and the portfolio vanishes (see archGrid below).
-  trioGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
+  // flex-start: with the default stretch a phone draws the tiles about 2pt
+  // tall and the photos vanish (owner, 2026-12-22: "I can't see my work").
+  trioGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", rowGap: 8 },
   trioTile: { width: "32%", aspectRatio: 0.59, borderRadius: 14, overflow: "hidden" },
   trioGap: { marginRight: "2%" },
   squareGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", rowGap: 8 },
