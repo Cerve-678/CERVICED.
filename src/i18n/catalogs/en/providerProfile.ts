@@ -907,6 +907,7 @@ export const providerProfile = {
   'providerProfile.ui.marigoldYellowWithASoftBlack': "Marigold yellow with a soft black",
   'providerProfile.ui.deepForestGreenWithABrightPink': "Deep forest green with a bright pink",
   'providerProfile.ui.warmCreamWithADeepTeal': "Warm cream with a deep teal",
+  'providerProfile.ui.jetBlackWithAHotPink': "Jet black with a hot pink",
   'providerProfile.ui.periwinkleBlueWithADeepWine': "Periwinkle blue with a deep wine",
   'providerProfile.ui.oliveGreenWithASoftPink': "Olive green with a soft pink",
   'providerProfile.ui.darkChocolateWithASkyBlue': "Dark chocolate with a sky blue",
