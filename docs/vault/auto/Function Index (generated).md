@@ -5,7 +5,7 @@
 
 #generated
 
-**5984 functions** across **895 files**.
+**6002 functions** across **900 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -369,7 +369,7 @@
 - `PaperClip.tsx` — **PaperClip** · **paperClipHeight**
 - `policyImages.ts` — band · channelMedian · **edgeColoursFromPixels** · hex · **policyImageEdges** · **policyImageFields** · **policyImageUrls** · **prunePolicyImageEdges**
 - `PolicyPages.tsx` — bottom · edgeOf · go · InlinePage · label · pageLabel · **PolicyPagesCompact** · **PolicyPagesInline** · **PolicyPagesShowcase** · **PolicyStoryRings** · **PolicyStoryViewer** · SizedPage · StoryBody · top · **usePolicyEdgeColours** · withAlphaHex
-- `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom**
+- `previewContent.ts` — **heroLabelsFrom** · **previewContentFrom** · **previewDetailsFrom**
 - `ProfileHero.tsx` — CurvedCaption · **detailsInOneRow** · **detailsSideBySide** · **detailsSitOnCard** · handlePress · **heroIsDarkForStyle** · **HeroLogo** · **heroNameFontStyle** · **HeroPills** · **heroUsesBrandFont** · **kickerPhrase** · **logoInitials** · **pickedNameFont** · **pickedNameFontStyle** · pin · **ProfileHeroLayout** · ProfileHeroLayoutBody · ringOut · SealRing · splitFirst · splitLast · Starburst
 - `ProfileHeroBackdrop.tsx` — FinishBackdrop · **finishHeightShare** · **finishLight** · **finishSecondColour** · **horizonLine** · **intoPageColors** · **intoPageLocations** · **motionDrawsInFront** · **motionDrawsOverPage** · **motionShowsOnStyle** · onLayout · pearlShimmer · ProfileHeroBackdrop · **ProfileHeroFrontMotion** · **ProfileHeroPageMotion** · secondColourIsContentArea · **shadeSteps** · **sheenColors** · SoftGlow
 - `ProfileHeroCartoons.tsx` — Bee · **beeAt** · Bird · BIRD_HOPS · BIRD_WING · Cat · ch · **channels** · cloud · darken · DoodleFrame · DoodleLine · Doodles · dust · **edgeRestSpans** · Eyes · Grounded · heartPath · hop · num · Part · **pathLength** · Polish · POLISH_WALK · Puff · shrink · Snail · **track** · useBlink · useClock · usePose · useTurn · walk · **wobbled** · Zed
@@ -377,7 +377,7 @@
 - `profileMapper.ts` — **mapProviderProfileData**
 - `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentOnPage** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · billboardBandPalette · **bookByRole** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **onBillboardBand** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
-- `ProfileStylePreview.tsx` — aboutBody · categories · lines · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · zone
+- `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · selfiePhotos · serviceTypes · typeCounts · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
@@ -410,7 +410,7 @@
 - `venuePhotos.ts` — **isVenuePhoto** · **splitPortfolioByKind**
 - `workWith.ts` — inOrder · **productsGroup** · **workWithGroups**
 
-### `src/features/providers/heroes/` (64)
+### `src/features/providers/heroes/` (65)
 - `AfterDarkHero.tsx` — **AfterDarkAbout** · **AfterDarkBackdrop** · **afterDarkColours** · **AfterDarkGrid** · **AfterDarkHero** · **afterDarkLeadSize** · **afterDarkName** · **afterDarkScriptSize** · **afterDarkScriptWidth** · **AfterDarkTagMe** · **AfterDarkTitle** · **afterDarkTitleParts** · **afterDarkTrade** · glowShadow · GlowWords · onLayout · TapedPrint
 - `AfterglowHero.tsx` — **AfterglowAbout** · **afterglowColours** · **AfterglowHero** · **AfterglowPolicies** · **AfterglowScript** · **AfterglowThankYou** · **AfterglowTitle** · **afterglowTitleParts** · AfterglowWords · **AfterglowWork** · heavyType · onLayout · Pair
 - `afterglowType.ts` — **afterglowBeside** · **afterglowCross** · **afterglowHeavyType** · **afterglowHeavyWidth** · **afterglowIsPerson** · **afterglowLower** · **afterglowName** · **afterglowPerson** · **afterglowScriptSize** · **afterglowScriptWidth** · **afterglowTitleScript** · fit · **nameAtBy** · outOfCapitals · splitAtBy · twoLines
@@ -445,6 +445,7 @@
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · onLayout · photo · row · upper
 - `heroNameCase.ts` — **useHeroNameCase**
+- `heroWidth.ts` — **useHeroWidth**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
 - `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
@@ -482,7 +483,7 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · TearLine · **TicketDesign** · TornEdge
 
-### `src/features/providers/page/` (19)
+### `src/features/providers/page/` (22)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -491,10 +492,13 @@
 - `LetterBoard.tsx` — **LetterBoard**
 - `pagePhotoPicks.ts` — **normalizePagePhotoPicks** · **pagePhotoSpots** · **pickedSpotPhotos** · **spotPhotos** · **withSpotPicks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
+- `ProviderPageFoot.tsx` — openInstagram · **ProviderPageFoot**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
+- `ProviderPageHoursContact.tsx` — **ProviderPageHoursContact**
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
 - `ProviderPageSheet.tsx` — aboutPhotos · blockReady · bookLook · cheapest · checkoutDeposit · facts · firstTwoPhotos · footer · glazeBandPhotos · glazeMenuPhotos · glazeMenuPicks · glazePhotos · glazeService · glazeTagMePhoto · order · orderedPalette · policiesPhoto · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
+- `ProviderPageStyleAbout.tsx` — **drawsStyleAbout** · noCollapse · **ProviderPageStyleAbout**
 - `scrolledHeaderTitle.tsx` — **scrolledHeaderTitle**
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
 - `sectionTitles.ts` — **cleanSectionTitle** · **isRenamableSection** · **normalizeSectionTitles** · **ownSectionTitle** · **rowSections** · **sectionLabel** · **withSectionTitle**
@@ -868,7 +872,8 @@
 - `webStripe.ts` — **getWebStripe**
 - `WebText.tsx` — count · drawnLines · FittedText · fontSizeOf · LineCountedText · measure · measureAfterResize · measureScale · ownWidth · past · reachPastParent · set · setElement · setSizes · WebText
 
-### `src/web/dev/` (2)
+### `src/web/dev/` (3)
+- `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
 - `samplePageProvider.ts` — **samplePageProvider** · service
 

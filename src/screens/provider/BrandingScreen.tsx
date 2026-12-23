@@ -18,6 +18,7 @@ import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
 import { SafeAreaView } from '../../components/SafeArea';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProfileStylePreview, type PreviewContent, type PreviewDetails } from '../../features/providers/ProfileStylePreview';
+import { AvailabilityService, type WeeklyOpeningHoursDay } from '../../services/AvailabilityService';
 import { heroLabelsFrom, previewContentFrom, previewDetailsFrom } from '../../features/providers/previewContent';
 import { policyImageEdges, policyImageUrls, type PolicyImageEdge } from '../../features/providers/policyImages';
 import type { LogoFraming } from '../../types/database';
@@ -260,6 +261,7 @@ export default function BrandingScreen({ navigation }: any) {
   // Their About and categories, so Preview reads like their page (services stay outlines).
   const [previewContent, setPreviewContent]   = useState<PreviewContent | undefined>(undefined);
   const [previewDetails, setPreviewDetails]   = useState<PreviewDetails | undefined>(undefined);
+  const [previewHours, setPreviewHours]       = useState<WeeklyOpeningHoursDay[] | null>(null);
   const [previewPolicyPages, setPreviewPolicyPages] = useState<string[]>([]);
   const [previewPolicyEdges, setPreviewPolicyEdges] = useState<Record<string, PolicyImageEdge>>({});
   const [previewRating, setPreviewRating] = useState<string | undefined>(undefined);
@@ -581,6 +583,16 @@ export default function BrandingScreen({ navigation }: any) {
         setPortfolioLoadState('error');
         logger.warn('[Branding] could not load the portfolio for Your Photos:', e);
       });
+    return () => { active = false; };
+  }, [providerId]);
+
+  // Their week, so the Preview's foot shows their hours as the page does.
+  useEffect(() => {
+    if (!providerId) return;
+    let active = true;
+    AvailabilityService.getWeeklyOpeningHours(providerId)
+      .then(hours => { if (active) setPreviewHours(hours); })
+      .catch(e => logger.warn('[Branding] could not load opening hours for the Preview:', e));
     return () => { active = false; };
   }, [providerId]);
 
@@ -1367,6 +1379,7 @@ export default function BrandingScreen({ navigation }: any) {
               policyEdges={previewPolicyEdges}
               rating={previewRating}
               details={previewDetails}
+              openingHours={previewHours}
               sectionOrder={sectionOrder}
               sectionTitles={ownSectionNames}
               // Clears the Options bar along the preview's foot.

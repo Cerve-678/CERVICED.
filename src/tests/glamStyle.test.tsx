@@ -7,6 +7,12 @@ import { StyleSheet } from 'react-native';
 import { ProviderGlamHoursContact } from '../features/providers/ProviderProfileSections';
 import { GLAM_PINK, glamColour, glamLine, glamPanelInk, glamSlayLine } from '../features/providers/heroes/GlamHero';
 
+// The page's own contact, hours and About parts read the display settings.
+jest.mock('../contexts/DisplaySettingsContext', () => ({
+  useDisplaySettings: () => ({ textScale: 1, fontChoice: 'default', fontFamily: undefined, language: 'en', region: 'GB' }),
+  useOptionalLanguage: () => 'en',
+}));
+
 const palette = (background: string, accent = '#E9799F'): PageStylePalette => ({
   text: '#111111', sub: '#555555', border: '#CCCCCC', separator: '#EEEEEE',
   background, cardBackground: background, accent,

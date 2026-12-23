@@ -171,7 +171,8 @@ describe('Zine (owner, 2026-12-19, round five, after the birthday-sale collage p
   });
 
   it('shows the foot only to a page with an Instagram, and offers the cut-out in Branding', () => {
-    expect(read('features/providers/page/ProviderPageSheet.tsx')).toMatch(/pageStyle\.zinePage && instagramHandle\(provider\.instagram \?\? ""\) \?/);
+    // The foot the page and Branding's Preview share (page/ProviderPageFoot).
+    expect(read('features/providers/page/ProviderPageFoot.tsx')).toMatch(/pageStyle\.zinePage && instagramHandle\(instagram\) \?/);
     expect(read('screens/provider/BrandingScreen.tsx')).toMatch(/liveStyle\.hero === 'glazeTop' \|\| liveStyle\.hero === 'zineTop' \|\| liveStyle\.hero === 'billboardTop'/);
   });
 });

@@ -22,7 +22,8 @@
 // Hush's boxes show the photos picked in Branding (heroPhotos).
 
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, type TextStyle } from "react-native";
+import { useHeroWidth } from "./heroWidth";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Path } from "react-native-svg";
 
@@ -131,7 +132,7 @@ export function LoungeHero({
   sheetColour: string;
 }) {
   const nameCase = useHeroNameCase();
-  const { width } = useWindowDimensions();
+  const width = useHeroWidth();
   const upper = letterName(name, "upper", nameCase);
   const first = letterName(name.trim().split(/\s+/)[0] ?? "", "upper", nameCase);
   // League Gothic is narrow: a cap is about 0.38 of its size across. Fill the

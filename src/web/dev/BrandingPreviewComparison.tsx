@@ -15,11 +15,12 @@ import { serviceDurationToMinutes } from '../../services/providerRegistrationSer
 import { PAGE_STYLES, type PageStyle } from '../../constants/pageStyles';
 import { DEFAULT_PROVIDER_FONT } from '../../constants/providerFonts';
 import { resolveProviderTheme } from '../../constants/providerThemes';
-import { samplePageProvider } from './samplePageProvider';
+import { SAMPLE_OPENING_HOURS, samplePageProvider } from './samplePageProvider';
 
 /** Both pages are drawn at phone width and this tall, then shrunk by SCALE. */
 const PAGE_WIDTH = 430;
-const PAGE_HEIGHT = 1400;
+/** How much of each page to draw; ?height=3200 reaches the foot. */
+const DEFAULT_PAGE_HEIGHT = 1400;
 
 export function BrandingPreviewComparison() {
   const params = new URLSearchParams(window.location.search);
@@ -27,18 +28,19 @@ export function BrandingPreviewComparison() {
   const count = Number(params.get('count') ?? 3) || 3;
   const scale = Number(params.get('scale') ?? 0.65) || 0.65;
   const only = params.get('only')?.split(',') ?? null;
+  const height = Number(params.get('height') ?? DEFAULT_PAGE_HEIGHT) || DEFAULT_PAGE_HEIGHT;
   const styles = only ? PAGE_STYLES.filter(s => only.includes(s.key)) : PAGE_STYLES.slice(from, from + count);
 
   return (
     <SafeAreaProvider>
       <ScrollView style={s.root} contentContainerStyle={s.content}>
-        {styles.map(style => <Pair key={style.key} style={style} scale={scale} />)}
+        {styles.map(style => <Pair key={style.key} style={style} scale={scale} height={height} />)}
       </ScrollView>
     </SafeAreaProvider>
   );
 }
 
-function Pair({ style, scale }: { style: PageStyle; scale: number }) {
+function Pair({ style, scale, height }: { style: PageStyle; scale: number; height: number }) {
   const provider = useMemo(() => samplePageProvider(style.key), [style.key]);
   const theme = resolveProviderTheme(provider.profileTheme);
   const labels = heroLabelsFrom({ serviceCategories: provider.serviceTypes, location: provider.location, businessType: provider.businessType });
@@ -51,9 +53,16 @@ function Pair({ style, scale }: { style: PageStyle; scale: number }) {
     const categoryTypes = Object.fromEntries(Object.entries(provider.categoriesByType).flatMap(([type, byCategory]) => Object.keys(byCategory).map(category => [category, type])));
     return { about: provider.aboutText, categories, services: categories[0] ? servicesByCategory[categories[0]]!.slice(0, 2) : [], servicesByCategory, serviceTypes: provider.serviceTypes, categoryTypes };
   }, [provider]);
-  const details = useMemo(() => previewDetailsFrom(provider), [provider]);
-  const box = { width: PAGE_WIDTH * scale, height: PAGE_HEIGHT * scale };
-  const inner = { width: PAGE_WIDTH, height: PAGE_HEIGHT, transform: [{ scale }], transformOrigin: 'top left' } as const;
+  // The same ways in the real page beside it is given (PageStylePreview).
+  const details = useMemo(() => ({
+    ...previewDetailsFrom(provider),
+    contact: {
+      location: provider.location, locationMapUrl: null, phone: '', whatsapp: '', email: '',
+      instagram: provider.instagram, website: '', tiktok: provider.tiktok,
+    },
+  }), [provider]);
+  const box = { width: PAGE_WIDTH * scale, height: height * scale };
+  const inner = { width: PAGE_WIDTH, height: height, transform: [{ scale }], transformOrigin: 'top left' } as const;
 
   return (
     <View style={s.pair}>
@@ -78,13 +87,14 @@ function Pair({ style, scale }: { style: PageStyle; scale: number }) {
               rating={provider.rating ? String(provider.rating) : '0'}
               portfolio={[]}
               details={details}
+              openingHours={SAMPLE_OPENING_HOURS}
             />
           </View>
         </View>
         <View style={[s.box, box]}>
           {React.createElement('iframe', {
             src: `/_dev/page-styles?style=${style.key}&bare=1`,
-            style: { width: PAGE_WIDTH, height: PAGE_HEIGHT, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' },
+            style: { width: PAGE_WIDTH, height: height, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' },
           })}
         </View>
       </View>
