@@ -127,3 +127,14 @@ it('keeps postcode districts and recognises Westfield Stratford', () => {
   expect(discoveryIntent('braids E16 1AA under £90').locations).toEqual(['E16']);
   expect(discoveryIntent('braids near Westfield Stratford').locations).toContain('Stratford');
 });
+
+it('ranks providers by distinct matching service count before name and popularity in Recommended', () => {
+  const few = { name: 'Locs', matchingServiceCount: 2, discoveryHit: { match_kind: 'alias', boost: true } };
+  const many = { name: 'Studio', matchingServiceCount: 19 };
+  const some = { name: 'Hair Studio', matchingServiceCount: 8 };
+  const terms = { compact: 'locs', words: ['locs'], locations: [] };
+  expect(mergeSearchListings([few, some], [many], terms)).toEqual([many, some, few]);
+  expect(mergeSearchListings([some, many], [], terms)).toEqual([many, some]);
+  expect(mergeSearchListings([few, some], [many], null)).toEqual([few, some, many]);
+  expect(discoveryIntent('locs').terms).toEqual(expect.arrayContaining(['locs', 'retwist', 'dreadlocks']));
+});

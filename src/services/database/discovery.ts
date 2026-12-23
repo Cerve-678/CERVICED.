@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import { PUBLIC_PROVIDER_SUMMARY_SELECT } from './providers';
+import { getListingIdsMatchingMenu, PUBLIC_PROVIDER_SUMMARY_SELECT } from './providers';
 import type { Database } from '../../types/supabase';
 import type { PublicProviderSummary } from '../../types/database';
 import type { discoveryIntent } from '../../features/providers/discovery';
@@ -44,4 +44,34 @@ export async function recordDiscoveryAction(
 ) {
   const { error } = await supabase.from('discovery_actions').insert({ term, ...action });
   if (error) throw error;
+}
+
+// One lookup supplies both menu membership and the count used in Recommended.
+// Older databases still support membership, but have no quantity evidence.
+export async function searchMenuMatches(phrases: string[][], ceiling: number | null) {
+  const counts = new Map<string, number>();
+  if (phrases.length) {
+    try {
+      const { data, error } = await supabase.rpc('search_service_counts', {
+        p_phrases: phrases, p_ceiling: ceiling,
+      });
+      if (error) throw error;
+      if (data && typeof data === 'object' && !Array.isArray(data)) {
+        for (const [id, count] of Object.entries(data)) {
+          if (typeof count === 'number' && count > 0) counts.set(id, count);
+        }
+        return { counts, ids: new Set(counts.keys()) };
+      }
+    } catch (error) {
+      logger.warn('[Search] service counts unavailable', error);
+    }
+  }
+  const ids = phrases.length || ceiling
+    ? await getListingIdsMatchingMenu(phrases, ceiling ? { min: 0, max: ceiling } : null)
+      .catch(error => {
+        logger.error('[Search] directory menu search failed:', error);
+        return new Set<string>();
+      })
+    : new Set<string>();
+  return { counts, ids };
 }

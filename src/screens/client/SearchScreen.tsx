@@ -40,7 +40,7 @@ import { discoveryAlternatives, cleanSearch, discoveryIntent, placeSuggestions, 
 import { constrainDiscovery } from '../../features/providers/discoveryConstraints';
 import { useSearchHistory } from '../../features/providers/useSearchHistory';
 import { SearchChoices, type Suggestion } from '../../features/providers/SearchTools';
-import { discoverBusinesses, type DiscoveryHit, type DirectoryListingRow, type FacetService, type ProviderAvailabilityStatus, type ServiceSearchResult, forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
+import { discoverBusinesses, searchMenuMatches, type DiscoveryHit, type DirectoryListingRow, type FacetService, type ProviderAvailabilityStatus, type ServiceSearchResult, forgetCachedReads, getProviders, searchProvidersAndServices, getServiceCoverImages, getDirectoryListings, getListingIdsMatchingMenu, logSearchEvent, getProvidersAvailability, getProviderServiceFacets, prefetchProviderBySlug, recordProviderStat } from '../../services/databaseService';
 import { formatDurationMinutes } from '../../utils/dateUtils';
 import type { PublicProviderSummary, BusinessType } from '../../types/database';
 import { BUSINESS_TYPE_OPTS, SPECIALTIES_MAP, ALL_SPECIALTIES } from '../../features/business-details/options';
@@ -110,6 +110,7 @@ interface ProviderCardData {
   listingCategory: string | null;
   listingInstagram?: string | null;
   listingRelevance?: number;
+  matchingServiceCount?: number;
   matchedSpeciality?: string | undefined;
   discoveryHit?: DiscoveryHit | undefined;
   /** What the Speciality filter matches a listing against: every
@@ -385,25 +386,14 @@ function mapListingToCardData(l: DirectoryListingRow): ProviderCardData {
 // `nearNames` reads the same rows for the businesses a misspelt name may mean.
 function useListingSearch() {
   const cache = useRef<{ category: string | undefined; until: number; rows: Promise<DirectoryListingRow[]> } | null>(null);
-  const loadListingCards = useCallback(async (query: string, index: ReturnType<typeof discoverBusinesses>, category?: string, refresh = false): Promise<ProviderCardData[]> => {
+  const loadListingCards = useCallback(async (query: string, index: ReturnType<typeof discoverBusinesses>, menu: ReturnType<typeof searchMenuMatches>, category?: string, refresh = false): Promise<ProviderCardData[]> => {
     const intent = directoryIntent(query);
     if (refresh || !cache.current || cache.current.category !== category || cache.current.until < Date.now()) {
       cache.current = { category, until: Date.now() + 60000, rows: getDirectoryListings('', category) };
     }
     const current = cache.current;
-    const ceiling = intent.parsed.maxPrice;
     try {
-      const [rows, ids, {hits}] = await Promise.all([
-        current.rows,
-        intent.phrases.length || ceiling
-          ? getListingIdsMatchingMenu(intent.phrases, ceiling ? { min: 0, max: ceiling } : null)
-            .catch(error => {
-              logger.error('[Search] directory menu search failed:', error);
-              return new Set<string>();
-            })
-          : new Set<string>(),
-        index,
-      ]);
+      const [rows, { ids }, { hits }] = await Promise.all([current.rows, menu, index]);
       if (!query) return rows.map(mapListingToCardData);
       const matches = new Map(matchDirectory(rows, intent, ids, category).map(m=>[m.row.id,m]));
       return rows.flatMap(row => {
@@ -475,7 +465,13 @@ const ProviderCard = memo<ProviderCardProps>(({ provider, onPress, index, P, dar
           </View>
 
           <View style={styles.specialtiesSlot}>
-            {provider.discoveryHit?.match_label ? (
+            {provider.matchingServiceCount ? (
+              <Text style={[styles.specialtiesText, { color: P.sub }]} numberOfLines={2}>
+                {provider.matchingServiceCount} matching {provider.matchingServiceCount === 1 ? 'service' : 'services'}
+                {provider.discoveryHit?.amount != null ? ' · from £' + provider.discoveryHit.amount : ''}
+                {provider.discoveryHit?.match_label ? '\n' + provider.discoveryHit.match_label : provider.matchedSpeciality ? '\n' + provider.matchedSpeciality : ''}
+              </Text>
+            ) : provider.discoveryHit?.match_label ? (
               <Text style={[styles.specialtiesText,{color:P.sub}]} numberOfLines={2}>
                 {provider.discoveryHit.match_kind==='alias' ? 'Also known as ' : ''}{provider.discoveryHit.match_label}
                 {provider.discoveryHit.amount != null ? ' · from £'+provider.discoveryHit.amount : ''}
@@ -913,15 +909,17 @@ export default function SearchScreen({ navigation, route }: Props) {
   const loadResults = useCallback(async (q:string, catCode:string|undefined, requestId:number, refresh=false) => {
     const intent = discoveryIntent(q);
     const index = discoverBusinesses(intent,catCode);
-    const [result, listings, extra] = await Promise.all([
+    const menu = searchMenuMatches(directoryIntent(intent.query).phrases, intent.ceiling);
+    const [result, listings, extra, { counts }] = await Promise.all([
       intent.link ? {providers:[],services:[],correctedQuery:null} : searchProvidersAndServices(intent.query,catCode),
-      loadListingCards(intent.query,index,catCode,refresh), index,
+      loadListingCards(intent.query,index,menu,catCode,refresh), index, menu,
     ]);
     const unique = new Map([...result.providers,...extra.providers].map(p=>[p.id,p]));
     const affordable=new Set(result.services.filter(s=>s.price!=null && s.price <= (intent.ceiling ?? Infinity)).map(s=>s.providerId));
     if(intent.ceiling) for(const id of unique.keys()) if(!affordable.has(id) && !extra.hits.has(id)) unique.delete(id);
     const live = [...unique.values()].map(p=>({...mapDbToCardData(p),discoveryHit:extra.hits.get(p.id)}));
-    const all = [...live,...listings].filter(card=>!intent.link || extra.hits.has(card.providerId));
+    const all = [...live,...listings].filter(card=>!intent.link || extra.hits.has(card.providerId))
+      .map(card => ({ ...card, matchingServiceCount: counts.get(card.providerId) ?? 0 }));
     const {matched,services,note} = await constrainDiscovery(intent,all,result.services,
       ()=>requestId===providerRequestIdRef.current);
     if (requestId!==providerRequestIdRef.current) return;

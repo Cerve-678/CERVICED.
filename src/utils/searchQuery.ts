@@ -342,6 +342,7 @@ const TREATMENT_WORDING: [RegExp, string[]][] = [
   [/^(?:my )?wig (?:laid|install|installation)$|^lay my wig$/, ['wig install', 'wig fitting']],
   [/^(?:frontal|fruntal) install?(?:ation)?$/, ['frontal install']],
   [/^(?:sew|sow) in(?: weave)?$/, ['sew in', 'sew-in']],
+  [/^(?:locs?|dreadlocks?)$/, ['locs', 'dreadlocks', 'retwist', 'microlocs', 'sisterlocks']],
   [/^locs? (?:retwis|retwist|re twist)$/, ['loc retwist', 'locs retwist', 'loc re-twist']],
   [/^(?:fix (?:my |a )?(?:broken )?nail|nail repairs?)$/, ['nail repair']],
   [/^(?:natural looking|natural|classic) lashes$/, ['classic lashes', 'natural lashes', 'classic lash extensions']],
