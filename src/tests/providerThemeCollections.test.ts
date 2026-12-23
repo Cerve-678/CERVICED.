@@ -60,8 +60,17 @@ describe('theme collections', () => {
     expect(base('olivepink')?.tokens.gradient[0]).toBe('#70794A');
     expect(base('chocolatesky')?.collection).toBe('board');
     expect(base('chocolatesky')?.tokens.gradient[0]).toBe('#48261D');
-    // First on the board, so they show without swiping.
-    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(0, 3).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
+    // Next on the board, after Black & Pink, so they show without swiping.
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'board').slice(1, 4).map(t => t.key)).toEqual(['periwinklewine', 'olivepink', 'chocolatesky']);
+  });
+
+  it('puts Black & Pink first on the Palette Board, black as the base', () => {
+    // Owner, 2026-12-23: a black and pink combination.
+    const theme = PROVIDER_THEMES.find(t => t.key === 'blackpink');
+    expect(theme?.collection).toBe('board');
+    expect(theme?.tokens.gradient[0]).toBe('#0D0D0D');
+    expect(resolveProviderTheme('blackpink').accent).toBe('#E0458F');
+    expect(PROVIDER_THEMES.find(t => t.collection === 'board')?.key).toBe('blackpink');
   });
 
   it('has Vanilla Dust in Atelier between Linen & Ink and Mushroom, cream as the base', () => {
@@ -117,8 +126,8 @@ describe('theme collections', () => {
     // Grey & Black moved in to Atelier. Six more Terra sets the same day, then Adobe removed.
     // Marigold & Black, Forest & Pink and Cream & Teal 2026-12-20, then
     // Periwinkle & Wine, Olive & Pink and Chocolate & Sky the same day, then
-    // Vanilla Dust (Lime & Plum added and taken off).
-    expect(picked).toHaveLength(61);
+    // Vanilla Dust (Lime & Plum added and taken off), then Black & Pink 2026-12-23.
+    expect(picked).toHaveLength(62);
     expect(picked).toEqual(expect.arrayContaining([
       'Tangerine & Navy', 'Emerald & Gold', 'Oat Milk', 'Desert Rose',
       'Ivory & Oxblood', 'Cocoa & Cream', 'Sage & Milk', 'Blue & Linen',
@@ -173,7 +182,7 @@ describe('theme collections', () => {
     // and the three after them, which stay on the board.
     const added = ['marigoldblack', 'forestpink', 'creamteal', 'vanilladust'];
     const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(12);
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(13);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;
