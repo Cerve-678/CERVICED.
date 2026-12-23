@@ -3,6 +3,7 @@ import { join } from 'path';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import { AboutWithPortrait } from '../features/providers/page/AboutPortrait';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, type PageSectionKey } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, showsDividerAbove, type PageStylePalette } from '../features/providers/ProfilePageStyle';
@@ -94,6 +95,19 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
     const hero = readFileSync(join(__dirname, '../features/providers/ProfileHero.tsx'), 'utf8');
     const parlour = hero.slice(hero.indexOf('<ParlourHero'), hero.indexOf('/>', hero.indexOf('<ParlourHero')));
     expect(parlour).not.toContain('portraitUri');
+  });
+
+  it('puts A photo of you on the right of the About instead, on the page and in the preview (owner, 2026-12-23)', () => {
+    for (const file of ['../features/providers/page/ProviderPageSheet.tsx', '../features/providers/ProfileStylePreview.tsx']) {
+      const source = readFileSync(join(__dirname, file), 'utf8');
+      expect(source).not.toMatch(/AboutWithPortrait uri=\{pageStyle\.parlourPage \? null/);
+      expect(source).toContain('right={!!pageStyle.parlourPage}');
+    }
+    const { toJSON } = render(
+      <AboutWithPortrait uri="https://example.com/nia.jpg" name="Glow" ringColor="#000" right><Text>Hello</Text></AboutWithPortrait>,
+    );
+    const row = toJSON();
+    expect(row && !Array.isArray(row) ? StyleSheet.flatten(row.props['style']) : null).toMatchObject({ flexDirection: 'row-reverse' });
   });
 
   it('titles its sections as the mockup, and uses the name they gave one', () => {

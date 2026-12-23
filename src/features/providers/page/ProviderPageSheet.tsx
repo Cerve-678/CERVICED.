@@ -939,8 +939,8 @@ function ProviderPageSheetInner({
                 ) : !pageStyle.aboutInHero ? (
                   <View ref={aboutCardRef} collapsable={false}>
                     <PageSection section="about" palette={aboutPalette}>
-                      {/* Parlour has their photo at the top of the page already. */}
-                      <AboutWithPortrait uri={pageStyle.parlourPage ? null : provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait}>
+                      {/* Parlour's top shows their logo, so A photo of you sits here, on the right (owner, 2026-12-23). */}
+                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait} right={!!pageStyle.parlourPage}>
                         <ExpandableAboutText
                           text={provider.aboutText}
                           translate
