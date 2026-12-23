@@ -3349,7 +3349,7 @@ function Row({
         bold && styles.rowLabelBold,
         indent && { paddingLeft: 12 },
       ]} numberOfLines={1}>
-        {indent ? '– ' : ''}{label}
+        {indent ? '+ ' : ''}{label}
       </Text>
       <Text style={[
         styles.rowValue,
