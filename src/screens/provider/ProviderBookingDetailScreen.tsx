@@ -2382,6 +2382,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
               booking.bookingDate <= dateToYMD(new Date())
             }
             colors={{ card: P.card, text: P.text, sub: P.sub, border: P.border, accent: P.accent, onAccent: P.onAccent }}
+            onOpenCard={() => navigation.navigate('LoyaltyCard')}
           />
         )}
 
