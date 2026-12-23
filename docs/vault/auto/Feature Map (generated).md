@@ -92,11 +92,11 @@ Curated: [[Payments]] · **304 files**
 - `src/features/providers/heroes/PinstripeHero.tsx` _(92)_
 - `src/services/database/checkout.ts` _(91)_
 - `supabase/import_listings_nae_links_2026-12-22.sql` _(79)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(76)_
 - `src/i18n/catalogs/de/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/es/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/fr/providerBusiness.ts` _(74)_
 - `src/i18n/catalogs/pl/providerBusiness.ts` _(74)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(72)_
 - `src/services/bookingService.ts` _(70)_
 - `src/services/database/edgeFunctions.ts` _(65)_
 - `src/types/database.ts` _(63)_
@@ -111,7 +111,7 @@ Curated: [[Payments]] · **304 files**
 Curated: [[Booking Flow]] · **601 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
-- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(633)_
+- `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
 - `src/screens/client/CartScreen.tsx` _(584)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
