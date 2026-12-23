@@ -152,6 +152,30 @@ const PENDING_RELEASE_COPY: Record<string, string> = {
 };
 
 
+/** The ? drop-down's "How payment works" steps, in order. */
+const HOW_PAYMENT_WORKS_KEYS = [
+  'providerBookings.detail.help.howPaid',
+  'providerBookings.detail.help.howHeld',
+  'providerBookings.detail.help.howStripe',
+  'providerBookings.detail.help.howPayday',
+  'providerBookings.detail.help.howOften',
+] as const;
+/** And where the booking's reference is, which support asks for. */
+const REF_KEYS = [
+  'providerBookings.detail.help.refWhere',
+  'providerBookings.detail.help.refSupport',
+] as const;
+
+/** One bullet in the ? drop-down: an accent dot, then the step. */
+function HelpBullet({ text, dot, ink }: { text: string; dot: string; ink: string }) {
+  return (
+    <View style={styles.helpDropdownBullet}>
+      <Text style={[styles.helpDropdownBody, { color: dot }]}>•</Text>
+      <Text style={[styles.helpDropdownBody, styles.helpDropdownBulletText, { color: ink }]}>{text}</Text>
+    </View>
+  );
+}
+
 export default function ProviderBookingDetailScreen({ route, navigation }: Props) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -2984,17 +3008,16 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
             borderColor: isDarkMode ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)',
           }]}>
             <View style={styles.helpDropdownContent}>
-              {/* How the money moves, in two lines (owner, 2026-12-22), and the
-                  booking ref, which support asks for. */}
+              {/* How the money moves and where the booking ref is, as short
+                  bullet points, one step each (owner, 2026-12-23). */}
               <View style={styles.helpDropdownRow}>
                 <Text style={[styles.helpDropdownLabel, { color: P.accent }]}>{tr('providerBookings.detail.help.howLabel')}</Text>
-                <Text style={[styles.helpDropdownBody, { color: P.text }]}>{tr('providerBookings.detail.help.howHeld')}</Text>
-                <Text style={[styles.helpDropdownBody, styles.helpDropdownBodyNext, { color: P.text }]}>{tr('providerBookings.detail.help.howPayday')}</Text>
+                {HOW_PAYMENT_WORKS_KEYS.map(key => <HelpBullet key={key} text={tr(key)} dot={P.accent} ink={P.text} />)}
               </View>
               <View style={[styles.helpDropdownDivider, { backgroundColor: isDarkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)' }]} />
               <View style={styles.helpDropdownRow}>
                 <Text style={[styles.helpDropdownLabel, { color: P.accent }]}>{tr('providerBookings.detail.help.refLabel')}</Text>
-                <Text style={[styles.helpDropdownBody, { color: P.text }]}>{tr('providerBookings.detail.help.ref')}</Text>
+                {REF_KEYS.map(key => <HelpBullet key={key} text={tr(key)} dot={P.accent} ink={P.text} />)}
               </View>
             </View>
           </View>
@@ -3519,7 +3542,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
-  helpDropdownBodyNext: { marginTop: 8 },
+  helpDropdownBullet: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  helpDropdownBulletText: { flex: 1 },
   helpDropdownDivider: {
     height: StyleSheet.hairlineWidth,
     marginHorizontal: 18,
