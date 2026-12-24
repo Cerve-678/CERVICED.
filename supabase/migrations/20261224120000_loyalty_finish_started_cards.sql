@@ -56,6 +56,8 @@ AS $$
                JOIN public.loyalty_stamps s ON s.membership_id = m.id AND s.reward_id IS NULL
               WHERE m.provider_id = p_provider_id AND m.client_id = p_client_id)))
 $$;
+-- The revoke matters: callable by anyone, this would say whether a client
+-- has a started card with an artist. Only the functions below call it.
 REVOKE ALL ON FUNCTION public.loyalty_card_open_for(uuid, uuid) FROM PUBLIC, anon, authenticated;
 
 -- ── Adding a stamp ──────────────────────────────────────────────────────────
