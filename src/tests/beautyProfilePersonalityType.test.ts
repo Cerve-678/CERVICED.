@@ -21,7 +21,7 @@ describe('General personality type', () => {
   it('counts the optional answer in General', () => {
     const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, personalityType: 'Type A · The planner' });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(9);
+    expect(stats.byCategory.general.fieldsTotal).toBe(13);
   });
 });
 
@@ -42,7 +42,7 @@ describe('Beauty era', () => {
   it('counts a selected era once in General', () => {
     const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, beautyEra: 'My luxury era' });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(9);
+    expect(stats.byCategory.general.fieldsTotal).toBe(13);
   });
 });
 
@@ -67,7 +67,7 @@ describe('Relationship with beauty', () => {
       beautyMeaning: ['A confidence boost.', 'A creative outlet.'],
     });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(9);
+    expect(stats.byCategory.general.fieldsTotal).toBe(13);
   });
 });
 
@@ -96,6 +96,6 @@ describe('Music taste', () => {
   it('counts music taste once in General, however many are picked', () => {
     const stats = computeBeautyProfileStats({ ...EMPTY_BEAUTY_DATA, musicTaste: ['Pop', 'Soul', 'Podcasts'] });
     expect(stats.byCategory.general.fieldsSet).toBe(1);
-    expect(stats.byCategory.general.fieldsTotal).toBe(9);
+    expect(stats.byCategory.general.fieldsTotal).toBe(13);
   });
 });
