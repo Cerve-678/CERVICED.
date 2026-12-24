@@ -5,7 +5,7 @@
 
 #generated
 
-**6036 functions** across **903 files**.
+**6040 functions** across **904 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -772,7 +772,7 @@
 - `collections.ts` — **suggestedCollectionColor**
 - `database.ts` — and
 
-### `src/utils/` (76)
+### `src/utils/` (77)
 - `aboutPage.ts` — **openAboutPage**
 - `accountDeletionError.ts` — **accountDeletionError** · list
 - `accountHats.ts` — **getAccountHatState** · **getOwnedHats** · **ownsHat** · **resolveActiveHat**
@@ -794,6 +794,7 @@
 - `depositPolicy.ts` — **depositNoteForClients** · isDepositMode · **resolveDepositMode** · **resolveEditorDepositMode**
 - `displaySettings.ts` — **clampTextScale** · **displaySettingStorageKey** · **fontFamilyForChoice** · **isFontChoiceKey** · **isLanguageCode** · **isRegionCode** · **labelForTextScale** · **resolveStoredDisplaySettings** · **snapTextScaleToStep** · **textScaleFromStored** · **textSizeKeyForScale**
 - `distance.ts` — **formatDistance** · **formatMiles** · **getDistanceKm** · toRadians
+- `expiredTokenRetry.ts` — bearerToken · **createExpiredTokenRetryFetch** · isJwtExpired · requestUrl
 - `exploreSeen.ts` — **exploreSeenNow** · **loadExploreSeen** · **markSeen** · **pruneSeen** · **recordExploreSeen** · **resetExploreSeen**
 - `exploreTabBarScroll.ts` — animateTo · **resetExplorePillTracking** · **settleExplorePillTracking** · **subscribeExploreScrollOffset** · trackScrollDirection
 - `FontManager.ts` — **createTextStyles** · getFontFamily · to
