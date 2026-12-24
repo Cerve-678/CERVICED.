@@ -174,7 +174,12 @@ export function buildPolicyDisplayRows(
   // client_choice the client can still pay in full, so labelling the deposit
   // as required would misstate the provider's own policy back to them.
   const depositMode = resolveDepositMode(policy);
-  if (depositMode && depositMode !== 'full_only' && policy.depositAmount) {
+  const takesDeposit = !!depositMode && depositMode !== 'full_only' && !!policy.depositAmount;
+  // A non-refundable deposit is kept even when the client cancels in good
+  // time (cancellationSettlement.ts), so the Cancellation line says so too:
+  // "24 hours' notice" alone reads as everything back with notice.
+  const depositNonRefundable = takesDeposit && policy.depositNonRefundable === true;
+  if (takesDeposit) {
     const amount = policy.depositType === 'percent'
       ? `${policy.depositAmount}%`
       : `£${policy.depositAmount}`;
@@ -193,13 +198,19 @@ export function buildPolicyDisplayRows(
     : policy.cancelPenalty && policy.cancelPenalty !== 'none'
       // 'half the price charged', not 'kept': a client who paid only a deposit
       // can be charged the rest up to half (late-cancel-half-top-up).
-      ? ` · ${policy.cancelPenalty === 'deposit' ? 'deposit kept' : 'half the price charged'}`
+      // A non-refundable deposit is kept either way, so it says that instead.
+      ? (policy.cancelPenalty === 'deposit'
+        ? (depositNonRefundable ? '' : ' · deposit kept')
+        : ' · half the price charged')
       : '';
   let cancelRule: string | null = null;
   if (enforcedCancellationNoticeHours && enforcedCancellationNoticeHours > 0) {
     cancelRule = `${enforcedCancellationNoticeHours} hours' notice${cancelPenaltyText}`;
   } else if (policy.cancelNotice && policy.cancelNotice !== 'none') {
     cancelRule = `${policy.cancelNotice} notice${cancelPenaltyText}`;
+  }
+  if (depositNonRefundable) {
+    cancelRule = cancelRule ? `${cancelRule} · deposit non-refundable` : 'Deposit non-refundable';
   }
   pushRow(rows, sectionRow('time-outline', 'Cancellation', [cancelRule, policy.cancelNote]));
 

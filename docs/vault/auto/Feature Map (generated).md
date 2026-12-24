@@ -104,7 +104,7 @@ Curated: [[Payments]] · **308 files**
 - `src/features/providers/PageStylePicker.tsx` _(60)_
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
-- `src/constants/pageStyles.ts` _(52)_
+- `src/utils/policyDisplay.ts` _(54)_
 - … +278 more
 
 ## Booking flow
@@ -263,9 +263,9 @@ Curated: [[Booking Flow]] · **336 files**
 - `src/services/database/edgeFunctions.ts` _(97)_
 - `src/screens/provider/PoliciesScreen.tsx` _(90)_
 - `supabase/fix_reschedule_requests_orphaned_on_cancellation.sql` _(81)_
+- `src/utils/policyDisplay.ts` _(77)_
 - `supabase/fix_group_reschedule_notification_dedup.sql` _(72)_
 - `src/services/becca/capabilities/provider.ts` _(71)_
-- `src/utils/policyDisplay.ts` _(71)_
 - `supabase/booking_rules_server_enforcement.sql` _(71)_
 - `src/screens/provider/InfoRegScreen.tsx` _(70)_
 - `supabase/fix_group_booking_per_service_actions.sql` _(69)_
