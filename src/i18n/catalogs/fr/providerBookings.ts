@@ -228,6 +228,8 @@ export const providerBookings: AreaCatalog<typeof en> = {
   "providerBookings.forms.toast.loadBookingsFailed": "Impossible de charger vos réservations. Veuillez réessayer.",
   "providerBookings.forms.toast.sendFailed": "Impossible d'envoyer le formulaire. Veuillez réessayer.",
   "providerBookings.forms.toast.deleteFailed": "Impossible de supprimer le formulaire.",
+  "providerBookings.forms.delete.title": "Supprimer « {title} » ?",
+  "providerBookings.forms.delete.body": "Une fois supprimé, il ne peut pas être récupéré.",
   "providerBookings.forms.title.responses": "Réponses au formulaire",
   "providerBookings.forms.tab.templates": "Modèles",
   "providerBookings.forms.empty.title": "Aucun formulaire pour l'instant",

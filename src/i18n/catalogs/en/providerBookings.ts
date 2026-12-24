@@ -255,6 +255,8 @@ export const providerBookings = {
   'providerBookings.forms.toast.loadBookingsFailed': 'Could not load your bookings. Please try again.',
   'providerBookings.forms.toast.sendFailed': 'Could not send the form. Please try again.',
   'providerBookings.forms.toast.deleteFailed': 'Could not delete form.',
+  'providerBookings.forms.delete.title': 'Delete “{title}”?',
+  'providerBookings.forms.delete.body': 'You can’t get it back once it’s gone.',
   'providerBookings.forms.title.responses': 'Form Responses',
   'providerBookings.forms.tab.templates': 'Templates',
   'providerBookings.forms.empty.title': 'No forms yet',
