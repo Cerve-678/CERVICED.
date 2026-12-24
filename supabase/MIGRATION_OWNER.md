@@ -53,7 +53,8 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  (none)
+OWNER:  loyalty-finish-started session (feat/loyalty-finish-started-cards), 2026-12-24
+        20261224120000_loyalty_finish_started_cards.sql: written, NOT applied
 ```
 
 ### APPLIED 2026-12-23 (New Booking says what was paid)

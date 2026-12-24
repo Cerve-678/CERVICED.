@@ -150,7 +150,9 @@ export function ClientLoyaltySection({ clientId, clientFirstName, artist, colour
         </>
       )}
 
-      {artist.card.isActive && (
+      {/* Off still lets a client finish the card they started
+          (owner, 2026-12-24); the database holds the same rule. */}
+      {(artist.card.isActive || (progress?.stamps ?? 0) > 0) && (
         <TouchableOpacity
           onPress={() => void addStamp()}
           disabled={busy !== null}
