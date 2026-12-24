@@ -1,0 +1,173 @@
+import React from 'react';
+import { fireEvent, render } from '@testing-library/react-native';
+import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
+import { contrastRatio } from '../constants/providerThemes';
+import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePalette } from '../features/providers/ProfilePageStyle';
+import {
+  LINEN_LINES, LinenFolds, LinenFoot, LinenHero, LinenTitle,
+  linenColours, linenNameHalves, linenSmallCapsWidth,
+} from '../features/providers/heroes/LinenHero';
+import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
+
+const IVORY = linenColours('#7A6351', '#FBF9F4');
+const palette = (background = '#FBF9F4'): PageStylePalette => ({
+  text: '#261C16', sub: '#5F574D', border: '#CCCCCC', separator: '#EEEEEE',
+  background, cardBackground: background, accent: '#7A6351',
+  blurTint: 'light', blurIntensity: 0, highlightColors: ['#FFFFFF', '#FFFFFF'],
+  pageStyle: getPageStyle('linen'),
+}) as PageStylePalette;
+
+describe('Linen (owner, 2026-12-24, after an ivory nail-studio site)', () => {
+  it('has its own top, titles, policies, services, Book and photos, used by no other fixed style', () => {
+    const style = getPageStyle('linen');
+    const own = { hero: 'linenTop', heading: 'linenPair', policies: 'linenFolds', serviceLayout: 'linenSwipe', buttonShape: 'linenPill', photoLayout: 'linenCaptions' } as const;
+    for (const [part, value] of Object.entries(own)) {
+      expect(style[part as keyof typeof style]).toBe(value);
+      for (const other of PAGE_STYLES.filter(s => s.key !== 'linen')) {
+        expect(other[part as keyof typeof other]).not.toBe(value);
+      }
+    }
+    expect(style.barePage).toBe(true);
+    expect(PAGE_STYLES.filter(s => s.linenPage).map(s => s.key)).toEqual(['linen']);
+    expect(heroPhotoPickLimit(style)).toBe(2);
+    expect(policiesBringOwnSurface(style)).toBe(true);
+  });
+
+  it('opens in ivory with a warm taupe, as the site it is after', () => {
+    expect(getPageStyle('linen').ownColours).toEqual({ backdrop: '#FBF9F4', card: '#F2EDE4', accent: '#7A6351', sheet: '#FBF9F4' });
+  });
+
+  it('runs the services, About, reviews, the work and the policies, with hours and contact last', () => {
+    const order = resolveBlockOrder(null, getPageStyle('linen'));
+    expect(order.slice(0, 6)).toEqual(['services', 'about', 'reviews', 'photos', 'policies', 'ownSections']);
+    expect(order[order.length - 1]).toBe('hoursContact');
+  });
+
+  it('puts the services and the work on a sand band, and nothing else', () => {
+    const page = palette();
+    const services = pourPalette(page, 'services');
+    expect(services.background).toBe(IVORY.band);
+    expect(services.background).not.toBe('#FBF9F4');
+    expect(pourBandStyle(services)).toMatchObject({ backgroundColor: IVORY.band, marginHorizontal: -20 });
+    expect(pourPalette(page, 'portfolio').background).toBe(IVORY.band);
+    expect(pourPalette(page, 'about')).toBe(page);
+    expect(pourBandStyle(pourPalette(page, 'policies'))).toBeNull();
+  });
+
+  it('draws the band in their Card colour when they make their own colours, as every box is', () => {
+    const own = { ...palette(), roleCard: '#E8DCCB' } as PageStylePalette;
+    expect(pourPalette(own, 'services').background).toBe('#E8DCCB');
+    expect(pourPalette(own, 'portfolio').background).toBe('#E8DCCB');
+  });
+
+  it('keeps its words readable on ivory and on a dark page', () => {
+    for (const colours of [IVORY, linenColours('#D8C3AE', '#1C1511'), linenColours('#F0E6DA', '#FBF9F4')]) {
+      expect(contrastRatio(colours.ink, colours.ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colours.soft, colours.band)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colours.title, colours.band)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(colours.accent, colours.band)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colours.onButton, colours.button[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(colours.onButton, colours.button[1])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('Linen\'s name', () => {
+  it('splits at "by", else before the last word (or the pair round an "&"), and keeps one word whole', () => {
+    expect(linenNameHalves('Nails by Ama')).toEqual({ opening: 'Nails', close: 'by Ama' });
+    expect(linenNameHalves('Lashes BY Nia Jones')).toEqual({ opening: 'Lashes', close: 'BY Nia Jones' });
+    expect(linenNameHalves('Glow Studio London')).toEqual({ opening: 'Glow Studio', close: 'London' });
+    expect(linenNameHalves('Reeslashess')).toEqual({ opening: 'Reeslashess', close: null });
+    expect(linenNameHalves('Halo Lash & Brow')).toEqual({ opening: 'Halo', close: 'Lash & Brow' });
+    expect(linenNameHalves('Lash & Brow')).toEqual({ opening: 'Lash', close: '& Brow' });
+  });
+
+  it('measures the small capitals narrower than full capitals', () => {
+    expect(linenSmallCapsWidth('Nails')).toBeGreaterThan(0);
+    expect(linenSmallCapsWidth('Nails')).toBeLessThan(linenSmallCapsWidth('N') + linenSmallCapsWidth('AILS') + 0.01);
+  });
+
+  it('reads the whole name to a screen reader, with Book going to the services', () => {
+    const onBookNow = jest.fn();
+    const page = render(
+      <LinenHero name="Nails by Ama" phrase="Nail artist" location="Peckham" accent="#7A6351" page="#FBF9F4"
+        portraitUri={null} photoUris={[]} onBookNow={onBookNow} tick={null} details={null} />,
+    );
+    expect(page.getByLabelText('Nails by Ama')).toBeTruthy();
+    expect(page.getByText('Nail artist · Peckham')).toBeTruthy();
+    fireEvent.press(page.getByLabelText('Book now. Go to services'));
+    expect(onBookNow).toHaveBeenCalled();
+  });
+
+  it('has no Book on a link-only page and no tilted cards without photos', () => {
+    const page = render(
+      <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
+        portraitUri={null} photoUris={[]} tick={null} details={null} />,
+    );
+    expect(page.queryByLabelText('Book now. Go to services')).toBeNull();
+    expect(page.queryByLabelText('A photo of my work')).toBeNull();
+    const withPhotos = render(
+      <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
+        portraitUri={null} photoUris={['https://x/1.jpg', 'https://x/2.jpg', 'https://x/3.jpg']} tick={null} details={null} />,
+    );
+    expect(withPhotos.getAllByLabelText('A photo of my work')).toHaveLength(2);
+  });
+});
+
+describe('Linen\'s titles', () => {
+  it('puts the approved two lines under the section\'s name, read as the plain title', () => {
+    expect(LINEN_LINES.services).toEqual(['Pick your', 'next look.']);
+    expect(LINEN_LINES.portfolio).toEqual(['Saw it. Saved it.', 'Booked it.']);
+    const page = render(<LinenTitle section="services" custom={null} title="Services" colours={IVORY} />);
+    expect(page.getByLabelText('Services')).toBeTruthy();
+    expect(page.getByText('Services')).toBeTruthy();
+    expect(page.getByText(/Pick your/)).toBeTruthy();
+    expect(page.getByText('next look.')).toBeTruthy();
+  });
+
+  it('uses the provider\'s own name for a section, and the serif alone where there are no lines', () => {
+    expect(render(<LinenTitle section="services" custom="The menu" title="Services" colours={IVORY} />).getByText('The menu')).toBeTruthy();
+    const keyInfo = render(<LinenTitle section="keyInfo" custom={null} title="Before your appointment" colours={IVORY} />);
+    expect(keyInfo.getByLabelText('Before your appointment')).toBeTruthy();
+    expect(keyInfo.queryByText(/next look/)).toBeNull();
+  });
+});
+
+describe('Linen\'s numbered rows', () => {
+  it('numbers each row, opens the first, and opens another on a tap', () => {
+    const page = render(
+      <LinenFolds
+        colours={IVORY}
+        rows={[
+          { key: 'deposit', label: 'Deposit', value: '£15 holds your time' },
+          { key: 'late', label: 'Running late', value: 'Message me' },
+        ]}
+      />,
+    );
+    expect(page.getByText('01')).toBeTruthy();
+    expect(page.getByText('02')).toBeTruthy();
+    expect(page.getByText('£15 holds your time')).toBeTruthy();
+    expect(page.queryByText('Message me')).toBeNull();
+    fireEvent.press(page.getByLabelText('Running late'));
+    expect(page.getByText('Message me')).toBeTruthy();
+    expect(page.queryByText('£15 holds your time')).toBeNull();
+  });
+});
+
+describe('Linen\'s foot', () => {
+  it('asks if they are ready with Book, then the name in lowercase', () => {
+    const onBook = jest.fn();
+    const page = render(<LinenFoot name="Nails by Ama" handle="nailsbyama" colours={IVORY} onBook={onBook} onInstagram={jest.fn()} />);
+    expect(page.getByText('nails by ama')).toBeTruthy();
+    expect(page.getByText('Your next appointment')).toBeTruthy();
+    expect(page.getByText('@nailsbyama')).toBeTruthy();
+    fireEvent.press(page.getByLabelText('Book now. Go to services'));
+    expect(onBook).toHaveBeenCalled();
+  });
+
+  it('leaves the card out on a link-only page', () => {
+    const page = render(<LinenFoot name="Nails by Ama" handle="" colours={IVORY} onInstagram={jest.fn()} />);
+    expect(page.queryByText('Your next appointment')).toBeNull();
+    expect(page.getByText('Thank you for choosing me')).toBeTruthy();
+  });
+});

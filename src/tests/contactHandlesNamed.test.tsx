@@ -2,7 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { getPageStyle } from '../constants/pageStyles';
 import type { PageStylePalette } from '../features/providers/ProfilePageStyle';
-import { ProviderParlourHoursContact, ProviderPinstripeHoursContact } from '../features/providers/ProviderProfileSections';
+import { ProviderLinenHoursContact, ProviderParlourHoursContact, ProviderPinstripeHoursContact } from '../features/providers/ProviderProfileSections';
 
 const palette = (style: string): PageStylePalette => ({
   text: '#1F1A1C', sub: '#5A5156', border: '#CCCCCC', separator: '#EEEEEE',
@@ -23,6 +23,12 @@ it('Parlour names the app before each handle', () => {
 
 it('Pinstripe names the app before each handle', () => {
   const page = render(<ProviderPinstripeHoursContact {...props} palette={palette('pinstripe')} />);
+  expect(page.getByText('Instagram @halo.lash')).toBeTruthy();
+  expect(page.getByText('TikTok @halo.tok')).toBeTruthy();
+});
+
+it('Linen names the app before each handle', () => {
+  const page = render(<ProviderLinenHoursContact {...props} palette={palette('linen')} />);
   expect(page.getByText('Instagram @halo.lash')).toBeTruthy();
   expect(page.getByText('TikTok @halo.tok')).toBeTruthy();
 });

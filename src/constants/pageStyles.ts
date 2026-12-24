@@ -138,6 +138,8 @@ export type PageStyleKey =
   | 'zine'
   // 2026-12-20, round six: after the cocoa serif intake form.
   | 'parlour'
+  // 2026-12-24: after an ivory nail-studio site (smbtouch.com).
+  | 'linen'
   // 2026-12-22: after the musebylove Acuity booking page.
   | 'billboard'
   // 2026-12-17, round four of the Acuity pages (Filmstrip was taken).
@@ -211,6 +213,7 @@ export type PageHeading =
   | 'glazeTitle' // light geometric type on the left, a word or two of it in italic ("what *they said*") (Glaze)
   | 'zineCaps' // heavy capitals, the last word in their colour ("THE MENU") (Zine)
   | 'parlourCaps' // tall light serif capitals on the left in their colour (Parlour)
+  | 'linenPair' // the section's name as a small spaced label over two lines of a light serif, the second in their colour ("Pick your" / "next look.") (Linen)
   | 'billboardCaps' // heavy capitals, centred, "ALL ABOUT MY" in thin capitals over the policies' (Billboard)
   | 'pinstripePair' // tall thin serif capitals with a signature script word beside them on the same line, never crossing ("BOOKING Policies"), centred (Pinstripe)
   | 'afterglowPair' // a chunky lowercase word with glowing handwriting across its foot ("booking" / "policies"), centred (Afterglow)
@@ -311,6 +314,7 @@ export type PagePolicies =
   | 'dieCutNumbered' // two across on die-cut white stickers tilting in turn, each numbered in a circle of their colour (Custom's Numbered Stickers)
   | 'zineNotes' // notes two across, outlined in white and taped on, the name in felt-tip over its words (Zine)
   | 'parlourRadios' // a filled-in form: each policy beside a drawn round button, filled (Parlour)
+  | 'linenFolds' // ruled rows numbered 01, 02…, each opening to its words, the first open (Linen)
   | 'billboardCircles' // two across, each under a round circle of the ink with its icon, the label in heavy capitals (Billboard)
   | 'pinstripeBoxes' // the first three as outlined boxes three across, any more under "FINAL Policies" as centred italic lines (Pinstripe)
   | 'afterglowPlain' // two across, centred, no boxes: the name in chunky lowercase over its words (Afterglow)
@@ -418,6 +422,7 @@ export type PageHero =
   | 'glazeTop' // the name huge as a soft glossy wordmark, their cut-out (Branding → A cut-out of you) at its foot, a white "Next free" pill and a dripping Book now (Glaze)
   | 'zineTop' // a halftone burst, WELCOME TO in heavy white capitals and the whole name in their colour, a tilted Book now, then a collage of torn newsprint and their cut-out with a white sticker edge (Zine)
   | 'parlourTop' // the head of the page's one fine-edged panel: their logo, the name in tall light serif capitals, what they do and where in italic, and a flat Book now the panel's width (Parlour)
+  | 'linenTop' // centred: what they do and where in small spaced capitals, the name in light serif small capitals with its second half in their colour, two of their photos tilted at the edges, their round photo and a glossy Book pill (Linen)
   | 'billboardTop' // a grey strip "WELCOME TO MY BOOKING PAGE", the name huge in heavy white capitals, what they do and where, a Book now block, their cut-out standing on a second strip that says when bookings open (Billboard)
   | 'pinstripeTop' // one of their photos washed pale behind WELCOME TO, the name up to "by" in tall thin serif capitals and the rest in a signature script beside them, what they do and where, and a dashed Book pill (Pinstripe)
   | 'afterglowTop' // "Welcome to my booking page", the name in chunky lowercase with the rest of it in glowing handwriting across its foot, what they do and where beside a pin, Book (Afterglow)
@@ -622,6 +627,11 @@ export interface PageStyle {
    *  hours and contact as two columns; and "Thank you for choosing me" at
    *  the foot (Parlour). */
   parlourPage?: boolean;
+  /** Sand bands under the services and the work, reviews on sand cards,
+   *  their About under two photos, the questions as numbered rows that open,
+   *  hours and contact as two columns, and a sand card asking if they're
+   *  ready before the name large in lowercase (Linen). */
+  linenPage?: boolean;
   /** Their About as their photo beside "MEET YOUR ARTIST" and their name
    *  in a script; the menu's categories as ink pills three across; the
    *  photos and "Before your appointment" on a grey band the page's width,
@@ -701,6 +711,7 @@ export type ServiceLayout =
   | 'archTiles'  // two across, each photo standing in a soft arched frame, the name and price under (Storefront)
   | 'zineStrips' // no photos: torn paper strips tilting in turn, the name in heavy capitals over its length and price (Zine)
   | 'parlourRadios' // no photos: rows on the panel, a drawn round button beside the name, its length in italic under it and the price on the right (Parlour)
+  | 'linenSwipe' // one card at a time: its photo framed, the ones either side leaning away behind it, the name big in a light serif, the length and price in one capsule, its own Book (Linen)
   | 'pinstripeRows' // no photos: outlined boxes, the name in spaced serif capitals over its length in italic, the price in the serif (Pinstripe)
   | 'afterglowCards' // no photos: soft raised cards, the name in chunky lowercase over its length and price (Afterglow)
   | 'zebraRows' // no photos: outlined rows on paper, the name in heavy capitals over its length and price, an arrow at the end (Zebra)
@@ -752,6 +763,7 @@ export type PhotoLayout =
   | 'tiltCards' // one row that swipes, each photo square on a tilted dark card (Afterglow)
   | 'paperClips' // two across as plain square photos with room round them, each held by a silver paperclip (Planner, and Custom's Paper Clips)
   | 'squares' // two across as plain square photos with a fine edge (Parlour)
+  | 'linenCaptions' // the first wide, then two across, each a rounded photo with its caption under it on the page colour (Linen)
   | 'cardPrints' // two across as small prints with an even white border and a fine inner rule, tilted by hand (Custom's Prints)
   | 'files'    // three across as square files in a white and dark ring, a file name under each (Desktop)
   | 'stairs'   // the first three photos stepping down to the right like a staircase (Stepped)
@@ -794,6 +806,7 @@ export type ButtonShape =
   | 'glazePlus' // a round + in their ink beside the price (Glaze)
   | 'zineSticker' // a round sticker in the second colour, BOOK in heavy capitals, tilted (Zine)
   | 'parlourLink' // BOOK in small spaced serif capitals, underlined, in their colour (Parlour)
+  | 'linenPill' // a glossy pill in their colour, the word with an arrow up and out (Linen)
   | 'pinstripeDashed' // a dashed outlined pill, BOOK in spaced capitals (Pinstripe)
   | 'afterglowPill' // a pill outlined in their colour (Afterglow)
   | 'zebraArrow' // an arrow at the end of the row (Zebra)
@@ -1692,6 +1705,17 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     // The page it's after: charcoal chalk with a cyan.
     ownColours: { backdrop: '#29292B', card: '#323234', accent: '#5FE1E8', sheet: '#29292B' },
   },
+  // Linen (owner 2026-12-24, after an ivory nail-studio site): built from
+  // its mockup (heroes/LinenHero).
+  {
+    key: 'linen', name: 'Linen', description: 'Ivory and sand with a light serif: your name in small capitals, your services one photo card at a time, and glossy pills to book',
+    heading: 'linenPair', cards: 'open', policies: 'linenFolds', logo: 'circle',
+    hero: 'linenTop', aboutInHero: false, barePage: true, photoLayout: 'linenCaptions',
+    heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
+    serviceLayout: 'linenSwipe', buttonShape: 'linenPill', linenPage: true,
+    // The site it's after: ivory with a warm taupe.
+    ownColours: { backdrop: '#FBF9F4', card: '#F2EDE4', accent: '#7A6351', sheet: '#FBF9F4' },
+  },
   // Parlour (owner 2026-12-20, round six, after the cocoa serif intake form;
   // "go with 11": its capitals are Cormorant Garamond Light): built from its
   // mockup (heroes/ParlourHero).
@@ -1808,6 +1832,7 @@ export function heroPhotoPickLimit(style: PageStyle): number {
     case 'signpostTop': return 1; // Signpost's photo across the top
     case 'maisonTop': return 1; // Maison's photo across the top
     case 'reelTop': return 2; // Reel's two frames of film
+    case 'linenTop': return 2; // Linen's two little tilted cards
     case 'afterDarkTop': return 1; // After Dark's photo across the top
     case 'pinstripeTop': return 1; // Pinstripe's photo, washed pale behind the name
     case 'zineTop': return 1; // Zine's photo in the collage, when there's no cut-out

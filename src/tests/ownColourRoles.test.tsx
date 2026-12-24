@@ -22,7 +22,7 @@ jest.mock('../contexts/DisplaySettingsContext', () => ({
 }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons', Feather: 'Feather' }));
 jest.mock('../components/FramedLogo', () => ({ LogoCircle: () => null }));
 
 type Part = 'backdrop' | 'card' | 'accent';

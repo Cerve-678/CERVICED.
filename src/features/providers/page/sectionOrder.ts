@@ -84,6 +84,13 @@ export function styleBlockOrder(style: PageStyle): PageBlockKey[] {
     const head: PageBlockKey[] = ['about', 'services', 'policies', 'additionalInfo', 'ownSections', 'hoursContact', 'photos'];
     return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key))];
   }
+  if (style.linenPage) {
+    // Linen, as its mockup: the services on their band, About, the reviews,
+    // the work on its band, the policies, their own lists ("Questions"), the
+    // facts, and the hours and contact last, over the closing card.
+    const head: PageBlockKey[] = ['services', 'about', 'reviews', 'photos', 'policies', 'ownSections', 'additionalInfo', 'policyPictures'];
+    return [...head, ...PAGE_BLOCK_KEYS.filter(key => !head.includes(key) && key !== 'hoursContact'), 'hoursContact'];
+  }
   if (style.parlourPage) {
     // Parlour, as its mockup: About, the services, the policies, their own
     // lists ("Before your appointment", "Questions"), the hours and contact,

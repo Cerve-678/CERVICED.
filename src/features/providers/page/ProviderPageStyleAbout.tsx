@@ -24,6 +24,7 @@ import { ZebraAbout, zebraColours } from "../heroes/ZebraHero";
 import { BILLBOARD_PLAIN, BillboardAbout, billboardColours } from "../heroes/BillboardHero";
 import { AfterglowAbout, afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY } from "../heroes/ParlourHero";
+import { LINEN_SANS, LinenAboutPhotos, linenColours } from "../heroes/LinenHero";
 import { ZineAbout, zineColours } from "../heroes/ZineHero";
 import { ReelAbout, reelColours } from "../heroes/ReelHero";
 import { BentoAbout } from "../heroes/BentoHero";
@@ -360,6 +361,32 @@ export function ProviderPageStyleAbout({
       </StatementAbout>
       {pageStyle.signOff && hasAbout ? <AboutSignOff name={name} palette={aboutPalette} /> : null}
     </View>
+  ) : pageStyle.linenPage ? (
+    // Linen: a big rounded photo of them with one of their picked photos over
+    // its corner, then the title and their words.
+    <View ref={containerRef} collapsable={false}>
+      <LinenAboutPhotos
+        portraitUri={portraitUri}
+        secondUri={aboutPhotos[0]}
+        name={name}
+        colours={linenColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}
+      />
+      <PageSection section="about" palette={aboutPalette}>
+        {hasAbout ? (
+          <ExpandableAboutText
+            text={aboutText}
+            translate
+            textStyle={[styles.aboutText, styles.linenAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
+            linkStyle={styles.moreButton}
+            linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
+            onCollapse={onCollapse}
+          />
+        ) : (
+          placeholder
+        )}
+        {pageStyle.signOff && hasAbout ? <AboutSignOff name={name} palette={aboutPalette} /> : null}
+      </PageSection>
+    </View>
   ) : !pageStyle.aboutInHero ? (
     <View ref={containerRef} collapsable={false}>
       <PageSection section="about" palette={aboutPalette}>
@@ -415,6 +442,7 @@ const styles = StyleSheet.create({
   plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
   statementMore: { alignSelf: "center" },
+  linenAboutText: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 16, lineHeight: 27 },
   parlourAboutText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 16, lineHeight: 25 },
   centredAbout: { textAlign: "center" },
   spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
