@@ -23,6 +23,7 @@ import {
   getMyProviderReviews,
   getMyProviderServices,
   getProviderAvailability,
+  getProviderBySlug,
   getProviderBlockedDates,
   getProviderBookingCapSettings,
   getProviderBookingPoliciesById,
@@ -47,6 +48,8 @@ import {
 } from "../../../utils/dateUtils";
 import type { Capability, CapabilityResult } from "../types";
 import { navChip, askChip, dayLabel, money, oneOf } from "./shared";
+import { getDirectoryListingDetail } from "../../directoryListingService";
+import { listingAnswer } from "./listing";
 import { bookingReply } from "../manualBooking";
 import { parseClientContact } from "../clientContact";
 import { providerDestination } from "../providerNavigation";
@@ -2012,7 +2015,45 @@ const account: Capability = {
   },
 };
 
+// Public menus only. Keep booking and profile actions on the client side.
+const publicMenu: Capability = {
+  id: "pv.public_menu",
+  onlyWith: "provider",
+  hat: "provider",
+  fitsLinkOnly: true,
+  describe: "What another named business publicly lists as its services",
+  phrases: ["what does * do", "what does * offer", "what services does * offer"],
+  thinking: ["Checking their public services…"],
+  async run({ entities }) {
+    const listing = entities.listing?.value;
+    if (listing) {
+      const page = await getDirectoryListingDetail(listing.id);
+      if (!page) return { text: `I couldn't open ${listing.displayName}’s listing just now.` };
+      const answer = listingAnswer(page, page.menu?.services.length ? "menu" : "overview", {});
+      // The overview's profile row links to a client-only screen.
+      if (answer.card?.rows) answer.card.rows = answer.card.rows.filter(row => !row.provider);
+      return answer;
+    }
+    const provider = entities.provider?.value;
+    const page = provider?.slug ? await getProviderBySlug(provider.slug) : null;
+    if (!provider || !page) return { text: "I couldn't open that public menu just now." };
+    const services = page.services ?? [];
+    if (!services.length) return { text: `${provider.displayName} hasn't listed any services yet.` };
+    return {
+      text: `**${provider.displayName}** offers ${services.slice(0, 3).map(s => s.name).join(", ")}${services.length > 3 ? " and more" : ""}.`,
+      card: {
+        title: `${provider.displayName.toUpperCase()} · MENU`,
+        rows: services.slice(0, 6).map(s => ({
+          title: s.name ?? "Service",
+          ...(s.price != null ? { tag: money(s.price) } : {}),
+        })),
+      },
+    };
+  },
+};
+
 export const PROVIDER_CAPABILITIES: Capability[] = [
+  publicMenu,
   appNavigation,
   todaySchedule,
   weekAhead,

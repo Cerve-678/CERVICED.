@@ -264,3 +264,10 @@ describe("pieces", () => {
     ]);
   });
 });
+
+it.each(["client", "provider"] as const)("reads a directory business after a spelling correction in %s", async hat => {
+  const first = await converse({ hat, bookings: [], message: "whcat does le lasheresss do" });
+  const { message } = await converse({ hat, bookings: [], conversation: first.context, message: "jaiistyledit" });
+  expect(message.content).toContain("Jaiistyledit");
+  if (hat === "provider") expect(JSON.stringify(message)).not.toContain("ProviderProfile");
+});

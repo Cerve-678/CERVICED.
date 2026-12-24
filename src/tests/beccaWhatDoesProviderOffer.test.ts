@@ -109,3 +109,29 @@ describe("what a named provider offers", () => {
     expect(mockSearchProviders.mock.calls.map((c) => String(c[0]).toLowerCase())).not.toContain("they");
   });
 });
+
+describe.each(["client", "provider"] as const)("public menus in %s Becca", hat => {
+  it("asks for an unknown name again and accepts the correction", async () => {
+    const first = await converse({ hat, bookings: [], message: "what does lola studio do" });
+    const missed = await converse({ hat, bookings: [], conversation: first.context, message: "whcat does le lasheresss do o." });
+    expect(missed.message.content).toContain("le lasheresss");
+    expect(missed.message.content).toContain("spelling");
+    const corrected = await converse({ hat, bookings: [], conversation: missed.context, message: "reeslashess" });
+    expect(corrected.message.answer?.card?.rows?.[0]?.title).toBe("Classic Set");
+  });
+
+  it("recognises a typo in the question and the name", async () => {
+    const { message } = await converse({ hat, bookings: [], message: "whcat does reeslashesss do o." });
+    expect(message.content).toContain("Reeslashess");
+    expect(message.answer?.card?.rows?.[1]?.title).toBe("Hybrid Set");
+    if (hat === "provider") expect(JSON.stringify(message)).not.toContain("ProviderProfile");
+  });
+});
+
+it("keeps public menus read-only for a link-only provider", async () => {
+  const { message } = await converse({
+    hat: "provider", linkOnly: true, bookings: [], message: "what does lola studio do?",
+  });
+  expect(message.answer?.card?.rows?.[0]?.title).toBe("Classic Set");
+  expect(JSON.stringify(message)).not.toContain("ProviderProfile");
+});

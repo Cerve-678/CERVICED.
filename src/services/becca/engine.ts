@@ -34,7 +34,7 @@ import type {
 } from "./types";
 import { scoreToConfidence, SUGGESTION_MEMORY } from "./types";
 import userLearningService from "../userLearningService";
-import { resolveEntities, resolveMoney, resolveProvider } from "./entityResolver";
+import { nameInAsk, resolveEntities, resolveMoney, resolveProvider } from "./entityResolver";
 import { understand } from "./matcher";
 import { compareProviders, comparisonIntent, providerList } from "./compareProviders";
 import { bookingReply } from "./manualBooking";
@@ -560,13 +560,32 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     }
   }
 
+  // A new business name must never inherit the last menu or default to
+  // the only upcoming booking. Keep the question open for a corrected name.
+  const menuName = /\bwhat (?:services? |treatments? )?(?:does|do) .+? (?:do|offer|have)\b/i.test(ask)
+    ? nameInAsk(ask) : undefined;
+  const menuReply = shortReply && ["discover.provider_services", "pv.public_menu"].includes(
+    conversation?.awaiting?.capabilityId ?? "",
+  );
+  const menuQuestion = !!menuName || menuReply;
+  const menuKind = entities.listing ? "listing" : "provider";
+  const menuId = hat === "provider" ? "pv.public_menu"
+    : menuKind === "listing" ? "discover.listing" : "discover.provider_services";
+  if (menuName && !entities.provider && !entities.listing && !entities.ambiguous?.length &&
+      !entities.service && !entities.booking) {
+    setLastContext(hat, { hat, entities: {}, awaiting: { capabilityId: menuId, kind: "provider", entities: {} } });
+    return message_({
+      content: `I couldn’t find “${menuName}”. Can you check the spelling or send their full business name?`,
+    }, hat, { title: "Check the business name" });
+  }
+
   // Carry forward what the last turn established. "What about Saturday?"
   // means nothing on its own — it only works because the previous turn was
   // about nails. Anything this message resolved for itself always wins.
   // Snapshot before merging prior context: the difference is exactly what was
   // carried, which is the only thing worth calling an assumption.
   const fromMessage = entities;
-  if (!refineSearch) entities = carryForward(entities, conversation, hat);
+  if (!refineSearch && !menuQuestion) entities = carryForward(entities, conversation, hat);
 
   // Booking references are not carried by default (a stale appointment would
   // be dangerous), but an explicit "tell me more about that booking" is a
@@ -685,7 +704,10 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // above). A longer one may be a new question that happens to name it ("how
   // do I contact Lola Studio?"), so it's matched normally and only treated as
   // the answer when it matches nothing else.
-  let understanding: Understanding = contactRequest
+  const namedMenu = menuQuestion && (fromMessage.provider || fromMessage.listing);
+  let understanding: Understanding = namedMenu
+    ? answeredUnderstanding({ capabilityId: menuId, kind: menuKind, entities: {} }, fromMessage, ask)
+    : contactRequest
     ? { capabilityId: "pv.add_client", entities: {}, confidence: "high", score: 1, alternatives: [], rawMessage: ask }
     : refineSearch
     ? { capabilityId: "discover.find", entities, confidence: "high", score: 1, alternatives: [], rawMessage: ask }
@@ -707,6 +729,8 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
       hat,
       awaiting && awaiting.kind === kind && shortReply
         ? awaiting
+        : menuQuestion && (kind === "provider" || kind === "listing")
+          ? { capabilityId: menuId, kind, entities: {} }
         : asked && kind && isAskableKind(kind) && asked.needs?.some((n) => n.kind === kind)
           ? { capabilityId: asked.id, kind, entities: settled(entities) }
           : undefined,
