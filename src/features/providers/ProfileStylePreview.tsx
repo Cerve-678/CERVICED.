@@ -11,8 +11,8 @@
 
 import { ChromeSheen } from "./heroes/ChromeText";
 import { dollSheen } from "./heroes/DollHero";
-import React, { useEffect, useMemo, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { backdropRowSplit } from "./heroes/BackdropHero";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -107,6 +107,7 @@ import { latteShade } from "./heroes/LatteHero";
 import type { HeroPhotoFrames } from "./HeroPhoto";
 import { AboutWithPortrait } from "./page/AboutPortrait";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./page/sectionOrder";
+import { scrollYFor, type MeasuredPlace, type PreviewJump } from "./page/previewJump";
 import { ownSectionTitle, sectionLabel, type SectionTitles } from "./page/sectionTitles";
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -229,6 +230,9 @@ export interface ProfileStylePreviewProps {
   /** Branding → Custom's Tap Your Page: each part of the page is outlined,
    *  and tapping one picks that part to change. */
   editParts?: { active: CustomPartKey; onPress: (part: CustomPartKey) => void; accent: string } | undefined;
+  /** Branding's full Preview: scroll to where a change was just made. The
+   *  one it opens with is ignored, so it opens at the top. */
+  jumpTo?: PreviewJump | null;
   /** Their years, Instagram, policies and the like (previewDetailsFrom).
    *  Without it the top shows only Stay updated and the policies their titles. */
   details?: PreviewDetails | undefined;
@@ -287,6 +291,11 @@ function previewPrice(price: number): string {
   return `£${Number.isInteger(price) ? price : price.toFixed(2)}`;
 }
 
+// The jump stops a section this far below the screen's top, clear of the
+// Preview's close button, once the change has had time to lay out.
+const JUMP_HEADROOM = 110;
+const JUMP_DELAY_MS = 120;
+
 export function ProfileStylePreview({
   themeKey,
   gradient,
@@ -319,6 +328,7 @@ export function ProfileStylePreview({
   editParts,
   details,
   openingHours = null,
+  jumpTo = null,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -730,6 +740,22 @@ export function ProfileStylePreview({
   const bookWord = roleBook ? [styleBookWord, { color: roleBook.ink }] : styleBookWord;
   // Where the sheet starts, for the hero finish and moving background.
   const [sheetTop, onSheetTop] = useSheetTop();
+  // Branding's Preview jumps to where a change was made: each section's top
+  // (and the foot's) as laid out, read once the change has redrawn the page.
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const placeTops = useRef<Partial<Record<MeasuredPlace, number>>>({});
+  const sheetTopRef = useRef(sheetTop);
+  useEffect(() => { sheetTopRef.current = sheetTop; }, [sheetTop]);
+  const jumpSeen = useRef(jumpTo?.n ?? 0);
+  useEffect(() => {
+    if (!jumpTo || jumpTo.n === jumpSeen.current) return;
+    jumpSeen.current = jumpTo.n;
+    const timer = setTimeout(() => {
+      const y = scrollYFor(jumpTo.place, sheetTopRef.current, placeTops.current, JUMP_HEADROOM);
+      if (y !== null) scrollRef.current?.scrollTo({ y, animated: true });
+    }, JUMP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [jumpTo]);
   // The Preview's own width, so tops that size from the width (Boutique,
   // Stripes) keep the page's proportions beside the column of styles.
   const [previewWidth, setPreviewWidth] = useState<number | null>(null);
@@ -1380,7 +1406,7 @@ export function ProfileStylePreview({
         {pageStyle.curtainPage ? <VelvetCurtain heroColour={pageStyle.barePage ? OP.bg : gradient[0] ?? OP.hero} /> : null}
         {pageStyle.satinPage ? <SpotlightSatin colour={OP.bg} /> : null}
       </View>
-    <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} style={styles.scroll} showsVerticalScrollIndicator={false}>
       <View>
         {/* A page with no content area: the moving background over its colour. */}
         {backgroundImage ? null : <ProfileHeroPageMotion colors={gradient} contentArea={baseTheme.bg} motion={motion} ground={sheetTop} barePage={!!pageStyle.barePage} pageColour={OP.bg} />}
@@ -1576,10 +1602,12 @@ export function ProfileStylePreview({
           ) : null}
 
           {previewOrder.map(key => (previewBlocks[key] ? (
-            <View key={key} testID={`preview-block-${key}`}>
+            <View key={key} testID={`preview-block-${key}`} onLayout={e => { placeTops.current[key] = e.nativeEvent.layout.y; }}>
               {previewBlocks[key]}
             </View>
           ) : null))}
+          {/* Where the foot starts, for the Preview's jump to Tag me and the sign-off. */}
+          <View onLayout={e => { placeTops.current.foot = e.nativeEvent.layout.y; }} />
           {/* What the style puts under its last section, as on the page (page/ProviderPageFoot). */}
           <ProviderPageFoot
             pageStyle={pageStyle}

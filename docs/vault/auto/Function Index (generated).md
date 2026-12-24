@@ -5,7 +5,7 @@
 
 #generated
 
-**6057 functions** across **906 files**.
+**6066 functions** across **908 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -486,7 +486,7 @@
 - `ListingPageView.tsx` — ListingActions · **ListingPageView** · nudge · openInstagram · openLink
 - `TicketDesign.tsx` — hours · Leader · path · ReceiptAddOns · ReceiptRow · sections · specialities · TearLine · **TicketDesign** · TornEdge
 
-### `src/features/providers/page/` (22)
+### `src/features/providers/page/` (24)
 - `AboutPortrait.tsx` — **AboutWithPortrait**
 - `BarePageWash.tsx` — **BarePageWash**
 - `groupOpeningHours.ts` — **groupOpeningHours**
@@ -495,6 +495,7 @@
 - `LetterBoard.tsx` — **LetterBoard**
 - `pagePhotoPicks.ts` — **glazeCategoryStandIn** · **normalizePagePhotoPicks** · **pagePhotoSpots** · **pageSpotPhotoSet** · **pickedSpotPhotos** · **spotPhotos** · **withSpotPicks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
+- `previewJump.ts` — **blockOfSection** · **customPartPlace** · **movedBlock** · **pickedSpotPlace** · **policyLookPlace** · **renamedBlock** · **scrollYFor**
 - `ProviderPageFoot.tsx` — openInstagram · **ProviderPageFoot**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `ProviderPageHoursContact.tsx` — **ProviderPageHoursContact**
@@ -508,6 +509,7 @@
 - `SelfieSignOff.tsx` — **instagramHandle** · **SelfieSignOff**
 - `ServiceDeck.tsx` — DeckCard · fromArrow · gone · launch · press · **ServiceDeck** · thrown · turn
 - `shortLineItems.ts` — **shortLineItems**
+- `useJumpOnChange.ts` — **useJumpOnChange**
 - `useSheetTop.ts` — onSheetTop · **useSheetTop**
 
 ### `src/features/providers/page/motion/` (3)
@@ -624,7 +626,7 @@
 ### `src/screens/provider/` (35)
 - `AboutYouScreen.tsx` — AboutYouScreen · flash · handleSave · languageOptions · toggleChip
 - `AddBookingScreen.tsx` — acceptNewClientDetails · AddBookingScreen · changeClient · goToCalendar · handleContinue · handleCreate · hhmmss · load · openBookingDetail · pickService · pickSlot · submitBooking · timeToMinutes · toggleAddOn
-- `BrandingScreen.tsx` — addTopPhoto · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · finishTour · handleImageCropped · handleSave · handleThemeChange · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
+- `BrandingScreen.tsx` — addTopPhoto · BrandingScreen · chooseColourPhoto · chooseCutout · choosePortrait · finishTour · handleImageCropped · handleSave · handleThemeChange · jumpPreviewTo · liveSectionOrder · liveStyle · motionChoice · pickImage · pickStyle · PolicyLookSmallPreview · previewButton · previewPhotoFrames · previewPhotoUris · previewTourShown · removeCutout · removeImage · removePortrait · removeTopPhoto · replayTour · setHeroFrame · setStyleExtra · showLocked · shownHeroPhotos · toggleInPortfolio · topPhotoItems · uploadBackgroundImage
 - `BusinessDetailsScreen.tsx` — BusinessDetailsScreen
 - `BusinessInfoScreen.tsx` — BusinessInfoScreen · commitSave · flash · handleSave · isValidEmail
 - `BusinessProfileScreen.tsx` — BusinessProfileScreen
