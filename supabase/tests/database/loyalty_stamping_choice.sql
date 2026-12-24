@@ -134,7 +134,7 @@ BEGIN
   PERFORM tests.is((SELECT count(*)::integer FROM public.get_booking_loyalty(v_b)), 0,
     'a card that''s off shows nothing on the booking');
   PERFORM tests.refuses(format('SELECT public.add_loyalty_stamp_for_booking(%L)', v_b),
-    'Turn on your loyalty card', 'and stamps nothing');
+    'Only clients who''ve already started', 'and stamps nothing for a client who hasn''t started');
   PERFORM tests.sign_out();
 END $$;
 
