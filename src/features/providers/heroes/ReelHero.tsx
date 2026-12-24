@@ -33,6 +33,8 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { statementArtistTitle } from "./StatementHero";
+import { familyFitSize } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 export const REEL_SCRIPT = "MrsSaintDelafield-Regular";
 export const REEL_HEAVY = "Montserrat-ExtraBold";
@@ -191,6 +193,13 @@ export function ReelHero({
   const onColumn = (e: LayoutChangeEvent) => setColumn(Math.round(e.nativeEvent.layout.width));
   const { script, caps } = reelName(name);
   const size = reelScriptSize(script, column);
+  const scriptWord = letterName(script, "asWritten", nameCase);
+  // A picked font is drawn no wider than Mrs Saint Delafield ran, ink to ink,
+  // with the room round its own loops: Reel's room was cut for its own script,
+  // and Pinyon's or Ballet's swashes ran past it (owner, 2026-12-24:
+  // "cursive or script fonts cut off").
+  const pickedFamily = typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : null;
+  const pickedSize = pickedFamily ? familyFitSize(size, [scriptWord], pickedFamily, REEL_SCRIPT) : size;
   const frames = [photoUris[0], photoUris[1]];
   const tone = withAlpha(colours.onFilm, 0.18);
   return (
@@ -221,9 +230,13 @@ export function ReelHero({
             <Text
               // No one-line clamp: with the room round its loops given back as
               // negative margin, the web squeezes a clamped word to an ellipsis.
-              style={[styles.script, reelScriptType(size, 1.1), { color: colours.script }, pickedNameStyle ? { fontFamily: pickedNameStyle.fontFamily } : null]}
+              style={
+                pickedFamily
+                  ? withScriptRoom([styles.script, { fontSize: pickedSize, lineHeight: Math.ceil(pickedSize * 1.1), color: colours.script, fontFamily: pickedFamily }])
+                  : [styles.script, reelScriptType(size, 1.1), { color: colours.script }]
+              }
             >
-              {letterName(script, "asWritten", nameCase)}
+              {scriptWord}
             </Text>
             <View style={styles.plane}><PaperPlane colour={colours.script} /></View>
           </View>

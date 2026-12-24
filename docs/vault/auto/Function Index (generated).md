@@ -5,7 +5,7 @@
 
 #generated
 
-**6073 functions** across **908 files**.
+**6074 functions** across **908 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -420,7 +420,7 @@
 - `ArtistHero.tsx` — **ArtistHero** · **artistNameParts**
 - `BackdropHero.tsx` — **BackdropHero** · **backdropName** · **backdropNameSize** · **backdropRowSplit** · **backdropTagLine** · **BackdropTitle** · caps · ease · melt · **MeltingPhoto** · onLayout
 - `BentoHero.tsx` — **BentoAbout** · **bentoColours** · **BentoGlow** · **BentoHeart** · **BentoHero** · **bentoNameLines** · **bentoPolicyCells** · **bentoTagLines** · **BentoTitle** · fit · onLayout
-- `BillboardHero.tsx` — **BillboardAbout** · **billboardCapsStep** · **billboardCardItems** · **BillboardCards** · **BillboardCircles** · **billboardColours** · **BillboardConnect** · **billboardFigureWidth** · **BillboardHero** · **billboardNameSize** · **billboardPosterTitle** · **billboardStripWords** · **billboardSubtitle** · **BillboardTabs** · **BillboardTitle** · cell · inkOn · onLayout
+- `BillboardHero.tsx` — **BillboardAbout** · **billboardCapsStep** · **billboardCardItems** · **BillboardCards** · **BillboardCircles** · **billboardColours** · **BillboardConnect** · **billboardFigureWidth** · **BillboardHero** · **billboardNameSize** · **billboardPickedNameSize** · **billboardPosterTitle** · **billboardStripWords** · **billboardSubtitle** · **BillboardTabs** · **BillboardTitle** · cell · inkOn · onLayout
 - `BlurHero.tsx` — **BlurAbout** · **blurAboutParts** · **BlurCircle** · **BlurCross** · BlurCyclePhoto · **BlurGhost** · **blurGhostSize** · **BlurHeart** · **BlurHero** · **blurNameParts** · **blurNavOrder** · **BlurPolicies** · **blurRed** · **blurRule** · **BlurScribble** · **BlurTiles** · **blurTileWord** · **BlurTitle** · **blurWords** · fitLower · link · **nextBlurPhoto** · onLayout
 - `BlushHero.tsx` — **BlushBox** · **blushBoxShape** · **blushColours** · **blushFilled** · **BlushHero** · **BlushPaper** · **blushServiceInk** · **blushServiceSurface** · **blushTagline** · **BlushTitle** · **blushWordmark** · colours · corner · fmt · go · mid · next · onLayout · onScroll · paper · shape · side · **tornPaper** · **wobblyRoundRect**
 - `BoutiqueHero.tsx` — **BoutiqueHero** · **cardInk**
