@@ -5,7 +5,7 @@
 
 #generated
 
-**6066 functions** across **908 files**.
+**6073 functions** across **908 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -441,7 +441,7 @@
 - `FlourishHero.tsx` — **FlourishHero** · **FlourishSwash** · frameSizes
 - `GazetteHero.tsx` — dateline · **gazetteDate** · **GazetteHero** · **HalftoneScreen**
 - `GlamHero.tsx` — **glamColour** · **GlamHero** · **glamLine** · **GlamPanel** · **glamPanelInk** · **GlamSilverBar** · **GlamSlay** · **glamSlayLine** · **GlamTitle** · one
-- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onBody · onLayout · PhotoTile · shown · toggle
+- `GlazeHero.tsx` — BandPhoto · **GlazeAbout** · **GlazeAboutText** · **GlazeBand** · **GlazeBoard** · **GlazeCard** · **glazeColours** · **glazeCutout** · **GlazeDots** · **GlazeDrip** · **glazeFirstName** · **GlazeFoot** · **GlazeHero** · **GlazeMenuCard** · **glazeNameSet** · **GlazePanel** · **GlazePhone** · **GlazePill** · **GlazeReviews** · **GlazeTabs** · **glazeTagline** · **GlazeTagMe** · **GlazeTitle** · **GlazeWordmark** · go · onBody · onLayout · PhotoTile · shown · toggle
 - `glazeType.ts` — fit · fitLine · **glazeLineWidth** · **glazeMenuWordType** · **glazeWordAscent** · **glazeWordHeight** · **glazeWordType** · jostLightWidth · set
 - `HazeHero.tsx` — **HazeBackdrop** · **HazeHero** · **hazeName** · HazePools · **hazeRule** · **HazeTitle**
 - `HeadlineHero.tsx` — DriftingPhotos · **headlineEyebrow** · **HeadlineHero** · **headlineName** · **headlineScriptColour** · **headlineSizes** · onLayout · photo · row · upper
@@ -460,7 +460,7 @@
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
 - `ParlourHero.tsx` — evenLines · fit · onLayout · **parlourCapsType** · **parlourColours** · **ParlourHero** · **ParlourPolicies** · **ParlourRadio** · **parlourSheetStyle** · **ParlourThankYou** · **ParlourTitle** · **parlourWidth**
-- `pickedFace.ts` — **familyFitSize** · fitAcross · **nameTextUnits** · **pickedFace** · **pickedFaceOnly** · **pickedFamily** · **pickedFitSize** · **pickedMeasure**
+- `pickedFace.ts` — **familyFitSize** · fitAcross · **nameFontInk** · **nameInkUnits** · **nameLineEdges** · **nameTextUnits** · **pickedChromeBox** · **pickedFace** · **pickedFaceOnly** · **pickedFamily** · **pickedFitSize** · **pickedMeasure** · plainLetter · reach
 - `PinstripeHero.tsx` — capitals · CapsAndScript · capsType · fit · fitCaps · fitScript · onLayout · **PinstripeBand** · **PinstripeBox** · **pinstripeCapsType** · **pinstripeColours** · **PinstripeHero** · **pinstripeName** · **pinstripeOneLine** · **PinstripePolicies** · **PinstripeReadFirst** · **pinstripeScriptSize** · **PinstripeThankYou** · **PinstripeTitle** · **pinstripeTitleParts** · PinstripeWords
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
