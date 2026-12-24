@@ -19,9 +19,9 @@ describe('the Branding walk-through', () => {
     for (const label of ['Colours', 'Layout', 'Name', 'Custom']) expect(parts.body).toContain(label);
   });
 
-  it('points at the logo on My Profile for the page working as clients get it, and says when it opens', () => {
+  it('points at the logo on the dashboard for the page working as clients get it, and says when it opens', () => {
     const last = BRANDING_PREVIEW_TOUR_STEPS[BRANDING_PREVIEW_TOUR_STEPS.length - 1]!;
-    expect(last.body).toContain('tap your logo at the top right of My Profile');
+    expect(last.body).toContain('tap your logo at the top right of your dashboard');
     expect(last.body).toContain('once you’re live');
   });
 
