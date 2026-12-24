@@ -13,7 +13,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.payment.priceChangedLoyaltyMissing": "Deine Treueprämie gilt nicht für diese Buchung. Du zahlst {now} statt {was}.",
   "cart.issue.loyaltyCoversAll": "Deine Treueprämie deckt alles ab, es gibt also nichts per Karte zu zahlen. Bitte deinen Artist, die Buchung für dich einzutragen.",
   "cart.issue.answerQuestions": "Diese:r Artist stellt vor der Buchung ein paar Fragen. Tippe auf Bearbeiten, um sie zu beantworten.",
-  "cart.issue.cantGoAhead": "Mit deinen Antworten kann diese Buchung nicht stattfinden. Wenn du dich vertippt hast, tippe auf Bearbeiten, um es zu ändern.",
+  "cart.issue.cantGoAhead": "Wegen einer deiner Antworten kannst du das nicht buchen. Wenn du dich vertippt hast, tippe auf Bearbeiten, um es zu ändern.",
   "cart.checkout.nothingToPayTitle": "Nichts per Karte zu zahlen",
   "cart.depositDueNow": "Jetzt fällige Anzahlung",
   "cart.bookAll": "Alle buchen • {amount}",

@@ -13,7 +13,7 @@ export const cart = {
   "cart.payment.priceChangedLoyaltyMissing": "Your loyalty card reward isn't on this booking. You'll pay {now}, not {was}.",
   "cart.issue.loyaltyCoversAll": "Your loyalty reward covers all of this, so there's nothing to pay by card. Ask your artist to add the booking for you.",
   "cart.issue.answerQuestions": "This artist asks a few questions before booking. Tap Edit to answer them.",
-  "cart.issue.cantGoAhead": "Your answers mean this one can't go ahead. If you tapped the wrong answer, tap Edit to change it.",
+  "cart.issue.cantGoAhead": "One of your answers means you can't book this. If you tapped the wrong answer, tap Edit to change it.",
   "cart.checkout.nothingToPayTitle": "Nothing to pay by card",
   "cart.depositDueNow": "Deposit due now",
   "cart.bookAll": "Book All • {amount}",
