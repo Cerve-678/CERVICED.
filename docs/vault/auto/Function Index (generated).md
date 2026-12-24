@@ -5,7 +5,7 @@
 
 #generated
 
-**6028 functions** across **903 files**.
+**6030 functions** across **903 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -702,7 +702,7 @@
 - `clientContact.ts` — **isContactRequest** · **parseClientContact**
 - `clientNavigation.ts` — **clientDestination** · **isClientNavigationAsk** · profile
 - `compareProviders.ts` — **compareProviders** · **comparisonIntent** · **providerList** · score · summary
-- `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · manualBookingMessage · message_ · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
+- `engine.ts` — answeredUnderstanding · answerFrom · buildAmbiguityReply · buildAssumption · buildFallback · buildMissingEntityReply · buildSocialReply · capitaliseLeadingLetter · carryForward · **chooseLayout** · composeWithFallback · **confirmToken** · **converse** · defaultFollowUps · defaultStarters · discoveryChips · formatForChat · holdQuestion · interpretWithTimeout · isAskableKind · **isConfirmToken** · isFresh · isLinkOnlyTurn · isSafeLeadIn · linkOnlyStarterChips · loadPersonalContext · manualBookingMessage · matchesOtherMode · message_ · modeGuidance · plain · rememberOffered · resolveOrdinalReference · **respond** · runPendingAction · setLastContext · setPendingAction · settled · soleUpcomingProvider · suggestionFitsLinkOnly · understandWithFallback · upcomingProviderNames · verifyComposition · withoutAwaiting
 - `entityResolver.ts` — byName · compactName · **containsPhrase** · dateEntity · day · label · listingByName · listingEntity · lookupProviderByName · money · nameCandidates · **nameInAsk** · nearestProviderNames · **resolveBooking** · **resolveDate** · **resolveEntities** · **resolveListing** · **resolveMoney** · **resolveProvider** · **resolveService** · resolveServiceFromMenus · **resolveTimeOfDay** · sameListingName · single
 - `listingMatches.ts` — **listingsFor** · **menuPhrasesFor**
 - `manualBooking.ts` — **bookingReply**
