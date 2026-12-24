@@ -5,7 +5,7 @@
 
 #generated
 
-**5998 functions** across **900 files**.
+**6000 functions** across **900 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -875,7 +875,7 @@
 ### `src/web/dev/` (3)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
-- `samplePageProvider.ts` — **samplePageProvider** · service · standInPhoto
+- `samplePageProvider.ts` — dress · **samplePageProvider** · service · standInPhoto · **withServicePhotos**
 
 ### `src/widgets/` (10)
 - `BeautyReminders.android.tsx` — BeautyReminders

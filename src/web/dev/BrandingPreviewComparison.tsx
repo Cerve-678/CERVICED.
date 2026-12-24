@@ -16,7 +16,7 @@ import { serviceDurationToMinutes } from '../../services/providerRegistrationSer
 import { PAGE_STYLES, type PageStyle } from '../../constants/pageStyles';
 import { DEFAULT_PROVIDER_FONT } from '../../constants/providerFonts';
 import { resolveProviderTheme } from '../../constants/providerThemes';
-import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_WORK_PHOTOS, samplePageProvider } from './samplePageProvider';
+import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_WORK_PHOTOS, samplePageProvider, withServicePhotos } from './samplePageProvider';
 
 /** Both pages are drawn at phone width and this tall, then shrunk by SCALE. */
 const PAGE_WIDTH = 430;
@@ -43,13 +43,13 @@ export function BrandingPreviewComparison() {
 }
 
 function Pair({ style, scale, height, photos }: { style: PageStyle; scale: number; height: number; photos: boolean }) {
-  const provider = useMemo(() => samplePageProvider(style.key), [style.key]);
+  const provider = useMemo(() => (photos ? withServicePhotos(samplePageProvider(style.key)) : samplePageProvider(style.key)), [style.key, photos]);
   const theme = resolveProviderTheme(provider.profileTheme);
   const labels = heroLabelsFrom({ serviceCategories: provider.serviceTypes, location: provider.location, businessType: provider.businessType });
   const content = useMemo<PreviewContent>(() => {
     const servicesByCategory = Object.fromEntries(Object.entries(provider.categories).map(([category, list]) => [
       category,
-      list.map(service => ({ name: service.name, minutes: serviceDurationToMinutes(service.duration), price: service.price, imageUri: null })),
+      list.map(service => ({ name: service.name, minutes: serviceDurationToMinutes(service.duration), price: service.price, imageUri: typeof service.image === 'string' ? service.image : null })),
     ]));
     const categories = Object.keys(servicesByCategory);
     const categoryTypes = Object.fromEntries(Object.entries(provider.categoriesByType).flatMap(([type, byCategory]) => Object.keys(byCategory).map(category => [category, type])));

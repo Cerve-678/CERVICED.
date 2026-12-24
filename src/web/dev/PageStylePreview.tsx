@@ -28,7 +28,7 @@ import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { buildProviderPagePalette } from '../../features/providers/page/providerPagePalette';
 import { normalizeSectionOrder } from '../../features/providers/page/sectionOrder';
 import { normalizeSectionTitles } from '../../features/providers/page/sectionTitles';
-import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_REVIEWS, SAMPLE_WORK_PHOTOS, samplePageProvider } from './samplePageProvider';
+import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_REVIEWS, SAMPLE_WORK_PHOTOS, samplePageProvider, withServicePhotos } from './samplePageProvider';
 
 /** The page is drawn at phone width, as the app draws it. */
 const PAGE_WIDTH = 430;
@@ -59,7 +59,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   const photos = params?.get('photos') === '1';
   const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
-    const sample = samplePageProvider(pageStyleKey);
+    const plain = samplePageProvider(pageStyleKey);
+    const sample = photos ? withServicePhotos(plain) : plain;
     return {
       ...sample,
       sectionOrder: normalizeSectionOrder(orderParam?.split(',') ?? null),

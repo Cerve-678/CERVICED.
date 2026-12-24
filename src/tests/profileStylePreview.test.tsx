@@ -12,6 +12,7 @@ import { tr } from '../i18n';
 import { AfterglowAbout } from '../features/providers/heroes/AfterglowHero';
 import { AfterDarkAbout, AfterDarkBackdrop } from '../features/providers/heroes/AfterDarkHero';
 import { ZebraThankYou } from '../features/providers/heroes/ZebraHero';
+import { BillboardTabs } from '../features/providers/heroes/BillboardHero';
 
 
 // The page's own contact, hours and About parts read the display settings.
@@ -709,17 +710,50 @@ describe('the Preview shows the photos they picked (owner, 2026-12-24)', () => {
 
   it('draws Afterglow\'s About with A photo of you, as the page does', () => {
     renderWith('afterglow', null);
-    expect(screen.UNSAFE_getByType(AfterglowAbout).props.uri).toBe('https://example.com/me.jpg');
+    expect(screen.UNSAFE_getByType(AfterglowAbout).props['uri']).toBe('https://example.com/me.jpg');
   });
 
   it('puts the photos picked for After Dark\'s About and policies where the page puts them', () => {
     renderWith('afterDark', { about: [portfolio[2]!.id, portfolio[3]!.id], policies: [portfolio[3]!.id] });
-    expect(screen.UNSAFE_getByType(AfterDarkAbout).props.photos).toEqual(['https://example.com/c.jpg', 'https://example.com/d.jpg']);
-    expect(screen.UNSAFE_getByType(AfterDarkBackdrop).props.uri).toBe('https://example.com/d.jpg');
+    expect(screen.UNSAFE_getByType(AfterDarkAbout).props['photos']).toEqual(['https://example.com/c.jpg', 'https://example.com/d.jpg']);
+    expect(screen.UNSAFE_getByType(AfterDarkBackdrop).props['uri']).toBe('https://example.com/d.jpg');
   });
 
   it('puts the photo picked for Tag me in the thank-you', () => {
     renderWith('zebra', { tagMe: [portfolio[3]!.id] });
-    expect(screen.UNSAFE_getByType(ZebraThankYou).props.photoUri).toBe('https://example.com/d.jpg');
+    expect(screen.UNSAFE_getByType(ZebraThankYou).props['photoUri']).toBe('https://example.com/d.jpg');
+  });
+});
+
+describe('Billboard\'s services in the Preview (owner, 2026-12-24)', () => {
+  const renderBillboard = (imageUri: string | null) => render(
+    <ProfileStylePreview
+      themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', 'billboard')}
+      gradient={['#4A2C20', '#F5F1EC']}
+      accent="#4A2C1E"
+      backgroundImage={null}
+      brandFont="default"
+      name="Amara Lashes"
+      logoUri={null}
+      logoFraming={null}
+      metaLabels={['LASHES']}
+      pillLabels={['LASHES']}
+      kicker="LASHES"
+      location="Peckham"
+      content={{ about: '', categories: ['Full Sets', 'Infills'], services: [{ name: 'Classic full set', minutes: 90, price: 55, imageUri }, { name: 'Hybrid full set', minutes: 105, price: 65, imageUri: null }] }}
+      rating="5.0"
+    />,
+  );
+
+  it('draws the page\'s square tabs and a poster under a service with a photo', () => {
+    renderBillboard('https://example.com/s.jpg');
+    expect(screen.UNSAFE_getByType(BillboardTabs).props['categories']).toEqual(['Full Sets', 'Infills']);
+    // Only the first service has a photo, so only it has a poster, as on the page.
+    expect(screen.getAllByTestId('billboard-poster')).toHaveLength(1);
+  });
+
+  it('draws no poster when their services have no photos', () => {
+    renderBillboard(null);
+    expect(screen.queryAllByTestId('billboard-poster')).toHaveLength(0);
   });
 });

@@ -27,6 +27,7 @@ import CategoryTabPill from "./CategoryTabPill";
 import { ExpandableAboutText } from "./ExpandableAboutText";
 import { PolicyPagesCompact, PolicyPagesInline, PolicyPagesShowcase, PolicyStoryRings, usePolicyEdgeColours } from "./PolicyPages";
 import type { PolicyImageEdge } from "./policyImages";
+import { Image as ExpoImage } from "expo-image";
 import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../constants/providerFonts";
 import { BOARD } from "./page/LetterBoard";
 import { DECK_PHOTO_RATIO } from "./page/ServiceDeck";
@@ -114,6 +115,7 @@ import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
 import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeMenuCard, GlazePanel, GlazeTabs, GlazeTagMe, GlazeTitle, glazeColours, type GlazeCategory } from "./heroes/GlazeHero";
 import { AfterDarkBackdrop, afterDarkColours } from "./heroes/AfterDarkHero";
+import { BILLBOARD_SCRIPT, BillboardTabs, billboardColours, billboardPosterTitle } from "./heroes/BillboardHero";
 import { glazeCategoryStandIn, pageSpotPhotoSet, type PagePhotoPicks } from "./page/pagePhotoPicks";
 import { reelColours } from "./heroes/ReelHero";
 import { nameLines } from "./heroes/nameLines";
@@ -209,7 +211,7 @@ export interface ProfileStylePreviewProps {
   /** Branding → Options: the photos picked for the spots further down the
    *  page (Tag me, the About, the policies, the menu), so the Preview shows
    *  what the page will. Null fills them as the page does with none picked. */
-  photoPicks?: PagePhotoPicks | null;
+  photoPicks?: PagePhotoPicks | null | undefined;
   /** More of the page after Reviews, before the portfolio (Info Reg adds Contact). */
   children?: React.ReactNode;
   /** After the portfolio (Info Reg adds Venue). */
@@ -499,6 +501,10 @@ export function ProfileStylePreview({
   const zebraBook = pageStyle.buttonShape === "zebraArrow";
   // Reel: rows with no photo, the name in heavy caps, an outlined pill of their colour.
   const reelRows = pageStyle.serviceLayout === "reelRows";
+  // Billboard: no thumbnail, its square tabs, and a poster under each
+  // service with a photo, as on the page (page/ProviderPageServices).
+  const billboardRows = pageStyle.serviceLayout === "billboardList";
+  const billboard = pageStyle.billboardPage && isSolidHex(accent) && isSolidHex(OP.bg) ? billboardColours(accent, OP.bg) : null;
   const reelBook = pageStyle.buttonShape === "reelPill";
   const reel = reelRows || reelBook ? reelColours(isSolidHex(accent) ? accent : "#D6247F", isSolidHex(OP.bg) ? OP.bg : "#FFFFFF") : null;
   const glamRows = pageStyle.serviceLayout === "glamRows";
@@ -883,7 +889,10 @@ export function ProfileStylePreview({
           })}
         </View>
       ) : null}
-      {glazeMenu ? (
+      {billboard && categories.length > 0 ? (
+        // Billboard: grey square tabs in heavy capitals, as on the profile.
+        <BillboardTabs categories={categories} selected={selectedCategory || categories[0] || ""} onSelect={setSelectedCategory} colours={billboard} />
+      ) : glazeMenu ? (
         // Glaze: thin words with a degree mark, as on the profile.
         <GlazeTabs categories={categories.length > 0 ? categories : [kicker.split("·")[0]?.trim() || "Menu"]} selected={selectedCategory || categories[0] || kicker.split("·")[0]?.trim() || "Menu"} onSelect={setSelectedCategory} colours={glazeMenu} />
       ) : categories.length > 0 ? (
@@ -1070,7 +1079,7 @@ export function ProfileStylePreview({
             {steps ? <View style={styles.stepNumber}><OutlineNumber value={`0${index + 1}`} ink={serviceInk.text} /></View> : null}
             {works ? <Text style={[styles.worksNumber, { color: serviceInk.sub }]}>{`No. ${index + 1}`}</Text> : null}
             {bentoMenu ? <Text style={[styles.bentoNumber, { color: accent }]}>{`${index + 1}/`}</Text> : null}
-            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns ? null : (
+            {menu || tagged || specs || contents || slots || steps || osRows || works || inkRows || statementRows || plushPills || zebraRows || glowCards || pinRows || zineRows || parlourRows || reelRows || glamRows || hazeMenu || satinMenu || arcPlans || bentoMenu || blurRows || signposts || columns || billboardRows ? null : (
             <View style={[styles.serviceThumb, tiles && styles.tileThumb, photoCards && styles.photoCardThumb, deck && styles.deckThumb, spotlight && styles.spotlightThumb, arches && styles.archThumb, zigzag && styles.zigzagThumb, { backgroundColor: withAlpha(accent, arches ? 0.16 : 0.11) }]}>
               {services[index]?.imageUri && !pageStyle.numberedServices ? (
                 <Image source={{ uri: services[index]!.imageUri! }} style={arches ? styles.archThumbImage : tiles || photoCards || spotlight || zigzag ? StyleSheet.absoluteFill : styles.serviceThumbImage} fadeDuration={0} />
@@ -1147,6 +1156,49 @@ export function ProfileStylePreview({
               ) : null}
             </View>
           </View>
+          {billboardRows ? (() => {
+            // Billboard's poster: the page draws one under each service with
+            // a photo. Branding's outline shows its shape over their own
+            // service photo; a style browsed on its own shows the shape alone.
+            const shown = services[index] ?? content?.services[index];
+            const photo = shown?.imageUri ?? null;
+            if (content && !photo) return null;
+            const title = services[index] ? billboardPosterTitle(services[index]!.name) : null;
+            const ink = serviceInk.text;
+            const ground = billboard?.ground ?? withAlpha(serviceInk.sub, 0.08);
+            return (
+              <View testID="billboard-poster" style={[styles.billboardBox, { backgroundColor: ground }]}>
+                {title ? (
+                  <View style={styles.billboardPosterTitle} accessible accessibilityLabel={services[index]!.name}>
+                    {title.script ? <Text style={[styles.billboardPosterScript, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title.script}</Text> : null}
+                    {title.caps ? <Text style={[styles.billboardPosterCaps, title.script ? styles.billboardPosterCapsUnder : null, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.5}>{title.caps}</Text> : null}
+                  </View>
+                ) : (
+                  // The script word over the stepped-in capitals, as bars.
+                  <View style={styles.billboardPosterTitle}>
+                    <View style={[styles.billboardScriptBar, { backgroundColor: withAlpha(ink, 0.3) }]} />
+                    <View style={[styles.billboardCapsBar, { backgroundColor: withAlpha(ink, 0.22) }]} />
+                  </View>
+                )}
+                <View style={styles.billboardPosterRow}>
+                  <View style={[styles.billboardPhoto, { backgroundColor: withAlpha(ink, 0.12) }]}>
+                    {photo ? <ExpoImage source={photo} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} recyclingKey={`${photo}-billboard`} /> : null}
+                  </View>
+                  <View style={[styles.billboardBoxWords, { backgroundColor: ground, borderColor: withAlpha(ink, 0.55) }]}>
+                    {services[index] ? (
+                      <Text style={[styles.billboardBoxText, { color: ink }]}>{formatDurationMinutes(services[index]!.minutes)}</Text>
+                    ) : (
+                      <>
+                        <View style={[styles.line, { width: "90%", backgroundColor: withAlpha(ink, 0.22) }]} />
+                        <View style={[styles.line, { width: "70%", backgroundColor: withAlpha(ink, 0.22) }]} />
+                        <View style={[styles.line, { width: "40%", backgroundColor: withAlpha(ink, 0.12) }]} />
+                      </>
+                    )}
+                  </View>
+                </View>
+              </View>
+            );
+          })() : null}
           {services[index]?.addOns?.length ? (
             <View style={[styles.addOns, { borderTopColor: OP.border }]}>
               <Text style={[styles.addOnsLabel, { color: serviceInk.sub }, bodyFont]}>{tr('discover.page.addOnsAvailable')}</Text>
@@ -1805,6 +1857,19 @@ const styles = StyleSheet.create({
   bookZine: { width: 34, height: 34, minWidth: 34, borderRadius: 17, paddingHorizontal: 0, alignItems: "center", justifyContent: "center", transform: [{ rotate: "9deg" }] },
   bookZineText: { fontFamily: "Anton-Regular", fontWeight: "400", fontSize: 10 },
   bookPinstripeText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 10, letterSpacing: 1.4 },
+  // Billboard's poster, at the page's sizes (page/ProviderPageServices).
+  billboardBox: { marginTop: 4, marginBottom: 8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 18, overflow: "hidden" },
+  billboardPosterTitle: { alignSelf: "flex-start", maxWidth: "100%", marginBottom: 6 },
+  billboardPosterScript: { fontFamily: BILLBOARD_SCRIPT, fontSize: 46, lineHeight: 64, alignSelf: "flex-start" },
+  billboardPosterCaps: { fontFamily: "Anton-Regular", fontSize: 40, lineHeight: 48, textAlign: "right" },
+  // Under a script word the capitals step in from it.
+  billboardPosterCapsUnder: { marginTop: -16, marginLeft: 44, textAlign: "left" },
+  billboardScriptBar: { width: 110, height: 16, borderRadius: 8, marginTop: 14, transform: [{ rotate: "-6deg" }] },
+  billboardCapsBar: { width: 200, height: 36, marginLeft: 44, marginTop: 10 },
+  billboardPosterRow: { flexDirection: "row", alignItems: "center" },
+  billboardPhoto: { width: "62%", aspectRatio: 0.7, overflow: "hidden" },
+  billboardBoxWords: { flex: 1, marginLeft: -36, marginRight: -14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingVertical: 10 },
+  billboardBoxText: { fontFamily: "Castoro-Regular", fontSize: 12, lineHeight: 16 },
   afterglowName: { fontFamily: "LeagueSpartan-ExtraBold", fontWeight: "400", fontSize: 16, lineHeight: 19 },
   bookAfterglowText: { fontFamily: "Jost-Medium", fontWeight: "400", fontSize: 12 },
   zebraName: { fontFamily: "Archivo-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 15 },

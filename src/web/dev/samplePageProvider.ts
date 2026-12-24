@@ -113,3 +113,28 @@ export const SAMPLE_PHOTO_PICKS = {
   tagMe: [SAMPLE_WORK_PHOTOS[6]!.id],
   menu: [SAMPLE_WORK_PHOTOS[3]!.id],
 };
+
+/** ?photos=1: each service with a numbered photo of its own (S1, S2, …),
+ *  for the styles that draw one (Billboard's posters, Glaze's cards). */
+export function withServicePhotos(provider: ProviderProfileData): ProviderProfileData {
+  let n = 0;
+  const photoFor = new Map<string, string>();
+  for (const list of Object.values(provider.categories)) {
+    for (const service of list) {
+      n += 1;
+      photoFor.set(String(service.id), standInPhoto(`S${n}`, STAND_IN_COLOURS[n % STAND_IN_COLOURS.length]!));
+    }
+  }
+  const dress = (list: ProviderProfileData['categories'][string]) => list.map(service => {
+    const uri = photoFor.get(String(service.id));
+    return uri ? { ...service, image: uri, images: [uri] } : service;
+  });
+  return {
+    ...provider,
+    categories: Object.fromEntries(Object.entries(provider.categories).map(([category, list]) => [category, dress(list)])),
+    categoriesByType: Object.fromEntries(Object.entries(provider.categoriesByType).map(([type, byCategory]) => [
+      type,
+      Object.fromEntries(Object.entries(byCategory).map(([category, list]) => [category, dress(list)])),
+    ])),
+  };
+}
