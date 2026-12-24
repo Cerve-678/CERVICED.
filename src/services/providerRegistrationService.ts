@@ -43,6 +43,7 @@ import { collapseDuplicateSavedServices } from '../features/provider-registratio
 import { serviceDescriptionsMatch, type ExpectedServiceDescription } from '../features/provider-registration/serviceDescriptionVerification';
 import { normalizeSectionOrder, type PageBlockKey } from '../features/providers/page/sectionOrder';
 import { normalizeSectionTitles, type SectionTitles } from '../features/providers/page/sectionTitles';
+import { normalizePagePhotoPicks, type PagePhotoPicks } from '../features/providers/page/pagePhotoPicks';
 import type { DbProvider, BusinessType, LogoFraming, ProviderBookingMode } from '../types/database';
 import { menuPositions } from '../features/provider-registration/menuPositions';
 import {
@@ -138,6 +139,13 @@ export interface ProviderRegistrationData {
   /** Branding → Business Name Font (providers.brand_font), read only so
    *  previews letter the name as the profile does. Branding saves it. */
   brandFont?: string | null;
+  /** Branding → A photo of you and A cut-out of you (providers.portrait_url,
+   *  cutout_url), and the photos picked in Preview → Options for the spots
+   *  further down the page (page_photo_picks): read only, so Info Reg's
+   *  preview shows them as the page does. Branding saves them. */
+  portraitUrl?: string | null;
+  cutoutUrl?: string | null;
+  pagePhotoPicks?: PagePhotoPicks | null;
   logo: string | null;
   /** How the logo sits in each Home card. Null = fill and centre. Cleared
    *  whenever a new logo is picked, since it describes the old image. */
@@ -1284,6 +1292,9 @@ export function providerRowToRegistrationData(
     addressReleasePolicy: (provider.address_release_policy as AddressReleasePolicy | null) ?? null,
     backgroundImage: provider.background_image_url ?? null,
     brandFont: provider.brand_font ?? null,
+    portraitUrl: provider.portrait_url ?? null,
+    cutoutUrl: provider.cutout_url ?? null,
+    pagePhotoPicks: normalizePagePhotoPicks(provider.page_photo_picks),
     isVerified: provider.is_verified ?? false,
     rating: Number(provider.rating) || 0,
     whatsapp: provider.whatsapp_number ?? '',
