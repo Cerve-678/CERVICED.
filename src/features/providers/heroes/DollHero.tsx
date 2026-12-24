@@ -19,7 +19,7 @@ import Svg, { Path } from "react-native-svg";
 import { ChromeText } from "./ChromeText";
 import { neonHue } from "./ChromeHero";
 import { blend } from "../../../constants/providerThemes";
-import { pickedFamily } from "./pickedFace";
+import { pickedFamily, pickedMeasure } from "./pickedFace";
 
 /** The accent as chrome, for the name and the section titles alike: mostly
  *  white with a soft tint of the accent's hue (made vivid, then washed pale),
@@ -99,6 +99,8 @@ export function DollHero({
         text={script}
         accessibilityLabel={name}
         fontFamily={pickedFamily(pickedFont, "Parisienne-Regular")}
+        // A picked font is fitted from its own widths.
+        measure={pickedMeasure(pickedFont)}
         maxLines={2}
         // Owner, 2026-12-01: slightly smaller (it was 108 and 84).
         fontSize={script.length <= 6 ? 92 : 72}

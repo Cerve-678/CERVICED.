@@ -25,7 +25,7 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 export const PARLOUR_CAPS = "CormorantGaramond-Light";
@@ -185,8 +185,9 @@ export function ParlourHero({
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const room = (width > 0 ? width : 390) - (PANEL_INSET + PANEL_PADDING + 1) * 2;
-  // Their lettering pick is never wider than the capitals, which are what's measured.
-  const { lines, size } = parlourCapsType(letterName(name, "upper", nameCase), room, 62, 50);
+  // The capitals are what's measured; a picked font takes the room they would.
+  const { lines, size: ownSize } = parlourCapsType(letterName(name, "upper", nameCase), room, 62, 50);
+  const size = pickedFitSize(ownSize, lines, pickedFont, PARLOUR_CAPS, TRACKING);
   const place = [phrase, location.trim()].filter(Boolean).join(" · ");
   return (
     <View onLayout={onLayout} style={styles.wrap}>

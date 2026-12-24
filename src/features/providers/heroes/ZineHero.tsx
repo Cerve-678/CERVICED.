@@ -33,7 +33,7 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { glazeCutout } from "./GlazeHero";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 export const ZINE_HEAVY = "Anton-Regular";
@@ -387,7 +387,8 @@ export function ZineHero({
       <View style={styles.words} accessible accessibilityRole="header" accessibilityLabel={name}>
         <HeavyLines lines={welcome.lines} size={welcome.size} colour={colours.heavy} shadow={colours.shadow} />
         <View style={{ marginTop: 4 - Math.round(named.size * 0.2) }}>
-          <HeavyLines lines={named.lines} size={named.size} colour={colours.accent} shadow={colours.shadow} face={pickedFaceOnly(pickedFont)} />
+          {/* A picked font takes the room Anton was measured for. */}
+          <HeavyLines lines={named.lines} size={pickedFitSize(named.size, named.lines, pickedFont, ZINE_HEAVY)} colour={colours.accent} shadow={colours.shadow} face={pickedFaceOnly(pickedFont)} />
         </View>
       </View>
       <View style={styles.place}>

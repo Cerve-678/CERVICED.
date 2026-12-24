@@ -5,7 +5,7 @@
 
 #generated
 
-**6049 functions** across **905 files**.
+**6057 functions** across **906 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -460,15 +460,15 @@
 - `NovelHero.tsx` — **NovelHero** · subtitle
 - `ObjectHero.tsx` — **antonWidth** · capsLines · fit · **ObjectHero** · **objectNameLayout** · onLayout · onMeasure · **scriptWidth** · upper
 - `ParlourHero.tsx` — evenLines · fit · onLayout · **parlourCapsType** · **parlourColours** · **ParlourHero** · **ParlourPolicies** · **ParlourRadio** · **parlourSheetStyle** · **ParlourThankYou** · **ParlourTitle** · **parlourWidth**
-- `pickedFace.ts` — **pickedFace** · **pickedFaceOnly** · **pickedFamily**
-- `PinstripeHero.tsx` — capitals · CapsAndScript · capsType · fit · onLayout · **PinstripeBand** · **PinstripeBox** · **pinstripeCapsType** · **pinstripeColours** · **PinstripeHero** · **pinstripeName** · **pinstripeOneLine** · **PinstripePolicies** · **PinstripeReadFirst** · **pinstripeScriptSize** · **PinstripeThankYou** · **PinstripeTitle** · **pinstripeTitleParts** · PinstripeWords
+- `pickedFace.ts` — **familyFitSize** · fitAcross · **nameTextUnits** · **pickedFace** · **pickedFaceOnly** · **pickedFamily** · **pickedFitSize** · **pickedMeasure**
+- `PinstripeHero.tsx` — capitals · CapsAndScript · capsType · fit · fitCaps · fitScript · onLayout · **PinstripeBand** · **PinstripeBox** · **pinstripeCapsType** · **pinstripeColours** · **PinstripeHero** · **pinstripeName** · **pinstripeOneLine** · **PinstripePolicies** · **PinstripeReadFirst** · **pinstripeScriptSize** · **PinstripeThankYou** · **PinstripeTitle** · **pinstripeTitleParts** · PinstripeWords
 - `PlannerHero.tsx` — **PlannerHero** · tabLength
 - `PlushHero.tsx` — fit · **FurHeart** · **FurRing** · onLayout · **PlushAbout** · **PlushCells** · **plushColours** · **plushFilled** · **plushFirstName** · **PlushHero** · **plushNameType** · **PlushReviews** · **plushServiceInk** · **plushServiceSurface** · **PlushSteps** · **PlushTagMe** · **PlushTitle** · set · thinCapsWidth
 - `ReelHero.tsx` — onColumn · PaperPlane · **ReelAbout** · **reelAboutName** · **reelAboutSize** · **ReelBox** · **reelColours** · **ReelContactLine** · **ReelCross** · **ReelHero** · **reelName** · **reelScriptSize** · **reelScriptType** · **ReelStrip** · **ReelThankYou** · **ReelTitle** · solid · Sprockets
 - `scriptRoom.ts` — edgeValue · **scriptLineLift** · **scriptRoom** · scriptSlack · **withScriptRoom** · **withScriptRoomOnLine**
 - `SheerHero.tsx` — **SheerHero** · **veilAccent** · **VeilBackdrop** · **veilPageTheme**
 - `SignpostHero.tsx` — fit · inkOn · onLayout · **SignpostAbout** · **signpostColours** · **SignpostHero** · **SignpostLine** · **signpostNameLines** · **SignpostPolicies** · **signpostSub** · **SignpostTitle**
-- `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper
+- `SpotlightHero.tsx` — balancedHalves · onLayout · onScroll · onStageLayout · pad · progress · **spotlightAccent** · **spotlightCapsLines** · **spotlightCapsSize** · **spotlightCount** · **SpotlightHero** · **spotlightName** · **spotlightPrice** · **SpotlightRail** · **SpotlightSatin** · **SpotlightTitle** · **spotlightWords** · upper
 - `StatementHero.tsx` — onLayout · **StatementAbout** · **statementArtistTitle** · **StatementHero** · **statementName** · **statementNameSize** · **statementTagline** · **StatementTitle** · upper
 - `SteppedRail.tsx` — **OutlineNumber** · **railTitleLength** · **StepRail**
 - `StickerPolicies.tsx` — inkOn · **stickerColours** · **StickerPolicies**

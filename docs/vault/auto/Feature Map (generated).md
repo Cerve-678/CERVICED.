@@ -88,8 +88,8 @@ Curated: [[Payments]] · **308 files**
 - `src/features/bookings/receipt.ts` _(105)_
 - `src/features/bookings/MultiBookingSheet.tsx` _(104)_
 - `src/web/WebPaymentStep.tsx` _(100)_
+- `src/features/providers/heroes/PinstripeHero.tsx` _(95)_
 - `src/features/bookings/paymentPresentation.ts` _(94)_
-- `src/features/providers/heroes/PinstripeHero.tsx` _(92)_
 - `src/services/database/checkout.ts` _(91)_
 - `supabase/import_listings_nae_links_2026-12-22.sql` _(79)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(76)_

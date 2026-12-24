@@ -21,8 +21,15 @@
 // negative margin, on top of whatever padding and margins the top already
 // sets, so the name sits exactly where it did with nothing cut. It reads the
 // font from the style itself, so it works on every top, whether it spreads
-// the picked font's whole style or borrows only its fontFamily. Any font that
-// isn't handwritten is left alone.
+// the picked font's whole style or borrows only its fontFamily.
+//
+// Owner, 2026-12-24 ("business name fonts are cut off when some fonts are
+// chosen"): every top now letters the name in the picked font, and a top that
+// keeps its own tight line (Parlour's 1.02, Signpost's 1.12) cut the tops off
+// Classic, Bodoni or Shrikhand too, which need a line of 1.2. So any other
+// Business Name Font on a line shorter than its lineFloor (nameFontWidths)
+// gets the shortfall as room above, and nothing at the sides. Any other font
+// is left alone.
 //
 // Owner, 2026-12-19 ("Aestheticsby N"): "too much gap between aesthetics and
 // n in some of the tops". The name fonts give a script a 1.7 line, from when
@@ -33,6 +40,7 @@
 
 import { Platform, StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { PROVIDER_FONTS } from "../../../constants/providerFonts";
+import { NAME_FONT_METRICS } from "./nameFontWidths";
 
 /** Measured from each font file (fontTools, 2026-12-19), as shares of the size.
  *  across: the furthest any letter, "&" or accented capital reaches past its
@@ -68,6 +76,9 @@ const SCRIPT_FAMILIES = new Set([
   ...Object.keys(SCRIPT_METRICS),
 ]);
 
+/** The Business Name Fonts that aren't scripts: room above a tight line only. */
+const NAME_FAMILIES = new Set(PROVIDER_FONTS.map(font => font.fontFamily).filter(family => !SCRIPT_FAMILIES.has(family)));
+
 /** The least room either side of any script, as a share of its size. */
 const ACROSS = 0.35;
 const DOWN = 0.2;
@@ -77,14 +88,20 @@ const EDGES: Edge[] = ["Top", "Bottom", "Left", "Right"];
 const AXIS: Record<Edge, "Vertical" | "Horizontal"> = { Top: "Vertical", Bottom: "Vertical", Left: "Horizontal", Right: "Horizontal" };
 
 /** The room round a name in this font at this size, or null for a font that
- *  needs none. A line set tighter than the font's own height needs the
+ *  needs none: a script all round, another name font above a tight line. A line set tighter than the font's own height needs the
  *  shortfall again above it, where iOS lets the letters out. */
 export function scriptRoom(
   fontFamily: string | undefined,
   fontSize: number | undefined,
   lineHeight?: number,
 ): { across: number; down: number; up: number } | null {
-  if (!fontFamily || !fontSize || !SCRIPT_FAMILIES.has(fontFamily)) return null;
+  if (!fontFamily || !fontSize) return null;
+  if (NAME_FAMILIES.has(fontFamily)) {
+    const floor = NAME_FONT_METRICS[fontFamily]?.lineFloor;
+    const short = floor && lineHeight ? Math.ceil(fontSize * floor - lineHeight) : 0;
+    return short > 0 ? { across: 0, down: 0, up: short } : null;
+  }
+  if (!SCRIPT_FAMILIES.has(fontFamily)) return null;
   const metrics = SCRIPT_METRICS[fontFamily];
   const across = Math.ceil(fontSize * Math.max(ACROSS, metrics?.across ?? ACROSS));
   const down = Math.ceil(fontSize * DOWN);

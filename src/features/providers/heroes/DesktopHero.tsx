@@ -24,7 +24,7 @@ import { artistNameParts } from "./ArtistHero";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
-import { pickedFamily } from "./pickedFace";
+import { pickedFamily, pickedMeasure } from "./pickedFace";
 
 /** The mockup's chrome bar (`.chromebar`), top to foot. */
 export const OS_CHROME: [string, string, string, string, string, string] = ["#FFFFFF", "#D6DCE2", "#8C95A0", "#4A525B", "#B9C0C8", "#F4F6F8"];
@@ -218,6 +218,8 @@ export function DesktopHero({
             accessibilityLabel={name}
             maxLines={2}
             fontFamily={pickedFamily(pickedFont, "LilitaOne-Regular")}
+            // A picked font is fitted from its own widths.
+            measure={pickedMeasure(pickedFont)}
             // Owner, 2026-12-01: smaller than the page's width allows.
             fontSize={60}
             advance={0.5}
