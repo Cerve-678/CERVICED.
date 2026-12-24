@@ -663,6 +663,7 @@ function ProviderPageSheetInner({
                     aboutPalette={aboutPalette}
                     bodyFont={bodyFont}
                     aboutPhotos={aboutPhotos}
+                    aboutPicks={spotSet.aboutPicks}
                     instagram={contactDetails.instagram}
                     onMessage={onGetInTouch}
                     onInstagram={contactDetails.instagram ? () => onPublicContactLink(`https://instagram.com/${contactDetails.instagram}`) : undefined}

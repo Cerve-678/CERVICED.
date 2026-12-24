@@ -6,7 +6,8 @@ import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/page
 import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  LINEN_LINES, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenWheel,
+  LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenWheel,
+  linenAboutPair,
   linenColours, linenNameHalves, linenSmallCapsWidth, linenWheelPlace, linenWheelService,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
@@ -176,6 +177,28 @@ describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () =>
     );
     expect(page.queryByRole('adjustable')).toBeNull();
     expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
+  });
+});
+
+describe('Linen\'s About photos (owner, 2026-12-24: "pick image above about")', () => {
+  it('puts the first pick big and the second over its corner', () => {
+    expect(linenAboutPair(['p1.jpg', 'p2.jpg'], 'me.jpg', ['w1.jpg', 'w2.jpg'])).toEqual({ main: 'p1.jpg', second: 'p2.jpg' });
+  });
+
+  it('with one pick, the big one is the pick and a work photo goes over it', () => {
+    expect(linenAboutPair(['w1.jpg'], 'me.jpg', ['w1.jpg', 'w2.jpg'])).toEqual({ main: 'w1.jpg', second: 'w2.jpg' });
+    expect(linenAboutPair(['p1.jpg'], null, [])).toEqual({ main: 'p1.jpg', second: null });
+  });
+
+  it('with none picked, is their photo with their first work photo over it, as before', () => {
+    expect(linenAboutPair([], 'me.jpg', ['w1.jpg', 'w2.jpg'])).toEqual({ main: 'me.jpg', second: 'w1.jpg' });
+    expect(linenAboutPair([], null, ['w1.jpg'])).toEqual({ main: 'w1.jpg', second: null });
+    expect(linenAboutPair([], null, [])).toEqual({ main: null, second: null });
+  });
+
+  it('draws nothing without a photo', () => {
+    const page = render(<LinenAboutPhotos main={null} second={null} name="Ama" colours={IVORY} />);
+    expect(page.queryByLabelText('Photo of Ama')).toBeNull();
   });
 });
 

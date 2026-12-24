@@ -1063,6 +1063,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.pagePhotos.tagMeHint': "Neben „Markier mich“ am Ende deiner Seite.",
   'providerProfile.pagePhotos.about': "Neben deinem Über mich",
   'providerProfile.pagePhotos.aboutHint': "Neben dein Über mich geklebt.",
+  'providerProfile.pagePhotos.aboutHintLinen': "Über deinem Über mich. Das erste ist das große.",
   'providerProfile.pagePhotos.policies': "Hinter deinen Richtlinien",
   'providerProfile.pagePhotos.policiesHint': "Verblasst hinter deinen Richtlinien.",
   'providerProfile.pagePhotos.menu': "Neben deinem Menü",

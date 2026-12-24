@@ -786,6 +786,7 @@ export function ProfileStylePreview({
                           aboutPalette={aboutPalette}
                           bodyFont={bodyFont}
                           aboutPhotos={spotSet.about}
+                          aboutPicks={spotSet.aboutPicks}
                           instagram={details?.instagram ?? ""}
                           onMessage={noop}
                           onInstagram={details?.instagram ? noop : undefined}

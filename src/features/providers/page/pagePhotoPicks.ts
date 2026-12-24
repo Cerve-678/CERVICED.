@@ -3,7 +3,8 @@
 // Which of their photos fill the photo spots further down a page (owner,
 // 2026-12-19: "wherever an image shows up I should be able to pick it"). The
 // top's photos are picked in Your Photos (heroPhotos.ts); these are the rest:
-// the "Tag me" photos at the foot, After Dark's About and policies photos,
+// the "Tag me" photos at the foot, After Dark's and Linen's About photos,
+// After Dark's policies photo,
 // and the phone beside Glaze's menu. Chosen in the Preview's Options drawer,
 // stored in providers.page_photo_picks as portfolio ids per spot. A spot
 // left unpicked, or a picked photo since deleted, fills the way it always
@@ -63,7 +64,9 @@ export function withSpotPicks(picks: PagePhotoPicks | null, spot: PagePhotoSpot,
  *  (Branding → Layout), which adds the "Tag me" foot to any style. */
 export function pagePhotoSpots(style: PageStyle, selfies = !!style.selfieSignOff): { spot: PagePhotoSpot; count: number }[] {
   const spots: { spot: PagePhotoSpot; count: number }[] = [];
-  if (style.afterDarkPage) spots.push({ spot: 'about', count: 2 });
+  // After Dark's two taped photos; Linen's two above its About (owner,
+  // 2026-12-24: "I also need to be able to pick image above about").
+  if (style.afterDarkPage || style.linenPage) spots.push({ spot: 'about', count: 2 });
   if (style.glazePage) spots.push({ spot: 'menu', count: 4 });
   if (style.afterDarkPage) spots.push({ spot: 'policies', count: 1 });
   // The foot: the sign-off, Cocoa and Reel show two; the others one.
@@ -110,6 +113,9 @@ export interface PageSpotPhotoSet {
   tagMe: string[];
   /** After Dark's two taped photos by the About. */
   about: string[];
+  /** Just the photos picked for the About: Linen's big photo is their own
+   *  photo until one is picked. */
+  aboutPicks: string[];
   /** The photo behind After Dark's policies. */
   policies: string | undefined;
   /** Just the photos picked for beside Glaze's menu. */
@@ -137,6 +143,7 @@ export function pageSpotPhotoSet(
     work,
     tagMe: spotPhotos(items, picks, 'tagMe', firstTwo).slice(0, 2),
     about: spotPhotos(items, picks, 'about', firstTwo).slice(0, 2),
+    aboutPicks: pickedSpotPhotos(items, picks, 'about').slice(0, 2),
     policies: pickedSpotPhotos(items, picks, 'policies')[0] ?? firstTwo[1] ?? firstTwo[0],
     menuPicks,
     menu: menuPicks.length > 0 ? [...new Set([...menuPicks, ...work.slice(1)])] : work.slice(1),

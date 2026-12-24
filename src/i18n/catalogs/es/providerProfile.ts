@@ -1066,6 +1066,7 @@ export const providerProfile: AreaCatalog<typeof en> = {
   'providerProfile.pagePhotos.tagMeHint': "Junto a «Etiquétame», al final de tu página.",
   'providerProfile.pagePhotos.about': "Junto a tu presentación",
   'providerProfile.pagePhotos.aboutHint': "Pegadas junto a tu presentación.",
+  'providerProfile.pagePhotos.aboutHintLinen': "Encima de tu presentación. La primera es la grande.",
   'providerProfile.pagePhotos.policies': "Detrás de tus condiciones",
   'providerProfile.pagePhotos.policiesHint': "Difuminada detrás de tus condiciones.",
   'providerProfile.pagePhotos.menu': "Junto a tu menú",

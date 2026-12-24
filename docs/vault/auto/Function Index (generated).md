@@ -5,7 +5,7 @@
 
 #generated
 
-**6030 functions** across **903 files**.
+**6031 functions** across **903 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -447,7 +447,7 @@
 - `heroNameCase.ts` — **useHeroNameCase**
 - `heroWidth.ts` — **useHeroWidth**
 - `LatteHero.tsx` — **latteBand** · **latteGlass** · **LatteHero** · **latteInk** · **latteShade** · **latteStops**
-- `LinenHero.tsx` — **LinenAboutPhotos** · **linenColours** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenTitle** · **LinenWheel** · **linenWheelPlace** · **linenWheelService** · onLayout · settle · SmallCapsLine · spin · WheelPhoto
+- `LinenHero.tsx` — **linenAboutPair** · **LinenAboutPhotos** · **linenColours** · **LinenFolds** · **LinenFoot** · linenGloss · **LinenHero** · **linenNameHalves** · **LinenPill** · **LinenReviewCard** · **linenSmallCapsWidth** · **LinenTitle** · **LinenWheel** · **linenWheelPlace** · **linenWheelService** · onLayout · settle · SmallCapsLine · spin · WheelPhoto
 - `MaisonHero.tsx` — categoryCaps · inkOn · **MaisonBand** · **maisonBandWords** · **MaisonCategoryCards** · **maisonColours** · **maisonFace** · **maisonFacts** · **MaisonFacts** · **MaisonFoot** · **MaisonHero** · **maisonKicker** · **MaisonLooks** · **maisonOpenDays** · **MaisonTitle** · onRunLayout · run
 - `MonogramHero.tsx` — by · **defaultMonogramLetters** · **LetterheadHero** · **letterheadNameSize** · **MonogramBackdropHero** · **MonogramHero** · **monogramInitials** · MonogramMark · onLayout · **scaleMonogramLayout** · **signOffName**
 - `monogramLayout.ts` — arrange · bodyRight · bodyWidth · capitalWidth · inkBottom · inkLeft · inkRight · inkTop · isLowercase · metricsFor · **monogramLayout** · placed · plainChar

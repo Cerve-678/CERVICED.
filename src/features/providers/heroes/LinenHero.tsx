@@ -624,20 +624,36 @@ export function LinenReviewCard({ name, date, stars, comment, colours }: {
   );
 }
 
-/** The About's photos: a big rounded one of them, a second of their work over its corner. */
-export function LinenAboutPhotos({ portraitUri, secondUri, name, colours }: {
-  portraitUri: string | null | undefined;
-  secondUri: string | null | undefined;
+/**
+ * Which two photos sit above Linen's About. Picked ones come first: the first
+ * pick is the big photo, the second goes over its corner (else their first
+ * work photo that isn't the big one). With none picked, the big one is their
+ * own photo with their first work photo over it, or that work photo alone.
+ */
+export function linenAboutPair(
+  picks: readonly string[],
+  portraitUri: string | null | undefined,
+  usual: readonly string[],
+): { main: string | null; second: string | null } {
+  if (picks[0]) {
+    return { main: picks[0], second: picks[1] ?? usual.find(uri => uri !== picks[0]) ?? null };
+  }
+  if (portraitUri) return { main: portraitUri, second: usual[0] ?? null };
+  return { main: usual[0] ?? null, second: null };
+}
+
+/** The About's photos: a big rounded one, a second over its corner (linenAboutPair). */
+export function LinenAboutPhotos({ main, second, name, colours }: {
+  main: string | null;
+  second: string | null;
   name: string;
   colours: LinenColours;
 }) {
-  if (!portraitUri && !secondUri) return null;
-  const main = portraitUri ?? secondUri;
-  const second = portraitUri ? secondUri : null;
+  if (!main) return null;
   return (
     <View style={[styles.aboutPhotos, !second && styles.aboutPhotosAlone]}>
       <RNImage
-        source={{ uri: main! }}
+        source={{ uri: main }}
         style={[styles.aboutMain, { backgroundColor: colours.band }]}
         fadeDuration={0}
         accessible

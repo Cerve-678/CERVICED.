@@ -1055,6 +1055,7 @@ export const providerProfile = {
   'providerProfile.pagePhotos.tagMeHint': "Beside “Tag me” at the foot of your page.",
   'providerProfile.pagePhotos.about': "By your About",
   'providerProfile.pagePhotos.aboutHint': "Taped beside your About.",
+  'providerProfile.pagePhotos.aboutHintLinen': "Above your About. The first is the big one.",
   'providerProfile.pagePhotos.policies': "Behind your policies",
   'providerProfile.pagePhotos.policiesHint': "Faded behind your policies.",
   'providerProfile.pagePhotos.menu': "Beside your menu",

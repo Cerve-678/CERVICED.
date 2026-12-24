@@ -79,6 +79,8 @@ describe('pagePhotoSpots', () => {
     expect(spots('pinstripe')).toEqual([{ spot: 'tagMe', count: 1 }]);
     expect(spots('cocoa')).toEqual([{ spot: 'tagMe', count: 2 }]);
     expect(spots('reel')).toEqual([{ spot: 'tagMe', count: 2 }]);
+    // Linen's two above its About (owner, 2026-12-24).
+    expect(spots('linen')).toEqual([{ spot: 'about', count: 2 }]);
   });
 
   it('adds the "Tag me" foot to any style with the selfie sign-off on', () => {
@@ -88,7 +90,7 @@ describe('pagePhotoSpots', () => {
   });
 
   it('never asks for more than a spot can save', () => {
-    for (const key of ['afterDark', 'glaze', 'zebra', 'plush', 'cocoa', 'reel', 'outline'] as const) {
+    for (const key of ['afterDark', 'glaze', 'zebra', 'plush', 'cocoa', 'reel', 'outline', 'linen'] as const) {
       for (const { spot, count } of spots(key, true)) expect(count).toBeLessThanOrEqual(PAGE_PHOTO_SPOT_MAX[spot]);
     }
   });
@@ -146,12 +148,14 @@ describe('pageSpotPhotoSet', () => {
     expect(set.policies).toBe('b.jpg');
     expect(set.menu).toEqual(['b.jpg', 'c.jpg']);
     expect(set.glazeTagMe).toBe('a.jpg');
+    expect(set.aboutPicks).toEqual([]);
   });
 
   it('puts each spot\'s picks first', () => {
     const set = pageSpotPhotoSet(items, { tagMe: [C], about: [C, B], policies: [A], menu: [C] });
     expect(set.tagMe).toEqual(['c.jpg', 'a.jpg']);
     expect(set.about).toEqual(['c.jpg', 'b.jpg']);
+    expect(set.aboutPicks).toEqual(['c.jpg', 'b.jpg']);
     expect(set.policies).toBe('a.jpg');
     expect(set.menu).toEqual(['c.jpg', 'b.jpg']);
     expect(set.glazeTagMe).toBe('c.jpg');
