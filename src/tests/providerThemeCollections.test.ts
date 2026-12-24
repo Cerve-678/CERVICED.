@@ -75,6 +75,11 @@ describe('theme collections', () => {
     expect(PROVIDER_THEMES.filter(t => t.collection === 'board').map(t => t.key)).not.toContain('blackpink');
   });
 
+  it('has Cocoa & Lavender in Sorbet, off the Palette Board (owner, 2026-12-24)', () => {
+    expect(PROVIDER_THEMES.find(t => t.key === 'cocoalavender')?.collection).toBe('sorbet');
+    expect(PROVIDER_THEMES.filter(t => t.collection === 'sorbet').map(t => t.key)).toEqual(['blushcocoa', 'rosesage', 'powderapricot', 'cocoalavender']);
+  });
+
   it('has Vanilla Dust in Atelier between Linen & Ink and Mushroom, cream as the base', () => {
     // Owner, 2026-12-20: #FFF1EB and #FFCADA, cream as the base; the pink
     // deepened so it reads as small text. Moved off the Palette Board to
@@ -184,7 +189,7 @@ describe('theme collections', () => {
     // and the three after them, which stay on the board.
     const added = ['marigoldblack', 'forestpink', 'creamteal', 'vanilladust'];
     const sets = PROVIDER_THEMES.filter(t => t.collection === 'board' || t.collection === 'luxe' || added.includes(t.key));
-    expect(sets.filter(t => t.collection === 'board')).toHaveLength(12);
+    expect(sets.filter(t => t.collection === 'board')).toHaveLength(11);
     expect(sets.filter(t => t.collection === 'luxe')).toHaveLength(7);
     for (const theme of sets) {
       const sheet = SHEET_OPTIONS.find(o => o.key === theme.suggestedSheet)!.color;

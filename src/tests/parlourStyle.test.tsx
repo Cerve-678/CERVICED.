@@ -5,7 +5,7 @@ import { StyleSheet, Text } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { AboutWithPortrait } from '../features/providers/page/AboutPortrait';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit, type PageSectionKey } from '../constants/pageStyles';
-import { contrastRatio } from '../constants/providerThemes';
+import { contrastRatio, resolveProviderTheme } from '../constants/providerThemes';
 import { policiesBringOwnSurface, showsDividerAbove, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
   PARLOUR_CAPS, ParlourHero, ParlourPolicies, ParlourThankYou, ParlourTitle,
@@ -32,8 +32,10 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
     expect(policiesBringOwnSurface(style)).toBe(true);
   });
 
-  it('opens in plum with blush, not the Cocoa style\'s brown (owner, 2026-12-20)', () => {
-    expect(getPageStyle('parlour').ownColours).toEqual({ backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' });
+  it('opens in Cloud\'s colours, its grey with the slate accent (owner, 2026-12-24)', () => {
+    const cloud = resolveProviderTheme('cloud');
+    expect(getPageStyle('parlour').ownColours).toEqual({ backdrop: cloud.gradient[0], card: '#F4F4F5', accent: cloud.accent, sheet: cloud.gradient[0] });
+    expect(getPageStyle('parlour').ownColours).toEqual({ backdrop: '#E8E9EB', card: '#F4F4F5', accent: '#3E4859', sheet: '#E8E9EB' });
   });
 
   it('runs About, the services, the policies, their own lists, hours and contact, then the work', () => {
@@ -131,7 +133,7 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
   });
 
   it('reads in any colours they pick', () => {
-    for (const page of ['#3A2433', '#45362F', '#EFE7DD', '#FFFFFF', '#141313', '#7A2B3A']) {
+    for (const page of ['#E8E9EB', '#3A2433', '#45362F', '#EFE7DD', '#FFFFFF', '#141313', '#7A2B3A']) {
       for (const accent of ['#E8C6D2', '#45362F', '#F2A7C3', '#FFFFFF', '#000000']) {
         const colours = parlourColours(accent, page);
         expect(contrastRatio(colours.ink, colours.panel)).toBeGreaterThanOrEqual(4.5);

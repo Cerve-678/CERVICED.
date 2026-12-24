@@ -525,7 +525,6 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'silkrose', name: 'Silk & Kiss Rose', get description() { return tr('providerProfile.ui.silkMilkWithAKissOfRose'); }, from: '#EBD9D8', to: '#F4ECEB', accent: '#B76E79', suggestedSheet: 'shell', collection: 'board' },
   { key: 'milkoat', name: 'Milk & Oat', get description() { return tr('providerProfile.ui.warmOatIntoMilkWithCocoa'); }, from: '#DED8CC', to: '#F8F6EE', accent: '#7A5F5F', suggestedSheet: 'oat', collection: 'board' },
   { key: 'roseobsidian', name: 'Rose & Obsidian', get description() { return tr('providerProfile.ui.obsidianBlackOverAPaleRose'); }, from: '#1A0A0F', to: '#3A1A24', accent: '#4A2030', suggestedSheet: 'blush', collection: 'board' },
-  { key: 'cocoalavender', name: 'Cocoa & Lavender', get description() { return tr('providerProfile.ui.lavenderMistWithADarkCocoa'); }, from: '#D8C7DE', to: '#EDE4F0', accent: '#352928', suggestedSheet: 'milk', collection: 'board' },
   { key: 'slatelilac', name: 'Slate & Lilac', get description() { return tr('providerProfile.ui.softLilacWithADeepSlate'); }, from: '#D4BCC8', to: '#EADDE3', accent: '#17191D', suggestedSheet: 'blush', collection: 'board' },
   { key: 'blushnavy', name: 'Blush & Navy', get description() { return tr('providerProfile.ui.blushPinkWithAMidnightNavy'); }, from: '#DCB1C2', to: '#EFD6DF', accent: '#201B31', suggestedSheet: 'petal', collection: 'board' },
   { key: 'parchmentmauve', name: 'Parchment & Mauve', get description() { return tr('providerProfile.ui.blackCherryBarkWithSmokedMauve'); }, from: '#271118', to: '#3E2029', accent: '#68525C', suggestedSheet: 'oat', collection: 'board' },
@@ -557,6 +556,9 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'blushcocoa',    name: 'Blush & Cocoa',     get description() { return tr('providerProfile.ui.softBlushPinkWithARich'); }, from: '#F2C9D5', to: '#FBE6EC', accent: '#6B3A2E', suggestedSheet: 'milk',     collection: 'sorbet' },
   { key: 'rosesage',      name: 'Rose & Sage',       get description() { return tr('providerProfile.ui.dustyRoseWithASoftSage'); },                       from: '#E6B3B9', to: '#F2D9D9', accent: '#66805F', suggestedSheet: 'blush',    collection: 'sorbet' },
   { key: 'powderapricot', name: 'Powder & Apricot',  get description() { return tr('providerProfile.ui.powderBlueIntoApricotWithA'); },      from: '#B9CFE3', to: '#F4D6BF', accent: '#B9643F', suggestedSheet: 'mist',     collection: 'sorbet' },
+  // Cocoa & Lavender, off the Palette Board at the owner's ask (2026-12-24:
+  // "cocoa and lavender should be in sorbet"). Same key, so anyone who picked it keeps it.
+  { key: 'cocoalavender', name: 'Cocoa & Lavender', get description() { return tr('providerProfile.ui.lavenderMistWithADarkCocoa'); }, from: '#D8C7DE', to: '#EDE4F0', accent: '#352928', suggestedSheet: 'milk', collection: 'sorbet' },
   { key: 'desertrose',    name: 'Desert Rose',       get description() { return tr('providerProfile.ui.sandstonePinkWithADarkRosewood'); },               from: '#B4807A', to: '#DFBDB1', accent: '#6A3D3A', suggestedSheet: 'shell',    collection: 'terra' },
   // 2026-12-02, owner: more Terra. Each hero holds its ink at 4.5:1 on both
   // stops and each accent at least 3:1 on the pale cards.
