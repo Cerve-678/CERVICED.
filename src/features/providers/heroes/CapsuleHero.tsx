@@ -15,6 +15,8 @@ import { useTranslation } from '../../../i18n';
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Capsule's two tones, both from the provider's own chosen colours: a soft
  *  tint of their accent (blended toward the page so it stays as light, or as
@@ -31,6 +33,7 @@ export function capsuleInk(tone: string): { text: string; sub: string } {
 }
 
 export function CapsuleHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -45,6 +48,8 @@ export function CapsuleHero({
   details,
   onOpenPhoto,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, "LASHES · BROWS": one chip each. */
   kicker: string;
@@ -85,7 +90,7 @@ export function CapsuleHero({
           <View style={styles.nameRow}>
             {photo ? renderLogo(54) : null}
             <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameAndTick}>
-              <Text style={[styles.name, { color: heroText }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+              <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
                 {letterName(name, "lower", nameCase)}
               </Text>
               {tick}

@@ -30,6 +30,7 @@ import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
 
 /** Montserrat has no italic here, so a slanted line is the upright face leant over. */
 export const BULLETIN_SLANT = { transform: [{ skewX: "-9deg" }] } as const;
@@ -71,6 +72,7 @@ export function bulletinBoxBold(index: number): boolean {
 }
 
 export function BulletinHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -83,6 +85,8 @@ export function BulletinHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -105,7 +109,7 @@ export function BulletinHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.name, { color: heroText }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+        <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
           {letterName(name, "lower", nameCase)}
         </Text>
         {tick}

@@ -13,6 +13,8 @@ import { StyleSheet, Text, View } from "react-native";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The five shades of the pour, top of the page first, from the accent. On a
  *  dark page they run the other way: espresso at the top, milk at the foot. */
@@ -80,6 +82,7 @@ const BAND_REACH = 140;
 const BAND_UNDER = 60;
 
 export function LatteHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -89,6 +92,8 @@ export function LatteHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, "LASHES · BROWS". */
   kicker: string;
@@ -107,7 +112,7 @@ export function LatteHero({
       <View style={[styles.band, { backgroundColor: band }]} pointerEvents="none" />
       {renderLogo(118)}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameRow}>
-        <Text style={[styles.name, { color: ink.text }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <Text style={withScriptRoom([styles.name, { color: ink.text }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.55}>
           {name}
         </Text>
         {tick}

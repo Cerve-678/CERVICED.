@@ -22,7 +22,7 @@ import {
 import { getPageStyle, heroPhotoPickLimit, isPageStyleKey, PAGE_STYLES } from '../constants/pageStyles';
 import { PROVIDER_FONTS } from '../constants/providerFonts';
 import { encodeThemeKey, parseThemeKey, SHEET_BG } from '../constants/providerThemes';
-import { heroUsesBrandFont } from '../features/providers/ProfileHero';
+import { heroLettersInBrandFont } from '../features/providers/ProfileHero';
 
 const picks: CustomChoices = { ...LAYOUT_PARTS.banner, layout: 'banner', heading: 'gilda', text: 'castoro', headingStyle: 'caps' };
 
@@ -59,7 +59,7 @@ describe('Custom page style', () => {
     for (const layout of CUSTOM_LAYOUTS) {
       const style = customPageStyle({ ...DEFAULT_CUSTOM_CHOICES, ...LAYOUT_PARTS[layout.key], layout: layout.key });
       expect(style.heading).toBe('custom');
-      expect(heroUsesBrandFont(style)).toBe(true);
+      expect(heroLettersInBrandFont(style)).toBe(true);
       expect(heroPhotoPickLimit(style)).toBe(0);
     }
   });
@@ -133,12 +133,10 @@ describe('Custom page style', () => {
     expect(matchingLook(partsOf(withPart(DEFAULT_CUSTOM_CHOICES, 'photos', 'stamps')))).toBeNull();
   });
 
-  it('keeps the name in the Business Name Font on every top but Glaze\'s', () => {
-    for (const option of CUSTOM_PARTS.find(p => p.key === 'top')!.options) {
-      // Glaze's top is its glossy wordmark, drawn in its own type (heroes/GlazeHero).
-      const expected = option.key !== 'glaze';
-      expect(heroUsesBrandFont(customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'top', option.key)))).toBe(expected);
-    }
+  it('letters the name in the Business Name Font on the plain tops, and every other top takes it once picked', () => {
+    // Every top shows the picked font (owner, 2026-12-24; nameFontEveryStyle.test.tsx).
+    expect(heroLettersInBrandFont(customPageStyle(DEFAULT_CUSTOM_CHOICES))).toBe(true);
+    expect(heroLettersInBrandFont(customPageStyle(withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'glaze')))).toBe(false);
   });
 });
 
@@ -165,10 +163,10 @@ describe('Prism\'s top, kept in Custom (owner, 2026-11-19: "just the hero from p
 describe('the Rose top, Custom only (owner, 2026-11-19: "keep rose hero add to custom hero only")', () => {
   const withRoseTop = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'rose');
 
-  it('draws the rose campaign block in the Business Name Font with one photo to pick', () => {
+  it('draws the rose campaign block in its own Italiana until a Business Name Font is picked, with one photo to pick', () => {
     const style = customPageStyle(withRoseTop);
     expect(style).toMatchObject({ hero: 'roseCampaign', logo: 'rounded' });
-    expect(heroUsesBrandFont(style)).toBe(true);
+    expect(heroLettersInBrandFont(style)).toBe(false);
     expect(heroPhotoPickLimit(style)).toBe(1);
   });
 
@@ -188,15 +186,11 @@ describe('the Hibiscus and Filmstrip tops in Custom (owner, 2026-11-20: "add hib
   ] as const)('the %s top draws that page style\'s top, in the picked name font, with the same photos to pick', (top, hero, logo, from) => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', top);
     const style = customPageStyle(choices);
-    expect(style).toMatchObject({ hero, logo, nameFontPickable: true });
-    expect(heroUsesBrandFont(style)).toBe(true);
+    expect(style).toMatchObject({ hero, logo });
+    expect(heroLettersInBrandFont(style)).toBe(false);
     expect(heroPhotoPickLimit(style)).toBe(heroPhotoPickLimit(getPageStyle(from)));
     expect(heroPhotoPickLimit(style)).toBeGreaterThan(0);
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
-  });
-
-  it('leaves the other tops without a pickable name font', () => {
-    expect(customPageStyle(DEFAULT_CUSTOM_CHOICES).nameFontPickable).toBeFalsy();
   });
 });
 
@@ -204,7 +198,7 @@ describe('the Cover Story top in Custom (owner, 2026-11-29, from the hero ideas 
   it('Cover Story draws the Cover Story page style\'s own magazine cover, with its one photo to pick', () => {
     const choices = withPart(DEFAULT_CUSTOM_CHOICES, 'top', 'coverStory');
     const style = customPageStyle(choices);
-    expect(style).toMatchObject({ hero: getPageStyle('coverStory').hero, logo: 'circle', nameFontPickable: true });
+    expect(style).toMatchObject({ hero: getPageStyle('coverStory').hero, logo: 'circle' });
     expect(heroPhotoPickLimit(style)).toBe(1);
     expect(parseCustomChoices(encodeCustomChoices(choices))).toEqual(choices);
   });

@@ -1343,7 +1343,7 @@ export function ProfileStylePreview({
             portraitUri={portraitUri}
             cutoutUri={cutoutUri}
             sectionTitles={sectionTitles}
-            pickedNameFont={pickedNameFont(pageStyle, brandFont)}
+            pickedNameFont={pickedNameFont(brandFont)}
             name={name}
             kicker={kicker}
             location={location}
@@ -1374,7 +1374,7 @@ export function ProfileStylePreview({
               />
             )}
             renderName={({ scale, letterSpacing }) => {
-              const pickedFont = pickedNameFont(pageStyle, brandFont);
+              const pickedFont = pickedNameFont(brandFont);
               const nameStyle: TextStyle = pageStyle.heroNameFont
                 ? heroNameFontStyle(pageStyle.heroNameFont, HERO_NAME_SIZE * scale, pickedFont, pageStyle.nameCase ?? null)
                 : {

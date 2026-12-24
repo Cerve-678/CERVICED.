@@ -17,6 +17,8 @@ import type { PageSectionKey } from "../../../constants/pageStyles";
 import { blend, isDarkColor, withAlpha } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** How far the photo is blurred: far enough that no face or detail reads. */
 export const HAZE_BLUR = 60;
@@ -78,17 +80,20 @@ export function hazeName(name: string): { big: string; small: string } {
   return { big: words[0] ?? "", small: words.slice(1).join(" ") };
 }
 
-export function HazeHero({ name, heroText, heroSub, details }: { name: string; heroText: string; heroSub: string; details: React.ReactNode }) {
+export function HazeHero({
+  pickedFont = null,
+  name, heroText, heroSub, details,
+}: { pickedFont?: string | null } & { name: string; heroText: string; heroSub: string; details: React.ReactNode }) {
   const nameCase = useHeroNameCase();
   const { big, small } = hazeName(name);
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameBox}>
-        <Text style={[styles.big, styles.nameBig, { color: heroText }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+        <Text style={withScriptRoom([styles.big, styles.nameBig, { color: heroText }, pickedFace([styles.big, styles.nameBig], pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {letterName(big, "upper", nameCase)}
         </Text>
         {small ? (
-          <Text style={[styles.small, styles.nameSmall, { color: heroSub }]} numberOfLines={2}>
+          <Text style={withScriptRoom([styles.small, styles.nameSmall, { color: heroSub }, pickedFace([styles.small, styles.nameSmall], pickedFont)])} numberOfLines={2}>
             {letterName(small, "lower", nameCase)}
           </Text>
         ) : null}

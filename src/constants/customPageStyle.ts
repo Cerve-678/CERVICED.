@@ -440,7 +440,7 @@ export function parseCustomChoices(value: string | null | undefined): CustomChoi
   };
 }
 
-const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nameFontPickable?: boolean } & Partial<Pick<PageStyle, 'barePage' | 'pagePattern'>>> = {
+const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame } & Partial<Pick<PageStyle, 'barePage' | 'pagePattern'>>> = {
   centred: { hero: 'stacked', logo: 'circle' },
   ringed: { hero: 'stacked', logo: 'doubleRing' },
   side: { hero: 'customLeft', logo: 'circle' },
@@ -452,29 +452,29 @@ const TOP_SWITCHES: Record<CustomTop, { hero: PageHero; logo: PageLogoFrame; nam
   prism: { hero: 'prismHeader', logo: 'sharp' },
   rose: { hero: 'roseCampaign', logo: 'rounded' },
   // Both draw the name in the Business Name Font once one is picked, as their page styles do.
-  hibiscus: { hero: 'echoName', logo: 'rounded', nameFontPickable: true },
-  filmstrip: { hero: 'filmstripMark', logo: 'sharp', nameFontPickable: true },
+  hibiscus: { hero: 'echoName', logo: 'rounded' },
+  filmstrip: { hero: 'filmstripMark', logo: 'sharp' },
   // Cover Story's own cover (the page style's), so there's one magazine top, not two.
-  coverStory: { hero: 'magCover', logo: 'circle', nameFontPickable: true },
+  coverStory: { hero: 'magCover', logo: 'circle' },
   // The page styles' own tops and logo frames. Like every Custom top they
   // draw the name in the Business Name Font once one is picked, and in the
   // style's own lettering until then (Slate's already takes it).
-  object: { hero: 'objectTop', logo: 'circle', nameFontPickable: true },
-  chrome: { hero: 'chromeFrames', logo: 'circle', nameFontPickable: true },
-  flourish: { hero: 'flourishFrames', logo: 'circle', nameFontPickable: true },
-  monogram: { hero: 'monogram', logo: 'circle', nameFontPickable: true },
-  lookbook: { hero: 'lookGrid', logo: 'circle', nameFontPickable: true },
-  poster: { hero: 'posterCover', logo: 'circle', nameFontPickable: true },
-  posy: { hero: 'split', logo: 'circle', nameFontPickable: true },
-  pure: { hero: 'appHeader', logo: 'rounded', nameFontPickable: true },
+  object: { hero: 'objectTop', logo: 'circle' },
+  chrome: { hero: 'chromeFrames', logo: 'circle' },
+  flourish: { hero: 'flourishFrames', logo: 'circle' },
+  monogram: { hero: 'monogram', logo: 'circle' },
+  lookbook: { hero: 'lookGrid', logo: 'circle' },
+  poster: { hero: 'posterCover', logo: 'circle' },
+  posy: { hero: 'split', logo: 'circle' },
+  pure: { hero: 'appHeader', logo: 'rounded' },
   slate: { hero: 'slateHeader', logo: 'rounded' },
   // Blur, Arc and Letterhead are drawn straight on the page with no content
   // area, Blur on its marble and Arc on its column lines, so they bring those
   // with them; Headline's top sits over the content area, as on Headline.
-  blur: { hero: 'blurTop', logo: 'circle', nameFontPickable: true, barePage: true, pagePattern: 'marble' },
-  arc: { hero: 'arcTop', logo: 'circle', nameFontPickable: true, barePage: true, pagePattern: 'columns' },
-  letterhead: { hero: 'letterhead', logo: 'circle', nameFontPickable: true, barePage: true },
-  headline: { hero: 'headlineTop', logo: 'circle', nameFontPickable: true },
+  blur: { hero: 'blurTop', logo: 'circle', barePage: true, pagePattern: 'marble' },
+  arc: { hero: 'arcTop', logo: 'circle', barePage: true, pagePattern: 'columns' },
+  letterhead: { hero: 'letterhead', logo: 'circle', barePage: true },
+  headline: { hero: 'headlineTop', logo: 'circle' },
   // Glaze's top is drawn straight on the page, as on Glaze, its name in
   // Glaze's own glossy wordmark (the one top that doesn't take the name font).
   glaze: { hero: 'glazeTop', logo: 'circle', barePage: true },

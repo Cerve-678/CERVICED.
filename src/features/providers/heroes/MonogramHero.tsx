@@ -19,6 +19,7 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
 
 /** Words that never give the monogram a letter. */
 const SKIP = new Set(["&", "and", "the", "by", "of", "+"]);
@@ -157,6 +158,7 @@ const MARK_OVER_PHOTO = 0.4;
  * as on Monogram. Without a photo it's Monogram's own top on the plain page.
  */
 export function MonogramBackdropHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -169,6 +171,8 @@ export function MonogramBackdropHero({
   tick,
   letters,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -197,7 +201,7 @@ export function MonogramBackdropHero({
           style={photoUri ? { marginTop: -Math.round(layout.height * MARK_OVER_PHOTO) } : undefined}
         />
         <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-          <Text style={[styles.name, { color: heroText }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
             {letterName(name, "upper", nameCase)}
           </Text>
           {tick}
@@ -258,6 +262,7 @@ export function letterheadNameSize(name: string, width: number, markRatio: numbe
  * and where on the right, and the usual details.
  */
 export function LetterheadHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -267,6 +272,8 @@ export function LetterheadHero({
   tick,
   letters,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -294,11 +301,11 @@ export function LetterheadHero({
         <View style={styles.letterName} accessible accessibilityRole="header" accessibilityLabel={name}>
           {width > 0 ? (
             <>
-              <Text style={[styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
+              <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
               {second ? (
                 <View style={styles.letterSecond}>
                   {joiner ? <Text style={[styles.letterJoiner, { color: heroText, fontSize: Math.max(10, Math.round(size * 0.26)) }]}>{joiner}</Text> : null}
-                  <Text style={[styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{second}</Text>
+                  <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{second}</Text>
                 </View>
               ) : null}
             </>

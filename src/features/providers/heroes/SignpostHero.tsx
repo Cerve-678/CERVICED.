@@ -23,6 +23,8 @@ import { blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 const PHOTO_HEIGHT = 300;
 
@@ -97,6 +99,7 @@ export function signpostNameLines(caps: string, width: number): { lines: string[
 }
 
 export function SignpostHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -107,6 +110,8 @@ export function SignpostHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, its parts split by "·". */
   kicker: string;
@@ -149,7 +154,7 @@ export function SignpostHero({
           <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.nameBlock}>
             {width > 0
               ? lines.map(line => (
-                  <Text key={line} style={[styles.name, { fontSize: size, lineHeight: Math.round(size * 1.12), letterSpacing: size * 0.06 }]} numberOfLines={1}>
+                  <Text key={line} style={withScriptRoom([styles.name, { fontSize: size, lineHeight: Math.round(size * 1.12), letterSpacing: size * 0.06 }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>
                     {line}
                   </Text>
                 ))

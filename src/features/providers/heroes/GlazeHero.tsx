@@ -48,6 +48,7 @@ import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { GLAZE_SPACING, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
+import { pickedFamily } from "./pickedFace";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -164,7 +165,10 @@ export function GlazeWordmark({
   top,
   foot,
   solid,
+  face = GLAZE_NAME,
 }: {
+  /** The face: Glaze's own, or their picked Business Name Font. */
+  face?: string;
   text: string;
   width: number;
   /** The biggest it may be set. */
@@ -196,7 +200,7 @@ export function GlazeWordmark({
       x={middle}
       y={Math.round(size * glazeWordAscent(text))}
       textAnchor="middle"
-      fontFamily={GLAZE_NAME}
+      fontFamily={face}
       fontSize={size}
       {...ownWeight}
       letterSpacing={GLAZE_SPACING.tracking * size}
@@ -323,6 +327,7 @@ const WORD_SIDE = Platform.OS === "web" ? 12 : 6;
 const WORD_MAX_SHARE = 168 / 390;
 
 export function GlazeHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -334,6 +339,8 @@ export function GlazeHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do, its parts split by "·". */
   kicker: string;
@@ -385,7 +392,7 @@ export function GlazeHero({
     <View style={styles.wrap}>
       <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} /> : null}
+          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} face={pickedFamily(pickedFont, GLAZE_NAME)} /> : null}
         </View>
         {cutout && width > 0 ? (
           <View

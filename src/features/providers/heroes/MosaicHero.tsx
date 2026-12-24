@@ -24,6 +24,8 @@ import { nameLines } from "./nameLines";
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** Jost Light's capitals run about 0.66 of the size; ABOUT's five letters
  *  fit the square at this share of its width. */
@@ -100,6 +102,7 @@ export function mosaicTiles(photoUris: readonly string[], portraitUri: string | 
 }
 
 export function MosaicHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -113,6 +116,8 @@ export function MosaicHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do ("LASHES · BROWS"), shown in the square when there's no About. */
   kicker: string;
@@ -154,7 +159,7 @@ export function MosaicHero({
   return (
     <View style={styles.wrap}>
       <View style={styles.topLine} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.topText, { color: heroText }]} numberOfLines={2}>{line}</Text>
+        <Text style={withScriptRoom([styles.topText, { color: heroText }, pickedFace(styles.topText, pickedFont)])} numberOfLines={2}>{line}</Text>
         {tick}
       </View>
       {top.length > 0 ? (

@@ -27,6 +27,8 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityService";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The ink that reads on their colour. */
 export function arcOnAccent(accent: string): string {
@@ -69,6 +71,7 @@ export function arcLede(phrase: string, location: string): string {
 const PREVIEW_TABS: readonly PageSectionKey[] = ["services", "policies", "reviews"];
 
 export function ArcHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -82,6 +85,8 @@ export function ArcHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Lashes & brows"). */
   phrase: string;
@@ -149,7 +154,7 @@ export function ArcHero({
         {width > 0
           ? lines.map((line, index) => (
               <View key={line} style={styles.nameLine}>
-                <Text style={[styles.caps, { color: heroText }, antonStackLine(size, ARC_NAME_PITCH)]}>
+                <Text style={withScriptRoom([styles.caps, { color: heroText }, antonStackLine(size, ARC_NAME_PITCH), pickedFaceOnly(pickedFont)])}>
                   {line}
                 </Text>
                 {tick && index === lines.length - 1 ? <View style={styles.tick}>{tick}</View> : null}

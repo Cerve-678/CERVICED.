@@ -5,13 +5,14 @@
 // logo in its page-style frame, Cover's pills, and the business name's size.
 
 import React, { useId, useRef } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, type TextStyle, type ViewInstance } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type TextStyle, type ViewInstance } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, Path, Polygon, Text as SvgText, TextPath } from "react-native-svg";
 
 import { LogoCircle } from "../../components/FramedLogo";
+import { pickedFace } from "./heroes/pickedFace";
 import type { LogoOrigin } from "./LogoZoomViewer";
 import { PressedHero } from "./heroes/EmbossedHero";
 import { BoutiqueHero, cardInk } from "./heroes/BoutiqueHero";
@@ -392,6 +393,9 @@ function ProfileHeroLayoutBody({
   // Quiet, Signature, Hush, Pinboard, Neon and Moodboard draw the name themselves: in the picked font,
   // when there is one, at the size that top draws it.
   const pickedName = (size: number): TextStyle | null => (pickedNameFont ? pickedNameFontStyle(pickedNameFont, size) : null);
+  // Every other top: the picked font laid over the style it letters the name
+  // with, at that style's own size (heroes/pickedFace, owner 2026-12-24).
+  const face = (base: StyleProp<TextStyle>): TextStyle | null => pickedFace(base, pickedNameFont);
   const shadow = heroIsDark ? layout.shadow : null;
   const tick = isVerified ? (
     <Ionicons name="checkmark-circle" size={18} color={heroIsDark ? "#FFFFFF" : "#007AFF"} accessibilityLabel={tr('discover.page.verified')} />
@@ -414,7 +418,7 @@ function ProfileHeroLayoutBody({
       return <NeonHero name={name} kicker={kicker} accent={accent} heroColour={heroColour} pickedNameStyle={pickedName(62)} renderLogo={renderLogo} tick={tick} meta={meta} details={details} />;
     case "tallCapsule":
       return (
-        <CapsuleHero
+        <CapsuleHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -432,7 +436,7 @@ function ProfileHeroLayoutBody({
       );
     case "pourTop":
       return (
-        <LatteHero
+        <LatteHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -939,7 +943,7 @@ function ProfileHeroLayoutBody({
             <Text
               accessible
               accessibilityRole="header"
-              style={[layout.atelierName, { color: heroText }, shadow]}
+              style={withScriptRoom([layout.atelierName, { color: heroText }, face(layout.atelierName), shadow])}
               numberOfLines={nameLines(name, 3)}
               adjustsFontSizeToFit
               minimumFontScale={0.72}
@@ -1056,9 +1060,9 @@ function ProfileHeroLayoutBody({
             </View>
             <View style={layout.outlineText} accessible accessibilityRole="header" accessibilityLabel={name}>
               <Text style={[layout.outlineWelcome, { color: heroSub }, shadow]}>{tr('discover.page.welcomeToMyPage').toUpperCase()}</Text>
-              <Text style={withScriptRoom([layout.outlineScript, { color: heroText }, shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
+              <Text style={withScriptRoom([layout.outlineScript, { color: heroText }, face(layout.outlineScript), shadow])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{script}</Text>
               {caps ? (
-                <Text style={[layout.outlineCaps, { color: heroText }, shadow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
+                <Text style={withScriptRoom([layout.outlineCaps, { color: heroText }, face(layout.outlineCaps), shadow])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{cased(caps, "upper")}</Text>
               ) : null}
               {location ? (
                 <View style={layout.locatedRow}>
@@ -1106,13 +1110,13 @@ function ProfileHeroLayoutBody({
           <View style={layout.edTop}>
             <View style={layout.edNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
               {rest ? (
-                <Text style={[layout.edLight, { color: heroText }, shadow]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text style={withScriptRoom([layout.edLight, { color: heroText }, face(layout.edLight), shadow])} numberOfLines={1} adjustsFontSizeToFit>
                   {first}
                 </Text>
               ) : null}
               <View style={layout.tickRow}>
                 <Text
-                  style={[layout.edBold, { color: heroText }, shadow]}
+                  style={withScriptRoom([layout.edBold, { color: heroText }, face(layout.edBold), shadow])}
                   numberOfLines={2}
                   adjustsFontSizeToFit
                   minimumFontScale={0.55}
@@ -1155,7 +1159,7 @@ function ProfileHeroLayoutBody({
           <View style={layout.seal} accessible accessibilityRole="header" accessibilityLabel={name}>
             <SealRing
               name={curveName}
-              font="Cinzel-Bold"
+              font={pickedNameFont ? resolveProviderFontFamily(pickedNameFont) : "Cinzel-Bold"}
               size={curveSize}
               text={heroText}
               ring={heroIsDark ? withAlpha(heroText, 0.8) : accent}
@@ -1195,11 +1199,11 @@ function ProfileHeroLayoutBody({
               <View style={layout.logoNoGap}>{renderLogo(92)}</View>
               <View style={layout.duetCardText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <Text style={[layout.duetHey, { color: duetInk.sub }]}>HEY GORGEOUS, WELCOME TO</Text>
-                <Text style={withScriptRoom([layout.duetScript, { color: cardAccent }])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                <Text style={withScriptRoom([layout.duetScript, { color: cardAccent }, face(layout.duetScript)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                   {script}
                 </Text>
                 {caps ? (
-                  <Text style={[layout.duetCaps, { color: duetInk.text }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  <Text style={withScriptRoom([layout.duetCaps, { color: duetInk.text }, face(layout.duetCaps)])} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>
                     {cased(caps, "upper")}
                   </Text>
                 ) : null}
@@ -1240,10 +1244,11 @@ function ProfileHeroLayoutBody({
             <View style={[layout.groovyBadgeShadow, { backgroundColor: heroText }]} pointerEvents="none" />
             <View style={[layout.groovyBadge, { backgroundColor: fill, borderColor: heroText }]}>
               <Text
-                style={[
+                style={withScriptRoom([
                   layout.groovyBadgeName,
                   { color: badgeInk },
-                ]}
+                  face(layout.groovyBadgeName),
+                ])}
                 numberOfLines={nameLines(name, 2)}
                 adjustsFontSizeToFit
                 minimumFontScale={0.5}
@@ -1285,11 +1290,12 @@ function ProfileHeroLayoutBody({
           </View>
           <View style={layout.tickRow}>
             <Text
-              style={[
+              style={withScriptRoom([
                 layout.galleryName,
                 { color: heroText },
+                face(layout.galleryName),
                 shadow,
-              ]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
+              ])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name}
             </Text>
             {tick}
@@ -1314,7 +1320,7 @@ function ProfileHeroLayoutBody({
             <View style={[layout.labelCard, { backgroundColor: cardColour, borderColor: outlineInk(cardColour) }]}>
               <View style={[layout.labelInner, { borderColor: withAlpha(accent, 0.7) }]} pointerEvents="none" />
               <View style={layout.labelNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-                <Text style={[layout.labelName, { color: labelInk.text }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                <Text style={withScriptRoom([layout.labelName, { color: labelInk.text }, face(layout.labelName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {name}
                 </Text>
                 {isVerified ? (
@@ -1350,7 +1356,7 @@ function ProfileHeroLayoutBody({
           </View>
           <View style={[layout.blockBox, { backgroundColor: fill }]}>
             <View style={layout.blockNameCol} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={[layout.blockName, { color: blockInk }]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+              <Text style={withScriptRoom([layout.blockName, { color: blockInk }, face(layout.blockName)])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {cased(name, "upper")}
               </Text>
               {tick}
@@ -1441,7 +1447,7 @@ function ProfileHeroLayoutBody({
     case "veil":
       // Sheer: their photo under a see-through black veil (heroes/SheerHero).
       return (
-        <SheerHero
+        <SheerHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1455,7 +1461,7 @@ function ProfileHeroLayoutBody({
     case "pressed":
       // Embossed: the name pressed straight into the theme backdrop (heroes/EmbossedHero).
       return (
-        <PressedHero
+        <PressedHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -1472,7 +1478,7 @@ function ProfileHeroLayoutBody({
       // Calling Card: satin folds in the theme colour, and a card in the card colour held by an accent clip with
       // the logo, the name and the details on it (heroes/CallingCardHero).
       return (
-        <CallingCardHero
+        <CallingCardHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1488,7 +1494,7 @@ function ProfileHeroLayoutBody({
     case "productPage":
       // Boutique: a product page, their logo on their colour, the name as the title (heroes/BoutiqueHero).
       return (
-        <BoutiqueHero
+        <BoutiqueHero pickedFont={pickedNameFont}
           name={name}
           location={location}
           kicker={kicker}
@@ -1506,7 +1512,7 @@ function ProfileHeroLayoutBody({
       return (
         <>
           <View style={layout.textFirst}>
-            <GazetteHero
+            <GazetteHero pickedFont={pickedNameFont}
               name={name}
               kicker={kicker}
               location={location}
@@ -1524,7 +1530,7 @@ function ProfileHeroLayoutBody({
       // Studio: a studio website's top, what they do in chunky caps on a deep
       // bar and their name pressed into a panel of the accent (heroes/StudioHero).
       return (
-        <StudioHero
+        <StudioHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -1540,7 +1546,7 @@ function ProfileHeroLayoutBody({
     case "lounge":
       // Lounge: the name cut out of the page across a panel of their colour (heroes/DemureHeroes).
       return (
-        <LoungeHero
+        <LoungeHero pickedFont={pickedNameFont}
           name={name}
           accent={accent}
           sheetColour={sheetColour ?? cardColour}
@@ -1552,7 +1558,7 @@ function ProfileHeroLayoutBody({
 
     case "softCard":
       return (
-        <SoftFocusHero
+        <SoftFocusHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -1619,7 +1625,7 @@ function ProfileHeroLayoutBody({
               {renderLogo(64)}
               <View style={layout.appText} accessible accessibilityRole="header" accessibilityLabel={name}>
                 <View style={layout.tickRow}>
-                  <Text style={[layout.gridName, { color: heroText }, shadow]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  <Text style={withScriptRoom([layout.gridName, { color: heroText }, face(layout.gridName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
                     {name}
                   </Text>
                   {tick}
@@ -1688,7 +1694,7 @@ function ProfileHeroLayoutBody({
 
     case "stripes":
       return (
-        <StripesHero
+        <StripesHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           accent={accent}
@@ -1701,7 +1707,7 @@ function ProfileHeroLayoutBody({
 
     case "bow":
       return (
-        <BowHero
+        <BowHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           heroText={heroText}
@@ -1771,7 +1777,7 @@ function ProfileHeroLayoutBody({
     case "velvetCurtain":
       // Velvet: a curtain of light, the name in brushed metal (heroes/VelvetHero).
       return (
-        <VelvetHero
+        <VelvetHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1801,7 +1807,7 @@ function ProfileHeroLayoutBody({
     case "desktopWindow":
       // Desktop: the name in bubble chrome inside a chrome window, a ticker and a chrome Book button (heroes/DesktopHero).
       return (
-        <DesktopHero
+        <DesktopHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1831,7 +1837,7 @@ function ProfileHeroLayoutBody({
     case "dollTop":
       // Chrome Doll: the name in a script of chrome in the accent, spiky stars round it (heroes/DollHero).
       return (
-        <DollHero
+        <DollHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           heroText={heroText}
@@ -1880,7 +1886,7 @@ function ProfileHeroLayoutBody({
     case "letterhead":
       // Letterhead: a small monogram beside the name in tall serif capitals, like headed paper (heroes/MonogramHero).
       return (
-        <LetterheadHero
+        <LetterheadHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1895,7 +1901,7 @@ function ProfileHeroLayoutBody({
     case "monogramBackdrop":
       // Monogram Rows: Backdrop's photo melting into the page, the monogram where it fades (heroes/MonogramHero).
       return (
-        <MonogramBackdropHero
+        <MonogramBackdropHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1913,7 +1919,7 @@ function ProfileHeroLayoutBody({
     case "backdropTop":
       // Backdrop: one photo melting into the page, the name under it in tall serif capitals (heroes/BackdropHero).
       return (
-        <BackdropHero
+        <BackdropHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -1933,7 +1939,7 @@ function ProfileHeroLayoutBody({
       // Spotlight: the first chosen photo lighting the right of the top beside
       // the name in script and serif capitals, on satin (heroes/SpotlightHero).
       return (
-        <SpotlightHero
+        <SpotlightHero pickedFont={pickedNameFont}
           name={name}
           accent={accent}
           groundColour={sheetColour ?? heroColour ?? cardColour}
@@ -1975,18 +1981,18 @@ function ProfileHeroLayoutBody({
 
     case "hazeTop":
       // Haze: the first word big in thin capitals, the rest small under it (heroes/HazeHero).
-      return <HazeHero name={name} heroText={heroText} heroSub={heroSub} details={details} />;
+      return <HazeHero pickedFont={pickedNameFont} name={name} heroText={heroText} heroSub={heroSub} details={details} />;
 
     case "glamTop":
       // Glam: the name in Lobster, in the colour of its "Tag me." line (heroes/GlamHero).
-      return <GlamHero name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
+      return <GlamHero pickedFont={pickedNameFont} name={name} accent={accent} groundColour={heroColour ?? sheetColour ?? cardColour} details={details} />;
 
     case "tonalTop":
       // Tonal: the name as a heavy lowercase wordmark on its own card, dots
       // counting their photos, then a card of their photos with what they do
       // and where and a Book pill (heroes/TonalHero).
       return (
-        <TonalHero
+        <TonalHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2005,7 +2011,7 @@ function ProfileHeroLayoutBody({
       // they have one) at its foot, the next free time on a white pill and a
       // dripping Book now (heroes/GlazeHero).
       return (
-        <GlazeHero
+        <GlazeHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2044,7 +2050,7 @@ function ProfileHeroLayoutBody({
       // Blush: a soft block of their colour with the name as a wordmark and
       // slides they swipe: WELCOME, the name, each photo (heroes/BlushHero).
       return (
-        <BlushHero
+        <BlushHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2061,7 +2067,7 @@ function ProfileHeroLayoutBody({
       // Afterglow: the name in chunky lowercase, the rest of it in glowing
       // handwriting across its foot (heroes/AfterglowHero).
       return (
-        <AfterglowHero
+        <AfterglowHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           kicker={kicker}
@@ -2079,7 +2085,7 @@ function ProfileHeroLayoutBody({
       // a tilted Book now, and a collage with their cut-out stuck on like a
       // sticker, or else one of their photos (heroes/ZineHero).
       return (
-        <ZineHero
+        <ZineHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -2098,7 +2104,7 @@ function ProfileHeroLayoutBody({
       // Parlour: the head of the page's one panel: their logo, the
       // name in tall light capitals, a flat Book now (heroes/ParlourHero).
       return (
-        <ParlourHero
+        <ParlourHero pickedFont={pickedNameFont}
           name={typedName}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -2115,7 +2121,7 @@ function ProfileHeroLayoutBody({
       // Pinstripe: one of their photos washed pale behind the name in thin
       // serif capitals beside a signature script (heroes/PinstripeHero).
       return (
-        <PinstripeHero
+        <PinstripeHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -2221,7 +2227,7 @@ function ProfileHeroLayoutBody({
       // Bulletin: the name in heavy lowercase, a photo beside a round one,
       // their About slanted under (heroes/BulletinHero).
       return (
-        <BulletinHero
+        <BulletinHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2240,7 +2246,7 @@ function ProfileHeroLayoutBody({
       // Cocoa: their photo with a torn foot, a cocoa pill, the name in wide
       // capitals, "First time booking?" over their About (heroes/CocoaHero).
       return (
-        <CocoaHero
+        <CocoaHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2260,7 +2266,7 @@ function ProfileHeroLayoutBody({
       // Mosaic: the name and area in small capitals, their photos tiled edge
       // to edge, "ABOUT" huge in one square over their About (heroes/MosaicHero).
       return (
-        <MosaicHero
+        <MosaicHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2280,7 +2286,7 @@ function ProfileHeroLayoutBody({
       // Signpost: their photo across the page, the name over its foot in thin
       // wide capitals, an area pill over its edge (heroes/SignpostHero).
       return (
-        <SignpostHero
+        <SignpostHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2298,7 +2304,7 @@ function ProfileHeroLayoutBody({
       // sharp and lowercase on top, small words round it, a row of links with
       // "book" circled, their photos beside what they do, taking turns (heroes/BlurHero).
       return (
-        <BlurHero
+        <BlurHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2318,7 +2324,7 @@ function ProfileHeroLayoutBody({
       // Arc: the name small beside a pill of links, then huge in condensed
       // capitals, a short line, and a row of photos (heroes/ArcHero).
       return (
-        <ArcHero
+        <ArcHero pickedFont={pickedNameFont}
           name={name}
           phrase={kickerPhrase(kicker)}
           location={location}
@@ -2338,7 +2344,7 @@ function ProfileHeroLayoutBody({
       // Bento: a pill of links, then their photo across the page with the
       // name in tall condensed capitals of their colour along its foot (heroes/BentoHero).
       return (
-        <BentoHero
+        <BentoHero pickedFont={pickedNameFont}
           name={name}
           heroText={heroText}
           kicker={kicker}
@@ -2424,7 +2430,7 @@ function ProfileHeroLayoutBody({
     case "plannerCover":
       // Planner: a diary cover, the name in script by coloured tabs (heroes/PlannerHero).
       return (
-        <PlannerHero
+        <PlannerHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2443,7 +2449,7 @@ function ProfileHeroLayoutBody({
     case "titlePage":
       // Novel: a book's title page set straight on the backdrop (heroes/NovelHero).
       return (
-        <NovelHero
+        <NovelHero pickedFont={pickedNameFont}
           name={name}
           kicker={kicker}
           location={location}
@@ -2473,7 +2479,7 @@ function ProfileHeroLayoutBody({
           </View>
           {photo ? <View style={[layout.archLogo, layout.logoNoGap]}>{renderLogo(60)}</View> : null}
           <View style={layout.archNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-            <Text style={[layout.archName, { color: heroText }, shadow]} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
+            <Text style={withScriptRoom([layout.archName, { color: heroText }, face(layout.archName), shadow])} numberOfLines={nameLines(name, 2)} adjustsFontSizeToFit minimumFontScale={0.6}>
               {name}
             </Text>
             {tick}
@@ -2494,7 +2500,7 @@ function ProfileHeroLayoutBody({
           <View style={[layout.colourBlock, { backgroundColor: fill }]}>
             {kicker ? <Text style={[layout.colourBlockKicker, { color: withAlpha(blockInk, 0.85) }]} numberOfLines={2}>{kicker}</Text> : null}
             <View style={layout.colourBlockNameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-              <Text style={[layout.colourBlockName, { color: blockInk }]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+              <Text style={withScriptRoom([layout.colourBlockName, { color: blockInk }, face(layout.colourBlockName)])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
                 {name}
               </Text>
               {tick}
@@ -2640,20 +2646,23 @@ function SealRing({
   );
 }
 
-/** The heroes that draw the business name in the font picked in Branding →
- *  Name (through renderName). Every other style letters the name in its own
- *  type, so Branding switches the font picker off for it (owner, 2026-11-17). */
-const BRAND_FONT_HEROES: readonly PageStyle["hero"][] = ["stacked", "cover", "masthead", "sideBySide", "poster", "spa", "customLeft", "customBig", "slateHeader", "haloHeader", "prismHeader", "roseCampaign"];
+/** The tops that draw the business name in the font picked in Branding →
+ *  Name from the start (through renderName), Classic included. */
+const BRAND_FONT_HEROES: readonly PageStyle["hero"][] = ["stacked", "cover", "masthead", "sideBySide", "poster", "spa", "customLeft", "customBig", "slateHeader", "haloHeader", "prismHeader"];
 
-export function heroUsesBrandFont(pageStyle: PageStyle): boolean {
-  return (BRAND_FONT_HEROES.includes(pageStyle.hero) && !pageStyle.heroNameFont) || !!pageStyle.nameFontPickable;
+/** Whether the style letters the name in the Business Name Font from the
+ *  start, Classic included. Every other style keeps its own lettering while
+ *  the font is on Classic, and takes the font once another is picked (owner,
+ *  2026-12-24: the font shows on every style, not only these). */
+export function heroLettersInBrandFont(pageStyle: PageStyle): boolean {
+  return BRAND_FONT_HEROES.includes(pageStyle.hero) && !pageStyle.heroNameFont;
 }
 
 /** The Business Name Font to draw the name in on a style that keeps its own
  *  lettering until one is picked: their font once it's anything but Classic
  *  (the default), otherwise null for the style's own. */
-export function pickedNameFont(pageStyle: PageStyle, brandFont: string | null | undefined): string | null {
-  return pageStyle.nameFontPickable && brandFont && brandFont !== DEFAULT_PROVIDER_FONT ? brandFont : null;
+export function pickedNameFont(brandFont: string | null | undefined): string | null {
+  return brandFont && brandFont !== DEFAULT_PROVIDER_FONT ? brandFont : null;
 }
 
 /** The picked font at a top's own name size, thin scripts drawn larger and

@@ -33,6 +33,8 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { glazeCutout } from "./GlazeHero";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 export const ZINE_HEAVY = "Anton-Regular";
 export const ZINE_MARKER = "PermanentMarker-Regular";
@@ -150,7 +152,9 @@ export function zineHeavyLines(text: string, room: number, most: number): { line
 
 /** Heavy capitals, a line at a time, close together as on the poster. Each
  *  line keeps its own room above the capitals, so none is cut off. */
-function HeavyLines({ lines, size, colour, shadow, align = "left" }: {
+function HeavyLines({ lines, size, colour, shadow, align = "left", face = null }: {
+  /** The picked Business Name Font's face only: the lines are measured to fit. */
+  face?: Pick<TextStyle, "fontFamily"> | null;
   lines: string[];
   size: number;
   colour: string;
@@ -162,12 +166,13 @@ function HeavyLines({ lines, size, colour, shadow, align = "left" }: {
       {lines.map((line, index) => (
         <Text
           key={`${index}-${line}`}
-          style={[
+          style={withScriptRoom([
             styles.heavy,
             { color: colour, fontSize: size, lineHeight: Math.round(size * HEAVY_LINE), textAlign: align },
             index > 0 && { marginTop: -Math.round(size * 0.24) },
             shadow ? { textShadowColor: shadow, textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 } : null,
-          ]}
+            face,
+          ])}
         >
           {line}
         </Text>
@@ -328,6 +333,7 @@ const STICKER_EDGE: readonly [number, number][] = [[-1, 0], [1, 0], [0, -1], [0,
 const DESIGN_WIDTH = 390;
 
 export function ZineHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -340,6 +346,8 @@ export function ZineHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Lashes & brows"). */
   phrase: string;
@@ -379,7 +387,7 @@ export function ZineHero({
       <View style={styles.words} accessible accessibilityRole="header" accessibilityLabel={name}>
         <HeavyLines lines={welcome.lines} size={welcome.size} colour={colours.heavy} shadow={colours.shadow} />
         <View style={{ marginTop: 4 - Math.round(named.size * 0.2) }}>
-          <HeavyLines lines={named.lines} size={named.size} colour={colours.accent} shadow={colours.shadow} />
+          <HeavyLines lines={named.lines} size={named.size} colour={colours.accent} shadow={colours.shadow} face={pickedFaceOnly(pickedFont)} />
         </View>
       </View>
       <View style={styles.place}>

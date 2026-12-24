@@ -64,7 +64,7 @@ import { LATTE_POUR, latteBand, latteGlass, latteInk, latteShade, latteStops } f
 import { moodboardNameLines, moodboardPhotoAspect, moodboardPrint, moodboardTag } from '../features/providers/heroes/MoodboardHero';
 import { heroPhotoSlotAspect, type PageStyle } from '../constants/pageStyles';
 import { capsuleTones } from '../features/providers/heroes/CapsuleHero';
-import { detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroNameFontStyle, heroUsesBrandFont, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
+import { detailsSideBySide, detailsSitOnCard, heroIsDarkForStyle, heroLettersInBrandFont, heroNameFontStyle, kickerPhrase, pickedNameFont } from '../features/providers/ProfileHero';
 
 
 /** A palette carrying only the page style, for the rules that read nothing else. */
@@ -134,7 +134,7 @@ describe('page styles', () => {
   it('carries Pinboard from the hero through cards, services and photo pins', () => {
     expect(getPageStyle('pinboard')).toMatchObject({
       hero: 'pinboardHeader', heading: 'custom', cards: 'soft', policies: 'softTiles',
-      serviceLayout: 'tiles', photoLayout: 'pins', portfolioFirst: true, nameFontPickable: true,
+      serviceLayout: 'tiles', photoLayout: 'pins', portfolioFirst: true,
     });
     // Up to three of their photos as the board at the top.
     expect(heroPhotoPickLimit(getPageStyle('pinboard'))).toBe(3);
@@ -450,25 +450,13 @@ describe('the demure set (Lounge, Soft Focus, Hush, Stripes, Bow)', () => {
   });
 });
 
-describe('which styles show the picked name font', () => {
-  it('is the styles whose hero draws the name in it, and those that let it replace their own lettering', () => {
-    expect(PAGE_STYLES.filter(heroUsesBrandFont).map(s => s.key).sort()).toEqual([
-      'classic', 'cover', 'arch', 'framed', 'scrapbook', 'spa', 'glossy',
-      'slate', 'halo',
-      'noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard',
-      'poster', 'hibiscus', 'storefront',
-      'orbit', 'typeblock', 'filmstrip',
-      'neon', 'moodboard',
-      'raw', 'lookbook', 'coverStory',
-      'collage', 'typeset', 'serenade',
-      'maison',
-    ].sort());
-  });
+const LETTERS_IN_BRAND_FONT = ['arch', 'classic', 'cover', 'framed', 'glossy', 'halo', 'scrapbook', 'slate', 'spa'];
 
-  it('leaves the font off the rest of the demure set, which letters the name itself', () => {
-    ['lounge', 'softFocus', 'stripes', 'bow'].forEach(key => {
-      expect(heroUsesBrandFont(getPageStyle(key))).toBe(false);
-    });
+describe('which styles letter the name in the Business Name Font from the start', () => {
+  // Every other style keeps its own lettering on Classic and takes any other
+  // picked font (owner, 2026-12-24; nameFontEveryStyle.test.tsx).
+  it('is the styles whose top draws the name through it', () => {
+    expect(PAGE_STYLES.filter(heroLettersInBrandFont).map(s => s.key).sort()).toEqual(LETTERS_IN_BRAND_FONT);
   });
 });
 
@@ -481,8 +469,8 @@ describe('the styles built from Custom\'s parts', () => {
       serviceLayout: 'tiles', photoLayout: 'arches', divider: 'wave', pagePattern: 'gingham', portfolioFirst: true,
     });
     expect(posy.custom).toMatchObject({ headingFont: 'YoungSerif-Regular', textFont: 'Figtree-SemiBold', headingStyle: 'script', scriptFont: 'Ephesis-Regular' });
-    // Its own fonts, not the Branding name font.
-    expect(heroUsesBrandFont(posy)).toBe(false);
+    // Its own fonts until they pick a Business Name Font.
+    expect(heroLettersInBrandFont(posy)).toBe(false);
   });
 
   it('lets Posy pick the photo for its left half', () => {
@@ -517,7 +505,7 @@ describe('Riviera', () => {
       serviceLayout: 'photoCards', photoLayout: 'polaroids', pinnedBookBar: true,
     });
     expect(riviera.custom).toMatchObject({ headingFont: 'Jost-Light', headingStyle: 'caps' });
-    expect(heroUsesBrandFont(riviera)).toBe(false);
+    expect(heroLettersInBrandFont(riviera)).toBe(false);
   });
 
   it('sets its content straight on the strips, and its services on plain solid cards', () => {
@@ -545,10 +533,10 @@ describe('Noir', () => {
   });
 
   it('letters the name in its own face until they pick a Business Name Font', () => {
-    expect(heroUsesBrandFont(noir)).toBe(true);
-    expect(pickedNameFont(noir, 'default')).toBeNull();
-    // Cover itself still uses the Branding name font.
-    expect(heroUsesBrandFont(getPageStyle('cover'))).toBe(true);
+    expect(heroLettersInBrandFont(noir)).toBe(false);
+    expect(pickedNameFont('default')).toBeNull();
+    // Cover itself letters the name in the Business Name Font from the start.
+    expect(heroLettersInBrandFont(getPageStyle('cover'))).toBe(true);
   });
 
   it('sizes its own name face from the hero size', () => {
@@ -568,7 +556,7 @@ describe('Muse', () => {
     });
     expect(muse.heroNameFont?.fontFamily).toBe('Italiana_400Regular');
     expect(muse.custom).toMatchObject({ headingFont: 'Bellefair-Regular', textFont: 'Bellefair-Regular', headingStyle: 'script', scriptFont: 'Italianno-Regular' });
-    expect(heroUsesBrandFont(muse)).toBe(true);
+    expect(heroLettersInBrandFont(muse)).toBe(false);
   });
 
   it('opens on its About, so the stars sit above every section after it', () => {
@@ -586,7 +574,7 @@ describe('Retreat', () => {
       divider: 'dots', buttonShape: 'outline', pagePattern: 'glow',
     });
     expect(retreat.custom).toMatchObject({ headingFont: 'Marcellus-Regular', textFont: 'DidactGothic-Regular', headingStyle: 'typed', centred: true });
-    expect(heroUsesBrandFont(retreat)).toBe(false);
+    expect(heroLettersInBrandFont(retreat)).toBe(false);
     expect(sectionsSitOnPage(retreat)).toBe(true);
   });
 
@@ -606,7 +594,7 @@ describe('Bonbon', () => {
     expect(bonbon.pagePattern).toBeUndefined();
     expect(bonbon.heroNameFont?.fontFamily).toBe('Sniglet_800ExtraBold');
     expect(bonbon.custom).toMatchObject({ headingFont: 'Fredoka_600SemiBold', textFont: 'VarelaRound_400Regular', headingStyle: 'typed' });
-    expect(heroUsesBrandFont(bonbon)).toBe(false);
+    expect(heroLettersInBrandFont(bonbon)).toBe(false);
     expect(heroPhotoPickLimit(bonbon)).toBe(0);
   });
 });
@@ -621,7 +609,7 @@ describe('Ledger', () => {
     });
     expect(ledger.heroNameFont).toMatchObject({ fontFamily: 'LibreCaslonDisplay-Regular', transform: 'uppercase' });
     expect(ledger.custom).toMatchObject({ headingFont: 'Oswald-Medium', textFont: 'OldStandardTT-Regular', headingStyle: 'caps' });
-    expect(heroUsesBrandFont(ledger)).toBe(true);
+    expect(heroLettersInBrandFont(ledger)).toBe(false);
   });
 
   it('gives each of the seven parts styles a different mix of parts', () => {
@@ -647,21 +635,15 @@ describe('Collage with a picked name font (owner, 2026-12-02)', () => {
 describe('the picked name font on styles with their own lettering (owner, 2026-11-19)', () => {
   const keys = ['noir', 'muse', 'ledger', 'hush', 'quiet', 'signature', 'pinboard', 'poster', 'hibiscus', 'storefront', 'orbit', 'typeblock', 'filmstrip', 'neon', 'moodboard', 'raw', 'lookbook', 'coverStory', 'collage', 'typeset', 'serenade', 'maison'] as const;
 
-  it('opens the Business Name Font on Noir, Muse, Ledger, Hush, Quiet, Signature and Pinboard', () => {
-    for (const key of keys) expect(heroUsesBrandFont(getPageStyle(key))).toBe(true);
-    expect(PAGE_STYLES.filter(style => style.nameFontPickable).map(style => style.key).sort()).toEqual([...keys].sort());
-  });
-
   it('keeps the style\'s own lettering on Classic, and uses any other picked font', () => {
-    expect(pickedNameFont(getPageStyle('noir'), 'default')).toBeNull();
-    expect(pickedNameFont(getPageStyle('noir'), 'syne')).toBe('syne');
-    // A style without the switch never swaps its lettering.
-    expect(pickedNameFont(getPageStyle('bonbon'), 'syne')).toBeNull();
+    for (const key of keys) expect(heroLettersInBrandFont(getPageStyle(key))).toBe(false);
+    expect(pickedNameFont('default')).toBeNull();
+    expect(pickedNameFont('syne')).toBe('syne');
   });
 
   it('keeps Ledger\'s capitals and spacing in the picked font', () => {
     const ledger = getPageStyle('ledger');
-    const style = heroNameFontStyle(ledger.heroNameFont!, 30, pickedNameFont(ledger, 'syne'));
+    const style = heroNameFontStyle(ledger.heroNameFont!, 30, pickedNameFont('syne'));
     expect(style).toMatchObject({ fontFamily: 'Syne_700Bold', textTransform: 'uppercase', letterSpacing: 2 });
   });
 });
@@ -731,8 +713,8 @@ describe('Neon', () => {
   });
 
   it('lets them letter the sign in their Business Name Font', () => {
-    expect(neon.nameFontPickable).toBe(true);
-    expect(pickedNameFont(neon, 'default')).toBeNull();
+    expect(heroLettersInBrandFont(neon)).toBe(false);
+    expect(pickedNameFont('default')).toBeNull();
   });
 
   it('glows its cards only on a dark page', () => {
@@ -971,7 +953,7 @@ describe('Monogram (owner, 2026-11-30, from a hair stylist\'s booking page)', ()
   it('draws the monogram itself, so it has no photos to pick and keeps its own lettering', () => {
     const monogram = getPageStyle('monogram');
     expect(heroPhotoPickLimit(monogram)).toBe(0);
-    expect(heroUsesBrandFont(monogram)).toBe(false);
+    expect(heroLettersInBrandFont(monogram)).toBe(false);
   });
 
   it('makes the monogram from the first two words that count', () => {
@@ -1150,7 +1132,7 @@ describe('Flourish (owner, 2026-12-01, from the stationery mockups)', () => {
   it('lets the provider pick the three photos in its frames, and keeps its own script name', () => {
     const flourish = getPageStyle('flourish');
     expect(heroPhotoPickLimit(flourish)).toBe(3);
-    expect(heroUsesBrandFont(flourish)).toBe(false);
+    expect(heroLettersInBrandFont(flourish)).toBe(false);
   });
 });
 
@@ -1396,7 +1378,7 @@ describe('Stepped (owner, 2026-12-01, the chrome layouts, without the stepped-le
     const stepped = getPageStyle('stepped');
     expect(stepped.hero).toBe('stacked');
     expect(stepped.heroNameFont).toMatchObject({ fontFamily: 'Anton-Regular', transform: 'uppercase' });
-    expect(heroUsesBrandFont(stepped)).toBe(false);
+    expect(heroLettersInBrandFont(stepped)).toBe(false);
   });
 
   it('sits its sections and price list straight on the page, in the page\'s ink', () => {
@@ -1704,7 +1686,7 @@ describe('Typeset and Serenade: no content area, straight to the point (owner, 2
   it('gives Typeset Collage\'s sections', () => {
     const typeset = getPageStyle('typeset');
     const collage = getPageStyle('collage');
-    for (const part of ['heading', 'cards', 'policies', 'serviceLayout', 'buttonShape', 'pairedHoursContact', 'tallPortrait', 'nameFontPickable'] as const) {
+    for (const part of ['heading', 'cards', 'policies', 'serviceLayout', 'buttonShape', 'pairedHoursContact', 'tallPortrait'] as const) {
       expect(typeset[part]).toBe(collage[part]);
     }
   });
