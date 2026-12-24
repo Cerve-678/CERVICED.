@@ -121,10 +121,11 @@ export function billboardColours(accent: string, page: string): BillboardColours
 // 1.21); its ascent and descent together are 1.09, so a line any tighter
 // clips the capitals on iOS.
 const HEAVY_ADVANCE = 0.93;
-const NAME_MAX = 58;
+// 2026-12-24 owner: the font a bit bigger (was 58).
+const NAME_MAX = 64;
 const NAME_MIN = 16;
 
-/** The name's size: up to 58, smaller so its longest word fits the width
+/** The name's size: up to 64, smaller so its longest word fits the width
  *  whole (a word is never broken across lines). */
 export function billboardNameSize(name: string, width: number): number {
   if (!name || width <= 0) return NAME_MAX;
@@ -185,14 +186,16 @@ export function billboardCapsStep(caps: string): { marginLeft: number; marginRig
 /** The top's measures: the strips, the field between them, and the cut-out's
  *  room. The strips sit close (owner, 2026-12-22: "come a bit closer
  *  together"), and the cut-out takes up to 42% of the width, as wide as its
- *  own shape allows at the top's full height ("the cut-out should be bigger"). */
+ *  own shape allows at the top's full height ("the cut-out should be bigger").
+ *  2026-12-24, "the cut outs need to be a bit bigger": the field is 30 taller
+ *  and the cut-out may take 48% of the width. */
 const STRIP_HEIGHT = 36;
-const FIELD_HEIGHT = 190;
-const FIGURE_WIDTH = 128;
-const FIGURE_SHARE = 0.42;
+const FIELD_HEIGHT = 220;
+const FIGURE_WIDTH = 144;
+const FIGURE_SHARE = 0.48;
 
 /** How wide the cut-out stands: its own shape at the top's height, at most
- *  42% of the width and never narrower than 128. */
+ *  48% of the width and never narrower than 144. */
 export function billboardFigureWidth(width: number, aspect: number | null): number {
   const most = Math.max(FIGURE_WIDTH, Math.round(width * FIGURE_SHARE));
   if (!aspect || aspect <= 0) return most;
@@ -240,7 +243,7 @@ export function BillboardHero({
   // The words keep clear of the cut-out on the right.
   const besideFigure = cutout ? figureWidth - 4 : 0;
   const nameWords = letterName(name.trim(), "upper", nameCase);
-  const nameWidth = Math.max(0, width - 28 - besideFigure);
+  const nameWidth = Math.max(0, width - 24 - besideFigure);
   const pickedFamily = typeof pickedNameStyle?.fontFamily === "string" ? pickedNameStyle.fontFamily : null;
   const ownNameSize = billboardNameSize(nameWords, nameWidth);
   const nameSize = pickedFamily ? billboardPickedNameSize(nameWords, nameWidth, ownNameSize, pickedFamily) : ownNameSize;
@@ -595,11 +598,11 @@ const styles = StyleSheet.create({
   wrap: { width: "100%" },
   banner: { width: "100%", overflow: "hidden" },
   strip: { minHeight: STRIP_HEIGHT, paddingHorizontal: 16, paddingVertical: 8, justifyContent: "center" },
-  stripText: { fontFamily: BILLBOARD_STRIP, fontSize: 13, lineHeight: 17, letterSpacing: 0.3, textAlign: "center" },
-  field: { minHeight: FIELD_HEIGHT, paddingLeft: 14, paddingVertical: 18, alignItems: "center", justifyContent: "center" },
+  stripText: { fontFamily: BILLBOARD_STRIP, fontSize: 14, lineHeight: 18, letterSpacing: 0.3, textAlign: "center" },
+  field: { minHeight: FIELD_HEIGHT, paddingLeft: 10, paddingVertical: 18, alignItems: "center", justifyContent: "center" },
   nameRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "center", flexWrap: "wrap" },
   name: { fontFamily: BILLBOARD_HEAVY, textAlign: "center" },
-  subtitle: { fontFamily: BILLBOARD_PLAIN, fontSize: 14, lineHeight: 19, letterSpacing: 0.2, textAlign: "center", marginTop: 8 },
+  subtitle: { fontFamily: BILLBOARD_PLAIN, fontSize: 15, lineHeight: 20, letterSpacing: 0.2, textAlign: "center", marginTop: 8 },
   figure: { position: "absolute", right: 0, top: 0, bottom: 0, width: FIGURE_WIDTH },
   details: { paddingHorizontal: 20, paddingTop: 14 },
   titleStack: { alignItems: "center", alignSelf: "stretch", marginBottom: 22 },
@@ -631,9 +634,9 @@ const styles = StyleSheet.create({
   connect: { marginBottom: 34 },
   connectTop: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
   connectTitle: { flex: 1, fontFamily: BILLBOARD_HEAVY, fontSize: 30, lineHeight: 33, textAlign: "left" },
-  connectHeads: { width: 112, marginLeft: 10 },
-  connectHead: { width: 112, height: 96 },
-  connectHeadOverlap: { marginTop: -6 },
+  connectHeads: { width: 132, marginLeft: 10 },
+  connectHead: { width: 132, height: 113 },
+  connectHeadOverlap: { marginTop: -7 },
   connectCard: { borderRadius: 16, paddingHorizontal: 20, paddingVertical: 22 },
   connectGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 18 },
   connectCell: { width: "47%" },
