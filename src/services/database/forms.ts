@@ -25,6 +25,10 @@ export interface IntakeFormQuestion {
    *  short heading ("Cancellation & Booking Policy"). Unused by every other
    *  type. */
   body?: string;
+  /** 'policy' questions only: a one-line statement the client ticks to agree
+   *  ("I agree that …"), with no policy text. Answered 'Acknowledged' like
+   *  any policy, so the database and website read it unchanged. */
+  statement?: boolean;
   /** Before-booking forms only (yes/no and choice questions): what each
    *  answer leads to. An answer with no rule is fine. See
    *  features/intake-forms/answerRules.ts. */

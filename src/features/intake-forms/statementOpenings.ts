@@ -1,29 +1,26 @@
 import type { IntakeFormQuestion } from '../../services/databaseService';
 
-// Ready-made openings for a statement the client says yes or no to (owner,
-// 2026-12-24). Tapping one adds a yes/no question already started; the artist
-// finishes the sentence. Like a template's questions, the words become the
-// artist's own content, so they aren't translated.
+// Ready-made openings for a statement the client ticks to agree to (owner,
+// 2026-12-24: a tick, not yes or no). Tapping one adds the statement already
+// started; the artist finishes the sentence. Like a template's questions, the
+// words become the artist's own content, so they aren't translated.
 export const STATEMENT_OPENINGS = [
   'I can confirm',
   'I understand',
-  'Do you acknowledge',
+  'I acknowledge',
   'I agree that',
 ] as const;
 
 export type StatementOpening = (typeof STATEMENT_OPENINGS)[number];
 
-/** The new question for an opening. Answering it is required. On a form asked
- *  before booking, "No" starts as "Can't go ahead" (owner, 2026-12-24), which
- *  the artist can change under the question like any other rule. */
-export function statementQuestion(
-  opening: StatementOpening,
-  askBeforeBooking: boolean,
-): Omit<IntakeFormQuestion, 'id'> {
-  return {
-    type: 'yesno',
-    label: `${opening} `,
-    required: true,
-    ...(askBeforeBooking ? { rules: { No: { then: 'stop' as const } } } : {}),
-  };
+/** The new statement for an opening: a policy-type question with no policy
+ *  text, which the client must tick. Unticked, the form can't be sent and a
+ *  before-booking form won't let them book. */
+export function statementQuestion(opening: StatementOpening): Omit<IntakeFormQuestion, 'id'> {
+  return { type: 'policy', statement: true, label: `${opening} `, required: true };
+}
+
+/** A tick-to-agree statement rather than a policy with its own text. */
+export function isStatement(question: Pick<IntakeFormQuestion, 'type' | 'statement'>): boolean {
+  return question.type === 'policy' && question.statement === true;
 }
