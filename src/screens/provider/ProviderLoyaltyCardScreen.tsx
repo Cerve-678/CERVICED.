@@ -311,8 +311,10 @@ export default function ProviderLoyaltyCardScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[st.serviceName, { color: P.text }]}>Card is active</Text>
                   {/* The card left the artist page on 2026-12-09 (#1139), so
-                      off no longer hides anything there (owner, 2026-12-23). */}
-                  <Text style={[st.hint, { color: P.sub }]}>Off stops new stamps.</Text>
+                      off no longer hides anything there (owner, 2026-12-23).
+                      Off still lets clients finish a card they started
+                      (owner, 2026-12-24). */}
+                  <Text style={[st.hint, { color: P.sub }]}>Off means no new cards. Clients who’ve already started can still finish theirs.</Text>
                 </View>
                 <Switch
                   value={form.isActive}

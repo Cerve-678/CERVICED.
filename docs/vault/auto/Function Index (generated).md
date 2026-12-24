@@ -5,7 +5,7 @@
 
 #generated
 
-**6041 functions** across **904 files**.
+**6043 functions** across **905 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -222,7 +222,7 @@
 - `PackFormHint.tsx` — dismiss · line · open · **PackFormHint** · **PackFormHintLines** · **PackFormTipCard** · **usePackFormTip**
 - `packTemplates.ts` — **allPackTemplates** · mentions · **packTemplatesFor** · **rankPackTemplates** · **servicesForTemplate** · t · words
 
-### `src/features/intake-forms/` (9)
+### `src/features/intake-forms/` (10)
 - `answerRules.ts` — **beforeBookingEntries** · canStop · **firstStop** · **followUpProblem** · **formsForService** · **formsStopOnPregnancy** · **pregnancyFlagStillShown** · **readBeforeBookingAnswers** · **ruleAnswers** · **ruleFor** · **shownQuestions** · **tidyRules** · validAnswer
 - `AnswerRulesEditor.tsx` — **AnswerRulesEditor** · FollowUpEditor · makeId · newFollowUp · pick · removeOption · setOption · setRule · setType · thenLabel · typeLabel
 - `BeforeBookingQuestions.tsx` — **BeforeBookingQuestions**
@@ -232,6 +232,7 @@
 - `FormsWelcome.tsx` — answers · **FormsWelcome** · renderStage · writeIn
 - `formTemplates.ts` — **declaredCategories** · **detectTemplate** · **getRelevantTemplates** · mentions · scoreAgainst · **templateLabel** · **templateSubtitle**
 - `sendForms.ts` — **appointmentLabel** · **bookingsHoldingForm** · **formProblem** · **sentFormsMessage** · startMs · **upcomingForForms**
+- `statementOpenings.ts` — **statementQuestion**
 
 ### `src/features/loyalty/` (8)
 - `BookingLoyaltyCard.tsx` — **BookingLoyaltyCard** · loadDesign · refresh · stamp
@@ -647,7 +648,7 @@
 - `ProviderHomeScreen.tsx` — blockedDateStrings · BookingCard · bookingsByDate · bookingsWithServiceDuration · buildStrip · closeSheet · countByDate · countdownLabel · dayAvailability · DayTimeline · displayMonth · finishTour · firstNameOf · formatCreatedAt · formatDateString · getMondayOf · getMonthDays · getWeekDates · goNextWeek · goPrevWeek · handleDateTap · handleExpand · isPastBooking · isSelectedDateBlocked · listRows · loadBookings · monthCells · onRefresh · openConversation · openSheet · orderedIssueLabels · parseDurationToMinutes · parseTimeToMinutes · ProviderHomeScreen · scheduleIssues · SectionBanner · sectionLabel · sectionTitle · shiftDateString · SkeletonCard · statusCfg · SummaryRow · tap · timelineBookings · todayAvailability · toggleExpand · toggleMonth · visibleTourSteps · weekDates · WeekView · windowsByDate
 - `ProviderInboxScreen.tsx` — addTemplate · clearFilters · ConversationRow · flatItems · handleMarkConversationRead · handleSaveTemplates · handleSendReply · initials · loadInbox · onRefresh · openTemplates · ProviderInboxScreen · removeTemplate · renderRightActions · SkeletonRow · tabItems · timeAgoISO · toggleDateFilter · toggleReadFilter · unreadCounts · updateTemplate
 - `ProviderInfoPackScreen.tsx` — addSection · applyTemplate · closeForm · fmtDate · formSplit · handleDelete · handlePickBooking · handleSave · load · loadUpcoming · openCreate · openEdit · PackCard · performDelete · previewText · ProviderInfoPackScreen · rankedTemplates · reach · sendSplit · starterTemplates · templates · todayYmd · toggleService · toPack
-- `ProviderIntakeFormScreen.tsx` — addOption · addQuestion · buildPolicyTemplate · handleDeleteLibraryForm · handleSaveAndSend · handleSaveToLibrary · handleSendToClient · init · LibraryFormCard · linkedServices · makeId · openBookingPicker · openBuilderBlank · openBuilderFromLibrary · openBuilderFromTemplate · ProviderIntakeFormScreen · QuestionCard · removeOption · removeQuestion · replaceQuestion · sendToBookings · sendToPickedBookings · togglePickedBooking · toggleService · updateOption · updateQuestion
+- `ProviderIntakeFormScreen.tsx` — addOption · addQuestion · addStatement · buildPolicyTemplate · handleDeleteLibraryForm · handleSaveAndSend · handleSaveToLibrary · handleSendToClient · init · LibraryFormCard · linkedServices · makeId · openBookingPicker · openBuilderBlank · openBuilderFromLibrary · openBuilderFromTemplate · ProviderIntakeFormScreen · QuestionCard · removeOption · removeQuestion · replaceQuestion · sendToBookings · sendToPickedBookings · togglePickedBooking · toggleService · updateOption · updateQuestion
 - `ProviderLoyaltyCardScreen.tsx` — checked · chip · formFrom · load · lookTile · ProviderLoyaltyCardScreen · save · stampingTile · tile · toggleService
 - `ProviderMyProfileScreen.tsx` — attachSwipeable · cardHighlightColors · catalogue · checklist · closeCertificate · closeEditor · DashCard · DashEmpty · FindabilityCard · findabilityGaps · finishTour · halfWidth · handleAddPhotos · handleEditBranding · handleEditPolicies · handleEditProfile · handleEditSchedule · handleOpenAnalytics · handleOpenBooking · handleOpenChecklist · handleOpenClientView · handleOpenPayments · handleOpenRecentActivity · handleOpenRelease · handleOpenTodayDay · handlePress · handleRemovePhoto · handleSaveService · handleScroll · handleSelectTab · handleToggleActive · hidden · listed · live · load · needing · openEditService · openNewService · policyRows · PP · ProviderMyProfileScreen · ProviderProfileLoadingShell · releaseQuickView · renderRow · row · ServiceCategoryCard · ServiceRow · servicesNeedAttention · serviceType · setup · startLowerSections · visibleTourSteps
 - `ProviderNotificationSettingsScreen.tsx` — ProviderNotificationSettingsScreen

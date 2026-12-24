@@ -251,6 +251,7 @@ function ServiceDescription({
   fontStyle,
   textStyle,
   linkStyle,
+  centred = false,
 }: {
   text: string;
   expanded: boolean;
@@ -263,13 +264,14 @@ function ServiceDescription({
   textStyle?: StyleProp<TextStyle>;
   /** The same for See more. */
   linkStyle?: StyleProp<TextStyle>;
+  centred?: boolean;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const [overflows, setOverflows] = useState(false);
   const folded = foldedDescription(text);
   return (
-    <View>
+    <View style={centred && styles.turningDescription}>
       <Text
         style={[styles.serviceDescription, { color: textColor }, fontStyle, textStyle]}
         numberOfLines={expanded ? undefined : 2}
@@ -289,7 +291,7 @@ function ServiceDescription({
       </Text>
       {(overflows || expanded) && (
         <TouchableOpacity onPress={onToggle} activeOpacity={0.7}>
-          <Text style={[styles.seeMoreText, { color: linkColor }, linkStyle]}>
+          <Text style={[styles.seeMoreText, { color: linkColor }, linkStyle, centred && styles.wheelDescription]}>
             {expanded ? tr('discover.profile.seeLess') : tr('discover.profile.seeMore')}
           </Text>
         </TouchableOpacity>
@@ -850,7 +852,7 @@ function ProviderPageServicesInner({
             {serviceInsertCards ? <InsertCardFrame ink={TV.text} /> : null}
             {serviceZine ? <TornPaper shape="strip" fill={ZINE_PAPER} /> : null}
             <View style={styles.serviceCardBlur}>
-              <View style={[styles.serviceItem, turningPhotos && styles.linenItem, serviceBillboard && styles.billboardItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
+              <View style={[styles.serviceItem, turningPhotos && styles.linenItem, serviceBillboard && styles.billboardItem, serviceTwoUp && styles.serviceItemTile, servicePhotoCards && !turningPhotos && styles.serviceItemPhotoCard, (serviceSpecs || serviceContents) && styles.serviceItemTight, serviceBlur && styles.blurItem, serviceMaison && styles.maisonItem, serviceTonal && styles.tonalItem, serviceGlaze && styles.glazeItem, serviceSignpost && styles.signpostItem, serviceMosaic && styles.mosaicItem, serviceBulletin && styles.bulletinItem, serviceBlush && styles.blushItem, servicePlush && styles.plushItem, serviceAfterDark && styles.afterDarkItem, serviceParlour && styles.parlourItem, serviceCocoa && [styles.cocoaItem, serviceIndex % 2 === 1 && styles.zigzagItemReversed], serviceColumns && styles.tableItem, serviceBoard && styles.boardItem, serviceZigzag && serviceIndex % 2 === 1 && styles.zigzagItemReversed]}>
                 {serviceParlour && parlour ? (
                   // Parlour: the round button books too, like the word under the price.
                   // Hidden from screen readers, which have Book itself.
@@ -1113,6 +1115,7 @@ function ProviderPageServicesInner({
                     service.description && !(service.images?.[0] ?? service.image) ? <Text style={[styles.serviceDescription, styles.billboardDescription, { color: TV.sub }, bodyFont]}>{service.description}</Text> : null
                   ) : (
                   <ServiceDescription
+                    centred={turningPhotos}
                     textStyle={serviceCocoa ? [styles.cocoaDescription, serviceIndex % 2 === 1 && styles.cocoaTextRight] : serviceBlush || servicePlush || serviceAfterDark ? styles.blushDescription : serviceGlaze ? styles.glazeDescription : serviceAfterglow ? styles.afterglowDescription : serviceParlour ? styles.parlourDescription : serviceLinen ? styles.linenDescription : serviceWheel ? styles.wheelDescription : undefined}
                     linkStyle={serviceGlaze ? styles.glazeSeeMore : serviceAfterDark ? styles.afterDarkSeeMore : undefined}
                     fontStyle={bodyFont}
@@ -1689,7 +1692,7 @@ function ProviderPageServicesInner({
 
       {/* Selected category's description — what it includes, benefits, etc. */}
       {provider.categoryDescriptions[selectedCategory] ? (
-        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont, flush]}>
+        <Text style={[styles.categoryDescriptionText, { color: serviceInk.sub }, bodyFont, flush, turningPhotos && styles.wheelDescription]}>
           {provider.categoryDescriptions[selectedCategory]}
         </Text>
       ) : null}
@@ -1954,11 +1957,12 @@ const styles = StyleSheet.create({
   linenItem: { flexDirection: "column", alignItems: "center", flexWrap: "nowrap" },
   // The Photo Wheel's card: centred under the wheel in the page's own type.
   serviceNameCentred: { textAlign: "center" },
+  turningDescription: { alignSelf: "stretch" },
   wheelDescription: { textAlign: "center" },
   wheelDetails: { alignSelf: "center", justifyContent: "center" },
-  linenInfo: { alignSelf: "stretch", alignItems: "center", marginRight: 0, marginTop: 6 },
+  linenInfo: { flex: 0, alignSelf: "stretch", alignItems: "center", marginRight: 0, marginTop: 6 },
   serviceNameLinen: { fontFamily: LINEN_SERIF, fontWeight: "400", fontSize: 32, lineHeight: 38, textAlign: "center" },
-  linenDescription: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 15, lineHeight: 24, textAlign: "center" },
+  linenDescription: { minHeight: 48, fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 15, lineHeight: 24, textAlign: "center" },
   linenDetails: { alignSelf: "center", justifyContent: "center", gap: 14, marginTop: 14, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24, borderWidth: 1 },
   linenAction: { alignSelf: "center", marginTop: 18 },
   linenPillButton: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50, minWidth: 150, paddingHorizontal: 26, borderRadius: 25, borderWidth: 1, overflow: "hidden" },
