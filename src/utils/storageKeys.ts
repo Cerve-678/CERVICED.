@@ -78,6 +78,10 @@ export const TOUR_SEEN_PREFIXES = {
   PROVIDER_SERVICE_PACK_TIP: '@provider_service_pack_tip_seen_',
   /** Policies — the Info Pack / Form tip card, closed or used */
   PROVIDER_POLICIES_PACK_TIP: '@provider_policies_pack_tip_seen_',
+  /** BrandingScreen — the walk-through on the first visit to Branding */
+  PROVIDER_BRANDING: '@provider_branding_tour_seen_',
+  /** Branding → Preview — the walk-through the first time Preview opens */
+  PROVIDER_BRANDING_PREVIEW: '@provider_branding_preview_tour_seen_',
   /** ProviderMyProfileScreen — the spotlight tour */
   PROVIDER_MY_PROFILE: '@provider_my_profile_tour_seen_',
 } as const;

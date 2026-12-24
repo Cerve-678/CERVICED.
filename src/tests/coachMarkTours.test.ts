@@ -94,6 +94,8 @@ describe('the tours', () => {
       PROVIDER_SERVICE_PACK_TIP: 'provider_service_pack_tip',
       PROVIDER_POLICIES_PACK_TIP: 'provider_policies_pack_tip',
       PROVIDER_MY_PROFILE: 'provider_my_profile',
+      PROVIDER_BRANDING: 'provider_branding',
+      PROVIDER_BRANDING_PREVIEW: 'provider_branding_preview',
     });
   });
 
