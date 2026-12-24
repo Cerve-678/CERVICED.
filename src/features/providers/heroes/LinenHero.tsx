@@ -441,16 +441,23 @@ const MOST_TURN = 2;
 const DRAWN = MOST_TURN + 1;
 const TURN_SPRING = { damping: 20, stiffness: 170, mass: 0.9 };
 
-/** How far across the next photo's middle sits: its edge leans out past the
- *  middle photo's by about the side room, as the old still photos did. */
+/** The clear space between one photo and the next. */
+const PHOTO_GAP = 14;
+
+/** How far across the next photo's middle sits: far enough that it starts
+ *  past the middle photo's edge with a gap, so each photo is its own and
+ *  none sits over another (owner, 2026-12-24: "images aren't individual,
+ *  they're on each other"). The side photo is drawn at SIDE_SCALE, and its
+ *  lean only narrows it, so half its unleaned width is the most it reaches. */
 function sideOffset(photoWidth: number): number {
   "worklet";
-  return photoWidth * 0.15 + LINEN_SIDE_ROOM + 10;
+  return photoWidth / 2 + (photoWidth / 2) * SIDE_SCALE + PHOTO_GAP;
 }
 
 /** Where a photo sits `d` photos from the middle (a fraction while it turns):
- *  the middle one flat and full size, the next ones each side smaller and
- *  leaning away, the ones past them gone. A turn swings them all round. */
+ *  the middle one flat and full size, the next ones each side smaller,
+ *  leaning away and a gap apart, the ones past them gone. A turn swings them
+ *  all round. */
 export function linenCarouselPlace(d: number, photoWidth: number): TurnPlace {
   "worklet";
   const far = Math.abs(d);
@@ -458,7 +465,7 @@ export function linenCarouselPlace(d: number, photoWidth: number): TurnPlace {
   const side = d < 0 ? -1 : d > 0 ? 1 : 0;
   const across = sideOffset(photoWidth);
   return {
-    x: side * (far <= 1 ? across * far : across + (far - 1) * across * 0.5),
+    x: side * across * far,
     y: 0,
     deg: side === 0 ? 0 : -side * SIDE_LEAN_DEG * near,
     scale: 1 - (1 - SIDE_SCALE) * near,

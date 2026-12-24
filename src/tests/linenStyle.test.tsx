@@ -144,6 +144,16 @@ describe('Linen\'s services, swinging round (owner, 2026-12-24: the old look, th
     expect(linenCarouselPlace(1.5, 300).opacity).toBe(0);
   });
 
+  it('keeps every photo apart, with a gap, never one over another (owner, 2026-12-24)', () => {
+    for (const width of [200, 240, 300]) {
+      const halfDrawn = (d: number) => (width / 2) * linenCarouselPlace(d, width).scale;
+      // The middle photo's edge, then the next one's inner edge past it.
+      expect(linenCarouselPlace(1, width).x - halfDrawn(1)).toBeGreaterThanOrEqual(width / 2 + 12);
+      // The second one along starts past the first's outer edge too.
+      expect(linenCarouselPlace(2, width).x - halfDrawn(2)).toBeGreaterThanOrEqual(linenCarouselPlace(1, width).x + halfDrawn(1) + 12);
+    }
+  });
+
   it('swings round through the turn rather than jumping', () => {
     const half = linenCarouselPlace(0.5, 300);
     expect(half.x).toBeGreaterThan(0);
