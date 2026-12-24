@@ -1,11 +1,13 @@
 import React from 'react';
+import { Text } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { fireEvent, render } from '@testing-library/react-native';
 import { PAGE_STYLES, getPageStyle, heroPhotoPickLimit } from '../constants/pageStyles';
 import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
-  LINEN_LINES, LinenFolds, LinenFoot, LinenHero, LinenTitle,
-  linenColours, linenNameHalves, linenSmallCapsWidth,
+  LINEN_LINES, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenWheel,
+  linenColours, linenNameHalves, linenSmallCapsWidth, linenWheelPlace, linenWheelService,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -29,7 +31,8 @@ describe('Linen (owner, 2026-12-24, after an ivory nail-studio site)', () => {
     }
     expect(style.barePage).toBe(true);
     expect(PAGE_STYLES.filter(s => s.linenPage).map(s => s.key)).toEqual(['linen']);
-    expect(heroPhotoPickLimit(style)).toBe(2);
+    // The top shows their logo, no photos to pick (owner, 2026-12-24).
+    expect(heroPhotoPickLimit(style)).toBe(0);
     expect(policiesBringOwnSurface(style)).toBe(true);
   });
 
@@ -91,7 +94,7 @@ describe('Linen\'s name', () => {
     const onBookNow = jest.fn();
     const page = render(
       <LinenHero name="Nails by Ama" phrase="Nail artist" location="Peckham" accent="#7A6351" page="#FBF9F4"
-        portraitUri={null} photoUris={[]} onBookNow={onBookNow} tick={null} details={null} />,
+        logo={() => null} onBookNow={onBookNow} tick={null} details={null} />,
     );
     expect(page.getByLabelText('Nails by Ama')).toBeTruthy();
     expect(page.getByText('Nail artist · Peckham')).toBeTruthy();
@@ -99,18 +102,77 @@ describe('Linen\'s name', () => {
     expect(onBookNow).toHaveBeenCalled();
   });
 
-  it('has no Book on a link-only page and no tilted cards without photos', () => {
+  it('has no Book on a link-only page, and their logo at the top', () => {
+    const logo = jest.fn((size: number) => <Text>{`logo ${size}`}</Text>);
     const page = render(
       <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
-        portraitUri={null} photoUris={[]} tick={null} details={null} />,
+        logo={logo} tick={null} details={null} />,
     );
     expect(page.queryByLabelText('Book now. Go to services')).toBeNull();
-    expect(page.queryByLabelText('A photo of my work')).toBeNull();
-    const withPhotos = render(
-      <LinenHero name="Nails by Ama" phrase="" location="" accent="#7A6351" page="#FBF9F4"
-        portraitUri={null} photoUris={['https://x/1.jpg', 'https://x/2.jpg', 'https://x/3.jpg']} tick={null} details={null} />,
+    expect(page.getByText('logo 92')).toBeTruthy();
+  });
+});
+
+describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () => {
+  const photos = [
+    { source: 'https://x/1.jpg', name: 'Gel Manicure' },
+    { source: 'https://x/2.jpg', name: 'BIAB' },
+    { source: null, name: 'Nail Art' },
+  ];
+
+  it('puts the middle photo upright and the ones round from it lower, smaller and tilted away', () => {
+    const middle = linenWheelPlace(0, 300);
+    expect(middle).toEqual({ x: 0, y: 0, deg: 0, scale: 1, opacity: 1 });
+    const right = linenWheelPlace(1, 300);
+    const left = linenWheelPlace(-1, 300);
+    expect(right.x).toBeGreaterThan(200);
+    expect(right.x).toBeCloseTo(-left.x);
+    expect(right.y).toBeGreaterThan(0);
+    expect(right.y).toBeCloseTo(left.y);
+    expect(right.deg).toBe(18);
+    expect(right.scale).toBeLessThan(1);
+    expect(linenWheelPlace(2, 300).opacity).toBe(0);
+    // Half way round, it is half way between.
+    expect(linenWheelPlace(0.5, 300).x).toBeGreaterThan(0);
+    expect(linenWheelPlace(0.5, 300).x).toBeLessThan(right.x);
+  });
+
+  it('comes back round past either end', () => {
+    expect(linenWheelService(3, 3)).toBe(0);
+    expect(linenWheelService(-1, 3)).toBe(2);
+    expect(linenWheelService(-4, 3)).toBe(2);
+  });
+
+  it('turns with the arrows, coming round past the first, and opens the middle one', () => {
+    const onTurn = jest.fn();
+    const onOpenPhotos = jest.fn();
+    const page = render(
+      <GestureHandlerRootView><LinenWheel count={3} index={0} onTurn={onTurn} photos={photos} photoWidth={300} onOpenPhotos={onOpenPhotos} colours={IVORY}>
+        <Text>the card</Text>
+      </LinenWheel></GestureHandlerRootView>,
     );
-    expect(withPhotos.getAllByLabelText('A photo of my work')).toHaveLength(2);
+    expect(page.getByText('the card')).toBeTruthy();
+    expect(page.getByLabelText('1 / 3')).toBeTruthy();
+    fireEvent.press(page.getByLabelText('Next service'));
+    expect(onTurn).toHaveBeenLastCalledWith(1);
+    fireEvent.press(page.getByLabelText('Previous service'));
+    expect(onTurn).toHaveBeenLastCalledWith(0);
+    fireEvent.press(page.getByLabelText('Previous service'));
+    expect(onTurn).toHaveBeenLastCalledWith(2);
+    // Now Nail Art (no photo, its initial) is in the middle: a tap opens it.
+    fireEvent.press(page.getByLabelText('Nail Art'));
+    expect(onOpenPhotos).toHaveBeenLastCalledWith(2);
+    expect(page.getAllByText('N', { includeHiddenElements: true }).length).toBeGreaterThan(0);
+  });
+
+  it('is one photo and no arrows for one service', () => {
+    const page = render(
+      <GestureHandlerRootView><LinenWheel count={1} index={0} onTurn={jest.fn()} photos={photos.slice(0, 1)} photoWidth={300} onOpenPhotos={jest.fn()} colours={IVORY}>
+        <Text>the card</Text>
+      </LinenWheel></GestureHandlerRootView>,
+    );
+    expect(page.queryByLabelText('Next service')).toBeNull();
+    expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
   });
 });
 

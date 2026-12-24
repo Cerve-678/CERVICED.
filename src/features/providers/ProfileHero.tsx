@@ -2119,9 +2119,9 @@ function ProfileHeroLayoutBody({
       );
 
     case "linenTop":
-      // Linen: centred on ivory, the name in light serif small capitals with
-      // its second half in their colour, two photos tilted at the edges, a
-      // glossy Book pill (heroes/LinenHero).
+      // Linen: centred on ivory, their logo, the name in light serif small
+      // capitals with its second half in their colour, a glossy Book pill
+      // (heroes/LinenHero). No photos of theirs up here.
       return (
         <LinenHero pickedFont={pickedNameFont}
           name={typedName}
@@ -2129,9 +2129,7 @@ function ProfileHeroLayoutBody({
           location={location}
           accent={accent}
           page={sheetColour ?? cardColour}
-          portraitUri={portraitUri}
-          photoUris={photoUris ?? []}
-          onOpenPhoto={onOpenHeroPhoto}
+          logo={renderLogo}
           onBookNow={onBookNow}
           tick={tick}
           details={details}

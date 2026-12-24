@@ -1577,8 +1577,9 @@ export const MiniProfile = React.memo(function MiniProfile({
             <Text style={[mini.zineName, { color: zineColours(accent, sheet).accent }]} numberOfLines={1}>NAME</Text>
           </View>
         ) : style.hero === 'linenTop' ? (
-          // Linen: centred, the name in light serif small capitals, its second half in their colour, a glossy pill.
+          // Linen: centred, their logo, the name in light serif small capitals, its second half in their colour, a glossy pill.
           <View style={mini.linenHero}>
+            <View style={[mini.linenLogo, { borderColor: linenColours(accent, sheet).title }]} />
             <Text style={[mini.linenName, { color: linenColours(accent, sheet).ink }]} numberOfLines={1}>
               {'Na'}<Text style={{ color: linenColours(accent, sheet).title }}>{'me'}</Text>
             </Text>
@@ -2499,6 +2500,7 @@ const mini = StyleSheet.create({
   linenCard: { width: 36, height: 40, borderRadius: 6, borderWidth: 2 },
   linenTitle: { fontFamily: LINEN_SERIF, fontSize: 15, lineHeight: 16 },
   linenHero: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', height: 70, gap: 6 },
+  linenLogo: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, marginBottom: 3 },
   linenName: { fontFamily: LINEN_SERIF, fontSize: 25, lineHeight: 28, letterSpacing: 1 },
   linenPill: { width: 44, height: 10, borderRadius: 5 },
   parlourRow: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 13 },
