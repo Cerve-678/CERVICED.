@@ -41,7 +41,9 @@ const EMPTY_FORM: LoyaltyCardForm = {
   look: 'stamps',
   visitsRequired: 6,
   rewardType: 'percent',
-  rewardValue: '50',
+  // Starts empty with a grey "10" as the example (owner, 2026-12-24), so
+  // nobody saves a 50% card by not touching the box.
+  rewardValue: '',
   rewardCap: '',
   serviceIds: [],
   // A new card starts on "By you" (owner, 2026-12-16). Cards saved before
@@ -128,7 +130,7 @@ export default function ProviderLoyaltyCardScreen() {
   };
 
   const checked = useMemo(() => validateLoyaltyCardForm(form), [form]);
-  const previewValue = checked.ok ? checked.value.rewardValue : form.rewardType === 'percent' ? 50 : 10;
+  const previewValue = checked.ok ? checked.value.rewardValue : 10;
   const previewCap = checked.ok ? checked.value.rewardCap : null;
 
   const toggleService = (id: string) => {
@@ -247,6 +249,8 @@ export default function ProviderLoyaltyCardScreen() {
                 value={form.rewardValue}
                 onChangeText={v => setForm(f => ({ ...f, rewardValue: v }))}
                 keyboardType="decimal-pad"
+                placeholder="10"
+                placeholderTextColor={P.sub}
                 style={[st.input, { color: P.text }]}
                 accessibilityLabel={form.rewardType === 'percent' ? 'Percentage off' : 'Pounds off'}
                 maxLength={6}
@@ -273,7 +277,7 @@ export default function ProviderLoyaltyCardScreen() {
               <Text style={[st.hint, { color: P.sub, marginTop: 6 }]}>{rewardLimitHint(form.rewardValue)}</Text>
             )}
             <Text style={[st.hint, { color: P.sub, marginTop: 6 }]}>
-              It comes off their next booking with you in the app, and you pay for it, like a promo code.
+              It comes off their next booking with you in the app, and you pay for it.
             </Text>
 
             <Text style={[st.label, { color: P.sub }]}>VISITS THAT COUNT</Text>
