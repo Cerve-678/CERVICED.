@@ -22,7 +22,7 @@ const AUTO_STEP: StoryStep = { start: 3.5, end: 7, caption: 'A visit they book a
 const MANUAL_STEP: StoryStep = { start: 3.5, end: 7, caption: 'You add each stamp yourself, from their booking or in Clientele.' };
 const LATER_STEPS: readonly StoryStep[] = [
   { start: 7, end: 10, caption: 'Seen them outside the app? Open them in Clientele and tap Add a stamp for today.' },
-  { start: 10, end: 14, caption: 'When the card’s full, the reward comes off their next booking with you. You pay for it, like a promo code.' },
+  { start: 10, end: 14, caption: 'When the card’s full, the reward comes off their next booking with you. You pay for it.' },
   { start: 14, end: 17.5, caption: 'If that next visit is outside the app, give it to them in person and tap Mark reward given.' },
 ];
 const STEPS: Record<LoyaltyStamping, readonly StoryStep[]> = {
