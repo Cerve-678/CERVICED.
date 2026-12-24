@@ -70,11 +70,12 @@ export const BRANDING_PREVIEW_TOUR_STEPS: readonly BrandingTourStep<BrandingPrev
   },
   {
     // Owner, 2026-12-24: say where the finished page is, working as clients
-    // get it. That's the logo on My Profile (handleOpenClientView), which
-    // only opens once they're live.
+    // get it. That's the logo at the top right of the dashboard
+    // (handleOpenClientView in ProviderMyProfileScreen), which only opens
+    // once they're live. Owner asked for "dashboard", not "My Profile".
     key: 'badge',
     title: 'See it all working',
-    body: 'This is a preview. To see your whole page as clients get it, with everything working, tap your logo at the top right of My Profile. It opens once you’re live.',
+    body: 'This is a preview. To see your whole page as clients get it, with everything working, tap your logo at the top right of your dashboard. It opens once you’re live.',
     icon: 'phone-portrait-outline',
     radius: 999,
   },
