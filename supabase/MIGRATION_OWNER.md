@@ -53,9 +53,12 @@ Run through this right before applying, not just when writing:
 ## Current owner
 
 ```
-OWNER:  loyalty-finish-started session (feat/loyalty-finish-started-cards), 2026-12-24
-        20261224120000_loyalty_finish_started_cards.sql: written, NOT applied
+OWNER:  (none)
 ```
+
+### APPLIED 2026-12-24 (loyalty: a card that's off lets clients finish theirs)
+
+20261224120000_loyalty_finish_started_cards.sql: new `loyalty_card_open_for(uuid, uuid)` (sql, stable, definer, revoked from PUBLIC/anon/authenticated); `loyalty_add_stamp`, `loyalty_stamp_on_booking_completed`, `add_loyalty_stamp_by_hand`, `add_loyalty_stamp_for_booking`, `get_booking_loyalty`, `loyalty_check_in_line` redefined from live behind md5 guards read 2026-12-24. With the card off, a client with at least one stamp on the current round keeps getting stamps until it fills; nobody new starts and a filled round doesn't start another. Lock taken on the branch; live max `20261223120000`; open PRs held only stale migrations. Forced-rollback dry run on live first (guards matched, live unchanged). `supabase/tests/database/loyalty_finish_started_cards.sql` pins it in CI (green on PR #1444). Applied 2026-12-24 on the owner's "yh" via `supabase db query --linked -f` with its ledger row, in one transaction. Verified live: ledger at 20261224120000 (live max), helper present and not callable by authenticated, the stamp functions and check-in line on the new bodies, both live cards untouched. Lock released.
 
 ### APPLIED 2026-12-23 (New Booking says what was paid)
 
