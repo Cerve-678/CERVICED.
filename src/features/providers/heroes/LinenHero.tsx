@@ -20,7 +20,7 @@
 // lowercase.
 
 import React, { useEffect, useState } from "react";
-import { Image as RNImage, Pressable, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from "react-native";
+import { Image as RNImage, Pressable, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
@@ -32,6 +32,8 @@ import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 // Cormorant Garamond Light's capitals, measured for Parlour, which uses the same face.
 import { parlourWidth } from "./ParlourHero";
 
@@ -137,10 +139,10 @@ export function linenNameHalves(text: string): { opening: string; close: string 
 
 /** One line of the small capitals: each word's first letter full size, the
  *  rest a step smaller, all capitals. */
-function SmallCapsLine({ text, size, colour }: { text: string; size: number; colour: string }) {
+function SmallCapsLine({ text, size, colour, face }: { text: string; size: number; colour: string; face: TextStyle | null }) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   return (
-    <Text style={[styles.serif, { color: colour, fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: size * TRACKING }]}>
+    <Text style={withScriptRoom([styles.serif, { color: colour, fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: size * TRACKING }, face])}>
       {words.map((word, index) => (
         <Text key={`${index}-${word}`}>
           {index > 0 ? " " : ""}
@@ -201,6 +203,7 @@ const SIDE = 22;
 const CARD_ROOM = 52;
 
 export function LinenHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -213,6 +216,8 @@ export function LinenHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Nail artist"). */
   phrase: string;
@@ -241,6 +246,8 @@ export function LinenHero({
   const widest = Math.max(linenSmallCapsWidth(halves.opening), halves.close ? linenSmallCapsWidth(halves.close) : 0, 0.3);
   const size = Math.max(30, Math.min(52, Math.floor(room / widest)));
   const place = [phrase, location.trim()].filter(Boolean).join(" · ");
+  // Their picked name font keeps this top's size and small capitals.
+  const face = pickedFaceOnly(pickedFont);
   return (
     <View onLayout={onLayout} style={[styles.top, photos.length > 1 && styles.topWithCards]}>
       {photos[0] ? <TiltedPhoto uri={photos[0]} side="right" colours={colours} onPress={onOpenPhoto ? () => onOpenPhoto(0) : undefined} /> : null}
@@ -249,13 +256,13 @@ export function LinenHero({
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
         {asPicked ? (
           <>
-            <Text style={[styles.serif, styles.centred, { color: colours.ink, fontSize: size, lineHeight: Math.round(size * 1.2) }]}>{halves.opening}</Text>
-            {halves.close ? <Text style={[styles.serif, styles.centred, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.2) }]}>{halves.close}</Text> : null}
+            <Text style={withScriptRoom([styles.serif, styles.centred, { color: colours.ink, fontSize: size, lineHeight: Math.round(size * 1.2) }, face])}>{halves.opening}</Text>
+            {halves.close ? <Text style={withScriptRoom([styles.serif, styles.centred, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.2) }, face])}>{halves.close}</Text> : null}
           </>
         ) : (
           <>
-            <SmallCapsLine text={halves.opening} size={size} colour={colours.ink} />
-            {halves.close ? <SmallCapsLine text={halves.close} size={size} colour={colours.title} /> : null}
+            <SmallCapsLine text={halves.opening} size={size} colour={colours.ink} face={face} />
+            {halves.close ? <SmallCapsLine text={halves.close} size={size} colour={colours.title} face={face} /> : null}
           </>
         )}
       </View>

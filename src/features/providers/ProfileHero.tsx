@@ -2123,7 +2123,7 @@ function ProfileHeroLayoutBody({
       // its second half in their colour, two photos tilted at the edges, a
       // glossy Book pill (heroes/LinenHero).
       return (
-        <LinenHero
+        <LinenHero pickedFont={pickedNameFont}
           name={typedName}
           phrase={kickerPhrase(kicker)}
           location={location}
