@@ -2573,6 +2573,8 @@ const PreviewModalInner: React.FC<PreviewModalProps> = ({
             name={providerData.providerName || 'Your business'}
             logoUri={providerData.logo || null}
             logoFraming={providerData.logoFraming ?? null}
+            portraitUri={providerData.portraitUrl ?? null}
+            cutoutUri={providerData.cutoutUrl ?? null}
             metaLabels={labels.metaLabels}
             pillLabels={labels.pillLabels}
             kicker={labels.kicker}
@@ -2585,6 +2587,7 @@ const PreviewModalInner: React.FC<PreviewModalProps> = ({
             rating={String(previewRating)}
             details={previewDetailsFrom(providerData, { linkOnly: providerData.bookingMode === 'external' && !!providerData.externalBookingUrl?.trim() })}
             portfolio={portfolio}
+            photoPicks={providerData.pagePhotoPicks ?? null}
             afterPortfolio={venueSection}
           >
             {contactSection}
