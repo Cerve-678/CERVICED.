@@ -509,10 +509,6 @@ const GRADIENT_DEFS: { key: string; name: string; description: string; from: str
 // Cobalt & Blush were darkened to about 5:1 at the owner's request
 // (2026-11-03); their first, lighter accents sat near 2:1.
 const COLLECTION_DEFS: { key: string; name: string; description: string; from: string; to: string; accent: string; suggestedSheet: string; collection: ThemeCollectionKey }[] = [
-  // 2026-12-23, owner: a black and pink pair, black as the base, first on
-  // the board. The pink is deep enough to hold 3:1 as small text on the
-  // Blush content area and the cards.
-  { key: 'blackpink', name: 'Black & Pink', get description() { return tr('providerProfile.ui.jetBlackWithAHotPink'); }, from: '#0D0D0D', to: '#221E20', accent: '#E0458F', suggestedSheet: 'blush', collection: 'board' },
   // 2026-12-20, owner: periwinkle, olive and chocolate as the base, first on
   // the board so they show without swiping. The pink
   // (#FACBDA) and sky blue (#CAE7F7) are deepened to #CC5683 and #5590B5 so
@@ -569,6 +565,11 @@ const COLLECTION_DEFS: { key: string; name: string; description: string; from: s
   { key: 'rustolive',     name: 'Rust & Olive',      get description() { return tr('providerProfile.ui.burntRustWithAnOliveAccent'); },                from: '#7E3420', to: '#9E4A2C', accent: '#5E6B34', suggestedSheet: 'oat',       collection: 'terra' },
   { key: 'ochreumber',    name: 'Ochre & Umber',     get description() { return tr('providerProfile.ui.goldenOchreWithADarkUmber'); },                 from: '#C99A45', to: '#E3C68A', accent: '#4E3524', suggestedSheet: 'champagne', collection: 'terra' },
   { key: 'cinnamonsage',  name: 'Cinnamon & Sage',   get description() { return tr('providerProfile.ui.deepCinnamonWithASoftSage'); },                 from: '#6E3A26', to: '#8E5034', accent: '#5D7556', suggestedSheet: 'sagemist',  collection: 'terra' },
+  // 2026-12-23, owner: a black and pink pair, black as the base. Moved off
+  // the Palette Board to the front of After Dark on 2026-12-24 (owner: "black
+  // and pink colour should be in after dark"). The pink is deep enough to
+  // hold 3:1 as small text on the Blush content area and the cards.
+  { key: 'blackpink', name: 'Black & Pink', get description() { return tr('providerProfile.ui.jetBlackWithAHotPink'); }, from: '#0D0D0D', to: '#221E20', accent: '#E0458F', suggestedSheet: 'blush', collection: 'afterdark' },
   { key: 'emeraldgold',   name: 'Emerald & Gold',    get description() { return tr('providerProfile.ui.bottleGreenWithAnAntiqueGold'); },                 from: '#1D4A3C', to: '#2E6A54', accent: '#A98235', suggestedSheet: 'ivory',    collection: 'afterdark' },
   { key: 'sapphireblush', name: 'Sapphire & Blush',  get description() { return tr('providerProfile.ui.midnightSapphireWithADeepRose'); },                from: '#1D2C52', to: '#3A4B78', accent: '#B04A68', suggestedSheet: 'blush',    collection: 'afterdark' },
   { key: 'plumchampagne', name: 'Plum & Champagne',  get description() { return tr('providerProfile.ui.velvetPlumWithAnAntiqueBronze'); },                from: '#3C1F3E', to: '#683C64', accent: '#8A6438', suggestedSheet: 'ivory',    collection: 'afterdark' },
