@@ -426,7 +426,9 @@ function note(P: EmailPalette, html: string) {
  * attribute rather than a styled <a> alone, so Outlook still paints the fill
  * (it renders the pill as a rectangle, which is the correct thing to degrade
  * to). Outline for an email that only keeps you informed; filled where it
- * asks you to do something.
+ * asks you to do something. Manage booking is always outlined: the filled
+ * white pill vanished in a mail app's dark mode on the confirmation, while
+ * the address email's outlined one showed (user, 2026-12-24).
  */
 function button(P: EmailPalette, href: string, label: string, outline = false) {
   const fill = outline ? P.bg : P.accent;
@@ -1178,7 +1180,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
         ],
         [{ tone: 'white', label: `Your booking · ${e.reference}`, html: receipt }],
       ]) +
-      (manage ? button(P, manage, 'Manage booking') : '') +
+      (manage ? button(P, manage, 'Manage booking', true) : '') +
       (!params.isRequest ? whatHappensNext(P, e.providerName, params.whatNext) : '') +
       box(
         P,
@@ -1566,7 +1568,7 @@ export function bookingRescheduledEmail(params: {
               tileText(P, `Was <s>${esc(params.was.date)} &middot; ${esc(params.was.time)}</s>`),
           }],
         ]) +
-        (params.manageUrl ? button(P, esc(params.manageUrl), 'Manage booking') : '') +
+        (params.manageUrl ? button(P, esc(params.manageUrl), 'Manage booking', true) : '') +
         whatHappensNext(P, e.providerName, params.whatNext),
     }),
   };

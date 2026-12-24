@@ -763,6 +763,28 @@ describe('the When tile', () => {
   });
 });
 
+describe('the Manage booking button', () => {
+  const booking = {
+    providerName: 'Glo Installs', service: 'Cornrows', date: 'Thursday, 24 December 2026', time: '7:30pm',
+    location: '12 Rose Street', reference: 'CRV-1', basePrice: 40, addOns: [], serviceCharge: 0, depositAmount: 0,
+    amountPaid: 40, paymentType: 'full', paymentStatus: 'fully_paid', manageUrl: 'https://www.cerviced.co/booking/1?k=2',
+  };
+
+  it('is outlined, like the address email’s, so dark mode can’t hide it', () => {
+    for (const html of [
+      bookingConfirmationEmail(booking).html,
+      bookingRescheduledEmail({
+        ...booking, was: { date: 'Monday, 21 December 2026', time: '11:00am' },
+        where: { kind: 'venue' as const, address: '12 Rose Street' }, dueAtAppointment: 0,
+      }).html,
+    ]) {
+      const cell = html.match(/<td[^>]*>\s*<a href="https:\/\/www\.cerviced\.co\/booking\/1\?k=2"/)?.[0] ?? '';
+      expect(cell).toContain('border:1px solid');
+      expect(cell).toContain('bgcolor="#000000"');
+    }
+  });
+});
+
 describe('promising the day-before reminder in a confirmation', () => {
   it('only when the once-a-day job will still pick the booking up', () => {
     expect(dayBeforeReminderComing('2026-11-27', '2026-11-25')).toBe(true);
