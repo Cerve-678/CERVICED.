@@ -28,6 +28,8 @@ export interface ProviderPageFootProps {
   /** Their photos for the thank-yous, picked as the page picks them. */
   selfiePhotos: string[];
   accent: string;
+  /** Their colour exactly as picked, for a shape filled with it. */
+  accentFill: string;
   /** The page behind the sheet. */
   pageBg: string;
   isLinkOnly: boolean;
@@ -42,6 +44,7 @@ export function ProviderPageFoot({
   instagram,
   selfiePhotos,
   accent,
+  accentFill,
   pageBg,
   isLinkOnly,
   onChooseService,
@@ -74,7 +77,7 @@ export function ProviderPageFoot({
 
       {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}
       {pageStyle.zinePage && instagramHandle(instagram) ? (
-        <ZineTagMe handle={instagramHandle(instagram)} colours={zineColours(accent, pageBg)} onInstagram={openInstagram} />
+        <ZineTagMe handle={instagramHandle(instagram)} colours={zineColours(accentFill, pageBg)} onInstagram={openInstagram} />
       ) : null}
 
       {/* Afterglow: "thank you", and with their Instagram a line asking to be tagged. */}

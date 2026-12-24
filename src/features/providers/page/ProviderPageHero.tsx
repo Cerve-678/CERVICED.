@@ -165,6 +165,7 @@ function ProviderPageHeroInner({
     pageStyle,
     bodyFont,
     adaptiveAccentColor,
+    accentFill,
     recommendBadgeTheme,
     cardBg,
     cardBlurIntensity,
@@ -232,6 +233,7 @@ function ProviderPageHeroInner({
         heroSub={heroSub}
         heroIsDark={heroIsDark}
         accent={adaptiveAccentColor}
+        accentFill={accentFill}
         heroColour={heroBgColor ?? OP.hero}
         cardColour={OP.card}
         photoUris={heroPhotoUris}
@@ -429,7 +431,7 @@ function ProviderPageHeroInner({
                   // In place of the availability pill: Book (their own
                   // page, opened inside CERVICED) with their socials and
                   // messaging beside it in the accent colour.
-                  const onAccentHero = isDarkColor(adaptiveAccentColor) ? "#FFFFFF" : "#1B2740";
+                  const onAccentHero = isDarkColor(accentFill) ? "#FFFFFF" : "#1B2740";
                   const socialButton = (
                     key: string,
                     icon: keyof typeof Ionicons.glyphMap,
@@ -438,7 +440,7 @@ function ProviderPageHeroInner({
                   ) => (
                     <TouchableOpacity
                       key={key}
-                      style={[styles.linkOnlySocialButton, { backgroundColor: adaptiveAccentColor }]}
+                      style={[styles.linkOnlySocialButton, { backgroundColor: accentFill }]}
                       onPress={() => { Haptics.selectionAsync().catch(() => {}); onPress(); }}
                       activeOpacity={0.8}
                       accessibilityLabel={label}

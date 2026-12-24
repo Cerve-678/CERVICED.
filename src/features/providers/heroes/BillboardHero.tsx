@@ -28,7 +28,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { type PageSectionKey } from "../../../constants/pageStyles";
-import { accentOnSheet, blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
+import { blend, contrastRatio, isDarkColor } from "../../../constants/providerThemes";
 import { letterName } from "../../../constants/nameCase";
 import { ordinalSuffix } from "../../../utils/dateUtils";
 import { isMonthlyRelease } from "../../../utils/bookingHorizon";
@@ -72,7 +72,7 @@ export interface BillboardColours {
   band: string;
   /** Words on the band. */
   onBand: string;
-  /** The pills, circles and the Stay connected card: their colour, or the ink. */
+  /** The pills, circles and the Stay connected card: their colour as picked, or the ink without one. */
   pill: string;
   /** Words and icons on a pill. */
   onPill: string;
@@ -92,9 +92,11 @@ export function billboardColours(accent: string, page: string): BillboardColours
   const ground = HEX.test(page) ? page : BILLBOARD_PAGE;
   const dark = isDarkColor(ground);
   const ink = dark ? "#EDEBE7" : BILLBOARD_INK;
-  // Their colour on the pills when it reads on the page; else the ink.
-  const theirs = HEX.test(accent) ? accent : ink;
-  const pill = contrastRatio(theirs, ground) >= 3 ? accentOnSheet(theirs, ground, 3) : ink;
+  // The pills, circles and Stay connected card are filled with their colour
+  // exactly as picked, their words in whichever ink reads on it. It used to
+  // be swapped for the ink, or lifted, when it didn't stand out from the
+  // page, so a black accent on a wine page came out grey (owner, 2026-12-23).
+  const pill = HEX.test(accent) ? accent : ink;
   // The band: the page's mid grey (#A3A29C on its own off-white), taken
   // down until its white capitals read at 3:1, as large heavy words need.
   let band = dark ? blend(ground, WHITE, 0.18) : blend(ink, ground, 0.6);

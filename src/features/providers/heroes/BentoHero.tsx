@@ -34,7 +34,9 @@ const BENTO_INK = "#1A1617";
  * Bento's colours on a page: the tiles are their colour with ink that reads
  * on it, the outlines and Book are the page's ink on a light page and their
  * colour on a dark one, and the titles are their colour moved until it reads
- * on the page.
+ * on the page. On a dark page the outline is moved until it reads, but Book
+ * is filled with their colour as picked, its word in the ink that reads on
+ * it (owner, 2026-12-23: a black accent came out grey).
  */
 export function bentoColours(accent: string, page: string): {
   tile: string;
@@ -52,8 +54,8 @@ export function bentoColours(accent: string, page: string): {
     tile: accent,
     tileInk,
     line: dark ? accentOnSheet(accent, page, 3) : ink,
-    button: dark ? accentOnSheet(accent, page, 3) : ink,
-    buttonInk: dark ? (isDarkColor(accentOnSheet(accent, page, 3)) ? "#FFFFFF" : BENTO_INK) : accentOnSheet(accent, BENTO_INK, 4.5),
+    button: dark ? accent : ink,
+    buttonInk: dark ? (isDarkColor(accent) ? "#FFFFFF" : BENTO_INK) : accentOnSheet(accent, BENTO_INK, 4.5),
     title: accentOnSheet(accent, page, 3),
     soft: dark ? withAlpha(accentOnSheet(accent, page, 4.5), 0.85) : blend(BENTO_INK, page, 0.32),
   };

@@ -349,6 +349,8 @@ export function ProfileStylePreview({
   const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   // As on the real page (providerPagePalette).
   const accent = accentOnPage(pageStyle, readableAccent, OP.bg);
+  // A shape filled with their colour is filled with it as picked (providerPagePalette's accentFill).
+  const fill = isSolidHex(rawAccent) ? rawAccent : accent;
   const squareCards = shape === "square";
   // Make-your-own colours on a page with no content card: one role each (colourParts).
   const byRole = spreadsColoursByRole(pageStyle, themeKey);
@@ -388,6 +390,7 @@ export function ProfileStylePreview({
     background: OP.bg,
     cardBackground: cardBg,
     accent,
+    accentFill: fill,
     blurTint,
     blurIntensity,
     highlightColors: highlight,
@@ -395,9 +398,10 @@ export function ProfileStylePreview({
     pageStyle,
     sectionTitles,
     roleCard: byRole ? OP.card : null,
-  }), [OP.text, OP.sub, OP.border, OP.sep, OP.bg, OP.card, byRole, cardBg, accent, blurTint, blurIntensity, highlight[0], squareCards, pageStyle, sectionTitles]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [OP.text, OP.sub, OP.border, OP.sep, OP.bg, OP.card, byRole, cardBg, accent, fill, blurTint, blurIntensity, highlight[0], squareCards, pageStyle, sectionTitles]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const page = sheetInk(OP.bg);
+  // Their colour as a line on the page (the picked tab's underline), lifted to read there.
   const sheetAccent = accentOnSheet(accent, OP.bg);
   const cardInk = sectionInk(palette);
   // Latte and Torn Paper: each section on its own band (the same palette on every other style).
@@ -657,9 +661,9 @@ export function ProfileStylePreview({
   const squareButtons = pageStyle.buttonShape === "square";
   // Book as the style draws it; with make-your-own colours on a page with
   // no content card it is the accent, whatever the style drew it in.
-  const styleBookButton: StyleProp<ViewStyle> = [styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : accent }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, pageStyle.buttonShape === "softBox" && styles.bookSoftBox, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }], blurBook && styles.bookBlur, signpostBook && { backgroundColor: signpostColours(accent, OP.bg).pill }, plushLink && styles.bookPlush, afterDarkBook && [styles.bookAfterDark, { borderBottomColor: serviceInk.text }], zebraBook && styles.bookPlush, pinBook && [styles.bookOutline, styles.bookPinstripe, { backgroundColor: "transparent", borderColor: serviceInk.text }], parlourBook && styles.bookParlour, zineBook && [styles.bookZine, { backgroundColor: zineColours(accent, OP.bg).second }], glowCardBook && [styles.bookOutline, { backgroundColor: "transparent", borderColor: afterglow?.heavy ?? serviceInk.text }], reelBook && reel && [styles.bookOutline, styles.bookReel, { backgroundColor: "transparent", borderColor: reel.script }]];
-  const styleBookWord: StyleProp<TextStyle> = [styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? (board ? boardBook : accent) : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(accent).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], inkPillBook && [styles.bookDarkPillText, { color: OP.bg }], dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }], blurBook && [styles.bookBlurText, { color: serviceInk.text }], signpostBook && [styles.bookBlurText, { color: signpostColours(accent, OP.bg).pillInk }], plushLink && [styles.bookPlushText, { color: serviceInk.text }], afterDarkBook && [styles.bookAfterDarkText, { color: serviceInk.text }], zebraBook && [styles.bookZebraText, { color: serviceInk.text }], pinBook && [styles.bookPinstripeText, { color: serviceInk.text }], parlourBook && [styles.bookParlourText, { color: parlour?.accent ?? accent }], zineBook && [styles.bookZineText, { color: zineColours(accent, OP.bg).onSecond }], glowCardBook && [styles.bookAfterglowText, { color: serviceInk.text }], reelBook && reel && [styles.bookReelText, { color: reel.text }]];
-  const roleBook = byRole ? bookByRole(styleBookButton, accent, OP.bg) : null;
+  const styleBookButton: StyleProp<ViewStyle> = [styles.bookPill, pageStyle.buttonShape === "square" && styles.bookSquare, { backgroundColor: textLink || outlineBook || glowBook || captionBook ? "transparent" : fill }, outlineBook && [styles.bookOutline, { borderColor: serviceInk.text }], glowBook && [styles.bookOutline, { borderColor: accent }], captionBook && [styles.bookOutline, { borderColor: serviceInk.text }], darkPillBook && { backgroundColor: serviceInk.text }, inkPillBook && { backgroundColor: serviceInk.text }, pageStyle.buttonShape === "softBox" && styles.bookSoftBox, shopBook && styles.bookShopBox, arrowBook && styles.bookArrow, dollBook && styles.bookDoll, blockBook && [styles.bookBlock, { backgroundColor: serviceInk.text }], osBook && styles.bookOs, inkRows && { backgroundColor: serviceInk.text }, metalBook && [styles.bookMetal, { borderColor: withAlpha(serviceInk.text, 0.6) }], visitBook && [styles.bookVisit, { borderColor: serviceInk.text }], blurBook && styles.bookBlur, signpostBook && { backgroundColor: signpostColours(accent, OP.bg).pill }, plushLink && styles.bookPlush, afterDarkBook && [styles.bookAfterDark, { borderBottomColor: serviceInk.text }], zebraBook && styles.bookPlush, pinBook && [styles.bookOutline, styles.bookPinstripe, { backgroundColor: "transparent", borderColor: serviceInk.text }], parlourBook && styles.bookParlour, zineBook && [styles.bookZine, { backgroundColor: zineColours(fill, OP.bg).second }], glowCardBook && [styles.bookOutline, { backgroundColor: "transparent", borderColor: afterglow?.heavy ?? serviceInk.text }], reelBook && reel && [styles.bookOutline, styles.bookReel, { backgroundColor: "transparent", borderColor: reel.script }]];
+  const styleBookWord: StyleProp<TextStyle> = [styles.bookText, pageStyle.buttonShape === "square" && styles.bookSquareText, { color: textLink ? (board ? boardBook : accent) : outlineBook || glowBook || captionBook ? serviceInk.text : onAccentInk(fill).text }, textLink && styles.bookLinkText, (shopBook || glowBook) && styles.bookShopText, captionBook && styles.bookCaptionText, darkPillBook && [styles.bookDarkPillText, { color: isDarkColor(serviceInk.text) ? "#FAF8F3" : "#26241F" }], inkPillBook && [styles.bookDarkPillText, { color: OP.bg }], dollBook && styles.bookDollText, blockBook && [styles.bookBlockText, { color: OP.bg }], osBook && styles.bookOsText, inkRows && { color: inkRowBookWord(accent, serviceInk.text, inkRowFill) }, metalBook && [styles.bookMetalText, { color: velvetMetalInk(accent) }], visitBook && [styles.bookVisitText, { color: serviceInk.text }], blurBook && [styles.bookBlurText, { color: serviceInk.text }], signpostBook && [styles.bookBlurText, { color: signpostColours(accent, OP.bg).pillInk }], plushLink && [styles.bookPlushText, { color: serviceInk.text }], afterDarkBook && [styles.bookAfterDarkText, { color: serviceInk.text }], zebraBook && [styles.bookZebraText, { color: serviceInk.text }], pinBook && [styles.bookPinstripeText, { color: serviceInk.text }], parlourBook && [styles.bookParlourText, { color: parlour?.accent ?? accent }], zineBook && [styles.bookZineText, { color: zineColours(fill, OP.bg).onSecond }], glowCardBook && [styles.bookAfterglowText, { color: serviceInk.text }], reelBook && reel && [styles.bookReelText, { color: reel.text }]];
+  const roleBook = byRole ? bookByRole(styleBookButton, fill, OP.bg) : null;
   // An outlined Book a style draws on its own (Backdrop's rows), in the accent.
   const roleLine = byRole ? bookByRole(null, accent, OP.bg).ink : null;
   const bookButton = roleBook ? [styleBookButton, roleBook.button] : styleBookButton;
@@ -720,7 +724,7 @@ export function ProfileStylePreview({
                       ))
                     ) : !pageStyle.aboutInHero && pageStyle.aboutOnBand ? (
                       <AccentBandSection section="about" palette={orderedPalette} waves={false}>
-                        {aboutBody(onAccentInk(accent).text, withAlpha(onAccentInk(accent).text, 0.35))}
+                        {aboutBody(onAccentInk(fill).text, withAlpha(onAccentInk(fill).text, 0.35))}
                       </AccentBandSection>
                     ) : drawsStyleAbout(pageStyle) ? (
                       // The style's own About, or the plain one signed off: the
@@ -733,6 +737,7 @@ export function ProfileStylePreview({
                           portraitUri={portraitUri}
                           kicker={kicker}
                           accent={accent}
+                          accentFill={fill}
                           pageBg={OP.bg}
                           aboutPalette={aboutPalette}
                           bodyFont={bodyFont}
@@ -763,7 +768,7 @@ export function ProfileStylePreview({
                       </TonalCard>
                     )) : pageStyle.policies === "band" ? (
                       <AccentBandSection section="policies" palette={orderedPalette}>
-                        <StyledPolicyList rows={policyRows} palette={orderedPalette} ink={onAccentInk(accent)} />
+                        <StyledPolicyList rows={policyRows} palette={orderedPalette} ink={onAccentInk(fill)} />
                       </AccentBandSection>
                     ) : zone("policies", "Policies", (
                       <PageSection section="policies" palette={policiesPalette} bare={policiesBringOwnSurface(pageStyle)}>
@@ -852,11 +857,11 @@ export function ProfileStylePreview({
                 category={category}
                 isSelected={on}
                 onPress={() => setSelectedCategory(category)}
-                cardBg={tonal ? (on ? tonal.ink : "transparent") : on ? sheetAccent : cardBg}
+                cardBg={tonal ? (on ? tonal.ink : "transparent") : on ? fill : cardBg}
                 blurIntensity={blurIntensity}
                 blurTint={blurTint}
                 borderColor={tonal ? tonal.ink : on ? "transparent" : OP.border}
-                textColor={tonal ? (on ? tonal.card : tonal.ink) : on ? onAccentInk(sheetAccent).text : OP.text}
+                textColor={tonal ? (on ? tonal.card : tonal.ink) : on ? onAccentInk(fill).text : OP.text}
                 square={squareCards}
               />
             );
@@ -869,11 +874,11 @@ export function ProfileStylePreview({
               key={index}
               style={[
                 styles.categoryPill,
-                index === 0 ? { backgroundColor: sheetAccent } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
+                index === 0 ? { backgroundColor: fill } : { backgroundColor: cardBg, borderColor: OP.border, borderWidth: StyleSheet.hairlineWidth },
                 squareCards && styles.square,
               ]}
             >
-              <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(sheetAccent).text, 0.6) : OP.sep }]} />
+              <View style={[styles.pillBar, { backgroundColor: index === 0 ? withAlpha(onAccentInk(fill).text, 0.6) : OP.sep }]} />
             </View>
           ))}
         </View>
@@ -1041,8 +1046,8 @@ export function ProfileStylePreview({
                   </View>
                 ) : pills ? (
                   <View style={styles.menuRow}>
-                    <View style={[styles.pillName, { backgroundColor: accent }]}>
-                      <Text style={[styles.pillNameText, { color: onAccentInk(accent).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
+                    <View style={[styles.pillName, { backgroundColor: fill }]}>
+                      <Text style={[styles.pillNameText, { color: onAccentInk(fill).text }]} numberOfLines={1}>{services[index].name.toUpperCase()}</Text>
                     </View>
                     <Text style={[styles.serviceName, { color: serviceInk.text }, bodyFont]}>{previewPrice(services[index].price)}</Text>
                   </View>
@@ -1090,8 +1095,8 @@ export function ProfileStylePreview({
               {blurBook ? <BlurCircle colour={blurRed(accent, OP.bg)} /> : null}
               <Text style={bookWord}>{zebraBook ? "→" : plushLink || afterDarkBook || pinBook || zineBook || parlourBook ? tr('discover.page.book').toUpperCase() : reelBook ? tr('discover.page.book').toUpperCase() : arrowBook || shopBook ? tr('maintenance.countdown.bookNow') : darkPillBook ? "book" : blurBook ? tr('discover.page.book').toLowerCase() : pageStyle.bookLabel ?? "Book"}</Text>
               {arrowBook ? (
-                <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(accent).text }]}>
-                  <Ionicons name="chevron-forward" size={10} color={onAccentInk(accent).text} />
+                <View style={[styles.bookArrowCircle, { borderColor: onAccentInk(fill).text }]}>
+                  <Ionicons name="chevron-forward" size={10} color={onAccentInk(fill).text} />
                 </View>
               ) : null}
             </View>
@@ -1244,6 +1249,7 @@ export function ProfileStylePreview({
             heroSub={heroSub}
             heroIsDark={heroIsDark}
             accent={accent}
+            accentFill={fill}
             heroColour={gradient[0] ?? OP.hero}
             cardColour={OP.card}
             sheetColour={veilTheme ? veilTheme.sheetFill : OP.bg}
@@ -1402,10 +1408,10 @@ export function ProfileStylePreview({
           {pageStyle.jumpBar && pageStyle.jumpBarRuled ? (
             <RuledJumpBar sections={jumpKeys} titles={sectionTitles} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} />
           ) : pageStyle.jumpBar ? (
-            <View style={[styles.jumpBar, { backgroundColor: accent }, squareCards && styles.square]}>
+            <View style={[styles.jumpBar, { backgroundColor: fill }, squareCards && styles.square]}>
               {jumpKeys.map(key => (
                 <View key={key} style={styles.jumpItem}>
-                  <Text style={[styles.jumpText, { color: onAccentInk(accent).text }]} numberOfLines={1}>
+                  <Text style={[styles.jumpText, { color: onAccentInk(fill).text }]} numberOfLines={1}>
                     {sectionLabel(sectionTitles, key).toUpperCase()}
                   </Text>
                 </View>
@@ -1432,6 +1438,7 @@ export function ProfileStylePreview({
             instagram={details?.instagram ?? ""}
             selfiePhotos={selfiePhotos}
             accent={accent}
+            accentFill={fill}
             pageBg={OP.bg}
             isLinkOnly={false}
             onChooseService={noop}
@@ -1468,8 +1475,8 @@ export function ProfileStylePreview({
               </>
             )}
           </View>
-          <View style={[styles.pinnedButton, squareButtons && styles.bookSquare, { backgroundColor: accent }]}>
-            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText, { color: onAccentInk(accent).text }]}>{tr('beautyProfile.hello.book')}</Text>
+          <View style={[styles.pinnedButton, squareButtons && styles.bookSquare, { backgroundColor: fill }]}>
+            <Text style={[styles.pinnedButtonText, squareButtons && styles.bookSquareText, { color: onAccentInk(fill).text }]}>{tr('beautyProfile.hello.book')}</Text>
           </View>
           <View style={styles.pinnedClose}>
             <Ionicons name="close" size={18} color={OP.sub} />

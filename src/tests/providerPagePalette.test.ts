@@ -67,10 +67,26 @@ describe('buildProviderPagePalette', () => {
 });
 
 describe('the accent on a page with no content area', () => {
-  it('lifts until filled buttons read on the page itself (Outline on its own brown)', () => {
+  it('lifts the accent as words on the page, but fills buttons with it as picked (Outline on its own brown)', () => {
     const palette = buildProviderPagePalette(provider({ profileTheme: 'app|#F5F1EC|blend|rounded|outline', accentColor: '#4A2C20' }));
     expect(palette.pageStyle.barePage).toBe(true);
     expect(contrastRatio(palette.adaptiveAccentColor, palette.OP.bg)).toBeGreaterThanOrEqual(3);
+    expect(palette.accentFill).toBe('#4A2C20');
+    expect(palette.sectionPalette.accentFill).toBe('#4A2C20');
+  });
+
+  it('keeps a black accent black on a wine Billboard page, on its buttons and in the booking sheet (owner, 2026-12-23)', () => {
+    const palette = buildProviderPagePalette(provider({
+      profileTheme: 'custom:#5E0921:#F9E9EE:#000000|#5E0921|sheen|rounded|billboard',
+      accentColor: '#000000',
+    }));
+    expect(palette.pageStyle.key).toBe('billboard');
+    // Words straight on the wine are still lifted to read there...
+    expect(palette.adaptiveAccentColor).not.toBe('#000000');
+    // ...but everything filled with their colour is the black they picked.
+    expect(palette.accentFill).toBe('#000000');
+    // The booking sheet is the pale pink card, where black reads as it is.
+    expect(palette.bookingSheetAccent).toBe('#000000');
   });
 
   it('leaves an accent that already reads as it was picked', () => {

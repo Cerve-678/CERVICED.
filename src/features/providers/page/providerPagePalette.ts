@@ -90,13 +90,21 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
   // colour and a filled control with dark ink.
   const readableAccent = readableProfileAccent(accentForStyle, OP.bg, OP.card);
   const adaptiveAccentColor = accentOnPage(pageStyle, readableAccent, OP.bg);
+  // A shape filled with their colour (Book, a pill, a tag, a block) is filled
+  // with it exactly as picked, and its words take whichever ink reads on it.
+  // Only their colour drawn as words, lines and marks straight on the page is
+  // lifted to read there. The lift used to reach the fills too, so black on
+  // a wine page came out grey (owner, 2026-12-23: "i wanted the accent to be
+  // black but it was like a grey situation", and "this isnt the first time").
+  const accentFill = isSolidHex(rawAccentColor) ? rawAccentColor : adaptiveAccentColor;
   // The booking sheets, in the app and on the website. On a veil page the
   // card is the dark glass's fixed colour, so every artist got the same
   // brown sheet; there it takes their own content-area colour instead
-  // (owner, 2026-12-09), with their accent made to show on it. Every other
-  // style keeps the card colour and the page's accent.
+  // (owner, 2026-12-09). Their colour is made to show on the sheet it sits
+  // on: it used to be the page's, lifted for the page behind, so a black
+  // accent came out grey on a pale pink sheet.
   const bookingSheetColour = veilTheme ? baseTheme.bg : OP.card;
-  const bookingSheetAccent = veilTheme && isSolidHex(rawAccentColor)
+  const bookingSheetAccent = isSolidHex(rawAccentColor) && isSolidHex(bookingSheetColour)
     ? accentOnLightSurfaces(rawAccentColor, bookingSheetColour, bookingSheetColour)
     : adaptiveAccentColor;
   // Recommend's badge on the logo wears this page's colours.
@@ -127,6 +135,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     background: OP.bg,
     cardBackground: cardBg,
     accent: adaptiveAccentColor,
+    accentFill,
     blurTint: cardBlurTint,
     blurIntensity: cardBlurIntensity,
     highlightColors: cardHighlightColors,
@@ -226,6 +235,7 @@ export function buildProviderPagePalette(provider: ProviderProfileData | null) {
     policyLook,
     policyPlacement,
     adaptiveAccentColor,
+    accentFill,
     bookingSheetColour,
     bookingSheetAccent,
     recommendBadgeTheme,

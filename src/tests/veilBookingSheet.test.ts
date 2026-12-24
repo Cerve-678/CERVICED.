@@ -39,9 +39,9 @@ describe('the booking sheet on a veil page', () => {
     }
   });
 
-  it('leaves every other style on its card colour', () => {
+  it('leaves every other style on its card colour, their accent made to read on that card', () => {
     const palette = paletteOn('classic', sheet('blush'));
     expect(palette.bookingSheetColour).toBe(palette.OP.card);
-    expect(palette.bookingSheetAccent).toBe(palette.adaptiveAccentColor);
+    expect(contrastRatio(palette.bookingSheetAccent, palette.bookingSheetColour)).toBeGreaterThanOrEqual(3);
   });
 });

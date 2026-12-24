@@ -70,6 +70,10 @@ describe('Bento (owner, 2026-12-09, after the Madison Glow studio site)', () => 
     expect(contrastRatio(light.buttonInk, light.button)).toBeGreaterThanOrEqual(4.5);
     const dark = bentoColours('#F7C9D4', '#1A1617');
     expect(contrastRatio(dark.line, '#1A1617')).toBeGreaterThanOrEqual(3);
+    // On a dark page Book is their colour as picked, its word readable on it.
+    const black = bentoColours('#000000', '#1A1617');
+    expect(black.button).toBe('#000000');
+    expect(contrastRatio(black.buttonInk, black.button)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps a glow and a heart among the policies, after the first (owner, 2026-12-09: "keep the heart and the other thing")', () => {

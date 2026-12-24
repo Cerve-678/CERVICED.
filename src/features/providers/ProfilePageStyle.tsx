@@ -86,7 +86,12 @@ export interface PageStylePalette {
   /** The content area (sheet) colour. */
   background: string;
   cardBackground: string;
+  /** Their colour as words, lines and marks: lifted to read on the page. */
   accent: string;
+  /** Their colour exactly as picked, for a shape filled with it (a tag, a
+   *  button, a pill); its words take the ink that reads on it (onAccentInk).
+   *  Missing: `accent`. */
+  accentFill?: string;
   blurTint: "dark" | "light";
   blurIntensity: number;
   highlightColors: [string, string];
@@ -248,6 +253,12 @@ export function servicesSitOnPage(style: PageStyle | undefined): boolean {
 
 /** How close the accent can sit to a content area before it's as good as gone. */
 const ACCENT_LOST_BELOW = 1.5;
+
+/** Their colour for a shape filled with it: exactly as picked (accentFill),
+ *  where the page gave one; its words take onAccentInk of it. */
+export function accentFillOf(palette: Pick<PageStylePalette, "accent" | "accentFill">): string {
+  return palette.accentFill ?? palette.accent;
+}
 
 /** The accent the page draws with. With no content area the page itself is
  *  what the Book buttons and links sit on, so the accent must read on it
@@ -866,7 +877,7 @@ export function PageSectionHeading({
       );
     case "zineCaps":
       // Zine: heavy capitals, the last word in their colour.
-      return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(palette.accent, palette.background)} />;
+      return <ZineTitle section={section} custom={custom} title={title} colours={zineColours(accentFillOf(palette), palette.background)} />;
     case "parlourCaps":
       // Parlour: tall light capitals on the left.
       return <ParlourTitle section={section} custom={custom} title={title} colours={parlourColours(palette.accent, palette.background)} />;
@@ -2601,17 +2612,18 @@ export function AccentBandSection({
   children: React.ReactNode;
 }) {
   const { width } = useWindowDimensions();
-  const ink = onAccentInk(palette.accent);
+  const fill = accentFillOf(palette);
+  const ink = onAccentInk(fill);
   return (
     <View style={bandStyles.wrap}>
-      {waves ? <WaveEdge color={palette.accent} position="top" width={width} /> : null}
-      <View style={[bandStyles.band, !waves && bandStyles.straight, { backgroundColor: palette.accent }]}>
+      {waves ? <WaveEdge color={fill} position="top" width={width} /> : null}
+      <View style={[bandStyles.band, !waves && bandStyles.straight, { backgroundColor: fill }]}>
         <HeadingLine centered={palette.pageStyle ? isCentredHeading(palette.pageStyle) : false}>
           <PageSectionHeading section={section} palette={palette} color={ink.text} accentColor={ink.sub} />
         </HeadingLine>
         {children}
       </View>
-      {waves ? <WaveEdge color={palette.accent} position="bottom" width={width} /> : null}
+      {waves ? <WaveEdge color={fill} position="bottom" width={width} /> : null}
     </View>
   );
 }
@@ -2776,12 +2788,12 @@ function PolicyRowsLayout({
 
   if (layout === "dieCutNumbered") {
     // Custom's Numbered Stickers: two across on die-cut white stickers.
-    return <StickerPolicies rows={rows} colours={stickerColours(palette.accent, palette.background)} />;
+    return <StickerPolicies rows={rows} colours={stickerColours(accentFillOf(palette), palette.background)} />;
   }
 
   if (layout === "zineNotes") {
     // Zine: notes two across, outlined and taped on.
-    return <ZineNotes rows={rows} colours={zineColours(palette.accent, palette.background)} />;
+    return <ZineNotes rows={rows} colours={zineColours(accentFillOf(palette), palette.background)} />;
   }
 
   if (layout === "parlourRadios") {
@@ -2801,7 +2813,7 @@ function PolicyRowsLayout({
 
   if (layout === "billboardCircles") {
     // Billboard: two across, each under a round circle of the ink with its icon.
-    return <BillboardCircles rows={rows} colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)} />;
+    return <BillboardCircles rows={rows} colours={billboardColours(accentFillOf(palette), isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)} />;
   }
 
   if (layout === "zebraBoxes") {
@@ -2909,7 +2921,7 @@ function PolicyRowsLayout({
   if (layout === "bentoTiles") {
     // Bento: outlined tiles two across, each "1/" over the policy's name and
     // its words, with a soft glow and a heart in their colour mixed in.
-    const colours = isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(palette.accent, palette.background) : null;
+    const colours = isSolidHex(palette.accent) && isSolidHex(palette.background) ? bentoColours(accentFillOf(palette), palette.background) : null;
     const line = colours?.line ?? page.text;
     const soft = colours?.soft ?? ink.sub;
     return (
@@ -2928,8 +2940,8 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.bentoValue, { color: soft }]}>{note}</Text>
               ))}
               {cell.row.tag ? (
-                <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                  <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{cell.row.tag}</Text>
+                <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                  <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{cell.row.tag}</Text>
                 </View>
               ) : null}
             </View>
@@ -2953,8 +2965,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.hazeValue, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -2976,8 +2988,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.glamBoxValue, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3006,8 +3018,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.capsuleValue, { color: ink.sub }]}>{note.toUpperCase()}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3030,8 +3042,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.boldValue, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3058,8 +3070,8 @@ function PolicyRowsLayout({
               </View>
             </View>
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3086,8 +3098,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.note, { color: ink.sub }, centre]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, heavy ? null : policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, heavy ? null : policyStyles.tagLeft, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3424,8 +3436,8 @@ function PolicyRowsLayout({
                 <Text key={note} style={[policyStyles.note, { color: palette.sub }]}>{note}</Text>
               ))}
               {row.tag ? (
-                <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: palette.accent }]}>
-                  <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+                <View style={[policyStyles.tag, policyStyles.tagLeft, { backgroundColor: accentFillOf(palette) }]}>
+                  <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
                 </View>
               ) : null}
             </View>
@@ -3578,8 +3590,8 @@ function PolicyRowsLayout({
               <Text key={note} style={[policyStyles.note, policyStyles.centreText, { color: ink.sub }]}>{note}</Text>
             ))}
             {row.tag ? (
-              <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-                <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+              <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+                <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
               </View>
             ) : null}
           </View>
@@ -3592,8 +3604,8 @@ function PolicyRowsLayout({
     <View style={[policyStyles.grid, layout === "circles" && policyStyles.circlesGrid]}>
       {rows.map((row, index) => {
         const tag = row.tag ? (
-          <View style={[policyStyles.tag, { backgroundColor: palette.accent }]}>
-            <Text style={[policyStyles.tagText, { color: onAccentInk(palette.accent).text }]}>{row.tag}</Text>
+          <View style={[policyStyles.tag, { backgroundColor: accentFillOf(palette) }]}>
+            <Text style={[policyStyles.tagText, { color: onAccentInk(accentFillOf(palette)).text }]}>{row.tag}</Text>
           </View>
         ) : null;
         const notes = row.notes?.map(note => (

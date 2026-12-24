@@ -1138,6 +1138,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
     policyLook,
     policyPlacement,
     adaptiveAccentColor,
+    accentFill,
     recommendBadgeTheme,
     cardBg,
     cardBlurTint,
@@ -3904,12 +3905,12 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     <TouchableOpacity
                       style={[
                         styles.modalCloseButton,
-                        { backgroundColor: adaptiveAccentColor },
+                        { backgroundColor: accentFill },
                       ]}
                       onPress={() => setShowAllServicesModal(false)}
                       activeOpacity={0.8}
                     >
-                      <Text style={[styles.modalCloseText, { color: onAccentInk(adaptiveAccentColor).text }]}>✕</Text>
+                      <Text style={[styles.modalCloseText, { color: onAccentInk(accentFill).text }]}>✕</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -4018,7 +4019,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   style={[
                     styles.waitlistSegmentBtn,
                     waitlistDateMode === "anytime" && {
-                      backgroundColor: adaptiveAccentColor,
+                      backgroundColor: accentFill,
                     },
                   ]}
                   onPress={() => setWaitlistDateMode("anytime")}
@@ -4028,7 +4029,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                     style={[
                       styles.waitlistSegmentText,
                       {
-                        color: waitlistDateMode === "anytime" ? onAccentInk(adaptiveAccentColor).text : pageInk.sub,
+                        color: waitlistDateMode === "anytime" ? onAccentInk(accentFill).text : pageInk.sub,
                       },
                     ]}
                   >
@@ -4039,7 +4040,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   style={[
                     styles.waitlistSegmentBtn,
                     waitlistDateMode === "range" && {
-                      backgroundColor: adaptiveAccentColor,
+                      backgroundColor: accentFill,
                     },
                   ]}
                   onPress={() => setWaitlistDateMode("range")}
@@ -4048,7 +4049,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   <Text
                     style={[
                       styles.waitlistSegmentText,
-                      { color: waitlistDateMode === "range" ? onAccentInk(adaptiveAccentColor).text : pageInk.sub },
+                      { color: waitlistDateMode === "range" ? onAccentInk(accentFill).text : pageInk.sub },
                     ]}
                   >
                     {tr('discover.profile.dateRange')}
@@ -4273,7 +4274,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   style={[
                     styles.waitlistPopupConfirmBtn,
                     {
-                      backgroundColor: adaptiveAccentColor,
+                      backgroundColor: accentFill,
                       opacity: waitlistJoining || (waitlistDateMode === "range" && !waitlistDateFrom) ? 0.5 : 1,
                     },
                   ]}
@@ -4281,7 +4282,7 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
                   disabled={waitlistJoining || (waitlistDateMode === "range" && !waitlistDateFrom)}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.waitlistJoinConfirmText, { color: onAccentInk(adaptiveAccentColor).text }]}>
+                  <Text style={[styles.waitlistJoinConfirmText, { color: onAccentInk(accentFill).text }]}>
                     {waitlistJoining ? tr('discover.profile.joining') : tr('discover.profile.joinWaitlist')}
                   </Text>
                 </TouchableOpacity>
@@ -4446,13 +4447,13 @@ const ProviderProfileScreen: React.FC<ProviderProfileScreenProps> = ({
               />
             </View>
             <TouchableOpacity
-              style={[styles.pinnedBookButton, squareButtons && styles.squareButton, { backgroundColor: adaptiveAccentColor }]}
+              style={[styles.pinnedBookButton, squareButtons && styles.squareButton, { backgroundColor: accentFill }]}
               onPress={pressPinnedBook}
               activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={tr('discover.profile.bookWithA11y', { name: provider.displayName })}
             >
-              <Text style={[styles.pinnedBookButtonText, squareButtons && styles.squareButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}>{tr('beautyProfile.hello.book')}</Text>
+              <Text style={[styles.pinnedBookButtonText, squareButtons && styles.squareButtonText, { color: onAccentInk(accentFill).text }]}>{tr('beautyProfile.hello.book')}</Text>
             </TouchableOpacity>
             {/* Close it without going to Services (user, 2026-11-22). */}
             <TouchableOpacity

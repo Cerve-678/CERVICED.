@@ -197,6 +197,7 @@ function ProviderPageSheetInner({
     bodyFont,
     veilTheme,
     adaptiveAccentColor,
+    accentFill,
     cardBg,
     cardBlurIntensity,
     cardBlurTint,
@@ -528,10 +529,10 @@ function ProviderPageSheetInner({
                               <View
                                 style={[
                                   styles.policyTag,
-                                  { backgroundColor: adaptiveAccentColor },
+                                  { backgroundColor: accentFill },
                                 ]}
                               >
-                                <Text style={[styles.policyTagText, { color: onAccentInk(adaptiveAccentColor).text }]}>
+                                <Text style={[styles.policyTagText, { color: onAccentInk(accentFill).text }]}>
                                   {row.tag}
                                 </Text>
                               </View>
@@ -592,7 +593,7 @@ function ProviderPageSheetInner({
                 onPress={() => onOpenPolicyImage()}
                 style={[
                   styles.policyImageFab,
-                  { backgroundColor: adaptiveAccentColor },
+                  { backgroundColor: accentFill },
                 ]}
                 accessibilityLabel={policyPages.length > 1 ? tr('discover.page.viewPolicyPagesA11y', { count: policyPages.length }) : tr('discover.profile.viewFullPolicyA11y')}
                 accessibilityRole="button"
@@ -600,7 +601,7 @@ function ProviderPageSheetInner({
                 <Ionicons
                   name="document-text-outline"
                   size={20}
-                  color={onAccentInk(adaptiveAccentColor).text}
+                  color={onAccentInk(accentFill).text}
                 />
               </TouchableOpacity>
             ) : null}
@@ -612,13 +613,13 @@ function ProviderPageSheetInner({
                   // Editorial: their About on a full-width band of the accent.
                   <View ref={aboutCardRef} collapsable={false}>
                     <AccentBandSection section="about" palette={orderedPalette} waves={false}>
-                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={onAccentInk(adaptiveAccentColor).text}>
+                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={onAccentInk(accentFill).text}>
                         <ExpandableAboutText
                           text={provider.aboutText}
                           translate
-                          textStyle={[styles.aboutText, { color: onAccentInk(adaptiveAccentColor).sub }, bodyFont]}
+                          textStyle={[styles.aboutText, { color: onAccentInk(accentFill).sub }, bodyFont]}
                           linkStyle={styles.moreButton}
-                          linkTextStyle={[styles.moreButtonText, { color: onAccentInk(adaptiveAccentColor).text }]}
+                          linkTextStyle={[styles.moreButtonText, { color: onAccentInk(accentFill).text }]}
                           onCollapse={onAboutCollapse}
                         />
                       </AboutWithPortrait>
@@ -686,6 +687,7 @@ function ProviderPageSheetInner({
                     portraitUri={provider.portraitUrl}
                     kicker={palette.heroKicker}
                     accent={adaptiveAccentColor}
+                    accentFill={accentFill}
                     pageBg={OP.bg}
                     aboutPalette={aboutPalette}
                     bodyFont={bodyFont}
@@ -718,7 +720,7 @@ function ProviderPageSheetInner({
                           </Text>
                         ) : null;
                       if (pageStyle.policies === "band") {
-                        const ink = onAccentInk(adaptiveAccentColor);
+                        const ink = onAccentInk(accentFill);
                         return (
                           <AccentBandSection section="policies" palette={orderedPalette}>
                             <StyledPolicyList rows={rows} palette={orderedPalette} ink={ink} />
@@ -1051,7 +1053,7 @@ function ProviderPageSheetInner({
         <View
           style={[
             styles.jumpBar,
-            { backgroundColor: adaptiveAccentColor },
+            { backgroundColor: accentFill },
             squareCards && styles.squareCard,
           ]}
         >
@@ -1068,7 +1070,7 @@ function ProviderPageSheetInner({
               accessibilityLabel={tr('discover.page.goToA11y', { name: sectionLabel(provider.sectionTitles, key) })}
             >
               <Text
-                style={[styles.jumpBarText, { color: onAccentInk(adaptiveAccentColor).text }]}
+                style={[styles.jumpBarText, { color: onAccentInk(accentFill).text }]}
                 numberOfLines={1}
                 // Several titles share one pill-shaped row, so at a
                 // larger text size they shrink to fit rather than
@@ -1117,6 +1119,7 @@ function ProviderPageSheetInner({
         instagram={provider.instagram ?? ""}
         selfiePhotos={selfiePhotos}
         accent={adaptiveAccentColor}
+        accentFill={accentFill}
         pageBg={OP.bg}
         isLinkOnly={isLinkOnly}
         onChooseService={() => onScrollToSection(servicesSectionRef.current)}

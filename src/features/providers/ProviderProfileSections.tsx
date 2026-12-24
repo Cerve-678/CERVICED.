@@ -42,6 +42,7 @@ import {
   framesOwnSections,
   barePageLineAccent,
   isSolidHex,
+  accentFillOf,
 } from "./ProfilePageStyle";
 import { STAIR_HEIGHT, STAIR_PHOTO_HEIGHT, STAIR_PHOTO_WIDTH, STAIR_PHOTOS } from "./heroes/SteppedRail";
 import { plateMarkEdges } from "./heroes/EmbossedHero";
@@ -395,11 +396,11 @@ export const ProviderContactSection = React.memo(function ProviderContactSection
         );
       })}
       <TouchableOpacity
-        style={[styles.contactButton, { backgroundColor: palette.accent }]}
+        style={[styles.contactButton, { backgroundColor: accentFillOf(palette) }]}
         onPress={onGetInTouch}
         activeOpacity={0.8}
       >
-        <Text style={[styles.contactButtonText, { color: onAccentInk(palette.accent).text }]}>{tr('discover.profile.getInTouch')}</Text>
+        <Text style={[styles.contactButtonText, { color: onAccentInk(accentFillOf(palette)).text }]}>{tr('discover.profile.getInTouch')}</Text>
       </TouchableOpacity>
     </PageSection>
   );
@@ -615,7 +616,7 @@ export const ProviderMaisonFoot = React.memo(function ProviderMaisonFoot({
   links.push({ key: "message", label: tr('discover.page.messageLabel'), a11y: tr('discover.page.messageLabel'), onPress: onGetInTouch });
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
   const colours = isSolidHex(palette.accent) && isSolidHex(palette.background)
-    ? maisonColours(palette.accent, palette.background)
+    ? maisonColours(accentFillOf(palette), palette.background)
     : maisonColours("#3B3531", "#F2F0EC");
   return <MaisonFoot name={name} location={contact.location} links={links} hours={runs} colours={colours} fontKey={palette.pageStyle?.titleFontKey} />;
 });
@@ -1289,7 +1290,7 @@ export const ProviderZineHoursContact = React.memo(function ProviderZineHoursCon
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
-  const colours = zineColours(palette.accent, isSolidHex(palette.background) ? palette.background : "#29292B");
+  const colours = zineColours(accentFillOf(palette), isSolidHex(palette.background) ? palette.background : "#29292B");
   const runs = openingHours && openingHours.length > 0 ? groupOpeningHours(openingHours) : [];
   const way = (key: string, text: string, label: string, onPress?: () => void) => {
     const body = <Text style={styles.zineLine}>{text}</Text>;
@@ -1738,7 +1739,7 @@ export const ProviderBillboardConnect = React.memo(function ProviderBillboardCon
       hours={hours}
       cutoutUri={cutoutUri}
       title={ownSectionTitle(palette.sectionTitles, "contact")}
-      colours={billboardColours(palette.accent, isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)}
+      colours={billboardColours(accentFillOf(palette), isSolidHex(palette.background) ? palette.background : BILLBOARD_PAGE)}
     />
   );
 });
@@ -1866,7 +1867,7 @@ function OwnSectionText({ text, palette, ink }: { text: string; palette: Section
     // Billboard: a line each as white cards two across on the grey band,
     // "Payment: …" with PAYMENT on top.
     const ground = palette.pourSheet ?? palette.background;
-    return <BillboardCards items={cards} colours={billboardColours(palette.accent, isSolidHex(ground) ? ground : BILLBOARD_PAGE)} />;
+    return <BillboardCards items={cards} colours={billboardColours(accentFillOf(palette), isSolidHex(ground) ? ground : BILLBOARD_PAGE)} />;
   }
   const items = palette.pageStyle?.shortLineBoxes ? shortLineItems(text) : null;
   if (!items) return <Text style={[styles.infoText, { color: ink.text }, palette.pageStyle?.parlourPage && styles.parlourWords]}>{text}</Text>;
@@ -2240,7 +2241,7 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               onBook: serviceName && serviceId && bookLook ? () => bookLook.onBook(serviceId) : undefined,
             };
           })}
-          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? maisonColours(palette.accent, palette.background) : { button: pageInk.text, buttonInk: palette.background }}
+          colours={isSolidHex(palette.accent) && isSolidHex(palette.background) ? maisonColours(accentFillOf(palette), palette.background) : { button: pageInk.text, buttonInk: palette.background }}
           ink={pageInk.text}
           onOpen={interactiveImages ? (index) => onOpenImage(images, index) : undefined}
           fontKey={palette.pageStyle?.titleFontKey}
@@ -2264,9 +2265,9 @@ export const ProviderPortfolioSection = React.memo(function ProviderPortfolioSec
               onPress={() => setShowAll(true)}
               activeOpacity={0.8}
               accessibilityRole="button"
-              style={[styles.arcSeeAll, { backgroundColor: palette.accent }]}
+              style={[styles.arcSeeAll, { backgroundColor: accentFillOf(palette) }]}
             >
-              <Text style={[styles.arcSeeAllText, { color: onAccentInk(palette.accent).text }]}>{`${tr('common.seeAll')} ${items.length}`.toUpperCase()}</Text>
+              <Text style={[styles.arcSeeAllText, { color: onAccentInk(accentFillOf(palette)).text }]}>{`${tr('common.seeAll')} ${items.length}`.toUpperCase()}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

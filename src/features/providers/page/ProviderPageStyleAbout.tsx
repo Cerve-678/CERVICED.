@@ -38,6 +38,8 @@ export interface ProviderPageStyleAboutProps {
   /** What they do, as the top's kicker ("LASH ARTIST"). */
   kicker: string;
   accent: string;
+  /** Their colour exactly as picked, for a shape filled with it. */
+  accentFill: string;
   /** The page behind the sheet. */
   pageBg: string;
   /** The About section's place in the page's colours. */
@@ -77,6 +79,7 @@ export function ProviderPageStyleAbout({
   portraitUri,
   kicker,
   accent,
+  accentFill,
   pageBg,
   aboutPalette,
   bodyFont,
@@ -94,7 +97,7 @@ export function ProviderPageStyleAbout({
     // Bento: their About in small heavy capitals over a block of
     // their colour that jumps to the services, their photo beside it.
     <View ref={containerRef} collapsable={false} style={styles.bentoAbout}>
-      <BentoAbout uri={portraitUri} name={name} accent={accent} onBook={onBook}>
+      <BentoAbout uri={portraitUri} name={name} accent={accentFill} onBook={onBook}>
         {hasAbout ? (
           <ExpandableAboutText
             text={aboutText}
@@ -162,7 +165,7 @@ export function ProviderPageStyleAbout({
   ) : pageStyle.zinePage ? (
     // Zine: their words in an outlined round box, with no title above.
     <View ref={containerRef} collapsable={false} style={styles.statementAbout}>
-      <ZineAbout colours={zineColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}>
+      <ZineAbout colours={zineColours(accentFill, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}>
         {hasAbout ? (
           <ExpandableAboutText
             text={aboutText}
@@ -170,7 +173,7 @@ export function ProviderPageStyleAbout({
             textStyle={[
               styles.aboutText,
               styles.zineAboutText,
-              { color: zineColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg).ink },
+              { color: zineColours(accentFill, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg).ink },
             ]}
             linkStyle={styles.moreButton}
             linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
@@ -209,7 +212,7 @@ export function ProviderPageStyleAbout({
     // Billboard: their photo beside "MEET YOUR ARTIST" and their
     // name in a script, their words centred under, no title above.
     <View ref={containerRef} collapsable={false} style={styles.statementAbout}>
-      <BillboardAbout uri={portraitUri} name={name} colours={billboardColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}>
+      <BillboardAbout uri={portraitUri} name={name} colours={billboardColours(accentFill, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg)}>
         {hasAbout ? (
           <ExpandableAboutText
             text={aboutText}
@@ -217,7 +220,7 @@ export function ProviderPageStyleAbout({
             textStyle={[
               styles.aboutText,
               styles.billboardAboutText,
-              { color: billboardColours(accent, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg).body },
+              { color: billboardColours(accentFill, isSolidHex(aboutPalette.background) ? aboutPalette.background : pageBg).body },
               bodyFont,
             ]}
             linkStyle={[styles.moreButton, styles.statementMore]}
