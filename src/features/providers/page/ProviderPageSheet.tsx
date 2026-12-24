@@ -26,7 +26,7 @@ import { GlazeAbout, GlazeAboutText, GlazeBand, GlazeCard, GlazeMenuCard, GlazeP
 import { glazeFeatured, glazeImageUri, glazeWhen, useGlazeNextFree } from "../heroes/useGlazeNextFree";
 import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
-import { pickedSpotPhotos, spotPhotos } from "./pagePhotoPicks";
+import { glazeCategoryStandIn, pageSpotPhotoSet } from "./pagePhotoPicks";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { ownSectionTitle, sectionLabel } from "./sectionTitles";
@@ -241,27 +241,15 @@ function ProviderPageSheetInner({
   }, [pour, provider.categories]);
 
   // The photo spots below the top (page/pagePhotoPicks): each takes the
-  // provider's picks first, then the first two work photos in the
-  // portfolio's order, as every spot did before it could be picked.
-  const firstTwoPhotos = useMemo(
-    () => workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri).slice(0, 2),
-    [workPortfolio],
+  // provider's picks first, then their first work photos. Branding's
+  // Preview works them out the same way.
+  const spotSet = useMemo(
+    () => pageSpotPhotoSet(workPortfolio, provider.pagePhotoPicks),
+    [workPortfolio, provider.pagePhotoPicks],
   );
-  const photoPicks = provider.pagePhotoPicks;
-  // The "Tag me" foot on every style that has one.
-  const selfiePhotos = useMemo(
-    () => spotPhotos(workPortfolio, photoPicks, "tagMe", firstTwoPhotos).slice(0, 2),
-    [workPortfolio, photoPicks, firstTwoPhotos],
-  );
-  // After Dark's two taped photos by the About, and the one behind its policies.
-  const aboutPhotos = useMemo(
-    () => spotPhotos(workPortfolio, photoPicks, "about", firstTwoPhotos).slice(0, 2),
-    [workPortfolio, photoPicks, firstTwoPhotos],
-  );
-  const policiesPhoto = useMemo(
-    () => pickedSpotPhotos(workPortfolio, photoPicks, "policies")[0] ?? firstTwoPhotos[1] ?? firstTwoPhotos[0],
-    [workPortfolio, photoPicks, firstTwoPhotos],
-  );
+  // The "Tag me" foot on every style that has one; After Dark's two taped
+  // photos by the About, and the one behind its policies.
+  const { tagMe: selfiePhotos, about: aboutPhotos, policies: policiesPhoto } = spotSet;
   // The sign-off on a banded style (Latte, Torn Paper) is the last band: the
   // pour's deepest shade, so the page still ends on its foot whatever order
   // the sections above it are in.
@@ -317,30 +305,15 @@ function ProviderPageSheetInner({
   // work photos, the band's photos and the menu card.
   const glazeService = useMemo(() => (glazePage && !isLinkOnly ? glazeFeatured(provider.categories) : null), [glazePage, isLinkOnly, provider.categories]);
   const glazeSlot = useGlazeNextFree(provider.id, glazeService, glazePage && !isLinkOnly && takingBookings && provider.takesOnlinePayment);
-  const glazePhotos = useMemo(
-    () => (glazePage ? workPortfolio.map(item => item.image_url).filter((uri): uri is string => !!uri) : []),
-    [glazePage, workPortfolio],
-  );
   // The band's photos, taking turns: the service's own, then their work.
   const glazeBandPhotos = useMemo(() => {
     if (!glazeService) return [];
     const own = [...(glazeService.images ?? []), glazeService.image].map(glazeImageUri).filter((uri): uri is string => !!uri);
-    return [...new Set([...own, ...glazePhotos])].slice(0, 5);
-  }, [glazeService, glazePhotos]);
+    return [...new Set([...own, ...spotSet.work])].slice(0, 5);
+  }, [glazeService, spotSet.work]);
   // The phone beside Glaze's menu: their picks for it, then their work from
   // the second photo on; and its "Tag me" photo, picked or the seventh.
-  const glazeMenuPicks = useMemo(
-    () => (glazePage ? pickedSpotPhotos(workPortfolio, photoPicks, "menu") : []),
-    [glazePage, workPortfolio, photoPicks],
-  );
-  const glazeMenuPhotos = useMemo(
-    () => (glazeMenuPicks.length > 0 ? [...new Set([...glazeMenuPicks, ...glazePhotos.slice(1)])] : glazePhotos.slice(1)),
-    [glazeMenuPicks, glazePhotos],
-  );
-  const glazeTagMePhoto = useMemo(
-    () => pickedSpotPhotos(workPortfolio, photoPicks, "tagMe")[0] ?? glazePhotos[6] ?? glazePhotos[0],
-    [workPortfolio, photoPicks, glazePhotos],
-  );
+  const { menu: glazeMenuPhotos, glazeTagMe: glazeTagMePhoto } = spotSet;
   const glazeCategories = useMemo<GlazeCategory[]>(() => {
     if (!glazePage || isLinkOnly) return [];
     return Object.entries(provider.categories)
@@ -353,10 +326,8 @@ function ProviderPageSheetInner({
       }))
       // A category with no photo of its own shows one of the photos picked
       // for beside the menu, or else one of their work photos.
-      .map((category, index) => (category.uri || glazePhotos.length === 0 ? category
-        : glazeMenuPicks.length > 0 ? { ...category, uri: glazeMenuPicks[index % glazeMenuPicks.length] ?? null }
-          : { ...category, uri: glazePhotos[(index + 3) % glazePhotos.length] ?? null }));
-  }, [glazePage, isLinkOnly, provider.categories, glazePhotos, glazeMenuPicks]);
+      .map((category, index) => (category.uri ? category : { ...category, uri: glazeCategoryStandIn(spotSet, index) }));
+  }, [glazePage, isLinkOnly, provider.categories, spotSet]);
   const facts = useMemo(() => {
     if (!maison) return [];
     const deposit = checkoutDeposit;

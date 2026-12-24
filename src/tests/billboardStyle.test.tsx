@@ -8,7 +8,7 @@ import { contrastRatio } from '../constants/providerThemes';
 import { policiesBringOwnSurface, pourBandStyle, pourPalette, onBillboardBand, serviceCardSurface, type PageStylePalette } from '../features/providers/ProfilePageStyle';
 import {
   BILLBOARD_HEAVY, BillboardAbout, BillboardCards, BillboardCircles, BillboardConnect, BillboardHero, BillboardTabs, BillboardTitle,
-  billboardCardItems, billboardColours, billboardFigureWidth, billboardNameSize, billboardPosterTitle, billboardStripWords, billboardSubtitle,
+  billboardCapsStep, billboardCardItems, billboardColours, billboardFigureWidth, billboardNameSize, billboardPosterTitle, billboardStripWords, billboardSubtitle,
 } from '../features/providers/heroes/BillboardHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 import { HERO_TOP_PADDING, heroTopPadding } from '../features/providers/page/heroTopPadding';
@@ -246,11 +246,15 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
   });
 
   it('steps a short title\'s capitals in from its script word, and only nudges a long one so it keeps its line (owner, 2026-12-23/24)', () => {
-    const source = readFileSync(join(__dirname, '../features/providers/page/ProviderPageServices.tsx'), 'utf8');
-    expect(source).toContain('title.caps.length <= BILLBOARD_SHORT_CAPS ? styles.billboardPosterCapsStep : styles.billboardPosterCapsNudge');
-    expect(source).toMatch(/billboardPosterCapsStep: \{ marginLeft: 44, textAlign: "left" \}/);
+    expect(billboardCapsStep('SOFT GLAM')).toEqual({ marginLeft: 44, marginRight: 0, textAlign: 'left' });
+    expect(billboardCapsStep('TWELVE CHARS')).toEqual({ marginLeft: 44, marginRight: 0, textAlign: 'left' });
     // The nudge gives back what it takes, so the line is as wide as before.
-    expect(source).toMatch(/billboardPosterCapsNudge: \{ marginLeft: 10, marginRight: -10, textAlign: "left" \}/);
+    expect(billboardCapsStep('VOLUME FULL SET')).toEqual({ marginLeft: 10, marginRight: -10, textAlign: 'left' });
+    // The page and Branding's Preview both step them this way.
+    for (const file of ['page/ProviderPageServices.tsx', 'ProfileStylePreview.tsx']) {
+      const source = readFileSync(join(__dirname, '../features/providers', file), 'utf8');
+      expect(source).toContain('billboardCapsStep(title.caps)');
+    }
   });
 
   it('titles a service poster with its first word in a script over the rest in capitals', () => {

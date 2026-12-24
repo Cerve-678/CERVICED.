@@ -101,3 +101,54 @@ export function pickedSpotPhotos(
 ): string[] {
   return spotPhotos(items, picks, spot, []);
 }
+
+/** Every photo spot's photos, as the page draws them. */
+export interface PageSpotPhotoSet {
+  /** Their work photos with a picture, in the portfolio's order. */
+  work: string[];
+  /** The "Tag me" foot on every style that has one: two. */
+  tagMe: string[];
+  /** After Dark's two taped photos by the About. */
+  about: string[];
+  /** The photo behind After Dark's policies. */
+  policies: string | undefined;
+  /** Just the photos picked for beside Glaze's menu. */
+  menuPicks: string[];
+  /** The phone beside Glaze's menu: the picks, then their work from the second on. */
+  menu: string[];
+  /** Glaze's "Tag me" photo: picked, or the seventh. */
+  glazeTagMe: string | undefined;
+}
+
+/**
+ * Which photo fills each spot, worked out once for the page and for
+ * Branding's Preview, so a photo picked in Options shows in both. Each spot
+ * takes the picks first, then the first two work photos, as every spot did
+ * before it could be picked.
+ */
+export function pageSpotPhotoSet(
+  items: readonly { id: string; image_url?: string | null }[],
+  picks: PagePhotoPicks | null | undefined,
+): PageSpotPhotoSet {
+  const work = items.map(item => item.image_url).filter((uri): uri is string => !!uri);
+  const firstTwo = work.slice(0, 2);
+  const menuPicks = pickedSpotPhotos(items, picks, 'menu');
+  return {
+    work,
+    tagMe: spotPhotos(items, picks, 'tagMe', firstTwo).slice(0, 2),
+    about: spotPhotos(items, picks, 'about', firstTwo).slice(0, 2),
+    policies: pickedSpotPhotos(items, picks, 'policies')[0] ?? firstTwo[1] ?? firstTwo[0],
+    menuPicks,
+    menu: menuPicks.length > 0 ? [...new Set([...menuPicks, ...work.slice(1)])] : work.slice(1),
+    glazeTagMe: pickedSpotPhotos(items, picks, 'tagMe')[0] ?? work[6] ?? work[0],
+  };
+}
+
+/** The photo for a Glaze menu category with none of its own: one picked for
+ *  beside the menu, taking turns, or else one of their work photos. */
+export function glazeCategoryStandIn(set: PageSpotPhotoSet, index: number): string | null {
+  if (set.work.length === 0) return null;
+  return set.menuPicks.length > 0
+    ? set.menuPicks[index % set.menuPicks.length] ?? null
+    : set.work[(index + 3) % set.work.length] ?? null;
+}

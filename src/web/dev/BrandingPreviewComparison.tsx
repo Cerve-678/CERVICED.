@@ -3,7 +3,8 @@
  * page (the shared page the profile and the website draw), for the same
  * sample provider in each page style, so the places the Preview has drifted
  * from the page are easy to see. Open /_dev/branding-preview in a development
- * build; ?from=20&count=3 shows a slice, ?only=glaze,reel picks styles. Not
+ * build; ?from=20&count=3 shows a slice, ?only=glaze,reel picks styles,
+ * ?photos=1 gives both a photo of them, numbered work photos and picks. Not
  * reachable on the live site (parseSitePath only allows it when __DEV__).
  */
 import React, { useMemo } from 'react';
@@ -15,7 +16,7 @@ import { serviceDurationToMinutes } from '../../services/providerRegistrationSer
 import { PAGE_STYLES, type PageStyle } from '../../constants/pageStyles';
 import { DEFAULT_PROVIDER_FONT } from '../../constants/providerFonts';
 import { resolveProviderTheme } from '../../constants/providerThemes';
-import { SAMPLE_OPENING_HOURS, samplePageProvider } from './samplePageProvider';
+import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_WORK_PHOTOS, samplePageProvider, withServicePhotos } from './samplePageProvider';
 
 /** Both pages are drawn at phone width and this tall, then shrunk by SCALE. */
 const PAGE_WIDTH = 430;
@@ -29,25 +30,26 @@ export function BrandingPreviewComparison() {
   const scale = Number(params.get('scale') ?? 0.65) || 0.65;
   const only = params.get('only')?.split(',') ?? null;
   const height = Number(params.get('height') ?? DEFAULT_PAGE_HEIGHT) || DEFAULT_PAGE_HEIGHT;
+  const photos = params.get('photos') === '1';
   const styles = only ? PAGE_STYLES.filter(s => only.includes(s.key)) : PAGE_STYLES.slice(from, from + count);
 
   return (
     <SafeAreaProvider>
       <ScrollView style={s.root} contentContainerStyle={s.content}>
-        {styles.map(style => <Pair key={style.key} style={style} scale={scale} height={height} />)}
+        {styles.map(style => <Pair key={style.key} style={style} scale={scale} height={height} photos={photos} />)}
       </ScrollView>
     </SafeAreaProvider>
   );
 }
 
-function Pair({ style, scale, height }: { style: PageStyle; scale: number; height: number }) {
-  const provider = useMemo(() => samplePageProvider(style.key), [style.key]);
+function Pair({ style, scale, height, photos }: { style: PageStyle; scale: number; height: number; photos: boolean }) {
+  const provider = useMemo(() => (photos ? withServicePhotos(samplePageProvider(style.key)) : samplePageProvider(style.key)), [style.key, photos]);
   const theme = resolveProviderTheme(provider.profileTheme);
   const labels = heroLabelsFrom({ serviceCategories: provider.serviceTypes, location: provider.location, businessType: provider.businessType });
   const content = useMemo<PreviewContent>(() => {
     const servicesByCategory = Object.fromEntries(Object.entries(provider.categories).map(([category, list]) => [
       category,
-      list.map(service => ({ name: service.name, minutes: serviceDurationToMinutes(service.duration), price: service.price, imageUri: null })),
+      list.map(service => ({ name: service.name, minutes: serviceDurationToMinutes(service.duration), price: service.price, imageUri: typeof service.image === 'string' ? service.image : null })),
     ]));
     const categories = Object.keys(servicesByCategory);
     const categoryTypes = Object.fromEntries(Object.entries(provider.categoriesByType).flatMap(([type, byCategory]) => Object.keys(byCategory).map(category => [category, type])));
@@ -85,7 +87,9 @@ function Pair({ style, scale, height }: { style: PageStyle; scale: number; heigh
               location={labels.location}
               content={content}
               rating={provider.rating ? String(provider.rating) : '0'}
-              portfolio={[]}
+              portfolio={photos ? SAMPLE_WORK_PHOTOS : []}
+              portraitUri={photos ? SAMPLE_PORTRAIT : null}
+              photoPicks={photos ? SAMPLE_PHOTO_PICKS : null}
               details={details}
               openingHours={SAMPLE_OPENING_HOURS}
             />
@@ -93,7 +97,7 @@ function Pair({ style, scale, height }: { style: PageStyle; scale: number; heigh
         </View>
         <View style={[s.box, box]}>
           {React.createElement('iframe', {
-            src: `/_dev/page-styles?style=${style.key}&bare=1`,
+            src: `/_dev/page-styles?style=${style.key}&bare=1${photos ? '&photos=1' : ''}`,
             style: { width: PAGE_WIDTH, height: height, border: 0, transform: `scale(${scale})`, transformOrigin: 'top left' },
           })}
         </View>
