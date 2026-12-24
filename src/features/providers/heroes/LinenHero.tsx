@@ -26,7 +26,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import ReAnimated, { FadeIn, runOnJS, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
+import ReAnimated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { type PageSectionKey } from "../../../constants/pageStyles";
 import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants/providerThemes";
@@ -583,7 +583,12 @@ export function LinenCarousel({
       const most = MOST_TURN + 0.4;
       position.value = start.value + Math.max(-most, Math.min(most, -e.translationX / slot));
     })
-    .onEnd(e => {
+    .onEnd((e, success) => {
+      if (!success) {
+        // An interrupted drag must return to the service still shown below.
+        position.value = withSpring(turned, TURN_SPRING);
+        return;
+      }
       // Where a flick would carry it, then the nearest photo to that.
       const carried = position.value - (e.velocityX / slot) * 0.18;
       const to = start.value + Math.max(-MOST_TURN, Math.min(MOST_TURN, Math.round(carried - start.value)));
@@ -644,13 +649,8 @@ export function LinenCarousel({
           )}
         </View>
       ) : null}
-      {/* The Photo Wheel's card stays centred and still while the photos turn
-          (owner: "not moving around"); Linen's fades to the next service. */}
-      {wheel ? (
-        <View style={styles.carouselCard}>{children}</View>
-      ) : (
-        <ReAnimated.View key={index} entering={FadeIn.duration(220)} style={styles.carouselCard}>{children}</ReAnimated.View>
-      )}
+      {/* Only the photos turn. Keep one stable, full-width area for the service. */}
+      <View style={styles.carouselCard}>{children}</View>
     </View>
   );
 }
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
   carouselFrame: { flex: 1, borderRadius: 22, borderWidth: LINEN_FRAME, overflow: "hidden" },
   carouselBlank: { flex: 1, alignItems: "center", justifyContent: "center" },
   carouselInitial: { fontSize: 64, lineHeight: 78 },
-  carouselCard: { marginTop: 4 },
+  carouselCard: { alignSelf: "stretch", marginTop: 4 },
   dots: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 20 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   dotOn: { width: 24 },
