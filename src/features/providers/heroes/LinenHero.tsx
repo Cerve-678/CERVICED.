@@ -421,7 +421,7 @@ export function LinenFolds({ rows, colours, allOpen = false }: {
 }
 
 // ---------------------------------------------------------------------------
-// The services: one photo at a time, the next ones leaning in either side
+// The services: one photo in front, the next ones behind it either side
 // ---------------------------------------------------------------------------
 
 /** Each side of the middle photo, where the next ones lean in. */
@@ -432,32 +432,29 @@ export const LINEN_PHOTO_RATIO = 1.25;
 export const LINEN_FRAME = 5;
 /** Past this many services the dots would run too wide, so it counts instead. */
 const MAX_DOTS = 8;
-/** How far the photos either side lean away, and how small they're drawn. */
-const SIDE_LEAN_DEG = 28;
-const SIDE_SCALE = 0.8;
+/** How small the photos behind are drawn, and how much darker. */
+const SIDE_SCALE = 0.86;
+const SIDE_SHADE = 0.22;
+/** How much of a photo behind shows past the middle one's edge. */
+const BEHIND_STRIP = LINEN_SIDE_ROOM;
 /** The most photos one drag or flick turns. */
 const MOST_TURN = 2;
 /** Photos drawn each side of the middle: more than a drag can bring in. */
 const DRAWN = MOST_TURN + 1;
 const TURN_SPRING = { damping: 20, stiffness: 170, mass: 0.9 };
 
-/** The clear space between one photo and the next. */
-const PHOTO_GAP = 14;
-
-/** How far across the next photo's middle sits: far enough that it starts
- *  past the middle photo's edge with a gap, so each photo is its own and
- *  none sits over another (owner, 2026-12-24: "images aren't individual,
- *  they're on each other"). The side photo is drawn at SIDE_SCALE, and its
- *  lean only narrows it, so half its unleaned width is the most it reaches. */
+/** How far across the next photo's middle sits: it's tucked behind the
+ *  middle photo with only a strip showing past its edge (owner, 2026-12-24:
+ *  "a behind situation", peeking out both sides). */
 function sideOffset(photoWidth: number): number {
   "worklet";
-  return photoWidth / 2 + (photoWidth / 2) * SIDE_SCALE + PHOTO_GAP;
+  return photoWidth / 2 + BEHIND_STRIP - (photoWidth / 2) * SIDE_SCALE;
 }
 
 /** Where a photo sits `d` photos from the middle (a fraction while it turns):
- *  the middle one flat and full size, the next ones each side smaller,
- *  leaning away and a gap apart, the ones past them gone. A turn swings them
- *  all round. */
+ *  the middle one in front and full size, the next ones behind it either
+ *  side, smaller and darker, the ones past them gone. A turn slides them
+ *  round, the one behind coming forward. */
 export function linenCarouselPlace(d: number, photoWidth: number): TurnPlace {
   "worklet";
   const far = Math.abs(d);
@@ -467,15 +464,28 @@ export function linenCarouselPlace(d: number, photoWidth: number): TurnPlace {
   return {
     x: side * across * far,
     y: 0,
-    deg: side === 0 ? 0 : -side * SIDE_LEAN_DEG * near,
+    deg: 0,
     scale: 1 - (1 - SIDE_SCALE) * near,
     opacity: far <= 1 ? 1 : Math.max(0, 1 - (far - 1) * 2),
+    shade: SIDE_SHADE * near,
   };
 }
 
 /** Where a photo turns to, `d` photos from the middle. `deg` is a lean away
  *  (round the upright) for "lean", a tilt (in the screen's plane) for "wheel". */
-export interface TurnPlace { x: number; y: number; deg: number; scale: number; opacity: number }
+export interface TurnPlace {
+  x: number; y: number; deg: number; scale: number; opacity: number;
+  /** How much darker it's drawn (Linen's photos behind). */
+  shade?: number;
+}
+
+/** The photos in the order they're drawn: furthest first, the middle one
+ *  last. A view drawn later sits on top, and that holds on every phone,
+ *  whereas an animated zIndex doesn't reorder views on iOS, which left the
+ *  right-hand photo drawn over the middle one. */
+export function linenDrawOrder(turned: number, ks: readonly number[]): number[] {
+  return [...ks].sort((a, b) => Math.abs(b - turned) - Math.abs(a - turned) || a - b);
+}
 
 /** The Photo Wheel (Custom's services, owner 2026-12-24: "I did like this
  *  previous look"): how far round the wheel one photo is from the next, and
@@ -574,8 +584,9 @@ export function LinenCarousel({
     settle(to);
   };
   const wheel = shape === "wheel";
-  // A drag of one photo's spacing turns it one.
-  const slot = Math.max(1, wheel ? photoWheelPlace(1, photoWidth).x : sideOffset(photoWidth));
+  // A drag of one photo's spacing turns the wheel one. Linen's photos behind
+  // sit only a strip out, so there it takes half a photo's width.
+  const slot = Math.max(1, wheel ? photoWheelPlace(1, photoWidth).x : photoWidth / 2);
   // The wheel's rim drops below the middle photo: room for the next ones' lower edge.
   const drop = wheel ? Math.ceil(photoWheelPlace(1, photoWidth).y) + 12 : 8;
   const pan = Gesture.Pan()
@@ -612,7 +623,7 @@ export function LinenCarousel({
     <View>
       <GestureDetector gesture={pan} touchAction="pan-y">
         <View style={[styles.carousel, { height: photoHeight + drop, marginHorizontal: -bleed }]}>
-          {drawn.map(k => {
+          {linenDrawOrder(turned, drawn).map(k => {
             const service = linenCarouselService(k, count);
             return (
               <CarouselPhoto
@@ -680,11 +691,14 @@ function CarouselPhoto({ k, position, photo, width, height, colours, middle, sho
     const at = wheel ? photoWheelPlace(d, width) : linenCarouselPlace(d, width);
     return {
       opacity: at.opacity,
-      zIndex: 10 - Math.round(Math.abs(d) * 3),
       transform: wheel
         ? [{ translateX: at.x }, { translateY: at.y }, { rotate: `${at.deg}deg` }, { scale: at.scale }]
-        : [{ perspective: 800 }, { translateX: at.x }, { rotateY: `${at.deg}deg` }, { scale: at.scale }],
+        : [{ translateX: at.x }, { scale: at.scale }],
     };
+  });
+  const shaded = useAnimatedStyle(() => {
+    const d = k - position.value;
+    return { opacity: wheel ? 0 : linenCarouselPlace(d, width).shade ?? 0 };
   });
   return (
     <ReAnimated.View pointerEvents={showing ? "auto" : "none"} style={[styles.carouselPhoto, { width, height, marginLeft: -width / 2 }, placed]}>
@@ -703,6 +717,8 @@ function CarouselPhoto({ k, position, photo, width, height, colours, middle, sho
             <Text style={[styles.serif, styles.carouselInitial, { color: colours.title }]}>{photo.name.trim().slice(0, 1).toUpperCase()}</Text>
           </View>
         )}
+        {/* The photos behind are a little darker, so the front one reads as in front. */}
+        <ReAnimated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.carouselShade, shaded]} />
       </Pressable>
     </ReAnimated.View>
   );
@@ -868,6 +884,7 @@ const styles = StyleSheet.create({
   carousel: { overflow: "hidden" },
   carouselPhoto: { position: "absolute", top: 4, left: "50%", borderRadius: 22, shadowColor: "#261C16", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   carouselFrame: { flex: 1, borderRadius: 22, borderWidth: LINEN_FRAME, overflow: "hidden" },
+  carouselShade: { backgroundColor: "#000" },
   carouselBlank: { flex: 1, alignItems: "center", justifyContent: "center" },
   carouselInitial: { fontSize: 64, lineHeight: 78 },
   carouselCard: { alignSelf: "stretch", marginTop: 4 },

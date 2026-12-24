@@ -8,7 +8,7 @@ import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePale
 import {
   LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenCarousel,
   linenAboutPair,
-  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService,
+  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService, linenDrawOrder, LINEN_SIDE_ROOM,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -129,37 +129,46 @@ describe('Linen\'s services, swinging round (owner, 2026-12-24: the old look, th
     { source: null, name: 'Nail Art' },
   ];
 
-  it('has the middle photo flat and the next ones leaning in either side, smaller', () => {
-    expect(linenCarouselPlace(0, 300)).toEqual({ x: 0, y: 0, deg: 0, scale: 1, opacity: 1 });
+  it('has the middle photo in front and the next ones behind it either side, smaller and darker (owner, 2026-12-24: "a behind situation")', () => {
+    expect(linenCarouselPlace(0, 300)).toEqual({ x: 0, y: 0, deg: 0, scale: 1, opacity: 1, shade: 0 });
     const right = linenCarouselPlace(1, 300);
     const left = linenCarouselPlace(-1, 300);
     expect(right.x).toBeGreaterThan(0);
     expect(right.x).toBe(-left.x);
-    // Leaning away, as the old still side photos did.
-    expect(right.deg).toBe(-28);
-    expect(left.deg).toBe(28);
-    expect(right.scale).toBe(0.8);
-    // Its edge shows past the middle photo's.
-    expect(right.x + 150 * right.scale).toBeGreaterThan(150);
+    // Flat, not leaning: they sit behind, not off to the side.
+    expect(right.deg).toBe(0);
+    expect(right.scale).toBeLessThan(1);
+    expect(right.shade).toBeGreaterThan(0);
     expect(linenCarouselPlace(1.5, 300).opacity).toBe(0);
   });
 
-  it('keeps every photo apart, with a gap, never one over another (owner, 2026-12-24)', () => {
+  it('tucks most of each side photo behind the middle one, with a strip showing past its edge', () => {
     for (const width of [200, 240, 300]) {
-      const halfDrawn = (d: number) => (width / 2) * linenCarouselPlace(d, width).scale;
-      // The middle photo's edge, then the next one's inner edge past it.
-      expect(linenCarouselPlace(1, width).x - halfDrawn(1)).toBeGreaterThanOrEqual(width / 2 + 12);
-      // The second one along starts past the first's outer edge too.
-      expect(linenCarouselPlace(2, width).x - halfDrawn(2)).toBeGreaterThanOrEqual(linenCarouselPlace(1, width).x + halfDrawn(1) + 12);
+      const side = linenCarouselPlace(1, width);
+      const half = (width / 2) * side.scale;
+      // Its inner edge is well under the middle photo...
+      expect(side.x - half).toBeLessThan(width / 2 - width * 0.4);
+      // ...and a strip shows past the middle photo's edge, inside the room
+      // the list leaves either side.
+      const strip = side.x + half - width / 2;
+      expect(strip).toBeGreaterThanOrEqual(24);
+      expect(strip).toBeLessThanOrEqual(LINEN_SIDE_ROOM + 12);
     }
   });
 
-  it('swings round through the turn rather than jumping', () => {
+  it('draws the middle photo last, so it is always on top, whatever the phone does with zIndex', () => {
+    const order = linenDrawOrder(5, [2, 3, 4, 5, 6, 7, 8]);
+    expect(order[order.length - 1]).toBe(5);
+    const distances = order.map(k => Math.abs(k - 5));
+    expect(distances).toEqual([...distances].sort((a, b) => b - a));
+  });
+
+  it('moves round through the turn rather than jumping', () => {
     const half = linenCarouselPlace(0.5, 300);
     expect(half.x).toBeGreaterThan(0);
     expect(half.x).toBeLessThan(linenCarouselPlace(1, 300).x);
-    expect(half.deg).toBe(-14);
-    expect(half.scale).toBeCloseTo(0.9);
+    expect(half.scale).toBeLessThan(1);
+    expect(half.scale).toBeGreaterThan(linenCarouselPlace(1, 300).scale);
   });
 
   it('comes back round past either end', () => {
