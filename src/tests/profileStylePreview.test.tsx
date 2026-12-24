@@ -760,3 +760,54 @@ describe('Billboard\'s services in the Preview (owner, 2026-12-24)', () => {
     expect(screen.queryAllByTestId('billboard-poster')).toHaveLength(0);
   });
 });
+
+// Owner, 2026-12-24: "ensure accuracy in custom as well when designs are
+// chosen, ensure services section is accurate". Branding's preview drew Shop
+// Menu (Maison's services, and Custom's) as plain photo rows with a round
+// Book, and Mosaic's square BOOK as a rounded pill.
+describe('Custom service parts drawn as on the profile', () => {
+  function renderCustomServices(value: 'maison' | 'mosaic') {
+    return render(
+      <ProfileStylePreview
+        themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', 'custom', 'melt', withPart(DEFAULT_CUSTOM_CHOICES, 'services', value))}
+        gradient={['#4A2C20', '#F5F1EC']}
+        accent="#4A2C1E"
+        backgroundImage={null}
+        brandFont="default"
+        name="Amara Lashes"
+        logoUri={null}
+        logoFraming={null}
+        metaLabels={['LASHES']}
+        pillLabels={['LASHES']}
+        kicker="LASHES"
+        location="Peckham"
+        content={{
+          about: 'Soft lash sets.',
+          categories: ['Lashes', 'Brows'],
+          services: [{ name: 'Classic set', minutes: 120, price: 65 }],
+          servicesByCategory: {
+            Lashes: [{ name: 'Classic set', minutes: 120, price: 65 }],
+            Brows: [{ name: 'Brow lamination', minutes: 45, price: 40 }],
+          },
+        }}
+        rating="5.0"
+        full
+      />,
+    );
+  }
+
+  it('draws Shop Menu with a photo card for each group, the name in Maison serif and a square BOOK', () => {
+    renderCustomServices('maison');
+    expect(screen.getByLabelText(/^Lashes, /)).toBeTruthy();
+    expect(screen.getByLabelText(/^Brows, /)).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByText('Classic set').props['style']).fontFamily).toBe('CormorantGaramond-Light');
+    const book = screen.getAllByText(tr('discover.page.book').toUpperCase())[0]!;
+    expect(StyleSheet.flatten(book.props['style']).fontFamily).toBe('TenorSans_400Regular');
+  });
+
+  it("draws Numbered Tiles' BOOK small and square in heavy capitals", () => {
+    renderCustomServices('mosaic');
+    const book = screen.getAllByText(tr('discover.page.book').toUpperCase())[0]!;
+    expect(StyleSheet.flatten(book.props['style']).fontFamily).toBe('Montserrat-ExtraBold');
+  });
+});
