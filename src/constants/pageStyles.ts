@@ -532,10 +532,6 @@ export interface PageStyle {
   /** Branding → Name's lettering for the name (AA, Ab, aa), laid over the
    *  style's own capitals or lowercase. Left out keeps the style's own. */
   nameCase?: NameCase;
-  /** The name is in the style's own lettering until the provider picks a
-   *  Business Name Font other than Classic; then it's in that font, keeping
-   *  the style's size, capitals and spacing (owner, 2026-11-19). */
-  nameFontPickable?: boolean;
   /** Their About ends signed in script, "yours truly, Halo", with the first
    *  word of their name (Monogram). */
   signOff?: boolean;
@@ -926,14 +922,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'indexed', cards: 'topRule', policies: 'boxes', logo: 'accentRing',
     hero: 'signed', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    nameFontPickable: true,
   },
   {
     key: 'quiet', name: 'Quiet', description: 'Your photo left clear, your name on a calm band',
     heading: 'quietCaps', cards: 'none', policies: 'definition', logo: 'circle',
     hero: 'quietBand', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
-    nameFontPickable: true,
   },
   // 2026-11-15, round 4 (https://claude.ai/artifact/68xp8mxLLTCV6pVuiQHJZS):
   // a see-through black veil over their photo, like the owner's sheer-black reference.
@@ -1037,7 +1031,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'hushRule', cards: 'open', policies: 'gentleNotes', logo: 'doubleRing',
     hero: 'hushFan', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    nameFontPickable: true,
   },
   {
     key: 'stripes', name: 'Stripes', description: 'Each section on a strip of your colour, everything in fine outlined boxes',
@@ -1108,7 +1101,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'custom', cards: 'outline', policies: 'accordion', logo: 'circle',
     hero: 'cover', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
-    nameFontPickable: true,
     heroNameFont: { fontFamily: 'Gloock-Regular' },
     // No pinned Book bar, and the portfolio scrolls sideways (user, 2026-11-19).
     photoLayout: 'swipe', divider: 'line', buttonShape: 'square', portfolioFirst: true,
@@ -1119,7 +1111,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'custom', cards: 'paper', policies: 'gentleNotes', logo: 'circle',
     hero: 'customBig', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    nameFontPickable: true,
     heroNameFont: { fontFamily: 'Italiana_400Regular', scale: 1.05 },
     serviceLayout: 'menu', photoLayout: 'swipe', divider: 'stars', buttonShape: 'textLink',
     custom: {
@@ -1149,7 +1140,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'custom', cards: 'paper', policies: 'hairline', logo: 'circle',
     hero: 'stacked', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    nameFontPickable: true,
     heroNameFont: { fontFamily: 'LibreCaslonDisplay-Regular', scale: 0.8, transform: 'uppercase', letterSpacing: 2 },
     serviceLayout: 'menu', photoLayout: 'feature', divider: 'line', buttonShape: 'square', pagePattern: 'lined',
     custom: { headingFont: 'Oswald-Medium', headingScale: 1, textFont: 'OldStandardTT-Regular', headingStyle: 'caps', centred: true },
@@ -1160,7 +1150,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'pinboardHeader', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'tiles', photoLayout: 'pins', portfolioFirst: true, roundedPhotos: true,
-    nameFontPickable: true,
     custom: { headingFont: 'Manrope-Bold', headingScale: 1, textFont: 'HankenGrotesk-Medium', headingStyle: 'typed', centred: false },
   },
   {
@@ -1170,7 +1159,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     // Owner, 2026-11-29: the service names no longer sit in pills.
     serviceLayout: 'capsMenu', photoLayout: 'taped', divider: 'sparkles',
-    nameFontPickable: true,
   },
   {
     key: 'hibiscus', name: 'Hibiscus', description: 'Your name echoing behind your work, round panels and "Book now" pills',
@@ -1178,7 +1166,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'echoName', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'spotlight', photoLayout: 'swipe', buttonShape: 'arrowPill',
-    nameFontPickable: true,
   },
   {
     key: 'storefront', name: 'Storefront', description: 'A full-width photo, bold slanted headings and services in arches, like a shop',
@@ -1186,14 +1173,13 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'storefrontBanner', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     openStrips: true, serviceLayout: 'archTiles', photoLayout: 'arches', buttonShape: 'shopBox',
-    nameFontPickable: true,
   },
   {
     key: 'orbit', name: 'Orbit', description: 'Concentric rings, a floating mark and spacious modern lettering',
     heading: 'custom', cards: 'outline', policies: 'divided', logo: 'circle',
     hero: 'orbitMark', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    divider: 'dots', nameFontPickable: true,
+    divider: 'dots',
     custom: { headingFont: 'PoiretOne_400Regular', headingScale: 1.25, textFont: 'HankenGrotesk-Medium', headingStyle: 'caps', centred: true },
   },
   {
@@ -1201,7 +1187,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'custom', cards: 'block', policies: 'columns', logo: 'square',
     hero: 'typeblockMark', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: true,
-    serviceLayout: 'menu', photoLayout: 'feature', buttonShape: 'square', nameFontPickable: true,
+    serviceLayout: 'menu', photoLayout: 'feature', buttonShape: 'square',
     custom: { headingFont: 'BebasNeue_400Regular', headingScale: 1.3, textFont: 'HankenGrotesk-Medium', headingStyle: 'typed', centred: false },
   },
   {
@@ -1209,7 +1195,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'custom', cards: 'topRule', policies: 'numberedRules', logo: 'sharp',
     hero: 'filmstripMark', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    photoLayout: 'swipe', portfolioFirst: true, nameFontPickable: true,
+    photoLayout: 'swipe', portfolioFirst: true,
     custom: { headingFont: 'TenorSans_400Regular', headingScale: 1.05, textFont: 'HankenGrotesk-Medium', headingStyle: 'caps', centred: false },
   },
   {
@@ -1234,7 +1220,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'neonScript', cards: 'lit', policies: 'outlined', logo: 'circle',
     hero: 'neonSign', topHidesMotion: true, aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    roundedPhotos: true, buttonShape: 'glowPill', nameFontPickable: true,
+    roundedPhotos: true, buttonShape: 'glowPill',
   },
   // 2026-11-23: the clean-girl round of the same canvas (owner picked 14
   // Capsule, 13 Moodboard and 11 Latte).
@@ -1250,7 +1236,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'captionCaps', cards: 'print', policies: 'hairline', logo: 'circle',
     hero: 'collage', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'taggedRows', photoLayout: 'polaroids', buttonShape: 'captionPill', nameFontPickable: true,
+    serviceLayout: 'taggedRows', photoLayout: 'polaroids', buttonShape: 'captionPill',
   },
   {
     key: 'latte', name: 'Latte', description: 'A tonal pour: each section a shade deeper than the last, milk to espresso, soft pill services',
@@ -1265,21 +1251,21 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heading: 'rawIndex', cards: 'thickRule', policies: 'definition', logo: 'sharp',
     hero: 'rawGrid', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'specRows', buttonShape: 'square', nameFontPickable: true,
+    serviceLayout: 'specRows', buttonShape: 'square',
   },
   {
     key: 'lookbook', name: 'Lookbook', description: 'Work first: four big photos with your name on a plate, each service a full-width photo, LOOK 01, LOOK 02',
     heading: 'lookLabel', cards: 'open', policies: 'settingsRows', logo: 'circle',
     hero: 'lookGrid', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'lookTiles', buttonShape: 'square', nameFontPickable: true,
+    serviceLayout: 'lookTiles', buttonShape: 'square',
   },
   {
     key: 'coverStory', name: 'Cover Story', description: 'Your page as a magazine cover: your name as the masthead over your photo, your services as the contents',
     heading: 'mastRule', cards: 'open', policies: 'hairline', logo: 'circle',
     hero: 'magCover', aboutInHero: false,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
-    serviceLayout: 'contents', buttonShape: 'square', nameFontPickable: true,
+    serviceLayout: 'contents', buttonShape: 'square',
   },
   {
     key: 'monogram', name: 'Monogram', description: 'Stationery: your initials as a monogram, script titles set into fine boxes, your About signed "yours truly"',
@@ -1408,7 +1394,6 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
     // Owner, 2026-12-02: "allow font change for collage".
-    nameFontPickable: true,
     // The page it's after: white with black boxes.
     ownColours: { backdrop: '#FFFFFF', card: '#FAFAFA', accent: '#0D0D0D', sheet: '#FFFFFF' },
   },
@@ -1447,13 +1432,12 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'nameLine', aboutInHero: false, barePage: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'inkRows', buttonShape: 'square', pairedHoursContact: true, tallPortrait: true,
-    nameFontPickable: true,
   },
   // Serenade keeps Duet's policies and script section titles on a plain page.
   {
     key: 'serenade', name: 'Serenade', description: 'A plain page with your name in script, script section titles, open services, and Duet\'s policies',
     heading: 'scriptTab', cards: 'velvetTab', policies: 'divided', logo: 'accentRing',
-    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true, nameFontPickable: true,
+    hero: 'nameLine', aboutInHero: false, barePage: true, metalRows: true,
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
   },
   // The Headline style from the same videos was removed on 2026-12-18 at the
@@ -1591,7 +1575,7 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'maisonTop', aboutInHero: false, barePage: true, photoLayout: 'maisonLooks',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'maisonMenu', buttonShape: 'maisonBox', maisonPage: true,
-    nameFontPickable: true, titlesTakeNameFont: true,
+    titlesTakeNameFont: true,
     // The page it's after: stone with deep warm buttons.
     ownColours: { backdrop: '#F2F0EC', card: '#E9E6E1', accent: '#3B3531', sheet: '#F2F0EC' },
   },

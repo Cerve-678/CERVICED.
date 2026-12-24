@@ -16,6 +16,8 @@ import { isDarkColor } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 const DARK_INK = "#1F1D1A";
 
@@ -31,6 +33,7 @@ export function gazetteDate(date: Date): string {
 }
 
 export function GazetteHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -39,6 +42,8 @@ export function GazetteHero({
   logo,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -80,7 +85,7 @@ export function GazetteHero({
       <View style={[styles.doubleRuleBottom, { borderColor: ink }]} />
 
       <Text
-        style={[styles.headline, { color: ink }]}
+        style={withScriptRoom([styles.headline, { color: ink }, pickedFace(styles.headline, pickedFont)])}
         // Read the name as written, not letter-shouted capitals.
         accessibilityRole="header"
         accessibilityLabel={name}

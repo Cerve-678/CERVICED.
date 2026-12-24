@@ -35,6 +35,8 @@ import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -103,6 +105,7 @@ export function blushWordmark(name: string): { big: string; small: string } {
 }
 
 export function BlushHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -113,6 +116,8 @@ export function BlushHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -148,10 +153,10 @@ export function BlushHero({
       <View style={[styles.block, { backgroundColor: colours.block }]}>
         <View style={styles.mark} accessible accessibilityRole="header" accessibilityLabel={name}>
           <View style={styles.markRow}>
-            <Text style={[styles.markBig, { color: "#FFFFFF" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{mark.big}</Text>
+            <Text style={withScriptRoom([styles.markBig, { color: "#FFFFFF" }, pickedFace(styles.markBig, pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{mark.big}</Text>
             {tick}
           </View>
-          {mark.small ? <Text style={[styles.markSmall, { color: "#FFFFFF" }]} numberOfLines={1}>{mark.small}</Text> : null}
+          {mark.small ? <Text style={withScriptRoom([styles.markSmall, { color: "#FFFFFF" }, pickedFace(styles.markSmall, pickedFont)])} numberOfLines={1}>{mark.small}</Text> : null}
         </View>
         <View style={styles.stageRow}>
         <View style={styles.arrowSlot}>

@@ -74,14 +74,13 @@ import {
   takesMonogramLetters,
   MONOGRAM_MAX_LETTERS,
   heroPhotoPickLimit,
-  PAGE_STYLES,
   policyPicturePlacement,
   POLICY_PICTURE_LOOKS,
   type PageStyleKey,
   type PolicyPictureLook,
 } from '../../constants/pageStyles';
 import { DEFAULT_PROVIDER_FONT, LINK_ONLY_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
-import { heroUsesBrandFont } from '../../features/providers/ProfileHero';
+import { heroLettersInBrandFont } from '../../features/providers/ProfileHero';
 import { getCachedProviderData, uploadToStorage, patchCachedProviderBranding } from '../../services/providerRegistrationService';
 import { normalizeSectionOrder, resolveBlockOrder, type PageBlockKey } from '../../features/providers/page/sectionOrder';
 import { normalizeSectionTitles, type SectionTitles } from '../../features/providers/page/sectionTitles';
@@ -602,8 +601,9 @@ export default function BrandingScreen({ navigation }: any) {
   }, [providerId]);
 
 
-  // The picked font only shows on styles whose hero draws the name in it.
-  const fontShows = heroUsesBrandFont(getPageStyle(pageStyle, customChoices));
+  // The font shows on every style: a few letter the name in it from the
+  // start; the rest keep their own lettering while it's on Classic.
+  const keepsOwnLettering = !heroLettersInBrandFont(getPageStyle(pageStyle, customChoices));
   // Editorial shows one picked photo, Snapshot and Hush three.
   const heroPickLimit = heroPhotoPickLimit(getPageStyle(pageStyle, customChoices));
   const picksHeroPhotos = heroPickLimit > 0;
@@ -1861,22 +1861,14 @@ export default function BrandingScreen({ navigation }: any) {
           {part === 'name' && (
             <View style={[styles.section, { backgroundColor: P.card, borderColor: P.border }]}>
               <Text style={[styles.sectionTitle, { color: P.text }]}>{tr('providerProfile.branding.font')}</Text>
-              {fontShows ? (
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {getPageStyle(pageStyle, customChoices).titlesTakeNameFont
-                    // Maison: the font letters the name and every section's titles.
-                    ? `Your business name and the titles across your page. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
-                    : getPageStyle(pageStyle, customChoices).nameFontPickable
-                    // Noir, Muse, Ledger, Hush, Quiet, Signature: Classic keeps their own lettering.
-                    ? `How your business name appears on your profile. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
-                    : tr('providerProfile.ui.howYourBusinessNameAppearsOn')}
-                </Text>
-              ) : (
-                <Text style={[styles.sectionSub, { color: P.sub }]}>
-                  {`${getPageStyle(pageStyle).name} writes your name in its own lettering, so this font doesn't show on your page. It shows on ${BRAND_FONT_STYLE_NAMES}.`}
-                </Text>
-              )}
-              <View style={!fontShows && styles.fontOff} pointerEvents={fontShows ? 'auto' : 'none'} accessibilityElementsHidden={!fontShows} importantForAccessibility={fontShows ? 'auto' : 'no-hide-descendants'}>
+              <Text style={[styles.sectionSub, { color: P.sub }]}>
+                {getPageStyle(pageStyle, customChoices).titlesTakeNameFont
+                  // Maison: the font letters the name and every section's titles.
+                  ? `Your business name and the titles across your page. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
+                  : keepsOwnLettering
+                  ? `How your business name appears on your profile. Leave it on Classic to keep ${getPageStyle(pageStyle).name}'s own lettering.`
+                  : tr('providerProfile.ui.howYourBusinessNameAppearsOn')}
+              </Text>
               <ProviderFontPicker
                 value={brandFont}
                 onChange={setBrandFont}
@@ -1888,7 +1880,6 @@ export default function BrandingScreen({ navigation }: any) {
                 unlockedFonts={limited ? LINK_ONLY_FONTS : undefined}
                 onLockedPress={showLocked}
               />
-              </View>
             </View>
           )}
 
@@ -1990,16 +1981,9 @@ function PolicyLookSmallPreview({ look, pageColour, sheet }: { look: Exclude<Pol
   );
 }
 
-/** The styles the picked font shows on, for the note when it doesn't. */
 /** Branding → Name's three lettering choices, drawn as their own letters. */
 const NAME_CASE_SAMPLES: Readonly<Record<NameCase, string>> = { upper: 'AA', asWritten: 'Ab', lower: 'aa' };
 const NAME_CASE_LABELS: Readonly<Record<NameCase, string>> = { upper: 'Capitals', asWritten: 'As written', lower: 'Lowercase' };
-
-const BRAND_FONT_STYLE_NAMES = (() => {
-  // Custom isn't in PAGE_STYLES (it has no fixed design) but draws the name in this font too.
-  const names = [...PAGE_STYLES.filter(heroUsesBrandFont).map(style => style.name), 'Custom'];
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
-})();
 
 // Each photo spot's name and where it sits, in the Options drawer.
 const PHOTO_SPOT_LABEL = {
@@ -2020,7 +2004,6 @@ const styles = StyleSheet.create({
   photoSpotTitle: { fontSize: 14, fontWeight: '600', marginBottom: 2 },
   photoSpotHint: { fontSize: 12, lineHeight: 16, marginBottom: 8 },
   // Business Name Font on a style that letters the name itself.
-  fontOff: { opacity: 0.4 },
   bg:      { flex: 1 },
   centred: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll:  { paddingHorizontal: 20, paddingBottom: 24 },

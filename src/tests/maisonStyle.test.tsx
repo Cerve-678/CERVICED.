@@ -112,7 +112,6 @@ describe('Maison (owner, 2026-12-11, after the kabelluxehair.co shop pages)', ()
 
   it('letters the name and every title in a picked Business Name Font, keeping its own until one is picked (owner, 2026-12-11)', () => {
     const maison = getPageStyle('maison');
-    expect(maison.nameFontPickable).toBe(true);
     expect(withTitleFont(maison, null).titleFontKey).toBeUndefined();
     expect(withTitleFont(maison, 'default').titleFontKey).toBeUndefined();
     expect(withTitleFont(maison, 'playfair-display').titleFontKey).toBe('playfair-display');

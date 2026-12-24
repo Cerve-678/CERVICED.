@@ -37,6 +37,7 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 
 import { withScriptRoom } from "./scriptRoom";
+import { pickedFace } from "./pickedFace";
 const SOLID_HEX = /^#[0-9a-f]{6}$/i;
 
 /** The accent where it reads on `ground` (3:1), else moved until it does. */
@@ -304,6 +305,7 @@ const PLATE_REACH = 400;
 const STAGE_FOOT_GUESS = 440;
 
 export function SpotlightHero({
+  pickedFont = null,
   name,
   accent,
   groundColour,
@@ -318,6 +320,8 @@ export function SpotlightHero({
   details,
   onBookNow,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   accent: string;
   /** The page's colour, which the photo fades into. */
@@ -390,9 +394,9 @@ export function SpotlightHero({
           </TouchableOpacity>
         ) : null}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name} pointerEvents="none">
-          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }])} numberOfLines={1}>{script}</Text> : null}
+          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }, pickedFace(styles.nameScript, pickedFont)])} numberOfLines={1}>{script}</Text> : null}
           {width > 0 ? (
-            <Text style={[styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }]} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+            <Text style={withScriptRoom([styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }, pickedFace({ fontSize: capsSize }, pickedFont)])} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
               {caps}
             </Text>
           ) : null}

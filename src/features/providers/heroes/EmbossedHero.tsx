@@ -13,6 +13,8 @@ import { blend, contrastRatio, isDarkColor } from "../../../constants/providerTh
 import { letterName } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The lit and shaded edges for a press into paper of this colour. */
 export function pressEdges(paper: string): { high: string; shade: string; drop: string } {
@@ -196,6 +198,7 @@ function RingWords({ words, ink, high }: { words: string; ink: string; high: str
  * pill sit under it.
  */
 export function PressedHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -204,6 +207,8 @@ export function PressedHero({
   details,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** "Lashes & brows", from kickerPhrase. */
   phrase: string;
@@ -240,7 +245,7 @@ export function PressedHero({
           edges={edges}
           depth={1.2}
           soft
-          style={pressStyles.name}
+          style={withScriptRoom([pressStyles.name, pickedFace(pressStyles.name, pickedFont)])}
           numberOfLines={nameLines(name, 2)}
           adjustsFontSizeToFit
           minimumFontScale={0.45}

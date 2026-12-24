@@ -20,6 +20,7 @@ import { useHeroNameCase } from "./heroNameCase";
 import { tr } from "../../../i18n";
 
 import { withScriptRoom } from "./scriptRoom";
+import { pickedFace } from "./pickedFace";
 /** The brushed silver of the bars and the Instagram pill, left to right. */
 export const GLAM_SILVER = ["#9FA2A8", "#F4F5F7", "#B9BCC2", "#F7F8FA", "#A3A6AC"] as const;
 /** The ink that reads on the silver. */
@@ -67,11 +68,14 @@ export function glamSlayLine(kicker: string): string {
 export const GLAM_NAME_FONT = "Lobster_400Regular";
 
 export function GlamHero({
+  pickedFont = null,
   name,
   accent,
   groundColour,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   accent: string;
   /** What the top is drawn on: the page's own colour. */
@@ -87,7 +91,7 @@ export function GlamHero({
           it: Lobster in capitals reads badly. */}
       <Text
         accessibilityRole="header"
-        style={withScriptRoom([styles.name, { color: glamLine(accent, groundColour) }])}
+        style={withScriptRoom([styles.name, { color: glamLine(accent, groundColour) }, pickedFace(styles.name, pickedFont)])}
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.55}

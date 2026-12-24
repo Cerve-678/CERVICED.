@@ -11,6 +11,8 @@ import React from "react";
 import { StyleSheet, Text, View, type TextStyle } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { nameLines } from "./nameLines";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** What they do, as the book's subtitle: "LASHES · BROWS" → "Lashes & Brows". */
 function subtitle(kicker: string): string {
@@ -21,6 +23,7 @@ function subtitle(kicker: string): string {
 }
 
 export function NovelHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -32,6 +35,8 @@ export function NovelHero({
   details,
   tick,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   kicker: string;
   location: string;
@@ -57,7 +62,7 @@ export function NovelHero({
 
       <Text style={[styles.overline, { color: heroSub }, shadow]}>THE BOOKING PAGE OF</Text>
       <View style={styles.nameRow} accessible accessibilityRole="header" accessibilityLabel={name}>
-        <Text style={[styles.name, { color: heroText }, shadow]} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
+        <Text style={withScriptRoom([styles.name, { color: heroText }, pickedFace(styles.name, pickedFont), shadow])} numberOfLines={nameLines(name, 3)} adjustsFontSizeToFit minimumFontScale={0.55}>
           {name}
         </Text>
         {tick}

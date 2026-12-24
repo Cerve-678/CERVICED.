@@ -25,6 +25,8 @@ import { accentOnSheet, blend, isDarkColor, withAlpha } from "../../../constants
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFaceOnly } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 export const PARLOUR_CAPS = "CormorantGaramond-Light";
 export const PARLOUR_BODY = "Castoro-Regular";
@@ -152,6 +154,7 @@ export function parlourCapsType(text: string, room: number, most: number, least:
 }
 
 export function ParlourHero({
+  pickedFont = null,
   name,
   phrase,
   location,
@@ -162,6 +165,8 @@ export function ParlourHero({
   tick,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do as a phrase ("Lash extensions & lifts"). */
   phrase: string;
@@ -189,7 +194,7 @@ export function ParlourHero({
         <View style={styles.logo}>{logo}</View>
         <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
           {lines.map(line => (
-            <Text key={line} style={[styles.caps, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }]} numberOfLines={1}>{line}</Text>
+            <Text key={line} style={withScriptRoom([styles.caps, { color: colours.title, fontSize: size, lineHeight: Math.round(size * 1.02), letterSpacing: size * TRACKING }, pickedFaceOnly(pickedFont)])} numberOfLines={1}>{line}</Text>
           ))}
         </View>
         {place || tick ? (

@@ -20,6 +20,8 @@ import { withAlpha } from "../../../constants/providerThemes";
 import { tr } from "../../../i18n";
 import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
+import { pickedFace } from "./pickedFace";
+import { withScriptRoom } from "./scriptRoom";
 
 /** The small words that join two parts of a name, set small beside the second line. */
 const JOINERS = new Set(["by", "&", "and", "the", "x", "with", "at"]);
@@ -94,6 +96,7 @@ const STAGE_HEIGHT = 400;
 const MELT = 0.3;
 
 export function BackdropHero({
+  pickedFont = null,
   name,
   kicker,
   location,
@@ -107,6 +110,8 @@ export function BackdropHero({
   about,
   details,
 }: {
+  /** The Business Name Font, over this top's own lettering once picked (pickedFace). */
+  pickedFont?: string | null;
   name: string;
   /** What they do ("LASHES · BROWS"). */
   kicker: string;
@@ -139,11 +144,11 @@ export function BackdropHero({
       <View style={[styles.name, photoUri ? styles.nameOverPhoto : null]} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0 ? (
           <>
-            <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{first}</Text>
+            <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1}>{first}</Text>
             {second ? (
               <View style={[styles.second, joiner ? { marginLeft: Math.round(size * 0.35) } : null]}>
                 {joiner ? <Text style={[styles.joiner, { color: heroText, fontSize: Math.max(11, Math.round(size * 0.2)) }]}>{joiner}</Text> : null}
-                <Text style={[styles.caps, { color: heroText, fontSize: size, lineHeight: line }]} numberOfLines={1}>{second}</Text>
+                <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1}>{second}</Text>
               </View>
             ) : null}
           </>
