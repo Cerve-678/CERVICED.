@@ -49,6 +49,7 @@ import { FormsWelcome } from '../../features/intake-forms/FormsWelcome';
 import { DEADLINE_OPTIONS, deadlineLabel, dueByLabel } from '../../features/intake-forms/formDeadline';
 import { appointmentLabel, formProblem, sentFormsMessage, upcomingForForms } from '../../features/intake-forms/sendForms';
 import { followUpProblem, shownQuestions, tidyRules } from '../../features/intake-forms/answerRules';
+import { STATEMENT_OPENINGS, statementQuestion, type StatementOpening } from '../../features/intake-forms/statementOpenings';
 import { AnswerRulesEditor } from '../../features/intake-forms/AnswerRulesEditor';
 import { recordTourSeen, resolveTourForUser } from '../../services/tourService';
 import { TOUR_KEYS } from '../../utils/coachMarkTours';
@@ -384,6 +385,13 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
       ...(type === 'choice' ? { options: ['', ''] } : {}),
     }]);
   }, []);
+
+  /** A yes/no statement already started ("I understand …"); the artist
+   *  finishes the sentence. */
+  const addStatement = useCallback((opening: StatementOpening) => {
+    Haptics.selectionAsync().catch(() => {});
+    setQuestions(prev => [...prev, { id: makeId(), ...statementQuestion(opening, askBeforeBooking) }]);
+  }, [askBeforeBooking]);
 
   const updateQuestion = useCallback((id: string, patch: Partial<IntakeFormQuestion>) => {
     setQuestions(prev => prev.map(q => q.id === id ? { ...q, ...patch } : q));
@@ -964,6 +972,24 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                 >
                   <Ionicons name={icon as any} size={18} color={P.text} />
                   <Text style={[styles.addBtnText, { color: P.text }]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Ready-made openings for a statement they say yes or no to */}
+            <Text style={[styles.fieldLabel, { color: P.sub }]}>OR START WITH</Text>
+            <View style={styles.deadlineRow}>
+              {STATEMENT_OPENINGS.map(opening => (
+                <TouchableOpacity
+                  key={opening}
+                  style={[styles.serviceChip, { borderColor: P.border, backgroundColor: P.card }]}
+                  onPress={() => addStatement(opening)}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add a yes or no question starting “${opening}”`}
+                >
+                  <Ionicons name="add" size={14} color={P.text} />
+                  <Text style={[styles.serviceChipText, { color: P.text }]}>{opening}…</Text>
                 </TouchableOpacity>
               ))}
             </View>
