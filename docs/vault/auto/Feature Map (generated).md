@@ -278,7 +278,7 @@ Curated: [[Booking Flow]] · **336 files**
 - … +306 more
 
 ## Auth
-Curated: [[Contexts]] · **302 files**
+Curated: [[Contexts]] · **303 files**
 - `src/contexts/AuthContext.tsx` _(250)_
 - `src/services/database/account.ts` _(219)_
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(148)_
@@ -308,8 +308,8 @@ Curated: [[Contexts]] · **302 files**
 - `src/services/database/adminMoney.ts` _(23)_
 - `src/services/databaseService.ts` _(23)_
 - `src/screens/shared/DevSettingsScreen.tsx` _(22)_
-- `supabase/becca_chat_tables.sql` _(21)_
-- … +272 more
+- `src/lib/supabase.ts` _(21)_
+- … +273 more
 
 ## Becca / AI
 Curated: [[Services]] · **111 files**

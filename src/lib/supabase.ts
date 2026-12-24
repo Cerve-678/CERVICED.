@@ -3,6 +3,7 @@ import type { Database } from '../types/supabase';
 import { largeSecureStore } from './largeSecureStore';
 import { createCoalescingFetch, createTimedFetch, labelSupabaseRequest } from '../utils/requestTiming';
 import { createReadCache } from '../utils/readCache';
+import { createExpiredTokenRetryFetch } from '../utils/expiredTokenRetry';
 import { logger } from '../utils/logger';
 
 const SUPABASE_URL = process.env['EXPO_PUBLIC_SUPABASE_URL']!;
@@ -42,6 +43,15 @@ const readCache = createReadCache(coalescedFetch, {
  *  events and on explicit refreshes; screens go through its wrapper. */
 export const clearCachedReads = readCache.clear;
 
+// Outermost: a database request sent with a token that expired while the app
+// was suspended is resent once with a fresh one (see expiredTokenRetry.ts).
+// getSession() refreshes an expired session. Auth's own requests are never
+// retried, so this can't wait on the auth lock from inside it.
+const expiredTokenRetryFetch = createExpiredTokenRetryFetch(readCache.fetch, async () => {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+});
+
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     storage: largeSecureStore,
@@ -54,7 +64,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, 
   // read answered from memory. Identical simultaneous reads are coalesced
   // before the timer, so one request produces one line.
   global: {
-    fetch: readCache.fetch,
+    fetch: expiredTokenRetryFetch,
   },
 });
 
