@@ -40,6 +40,7 @@ import {
 import { replyWindowWords } from '../_shared/manageBookingState.ts';
 import { formatBookingRef, formatLongDate, formatTime12, formatUkMoment } from '../_shared/bookingDates.ts';
 import { pickBookingPhoto } from '../_shared/bookingPhoto.ts';
+import { addressEmailSendAt } from '../_shared/addressEmailTiming.ts';
 import { feeKindLabel, type FeeKind } from '../_shared/bookingFeePlan.ts';
 import { bookingFormUrl, manageBookingUrl } from '../_shared/manageLink.ts';
 import { isServiceRoleRequest } from '../_shared/serviceAuth.ts';
@@ -88,7 +89,8 @@ const STATUSES_FOR: Partial<Record<EmailedType, readonly string[]>> = {
   reschedule_confirmed: ['confirmed'],
 };
 
-type Mail = { subject: string; html: string; idempotencyKey: string };
+/** `scheduledAt`: an ISO time for Resend to hold it until (addressEmailSendAt). */
+type Mail = { subject: string; html: string; idempotencyKey: string; scheduledAt?: string | null };
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -138,7 +140,8 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       .select(
         'id, user_id, status, customer_email, provider_id, provider_name_snapshot, service_name_snapshot, ' +
         'booking_date, booking_time, client_address, booking_instructions, group_booking_count, ' +
-        'base_price, service_charge, amount_paid, payment_status, booking_ref, service_id, last_rescheduled_at',
+        'base_price, service_charge, amount_paid, payment_status, booking_ref, service_id, last_rescheduled_at, ' +
+        'confirmation_email_queued_at',
       )
       .eq('id', notification.booking_id)
       .maybeSingle();
@@ -229,14 +232,16 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
       if (kind === 'confirmed') {
         const [details, { data: photos, error: photosError }, { data: client, error: clientError }] = await Promise.all([
           appointmentDetails(supabase, booking),
-          // The oval at the top, as in the confirmation: decoration, so a
-          // failed read means no photo, never no email.
-          supabase
-            .from('portfolio_items')
-            .select('image_url, service_id, hero_order, is_featured')
-            .eq('provider_id', booking.provider_id)
-            .order('created_at', { ascending: false })
-            .limit(30),
+          // The oval at the top, as in the confirmation: the booked
+          // service's own photo. Decoration, so a failed read means no
+          // photo, never no email.
+          booking.service_id
+            ? supabase
+              .from('service_images')
+              .select('url, sort_order')
+              .eq('service_id', booking.service_id)
+              .limit(10)
+            : Promise.resolve({ data: [], error: null }),
           supabase.from('users').select('reminder_enabled').eq('id', booking.user_id).maybeSingle(),
         ]);
         if (photosError) reportError(`[booking-update-email] photo read failed: ${photosError.message}`);
@@ -254,7 +259,7 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
             addressComing: details.where.kind === 'not_yet',
           },
           manageUrl,
-          photoUrl: pickBookingPhoto(photos ?? [], booking.service_id),
+          photoUrl: pickBookingPhoto(photos ?? []),
         });
         return await send(booking.customer_email, { ...moved, idempotencyKey }, type);
       }
@@ -386,7 +391,7 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
 
     const details = await appointmentDetails(supabase, booking);
 
-    let mail: { subject: string; html: string };
+    let mail: { subject: string; html: string; scheduledAt?: string | null };
     if (type === 'address_released') {
       // A mobile provider comes to the client, so there's no address of
       // theirs to share; and never send one that isn't released.
@@ -399,6 +404,8 @@ async function handle(supabase: SupabaseClient, notificationId: string, subject:
         groupCount: Number(booking.group_booking_count) || 1,
         manageUrl,
       });
+      // Never ahead of the booking confirmation it follows.
+      mail = { ...mail, scheduledAt: addressEmailSendAt(booking.confirmation_email_queued_at, new Date()) };
     } else {
       const reminderTiming = timing ?? '24h';
       if (reminderTiming !== EMAILED_REMINDER_TIMING) {
@@ -491,7 +498,13 @@ async function send(to: string, mail: Mail, type: EmailedType): Promise<Response
       'Content-Type': 'application/json',
       'Idempotency-Key': mail.idempotencyKey,
     },
-    body: JSON.stringify({ from: FROM_EMAIL, to, subject: mail.subject, html: mail.html }),
+    body: JSON.stringify({
+      from: FROM_EMAIL,
+      to,
+      subject: mail.subject,
+      html: mail.html,
+      ...(mail.scheduledAt ? { scheduled_at: mail.scheduledAt } : {}),
+    }),
   });
   if (!res.ok) {
     const reason = `Resend ${res.status}: ${await res.text()}`;

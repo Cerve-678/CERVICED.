@@ -1,26 +1,23 @@
 // supabase/functions/_shared/bookingPhoto.ts
-// Which one of a provider's portfolio photos a booking email shows in its
-// oval. Kept apart from the edge function so it can be tested.
+// Which photo a booking email shows in its oval. Kept apart from the edge
+// functions so it can be tested.
 
-export interface PortfolioPhoto {
-  image_url: string | null;
-  service_id: string | null;
-  hero_order: number | null;
-  is_featured: boolean | null;
+export interface ServicePhoto {
+  url: string | null;
+  sort_order: number | null;
 }
 
 /**
- * The booked service's own work first, then the provider's hero picks in the
- * order they chose, then a featured photo, then their newest (the caller
- * passes them newest first). Only https links: an email can't show anything
- * else, and a bad value must mean no photo, not a broken one.
+ * A photo the provider put on the booked service itself (service_images),
+ * in the order they set, or none. Never a photo from elsewhere on their
+ * page: that can be a different treatment, and a Cornrows confirmation
+ * opened on a closure install (user, 2026-12-24: "use correct image").
+ * Only https links: an email can't show anything else, and a bad value must
+ * mean no photo, not a broken one.
  */
-export function pickBookingPhoto(photos: PortfolioPhoto[], serviceId: string | null): string | null {
-  const usable = photos.filter((p) => typeof p.image_url === 'string' && p.image_url.startsWith('https://'));
-  const forService = serviceId ? usable.find((p) => p.service_id === serviceId) : undefined;
-  const hero = usable
-    .filter((p) => typeof p.hero_order === 'number')
-    .sort((a, b) => (a.hero_order as number) - (b.hero_order as number))[0];
-  const featured = usable.find((p) => p.is_featured === true);
-  return (forService ?? hero ?? featured ?? usable[0])?.image_url ?? null;
+export function pickBookingPhoto(photos: ServicePhoto[]): string | null {
+  const usable = photos
+    .filter((p) => typeof p.url === 'string' && p.url.startsWith('https://'))
+    .sort((a, b) => (a.sort_order ?? Number.MAX_SAFE_INTEGER) - (b.sort_order ?? Number.MAX_SAFE_INTEGER));
+  return usable[0]?.url ?? null;
 }

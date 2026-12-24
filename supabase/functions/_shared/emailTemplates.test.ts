@@ -742,6 +742,27 @@ describe('the email once a booking has moved', () => {
   });
 });
 
+describe('the When tile', () => {
+  const booking = {
+    providerName: 'Glo Installs', service: 'Cornrows', date: 'Thursday, 24 December 2026', time: '7:30pm',
+    location: '12 Rose Street', reference: 'CRV-1', basePrice: 40, addOns: [], serviceCharge: 0, depositAmount: 0,
+    amountPaid: 40, paymentType: 'full', paymentStatus: 'fully_paid',
+  };
+
+  it('draws the day, date and time as one block at one size', () => {
+    for (const html of [
+      bookingConfirmationEmail(booking).html,
+      bookingRescheduledEmail({
+        ...booking, was: { date: 'Monday, 21 December 2026', time: '11:00am' },
+        where: { kind: 'venue' as const, address: '12 Rose Street' }, dueAtAppointment: 0,
+      }).html,
+    ]) {
+      const block = html.match(/<p[^>]*>Thu<br \/>24 Dec<br \/>7:30pm<\/p>/)?.[0] ?? '';
+      expect(block).toContain('font-size:28px');
+    }
+  });
+});
+
 describe('promising the day-before reminder in a confirmation', () => {
   it('only when the once-a-day job will still pick the booking up', () => {
     expect(dayBeforeReminderComing('2026-11-27', '2026-11-25')).toBe(true);

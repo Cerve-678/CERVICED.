@@ -135,15 +135,16 @@ serveWithReporting('send-booking-confirmation', async (req) => {
       supabase.from('providers').select('business_type').eq('id', booking.provider_id).maybeSingle(),
       supabase.from('booking_add_ons').select('name_snapshot, price_snapshot').eq('booking_id', booking.id).limit(50),
       supabase.rpc('booking_released_venue', { p_booking_id: booking.id }),
-      // The photo in the email's oval: the provider's own work, from the
-      // same public portfolio their page shows. Decoration only, so a failed
-      // read just means no photo, never no email.
-      supabase
-        .from('portfolio_items')
-        .select('image_url, service_id, hero_order, is_featured')
-        .eq('provider_id', booking.provider_id)
-        .order('created_at', { ascending: false })
-        .limit(30),
+      // The photo in the email's oval: one the provider put on the booked
+      // service itself, never other work of theirs (pickBookingPhoto).
+      // Decoration only, so a failed read just means no photo, never no email.
+      booking.service_id
+        ? supabase
+          .from('service_images')
+          .select('url, sort_order')
+          .eq('service_id', booking.service_id)
+          .limit(10)
+        : Promise.resolve({ data: [], error: null }),
       // Whether they'll get the day-before reminder: it only goes to clients
       // with reminders on (process_client_appointment_reminders).
       supabase.from('users').select('reminder_enabled').eq('id', booking.user_id).maybeSingle(),
@@ -154,7 +155,7 @@ serveWithReporting('send-booking-confirmation', async (req) => {
     if (venueError) throw venueError;
 
     if (photosError) reportError('booking email photo read failed', photosError.message);
-    const photoUrl = pickBookingPhoto(photos ?? [], booking.service_id);
+    const photoUrl = pickBookingPhoto(photos ?? []);
 
     const isMobile = provider?.business_type === 'mobile';
     const releasedAddress: string | null =
