@@ -110,7 +110,8 @@ describe("what a named provider offers", () => {
   });
 });
 
-describe.each(["client", "provider"] as const)("public menus in %s Becca", hat => {
+describe("public menus in Client Becca", () => {
+  const hat = "client";
   it("asks for an unknown name again and accepts the correction", async () => {
     const first = await converse({ hat, bookings: [], message: "what does lola studio do" });
     const missed = await converse({ hat, bookings: [], conversation: first.context, message: "whcat does le lasheresss do o." });
@@ -124,14 +125,23 @@ describe.each(["client", "provider"] as const)("public menus in %s Becca", hat =
     const { message } = await converse({ hat, bookings: [], message: "whcat does reeslashesss do o." });
     expect(message.content).toContain("Reeslashess");
     expect(message.answer?.card?.rows?.[1]?.title).toBe("Hybrid Set");
-    if (hat === "provider") expect(JSON.stringify(message)).not.toContain("ProviderProfile");
   });
 });
 
-it("keeps public menus read-only for a link-only provider", async () => {
+it.each([false, true])("directs marketplace questions to Client Becca before lookup (link-only %s)", async linkOnly => {
+  mockSearchProviders.mockClear();
   const { message } = await converse({
-    hat: "provider", linkOnly: true, bookings: [], message: "what does lola studio do?",
+    hat: "provider", linkOnly, bookings: [], message: "whcat does le lasheresss do o.",
   });
-  expect(message.answer?.card?.rows?.[0]?.title).toBe("Classic Set");
-  expect(JSON.stringify(message)).not.toContain("ProviderProfile");
+  expect(message.content).toContain("Client Becca");
+  expect(message.suggestions?.[0]?.data?.screen).toBe("account");
+  expect(mockSearchProviders).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["provider", "show my saved providers", "Client Becca"],
+  ["client", "how much do I charge", "Provider Becca"],
+] as const)("guides %s users to the other mode for %s", async (hat, message, destination) => {
+  const reply = await converse({ hat, bookings: [], message });
+  expect(reply.message.content).toContain(destination);
 });

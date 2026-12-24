@@ -118,7 +118,7 @@ Curated: [[Booking Flow]] · **604 files**
 - `src/screens/client/BookingsScreen.tsx` _(430)_
 - `src/types/supabase.ts` _(317)_
 - `supabase/RUN_ALL_NOTIFICATION_FIXES.sql` _(303)_
-- `src/services/becca/capabilities/provider.ts` _(262)_
+- `src/services/becca/capabilities/provider.ts` _(261)_
 - `src/screens/provider/ProviderHomeScreen.tsx` _(252)_
 - `src/services/database/bookings.ts` _(234)_
 - `src/screens/provider/ProviderBookingHistoryScreen.tsx` _(197)_
@@ -127,7 +127,7 @@ Curated: [[Booking Flow]] · **604 files**
 - `src/services/database/edgeFunctions.ts` _(179)_
 - `supabase/fix_reschedule_flow_completion.sql` _(179)_
 - `supabase/notification_recipient_role.sql` _(178)_
-- `src/services/becca/engine.ts` _(154)_
+- `src/services/becca/engine.ts` _(155)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(153)_
 - `src/screens/shared/NotificationsScreen.tsx` _(143)_
 - `src/services/AvailabilityService.ts` _(142)_
@@ -314,7 +314,7 @@ Curated: [[Contexts]] · **302 files**
 ## Becca / AI
 Curated: [[Services]] · **111 files**
 - `src/screens/shared/BeccaScreen.tsx` _(150)_
-- `src/services/becca/engine.ts` _(68)_
+- `src/services/becca/engine.ts` _(72)_
 - `src/i18n/catalogs/en/shared.ts` _(60)_
 - `src/i18n/catalogs/fr/shared.ts` _(59)_
 - `src/services/becca/capabilities/client.ts` _(59)_

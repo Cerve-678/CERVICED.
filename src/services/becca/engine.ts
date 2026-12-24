@@ -517,6 +517,9 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
   // Keep contact details out of discovery queries and AI interpretation.
   const contactRequest = hat === "provider" && isContactRequest(message, conversation?.lastCapabilityId);
   const ask = contactRequest ? "add a client" : normalizeAsk(searchMessage);
+  const menuName = /\bwhat (?:services? |treatments? )?(?:does|do) .+? (?:do|offer|have)\b/i.test(ask)
+    ? nameInAsk(ask) : undefined;
+  if (hat === "provider" && menuName) return modeGuidance(hat);
   // Answers to "Which provider do you mean?" are short; see SHORT_ANSWER_WORDS.
   const shortReply = ask.trim().split(/\s+/).length <= SHORT_ANSWER_WORDS;
 
@@ -562,15 +565,10 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
 
   // A new business name must never inherit the last menu or default to
   // the only upcoming booking. Keep the question open for a corrected name.
-  const menuName = /\bwhat (?:services? |treatments? )?(?:does|do) .+? (?:do|offer|have)\b/i.test(ask)
-    ? nameInAsk(ask) : undefined;
-  const menuReply = shortReply && ["discover.provider_services", "pv.public_menu"].includes(
-    conversation?.awaiting?.capabilityId ?? "",
-  );
+  const menuReply = shortReply && conversation?.awaiting?.capabilityId === "discover.provider_services";
   const menuQuestion = !!menuName || menuReply;
   const menuKind = entities.listing ? "listing" : "provider";
-  const menuId = hat === "provider" ? "pv.public_menu"
-    : menuKind === "listing" ? "discover.listing" : "discover.provider_services";
+  const menuId = menuKind === "listing" ? "discover.listing" : "discover.provider_services";
   if (menuName && !entities.provider && !entities.listing && !entities.ambiguous?.length &&
       !entities.service && !entities.booking) {
     setLastContext(hat, { hat, entities: {}, awaiting: { capabilityId: menuId, kind: "provider", entities: {} } });
@@ -781,6 +779,7 @@ export async function respond(input: EngineInput): Promise<ChatMessage> {
     }
   }
   if (missing) {
+    if (understanding.confidence !== "high" && matchesOtherMode(ask, hat, understanding.score)) return modeGuidance(hat);
     if (isAskableKind(missing.kind)) {
       holdQuestion(hat, { capabilityId: capability.id, kind: missing.kind, entities: settled(entities) });
     }
@@ -1504,6 +1503,29 @@ function buildAmbiguityReply(
   );
 }
 
+// Match only the words. Never run the other mode's tools or pass it context.
+// The other mode has to read the ask better than this one does: a client's
+// "what's the cancellation policy" is about their booking, even though it
+// also reads as a provider's own policies.
+function matchesOtherMode(ask: string, hat: BeccaHat, ownScore = 0): boolean {
+  const other = understand(ask, {}, hat === "client" ? "provider" : "client");
+  return other.confidence === "high" && !!other.capabilityId &&
+    other.score > ownScore &&
+    other.score > (other.alternatives[0]?.score ?? 0);
+}
+
+function modeGuidance(hat: BeccaHat): ChatMessage {
+  const toClient = hat === "provider";
+  return message_({
+    content: toClient
+      ? "Client Becca can help with that. Go to Profile → For Clients, switch to Client Mode and ask there."
+      : "Provider Becca can help with that. Go to Profile → For Professionals and switch to Provider Mode if you’ve set up a business.",
+    suggestions: [toClient
+      ? navChip("client-mode", "Open Profile", "account")
+      : navChip("provider-mode", "Open Profile", "Profile", { profileScreen: "ProfileMain" })],
+  }, hat, { exactSuggestions: true });
+}
+
 /**
  * The honest fallback.
  *
@@ -1513,6 +1535,8 @@ function buildAmbiguityReply(
  * when nothing scored at all.
  */
 function buildFallback(u: Understanding, hat: BeccaHat): ChatMessage {
+  if (matchesOtherMode(u.rawMessage, hat)) return modeGuidance(hat);
+
   const linkOnly = isLinkOnlyTurn(hat);
   const all = capabilitiesFor(hat).filter((c) => fitsSetup(c, linkOnly));
 
