@@ -17,6 +17,7 @@ describe('the Branding walk-through', () => {
   it('names all four parts of Branding as the tabs are labelled', () => {
     const parts = BRANDING_TOUR_STEPS.find(s => s.key === 'parts')!;
     for (const label of ['Colours', 'Layout', 'Name', 'Custom']) expect(parts.body).toContain(label);
+    expect(parts.body).toContain('moving background');
   });
 
   it('points at the logo on the dashboard for the page working as clients get it, and says when it opens', () => {
