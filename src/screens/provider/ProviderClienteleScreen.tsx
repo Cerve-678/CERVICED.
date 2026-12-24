@@ -51,6 +51,7 @@ import SlidingTabs from '../../components/SlidingTabs';
 import { toUserMessage, toUserMessageAllowingDbGuard } from '../../utils/userFacingError';
 import { reportError } from '../../utils/logger';
 import { ClientBeautyProfileDetails } from '../../features/beauty-profile/ClientBeautyProfileDetails';
+import { firstNameOf } from '../../features/bookings/waitlist';
 import { useSystemBottomInset } from '../../utils/bottomSafeGap';
 import { interestedRecipientIds } from '../../features/providers/announcementAudience';
 import { readableSheet } from '../../constants/readableWidth';
@@ -300,6 +301,7 @@ function ClientSheet({ member, onClose, P, isDark, loyaltyArtist }: {
             ) : (
               <ClientBeautyProfileDetails
                 profile={profile.value}
+                clientFirstName={firstNameOf(member?.customer_name)}
                 text={P.text}
                 sub={P.sub}
                 surface={P.surface}

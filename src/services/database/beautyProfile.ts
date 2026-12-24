@@ -51,6 +51,11 @@ export interface ClientBeautyProfile {
   allergies: string[];
   medicalNotes: string | null;
   photographyConsent: boolean;
+  // Your appointment, your way: returned whatever the booked category.
+  appointmentListening: string[];
+  appointmentDrink: string[];
+  appointmentSnack: string[];
+  appointmentChat: string | null;
 }
 
 /** The profile columns both RPCs return. Every field the booked service
@@ -93,6 +98,11 @@ interface BeautyProfileFields {
   allergies: string[] | null;
   medical_notes: string | null;
   photography_consent: boolean | null;
+  /** Added 2026-12-24 (20261224160000). */
+  appointment_listening: string[] | null;
+  appointment_drink: string[] | null;
+  appointment_snack: string[] | null;
+  appointment_chat: string | null;
 }
 
 /** One row of get_client_beauty_profile_for_booking. */
@@ -142,6 +152,10 @@ function toClientBeautyProfile(d: BeautyProfileFields): ClientBeautyProfile {
     allergies: d.allergies ?? [],
     medicalNotes: d.medical_notes ?? null,
     photographyConsent: d.photography_consent ?? false,
+    appointmentListening: d.appointment_listening ?? [],
+    appointmentDrink: d.appointment_drink ?? [],
+    appointmentSnack: d.appointment_snack ?? [],
+    appointmentChat: d.appointment_chat ?? null,
   };
 }
 

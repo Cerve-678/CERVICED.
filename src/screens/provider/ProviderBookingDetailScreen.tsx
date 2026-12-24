@@ -1947,6 +1947,7 @@ export default function ProviderBookingDetailScreen({ route, navigation }: Props
                       {profileExpanded && (
                         <ClientBeautyProfileDetails
                           profile={clientProfile}
+                          clientFirstName={firstNameOf(booking.customerName)}
                           text={P.text}
                           sub={P.sub}
                           surface={P.surface}

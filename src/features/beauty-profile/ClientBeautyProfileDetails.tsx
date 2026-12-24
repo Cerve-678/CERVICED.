@@ -14,8 +14,10 @@ const ALERT = '#FF9500';
 const DANGER = '#FF3B30';
 const GREEN = '#34C759';
 
-export function ClientBeautyProfileDetails({ profile, text, sub, surface, divider, isDark }: {
+export function ClientBeautyProfileDetails({ profile, clientFirstName, text, sub, surface, divider, isDark }: {
   profile: ClientBeautyProfile;
+  /** Names the "Before … arrives" heading; without it, "Before they arrive". */
+  clientFirstName?: string | null;
   text: string;
   sub: string;
   /** Chip background for plain (non-alert) chips. */
@@ -64,6 +66,9 @@ export function ClientBeautyProfileDetails({ profile, text, sub, surface, divide
     || p.browStyle.length > 0 || p.browCondition.length > 0;
   const hasMakeup = !!p.faceShape || !!p.eyeColour || p.blushStyle.length > 0 || p.makeupCoverage.length > 0 || p.makeupFinish.length > 0 || p.makeupEyes.length > 0 || p.makeupLips.length > 0;
   const hasAlerts = p.allergies.length > 0 || !!p.medicalNotes;
+  const hasAppointmentWay = p.appointmentListening.length > 0 || p.appointmentDrink.length > 0
+    || p.appointmentSnack.length > 0 || !!p.appointmentChat;
+  const firstName = clientFirstName?.trim();
 
   return (
     <>
@@ -76,6 +81,13 @@ export function ClientBeautyProfileDetails({ profile, text, sub, surface, divide
           <Text style={[st.rowValue, { color: text, flex: 1, textAlign: 'left', marginLeft: 8 }]}>{p.medicalNotes}</Text>
         </View>
       ) : null}
+
+      {/* ── YOUR APPOINTMENT, YOUR WAY (after the alerts, so allergies sit above any snack) ── */}
+      {hasAppointmentWay && catLabel(firstName ? `Before ${firstName} arrives` : 'Before they arrive')}
+      {pick('On', p.appointmentListening)}
+      {pick('Drink', p.appointmentDrink)}
+      {pick('Snack', p.appointmentSnack)}
+      {p.appointmentChat ? row('Chat', p.appointmentChat) : null}
 
       {hasSkin && (
         <>
