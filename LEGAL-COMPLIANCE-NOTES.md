@@ -1282,10 +1282,12 @@ Open points to raise, not resolved (cerviced-legal-flagger, 2026-12-20):
   freely refusable without losing the booking.
 - The tick (owner-approved 2026-12-20) reads: "I agree to share these
   answers, including anything about my health, with {provider} so they can
-  decide whether they can do this treatment. CERVICED keeps them with my
-  booking, or deletes them if I don't book." A "Privacy Policy" link under it
-  opens cerviced.co/legal#privacy, but that page doesn't yet mention these
-  answers. It doesn't name CERVICED's hosting, and gives no retention period.
+  decide whether they can do this treatment." Its second sentence, "CERVICED
+  keeps them with my booking, or deletes them if I don't book.", was taken out
+  at the owner's request on 2026-12-24, so the tick no longer says what happens
+  to the answers. A "Privacy Policy" link under it opens
+  cerviced.co/legal#privacy, but that page doesn't yet mention these answers.
+  It doesn't name CERVICED's hosting, and gives no retention period.
 - Clients can't withdraw consent or delete answers once booked (as section
   32). Owner's call 2026-12-20: leave it; a client who asks is handled by
   email, by hand.

@@ -449,7 +449,7 @@ export const clientBooking = {
   "clientBooking.askFirst.cantContinue": "You can't book this one",
   "clientBooking.askFirst.tickFirst": "Tick the box to continue",
   "clientBooking.askFirst.answerFirst": "Answer the questions first",
-  "clientBooking.askFirst.consent": "I agree to share these answers, including anything about my health, with {provider} so they can decide whether they can do this treatment. CERVICED keeps them with my booking, or deletes them if I don't book.",
+  "clientBooking.askFirst.consent": "I agree to share these answers, including anything about my health, with {provider} so they can decide whether they can do this treatment.",
   "clientBooking.askFirst.privacy": "Privacy Policy",
 //@@NEXT
   'clientBooking.sheet.descriptionA11y': '{service}, {price}. Service description',
