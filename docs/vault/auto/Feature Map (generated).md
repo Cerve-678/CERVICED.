@@ -74,7 +74,7 @@ Curated: [[Availability & Slots]] · **346 files**
 - … +316 more
 
 ## Payments
-Curated: [[Payments]] · **307 files**
+Curated: [[Payments]] · **308 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,14 +105,14 @@ Curated: [[Payments]] · **307 files**
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/constants/pageStyles.ts` _(52)_
-- … +277 more
+- … +278 more
 
 ## Booking flow
 Curated: [[Booking Flow]] · **605 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
-- `src/screens/client/CartScreen.tsx` _(584)_
+- `src/screens/client/CartScreen.tsx` _(587)_
 - `src/contexts/BookingContext.tsx` _(541)_
 - `src/screens/client/BookingDetailScreen.tsx` _(538)_
 - `src/screens/client/BookingsScreen.tsx` _(430)_
@@ -347,17 +347,17 @@ Curated: [[Services]] · **111 files**
 
 ## Cart & checkout
 Curated: [[Payments]] · **153 files**
-- `src/screens/client/CartScreen.tsx` _(592)_
-- `src/i18n/catalogs/en/cart.ts` _(292)_
-- `src/i18n/catalogs/pl/cart.ts` _(258)_
-- `src/i18n/catalogs/de/cart.ts` _(250)_
-- `src/i18n/catalogs/es/cart.ts` _(250)_
-- `src/i18n/catalogs/fr/cart.ts` _(250)_
+- `src/screens/client/CartScreen.tsx` _(593)_
+- `src/i18n/catalogs/en/cart.ts` _(293)_
+- `src/i18n/catalogs/pl/cart.ts` _(259)_
+- `src/i18n/catalogs/de/cart.ts` _(251)_
+- `src/i18n/catalogs/es/cart.ts` _(251)_
+- `src/i18n/catalogs/fr/cart.ts` _(251)_
 - `src/features/cart/StripePaymentSheet.tsx` _(123)_
 - `src/web/WebPaymentStep.tsx` _(97)_
 - `src/screens/client/ProviderProfileScreen.tsx` _(65)_
 - `src/services/database/services.ts` _(62)_
-- `src/features/cart/presentation.ts` _(50)_
+- `src/features/cart/presentation.ts` _(51)_
 - `src/types/supabase.ts` _(44)_
 - `src/services/database/edgeFunctions.ts` _(43)_
 - `src/features/bookings/BookingSheet.tsx` _(42)_

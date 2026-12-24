@@ -13,6 +13,7 @@ export const cart: AreaCatalog<typeof en> = {
   "cart.payment.priceChangedLoyaltyMissing": "Votre récompense de fidélité ne s'applique pas à cette réservation. Vous paierez {now}, et non {was}.",
   "cart.issue.loyaltyCoversAll": "Votre récompense de fidélité couvre tout, il n'y a donc rien à payer par carte. Demandez à votre artiste d'ajouter la réservation pour vous.",
   "cart.issue.answerQuestions": "Cette artiste pose quelques questions avant la réservation. Touchez Modifier pour y répondre.",
+  "cart.issue.cantGoAhead": "Avec vos réponses, cette réservation ne peut pas avoir lieu. Si vous avez touché la mauvaise réponse, touchez Modifier pour la changer.",
   "cart.checkout.nothingToPayTitle": "Rien à payer par carte",
   "cart.depositDueNow": "Acompte à payer maintenant",
   "cart.bookAll": "Tout réserver • {amount}",

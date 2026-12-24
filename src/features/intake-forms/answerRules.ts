@@ -171,6 +171,39 @@ export function formsForService<T extends Pick<BeforeBookingForm, 'providerId' |
     f.providerId === providerId && (f.serviceNames.length === 0 || f.serviceNames.includes(serviceName)));
 }
 
+/** Each cart line's answers read against the artist's questions as they are
+ *  now, so the cart can say what's wrong when Continue is pressed rather than
+ *  the payment being refused later. 'missing': the questions need answering
+ *  (again): the answers were never given, were lost when the app was reopened
+ *  (they're never saved to the phone), or the artist has changed the questions
+ *  since. 'stop': an answer means the booking can't go ahead. A line with no
+ *  provider id is left to checkout's own "incomplete" check. */
+export function cartQuestionProblems(
+  lines: readonly {
+    id: string;
+    providerId?: string | undefined;
+    serviceName: string;
+    beforeBooking?: BeforeBookingResult | undefined;
+  }[],
+  forms: readonly BeforeBookingForm[],
+): Map<string, 'missing' | 'stop'> {
+  const problems = new Map<string, 'missing' | 'stop'>();
+  for (const line of lines) {
+    if (!line.providerId) continue;
+    const covering = formsForService(forms, line.providerId, line.serviceName);
+    if (covering.length === 0) continue;
+    // No answers at all also means no consent tick, which the server needs.
+    if (!line.beforeBooking) {
+      problems.set(line.id, 'missing');
+      continue;
+    }
+    const reads = covering.map(f => readBeforeBookingAnswers(f.questions, line.beforeBooking?.answers[f.id] ?? {}));
+    if (reads.some(r => r.kind === 'stop')) problems.set(line.id, 'stop');
+    else if (reads.some(r => r.kind === 'missing')) problems.set(line.id, 'missing');
+  }
+  return problems;
+}
+
 /** The client's answers for one booking: form id → question id → answer. */
 export type BeforeBookingAnswers = Record<string, Record<string, string>>;
 

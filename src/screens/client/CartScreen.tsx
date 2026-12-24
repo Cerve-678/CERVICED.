@@ -39,6 +39,7 @@ import {
   validatePromoCode,
   getServiceSafetyFlags,
   prepareCheckout, cancelCheckout, saveBeforeBookingAnswers, getMyLastClientAddress, getMyEarlierCheckoutPayments,
+  getBeforeBookingForms,
   listSavedCards, getMyLoyaltyCards, type CheckoutHoldPlan } from '../../services/databaseService';
 import type { NextLoyaltyReward } from '../../types/loyalty';
 import { loyaltyDiscountsForCart, loyaltyPriceChangeReason, type PriceChangeReason } from '../../features/loyalty/loyaltyCheckout';
@@ -67,7 +68,7 @@ import { logger } from '../../utils/logger';
 import { formatDurationMinutes, formatLongDateNoYear, formatShortDayDate, formatTime12 } from '../../utils/dateUtils';
 import { newestAddedItem } from '../../utils/newestAddedItem';
 import { resolveDepositMode } from '../../utils/depositPolicy';
-import { beforeBookingEntries, pregnancyFlagStillShown } from '../../features/intake-forms/answerRules';
+import { beforeBookingEntries, cartQuestionProblems, pregnancyFlagStillShown } from '../../features/intake-forms/answerRules';
 import { CART_ISSUE, describeReserveFailure, durationToMinutes, findCartItemIssues, formatTimeSpan, to24hMinutes } from '../../features/cart/presentation';
 import { getCartAddOnsSummary, getCartItemFullPrice, toDepositPolicy, resolveDepositPolicyArg, priceChangedFrom, pricedCheckoutItems, checkoutTotalsFrom, type EffectiveCartItem } from '../../features/cart/pricing';
 import { calculatePlatformFee } from '../../features/cart/platformFee';
@@ -2643,6 +2644,32 @@ const CartScreen: React.FC<CartScreenProps<'CartMain'>> = ({ navigation }) => {
         tr(hasOwnBusiness ? 'cart.checkout.ownBusiness' : 'cart.checkout.scheduleRequired'),
       );
       return;
+    }
+
+    // The artist's questions before booking, read against the answers each
+    // line carries, so a line whose answers are gone (the app was reopened:
+    // they're never saved to the phone), out of date, or mean it can't go
+    // ahead is flagged now, on Continue, not refused once they go to pay.
+    // A failed read lets it through: save_before_booking_answers still
+    // refuses at checkout, so nothing is booked without the answers.
+    const questionProviderIds = items.flatMap(item => (item.providerId ? [item.providerId] : []));
+    if (questionProviderIds.length > 0) {
+      let questionProblems = new Map<string, 'missing' | 'stop'>();
+      try {
+        questionProblems = cartQuestionProblems(items, await getBeforeBookingForms(questionProviderIds));
+      } catch (questionsError) {
+        logger.warn('[CartScreen] before-booking questions not checked at Continue', questionsError);
+      }
+      if (questionProblems.size > 0) {
+        const anyStop = [...questionProblems.values()].includes('stop');
+        setItemIssues(new Map([...questionProblems].map(([id, problem]) =>
+          [id, problem === 'stop' ? CART_ISSUE.cantGoAhead : CART_ISSUE.answerQuestions] as const)));
+        showAlert(
+          tr(anyStop ? 'clientBooking.askFirst.stopTitle' : 'clientBooking.askFirst.title'),
+          anyStop ? CART_ISSUE.cantGoAhead : CART_ISSUE.answerQuestions,
+        );
+        return;
+      }
     }
 
     // Catch scheduling conflicts — two cart items for the same provider that
