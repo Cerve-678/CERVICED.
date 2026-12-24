@@ -28,7 +28,7 @@ import { useSheetTop } from '../../features/providers/page/useSheetTop';
 import { buildProviderPagePalette } from '../../features/providers/page/providerPagePalette';
 import { normalizeSectionOrder } from '../../features/providers/page/sectionOrder';
 import { normalizeSectionTitles } from '../../features/providers/page/sectionTitles';
-import { SAMPLE_OPENING_HOURS, SAMPLE_REVIEWS, samplePageProvider } from './samplePageProvider';
+import { SAMPLE_OPENING_HOURS, SAMPLE_PHOTO_PICKS, SAMPLE_PORTRAIT, SAMPLE_REVIEWS, SAMPLE_WORK_PHOTOS, samplePageProvider } from './samplePageProvider';
 
 /** The page is drawn at phone width, as the app draws it. */
 const PAGE_WIDTH = 430;
@@ -55,6 +55,8 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
   // ?bare=1: the page alone, without the row of styles above it (the
   // thumbnails page shows each style's page this way, in a frame).
   const bare = params?.get('bare') === '1';
+  // ?photos=1: a photo of them, numbered work photos and picks for the spots.
+  const photos = params?.get('photos') === '1';
   const motionKey: HeroMotion | null = HERO_MOTIONS.some(m => m.key === motionParam) ? motionParam as HeroMotion : null;
   const provider = useMemo(() => {
     const sample = samplePageProvider(pageStyleKey);
@@ -70,8 +72,9 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
         ? { profileTheme: encodeThemeKey('app', undefined, undefined, undefined, 'custom', undefined, customParam ? parseCustomChoices(customParam) : { ...DEFAULT_CUSTOM_CHOICES, top: topParam as CustomChoices['top'] }, undefined, undefined, undefined, caseParam as NameCase | null) }
         : {}),
       ...(nameParam ? { displayName: nameParam } : {}),
+      ...(photos ? { portraitUrl: SAMPLE_PORTRAIT, pagePhotoPicks: SAMPLE_PHOTO_PICKS } : {}),
     };
-  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam, caseParam]);
+  }, [pageStyleKey, orderParam, fontParam, nameParam, topParam, customParam, titlesParam, caseParam, photos]);
   const motion = motionKey ?? parseThemeKey(provider.profileTheme).motion;
   const palette = useMemo(() => buildProviderPagePalette(provider), [provider]);
   const heroColours = provider.hasCustomGradient ? provider.gradient : [palette.baseTheme.hero, palette.baseTheme.bg];
@@ -220,7 +223,7 @@ export function PageStylePreview({ styleKey }: { styleKey: string | null }) {
               reviewsLoading={false}
               openingHours={SAMPLE_OPENING_HOURS}
               openingHoursLoading={false}
-              workPortfolio={[]}
+              workPortfolio={photos ? SAMPLE_WORK_PHOTOS : []}
               venuePortfolio={[]}
               portfolioLoading={false}
               policyPages={[]}

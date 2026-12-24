@@ -1374,6 +1374,7 @@ export default function BrandingScreen({ navigation }: any) {
               photoUris={previewPhotoUris}
               photoFrames={previewPhotoFrames}
               portfolio={portfolioItems}
+              photoPicks={pagePhotoPicks}
               content={previewContent}
               policyPages={previewPolicyPages}
               policyEdges={previewPolicyEdges}

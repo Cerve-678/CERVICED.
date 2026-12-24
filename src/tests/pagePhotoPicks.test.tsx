@@ -14,7 +14,9 @@ import { BrandingPreviewFrame } from '../features/providers/BrandingPreviewFrame
 import {
   PAGE_PHOTO_SPOTS,
   PAGE_PHOTO_SPOT_MAX,
+  glazeCategoryStandIn,
   normalizePagePhotoPicks,
+  pageSpotPhotoSet,
   pagePhotoSpots,
   pickedSpotPhotos,
   spotPhotos,
@@ -136,6 +138,32 @@ describe('the Preview drawer', () => {
   });
 });
 
+describe('pageSpotPhotoSet', () => {
+  it('fills every spot from the first two work photos with nothing picked', () => {
+    const set = pageSpotPhotoSet(items, null);
+    expect(set.tagMe).toEqual(['a.jpg', 'b.jpg']);
+    expect(set.about).toEqual(['a.jpg', 'b.jpg']);
+    expect(set.policies).toBe('b.jpg');
+    expect(set.menu).toEqual(['b.jpg', 'c.jpg']);
+    expect(set.glazeTagMe).toBe('a.jpg');
+  });
+
+  it('puts each spot\'s picks first', () => {
+    const set = pageSpotPhotoSet(items, { tagMe: [C], about: [C, B], policies: [A], menu: [C] });
+    expect(set.tagMe).toEqual(['c.jpg', 'a.jpg']);
+    expect(set.about).toEqual(['c.jpg', 'b.jpg']);
+    expect(set.policies).toBe('a.jpg');
+    expect(set.menu).toEqual(['c.jpg', 'b.jpg']);
+    expect(set.glazeTagMe).toBe('c.jpg');
+  });
+
+  it('gives a Glaze category with no photo a picked one, or else one of their work', () => {
+    expect(glazeCategoryStandIn(pageSpotPhotoSet(items, { menu: [B] }), 2)).toBe('b.jpg');
+    expect(glazeCategoryStandIn(pageSpotPhotoSet(items, null), 0)).toBe('a.jpg');
+    expect(glazeCategoryStandIn(pageSpotPhotoSet([], null), 0)).toBeNull();
+  });
+});
+
 describe('picks are saved and read everywhere the page draws', () => {
   const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8');
 
@@ -155,6 +183,19 @@ describe('picks are saved and read everywhere the page draws', () => {
     expect(sheet).toContain('uri={policiesPhoto}');
     expect(sheet).toContain('photoUris={glazeMenuPhotos}');
     expect(sheet).toContain('photoUri={glazeTagMePhoto}');
+  });
+
+  it('shows in Branding\'s Preview as they will on the page (owner, 2026-12-24)', () => {
+    expect(read('screens/provider/BrandingScreen.tsx')).toContain('photoPicks={pagePhotoPicks}');
+    const sheet = read('features/providers/page/ProviderPageSheet.tsx');
+    const preview = read('features/providers/ProfileStylePreview.tsx');
+    // One rule for both, so the two can't pick differently.
+    expect(sheet).toContain('pageSpotPhotoSet(workPortfolio, provider.pagePhotoPicks)');
+    expect(preview).toContain('pageSpotPhotoSet(');
+    expect(preview).toContain('aboutPhotos={spotSet.about}');
+    expect(preview).toContain('uri={spotSet.policies}');
+    expect(preview).toContain('photoUris={spotSet.menu}');
+    expect(preview).toContain('photoUri={spotSet.glazeTagMe}');
   });
 
   it('keeps the database to the same spots and the same limits', () => {

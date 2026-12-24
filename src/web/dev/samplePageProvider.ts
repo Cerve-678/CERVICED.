@@ -9,7 +9,7 @@ import type { ProviderReviewItem } from '../../features/providers/reviewPresenta
 import type { WeeklyOpeningHoursDay } from '../../services/AvailabilityService';
 import type { PageStyleKey } from '../../constants/pageStyles';
 import { DEFAULT_CARD_SHAPE, DEFAULT_HERO_FINISH, encodeThemeKey } from '../../constants/providerThemes';
-import type { ProviderWithServices } from '../../types/database';
+import type { DbPortfolioItem, ProviderWithServices } from '../../types/database';
 
 function service(id: string, type: string, category: string, name: string, price: number, minutes: number, description: string) {
   return {
@@ -75,3 +75,41 @@ export const SAMPLE_OPENING_HOURS: WeeklyOpeningHoursDay[] = [
   OPEN(6, 'Saturday', '9:00am - 4:00pm'),
   CLOSED(0, 'Sunday'),
 ];
+
+/** A numbered square of colour standing in for a photo, so the dev pages
+ *  show which photo lands in which spot. */
+function standInPhoto(label: string, colour: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="${colour}"/><text x="300" y="470" font-family="Helvetica" font-size="260" font-weight="700" fill="#FFFFFF" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+const STAND_IN_COLOURS = ['#7A4E3B', '#3B5A7A', '#5B7A3B', '#7A3B6A', '#3B7A72', '#7A6A3B', '#4A3B7A', '#7A3B3B'];
+
+/** ?photos=1: their photo of themselves, eight numbered work photos, and
+ *  picks that skip the first two (which fill every spot left unpicked), so a
+ *  spot showing its pick is plain to see: About 5 and 6, policies 8, Tag me
+ *  7, Glaze's menu 4. */
+export const SAMPLE_PORTRAIT = standInPhoto('ME', '#9A6B5B');
+export const SAMPLE_WORK_PHOTOS: DbPortfolioItem[] = STAND_IN_COLOURS.map((colour, index) => ({
+  id: `00000000-0000-4000-8000-00000000000${index + 1}`,
+  provider_id: '00000000-0000-0000-0000-000000000000',
+  service_id: null,
+  image_url: standInPhoto(String(index + 1), colour),
+  caption: null,
+  category: null,
+  tags: null,
+  price: null,
+  aspect_ratio: 0.75,
+  is_featured: false,
+  hero_frame: null,
+  created_at: '2026-12-01T00:00:00Z',
+  vibe_tags: null,
+  occasion_tags: null,
+  trend_names: null,
+}) as DbPortfolioItem);
+export const SAMPLE_PHOTO_PICKS = {
+  about: [SAMPLE_WORK_PHOTOS[4]!.id, SAMPLE_WORK_PHOTOS[5]!.id],
+  policies: [SAMPLE_WORK_PHOTOS[7]!.id],
+  tagMe: [SAMPLE_WORK_PHOTOS[6]!.id],
+  menu: [SAMPLE_WORK_PHOTOS[3]!.id],
+};

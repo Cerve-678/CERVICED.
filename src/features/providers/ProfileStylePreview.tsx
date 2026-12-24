@@ -112,7 +112,9 @@ import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
 import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
-import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazePanel, GlazeTabs, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
+import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeMenuCard, GlazePanel, GlazeTabs, GlazeTagMe, GlazeTitle, glazeColours, type GlazeCategory } from "./heroes/GlazeHero";
+import { AfterDarkBackdrop, afterDarkColours } from "./heroes/AfterDarkHero";
+import { glazeCategoryStandIn, pageSpotPhotoSet, type PagePhotoPicks } from "./page/pagePhotoPicks";
 import { reelColours } from "./heroes/ReelHero";
 import { nameLines } from "./heroes/nameLines";
 import { afterglowColours } from "./heroes/AfterglowHero";
@@ -204,6 +206,10 @@ export interface ProfileStylePreviewProps {
    *  on the public profile: there is no Portfolio section. Omit this prop to
    *  show sample photo shapes while browsing a style in isolation. */
   portfolio?: readonly DbPortfolioItem[] | undefined;
+  /** Branding → Options: the photos picked for the spots further down the
+   *  page (Tag me, the About, the policies, the menu), so the Preview shows
+   *  what the page will. Null fills them as the page does with none picked. */
+  photoPicks?: PagePhotoPicks | null;
   /** More of the page after Reviews, before the portfolio (Info Reg adds Contact). */
   children?: React.ReactNode;
   /** After the portfolio (Info Reg adds Venue). */
@@ -301,6 +307,7 @@ export function ProfileStylePreview({
   rating,
   full = false,
   portfolio,
+  photoPicks = null,
   children,
   afterPortfolio,
   pinnedBarBottom = 40,
@@ -419,8 +426,14 @@ export function ProfileStylePreview({
   const classicCombined = isClassicCombined(pageStyle);
   // The sign-off on a banded style is the last band, as on the page.
   const signOffPalette = pourPalette(palette, "disclaimer");
-  // Two of their photos for the thank-yous and tag-me parts.
-  const selfiePhotos = useMemo(() => (photoUris ?? []).slice(0, 2), [photoUris]);
+  // The photos in the spots further down the page, picked as the page picks
+  // them (page/pagePhotoPicks). A style browsed on its own, with no
+  // portfolio, uses the top's photos instead.
+  const spotSet = useMemo(
+    () => pageSpotPhotoSet(portfolio ?? (photoUris ?? []).map((uri, index) => ({ id: `top-${index}`, image_url: uri })), photoPicks),
+    [portfolio, photoUris, photoPicks],
+  );
+  const selfiePhotos = spotSet.tagMe;
   const previewHandle = instagramHandle(details?.instagram ?? "");
   // Maison's pale boxes: where they're based and the days they're open.
   const maisonFactList = useMemo(
@@ -637,6 +650,23 @@ export function ProfileStylePreview({
   const tonal = pageStyle.tonalPage && isSolidHex(accent) && isSolidHex(OP.bg) ? tonalColours(accent, OP.bg, byRole ? OP.card : null) : null;
   // Glaze: every part on a soft card in a blush of their colour, as on the profile.
   const glaze = pageStyle.glazePage && isSolidHex(accent) && isSolidHex(OP.bg) ? glazeColours(accent, OP.bg) : null;
+  // Glaze's menu card beside the phone: each category, from its lowest
+  // price, with a photo of its own or one picked for beside the menu.
+  const glazeCategories = useMemo<GlazeCategory[]>(() => {
+    if (!pageStyle.glazePage) return [];
+    return (content?.categories ?? [])
+      .map((name, index) => {
+        const list = content?.servicesByCategory?.[name] ?? (index === 0 ? content?.services ?? [] : []);
+        return { name, list };
+      })
+      .filter(({ list }) => list.length > 0)
+      .map(({ name, list }, index) => ({
+        name,
+        from: tr("discover.page.glazeFrom", { price: Math.min(...list.map(service => service.price)) }),
+        count: list.length,
+        uri: list.map(service => service.imageUri).find((uri): uri is string => !!uri) ?? glazeCategoryStandIn(spotSet, index),
+      }));
+  }, [pageStyle.glazePage, content?.categories, content?.servicesByCategory, content?.services, spotSet]);
   // Glaze's menu (its tabs, product cards and panel): on Glaze, and on a
   // Custom page with its Product Cards, in the profile's colours for them.
   const glazeMenu = glaze ?? (pageStyle.serviceLayout === "glazeRail"
@@ -709,6 +739,8 @@ export function ProfileStylePreview({
                               <Text style={[styles.glazeAbout, { color: glaze.ink }]} numberOfLines={full ? undefined : 5}>{about}</Text>
                             ) : lines(glaze.faint, [100, 92, 64])}
                           </GlazeAbout>
+                          {/* The menu card, and the phone with the photos picked for beside it. */}
+                          <GlazeMenuCard categories={glazeCategories} photoUris={spotSet.menu} colours={glaze} />
                         </View>
                       ))
                     ) : tonal ? (
@@ -741,7 +773,7 @@ export function ProfileStylePreview({
                           pageBg={OP.bg}
                           aboutPalette={aboutPalette}
                           bodyFont={bodyFont}
-                          aboutPhotos={(photoUris ?? []).slice(0, 2)}
+                          aboutPhotos={spotSet.about}
                           instagram={details?.instagram ?? ""}
                           onMessage={noop}
                           onInstagram={details?.instagram ? noop : undefined}
@@ -759,6 +791,20 @@ export function ProfileStylePreview({
                           <StyledPolicyList rows={policyRows} palette={policiesPalette} ink={{ text: glaze.ink, sub: glaze.soft }} />
                         </PageSection>
                       </GlazeCard>
+                    )) : pageStyle.afterDarkPage ? zone("policies", "Policies", (
+                      // After Dark: the rows over the photo picked for behind them, faded into the page.
+                      <AfterDarkBackdrop uri={spotSet.policies} colours={afterDarkColours(accent, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg)}>
+                        <PageSection section="policies" palette={policiesPalette} bare>
+                          <StyledPolicyList
+                            rows={policyRows}
+                            palette={policiesPalette}
+                            ink={{
+                              text: afterDarkColours(accent, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg).ink,
+                              sub: afterDarkColours(accent, isSolidHex(policiesPalette.background) ? policiesPalette.background : OP.bg).soft,
+                            }}
+                          />
+                        </PageSection>
+                      </AfterDarkBackdrop>
                     )) : tonal ? zone("policies", "Policies", (
                       // Tonal: the rows on their own soft card.
                       <TonalCard colour={tonal.card} style={styles.tonalPolicies}>
@@ -1176,6 +1222,10 @@ export function ProfileStylePreview({
             {lines(sectionInk(reviewsPalette).separator, [100, 76])}
           </PageSection>
         )}
+        {glaze && previewHandle ? (
+          // Glaze: Tag me with their Instagram, over the photo picked for it.
+          <GlazeTagMe handle={previewHandle} photoUri={spotSet.glazeTagMe} colours={glaze} onOpen={noop} />
+        ) : null}
         {children}
       </>
     ),

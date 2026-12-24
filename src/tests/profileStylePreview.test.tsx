@@ -9,6 +9,9 @@ import { ProfileStylePreview } from '../features/providers/ProfileStylePreview';
 import type { DbPortfolioItem } from '../types/database';
 import type { WeeklyOpeningHoursDay } from '../services/AvailabilityService';
 import { tr } from '../i18n';
+import { AfterglowAbout } from '../features/providers/heroes/AfterglowHero';
+import { AfterDarkAbout, AfterDarkBackdrop } from '../features/providers/heroes/AfterDarkHero';
+import { ZebraThankYou } from '../features/providers/heroes/ZebraHero';
 
 
 // The page's own contact, hours and About parts read the display settings.
@@ -676,5 +679,47 @@ describe('policy pictures in the Branding preview', () => {
   it('shows their own policy pictures when they have some', () => {
     renderWithPolicyPages(['https://example.com/policy.jpg']);
     expect(screen.getAllByLabelText(/^Policy page/).length).toBe(1);
+  });
+});
+
+describe('the Preview shows the photos they picked (owner, 2026-12-24)', () => {
+  const portfolio = ['a', 'b', 'c', 'd'].map(id => ({ id: `${id}${id}${id}${id}${id}${id}${id}${id}-0000-4000-8000-000000000000`, image_url: `https://example.com/${id}.jpg` })) as unknown as DbPortfolioItem[];
+  const renderWith = (key: 'afterglow' | 'afterDark' | 'zebra', photoPicks: React.ComponentProps<typeof ProfileStylePreview>['photoPicks']) => render(
+    <ProfileStylePreview
+      themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', key)}
+      gradient={['#4A2C20', '#F5F1EC']}
+      accent="#4A2C1E"
+      backgroundImage={null}
+      brandFont="default"
+      name="Amara Lashes"
+      logoUri={null}
+      logoFraming={null}
+      portraitUri="https://example.com/me.jpg"
+      metaLabels={['LASHES']}
+      pillLabels={['LASHES']}
+      kicker="LASHES"
+      location="Peckham"
+      content={{ about: 'Soft lash sets.', categories: ['Lashes'], services: [] }}
+      details={{ instagram: 'amara.lashes', yearsExperience: null, businessType: null, slotsText: '', policyRows: [], contact: { location: 'Peckham', locationMapUrl: null, phone: '', whatsapp: '', email: '', instagram: 'amara.lashes', website: '', tiktok: '' } }}
+      rating="5.0"
+      portfolio={portfolio}
+      photoPicks={photoPicks}
+    />,
+  );
+
+  it('draws Afterglow\'s About with A photo of you, as the page does', () => {
+    renderWith('afterglow', null);
+    expect(screen.UNSAFE_getByType(AfterglowAbout).props.uri).toBe('https://example.com/me.jpg');
+  });
+
+  it('puts the photos picked for After Dark\'s About and policies where the page puts them', () => {
+    renderWith('afterDark', { about: [portfolio[2]!.id, portfolio[3]!.id], policies: [portfolio[3]!.id] });
+    expect(screen.UNSAFE_getByType(AfterDarkAbout).props.photos).toEqual(['https://example.com/c.jpg', 'https://example.com/d.jpg']);
+    expect(screen.UNSAFE_getByType(AfterDarkBackdrop).props.uri).toBe('https://example.com/d.jpg');
+  });
+
+  it('puts the photo picked for Tag me in the thank-you', () => {
+    renderWith('zebra', { tagMe: [portfolio[3]!.id] });
+    expect(screen.UNSAFE_getByType(ZebraThankYou).props.photoUri).toBe('https://example.com/d.jpg');
   });
 });

@@ -5,7 +5,7 @@
 
 #generated
 
-**6002 functions** across **900 files**.
+**5998 functions** across **900 files**.
 
 ### `src/components/` (37)
 - `AddressPicker.tsx` — AddressPicker · formatAddress · handleUseCurrentLocation · **keepWhatWasTyped** · pickSuggestion · search · selectAddress · streetPattern · **typedAddressLine**
@@ -377,7 +377,7 @@
 - `profileMapper.ts` — **mapProviderProfileData**
 - `ProfilePageStyle.tsx` — **AboutSignOff** · **AccentBandSection** · **accentOnPage** · AccordionPolicies · **bandEdge** · **barePageLineAccent** · billboardBandPalette · **bookByRole** · **boxesServices** · **capsuleServiceSurface** · **customTextStyle** · fold · **framesOwnSections** · **GlossShine** · HeadingLine · **headingSitsInBoxLine** · **inkRowBookWord** · **inkRowBox** · **inRoleBoxes** · **InsertCardFrame** · **insertCardTilt** · **isBanded** · isCentredHeading · isGreyAccent · **isSolidHex** · **LatteBookBar** · **litSurface** · **onAccentInk** · **onBillboardBand** · **outlineInk** · **OvalInnerRing** · **ovalSheetStyle** · **PageSection** · **PageSectionHeading** · PageSectionSurface · **policiesBringOwnSurface** · PolicyRowsLayout · **pourBandStyle** · **pourPalette** · raisedEdges · **readableInk** · **RuledJumpBar** · **sectionAccent** · **sectionBand** · **SectionFrame** · **sectionGround** · **sectionInk** · **sectionsSitOnPage** · **serviceCardSurface** · **servicesSitOnPage** · sheerBox · **sheetInk** · **showsDividerAbove** · **slantOverInk** · **slotOf** · Squiggle · **StyledPolicyList** · styleServiceCardSurface · text · **usePourPalette** · **WaveEdge**
 - `profilePresentation.ts` — **formatServiceDuration** · **hasProviderPolicyInfo**
-- `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · selfiePhotos · serviceTypes · typeCounts · zone
+- `ProfileStylePreview.tsx` — aboutBody · categories · heroAbout · lines · list · maisonFactList · noop · orderedPalette · previewOrder · previewPrice · previewSlots · **ProfileStylePreview** · serviceTypes · spotSet · typeCounts · zone
 - `ProviderContactSheet.tsx` — **ProviderContactSheet**
 - `ProviderFontPicker.tsx` — isUnlocked · ProviderFontPicker · unlockedFirst
 - `ProviderLogoCircle.tsx` — **ProviderLogoCircle**
@@ -490,14 +490,14 @@
 - `heroTopPadding.ts` — **heroTopPadding**
 - `jumpTargets.ts` — **pageJumpTargets** · place · **wantsSectionLinks**
 - `LetterBoard.tsx` — **LetterBoard**
-- `pagePhotoPicks.ts` — **normalizePagePhotoPicks** · **pagePhotoSpots** · **pickedSpotPhotos** · **spotPhotos** · **withSpotPicks**
+- `pagePhotoPicks.ts` — **glazeCategoryStandIn** · **normalizePagePhotoPicks** · **pagePhotoSpots** · **pageSpotPhotoSet** · **pickedSpotPhotos** · **spotPhotos** · **withSpotPicks**
 - `PinnedBarServices.tsx` — **pinnedBarServices** · **PinnedBarServiceText**
 - `ProviderPageFoot.tsx` — openInstagram · **ProviderPageFoot**
 - `ProviderPageHero.tsx` — bandWords · glazeService · ProviderPageHeroInner · sayInApp · socialButton
 - `ProviderPageHoursContact.tsx` — **ProviderPageHoursContact**
 - `providerPagePalette.ts` — **buildProviderPagePalette** · **useProviderPagePalette**
 - `ProviderPageServices.tsx` — backdropRows · dotWindow · **foldedDescription** · maisonCategories · photoUri · ProviderPageServicesInner · renderServiceCard · ServiceCardShell · ServiceDescription · serviceFill · serviceInkFor · ZigzagColumn
-- `ProviderPageSheet.tsx` — aboutPhotos · blockReady · bookLook · cheapest · checkoutDeposit · facts · firstTwoPhotos · footer · glazeBandPhotos · glazeMenuPhotos · glazeMenuPicks · glazePhotos · glazeService · glazeTagMePhoto · order · orderedPalette · policiesPhoto · ProviderPageSheetInner · selfiePhotos · signOffPalette · slots · tonalLooks
+- `ProviderPageSheet.tsx` — blockReady · bookLook · cheapest · checkoutDeposit · facts · footer · glazeBandPhotos · glazeService · order · orderedPalette · ProviderPageSheetInner · signOffPalette · slots · spotSet · tonalLooks
 - `ProviderPageStyleAbout.tsx` — **drawsStyleAbout** · noCollapse · **ProviderPageStyleAbout**
 - `scrolledHeaderTitle.tsx` — **scrolledHeaderTitle**
 - `sectionOrder.ts` — expand · **fromRows** · isBlockKey · **isClassicCombined** · **normalizeSectionOrder** · **pinnedBlocks** · **resolveBlockOrder** · **sectionSlots** · **styleBlockOrder** · **toRows**
@@ -875,7 +875,7 @@
 ### `src/web/dev/` (3)
 - `BrandingPreviewComparison.tsx` — **BrandingPreviewComparison** · details · Pair · provider
 - `PageStylePreview.tsx` — noop · **PageStylePreview** · palette · provider · renderServices · serviceCountsByType
-- `samplePageProvider.ts` — **samplePageProvider** · service
+- `samplePageProvider.ts` — **samplePageProvider** · service · standInPhoto
 
 ### `src/widgets/` (10)
 - `BeautyReminders.android.tsx` — BeautyReminders
