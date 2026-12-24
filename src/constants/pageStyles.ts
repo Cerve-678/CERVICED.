@@ -1710,8 +1710,10 @@ export const PAGE_STYLES: readonly PageStyle[] = [
     hero: 'parlourTop', aboutInHero: false, barePage: true, divider: 'line', photoLayout: 'squares',
     heroPills: false, jumpBar: false, separateAboutAndPolicies: true, numberedServices: false,
     serviceLayout: 'parlourRadios', buttonShape: 'parlourLink', parlourPage: true,
-    // Plum with blush (owner 2026-12-20: the form's cocoa was too close to Cocoa's own).
-    ownColours: { backdrop: '#3A2433', card: '#43293A', accent: '#E8C6D2', sheet: '#3A2433' },
+    // Cloud's colours (owner 2026-12-24: "parlour should be colour cloud"):
+    // its soft cloud grey with the slate accent; the panel is half way to white.
+    // Plum with blush before (2026-12-20).
+    ownColours: { backdrop: '#E8E9EB', card: '#F4F4F5', accent: '#3E4859', sheet: '#E8E9EB' },
   },
   // Billboard (owner 2026-12-22, after the musebylove Acuity booking page;
   // "build" on the design canvas "Billboard page style"): built from its

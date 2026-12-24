@@ -32,9 +32,9 @@ export const PARLOUR_CAPS = "CormorantGaramond-Light";
 export const PARLOUR_BODY = "Castoro-Regular";
 export const PARLOUR_ITALIC = "Castoro-Italic";
 
-/** Opens in plum with blush (owner, 2026-12-20): the cocoa of the form it's after was too close to the Cocoa style's own brown. */
-export const PARLOUR_PLUM = "#3A2433";
-export const PARLOUR_BLUSH = "#E8C6D2";
+/** Opens in Cloud's colours (owner, 2026-12-24): soft cloud grey with a slate accent. Plum with blush before. */
+export const PARLOUR_CLOUD = "#E8E9EB";
+export const PARLOUR_SLATE = "#3E4859";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -61,8 +61,8 @@ export interface ParlourColours {
 
 /** Parlour's colours from their colour and the page's. */
 export function parlourColours(accent: string, page: string): ParlourColours {
-  const ground = HEX.test(page) ? page : PARLOUR_PLUM;
-  const theirs = HEX.test(accent) ? accent : PARLOUR_BLUSH;
+  const ground = HEX.test(page) ? page : PARLOUR_CLOUD;
+  const theirs = HEX.test(accent) ? accent : PARLOUR_SLATE;
   const dark = isDarkColor(ground);
   const lift = dark ? 0.035 : 0.5;
   const panel = blend(ground, "#FFFFFF", lift);
