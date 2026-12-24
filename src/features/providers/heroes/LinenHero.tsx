@@ -427,7 +427,7 @@ export interface LinenWheelPhoto {
  * and tilted away. A drag turns the whole wheel with the finger and it settles
  * on the nearest photo; a flick turns it further. Under it is the middle
  * service's card (name, capsule and Book, the list's own card, so booking
- * works as everywhere else), round arrows over the photo's middle and dots.
+ * works as everywhere else) and dots.
  * Tapping a photo either side turns to it; the middle one opens its photos.
  */
 export function LinenWheel({
@@ -522,24 +522,28 @@ export function LinenWheel({
               />
             );
           })}
-          {count > 1 ? (
-            <>
-              <RoundArrow side="left" top={photoHeight / 2 - 22} inset={bleed + 8} colours={colours} onPress={() => spin(-1)} />
-              <RoundArrow side="right" top={photoHeight / 2 - 22} inset={bleed + 8} colours={colours} onPress={() => spin(1)} />
-            </>
-          ) : null}
         </View>
       </GestureDetector>
       {count > 1 ? (
-        count > MAX_DOTS ? (
-          <Text style={[styles.swipeCount, { color: colours.ink }]}>{`${index + 1} / ${count}`}</Text>
-        ) : (
-          <View style={styles.dots} accessible accessibilityLabel={`${index + 1} / ${count}`}>
-            {Array.from({ length: count }, (_, i) => (
-              <View key={i} style={[styles.dot, i === index ? [styles.dotOn, { backgroundColor: colours.ink }] : { backgroundColor: withAlpha(colours.ink, 0.35) }]} />
-            ))}
-          </View>
-        )
+        // No arrows (owner, 2026-12-24): a screen reader turns the wheel here,
+        // swiping up or down on where it's at.
+        <View
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={`${index + 1} / ${count}`}
+          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={e => spin(e.nativeEvent.actionName === "decrement" ? -1 : 1)}
+        >
+          {count > MAX_DOTS ? (
+            <Text style={[styles.swipeCount, { color: colours.ink }]}>{`${index + 1} / ${count}`}</Text>
+          ) : (
+            <View style={styles.dots}>
+              {Array.from({ length: count }, (_, i) => (
+                <View key={i} style={[styles.dot, i === index ? [styles.dotOn, { backgroundColor: colours.ink }] : { backgroundColor: withAlpha(colours.ink, 0.35) }]} />
+              ))}
+            </View>
+          )}
+        </View>
       ) : null}
       <ReAnimated.View key={index} entering={FadeIn.duration(220)} style={styles.wheelCard}>{children}</ReAnimated.View>
     </View>
@@ -585,20 +589,6 @@ function WheelPhoto({ k, position, photo, width, height, colours, middle, onPres
         )}
       </Pressable>
     </ReAnimated.View>
-  );
-}
-
-function RoundArrow({ side, top, inset, colours, onPress }: { side: "left" | "right"; top: number; inset: number; colours: LinenColours; onPress: () => void }) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      accessibilityRole="button"
-      accessibilityLabel={tr(side === "left" ? "discover.page.deckPrevious" : "discover.page.deckNext")}
-      style={[styles.arrow, side === "left" ? { left: inset } : { right: inset }, { top, backgroundColor: colours.ground, borderColor: colours.line }]}
-    >
-      <Ionicons name={side === "left" ? "chevron-back" : "chevron-forward"} size={20} color={colours.ink} />
-    </TouchableOpacity>
   );
 }
 
@@ -743,8 +733,6 @@ const styles = StyleSheet.create({
   wheelBlank: { flex: 1, alignItems: "center", justifyContent: "center" },
   wheelInitial: { fontSize: 64, lineHeight: 78 },
   wheelCard: { marginTop: 4 },
-  // Above every photo on the wheel (theirs go up to 10).
-  arrow: { position: "absolute", zIndex: 20, width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center", shadowColor: "#261C16", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   dots: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 20 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   dotOn: { width: 24 },

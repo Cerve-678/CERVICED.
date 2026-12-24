@@ -143,7 +143,7 @@ describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () =>
     expect(linenWheelService(-4, 3)).toBe(2);
   });
 
-  it('turns with the arrows, coming round past the first, and opens the middle one', () => {
+  it('has no arrows, turns for a screen reader, comes round past the first, and opens the middle one', () => {
     const onTurn = jest.fn();
     const onOpenPhotos = jest.fn();
     const page = render(
@@ -152,12 +152,15 @@ describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () =>
       </LinenWheel></GestureHandlerRootView>,
     );
     expect(page.getByText('the card')).toBeTruthy();
+    expect(page.queryByLabelText('Next service')).toBeNull();
+    expect(page.queryByLabelText('Previous service')).toBeNull();
+    const turn = (actionName: string) => fireEvent(page.getByRole('adjustable'), 'accessibilityAction', { nativeEvent: { actionName } });
     expect(page.getByLabelText('1 / 3')).toBeTruthy();
-    fireEvent.press(page.getByLabelText('Next service'));
+    turn('increment');
     expect(onTurn).toHaveBeenLastCalledWith(1);
-    fireEvent.press(page.getByLabelText('Previous service'));
+    turn('decrement');
     expect(onTurn).toHaveBeenLastCalledWith(0);
-    fireEvent.press(page.getByLabelText('Previous service'));
+    turn('decrement');
     expect(onTurn).toHaveBeenLastCalledWith(2);
     // Now Nail Art (no photo, its initial) is in the middle: a tap opens it.
     fireEvent.press(page.getByLabelText('Nail Art'));
@@ -165,13 +168,13 @@ describe('Linen\'s services wheel (owner, 2026-12-24: "more of a wheel")', () =>
     expect(page.getAllByText('N', { includeHiddenElements: true }).length).toBeGreaterThan(0);
   });
 
-  it('is one photo and no arrows for one service', () => {
+  it('is one photo and nothing to turn for one service', () => {
     const page = render(
       <GestureHandlerRootView><LinenWheel count={1} index={0} onTurn={jest.fn()} photos={photos.slice(0, 1)} photoWidth={300} onOpenPhotos={jest.fn()} colours={IVORY}>
         <Text>the card</Text>
       </LinenWheel></GestureHandlerRootView>,
     );
-    expect(page.queryByLabelText('Next service')).toBeNull();
+    expect(page.queryByRole('adjustable')).toBeNull();
     expect(page.getAllByLabelText('Gel Manicure', { includeHiddenElements: true })).toHaveLength(1);
   });
 });
