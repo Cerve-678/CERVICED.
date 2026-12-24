@@ -234,6 +234,8 @@ export const providerBookings: AreaCatalog<typeof en> = {
   "providerBookings.forms.toast.loadBookingsFailed": "Nie udało się wczytać rezerwacji. Spróbuj ponownie.",
   "providerBookings.forms.toast.sendFailed": "Nie udało się wysłać formularza. Spróbuj ponownie.",
   "providerBookings.forms.toast.deleteFailed": "Nie udało się usunąć formularza.",
+  "providerBookings.forms.delete.title": "Usunąć „{title}”?",
+  "providerBookings.forms.delete.body": "Po usunięciu nie da się go przywrócić.",
   "providerBookings.forms.title.responses": "Odpowiedzi z formularza",
   "providerBookings.forms.tab.templates": "Szablony",
   "providerBookings.forms.empty.title": "Nie masz jeszcze formularzy",

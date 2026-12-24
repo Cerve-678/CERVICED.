@@ -166,7 +166,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
   const { isDarkMode } = useTheme();
   const P = isDarkMode ? DARK : LIGHT;
   const insets = useSafeAreaInsets();
-  const { showToast, DialogHost } = useAppDialog();
+  const { showToast, showConfirm, DialogHost } = useAppDialog();
   const { user } = useAuth();
 
   // ── Global state ──────────────────────────────────────────────────────────
@@ -572,15 +572,31 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
     void openBookingPicker(DRAFT_FORM);
   }, [questions, bookingId, clientUserId, handleSaveToLibrary, sendToBookings, openBookingPicker, showToast]);
 
-  const handleDeleteLibraryForm = useCallback(async (id: string) => {
-    try {
-      await deleteLibraryForm(id);
-      setLibraryForms(prev => prev.filter(f => f.id !== id));
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    } catch {
-      showToast(tr('providerBookings.forms.toast.deleteFailed'), 'error');
-    }
-  }, [showToast]);
+  // The bin asks first: a saved form can't be brought back.
+  const handleDeleteLibraryForm = useCallback((form: LibraryForm) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    showConfirm(
+      tr('providerBookings.forms.delete.title', { title: form.title }),
+      tr('providerBookings.forms.delete.body'),
+      [
+        { text: tr('common.cancel'), style: 'cancel' },
+        {
+          text: tr('common.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteLibraryForm(form.id);
+              setLibraryForms(prev => prev.filter(f => f.id !== form.id));
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+            } catch (e) {
+              logger.error('[Forms] delete failed:', e);
+              showToast(tr('providerBookings.forms.toast.deleteFailed'), 'error');
+            }
+          },
+        },
+      ],
+    );
+  }, [showConfirm, showToast]);
 
   // ── Render ────────────────────────────────────────────────────────────────
   if (loading) {
@@ -700,7 +716,7 @@ export default function ProviderIntakeFormScreen({ route, navigation }: Props) {
                       P={P}
                       onSend={() => handleSendToClient(f)}
                       onEdit={() => openBuilderFromLibrary(f)}
-                      onDelete={() => handleDeleteLibraryForm(f.id)}
+                      onDelete={() => handleDeleteLibraryForm(f)}
                     />
                   ))
                 )
