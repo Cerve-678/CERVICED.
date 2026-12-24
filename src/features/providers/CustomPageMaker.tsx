@@ -29,7 +29,7 @@ import {
   type CustomChoices,
   type CustomLayout,
 } from '../../constants/customPageStyle';
-import { PROVIDER_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
+import { DEFAULT_PROVIDER_FONT, PROVIDER_FONTS, resolveProviderFontFamily, resolveProviderFontScale } from '../../constants/providerFonts';
 import { CARD_SHAPES, isDarkColor, type CardShape } from '../../constants/providerThemes';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
@@ -240,7 +240,8 @@ export function CustomPageMaker({
               label="YOUR NAME"
               fonts={PROVIDER_FONTS.map(font => ({ key: font.key, name: font.name, fontFamily: font.fontFamily, sizeScale: font.sizeScale }))}
               value={active ? brandFont : null}
-              onPick={key => guard(() => onBrandFontChange(key))()}
+              // Tapping the picked name font again lets it go, back to Classic.
+              onPick={key => guard(() => onBrandFontChange(active && key === brandFont ? DEFAULT_PROVIDER_FONT : key))()}
               P={P}
             />
             <FontRow

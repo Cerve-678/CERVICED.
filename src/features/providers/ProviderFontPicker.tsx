@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
-import { FONT_COLLECTIONS, PROVIDER_FONTS } from '../../constants/providerFonts';
+import { DEFAULT_PROVIDER_FONT, FONT_COLLECTIONS, PROVIDER_FONTS } from '../../constants/providerFonts';
 import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { withScriptRoom } from "./heroes/scriptRoom";
@@ -71,7 +71,9 @@ const ProviderFontPicker: React.FC<ProviderFontPickerProps> = ({
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       if (locked) onLockedPress?.();
-                      else onChange(font.key);
+                      // Tapping the picked font again lets it go, back to
+                      // Classic: the style's own lettering.
+                      else onChange(isSelected ? DEFAULT_PROVIDER_FONT : font.key);
                     }}
                     activeOpacity={0.8}
                     style={[
