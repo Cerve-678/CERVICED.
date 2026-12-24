@@ -17,6 +17,7 @@ import {
   LASH_CURLS, LASH_STATUS, LASH_STYLES, SKIN_UNDERTONES,
   MAKEUP_COVERAGE, MAKEUP_EYES, MAKEUP_FINISH, MAKEUP_LIPS, NAIL_COLOURS, NAIL_CONDITIONS, NAIL_LENGTHS,
   NAIL_SERVICES, NAIL_SHAPES, NAIL_STYLES, STYLE_AESTHETICS, STYLE_OCCASIONS, STYLE_ROUTINES, PERSONALITY_TYPES, BEAUTY_ERAS, BEAUTY_MEANINGS, MUSIC_TASTES, AESTHETICS_BY_VIBE,
+  APPOINTMENT_LISTENING, APPOINTMENT_LISTENING_NONE, APPOINTMENT_DRINKS, APPOINTMENT_SNACKS, APPOINTMENT_NOTHING, APPOINTMENT_CHAT,
   type DescribedOption,
   SCALP_CONDITIONS, SENSITIVE_AREAS, SKIN_CONCERNS, SKIN_TYPES, STYLE_VIBES, TREATMENT_HISTORY, hairTreatmentHistory,
 } from './options';
@@ -61,7 +62,11 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
 
   // A "none" answer can't sit alongside real ones: picking it clears the rest,
   // and picking anything else clears it.
-  const toggleExclusive = (field: 'allergies' | 'skinConcerns' | 'treatmentHistory', none: string, item: string) => {
+  const toggleExclusive = (
+    field: 'allergies' | 'skinConcerns' | 'treatmentHistory' | 'appointmentListening' | 'appointmentDrink' | 'appointmentSnack',
+    none: string,
+    item: string,
+  ) => {
     if (!editing) return;
     Haptics.selectionAsync().catch(() => {});
     setDraft(prev => {
@@ -477,6 +482,27 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
           {sectionHead('MUSIC TASTE', { selected: draft.musicTaste.length, total: MUSIC_TASTES.length }, { optional: true })}
           {sub('What do you listen to? Pick all you love.')}
           {renderTiles(withSaved(MUSIC_TASTES, draft.musicTaste), o => draft.musicTaste.includes(o), o => toggleMulti('musicTaste', o))}
+
+          <View style={[styles.wayBand, { backgroundColor: P.accent }]}>
+            <Text style={[styles.wayTitle, { color: P.onAccent }]}>YOUR APPOINTMENT, YOUR WAY</Text>
+            <Text style={[styles.waySub, { color: P.onAccent }]}>Different things for different people. What makes an appointment feel like yours?</Text>
+          </View>
+
+          {sectionHead("WHAT YOU'D LIKE ON", { selected: draft.appointmentListening.length, total: APPOINTMENT_LISTENING.length }, { optional: true })}
+          {sub('Music, a podcast, your show, or nothing at all. Pick all that fit.')}
+          {renderTiles(withSaved(APPOINTMENT_LISTENING, draft.appointmentListening), o => draft.appointmentListening.includes(o), o => toggleExclusive('appointmentListening', APPOINTMENT_LISTENING_NONE, o))}
+
+          {sectionHead('YOUR DRINK', { selected: draft.appointmentDrink.length, total: APPOINTMENT_DRINKS.length }, { optional: true })}
+          {sub('What would you like while you sit?')}
+          {renderTiles(withSaved(APPOINTMENT_DRINKS, draft.appointmentDrink), o => draft.appointmentDrink.includes(o), o => toggleExclusive('appointmentDrink', APPOINTMENT_NOTHING, o))}
+
+          {sectionHead('FAVOURITE SNACK', { selected: draft.appointmentSnack.length, total: APPOINTMENT_SNACKS.length }, { optional: true })}
+          {sub('Handy for the long ones.')}
+          {renderTiles(withSaved(APPOINTMENT_SNACKS, draft.appointmentSnack), o => draft.appointmentSnack.includes(o), o => toggleExclusive('appointmentSnack', APPOINTMENT_NOTHING, o))}
+
+          {sectionHead('CHAT OR QUIET?', { selected: draft.appointmentChat ? 1 : 0, total: 1 }, { optional: true })}
+          {sub('How do you like your appointment to feel?')}
+          {renderTiles(APPOINTMENT_CHAT, o => draft.appointmentChat === o, o => setSingle('appointmentChat', o))}
         </>
       );
     }
@@ -544,6 +570,9 @@ export function CategoryEditor({ category, draft, editing, setDraft, P }: Props)
 
 const styles = StyleSheet.create({
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  wayBand:  { borderRadius: 20, padding: 18, gap: 6, marginTop: 8, marginBottom: 24 },
+  wayTitle: { fontFamily: 'BakbakOne-Regular', fontSize: 13, letterSpacing: 2 },
+  waySub:   { fontFamily: 'Jura-VariableFont_wght', fontSize: 13, lineHeight: 18, opacity: 0.85 },
   sectionLabel:    { fontFamily: 'BakbakOne-Regular', fontSize: 13, letterSpacing: 2 },
   sectionCount:    { fontFamily: 'BakbakOne-Regular', fontSize: 9.5, letterSpacing: 0.5, marginLeft: 'auto' },
   sectionSub:      { fontFamily: 'Jura-VariableFont_wght', fontSize: 12.5, lineHeight: 18, marginBottom: 10 },

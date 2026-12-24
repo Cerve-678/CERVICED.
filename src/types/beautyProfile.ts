@@ -62,6 +62,11 @@ export interface BeautyData {
   beautyEra:          string;
   beautyMeaning:      string[];
   musicTaste:         string[];
+  /** Added 2026-12-24 (20261224150000): "Your appointment, your way". */
+  appointmentListening: string[];
+  appointmentDrink:   string[];
+  appointmentSnack:   string[];
+  appointmentChat:    string;
   serviceInterests:   string[];
   // Personalisation
   gender:             Gender | null;
@@ -78,7 +83,7 @@ export const EMPTY_BEAUTY_DATA: BeautyData = {
   nailCondition: [], nailService: [], nailLength: [], nailShape: [], nailStyle: [], nailColours: [],
   eyeShape: [], lashStyle: [], lashStatus: '', lashCurl: '', lashMap: [], browStyle: [], browCondition: [],
   faceShape: '', eyeColour: '', blushStyle: [], makeupCoverage: [], makeupFinish: [], makeupEyes: [], makeupLips: [],
-  styleVibe: [], styleAesthetics: [], styleOccasions: [], styleRoutine: '', personalityType: '', beautyEra: '', beautyMeaning: [], musicTaste: [], serviceInterests: [],
+  styleVibe: [], styleAesthetics: [], styleOccasions: [], styleRoutine: '', personalityType: '', beautyEra: '', beautyMeaning: [], musicTaste: [], appointmentListening: [], appointmentDrink: [], appointmentSnack: [], appointmentChat: '', serviceInterests: [],
   gender: null, has_kids: false,
   allergies: [], medicalNotes: '', photographyConsent: true,
 };
