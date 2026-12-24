@@ -8,7 +8,7 @@ import { policiesBringOwnSurface, pourBandStyle, pourPalette, type PageStylePale
 import {
   LINEN_LINES, LinenAboutPhotos, LinenFolds, LinenFoot, LinenHero, LinenTitle, LinenCarousel,
   linenAboutPair,
-  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService, linenDrawOrder, LINEN_SIDE_ROOM,
+  linenColours, linenNameHalves, linenSmallCapsWidth, linenCarouselPlace, linenCarouselService, linenDrawOrder, linenBehindStrip, LINEN_SIDE_ROOM,
 } from '../features/providers/heroes/LinenHero';
 import { resolveBlockOrder } from '../features/providers/page/sectionOrder';
 
@@ -163,12 +163,28 @@ describe('Linen\'s services, swinging round (owner, 2026-12-24: the old look, th
     expect(distances).toEqual([...distances].sort((a, b) => b - a));
   });
 
-  it('moves round through the turn rather than jumping', () => {
+  it('swings the two photos out wide as they swap, then tucks the old one behind (owner, 2026-12-24: "the switch should be a bit bigger, like a drag")', () => {
+    const rest = linenCarouselPlace(1, 300);
     const half = linenCarouselPlace(0.5, 300);
-    expect(half.x).toBeGreaterThan(0);
-    expect(half.x).toBeLessThan(linenCarouselPlace(1, 300).x);
+    // Halfway, it's further out than where it rests behind: a real swap,
+    // not a short slide.
+    expect(half.x).toBeGreaterThan(rest.x);
+    expect(half.x).toBeGreaterThanOrEqual(300 * 0.4);
+    // And it moves smoothly: no jump either side of a turn.
+    expect(linenCarouselPlace(0.001, 300).x).toBeLessThan(2);
+    expect(Math.abs(linenCarouselPlace(0.999, 300).x - rest.x)).toBeLessThan(2);
+    expect(Math.abs(linenCarouselPlace(1.001, 300).x - rest.x)).toBeLessThan(2);
     expect(half.scale).toBeLessThan(1);
-    expect(half.scale).toBeGreaterThan(linenCarouselPlace(1, 300).scale);
+    expect(half.scale).toBeGreaterThan(rest.scale);
+  });
+
+  it('shows more of the photos behind where the page leaves room at its sides', () => {
+    expect(linenBehindStrip(0)).toBe(LINEN_SIDE_ROOM);
+    expect(linenBehindStrip(16)).toBeGreaterThan(LINEN_SIDE_ROOM);
+    // Never right to the screen's edge.
+    expect(linenBehindStrip(16)).toBeLessThan(LINEN_SIDE_ROOM + 16);
+    const side = linenCarouselPlace(1, 240, linenBehindStrip(16));
+    expect(side.x + (240 / 2) * side.scale - 240 / 2).toBeCloseTo(linenBehindStrip(16));
   });
 
   it('comes back round past either end', () => {

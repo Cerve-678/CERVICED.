@@ -10,7 +10,7 @@ import { TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalDots, tonalCategoryWord, to
 import { reelColours } from "../heroes/ReelHero";
 import { afterglowColours } from "../heroes/AfterglowHero";
 import { PARLOUR_BODY, PARLOUR_ITALIC, ParlourRadio, parlourColours } from "../heroes/ParlourHero";
-import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenCarousel, linenColours } from "../heroes/LinenHero";
+import { LINEN_PHOTO_RATIO, LINEN_SANS, LINEN_SANS_MEDIUM, LINEN_SERIF, LINEN_SIDE_ROOM, LinenCarousel, linenColours, PHOTO_WHEEL_SIDE_ROOM } from "../heroes/LinenHero";
 import { BILLBOARD_PLAIN, BILLBOARD_SCRIPT, BillboardTabs, billboardCapsStep, billboardColours, billboardPosterTitle } from "../heroes/BillboardHero";
 import { PINSTRIPE_CAPS, PINSTRIPE_ITALIC, PINSTRIPE_MEDIUM } from "../heroes/PinstripeHero";
 import { TornPaper, ZINE_BODY, ZINE_HEAVY, ZINE_PAPER, zineColours } from "../heroes/ZineHero";
@@ -765,7 +765,7 @@ function ProviderPageServicesInner({
     : 0;
   const serviceTileImageWidth = serviceTileWidth > 0 ? serviceTileWidth - SERVICE_TILE_PADDING * 2 - SERVICE_CARD_BORDER_ROOM : 132;
   // The deck's top card is a little narrower, for the corners behind it.
-  const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM - (serviceDeck ? DECK_SIDE_ROOM * 2 : turningPhotos ? LINEN_SIDE_ROOM * 2 : 0) : 280;
+  const serviceWideImageWidth = cardsWidth > 0 ? Math.floor(cardsWidth) - SERVICE_CARD_PADDING * 2 - SERVICE_CARD_BORDER_ROOM - (serviceDeck ? DECK_SIDE_ROOM * 2 : serviceWheel ? PHOTO_WHEEL_SIDE_ROOM * 2 : serviceLinen ? LINEN_SIDE_ROOM * 2 : 0) : 280;
   // Zigzag's photo: two fifths of the card, a little taller than wide.
   const serviceZigzagWidth = cardsWidth > 0 ? Math.floor((cardsWidth - SERVICE_CARD_PADDING * 2) * 0.4) : 124;
   const serviceZigzagImage = { width: serviceZigzagWidth, height: Math.round(serviceZigzagWidth * 1.08), borderRadius: 14 };
