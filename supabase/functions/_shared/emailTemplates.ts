@@ -1048,6 +1048,17 @@ function dateTileHtml(date: string): string {
   return parts ? `${esc(parts[1].slice(0, 3))}<br />${esc(parts[2])} ${esc(parts[3].slice(0, 3))}` : esc(date);
 }
 
+/**
+ * The When tile's words: day, date and time as one block, all the same size
+ * (user, 2026-12-24: the 36px date over a 14px time didn't read as one
+ * thing). 28px keeps "12:30pm" on one line in a half-width tile on a small
+ * phone.
+ */
+function whenTileHtml(P: EmailPalette, date: string, time: string): string {
+  return `
+              <p style="font-family:${BODY};color:${P.text};font-size:28px;font-weight:700;letter-spacing:-0.6px;line-height:1.08;text-transform:lowercase;padding-top:8px;">${dateTileHtml(date)}<br />${esc(time)}</p>`;
+}
+
 export function bookingConfirmationEmail(params: BookingConfirmationParams) {
   const P = PLATINUM;
 
@@ -1121,7 +1132,6 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
     reference: esc(params.reference),
   };
 
-  const dateTile = dateTileHtml(params.date);
   const weekday = esc(params.date.match(LONG_DATE)?.[1] ?? '');
 
   // The same words as the website's "Request sent" screen.
@@ -1160,7 +1170,7 @@ export function bookingConfirmationEmail(params: BookingConfirmationParams) {
       (requestNote ? lede(P, requestNote) : '') +
       tiles(P, [
         [
-          { tone: 'key', label: params.isRequest ? 'You asked for' : 'When', html: tileBig(P, dateTile) + tileText(P, e.time, true) },
+          { tone: 'key', label: params.isRequest ? 'You asked for' : 'When', html: whenTileHtml(P, params.date, params.time) },
           [
             { tone: 'mid', label: 'Where', html: tileText(P, e.location, true) + (hasAddress ? tileLink(P, esc(mapsUrl(params.location)), 'Open in Maps') : '') },
             { tone: 'soft', label: state, html: tileMid(P, gbp(stateAmount)) },
@@ -1539,7 +1549,7 @@ export function bookingRescheduledEmail(params: {
         standfirst(P, 'Here is your confirmation.') +
         tiles(P, [
           [
-            { tone: 'key', label: 'New time', html: tileBig(P, dateTileHtml(params.date)) + tileText(P, e.time, true) },
+            { tone: 'key', label: 'New time', html: whenTileHtml(P, params.date, params.time) },
             due === null
               ? whereTile
               : [
