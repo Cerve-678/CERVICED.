@@ -47,11 +47,19 @@ describe("ProviderProfileScreen data architecture", () => {
       "utf8",
     );
     expect(source).toContain("<ProviderPageSheet");
+    // The hours and contact are drawn by the part the sheet shares with
+    // Branding's Preview.
+    const hoursContact = readFileSync(
+      join(__dirname, "../features/providers/page/ProviderPageHoursContact.tsx"),
+      "utf8",
+    );
+    expect(page).toContain("<ProviderPageHoursContact");
+    for (const section of ["ProviderContactSection", "ProviderOpeningHoursSection"]) {
+      expect(hoursContact).toContain(`<${section}`);
+    }
     for (const section of [
       "ProviderSpecialitiesSection",
       "ProviderReviewPreviewSection",
-      "ProviderContactSection",
-      "ProviderOpeningHoursSection",
       "ProviderPortfolioSection",
       "ProviderAdditionalInfoSection",
     ]) {

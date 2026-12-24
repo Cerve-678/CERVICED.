@@ -88,6 +88,12 @@ export interface PreviewDetailSource {
   scheduleReleaseTime?: string | null;
   bookingPolicies?: PolicyDisplayData | null;
   cancellationNoticeHours?: number | null;
+  location?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  website?: string | null;
+  tiktok?: string | null;
 }
 
 /** What the top of the profile shows besides the name (their years, the
@@ -100,6 +106,18 @@ export function previewDetailsFrom(data: PreviewDetailSource, options?: { linkOn
     businessType: data.businessType || null,
     slotsText: slotsPillText(data.scheduleReleaseDay ?? null, data.scheduleReleaseTime ?? null),
     policyRows: buildPolicyDisplayRows(data.bookingPolicies ?? null, data.cancellationNoticeHours ?? undefined, { linkOnly: options?.linkOnly ?? false }),
+    // The ways in, as the page's Contact lists them. The area only: the
+    // address the page may show is released by the database, not here.
+    contact: {
+      location: data.location?.trim() ?? '',
+      locationMapUrl: null,
+      phone: data.phone?.trim() ?? '',
+      whatsapp: data.whatsapp?.trim() ?? '',
+      email: data.email?.trim() ?? '',
+      instagram: data.instagram?.trim() ?? '',
+      website: data.website?.trim() ?? '',
+      tiktok: data.tiktok?.trim() ?? '',
+    },
   };
 }
 

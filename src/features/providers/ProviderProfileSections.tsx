@@ -287,7 +287,7 @@ export const ProviderOpeningHoursSection = React.memo(function ProviderOpeningHo
   );
 });
 
-type ContactDetails = {
+export type ContactDetails = {
   location: string;
   /** Set only when `location` is a full address the provider made public
    *  ("Always visible"); the area alone isn't worth a map pin. */

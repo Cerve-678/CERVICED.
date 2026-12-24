@@ -14,6 +14,12 @@ import { spreadsColoursByRole } from '../features/providers/colourParts';
 import { bookByRole, inRoleBoxes } from '../features/providers/ProfilePageStyle';
 import { ProfileStylePreview } from '../features/providers/ProfileStylePreview';
 
+
+// The page's own contact, hours and About parts read the display settings.
+jest.mock('../contexts/DisplaySettingsContext', () => ({
+  useDisplaySettings: () => ({ textScale: 1, fontChoice: 'default', fontFamily: undefined, language: 'en', region: 'GB' }),
+  useOptionalLanguage: () => 'en',
+}));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('expo-blur', () => ({ BlurView: 'BlurView' }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));

@@ -6,7 +6,7 @@
 #generated
 
 ## Address release
-Curated: [[Address Release]] · **195 files**
+Curated: [[Address Release]] · **196 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(186)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(126)_
 - `src/services/database/addressRelease.ts` _(94)_
@@ -37,10 +37,10 @@ Curated: [[Address Release]] · **195 files**
 - `supabase/stamp_booking_address_snapshot_fallback_location_text.sql` _(26)_
 - `src/services/becca/capabilities/provider.ts` _(24)_
 - `src/i18n/catalogs/en/providerSetup.ts` _(23)_
-- … +165 more
+- … +166 more
 
 ## Availability & slots
-Curated: [[Availability & Slots]] · **344 files**
+Curated: [[Availability & Slots]] · **345 files**
 - `src/services/AvailabilityService.ts` _(317)_
 - `src/features/bookings/ModernBeautyCalendar.tsx` _(189)_
 - `src/services/database/availability.ts` _(178)_
@@ -71,10 +71,10 @@ Curated: [[Availability & Slots]] · **344 files**
 - `supabase/add_providers_availability_rpc.sql` _(31)_
 - `src/features/bookings/BookingSheet.tsx` _(30)_
 - `src/i18n/catalogs/en/cart.ts` _(29)_
-- … +314 more
+- … +315 more
 
 ## Payments
-Curated: [[Payments]] · **304 files**
+Curated: [[Payments]] · **307 files**
 - `src/screens/client/CartScreen.tsx` _(325)_
 - `supabase/import_listings_nae_links_2026-12-20.sql` _(303)_
 - `src/screens/provider/PaymentsScreen.tsx` _(230)_
@@ -105,10 +105,10 @@ Curated: [[Payments]] · **304 files**
 - `src/i18n/catalogs/en/cart.ts` _(59)_
 - `src/features/cart/pricing.ts` _(58)_
 - `src/constants/pageStyles.ts` _(52)_
-- … +274 more
+- … +277 more
 
 ## Booking flow
-Curated: [[Booking Flow]] · **601 files**
+Curated: [[Booking Flow]] · **603 files**
 - `supabase/RUN_ALL_MIGRATIONS.sql` _(841)_
 - `src/services/becca/capabilities/client.ts` _(669)_
 - `src/screens/provider/ProviderBookingDetailScreen.tsx` _(634)_
@@ -139,7 +139,7 @@ Curated: [[Booking Flow]] · **601 files**
 - `supabase/fix_group_booking_atomic_actions.sql` _(124)_
 - `src/services/database/registration.ts` _(117)_
 - `supabase/booking_flow_fixes.sql` _(116)_
-- … +571 more
+- … +573 more
 
 ## Notifications
 Curated: [[Notifications]] · **279 files**

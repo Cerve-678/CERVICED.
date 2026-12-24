@@ -7,7 +7,15 @@ import { PAGE_STYLES } from '../constants/pageStyles';
 import { encodeCustomTheme, encodeThemeKey, SHEET_BG } from '../constants/providerThemes';
 import { ProfileStylePreview } from '../features/providers/ProfileStylePreview';
 import type { DbPortfolioItem } from '../types/database';
+import type { WeeklyOpeningHoursDay } from '../services/AvailabilityService';
+import { tr } from '../i18n';
 
+
+// The page's own contact, hours and About parts read the display settings.
+jest.mock('../contexts/DisplaySettingsContext', () => ({
+  useDisplaySettings: () => ({ textScale: 1, fontChoice: 'default', fontFamily: undefined, language: 'en', region: 'GB' }),
+  useOptionalLanguage: () => 'en',
+}));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
 jest.mock('expo-blur', () => {
   const { View } = jest.requireActual('react-native');
@@ -192,6 +200,7 @@ describe('Branding preview draws what the profile draws from their details', () 
       { icon: 'card-outline' as const, label: 'Deposit', value: '£15 required' },
       { icon: 'time-outline' as const, label: 'Cancellation', value: '48 notice' },
     ],
+    contact: { location: 'Peckham', locationMapUrl: null, phone: '', whatsapp: '', email: '', instagram: 'amara.lashes', website: '', tiktok: '' },
   };
   const menu = {
     about: 'Lash studio in Peckham.',
@@ -205,7 +214,7 @@ describe('Branding preview draws what the profile draws from their details', () 
     serviceTypes: ['LASHES', 'BROWS'],
     categoryTypes: { 'Full Sets': 'LASHES', Infills: 'LASHES', Brows: 'BROWS' },
   };
-  function renderWithDetails(styleKey: (typeof PAGE_STYLES)[number]['key']) {
+  function renderWithDetails(styleKey: (typeof PAGE_STYLES)[number]['key'], openingHours: WeeklyOpeningHoursDay[] | null = null) {
     return render(
       <ProfileStylePreview
         themeKey={encodeThemeKey('app', SHEET_BG, 'blend', 'rounded', styleKey)}
@@ -223,6 +232,7 @@ describe('Branding preview draws what the profile draws from their details', () 
         content={menu}
         rating="5.0"
         details={details}
+        openingHours={openingHours}
       />,
     );
   }
@@ -253,6 +263,35 @@ describe('Branding preview draws what the profile draws from their details', () 
   it('puts their own About in a top that carries it, not bars', () => {
     renderWithDetails('arch');
     expect(screen.getByText('Lash studio in Peckham.')).toBeTruthy();
+  });
+
+  const week: WeeklyOpeningHoursDay[] = [
+    { dayOfWeek: 1, label: 'Monday', isOpen: true, hours: '9:00am - 5:00pm' },
+    { dayOfWeek: 0, label: 'Sunday', isOpen: false, hours: null },
+  ];
+
+  it('ends on their hours and ways in, in the style\'s own form', () => {
+    renderWithDetails('glossy', week);
+    expect(screen.getByTestId('preview-block-hoursContact')).toBeTruthy();
+    expect(screen.getAllByText(/9:00am/i).length).toBeGreaterThan(0);
+    screen.unmount();
+    // Mosaic: its own tables, the days in short.
+    renderWithDetails('mosaic', week);
+    expect(screen.getAllByText(/^MON/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/amara\.lashes/).length).toBeGreaterThan(0);
+  });
+
+  it('draws the style\'s own About: Signpost\'s band, Plush signed off', () => {
+    renderWithDetails('signpost');
+    expect(screen.getByText(tr('discover.page.meetYourArtist').toUpperCase())).toBeTruthy();
+    screen.unmount();
+    renderWithDetails('plush');
+    expect(screen.getByText(tr('discover.page.plushYours', { name: 'Amara' }))).toBeTruthy();
+  });
+
+  it('ends Bulletin on its thank-you, as the page does', () => {
+    renderWithDetails('bulletin');
+    expect(screen.getByText(tr('discover.page.bulletinThankYou').toUpperCase())).toBeTruthy();
   });
 
   it('shows the blank policy headings when they have none yet', () => {

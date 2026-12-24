@@ -98,7 +98,8 @@ describe('Parlour (owner, 2026-12-20, round six, after the cocoa serif intake fo
   });
 
   it('puts A photo of you on the right of the About instead, on the page and in the preview (owner, 2026-12-23)', () => {
-    for (const file of ['../features/providers/page/ProviderPageSheet.tsx', '../features/providers/ProfileStylePreview.tsx']) {
+    // The page's plain About is the part it shares with the Preview (page/ProviderPageStyleAbout).
+    for (const file of ['../features/providers/page/ProviderPageStyleAbout.tsx', '../features/providers/ProfileStylePreview.tsx']) {
       const source = readFileSync(join(__dirname, file), 'utf8');
       expect(source).not.toMatch(/AboutWithPortrait uri=\{pageStyle\.parlourPage \? null/);
       expect(source).toContain('right={!!pageStyle.parlourPage}');

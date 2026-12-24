@@ -32,7 +32,17 @@ import { BOARD } from "./page/LetterBoard";
 import { DECK_PHOTO_RATIO } from "./page/ServiceDeck";
 import { accentOnSheet, isDarkColor, parseThemeKey, readableProfileAccent, resolveProviderTheme, withAlpha } from "../../constants/providerThemes";
 import type { DbPortfolioItem, LogoFraming } from "../../types/database";
-import { ProviderPortfolioSection } from "./ProviderProfileSections";
+import { ProviderPortfolioSection, type ContactDetails } from "./ProviderProfileSections";
+import { ProviderPageHoursContact } from "./page/ProviderPageHoursContact";
+import { ProviderPageStyleAbout, drawsStyleAbout } from "./page/ProviderPageStyleAbout";
+import { ProviderPageFoot } from "./page/ProviderPageFoot";
+import { HeroWidthContext } from "./heroes/heroWidth";
+import { SelfieSignOff, instagramHandle } from "./page/SelfieSignOff";
+import { MaisonFacts, maisonColours, maisonFacts } from "./heroes/MaisonHero";
+import { GlamSlay } from "./heroes/GlamHero";
+import { CocoaTagMe, cocoaGlow } from "./heroes/CocoaHero";
+import { PinstripeReadFirst, pinstripeColours } from "./heroes/PinstripeHero";
+import type { WeeklyOpeningHoursDay } from "../../services/AvailabilityService";
 import type { PolicyDisplayRow } from "../../utils/policyDisplay";
 import { formatDurationMinutes } from "../../utils/dateUtils";
 import type { BusinessType } from "../../types/database";
@@ -101,8 +111,8 @@ import { tr } from '../../i18n';
 import { useTranslation } from '../../i18n';
 import { BlurCircle, blurRed } from "./heroes/BlurHero";
 import { signpostColours } from "./heroes/SignpostHero";
-import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, TonalFoot, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
-import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazeFoot, GlazePanel, GlazeTabs, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
+import { TONAL_ABOUT_TYPE, TONAL_LABEL, TONAL_RADIUS, TONAL_WORD, TonalAbout, TonalCard, TonalDots, tonalCategoryWord, tonalColours } from "./heroes/TonalHero";
+import { GLAZE_ITALIC, GLAZE_LIGHT, GLAZE_REGULAR, GlazeAbout, GlazeCard, GlazeDots, GlazePanel, GlazeTabs, GlazeTitle, glazeColours } from "./heroes/GlazeHero";
 import { reelColours } from "./heroes/ReelHero";
 import { nameLines } from "./heroes/nameLines";
 import { afterglowColours } from "./heroes/AfterglowHero";
@@ -112,6 +122,10 @@ import { afterglowLower } from "./heroes/afterglowType";
 import { withScriptRoom } from "./heroes/scriptRoom";
 
 const noop = () => {};
+/** No ways in yet: the Contact part shows only its own button, as on the page. */
+const NO_CONTACT: ContactDetails = {
+  location: "", locationMapUrl: null, phone: "", whatsapp: "", email: "", instagram: "", website: "", tiktok: "",
+};
 
 const NO_EDGES: Record<string, PolicyImageEdge> = {};
 
@@ -209,6 +223,8 @@ export interface ProfileStylePreviewProps {
   /** Their years, Instagram, policies and the like (previewDetailsFrom).
    *  Without it the top shows only Stay updated and the policies their titles. */
   details?: PreviewDetails | undefined;
+  /** Their week, for the hours at the page's foot; null hides the hours, as on the page. */
+  openingHours?: WeeklyOpeningHoursDay[] | null;
 }
 
 export interface PreviewService {
@@ -253,6 +269,8 @@ export interface PreviewDetails {
   businessType: BusinessType | null;
   slotsText: string;
   policyRows: PolicyDisplayRow[];
+  /** The ways in, for the Contact part of the page's foot. */
+  contact: ContactDetails;
 }
 
 /** "£45", or "£45.50" when there are pence. */
@@ -290,6 +308,7 @@ export function ProfileStylePreview({
   sectionTitles = null,
   editParts,
   details,
+  openingHours = null,
 }: ProfileStylePreviewProps) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
@@ -394,6 +413,16 @@ export function ProfileStylePreview({
     [palette, previewSlots],
   );
   const classicCombined = isClassicCombined(pageStyle);
+  // The sign-off on a banded style is the last band, as on the page.
+  const signOffPalette = pourPalette(palette, "disclaimer");
+  // Two of their photos for the thank-yous and tag-me parts.
+  const selfiePhotos = useMemo(() => (photoUris ?? []).slice(0, 2), [photoUris]);
+  const previewHandle = instagramHandle(details?.instagram ?? "");
+  // Maison's pale boxes: where they're based and the days they're open.
+  const maisonFactList = useMemo(
+    () => (pageStyle.maisonPage ? maisonFacts({ location, openingHours, deposit: null, patchTests: { needed: 0, of: 0 } }) : []),
+    [pageStyle.maisonPage, location, openingHours],
+  );
   // The sheet's own top is the first place's colour, whichever section holds it.
   const topPalette = pourPalette(palette, "about");
   const aboutPalette = pourPalette(orderedPalette, "about");
@@ -637,6 +666,9 @@ export function ProfileStylePreview({
   const bookWord = roleBook ? [styleBookWord, { color: roleBook.ink }] : styleBookWord;
   // Where the sheet starts, for the hero finish and moving background.
   const [sheetTop, onSheetTop] = useSheetTop();
+  // The Preview's own width, so tops that size from the width (Boutique,
+  // Stripes) keep the page's proportions beside the column of styles.
+  const [previewWidth, setPreviewWidth] = useState<number | null>(null);
 
   // The sections the preview draws, by key, in the provider's order
   // (Branding → Layout) or the style's own (page/sectionOrder.ts). Info Reg's
@@ -690,11 +722,27 @@ export function ProfileStylePreview({
                       <AccentBandSection section="about" palette={orderedPalette} waves={false}>
                         {aboutBody(onAccentInk(accent).text, withAlpha(onAccentInk(accent).text, 0.35))}
                       </AccentBandSection>
-                    ) : !pageStyle.aboutInHero ? (
+                    ) : drawsStyleAbout(pageStyle) ? (
+                      // The style's own About, or the plain one signed off: the
+                      // part the page draws (page/ProviderPageStyleAbout).
                       zone("surface", "Sections", (
-                        <PageSection section="about" palette={aboutPalette}>
-                          {aboutBody(sectionInk(aboutPalette).text, sectionInk(aboutPalette).separator)}
-                        </PageSection>
+                        <ProviderPageStyleAbout
+                          pageStyle={pageStyle}
+                          aboutText={about}
+                          name={name}
+                          portraitUri={portraitUri}
+                          kicker={kicker}
+                          accent={accent}
+                          pageBg={OP.bg}
+                          aboutPalette={aboutPalette}
+                          bodyFont={bodyFont}
+                          aboutPhotos={(photoUris ?? []).slice(0, 2)}
+                          instagram={details?.instagram ?? ""}
+                          onMessage={noop}
+                          onInstagram={details?.instagram ? noop : undefined}
+                          onBook={noop}
+                          placeholder={lines(sectionInk(aboutPalette).separator)}
+                        />
                       ))
                     ) : null
     ),
@@ -731,6 +779,22 @@ export function ProfileStylePreview({
     services: (
       <View style={pourBandStyle(servicesPalette)}>
         {bandEdge(servicesPalette)}
+        {maisonFactList.length > 0 ? (
+          // Maison: the facts they've set in pale boxes, two across, before the menu.
+          <View style={styles.maisonFacts}>
+            <MaisonFacts
+              facts={maisonFactList}
+              box={maisonColours(accent, servicesPalette.background).box}
+              ink={sheetInk(servicesPalette.background).text}
+              sub={sheetInk(servicesPalette.background).sub}
+              fontKey={pageStyle.titleFontKey}
+            />
+          </View>
+        ) : null}
+        {pageStyle.hero === "glamTop" ? (
+          // Glam: a big bold script line and their Instagram before the services.
+          <GlamSlay kicker={kicker} instagram={details?.instagram ?? ""} ink={sheetInk(servicesPalette.background).text} accent={accent} page={servicesPalette.background} />
+        ) : null}
       {framesOwnSections(pageStyle) || boxesServices(pageStyle) || glazeMenu ? null : pageStyle.heading === "plain" ? (
         <Text style={[styles.servicesTitle, { color: sheetInk(servicesPalette.background).text }]}>{tr('discover.profile.services')}</Text>
       ) : zone("headingStyle", "Headings", (
@@ -1062,6 +1126,16 @@ export function ProfileStylePreview({
       if (glazeMenu) return <GlazePanel colours={glazeMenu} label={sectionLabel(sectionTitles, "services")}>{list}</GlazePanel>;
       return list;
       })()}
+        {pageStyle.cocoaPage && previewHandle ? (
+          // Cocoa: "Tag me on instagram" and two of their work photos as polaroids.
+          <CocoaTagMe
+            handle={previewHandle}
+            photos={selfiePhotos}
+            ink={sheetInk(servicesPalette.background).text}
+            glow={cocoaGlow(accent, servicesPalette.background)}
+            onOpenInstagram={noop}
+          />
+        ) : null}
       </View>
     ),
     policyPictures: (
@@ -1106,26 +1180,28 @@ export function ProfileStylePreview({
         {afterPortfolio}
       </>
     ),
-    // Glaze ends on its foot card with the name very big, as on the profile.
-    ...(glaze ? {
-      hoursContact: zone("surface", "Sections", (
-        <View style={styles.tonalBlock}>
-          <GlazeFoot name={name} location={location} links={[]} hours={[]} colours={glaze} onMessage={noop} contactTitle={ownSectionTitle(sectionTitles, "contact")} hoursTitle={ownSectionTitle(sectionTitles, "hours")} />
-        </View>
-      )),
-    } : {}),
-    // Tonal ends on its foot card, as on the profile.
-    ...(tonal ? {
-      hoursContact: zone("surface", "Sections", (
-        <View style={styles.tonalBlock}>
-          <TonalFoot name={name} location={location} links={[]} hours={[]} colours={tonal} onMessage={noop} />
-        </View>
-      )),
-    } : {}),
+    // The hours and the ways in, in the style's own form: the same part the
+    // page draws (page/ProviderPageHoursContact), with their own week.
+    hoursContact: (
+      <ProviderPageHoursContact
+        pageStyle={pageStyle}
+        name={name}
+        contact={details?.contact ?? NO_CONTACT}
+        openingHours={openingHours}
+        openingHoursLoading={false}
+        cutoutUri={cutoutUri}
+        palette={orderedPalette}
+        scribbleInk={page.text}
+        onOpenLink={noop}
+        onOpenPublicLink={noop}
+        onGetInTouch={noop}
+      />
+    ),
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: OP.bg }]}>
+    <HeroWidthContext.Provider value={previewWidth}>
+    <View style={[styles.root, { backgroundColor: OP.bg }]} onLayout={e => setPreviewWidth(e.nativeEvent.layout.width)}>
       {/* The backdrop fills the screen and stays put while the page scrolls,
           as on the profile: the photo (at the profile's 88%) or the colours
           behind the hero, down the sides of the inset sheet, and under a
@@ -1337,6 +1413,9 @@ export function ProfileStylePreview({
             </View>
           ) : null}
 
+          {/* Pinstripe: "PLEASE READ ALL INFO BEFORE BOOKING" on a strip of their colour, straight under the top. */}
+          {pageStyle.pinstripePage ? <PinstripeReadFirst colours={pinstripeColours(accent, OP.bg)} /> : null}
+
           {showPolicyPages && policyPlacement === "top" ? (
             <PolicyStoryRings urls={pages} accent={accent} sheet={veilTheme ? veilTheme.sheetFill : OP.bg} onOpen={noop} />
           ) : null}
@@ -1346,6 +1425,25 @@ export function ProfileStylePreview({
               {previewBlocks[key]}
             </View>
           ) : null))}
+          {/* What the style puts under its last section, as on the page (page/ProviderPageFoot). */}
+          <ProviderPageFoot
+            pageStyle={pageStyle}
+            name={name}
+            instagram={details?.instagram ?? ""}
+            selfiePhotos={selfiePhotos}
+            accent={accent}
+            pageBg={OP.bg}
+            isLinkOnly={false}
+            onChooseService={noop}
+            onOpenPublicLink={noop}
+          />
+          {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
+          {pageStyle.selfieSignOff ? (
+            <View style={[pourBandStyle(signOffPalette), tonal && styles.tonalSignOff, glaze && styles.glazeSignOff]}>
+              {bandEdge(signOffPalette)}
+              <SelfieSignOff photos={selfiePhotos} instagram={details?.instagram ?? ""} palette={signOffPalette} />
+            </View>
+          ) : null}
           {/* Latte: the page ends on its deepest band, the lowest price and Book. */}
           {pour ? (
             <LatteBookBar palette={palette} price={cheapest ? previewPrice(cheapest.price) : undefined} serviceName={cheapest?.name} />
@@ -1379,12 +1477,17 @@ export function ProfileStylePreview({
         </View>
       ) : null}
     </View>
+    </HeroWidthContext.Provider>
   );
 }
 
 const styles = StyleSheet.create({
   // Tonal, as ProviderPageServices and ProviderPageSheet draw it.
   tonalBlock: { marginBottom: 22 },
+  // Maison's facts, Tonal's and Glaze's sign-off gaps, as ProviderPageSheet.
+  maisonFacts: { marginBottom: 26 },
+  tonalSignOff: { marginTop: 30 },
+  glazeSignOff: { marginTop: 44 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
   tonalRow: { marginHorizontal: -20 },
   glazeAbout: { fontFamily: GLAZE_LIGHT, fontSize: 16, lineHeight: 24 },

@@ -149,7 +149,9 @@ describe('picks are saved and read everywhere the page draws', () => {
     expect(read('services/database/providers.ts')).toMatch(/section_titles,\n\s+page_photo_picks,/);
     expect(read('features/providers/profileMapper.ts')).toContain('normalizePagePhotoPicks(provider.page_photo_picks)');
     const sheet = read('features/providers/page/ProviderPageSheet.tsx');
-    expect(sheet).toContain('photos={aboutPhotos}');
+    // After Dark's taped photos are drawn by the shared About part.
+    expect(sheet).toContain('aboutPhotos={aboutPhotos}');
+    expect(read('features/providers/page/ProviderPageStyleAbout.tsx')).toContain('photos={aboutPhotos}');
     expect(sheet).toContain('uri={policiesPhoto}');
     expect(sheet).toContain('photoUris={glazeMenuPhotos}');
     expect(sheet).toContain('photoUri={glazeTagMePhoto}');

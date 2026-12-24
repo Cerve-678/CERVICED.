@@ -13,7 +13,8 @@
 // put the panel in their branding and dropped the Add to basket bar.
 
 import React from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { useHeroWidth } from "./heroWidth";
 
 import { blend, isDarkColor } from "../../../constants/providerThemes";
 import { letterName, type NameCase } from "../../../constants/nameCase";
@@ -56,7 +57,7 @@ export function BoutiqueHero({
   tick: React.ReactNode;
 }) {
   const nameCase = useHeroNameCase();
-  const { width } = useWindowDimensions();
+  const width = useHeroWidth();
   const topHeight = Math.round(width * TOP_RATIO);
   const ink = cardInk(cardColour);
 

@@ -14,20 +14,10 @@ import { Ionicons } from "@expo/vector-icons";
 import type { PageSectionKey } from "../../../constants/pageStyles";
 import { buildPolicyDisplayRows, foldPolicyNotes } from "../../../utils/policyDisplay";
 import { AboutWithPortrait } from "./AboutPortrait";
-import { StatementAbout } from "../heroes/StatementHero";
-import { PlushAbout, PlushReviews, PlushTagMe, plushColours } from "../heroes/PlushHero";
-import { AfterDarkAbout, AfterDarkBackdrop, AfterDarkTagMe, afterDarkColours } from "../heroes/AfterDarkHero";
-import { ZebraAbout, ZebraThankYou, zebraColours } from "../heroes/ZebraHero";
-import { BILLBOARD_PLAIN, BillboardAbout, billboardColours } from "../heroes/BillboardHero";
-import { AfterglowAbout, AfterglowThankYou, afterglowColours } from "../heroes/AfterglowHero";
-import { PARLOUR_BODY, ParlourThankYou, parlourColours, parlourSheetStyle } from "../heroes/ParlourHero";
-import { PinstripeReadFirst, PinstripeThankYou, pinstripeColours } from "../heroes/PinstripeHero";
-import { ZineAbout, ZineTagMe, zineColours } from "../heroes/ZineHero";
-import { ReelAbout, ReelThankYou, reelColours } from "../heroes/ReelHero";
-import { BentoAbout } from "../heroes/BentoHero";
-import { ArcGhostName } from "../heroes/ArcHero";
-import { BlurAbout, BlurScribble, blurAboutParts, blurRed } from "../heroes/BlurHero";
-import { SignpostAbout, signpostColours } from "../heroes/SignpostHero";
+import { PlushReviews, plushColours } from "../heroes/PlushHero";
+import { AfterDarkBackdrop, afterDarkColours } from "../heroes/AfterDarkHero";
+import { parlourColours, parlourSheetStyle } from "../heroes/ParlourHero";
+import { PinstripeReadFirst, pinstripeColours } from "../heroes/PinstripeHero";
 import { DynamicText } from "../../../components/DynamicText";
 import { GlamSlay } from "../heroes/GlamHero";
 import { MaisonFacts, maisonColours, maisonFacts } from "../heroes/MaisonHero";
@@ -38,7 +28,6 @@ import { resolveDepositMode } from "../../../utils/depositPolicy";
 import { SelfieSignOff, instagramHandle } from "./SelfieSignOff";
 import { pickedSpotPhotos, spotPhotos } from "./pagePhotoPicks";
 import { CocoaTagMe, cocoaGlow } from "../heroes/CocoaHero";
-import { BulletinThankYou } from "../heroes/BulletinHero";
 import { isClassicCombined, resolveBlockOrder, sectionSlots, type PageBlockKey } from "./sectionOrder";
 import { ownSectionTitle, sectionLabel } from "./sectionTitles";
 import { RevealOnScroll } from "./motion/RevealOnScroll";
@@ -78,26 +67,6 @@ import {
 import {
   ProviderAdditionalInfoSection,
   ProviderContactSection,
-  ProviderHoursContactPair,
-  ProviderBillboardConnect,
-  ProviderIconHoursContact,
-  ProviderGlamHoursContact,
-  ProviderBlushHoursContact,
-  ProviderMosaicHoursContact,
-  ProviderCocoaHoursContact,
-  ProviderBulletinHoursContact,
-  ProviderPlushHoursContact,
-  ProviderAfterDarkHoursContact,
-  ProviderZebraHoursContact,
-  ProviderAfterglowHoursContact,
-  ProviderParlourHoursContact,
-  ProviderPinstripeHoursContact,
-  ProviderZineHoursContact,
-  ProviderReelHoursContact,
-  ProviderBlurContact,
-  ProviderMaisonFoot,
-  ProviderTonalFoot,
-  ProviderGlazeFoot,
   ProviderOpeningHoursSection,
   ProviderOwnSections,
   ProviderPortfolioSection,
@@ -105,8 +74,11 @@ import {
   ProviderSpecialitiesSection,
 } from "../ProviderProfileSections";
 import { hasProviderPolicyInfo } from "../profilePresentation";
+import { ProviderPageStyleAbout } from "./ProviderPageStyleAbout";
+import { ProviderPageFoot } from "./ProviderPageFoot";
+import { ProviderPageHoursContact } from "./ProviderPageHoursContact";
 import { PagePattern, SectionDivider } from "../pageParts";
-import { accentOnSheet, isDarkColor } from "../../../constants/providerThemes";
+import { isDarkColor } from "../../../constants/providerThemes";
 import type { ProviderProfileData } from "../profileTypes";
 import type { ProviderPagePalette } from "./providerPagePalette";
 import { tr } from '../../../i18n';
@@ -652,56 +624,6 @@ function ProviderPageSheetInner({
                       </AboutWithPortrait>
                     </AccentBandSection>
                   </View>
-                ) : pageStyle.hero === "bentoTop" ? (
-                  // Bento: their About in small heavy capitals over a block of
-                  // their colour that jumps to the services, their photo beside it.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.bentoAbout}>
-                    <BentoAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      accent={adaptiveAccentColor}
-                      onBook={provider.isLinkOnly ? undefined : () => {
-                        const services = jumpTargets.find(({ key }) => key === "services");
-                        if (services) onScrollToSection(services.ref.current);
-                      }}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.bentoAboutText, { color: sectionInk(aboutPalette).text }]}
-                        linkStyle={styles.moreButton}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </BentoAbout>
-                    {pageStyle.signOff && provider.aboutText?.trim() ? (
-                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                    ) : null}
-                  </View>
-                ) : pageStyle.signpostPage ? (
-                  // Signpost: their About on a band a step from the page under
-                  // "Meet your artist", centred, with a pill of ways in.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.signpostAbout}>
-                    <SignpostAbout
-                      accent={adaptiveAccentColor}
-                      page={OP.bg}
-                      onMessage={onGetInTouch}
-                      instagram={contactDetails.instagram || undefined}
-                      onInstagram={contactDetails.instagram ? () => onPublicContactLink(`https://instagram.com/${contactDetails.instagram}`) : undefined}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.signpostAboutText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
-                        linkStyle={[styles.moreButton, styles.signpostMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: signpostColours(adaptiveAccentColor, OP.bg).bandInk.text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </SignpostAbout>
-                    {pageStyle.signOff && provider.aboutText?.trim() ? (
-                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                    ) : null}
-                  </View>
                 ) : glaze ? (
                   // Glaze: their About on the blush card with their portrait
                   // and a photo set into its words, then the four tiles and
@@ -755,207 +677,30 @@ function ProviderPageSheetInner({
                       <AboutSignOff name={provider.displayName} palette={aboutPalette} />
                     ) : null}
                   </View>
-                ) : pageStyle.blurPage ? (
-                  // Blur: a photo of them with a cross drawn on it, their About
-                  // beside it, the first sentence in heavy capitals, the rest light.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.blurAbout}>
-                    <BlurAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      accent={blurRed(adaptiveAccentColor, aboutPalette.background)}
-                      lead={blurAboutParts(provider.aboutText).lead ? (
-                        <DynamicText style={[styles.blurAboutLead, { color: sectionInk(aboutPalette).text }]} text={blurAboutParts(provider.aboutText).lead} />
-                      ) : null}
-                    >
-                      {blurAboutParts(provider.aboutText).rest ? (
-                        <ExpandableAboutText
-                          text={blurAboutParts(provider.aboutText).rest}
-                          translate
-                          textStyle={[styles.aboutText, styles.blurAboutText, { color: sectionInk(aboutPalette).sub }]}
-                          linkStyle={styles.moreButton}
-                          linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                          onCollapse={onAboutCollapse}
-                        />
-                      ) : null}
-                    </BlurAbout>
-                    {pageStyle.signOff && provider.aboutText?.trim() ? (
-                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                    ) : null}
-                  </View>
-                ) : pageStyle.zinePage ? (
-                  // Zine: their words in an outlined round box, with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <ZineAbout colours={zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}>
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.zineAboutText, { color: zineColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }]}
-                        linkStyle={styles.moreButton}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </ZineAbout>
-                  </View>
-                ) : pageStyle.afterglowPage ? (
-                  // Afterglow: their portrait on two tilted cards beside "Meet
-                  // Nia" and their words, signed, with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <AfterglowAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      colours={afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.afterglowAboutText, { color: afterglowColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).ink }, bodyFont]}
-                        linkStyle={[styles.moreButton, styles.statementMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </AfterglowAbout>
-                  </View>
-                ) : pageStyle.billboardPage ? (
-                  // Billboard: their photo beside "MEET YOUR ARTIST" and their
-                  // name in a script, their words centred under, no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <BillboardAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      colours={billboardColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.billboardAboutText, { color: billboardColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).body }, bodyFont]}
-                        linkStyle={[styles.moreButton, styles.statementMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </BillboardAbout>
-                  </View>
-                ) : pageStyle.zebraPage ? (
-                  // Zebra: "MEET YOUR" over what they do in a script and their
-                  // words, beside their portrait in an arch, with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <ZebraAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      kicker={palette.heroKicker}
-                      colours={zebraColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.zebraAboutText, { color: zebraColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).soft }, bodyFont]}
-                        linkStyle={styles.moreButton}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </ZebraAbout>
-                  </View>
-                ) : pageStyle.afterDarkPage ? (
-                  // After Dark: "INTRODUCING YOUR" and what they do in a glowing
-                  // script over their words, beside two of their photos taped
-                  // on, with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <AfterDarkAbout
-                      kicker={palette.heroKicker}
-                      photos={aboutPhotos}
-                      colours={afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.afterDarkAboutText, { color: afterDarkColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg).soft }, bodyFont]}
-                        linkStyle={[styles.moreButton, styles.statementMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </AfterDarkAbout>
-                  </View>
-                ) : pageStyle.plushPage ? (
-                  // Plush: their portrait in a fur ring beside "MEET <name>",
-                  // signed "Yours, <name>", with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <PlushAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      ink={sectionInk(aboutPalette).text}
-                      colours={plushColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.plushAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
-                        linkStyle={styles.moreButton}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </PlushAbout>
-                  </View>
-                ) : pageStyle.reelPage ? (
-                  // Reel: their portrait in a ring of their colour beside their
-                  // name in script over "YOUR HAIR ARTIST", with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <ReelAbout
-                      uri={provider.portraitUrl}
-                      name={provider.displayName}
-                      kicker={palette.heroKicker}
-                      ink={sectionInk(aboutPalette).text}
-                      colours={reelColours(adaptiveAccentColor, isSolidHex(aboutPalette.background) ? aboutPalette.background : OP.bg)}
-                    >
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.statementAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
-                        linkStyle={[styles.moreButton, styles.statementMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </ReelAbout>
-                    {pageStyle.signOff && provider.aboutText?.trim() ? (
-                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                    ) : null}
-                  </View>
-                ) : pageStyle.hero === "statementTop" ? (
-                  // Statement: their About beside a tall photo of them, under
-                  // "YOUR LASH ARTIST" and their name in script, with no title above.
-                  <View ref={aboutCardRef} collapsable={false} style={styles.statementAbout}>
-                    <StatementAbout uri={provider.portraitUrl} name={provider.displayName} kicker={palette.heroKicker} ink={sectionInk(aboutPalette).text}>
-                      <ExpandableAboutText
-                        text={provider.aboutText}
-                        translate
-                        textStyle={[styles.aboutText, styles.statementAboutText, { color: sectionInk(aboutPalette).sub }, bodyFont]}
-                        linkStyle={[styles.moreButton, styles.statementMore]}
-                        linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                        onCollapse={onAboutCollapse}
-                      />
-                    </StatementAbout>
-                    {pageStyle.signOff && provider.aboutText?.trim() ? (
-                      <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                    ) : null}
-                  </View>
-                ) : !pageStyle.aboutInHero ? (
-                  <View ref={aboutCardRef} collapsable={false}>
-                    <PageSection section="about" palette={aboutPalette}>
-                      {/* Parlour's top shows their logo, so A photo of you sits here, on the right (owner, 2026-12-23). */}
-                      <AboutWithPortrait uri={provider.portraitUrl} name={provider.displayName} ringColor={sectionInk(aboutPalette).text} tall={!!pageStyle.tallPortrait} right={!!pageStyle.parlourPage}>
-                        <ExpandableAboutText
-                          text={provider.aboutText}
-                          translate
-                          textStyle={[styles.aboutText, { color: sectionInk(aboutPalette).sub }, pageStyle.parlourPage && [styles.parlourAboutText, { color: sectionInk(aboutPalette).text }], bodyFont, pageStyle.tallPortrait && styles.centredAbout, pageStyle.spacedAbout && [styles.centredAbout, styles.spacedAbout, { color: accentOnSheet(adaptiveAccentColor, aboutPalette.background, 4.5) }]]}
-                          linkStyle={styles.moreButton}
-                          linkTextStyle={[styles.moreButtonText, { color: sectionInk(aboutPalette).text }]}
-                          onCollapse={onAboutCollapse}
-                        />
-                      </AboutWithPortrait>
-                      {pageStyle.signOff && provider.aboutText?.trim() ? (
-                        <AboutSignOff name={provider.displayName} palette={aboutPalette} />
-                      ) : null}
-                    </PageSection>
-                  </View>
-                ) : null
+                ) : (
+                  // The style's own About, or the plain one signed off.
+                  <ProviderPageStyleAbout
+                    pageStyle={pageStyle}
+                    aboutText={provider.aboutText ?? ""}
+                    name={provider.displayName}
+                    portraitUri={provider.portraitUrl}
+                    kicker={palette.heroKicker}
+                    accent={adaptiveAccentColor}
+                    pageBg={OP.bg}
+                    aboutPalette={aboutPalette}
+                    bodyFont={bodyFont}
+                    aboutPhotos={aboutPhotos}
+                    instagram={contactDetails.instagram}
+                    onMessage={onGetInTouch}
+                    onInstagram={contactDetails.instagram ? () => onPublicContactLink(`https://instagram.com/${contactDetails.instagram}`) : undefined}
+                    onBook={provider.isLinkOnly ? undefined : () => {
+                      const services = jumpTargets.find(({ key }) => key === "services");
+                      if (services) onScrollToSection(services.ref.current);
+                    }}
+                    onCollapse={onAboutCollapse}
+                    containerRef={aboutCardRef}
+                  />
+                )
     ),
     policies: classicCombined ? null : (
       hasProviderPolicyInfo(provider) ? (
@@ -1223,275 +968,19 @@ function ProviderPageSheetInner({
       </View>
     ),
     hoursContact: (
-      pageStyle.reelPage ? (
-              // Reel: the hours and the ways in, each in a box outlined in their colour.
-              <ProviderReelHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.zinePage ? (
-              // Zine: "Opening Hours" and "Find me" on a torn panel of newsprint.
-              <ProviderZineHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.parlourPage ? (
-              // Parlour: "Hours" and "Find me" as two columns under one hairline.
-              <ProviderParlourHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.pinstripePage ? (
-              // Pinstripe: "Opening Hours" and "Get in Touch" in two outlined boxes.
-              <ProviderPinstripeHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.afterglowPage ? (
-              // Afterglow: "open hours" and "find me" as two centred columns.
-              <ProviderAfterglowHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.zebraPage ? (
-              // Zebra: the ways in and the hours in two boxes on paper.
-              <ProviderZebraHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.afterDarkPage ? (
-              // After Dark: "Working hours" and "Find me" as two columns split by a fine rule.
-              <ProviderAfterDarkHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.plushPage ? (
-              // Plush: the hours and the ways in as two columns between fine rules.
-              <ProviderPlushHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.bulletinPage ? (
-              // Bulletin: the hours and the ways in side by side, each line in an outlined pill.
-              <ProviderBulletinHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.cocoaPage ? (
-              // Cocoa: the hours and contact in two boxes, their glowing titles in the line.
-              <ProviderCocoaHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.blushPage ? (
-              // Blush: the contact and hours in the deposit's wobbly ringed boxes.
-              <ProviderBlushHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.mosaicPage || pageStyle.policies === "mosaicTable" ? (
-              // Mosaic (and a Custom page with its Ruled Table policies): the
-              // hours and the ways in, each its own table under its own title.
-              <ProviderMosaicHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : glazePage ? (
-              // Glaze: the page's foot on a card, the name very big at its foot.
-              <ProviderGlazeFoot
-                name={provider.displayName}
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : tonalPage ? (
-              // Tonal: the page's foot on a card, rhode's footer columns.
-              <ProviderTonalFoot
-                name={provider.displayName}
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : maison ? (
-              // Maison: the page's dark foot, the ways in and the hours under the wordmark.
-              <ProviderMaisonFoot
-                name={provider.displayName}
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.blurPage ? (
-              // Blur: the ways in as stacked heavy capitals, the first in the
-              // ink and the rest soft, ending on a message; then the hours.
-              <>
-                <ProviderBlurContact
-                  contact={contactDetails}
-                  palette={orderedPalette}
-                  onOpenLink={onContactLink}
-                  onOpenPublicLink={onPublicContactLink}
-                  onGetInTouch={onGetInTouch}
-                  scribble={<BlurScribble ink={sheetInk(OP.bg).text} width={66} height={45} />}
-                />
-                <ProviderOpeningHoursSection
-                  openingHours={openingHours}
-                  loading={openingHoursLoading}
-                  palette={orderedPalette}
-                />
-              </>
-            ) : pageStyle.hazePage ? (
-              // Haze: the ways in two across beside small white circles, then the hours.
-              <>
-                <ProviderIconHoursContact
-                  contact={contactDetails}
-                  openingHours={null}
-                  palette={orderedPalette}
-                  onOpenLink={onContactLink}
-                  onOpenPublicLink={onPublicContactLink}
-                  onGetInTouch={onGetInTouch}
-                  variant="haze"
-                />
-                <ProviderOpeningHoursSection
-                  openingHours={openingHours}
-                  loading={openingHoursLoading}
-                  palette={orderedPalette}
-                />
-              </>
-            ) : pageStyle.glamHoursContact ? (
-              // Glam: hours and contact on glowing panels, a silver bar for the area.
-              <ProviderGlamHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.iconHoursContact ? (
-              // Statement: one section, each line beside an icon in a solid circle.
-              <ProviderIconHoursContact
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.billboardPage ? (
-              // Billboard: "Stay connected with us" over a dark card of the ways in and hours.
-              <ProviderBillboardConnect
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                cutoutUri={provider.cutoutUrl}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.pairedHoursContact ? (
-              // Collage: Contact and Opening hours side by side in ink tiles.
-              <ProviderHoursContactPair
-                contact={contactDetails}
-                openingHours={openingHoursLoading ? null : openingHours}
-                palette={orderedPalette}
-                onOpenLink={onContactLink}
-                onOpenPublicLink={onPublicContactLink}
-                onGetInTouch={onGetInTouch}
-              />
-            ) : pageStyle.framedHoursContact ? (
-              // Outline: Contact and Opening hours side by side, each in its own
-              // frame under its own title. With no hours, Contact takes the width.
-              <View style={styles.framedPair}>
-                <ProviderContactSection
-                  contact={contactDetails}
-                  palette={orderedPalette}
-                  onOpenLink={onContactLink}
-                  onOpenPublicLink={onPublicContactLink}
-                  onGetInTouch={onGetInTouch}
-                  sectionStyle={styles.framedPairSide}
-                  compact
-                />
-                <ProviderOpeningHoursSection
-                  openingHours={openingHours}
-                  loading={openingHoursLoading}
-                  palette={orderedPalette}
-                  sectionStyle={styles.framedPairSide}
-                  compact
-                />
-              </View>
-            ) : (
-              <>
-                <ProviderContactSection
-                  contact={contactDetails}
-                  palette={orderedPalette}
-                  onOpenLink={onContactLink}
-                  onOpenPublicLink={onPublicContactLink}
-                  onGetInTouch={onGetInTouch}
-                />
-
-                <ProviderOpeningHoursSection
-                  openingHours={openingHours}
-                  loading={openingHoursLoading}
-                  palette={orderedPalette}
-                />
-              </>
-            )
+      <ProviderPageHoursContact
+        pageStyle={pageStyle}
+        name={provider.displayName}
+        contact={contactDetails}
+        openingHours={openingHours}
+        openingHoursLoading={openingHoursLoading}
+        cutoutUri={provider.cutoutUrl}
+        palette={orderedPalette}
+        scribbleInk={sheetInk(OP.bg).text}
+        onOpenLink={onContactLink}
+        onOpenPublicLink={onPublicContactLink}
+        onGetInTouch={onGetInTouch}
+      />
     ),
     photos: portfolio,
     additionalInfo: (
@@ -1621,100 +1110,18 @@ function ProviderPageSheetInner({
         </RevealOnScroll>
       ) : null))}
 
-      {/* Arc: their name huge and faint under everything, cut by the page's edges. */}
-      {pageStyle.arcPage ? <ArcGhostName name={provider.displayName} ink={sheetInk(OP.bg).text} /> : null}
-
-      {/* Bulletin: "THANK YOU for Booking", pointing back up at the services. */}
-      {pageStyle.bulletinPage && !isLinkOnly ? (
-        <BulletinThankYou
-          ink={sheetInk(OP.bg).text}
-          sub={sheetInk(OP.bg).sub}
-          onChooseService={() => onScrollToSection(servicesSectionRef.current)}
-        />
-      ) : null}
-
-      {/* Pinstripe: "THANK YOU for Reading" over one of their photos fading up, and their Instagram. */}
-      {pageStyle.pinstripePage ? (
-        <PinstripeThankYou
-          photoUri={selfiePhotos[0]}
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={pinstripeColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Parlour: "Thank you for choosing me", and their Instagram. */}
-      {pageStyle.parlourPage ? (
-        <ParlourThankYou
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={parlourColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Zine: "TAG ME in your selfies" and their handle, when they have an Instagram. */}
-      {pageStyle.zinePage && instagramHandle(provider.instagram ?? "") ? (
-        <ZineTagMe
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={zineColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Afterglow: "thank you", and with their Instagram a line asking to be tagged. */}
-      {pageStyle.afterglowPage && !isLinkOnly ? (
-        <AfterglowThankYou
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={afterglowColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Zebra: one of their photos, tilted, beside "THANK YOU for booking
-          with me" and, with their Instagram, a tag asking to be tagged. */}
-      {pageStyle.zebraPage && !isLinkOnly ? (
-        <ZebraThankYou
-          photoUri={selfiePhotos[0]}
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={zebraColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* After Dark: one of their photos taped on beside a glowing "Tag me". */}
-      {pageStyle.afterDarkPage && instagramHandle(provider.instagram ?? "") ? (
-        <AfterDarkTagMe
-          photoUri={selfiePhotos[0]}
-          handle={instagramHandle(provider.instagram ?? "")}
-          colours={afterDarkColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Plush: "Tag me" beside one of their photos, tilted, and a fur heart. */}
-      {pageStyle.plushPage && instagramHandle(provider.instagram ?? "") ? (
-        <PlushTagMe
-          photoUri={selfiePhotos[0]}
-          handle={instagramHandle(provider.instagram ?? "")}
-          ink={sheetInk(OP.bg).text}
-          sub={sheetInk(OP.bg).sub}
-          colours={plushColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={() => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`)}
-        />
-      ) : null}
-
-      {/* Reel: a little strip of two of their photos, "Thank you for booking
-          with me", and with their Instagram "Tag me in your SELFIES". */}
-      {pageStyle.reelPage && !isLinkOnly ? (
-        <ReelThankYou
-          photos={selfiePhotos}
-          handle={instagramHandle(provider.instagram ?? "")}
-          ink={sheetInk(OP.bg).text}
-          sub={sheetInk(OP.bg).sub}
-          colours={reelColours(adaptiveAccentColor, OP.bg)}
-          onInstagram={instagramHandle(provider.instagram ?? "") ? () => onPublicContactLink(`https://instagram.com/${instagramHandle(provider.instagram ?? "")}`) : undefined}
-        />
-      ) : null}
+      {/* What the style puts under its last section: Arc's name, the thank-yous and the tag-me parts. */}
+      <ProviderPageFoot
+        pageStyle={pageStyle}
+        name={provider.displayName}
+        instagram={provider.instagram ?? ""}
+        selfiePhotos={selfiePhotos}
+        accent={adaptiveAccentColor}
+        pageBg={OP.bg}
+        isLinkOnly={isLinkOnly}
+        onChooseService={() => onScrollToSection(servicesSectionRef.current)}
+        onOpenPublicLink={onPublicContactLink}
+      />
 
       {/* The optional selfie sign-off, on any style: always the very foot of the page. */}
       {pageStyle.selfieSignOff ? (
@@ -1765,12 +1172,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10 + 44,
   },
   centredServicesHeading: { alignItems: "center" },
-  centredAbout: { textAlign: "center" },
   // Statement: the About on the page, its words centred and airy as on wispylash's.
-  statementAbout: { marginBottom: 30 },
-  bentoAbout: { marginTop: 8, marginBottom: 34 },
-  blurAbout: { marginTop: 22, marginBottom: 26 },
-  signpostAbout: { marginBottom: 30 },
   maisonFacts: { marginBottom: 26 },
   tonalAbout: { marginBottom: 22 },
   glazeAbout: { gap: 10, marginBottom: 22 },
@@ -1785,23 +1187,8 @@ const styles = StyleSheet.create({
   // Glaze: "Tag me to be featured" well clear of the Contact card above it (owner, 2026-12-17).
   glazeSignOff: { marginTop: 44 },
   tonalPolicies: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 10, marginBottom: 22 },
-  signpostAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11.5, lineHeight: 18, textAlign: "center" },
-  signpostMore: { alignSelf: "center" },
-  blurAboutLead: { fontFamily: "Montserrat-ExtraBold", fontSize: 13, lineHeight: 16, textTransform: "uppercase" },
-  blurAboutText: { fontFamily: "Jost-Light", fontWeight: "400", fontSize: 11, lineHeight: 15.5, textTransform: "uppercase", marginTop: 10 },
-  bentoAboutText: { fontFamily: "Montserrat-ExtraBold", fontWeight: "400", fontSize: 11, lineHeight: 16, textTransform: "uppercase" },
-  statementAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12.5, lineHeight: 20, letterSpacing: 0.4, textAlign: "center" },
-  statementMore: { alignSelf: "center" },
-  parlourAboutText: { fontFamily: PARLOUR_BODY, fontWeight: "400", fontSize: 16, lineHeight: 25 },
-  zineAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 20 },
-  afterglowAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 13, lineHeight: 21, textAlign: "center" },
-  zebraAboutText: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 11, lineHeight: 18 },
-  billboardAboutText: { fontFamily: BILLBOARD_PLAIN, fontWeight: "400", fontSize: 15, lineHeight: 22, textAlign: "center" },
-  afterDarkAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 11.5, lineHeight: 19, textAlign: "center" },
-  plushAboutText: { fontFamily: "Jost-Regular", fontWeight: "400", fontSize: 12, lineHeight: 19 },
   plushReviews: { marginBottom: 34 },
   // Crossover: bbukks's About, widely spaced in the accent.
-  spacedAbout: { fontFamily: "Montserrat-Medium", fontWeight: "400", fontSize: 12, lineHeight: 22, letterSpacing: 1.8 },
   aboutText: {
     fontFamily: "Jura-VariableFont_wght",
     fontWeight: "700",
@@ -1856,8 +1243,6 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   // Sheer Floating/Boxed: nothing under the content but the veil.
-  framedPair: { flexDirection: "row", alignItems: "stretch", gap: 8 },
-  framedPairSide: { flex: 1, paddingHorizontal: 10 },
   contentSheetBare: { backgroundColor: "transparent", borderWidth: 0, shadowOpacity: 0, elevation: 0 },
   infoTab: {
     flex: 1,
