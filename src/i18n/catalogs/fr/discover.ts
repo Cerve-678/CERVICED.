@@ -703,6 +703,7 @@ export const discover: AreaCatalog<typeof en> = {
   'discover.page.zineTagMe': 'Identifie-moi',
   'discover.page.zineInYourSelfies': 'sur tes selfies',
   'discover.page.parlourThankYou': 'Merci pour votre confiance',
+  'discover.page.linenTopPhoto': 'Une photo de mon travail',
   'discover.page.linenEndLabel': 'Votre prochain rendez-vous',
   'discover.page.linenEndFirst': 'Envie de',
   'discover.page.linenEndSecond': 'votre prochain look ?',

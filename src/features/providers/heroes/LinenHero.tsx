@@ -9,11 +9,13 @@
 //
 // The top (hero 'linenTop'): what they do and where in small spaced capitals,
 // the name in Cormorant small capitals with its second half in their colour,
-// their logo over it all, the stars and years, and a glossy Book pill in their
-// colour with an arrow. Services (serviceLayout 'linenSwipe') are a wheel of
-// their photos that turns under a finger, the middle one's name big under it,
+// their logo over it all, two of their photos as little tilted cards at the
+// edges, their photo, the stars and years, and a glossy Book pill in their
+// colour with an arrow. Services (serviceLayout 'linenSwipe') are one photo
+// at a time with the next leaning in either side, swinging round under a
+// finger, the middle one's name big under it,
 // the length and price in one capsule and its own Book pill. Policies (policies 'linenFolds') and
-// their Questions are numbered rows that open. Reviews sit on sand cards, the
+// their Questions are numbered rows (the policies all open, the Questions open on a tap). Reviews sit on sand cards, the
 // work has a caption under each photo (photoLayout 'linenCaptions'), and the
 // page ends on a sand card asking if they're ready, then the name large in
 // lowercase.
@@ -198,6 +200,8 @@ export function LinenPill({
 
 /** How far in from the page's sides the top's words sit. */
 const SIDE = 22;
+/** Room kept clear each side for the tilted photo cards. */
+const CARD_ROOM = 52;
 /** The logo's size at the top. */
 const LOGO_SIZE = 92;
 
@@ -209,6 +213,9 @@ export function LinenHero({
   accent,
   page,
   logo,
+  portraitUri,
+  photoUris,
+  onOpenPhoto,
   onBookNow,
   tick,
   details,
@@ -221,10 +228,13 @@ export function LinenHero({
   location: string;
   accent: string;
   page: string;
-  /** Their logo, drawn at the size given (the hero's renderLogo). The top
-   *  shows no photos of theirs (owner, 2026-12-24: "provider images
-   *  shouldn't be at the top, maybe logo"). */
+  /** Their logo at the size given (the hero's renderLogo), over everything
+   *  (owner, 2026-12-24: the logo as well as the photos). */
   logo: (size: number) => React.ReactNode;
+  portraitUri: string | null | undefined;
+  /** Up to two of their photos, for the little tilted cards. */
+  photoUris: readonly string[];
+  onOpenPhoto?: ((index: number) => void) | undefined;
   /** Left out where nothing can be booked here (a link-only page). */
   onBookNow?: (() => void) | undefined;
   tick: React.ReactNode;
@@ -235,7 +245,8 @@ export function LinenHero({
   const colours = linenColours(accent, page);
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const room = (width > 0 ? width : 390) - SIDE * 2;
+  const photos = photoUris.slice(0, 2);
+  const room = (width > 0 ? width : 390) - SIDE * 2 - (photos.length > 0 ? CARD_ROOM * 2 : 0);
   // Their own lettering pick wins; with none, the name is in small capitals.
   const asPicked = picked && picked !== "upper" ? letterName(name, "asWritten", picked) : null;
   const halves = linenNameHalves(asPicked ?? name);
@@ -245,7 +256,9 @@ export function LinenHero({
   // Their picked name font keeps this top's size and small capitals.
   const face = pickedFaceOnly(pickedFont);
   return (
-    <View onLayout={onLayout} style={styles.top}>
+    <View onLayout={onLayout} style={[styles.top, photos.length > 1 && styles.topWithCards]}>
+      {photos[0] ? <TiltedPhoto uri={photos[0]} side="right" colours={colours} onPress={onOpenPhoto ? () => onOpenPhoto(0) : undefined} /> : null}
+      {photos[1] ? <TiltedPhoto uri={photos[1]} side="left" colours={colours} onPress={onOpenPhoto ? () => onOpenPhoto(1) : undefined} /> : null}
       <View style={styles.logo}>{logo(LOGO_SIZE)}</View>
       {place ? <Text style={[styles.label, styles.centred, { color: colours.ink }]}>{place}</Text> : null}
       <View accessible accessibilityRole="header" accessibilityLabel={name} style={styles.name}>
@@ -262,6 +275,16 @@ export function LinenHero({
         )}
       </View>
       {tick ? <View style={styles.tick}>{tick}</View> : null}
+      {portraitUri ? (
+        <RNImage
+          source={{ uri: portraitUri }}
+          style={[styles.portrait, { borderColor: colours.title }]}
+          fadeDuration={0}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`Photo of ${name}`}
+        />
+      ) : null}
       {onBookNow ? (
         <View style={styles.topBook}>
           <LinenPill label={tr("discover.page.book")} accessibilityLabel={tr("discover.page.bookNowGoToServices")} onPress={onBookNow} colours={colours} wide />
@@ -269,6 +292,21 @@ export function LinenHero({
       ) : null}
       {details ? <View style={styles.details}>{details}</View> : null}
     </View>
+  );
+}
+
+/** One of the little photo cards tilted at the top's edges. */
+function TiltedPhoto({ uri, side, colours, onPress }: { uri: string; side: "left" | "right"; colours: LinenColours; onPress?: (() => void) | undefined }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole="imagebutton"
+      accessibilityLabel={tr("discover.page.linenTopPhoto")}
+      style={[styles.tilted, side === "right" ? styles.tiltedRight : styles.tiltedLeft, { borderColor: colours.ground }]}
+    >
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} />
+    </Pressable>
   );
 }
 
@@ -333,14 +371,28 @@ export interface LinenFold {
 }
 
 /** Rows numbered 01, 02…, each opening to its words; the first starts open. */
-export function LinenFolds({ rows, colours }: { rows: readonly LinenFold[]; colours: LinenColours }) {
+export function LinenFolds({ rows, colours, allOpen = false }: {
+  rows: readonly LinenFold[];
+  colours: LinenColours;
+  /** Every row shown open, with no plus or minus: the policies (owner,
+   *  2026-12-24: "I just want them on show"). The Questions still fold. */
+  allOpen?: boolean;
+}) {
   const [open, setOpen] = useState<string | null>(rows[0]?.key ?? null);
   return (
     <View style={[styles.folds, { borderTopColor: colours.line }]}>
       {rows.map((row, index) => {
-        const isOpen = open === row.key;
+        const isOpen = allOpen || open === row.key;
+        const number = <Text style={[styles.foldNumber, { color: colours.soft }]}>{String(index + 1).padStart(2, "0")}</Text>;
+        const label = <Text style={[styles.foldLabel, { color: colours.ink }]}>{row.label}</Text>;
         return (
           <View key={row.key} style={[styles.fold, { borderBottomColor: colours.line }]}>
+            {allOpen ? (
+              <View accessible accessibilityRole="header" accessibilityLabel={row.label} style={styles.foldHead}>
+                {number}
+                {label}
+              </View>
+            ) : (
             <TouchableOpacity
               onPress={() => setOpen(isOpen ? null : row.key)}
               activeOpacity={0.7}
@@ -349,10 +401,11 @@ export function LinenFolds({ rows, colours }: { rows: readonly LinenFold[]; colo
               accessibilityState={{ expanded: isOpen }}
               style={styles.foldHead}
             >
-              <Text style={[styles.foldNumber, { color: colours.soft }]}>{String(index + 1).padStart(2, "0")}</Text>
-              <Text style={[styles.foldLabel, { color: colours.ink }]}>{row.label}</Text>
+              {number}
+              {label}
               <Ionicons name={isOpen ? "remove" : "add"} size={22} color={colours.ink} />
             </TouchableOpacity>
+            )}
             {isOpen ? (
               <View style={styles.foldBody}>
                 {row.value ? <Text style={[styles.foldText, { color: colours.soft }]}>{row.value}</Text> : null}
@@ -368,10 +421,10 @@ export function LinenFolds({ rows, colours }: { rows: readonly LinenFold[]; colo
 }
 
 // ---------------------------------------------------------------------------
-// The services: a wheel of their photos
+// The services: one photo at a time, the next ones leaning in either side
 // ---------------------------------------------------------------------------
 
-/** Each side of the middle photo, where the next ones round the wheel show. */
+/** Each side of the middle photo, where the next ones lean in. */
 export const LINEN_SIDE_ROOM = 34;
 /** The middle photo, height to width. */
 export const LINEN_PHOTO_RATIO = 1.25;
@@ -379,22 +432,55 @@ export const LINEN_PHOTO_RATIO = 1.25;
 export const LINEN_FRAME = 5;
 /** Past this many services the dots would run too wide, so it counts instead. */
 const MAX_DOTS = 8;
-/** How far round the wheel one photo is from the next. */
-const WHEEL_STEP_DEG = 18;
-/** The wheel's radius, in middle-photo widths: the next photo's middle sits
- *  0.82 of a photo across, so a good part of it shows past the edge. */
-const WHEEL_RADIUS = 2.65;
-/** How small the photos either side are drawn, against the middle one. */
-const WHEEL_SIDE_SCALE = 0.86;
+/** How far the photos either side lean away, and how small they're drawn. */
+const SIDE_LEAN_DEG = 28;
+const SIDE_SCALE = 0.8;
 /** The most photos one drag or flick turns. */
-const WHEEL_MOST_TURN = 2;
+const MOST_TURN = 2;
 /** Photos drawn each side of the middle: more than a drag can bring in. */
-const WHEEL_DRAWN = WHEEL_MOST_TURN + 1;
-const WHEEL_SPRING = { damping: 20, stiffness: 170, mass: 0.9 };
+const DRAWN = MOST_TURN + 1;
+const TURN_SPRING = { damping: 20, stiffness: 170, mass: 0.9 };
 
-/** How far one photo's middle sits from the wheel's, and its tilt, at `d`
- *  photos round from the middle (a fraction while it turns). */
-export function linenWheelPlace(d: number, photoWidth: number): { x: number; y: number; deg: number; scale: number; opacity: number } {
+/** How far across the next photo's middle sits: its edge leans out past the
+ *  middle photo's by about the side room, as the old still photos did. */
+function sideOffset(photoWidth: number): number {
+  "worklet";
+  return photoWidth * 0.15 + LINEN_SIDE_ROOM + 10;
+}
+
+/** Where a photo sits `d` photos from the middle (a fraction while it turns):
+ *  the middle one flat and full size, the next ones each side smaller and
+ *  leaning away, the ones past them gone. A turn swings them all round. */
+export function linenCarouselPlace(d: number, photoWidth: number): TurnPlace {
+  "worklet";
+  const far = Math.abs(d);
+  const near = Math.min(far, 1);
+  const side = d < 0 ? -1 : d > 0 ? 1 : 0;
+  const across = sideOffset(photoWidth);
+  return {
+    x: side * (far <= 1 ? across * far : across + (far - 1) * across * 0.5),
+    y: 0,
+    deg: side === 0 ? 0 : -side * SIDE_LEAN_DEG * near,
+    scale: 1 - (1 - SIDE_SCALE) * near,
+    opacity: far <= 1 ? 1 : Math.max(0, 1 - (far - 1) * 2),
+  };
+}
+
+/** Where a photo turns to, `d` photos from the middle. `deg` is a lean away
+ *  (round the upright) for "lean", a tilt (in the screen's plane) for "wheel". */
+export interface TurnPlace { x: number; y: number; deg: number; scale: number; opacity: number }
+
+/** The Photo Wheel (Custom's services, owner 2026-12-24: "I did like this
+ *  previous look"): how far round the wheel one photo is from the next, and
+ *  the wheel's radius in middle-photo widths, so the next photo's middle sits
+ *  0.82 of a photo across and a good part of it shows past the edge. */
+const WHEEL_STEP_DEG = 18;
+const WHEEL_RADIUS = 2.65;
+const WHEEL_SIDE_SCALE = 0.86;
+
+/** On the wheel: the middle photo upright, the ones round from it lower,
+ *  smaller and tilted away, gone by the second round. */
+export function photoWheelPlace(d: number, photoWidth: number): TurnPlace {
   "worklet";
   const deg = d * WHEEL_STEP_DEG;
   const rad = (deg * Math.PI) / 180;
@@ -405,38 +491,42 @@ export function linenWheelPlace(d: number, photoWidth: number): { x: number; y: 
     y: radius * (1 - Math.cos(rad)),
     deg,
     scale: 1 - (1 - WHEEL_SIDE_SCALE) * Math.min(far, 1),
-    // Gone by the second photo round, which is past the page's edge anyway.
     opacity: far <= 1 ? 1 : Math.max(0, 2 - far),
   };
 }
 
-/** Which service the wheel's photo `k` steps round shows: it comes back round. */
-export function linenWheelService(k: number, count: number): number {
+/** The two ways the photos turn: Linen's leaning row, or Custom's wheel. */
+export type PhotoTurnShape = "lean" | "wheel";
+
+/** Which service the photo `k` turns from the first shows: it comes back round. */
+export function linenCarouselService(k: number, count: number): number {
   return ((k % count) + count) % count;
 }
 
-export interface LinenWheelPhoto {
+export interface LinenCarouselPhoto {
   /** The service's first photo, or null for a plain card with its initial. */
   source: React.ComponentProps<typeof Image>["source"] | null;
   name: string;
 }
 
 /**
- * The services' wheel: every service's photo on the rim of a wheel, the one
- * at the top upright and in the middle, the ones round from it lower, smaller
- * and tilted away. A drag turns the whole wheel with the finger and it settles
- * on the nearest photo; a flick turns it further. Under it is the middle
- * service's card (name, capsule and Book, the list's own card, so booking
- * works as everywhere else) and dots.
- * Tapping a photo either side turns to it; the middle one opens its photos.
+ * The services, one photo at a time (owner, 2026-12-24: the old look, but the
+ * switch rotating): the middle service's photo flat, the next ones leaning in
+ * either side. A drag swings them all round with the finger, the next photo
+ * turning in to the middle as this one turns out to the side, and it settles
+ * on the nearest; a flick turns further. Under it is the middle service's
+ * card (name, capsule and Book, the list's own card, so booking works as
+ * everywhere else) and dots. A tap on a photo either side turns to it; the
+ * middle one opens its photos. No arrows (owner, 2026-12-24).
  */
-export function LinenWheel({
+export function LinenCarousel({
   count,
   index,
   onTurn,
   photos,
   photoWidth,
   bleed = 0,
+  shape = "lean",
   onOpenPhotos,
   colours,
   children,
@@ -446,11 +536,14 @@ export function LinenWheel({
   /** The service now in the middle. Past either end it comes round to the other. */
   onTurn: (index: number) => void;
   /** Each service's photo, in the list's order. */
-  photos: readonly LinenWheelPhoto[];
+  photos: readonly LinenCarouselPhoto[];
   photoWidth: number;
-  /** How far the wheel may reach past the list into the page's sides, so
-   *  the photos round from the middle one show more than a sliver. */
+  /** How far it may reach past the list into the page's sides, so the
+   *  leaning photos show more than a sliver. */
   bleed?: number;
+  /** Linen's leaning row ("lean"), or the Photo Wheel ("wheel"), whose card
+   *  stays centred and still while the photos turn. */
+  shape?: PhotoTurnShape;
   /** Opens the middle service's photos full size. */
   onOpenPhotos: (index: number) => void;
   colours: LinenColours;
@@ -458,7 +551,7 @@ export function LinenWheel({
 }) {
   useTranslation();
   const photoHeight = Math.round(photoWidth * LINEN_PHOTO_RATIO);
-  // Where the wheel has turned to, in photos: it never wraps, so turning past
+  // How far it has turned, in photos: it never wraps, so turning past
   // the last service comes round to the first without a jump back.
   const [turned, setTurned] = useState(index);
   const position = useSharedValue(index);
@@ -466,14 +559,18 @@ export function LinenWheel({
   const settle = (to: number) => {
     if (to !== turned) Haptics.selectionAsync().catch(() => {});
     setTurned(to);
-    onTurn(linenWheelService(to, count));
+    onTurn(linenCarouselService(to, count));
   };
   const spin = (step: number) => {
     const to = turned + step;
-    position.value = withSpring(to, WHEEL_SPRING);
+    position.value = withSpring(to, TURN_SPRING);
     settle(to);
   };
-  const slot = Math.max(1, photoWidth * WHEEL_RADIUS * Math.sin((WHEEL_STEP_DEG * Math.PI) / 180));
+  const wheel = shape === "wheel";
+  // A drag of one photo's spacing turns it one.
+  const slot = Math.max(1, wheel ? photoWheelPlace(1, photoWidth).x : sideOffset(photoWidth));
+  // The wheel's rim drops below the middle photo: room for the next ones' lower edge.
+  const drop = wheel ? Math.ceil(photoWheelPlace(1, photoWidth).y) + 12 : 8;
   const pan = Gesture.Pan()
     .enabled(count > 1)
     // Sideways only: an up-or-down drag is left to the page, so it still scrolls.
@@ -483,33 +580,31 @@ export function LinenWheel({
       start.value = Math.round(position.value);
     })
     .onUpdate(e => {
-      const most = WHEEL_MOST_TURN + 0.4;
+      const most = MOST_TURN + 0.4;
       position.value = start.value + Math.max(-most, Math.min(most, -e.translationX / slot));
     })
     .onEnd(e => {
       // Where a flick would carry it, then the nearest photo to that.
       const carried = position.value - (e.velocityX / slot) * 0.18;
-      const to = start.value + Math.max(-WHEEL_MOST_TURN, Math.min(WHEEL_MOST_TURN, Math.round(carried - start.value)));
-      position.value = withSpring(to, { ...WHEEL_SPRING, velocity: -e.velocityX / slot });
+      const to = start.value + Math.max(-MOST_TURN, Math.min(MOST_TURN, Math.round(carried - start.value)));
+      position.value = withSpring(to, { ...TURN_SPRING, velocity: -e.velocityX / slot });
       runOnJS(settle)(to);
     });
   const drawn: number[] = [];
   if (count > 1) {
-    for (let k = turned - WHEEL_DRAWN; k <= turned + WHEEL_DRAWN; k++) drawn.push(k);
+    for (let k = turned - DRAWN; k <= turned + DRAWN; k++) drawn.push(k);
   } else {
     drawn.push(turned);
   }
-  // The rim drops below the middle photo: room for the next ones' lower edge.
-  const rimDrop = Math.ceil(linenWheelPlace(1, photoWidth).y) + 12;
   return (
     <View>
       <GestureDetector gesture={pan} touchAction="pan-y">
-        <View style={[styles.wheel, { height: photoHeight + rimDrop, marginHorizontal: -bleed }]}>
+        <View style={[styles.carousel, { height: photoHeight + drop, marginHorizontal: -bleed }]}>
           {drawn.map(k => {
-            const service = linenWheelService(k, count);
+            const service = linenCarouselService(k, count);
             return (
-              <WheelPhoto
-                // Each spot round the wheel keeps its photo as the wheel turns.
+              <CarouselPhoto
+                // Each spot keeps its photo as they turn, so none is drawn again.
                 key={k}
                 k={k}
                 position={position}
@@ -518,6 +613,10 @@ export function LinenWheel({
                 height={photoHeight}
                 colours={colours}
                 middle={k === turned}
+                // Only the middle photo and the two leaning in can be tapped:
+                // the ones past them are see-through but would still catch it.
+                showing={Math.abs(k - turned) <= 1}
+                wheel={wheel}
                 onPress={() => (k === turned ? onOpenPhotos(service) : spin(k - turned))}
               />
             );
@@ -525,7 +624,7 @@ export function LinenWheel({
         </View>
       </GestureDetector>
       {count > 1 ? (
-        // No arrows (owner, 2026-12-24): a screen reader turns the wheel here,
+        // No arrows (owner, 2026-12-24): a screen reader turns it here,
         // swiping up or down on where it's at.
         <View
           accessible
@@ -545,46 +644,56 @@ export function LinenWheel({
           )}
         </View>
       ) : null}
-      <ReAnimated.View key={index} entering={FadeIn.duration(220)} style={styles.wheelCard}>{children}</ReAnimated.View>
+      {/* The Photo Wheel's card stays centred and still while the photos turn
+          (owner: "not moving around"); Linen's fades to the next service. */}
+      {wheel ? (
+        <View style={styles.carouselCard}>{children}</View>
+      ) : (
+        <ReAnimated.View key={index} entering={FadeIn.duration(220)} style={styles.carouselCard}>{children}</ReAnimated.View>
+      )}
     </View>
   );
 }
 
-/** One photo on the wheel's rim, placed by how far round the wheel has turned. */
-function WheelPhoto({ k, position, photo, width, height, colours, middle, onPress }: {
+/** One service's photo, placed by how far the photos have turned. */
+function CarouselPhoto({ k, position, photo, width, height, colours, middle, showing, wheel, onPress }: {
   k: number;
   position: SharedValue<number>;
-  photo: LinenWheelPhoto;
+  photo: LinenCarouselPhoto;
   width: number;
   height: number;
   colours: LinenColours;
   middle: boolean;
+  showing: boolean;
+  wheel: boolean;
   onPress: () => void;
 }) {
   const placed = useAnimatedStyle(() => {
     const d = k - position.value;
-    const at = linenWheelPlace(d, width);
+    const at = wheel ? photoWheelPlace(d, width) : linenCarouselPlace(d, width);
     return {
       opacity: at.opacity,
       zIndex: 10 - Math.round(Math.abs(d) * 3),
-      transform: [{ translateX: at.x }, { translateY: at.y }, { rotate: `${at.deg}deg` }, { scale: at.scale }],
+      transform: wheel
+        ? [{ translateX: at.x }, { translateY: at.y }, { rotate: `${at.deg}deg` }, { scale: at.scale }]
+        : [{ perspective: 800 }, { translateX: at.x }, { rotateY: `${at.deg}deg` }, { scale: at.scale }],
     };
   });
   return (
-    <ReAnimated.View style={[styles.wheelPhoto, { width, height, marginLeft: -width / 2 }, placed]}>
+    <ReAnimated.View pointerEvents={showing ? "auto" : "none"} style={[styles.carouselPhoto, { width, height, marginLeft: -width / 2 }, placed]}>
       <Pressable
         onPress={onPress}
         accessible={middle}
         accessibilityRole="imagebutton"
         accessibilityLabel={photo.name}
         importantForAccessibility={middle ? "auto" : "no-hide-descendants"}
-        style={[styles.wheelFrame, { borderColor: colours.frame, backgroundColor: colours.frame }]}
+        style={[styles.carouselFrame, { borderColor: colours.frame, backgroundColor: colours.frame }]}
       >
         {photo.source ? (
           <Image source={photo.source} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} cachePolicy="memory-disk" />
         ) : (
-          <View style={styles.wheelBlank}>
-            <Text style={[styles.serif, styles.wheelInitial, { color: colours.title }]}>{photo.name.trim().slice(0, 1).toUpperCase()}</Text>
+          <View style={styles.carouselBlank}>
+            <Text style={[styles.serif, styles.carouselInitial, { color: colours.title }]}>{photo.name.trim().slice(0, 1).toUpperCase()}</Text>
           </View>
         )}
       </Pressable>
@@ -718,11 +827,17 @@ const styles = StyleSheet.create({
   small: { fontFamily: LINEN_SANS, fontWeight: "400", fontSize: 13, lineHeight: 18 },
 
   top: { width: "100%", paddingTop: 6, paddingBottom: 40, paddingHorizontal: SIDE, alignItems: "center" },
+  // Tall enough that the lower tilted card never hangs over the services.
+  topWithCards: { minHeight: 480 },
   name: { marginTop: 20, alignItems: "center" },
   tick: { marginTop: 8 },
   logo: { marginBottom: 18 },
+  portrait: { width: 52, height: 52, borderRadius: 26, borderWidth: 1.5, marginTop: 20 },
   topBook: { marginTop: 24 },
   details: { marginTop: 18, alignItems: "center" },
+  tilted: { position: "absolute", width: 86, height: 112, borderRadius: 14, borderWidth: 3, overflow: "hidden", opacity: 0.9, shadowColor: "#261C16", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
+  tiltedRight: { top: 150, right: -22, transform: [{ rotate: "6deg" }] },
+  tiltedLeft: { top: 330, left: -18, transform: [{ rotate: "-7deg" }] },
 
   pill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 52, paddingHorizontal: 26, borderRadius: 26, borderWidth: 1, overflow: "hidden", shadowColor: "#261C16", shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 4 },
   pillWide: { minWidth: 200 },
@@ -742,13 +857,13 @@ const styles = StyleSheet.create({
   foldBody: { paddingLeft: 38, paddingBottom: 18, gap: 6 },
   foldText: { fontFamily: LINEN_SANS, fontSize: 15, lineHeight: 23 },
 
-  // Clipped at the band's edges, so the photos round the wheel never widen the page.
-  wheel: { overflow: "hidden" },
-  wheelPhoto: { position: "absolute", top: 0, left: "50%", borderRadius: 22, shadowColor: "#261C16", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
-  wheelFrame: { flex: 1, borderRadius: 22, borderWidth: LINEN_FRAME, overflow: "hidden" },
-  wheelBlank: { flex: 1, alignItems: "center", justifyContent: "center" },
-  wheelInitial: { fontSize: 64, lineHeight: 78 },
-  wheelCard: { marginTop: 4 },
+  // Clipped at the band's edges, so the leaning photos never widen the page.
+  carousel: { overflow: "hidden" },
+  carouselPhoto: { position: "absolute", top: 4, left: "50%", borderRadius: 22, shadowColor: "#261C16", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+  carouselFrame: { flex: 1, borderRadius: 22, borderWidth: LINEN_FRAME, overflow: "hidden" },
+  carouselBlank: { flex: 1, alignItems: "center", justifyContent: "center" },
+  carouselInitial: { fontSize: 64, lineHeight: 78 },
+  carouselCard: { marginTop: 4 },
   dots: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 20 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   dotOn: { width: 24 },
