@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import { PROVIDER_FONTS } from "../constants/providerFonts";
 import { NAME_FONT_METRICS } from "../features/providers/heroes/nameFontWidths";
-import { familyFitSize, nameTextUnits, pickedFace, pickedFitSize, pickedMeasure } from "../features/providers/heroes/pickedFace";
+import { familyFitSize, nameInkUnits, nameTextUnits, pickedFace, pickedFitSize, pickedMeasure } from "../features/providers/heroes/pickedFace";
 import { antonWidth } from "../features/providers/heroes/antonFit";
 import { scriptRoom } from "../features/providers/heroes/scriptRoom";
 
@@ -51,13 +51,13 @@ describe("name font widths", () => {
 });
 
 describe("pickedFitSize", () => {
-  it("never draws a picked font wider than the top's own face at its size", () => {
+  it("never draws a picked font wider than the top's own face at its size, ink to ink", () => {
     for (const own of OWN_FACES) {
       for (const font of PROVIDER_FONTS) {
         for (const name of NAMES) {
           const size = pickedFitSize(60, [name], font.key, own);
           expect(size).toBeLessThanOrEqual(60);
-          expect(nameTextUnits(font.fontFamily, name)! * size).toBeLessThanOrEqual(nameTextUnits(own, name)! * 60 + 0.01);
+          expect(nameInkUnits(font.fontFamily, name)! * size).toBeLessThanOrEqual(nameInkUnits(own, name)! * 60 + 0.01);
         }
       }
     }

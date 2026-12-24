@@ -12,7 +12,7 @@
 // withScriptRoom then gives a picked script the room its loops need.
 
 import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
-import { isScriptFont, resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../../constants/providerFonts";
+import { resolveProviderFontFamily, resolveProviderFontScale, resolveProviderNameLineHeight } from "../../../constants/providerFonts";
 import { NAME_FONT_CHARSET, NAME_FONT_METRICS } from "./nameFontWidths";
 
 /** What a top's name is drawn at when it sets no size of its own. */
@@ -53,7 +53,7 @@ export function pickedFaceOnly(pickedFont: string | null | undefined): Pick<Text
   return pickedFont ? { fontFamily: resolveProviderFontFamily(pickedFont) } : null;
 }
 
-const LETTER_AT = new Map(Array.from(NAME_FONT_CHARSET, (letter, at) => [letter, at] as const));
+const LETTER_AT: ReadonlyMap<string, number> = new Map(Array.from(NAME_FONT_CHARSET, (letter, at) => [letter, at] as const));
 
 /** How wide `text` is in `fontFamily` at size 1, from the font's own
  *  measurements (nameFontWidths), or null for a face that wasn't measured.
@@ -64,7 +64,7 @@ export function nameTextUnits(fontFamily: string, text: string): number | null {
   if (!metrics) return null;
   let thousandths = 0;
   for (const letter of text.normalize("NFD").replace(/\p{M}/gu, "")) {
-    const at = LETTER_AT.get(letter === "\u2019" ? "'" : letter);
+    const at = LETTER_AT.get(plainLetter(letter));
     thousandths += at === undefined ? metrics.other : (metrics.widths[at] ?? metrics.other);
   }
   return thousandths / 1000;
@@ -99,12 +99,14 @@ export function familyFitSize(size: number, lines: readonly string[], family: st
 }
 
 /** The largest size at which every line in `family` is no wider than it is
- *  in `ownFamily` at `size`; Infinity when nothing can be measured. */
+ *  in `ownFamily` at `size`, ink to ink: the letters' widths and how far the
+ *  first and last reach past their own (Shrikhand's slant, a script's swash);
+ *  Infinity when nothing can be measured. */
 function fitAcross(size: number, lines: readonly string[], family: string, ownFamily: string, tracking: number): number {
   let fitted = Infinity;
   for (const line of lines) {
-    const own = nameTextUnits(ownFamily, line);
-    const picked = nameTextUnits(family, line);
+    const own = nameInkUnits(ownFamily, line);
+    const picked = nameInkUnits(family, line);
     if (!own || !picked) continue;
     const gaps = tracking * Math.max(0, Array.from(line).length - 1);
     fitted = Math.min(fitted, (size * (own + gaps)) / (picked + gaps));
@@ -112,13 +114,72 @@ function fitAcross(size: number, lines: readonly string[], family: string, ownFa
   return Math.floor(fitted);
 }
 
+/** The letter a measured width is read for: an accent dropped, a curly
+ *  apostrophe as a straight one. */
+function plainLetter(letter: string): string {
+  const bare = letter.normalize("NFD").replace(/\p{M}/gu, "");
+  return bare === "\u2019" ? "'" : bare;
+}
+
+/** How far the ink of `line`'s first letter reaches before it and its last
+ *  after it, as shares of the size, in `fontFamily`; null for a face that
+ *  wasn't measured. A letter not measured reaches as far as the font's furthest. */
+export function nameLineEdges(fontFamily: string, line: string): { lead: number; trail: number } | null {
+  const metrics = NAME_FONT_METRICS[fontFamily];
+  if (!metrics) return null;
+  const letters = Array.from(line.trim());
+  if (letters.length === 0) return { lead: 0, trail: 0 };
+  const reach = (letter: string, side: readonly number[]) => {
+    const at = LETTER_AT.get(plainLetter(letter));
+    return (at === undefined ? Math.max(...side) : (side[at] ?? 0)) / 1000;
+  };
+  return { lead: reach(letters[0] as string, metrics.lead), trail: reach(letters[letters.length - 1] as string, metrics.trail) };
+}
+
+/** How wide `line` is drawn in `fontFamily` at size 1, ink to ink: its
+ *  letters' widths and the reach of the first and last past them. Null for a
+ *  face that wasn't measured. */
+export function nameInkUnits(fontFamily: string, line: string): number | null {
+  const advance = nameTextUnits(fontFamily, line);
+  const edges = nameLineEdges(fontFamily, line);
+  return advance === null || !edges ? null : advance + edges.lead + edges.trail;
+}
+
+/** How far any of the font's letters reach above (top) and under (bottom) the
+ *  baseline, as shares of the size; null for a face that wasn't measured. */
+export function nameFontInk(fontFamily: string): { top: number; bottom: number } | null {
+  const metrics = NAME_FONT_METRICS[fontFamily];
+  return metrics ? { top: metrics.inkTop, bottom: metrics.inkBottom } : null;
+}
+
+/** The share of the size above a ChromeText line's baseline: lineRatio less 0.3. */
+const CHROME_BASELINE = 0.3;
+/** A breath over the tallest letter, for the outline and the swell. */
+const CHROME_HEADROOM = 0.04;
+
+/**
+ * For a top drawn by ChromeText: its own line and descent, or taller ones
+ * when the picked font's letters reach higher or lower than the top's own
+ * face does, so nothing is cut off its box (owner, 2026-12-24).
+ */
+export function pickedChromeBox(
+  pickedFont: string | null | undefined,
+  own: { lineRatio: number; descent: number },
+): { lineRatio: number; descent: number } {
+  const ink = pickedFont ? nameFontInk(resolveProviderFontFamily(pickedFont)) : null;
+  if (!ink) return own;
+  return {
+    lineRatio: Math.max(own.lineRatio, ink.top + CHROME_HEADROOM + CHROME_BASELINE),
+    descent: Math.max(own.descent, ink.bottom + CHROME_HEADROOM),
+  };
+}
+
 /** For a top drawn by ChromeText: how wide a line runs in the picked font, as
- *  a share of the size, from the font's own widths, or undefined to keep the
- *  top's own measure. A script gets an eighth more for the swashes at its ends,
- *  as Velvet's own Great Vibes does. */
+ *  a share of the size, ink to ink (its letters' widths and how far the first
+ *  and last reach past them, a script's swashes included), or undefined to
+ *  keep the top's own measure. */
 export function pickedMeasure(pickedFont: string | null | undefined): ((line: string) => number) | undefined {
   if (!pickedFont) return undefined;
   const family = resolveProviderFontFamily(pickedFont);
-  const swash = isScriptFont(pickedFont) ? 1.12 : 1;
-  return line => (nameTextUnits(family, line) ?? Array.from(line).length * 0.6) * swash;
+  return line => nameInkUnits(family, line) ?? Array.from(line).length * 0.6;
 }

@@ -47,8 +47,8 @@ import { aboutPreview } from "../aboutPreview";
 import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { GLAZE_SPACING, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
-import { familyFitSize, pickedFamily } from "./pickedFace";
+import { GLAZE_SPACING, GLAZE_WORD_DESCENT, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType, type GlazeWordSpacing } from "./glazeType";
+import { familyFitSize, nameFontInk, nameLineEdges, nameTextUnits, pickedFamily } from "./pickedFace";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -157,6 +157,56 @@ export function glazeFirstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
+/** Glaze's own letters, top to foot: from the tallest to the lowest. */
+const GLAZE_OWN_INK = 0.78 + GLAZE_WORD_DESCENT;
+/** How much higher an accent stands over a letter than the letter's own top. */
+const ACCENT_RISE = 0.18;
+
+/** The wordmark as it's drawn: its lines, size, where the first baseline sits
+ *  (ascent), the step to the next line (pitch), and the box's height. */
+export type GlazeNameSet = { lines: string[]; size: number; ascent: number; pitch: number; height: number };
+
+/**
+ * The name set for the wordmark in `face`: Glaze's own lettering as measured,
+ * or a picked Business Name Font in the room Glaze's own took, no wider ink to
+ * ink, and inside the box at both ends, in a box as tall as the font's
+ * letters reach. Bubbly was drawn in Fraunces' room and box and ran off the
+ * sides, its tails cut off (owner, 2026-12-24: "goes of the sides too big and
+ * some of the letter etc cuts of still").
+ */
+export function glazeNameSet(
+  text: string,
+  width: number,
+  max: number,
+  face: string = GLAZE_NAME,
+  spacing: GlazeWordSpacing = GLAZE_SPACING,
+): GlazeNameSet {
+  const { lines, size: ownSize } = glazeWordType(text, width, max, spacing);
+  const ink = face === GLAZE_NAME ? null : nameFontInk(face);
+  if (!ink || lines.length === 0) {
+    const ownAscent = glazeWordAscent(text);
+    return { lines, size: ownSize, ascent: ownAscent, pitch: GLAZE_WORD_PITCH, height: glazeWordHeight(ownSize, lines.length, text) };
+  }
+  // Ink to ink, no wider than Glaze's own letters were.
+  let size = familyFitSize(ownSize, lines, face, GLAZE_NAME, spacing.tracking);
+  // And centred in the box with nothing past either end: half the line and
+  // the further-reaching end letter on each side of the middle.
+  for (const line of lines) {
+    const advance = nameTextUnits(face, line);
+    const edges = nameLineEdges(face, line);
+    if (advance === null || !edges) continue;
+    const across = advance + spacing.tracking * Math.max(0, Array.from(line).length - 1) + 2 * Math.max(edges.lead, edges.trail);
+    if (across > 0 && size * across > width) size = Math.floor(width / across);
+  }
+  const accented = /[\u00C0-\uFFFF]/.test(text);
+  const ascent = Math.max(glazeWordAscent(text), ink.top + (accented ? ACCENT_RISE : 0));
+  const descent = Math.max(GLAZE_WORD_DESCENT, ink.bottom);
+  // Lines as close as Glaze's own, for the font's own height.
+  const pitch = GLAZE_WORD_PITCH * Math.max(1, (ink.top + ink.bottom) / GLAZE_OWN_INK);
+  const height = size > 0 ? Math.ceil(size * (ascent + descent + pitch * (lines.length - 1))) : 0;
+  return { lines, size, ascent, pitch, height };
+}
+
 /** The name as a giant soft wordmark, tinted top to foot. */
 export function GlazeWordmark({
   text,
@@ -179,11 +229,10 @@ export function GlazeWordmark({
   solid?: string;
 }) {
   const id = `glaze-word-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const { lines, size: ownSize } = glazeWordType(text, width, max);
-  // A picked font takes the room Glaze's own lettering was measured for.
-  const size = familyFitSize(ownSize, lines, face, GLAZE_NAME, GLAZE_SPACING.tracking);
+  // A picked font takes the room Glaze's own lettering was measured for, in a
+  // box as tall as its own letters reach.
+  const { lines, size, ascent, pitch, height } = glazeNameSet(text, width, max, face);
   if (lines.length === 0 || size <= 0) return null;
-  const height = glazeWordHeight(size, lines.length, text);
   // On the website the spacing after the last letter counts towards the line's
   // middle, so the letters themselves are centred by moving on half of it.
   const middle = Platform.OS === "web" ? width / 2 + (GLAZE_SPACING.tracking * size) / 2 : width / 2;
@@ -200,7 +249,7 @@ export function GlazeWordmark({
   const letters = (
     <SvgText
       x={middle}
-      y={Math.round(size * glazeWordAscent(text))}
+      y={Math.round(size * ascent)}
       textAnchor="middle"
       fontFamily={face}
       fontSize={size}
@@ -209,7 +258,7 @@ export function GlazeWordmark({
       fill={solid ?? (throughLetters ? "#000" : gradient)}
     >
       {lines.map((line, index) => (
-        <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * GLAZE_WORD_PITCH)}>
+        <TSpan key={`${index}-${line}`} x={middle} dy={index === 0 ? 0 : Math.round(size * pitch)}>
           {line}
         </TSpan>
       ))}
@@ -366,8 +415,9 @@ export function GlazeHero({
   const [width, setWidth] = useState(0);
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
   const word = letterName(name.trim(), "lower", nameCase);
-  const type = width > 0 ? glazeWordType(word, width - WORD_SIDE * 2, width * WORD_MAX_SHARE) : null;
-  const wordHeight = type ? glazeWordHeight(type.size, type.lines.length, word) : 0;
+  const face = pickedFamily(pickedFont, GLAZE_NAME);
+  const type = width > 0 ? glazeNameSet(word, width - WORD_SIDE * 2, width * WORD_MAX_SHARE, face) : null;
+  const wordHeight = type?.height ?? 0;
   const cutout = glazeCutout(cutoutUri);
   // With no cut-out the next free time gets its own row under the name, so it
   // never sits on what they do and Book now.
@@ -394,7 +444,7 @@ export function GlazeHero({
     <View style={styles.wrap}>
       <View style={[styles.stage, Platform.OS === "web" && styles.stageWeb, width > 0 && { height: stageHeight }]} onLayout={onLayout}>
         <View style={styles.word} accessible accessibilityRole="header" accessibilityLabel={name}>
-          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} face={pickedFamily(pickedFont, GLAZE_NAME)} /> : null}
+          {type ? <GlazeWordmark text={word} width={width - WORD_SIDE * 2} max={width * WORD_MAX_SHARE} top={colours.wordTop} foot={colours.wordFoot} face={face} /> : null}
         </View>
         {cutout && width > 0 ? (
           <View
