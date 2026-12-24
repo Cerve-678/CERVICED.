@@ -1647,3 +1647,27 @@ Close the ones that have been overtaken rather than leaving them open.
 | #767 | 2026-11-25 | feat(becca): understand the everyday ways people ask for everything she can already do |
 | #779 | 2026-11-25 | refactor(search): hide the bottom nav on Search the same way every other single screen does |
 | #855 | 2026-11-30 | fix(booking): deposit button shows the booking's price when the deposit is bigger |
+
+## 37. Weekly audit findings - provider profile, services and policies (2026-12-14)
+
+Area picked: ISO week 51, 51 mod 8 = 3, so "Provider profile, Edit Service / My
+Services, Info Reg, Business Info, Policies". Only the Policies screen and the
+live functions it feeds were traced this week; the other screens in this area
+are not yet covered. Both findings are about the same setting, the "how long a
+client can be late" box. Neither touches money rules directly, but the second
+decides when a late fee applies, so the fix needs the owner's decision.
+
+### 37.1 A blank "late" box can stop a provider confirming, completing or marking a no-show on every booking
+- **What's wrong:** If the late-grace box is saved empty, the database stores an empty piece of text. The live booking-status function then tries to turn that empty text into a number and fails, so the provider gets a raw database error whenever they change a booking's status.
+- **Where:** `provider_update_booking_status()` (live) does `COALESCE((booking_policies->>'noShowGraceMinutes')::integer, 0)` with no check that the text is a number. The checkout functions `get_checkout_fees()` and `accept_checkout_fees()` do guard it with `~ '^\d{1,3}$'`. The app saves a blank box as `''`: `PoliciesScreen.tsx:154` (default), `:141` (link-only clearing), `:600` (field), `:438` (save). The comment on `getProviderNoShowGraceMinutes` (`src/services/database/reschedule.ts:438-441`) says the app mirrors the server's "missing/invalid = 0" rule; the status function does not do that.
+- **Scenario:** A link-only provider saves Policies (stores `''`), later switches to full CERVICED booking (the switch trigger `guard_booking_mode_switch` allows that), or a full provider saves Policies with the grace box left blank. A client books and pays. The provider taps Confirm and gets "invalid input syntax for type integer". The booking then sits until it expires and the client is refunded.
+- **Live data today:** 1 provider has `''` stored (link-only, live, 0 open bookings). 24 full-booking providers have a valid number, so nobody is hit yet. Confidence: high for the code path (read from the live function body), not run against a write.
+- **Who:** Provider (cannot manage bookings), then client (request expires).
+- **Suggested fix:** Use the same `~ '^\d{1,3}$'` guard in `provider_update_booking_status()`, and have the app save `'0'` instead of `''` for the grace box.
+
+### 37.2 A grace period of 1,000 minutes or more is honoured for no-shows but ignored in the fee the client agrees to
+- **What's wrong:** The grace box has no length limit. The no-show check accepts any number of digits. The checkout fee functions only read 1 to 3 digits, and treat anything longer as "no grace".
+- **Where:** `PoliciesScreen.tsx:597-603` (no `maxLength`); `provider_update_booking_status()` (any digits) against `get_checkout_fees()` / `accept_checkout_fees()` (`'^\d{1,3}$'`, otherwise 0); `getProviderNoShowGraceMinutes` in `src/services/database/reschedule.ts:452` (any digits).
+- **Scenario:** A provider types `1440` meaning a day. Checkout shows the client no grace period before the late fee, while the provider's app says No Show only opens a day after the start. The two sides describe different terms for the same booking.
+- **Who:** Client (shown different terms) and provider. Confidence: high on the mismatch; typing four digits is unusual, so likelihood is low.
+- **Needs the owner's decision:** This is about when a late fee applies, so which side is right (cap the box at 3 digits, or widen the server guard) is the owner's call, not settled here.
