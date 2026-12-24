@@ -90,3 +90,21 @@ describe('link-only Branding limits', () => {
     expect(screen.queryByLabelText('Custom, locked')).toBeNull();
   });
 });
+
+describe('letting a picked name font go', () => {
+  const pickerColours = { accentColor: '#D98BA6', textColor: '#000', subColor: '#777', borderColor: '#ccc', cardColor: '#fff' };
+
+  it('tapping the picked font again goes back to Classic, the style\'s own lettering', () => {
+    const onChange = jest.fn();
+    render(<ProviderFontPicker value="syne" onChange={onChange} {...pickerColours} />);
+    fireEvent.press(screen.getByLabelText('Syne'));
+    expect(onChange).toHaveBeenCalledWith('default');
+  });
+
+  it('tapping a different font picks it', () => {
+    const onChange = jest.fn();
+    render(<ProviderFontPicker value="syne" onChange={onChange} {...pickerColours} />);
+    fireEvent.press(screen.getByLabelText('Bakbak'));
+    expect(onChange).toHaveBeenCalledWith('bakbak');
+  });
+});
