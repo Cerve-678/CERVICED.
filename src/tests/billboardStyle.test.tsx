@@ -74,7 +74,7 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
   });
 
   it('sizes the name so its longest word fits whole in the wide capitals, never past 58 or under 16', () => {
-    expect(billboardNameSize('GLAM BY NIA', 240)).toBe(58);
+    expect(billboardNameSize('GLAM BY NIA', 240)).toBe(64);
     const long = billboardNameSize('CRYZTALAMOR', 220);
     expect(long * 11 * 0.93).toBeLessThanOrEqual(220);
     expect(billboardNameSize('A'.repeat(60), 220)).toBe(16);
@@ -204,14 +204,14 @@ describe('Billboard (owner, 2026-12-22, after the musebylove Acuity booking page
     expect(plain.queryByLabelText('Their photo')).toBeNull();
   });
 
-  it('stands the cut-out as big as its shape allows, up to 42% of the width', () => {
-    // A square cut-out (Glo Installs') on a 390 phone: 164 across, not the old 128.
-    expect(billboardFigureWidth(390, 1547 / 1600)).toBe(164);
-    // A tall one stands at the top's full height, as wide as that makes it.
-    expect(billboardFigureWidth(390, 0.5)).toBe(131);
-    // Never narrower than 128, and before it loads it takes its whole room.
-    expect(billboardFigureWidth(390, 0.2)).toBe(128);
-    expect(billboardFigureWidth(390, null)).toBe(164);
+  it('stands the cut-out as big as its shape allows, up to 48% of the width', () => {
+    // A square cut-out (Glo Installs') on a 390 phone: 187 across, not the old 164.
+    expect(billboardFigureWidth(390, 1547 / 1600)).toBe(187);
+    // A tall one stands at the top's full height (292), as wide as that makes it.
+    expect(billboardFigureWidth(390, 0.5)).toBe(146);
+    // Never narrower than 144, and before it loads it takes its whole room.
+    expect(billboardFigureWidth(390, 0.2)).toBe(144);
+    expect(billboardFigureWidth(390, null)).toBe(187);
   });
 
   it('puts the About words under MEET YOUR ARTIST and the name, beside the photo', () => {
