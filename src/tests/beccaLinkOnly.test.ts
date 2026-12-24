@@ -9,8 +9,7 @@ import type { ChatSuggestion } from "../services/becca/types";
 // setup" (user decision 2026-10-20, FUTURE_LOGIC "Link-only pros still see
 // full-service features", item 5).
 // pv.account: a password, logging out and going live are theirs too.
-// Public menus are readable regardless of where the viewer takes bookings.
-const FITS_LINK_ONLY = ["pv.public_menu", "pv.inbox", "pv.notifications", "pv.hours", "pv.reach", "pv.availability", "pv.app_navigation", "pv.share_link", "pv.account", "pv.help"];
+const FITS_LINK_ONLY = ["pv.inbox", "pv.notifications", "pv.hours", "pv.reach", "pv.availability", "pv.app_navigation", "pv.share_link", "pv.account", "pv.help"];
 
 const linkOnly = (message: string) =>
   converse({ message, hat: "provider", bookings: [], linkOnly: true, conversation: { entities: {} } });
