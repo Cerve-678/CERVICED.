@@ -99,7 +99,7 @@ export interface ChromeTextProps {
   maxLines?: number;
   /** How wide a line is, in sizes, when the face's letters differ too much
    *  for one `advance` (a script's capitals against its small letters). */
-  measure?: (line: string) => number;
+  measure?: ((line: string) => number) | undefined;
   /** Points the drawing may run past its box on every side without being
    *  cropped, for swashes and tails that reach beyond the letters. The box,
    *  and so the layout, stays the same size. */

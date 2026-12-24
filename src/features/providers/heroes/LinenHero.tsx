@@ -33,7 +33,7 @@ import { accentOnSheet, blend, contrastRatio, isDarkColor, withAlpha } from "../
 import { letterName } from "../../../constants/nameCase";
 import { tr, useTranslation } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 // Cormorant Garamond Light's capitals, measured for Parlour, which uses the same face.
 import { parlourWidth } from "./ParlourHero";
@@ -251,10 +251,13 @@ export function LinenHero({
   const asPicked = picked && picked !== "upper" ? letterName(name, "asWritten", picked) : null;
   const halves = linenNameHalves(asPicked ?? name);
   const widest = Math.max(linenSmallCapsWidth(halves.opening), halves.close ? linenSmallCapsWidth(halves.close) : 0, 0.3);
-  const size = Math.max(30, Math.min(52, Math.floor(room / widest)));
+  const ownSize = Math.max(30, Math.min(52, Math.floor(room / widest)));
   const place = [phrase, location.trim()].filter(Boolean).join(" · ");
-  // Their picked name font keeps this top's size and small capitals.
+  // Their picked name font keeps this top's small capitals, in the room the
+  // serif's were measured for.
   const face = pickedFaceOnly(pickedFont);
+  const measured = [halves.opening, halves.close ?? ""].map(line => (asPicked ? line : line.toUpperCase()));
+  const size = pickedFitSize(ownSize, measured, pickedFont, LINEN_SERIF);
   return (
     <View onLayout={onLayout} style={[styles.top, photos.length > 1 && styles.topWithCards]}>
       {photos[0] ? <TiltedPhoto uri={photos[0]} side="right" colours={colours} onPress={onOpenPhoto ? () => onOpenPhoto(0) : undefined} /> : null}

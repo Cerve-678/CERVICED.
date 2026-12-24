@@ -38,7 +38,7 @@ import { letterName, type NameCase } from "../../../constants/nameCase";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
 import { nameLines } from "./nameLines";
-import { pickedFace, pickedFaceOnly } from "./pickedFace";
+import { pickedFace, pickedFaceOnly, pickedFitSize } from "./pickedFace";
 
 /** How far Lounge's name line hangs below the panel's foot, as a share of its
  *  size. 0.55 at first, 0.42 (#578), 0.16 once the photo went (owner,
@@ -139,7 +139,9 @@ export function LoungeHero({
   const first = letterName(name.trim().split(/\s+/)[0] ?? "", "upper", nameCase);
   // League Gothic is narrow: a cap is about 0.38 of its size across. Fill the
   // panel's width, never past 112pt.
-  const size = Math.round(Math.max(48, Math.min(112, (width - 44) / Math.max(upper.length * 0.38, 1))));
+  const ownSize = Math.round(Math.max(48, Math.min(112, (width - 44) / Math.max(upper.length * 0.38, 1))));
+  // A picked font takes the room League Gothic was measured for.
+  const size = pickedFitSize(ownSize, [upper], pickedFont, "LeagueGothic-Regular");
   // The name is cut out of the panel in the page's colour, so the panel moves
   // off a page colour close to it (a brown accent on the Brown page) until the
   // cut-out reads at 3:1.
@@ -155,8 +157,9 @@ export function LoungeHero({
           </View>
         ) : null}
         <Text
-          // Only the face: the name's size and line set how far it drops below the panel.
-          style={[lounge.name, { fontSize: size, lineHeight: Math.round(size * 1.3), bottom: -Math.round(size * LOUNGE_NAME_DROP), color: sheetColour }, pickedFaceOnly(pickedFont)]}
+          // Only the face: the name's size and line set how far it drops below
+          // the panel. A picked script still gets the room its loops need.
+          style={withScriptRoom([lounge.name, { fontSize: size, lineHeight: Math.round(size * 1.3), bottom: -Math.round(size * LOUNGE_NAME_DROP), color: sheetColour }, pickedFaceOnly(pickedFont)])}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.5}

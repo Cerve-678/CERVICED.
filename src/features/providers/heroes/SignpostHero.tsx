@@ -23,7 +23,7 @@ import { blend, contrastRatio, isDarkColor, withAlpha } from "../../../constants
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 const PHOTO_HEIGHT = 300;
@@ -128,7 +128,9 @@ export function SignpostHero({
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const caps = letterName(name, "upper", nameCase);
-  const { lines, size } = signpostNameLines(caps, Math.max(0, width - 36));
+  const { lines, size: ownSize } = signpostNameLines(caps, Math.max(0, width - 36));
+  // A picked font takes the room Jost Light was measured for.
+  const size = pickedFitSize(ownSize, lines, pickedFont, "Jost-Light", 0.06);
   const sub = signpostSub(kicker);
   const colours = signpostColours(accent, page);
   const place = location.trim();

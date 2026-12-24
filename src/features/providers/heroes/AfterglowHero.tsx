@@ -30,7 +30,7 @@ import { afterDarkTrade } from "./AfterDarkHero";
 import { GlowText } from "./NeonHero";
 import { useHeroNameCase } from "./heroNameCase";
 import { withScriptRoom } from "./scriptRoom";
-import { pickedFamily } from "./pickedFace";
+import { pickedFamily, pickedFitSize } from "./pickedFace";
 import {
   AFTERGLOW_HEAVY_LINE, AFTERGLOW_SCRIPT_LINE, AFTERGLOW_TRACKING,
   afterglowBeside, afterglowCross, afterglowHeavyType, afterglowHeavyWidth, afterglowLower, afterglowName, afterglowPerson, afterglowScriptSize, afterglowScriptWidth, afterglowTitleScript,
@@ -225,8 +225,9 @@ export function AfterglowHero({
         <Pair
           lines={lines}
           script={words}
-          heavySize={size}
-          scriptSize={afterglowScriptSize(words, size, room)}
+          // A picked font takes the room each of the top's own faces was measured for.
+          heavySize={pickedFitSize(size, lines, pickedFont, AFTERGLOW_HEAVY, AFTERGLOW_TRACKING)}
+          scriptSize={pickedFitSize(afterglowScriptSize(words, size, room), [words], pickedFont, AFTERGLOW_SCRIPT)}
           colours={colours}
           face={pickedFont ? pickedFamily(pickedFont, "") : null}
         />

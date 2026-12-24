@@ -99,10 +99,15 @@ const SERIF_CAPS_ADVANCE = 0.7;
 
 /** The capitals' size for a box `width` wide: as big as fits on up to two lines. */
 export function spotlightCapsSize(caps: string, width: number): number {
-  const oneLine = width / Math.max(1, caps.length * SERIF_CAPS_ADVANCE);
-  if (oneLine >= 44 || !caps.includes(" ")) return Math.floor(Math.max(30, Math.min(66, oneLine)));
-  const longest = Math.max(...balancedHalves(caps).map(line => line.length));
+  const longest = Math.max(...spotlightCapsLines(caps, width).map(line => line.length));
   return Math.floor(Math.max(30, Math.min(66, width / Math.max(1, longest * SERIF_CAPS_ADVANCE))));
+}
+
+/** The lines spotlightCapsSize measures the capitals as: one when they fit at
+ *  44 or more (or are one word), else two halves as even as the words allow. */
+export function spotlightCapsLines(caps: string, width: number): string[] {
+  const oneLine = width / Math.max(1, caps.length * SERIF_CAPS_ADVANCE);
+  return oneLine >= 44 || !caps.includes(" ") ? [caps] : balancedHalves(caps);
 }
 
 /** A line of words split in two halves as even as the words allow. */
@@ -394,9 +399,9 @@ export function SpotlightHero({
           </TouchableOpacity>
         ) : null}
         <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={name} pointerEvents="none">
-          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }, pickedFace(styles.nameScript, pickedFont)])} numberOfLines={1}>{script}</Text> : null}
+          {script ? <Text style={withScriptRoom([styles.nameScript, { color: heroText }, pickedFace(styles.nameScript, pickedFont, { lines: [script], ownFamily: "Parisienne-Regular" })])} numberOfLines={1}>{script}</Text> : null}
           {width > 0 ? (
-            <Text style={withScriptRoom([styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }, pickedFace({ fontSize: capsSize }, pickedFont)])} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
+            <Text style={withScriptRoom([styles.nameCaps, { color: heroText, fontSize: capsSize, lineHeight: Math.round(capsSize * 1.02) }, pickedFace({ fontSize: capsSize }, pickedFont, { lines: spotlightCapsLines(caps, Math.max(0, width - 36)), ownFamily: "DMSerifDisplay-Regular" })])} numberOfLines={nameLines(caps, 2)} adjustsFontSizeToFit minimumFontScale={0.5}>
               {caps}
             </Text>
           ) : null}

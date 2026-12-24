@@ -48,7 +48,7 @@ import { useDynamicTranslation } from "../../../i18n/useDynamicTranslation";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { GLAZE_SPACING, GLAZE_WORD_PITCH, glazeMenuWordType, glazeWordAscent, glazeWordHeight, glazeWordType } from "./glazeType";
-import { pickedFamily } from "./pickedFace";
+import { familyFitSize, pickedFamily } from "./pickedFace";
 
 /** The faces: Fraunces Soft Black for the name (the reference's soft heavy
  *  serif), Jost for everything else, mostly Light with an italic for the
@@ -179,7 +179,9 @@ export function GlazeWordmark({
   solid?: string;
 }) {
   const id = `glaze-word-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const { lines, size } = glazeWordType(text, width, max);
+  const { lines, size: ownSize } = glazeWordType(text, width, max);
+  // A picked font takes the room Glaze's own lettering was measured for.
+  const size = familyFitSize(ownSize, lines, face, GLAZE_NAME, GLAZE_SPACING.tracking);
   if (lines.length === 0 || size <= 0) return null;
   const height = glazeWordHeight(size, lines.length, text);
   // On the website the spacing after the last letter counts towards the line's

@@ -144,11 +144,11 @@ export function BackdropHero({
       <View style={[styles.name, photoUri ? styles.nameOverPhoto : null]} accessible accessibilityRole="header" accessibilityLabel={name}>
         {width > 0 ? (
           <>
-            <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1}>{first}</Text>
+            <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "InstrumentSerif-Regular" })])} numberOfLines={1}>{first}</Text>
             {second ? (
               <View style={[styles.second, joiner ? { marginLeft: Math.round(size * 0.35) } : null]}>
                 {joiner ? <Text style={[styles.joiner, { color: heroText, fontSize: Math.max(11, Math.round(size * 0.2)) }]}>{joiner}</Text> : null}
-                <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1}>{second}</Text>
+                <Text style={withScriptRoom([styles.caps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "InstrumentSerif-Regular" })])} numberOfLines={1}>{second}</Text>
               </View>
             ) : null}
           </>

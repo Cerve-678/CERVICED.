@@ -27,7 +27,7 @@ import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
 import type { WeeklyOpeningHoursDay } from "../../../services/AvailabilityService";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 /** The ink that reads on their colour. */
@@ -108,7 +108,9 @@ export function ArcHero({
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const caps = letterName(name, "upper", nameCase);
   // Room for the verified tick beside the last line.
-  const { lines, size } = arcNameLines(caps, Math.max(0, width - 32 - (tick ? 26 : 0)));
+  const { lines, size: ownSize } = arcNameLines(caps, Math.max(0, width - 32 - (tick ? 26 : 0)));
+  // A picked font takes the room Anton was measured for.
+  const size = pickedFitSize(ownSize, lines, pickedFont, "Anton-Regular");
   const shown = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const lede = arcLede(phrase, location);
   const placeholder = withAlpha(heroText, 0.1);

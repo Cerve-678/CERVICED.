@@ -29,7 +29,7 @@ import { accentOnSheet, isDarkColor, withAlpha } from "../../../constants/provid
 import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 /** The mockup's card was 324 wide; the top's words are placed as shares of it. */
@@ -252,8 +252,9 @@ export function BlurHero({
   const ghost = letterName(name, "upper", nameCase).trim().split(/\s+/)[0] ?? "";
   const { big, small, feature } = blurWords(first, rest, kicker, location);
   const scale = width / MAST_WIDTH;
-  const crispSize = fitLower(first, width * 0.6, 64 * Math.max(0.85, scale));
-  const bigSize = fitLower(big, width * 0.5, 40 * Math.max(0.85, scale));
+  // A picked font takes the room Anton was measured for.
+  const crispSize = pickedFitSize(fitLower(first, width * 0.6, 64 * Math.max(0.85, scale)), [first], pickedFont, "Anton-Regular", -0.03);
+  const bigSize = pickedFitSize(fitLower(big, width * 0.5, 40 * Math.max(0.85, scale)), [big], pickedFont, "Anton-Regular", -0.03);
   const shown: readonly { key: PageSectionKey; onPress: (() => void) | undefined }[] = tabs ?? PREVIEW_TABS.map(key => ({ key, onPress: undefined }));
   const { before, after } = blurNavOrder(shown);
   const link = ({ key, onPress }: { key: PageSectionKey; onPress: (() => void) | undefined }) => (

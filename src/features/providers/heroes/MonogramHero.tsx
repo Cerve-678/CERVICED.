@@ -301,11 +301,11 @@ export function LetterheadHero({
         <View style={styles.letterName} accessible accessibilityRole="header" accessibilityLabel={name}>
           {width > 0 ? (
             <>
-              <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
+              <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "GildaDisplay-Regular" })])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{first}</Text>
               {second ? (
                 <View style={styles.letterSecond}>
                   {joiner ? <Text style={[styles.letterJoiner, { color: heroText, fontSize: Math.max(10, Math.round(size * 0.26)) }]}>{joiner}</Text> : null}
-                  <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont)])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{second}</Text>
+                  <Text style={withScriptRoom([styles.letterCaps, { color: heroText, fontSize: size, lineHeight: line }, pickedFace({ fontSize: size }, pickedFont, { lines: [first, second], ownFamily: "GildaDisplay-Regular" })])} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{second}</Text>
                 </View>
               ) : null}
             </>

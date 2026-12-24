@@ -26,7 +26,7 @@ import { letterName } from "../../../constants/nameCase";
 import { tr } from "../../../i18n";
 import { useHeroNameCase } from "./heroNameCase";
 import { antonFitSize, antonStackLine, antonWidth } from "./antonFit";
-import { pickedFaceOnly } from "./pickedFace";
+import { pickedFaceOnly, pickedFitSize } from "./pickedFace";
 import { withScriptRoom } from "./scriptRoom";
 
 /** The ink the mockup sets on light pages and on its tiles. */
@@ -143,7 +143,9 @@ export function BentoHero({
   const lines = bentoTagLines(kicker, location);
   // The name fills the width on up to two lines, leaving room for the verified tick.
   const caps = letterName(name, "upper", nameCase);
-  const { lines: nameLines, size } = bentoNameLines(caps, Math.max(0, width - 36 - (tick ? 26 : 0)));
+  const { lines: nameLines, size: ownSize } = bentoNameLines(caps, Math.max(0, width - 36 - (tick ? 26 : 0)));
+  // A picked font takes the room Anton was measured for.
+  const size = pickedFitSize(ownSize, nameLines, pickedFont, "Anton-Regular");
   const bookInk = isDarkColor(accent) ? "#FFFFFF" : BENTO_INK;
   return (
     <View style={styles.wrap} onLayout={onLayout}>
