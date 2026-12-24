@@ -13,7 +13,12 @@ import {
   TextInput,
   Dimensions,
 } from 'react-native';
-import type { ScrollViewInstance } from 'react-native';
+import type { ScrollViewInstance, ViewInstance } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import { CoachMarkTour, type CoachMarkStep } from '../../components/CoachMarkTour';
+import { BRANDING_TOUR_STEPS, type BrandingTourKey } from '../../features/providers/brandingTour';
+import { resolveTourForUser, recordTourSeen } from '../../services/tourService';
+import { TOUR_KEYS } from '../../utils/coachMarkTours';
 import { FocusAwareStatusBar } from '../../components/FocusAwareStatusBar';
 import { SafeAreaView } from '../../components/SafeArea';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -1106,8 +1111,60 @@ export default function BrandingScreen({ navigation }: any) {
   );
   // Opens the full preview: the top of the profile as clients will see it
   // with these choices, saved or not.
+  // ── The Branding walk-through (brandingTour.ts) ─────────────────────────
+  // Its first half rings Preview, the four parts and the ⓘ on the first visit
+  // to Branding; its second half plays inside Preview the first time that
+  // opens. The ⓘ by the title replays the first half and owes the second
+  // again. Both are recorded as seen when shown, as My Profile's is.
+  const isFocused = useIsFocused();
+  const [showTour, setShowTour] = useState(false);
+  const [previewTourOwed, setPreviewTourOwed] = useState(false);
+  const tourCheckedRef = useRef(false);
+  const tourTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tourPreviewRef = useRef<ViewInstance>(null);
+  const tourPartsRef = useRef<ViewInstance>(null);
+  const tourInfoRef = useRef<ViewInstance>(null);
+  const tourSteps = useMemo<CoachMarkStep[]>(() => {
+    const refs: Record<BrandingTourKey, React.RefObject<ViewInstance | null>> = {
+      preview: tourPreviewRef,
+      parts: tourPartsRef,
+      info: tourInfoRef,
+    };
+    return BRANDING_TOUR_STEPS.map(step => ({ ...step, target: { ref: refs[step.key] } }));
+  }, []);
+  useEffect(() => {
+    // Only once the screen is drawn: before that there's nothing to ring.
+    if (tourCheckedRef.current || !user?.id || loading) return;
+    tourCheckedRef.current = true;
+    const id = user.id;
+    void (async () => {
+      const [branding, preview] = await Promise.all([
+        resolveTourForUser(TOUR_KEYS.PROVIDER_BRANDING, tourSteps, id),
+        resolveTourForUser(TOUR_KEYS.PROVIDER_BRANDING_PREVIEW, [{ key: 'preview' }], id),
+      ]);
+      if (preview.show) setPreviewTourOwed(true);
+      if (!branding.show) return;
+      void recordTourSeen(TOUR_KEYS.PROVIDER_BRANDING, id, branding.stampVersion);
+      tourTimerRef.current = setTimeout(() => setShowTour(true), 700);
+    })();
+  }, [user?.id, loading, tourSteps]);
+  useEffect(() => () => {
+    if (tourTimerRef.current) clearTimeout(tourTimerRef.current);
+  }, []);
+  const finishTour = useCallback(() => setShowTour(false), []);
+  const replayTour = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setShowTour(true);
+    setPreviewTourOwed(true);
+  }, []);
+  const previewTourShown = useCallback(() => {
+    setPreviewTourOwed(false);
+    if (user?.id) void recordTourSeen(TOUR_KEYS.PROVIDER_BRANDING_PREVIEW, user.id);
+  }, [user?.id]);
+
   const previewButton = (
     <TouchableOpacity
+      ref={tourPreviewRef}
       style={styles.previewButton}
       onPress={() => {
         Haptics.selectionAsync().catch(() => {});
@@ -1319,6 +1376,8 @@ export default function BrandingScreen({ navigation }: any) {
             }}
             palette={P}
             thumb={{ gradient, accent: accentColor, sheet: sheetColor, cardColour: resolveProviderTheme(liveThemeKey).card, backgroundImage }}
+            walkThrough={previewTourOwed}
+            onWalkThroughShown={previewTourShown}
             // Mockup C "Arrange it here" (owner, 2026-12-19): only what sets
             // out the page (the picked style's own first, cut-out included),
             // not the sign-off or the intro and reveal, in a drawer that
@@ -1422,7 +1481,21 @@ export default function BrandingScreen({ navigation }: any) {
           >
             <Text style={[styles.backArrow, { color: P.text }]}>{'←'}</Text>
           </TouchableOpacity>
-          <Text style={[styles.title, { color: P.text }]}>{tr('providerProfile.businessProfile.branding.title')}</Text>
+          <View style={styles.titleRow}>
+            <Text style={[styles.title, { color: P.text }]}>{tr('providerProfile.businessProfile.branding.title')}</Text>
+            {/* Replays the walk-through (brandingTour.ts). */}
+            <TouchableOpacity
+              ref={tourInfoRef}
+              onPress={replayTour}
+              hitSlop={10}
+              activeOpacity={0.7}
+              style={[styles.infoBtn, { backgroundColor: P.surface }]}
+              accessibilityRole="button"
+              accessibilityLabel="How to use Branding"
+            >
+              <Ionicons name="information" size={15} color={P.text} />
+            </TouchableOpacity>
+          </View>
           <Text style={[styles.subtitle, { color: P.sub }]}>
             {tr('providerProfile.branding.subtitle')}
           </Text>
@@ -1456,7 +1529,7 @@ export default function BrandingScreen({ navigation }: any) {
           </View>
 
           {/* Layout / Colours / Name: one group of related settings at a time. */}
-          <View style={[styles.partSwitch, { backgroundColor: P.surface }]}>
+          <View ref={tourPartsRef} collapsable={false} style={[styles.partSwitch, { backgroundColor: P.surface }]}>
             {BRANDING_PARTS.map(p => {
               const selected = part === p.key;
               return (
@@ -1843,6 +1916,12 @@ export default function BrandingScreen({ navigation }: any) {
         onClose={() => setLockedOpen(false)}
         onSeeMore={() => navigation.navigate('FullCervicedFeatures')}
       />
+      {/* Waits behind Preview and the locked sheet rather than stacking on them. */}
+      <CoachMarkTour
+        visible={showTour && isFocused && !previewOpen && !lockedOpen}
+        steps={tourSteps}
+        onFinish={finishTour}
+      />
     </View>
   );
 }
@@ -1948,6 +2027,8 @@ const styles = StyleSheet.create({
   backBtn:   { marginTop: 12, marginBottom: 24 },
   backArrow: { fontSize: 22, fontWeight: '900' },
   title:     { fontFamily: 'BakbakOne-Regular', fontSize: 26, marginBottom: 6 },
+  titleRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  infoBtn:   { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   subtitle:  { fontFamily: 'Jura-VariableFont_wght', fontWeight: '700', fontSize: 13, marginBottom: 28, opacity: 0.8 },
 
   previewWrapper: {

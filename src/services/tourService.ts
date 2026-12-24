@@ -43,6 +43,8 @@ const LOCAL_PREFIX: Record<TourKey, TourSeenPrefix> = {
   provider_service_pack_tip: TOUR_SEEN_PREFIXES.PROVIDER_SERVICE_PACK_TIP,
   provider_policies_pack_tip: TOUR_SEEN_PREFIXES.PROVIDER_POLICIES_PACK_TIP,
   provider_my_profile: TOUR_SEEN_PREFIXES.PROVIDER_MY_PROFILE,
+  provider_branding: TOUR_SEEN_PREFIXES.PROVIDER_BRANDING,
+  provider_branding_preview: TOUR_SEEN_PREFIXES.PROVIDER_BRANDING_PREVIEW,
 };
 
 /** Reads the local cache, absorbing the pre-2026-08-31 boolean shape. `true`

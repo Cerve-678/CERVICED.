@@ -6,8 +6,9 @@
  * "Arrange it here" 2026-12-19). BrandingScreen supplies the page and the
  * settings; nothing here saves.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, FlatList, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +16,8 @@ import { MiniProfile } from './PageStylePicker';
 import { PAGE_STYLES, getPageStyle, type PageStyle, type PageStyleKey } from '../../constants/pageStyles';
 import { withAlpha } from '../../constants/providerThemes';
 import { tr, useTranslation } from '../../i18n';
+import { CoachMarkTour, type CoachMarkStep } from '../../components/CoachMarkTour';
+import { BRANDING_PREVIEW_TOUR_STEPS } from './brandingTour';
 
 // The full preview's furniture. The column of styles down the right edge is
 // RAIL_WIDTH wide; the bar along the bottom (the style it's on, and Options)
@@ -57,6 +60,8 @@ export function BrandingPreviewFrame({
   optionsScrollEnabled = true,
   palette: P,
   thumb,
+  walkThrough = false,
+  onWalkThroughShown,
 }: {
   children: React.ReactNode;
   onClose: () => void;
@@ -73,11 +78,16 @@ export function BrandingPreviewFrame({
   palette: BrandingPreviewPalette;
   /** What each style's little page is drawn with. */
   thumb: { gradient: readonly string[]; accent: string; sheet: string; cardColour: string; backgroundImage: string | null };
+  /** Play the Preview half of the Branding walk-through once this opens
+   *  (brandingTour.ts): the first time Preview opens, or after the ⓘ. */
+  walkThrough?: boolean;
+  /** Called as the walk-through shows, so it's recorded as seen then. */
+  onWalkThroughShown?: () => void;
 }) {
   // Re-render when the language changes (the text below uses tr()).
   useTranslation();
   const insets = useSafeAreaInsets();
-  const { height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [railShown, setRailShown] = useState(true);
   const [optionsOpen, setOptionsOpen] = useState(false);
   // The drawer's settings mount the first time it opens, not with the preview.
@@ -156,6 +166,40 @@ export function BrandingPreviewFrame({
     );
   }, [pageStyle, isLocked, onLockedPress, onPickStyle, P, thumb.gradient, thumb.accent, thumb.sheet, thumb.cardColour, thumb.backgroundImage]);
 
+  // ── The Branding walk-through, its Preview half ─────────────────────────
+  // The column is nearly the screen's height, too tall to ring with room for
+  // the caption, so its step rings the middle of it, where the picked style
+  // opens, with the arrow that tucks it away.
+  const [tourOn, setTourOn] = useState(false);
+  const tourOptionsRef = useRef<ViewInstance>(null);
+  const tourCloseRef = useRef<ViewInstance>(null);
+  const tourBadgeRef = useRef<ViewInstance>(null);
+  useEffect(() => {
+    // Waits out Custom's Tap Your Page panel, which hides the column and bar.
+    if (!walkThrough || renderBar) return;
+    // Lets the page and the column lay out first, as My Profile's does.
+    const timer = setTimeout(() => {
+      setTourOn(true);
+      onWalkThroughShown?.();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [walkThrough, renderBar, onWalkThroughShown]);
+  const tourSteps = useMemo<CoachMarkStep[]>(() => {
+    const railMiddle = railTop + railViewport / 2;
+    const stylesRect = {
+      x: screenWidth - RAIL_WIDTH - 32,
+      y: railMiddle - RAIL_ITEM_HEIGHT,
+      width: RAIL_WIDTH + 32,
+      height: RAIL_ITEM_HEIGHT * 2,
+    };
+    const refs = { options: tourOptionsRef, close: tourCloseRef, badge: tourBadgeRef } as const;
+    return BRANDING_PREVIEW_TOUR_STEPS.map(step => ({
+      ...step,
+      target: step.key === 'styles' ? { rect: stylesRect } : { ref: refs[step.key] },
+    }));
+  }, [railTop, railViewport, screenWidth]);
+  const finishTour = useCallback(() => setTourOn(false), []);
+
   const toggleOptions = () => {
     Haptics.selectionAsync().catch(() => {});
     setOptionsMounted(true);
@@ -181,6 +225,7 @@ export function BrandingPreviewFrame({
         />
       ) : null}
       <TouchableOpacity
+        ref={tourCloseRef}
         style={[previewStyles.close, { top: insets.top + 10 }]}
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -193,7 +238,7 @@ export function BrandingPreviewFrame({
       >
         <Ionicons name="close" size={22} color="#1F1A18" />
       </TouchableOpacity>
-      <View style={[previewStyles.badge, { top: insets.top + 14 }]} pointerEvents="none">
+      <View ref={tourBadgeRef} collapsable={false} style={[previewStyles.badge, { top: insets.top + 14 }]} pointerEvents="none">
         <Text style={previewStyles.badgeText}>{tr('textSizing.section.preview')}</Text>
       </View>
       {renderBar ? renderBar(insets.bottom) : (
@@ -248,6 +293,7 @@ export function BrandingPreviewFrame({
             style={[previewStyles.drawer, { height: drawerHeight, backgroundColor: P.bg, transform: [{ translateY: drawerY }] }]}
           >
             <TouchableOpacity
+              ref={tourOptionsRef}
               onPress={toggleOptions}
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -286,6 +332,8 @@ export function BrandingPreviewFrame({
           </Animated.View>
         </>
       )}
+      {/* Mounted only while it plays: most opens of Preview never show it. */}
+      {tourOn && !renderBar ? <CoachMarkTour visible steps={tourSteps} onFinish={finishTour} /> : null}
     </View>
   );
 }

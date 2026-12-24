@@ -46,6 +46,12 @@ export const TOUR_KEYS = {
   /** The spotlight tour on My Profile, shown on the first visit once the
    *  profile has loaded. */
   PROVIDER_MY_PROFILE: 'provider_my_profile',
+  /** The spotlight tour on Branding (Preview, the four parts, the ⓘ), shown
+   *  on the first visit and replayed from the ⓘ by its title. */
+  PROVIDER_BRANDING: 'provider_branding',
+  /** Its second half, inside Preview (the styles, Options, close, the
+   *  badge), shown the first time Preview opens. */
+  PROVIDER_BRANDING_PREVIEW: 'provider_branding_preview',
 } as const;
 
 export type TourKey = (typeof TOUR_KEYS)[keyof typeof TOUR_KEYS];
@@ -70,6 +76,8 @@ export const TOUR_CURRENT_VERSION: Record<TourKey, number> = {
   provider_service_pack_tip: 1,
   provider_policies_pack_tip: 1,
   provider_my_profile: 1,
+  provider_branding: 1,
+  provider_branding_preview: 1,
 };
 
 /** A step's shape as far as this module cares — the real CoachMarkStep adds
